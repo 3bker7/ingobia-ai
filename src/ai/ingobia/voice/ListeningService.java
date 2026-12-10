@@ -1,0 +1,242 @@
+package ai.ingobia.voice;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.Vibrator;
+
+import java.util.List;
+
+/**
+ * Hands-free listening: a foreground service that keeps the phone's recogniser open, waits for
+ * «يا إنجوبيا», then runs the command that follows. Stops itself if recognition keeps failing.
+ */
+public class ListeningService extends Service implements VoiceEngine.Listener {
+
+    public static final String ACTION_START = "ai.ingobia.voice.START";
+    public static final String ACTION_STOP = "ai.ingobia.voice.STOP";
+
+    private static final String CHANNEL = "ingobia_listening";
+    private static final int NOTE_ID = 42;
+    private static final String[] WAKE = {"انجوبيا", "ingobia", "ingobiya"};
+
+    private static volatile boolean runningFlag;
+
+    private VoiceEngine engine;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private boolean running;
+    private boolean awaiting;
+    private boolean busy;
+    private int hardErrors;
+    private String lastLine = "بسمع... قول «يا إنجوبيا»";
+
+    public static boolean isRunning() { return runningFlag; }
+
+    @Override public void onCreate() {
+        super.onCreate();
+        engine = new VoiceEngine(this, this);
+        engine.setLanguage("ar-EG");
+        createChannel();
+    }
+
+    @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        startForeground(NOTE_ID, notification(lastLine));
+        running = true;
+        runningFlag = true;
+        listen();
+        return START_STICKY;
+    }
+
+    @Override public void onDestroy() {
+        running = false;
+        runningFlag = false;
+        handler.removeCallbacksAndMessages(null);
+        if (engine != null) engine.destroy();
+        super.onDestroy();
+    }
+
+    @Override public IBinder onBind(Intent i) { return null; }
+
+    private void listen() {
+        if (!running || busy) return;
+        try {
+            engine.start();
+        } catch (Throwable t) {
+            scheduleRetry(2500);
+        }
+    }
+
+    private void scheduleRetry(long ms) {
+        if (!running) return;
+        handler.postDelayed(new Runnable() {
+            public void run() { listen(); }
+        }, ms);
+    }
+
+    // ---- VoiceEngine.Listener ----
+
+    public void onListening(boolean on) { }
+
+    public void onPartial(String text) { }
+
+    public void onProblem(String message) {
+        if (!running) return;
+        hardErrors++;
+        setNote(message);
+        if (hardErrors >= 6) {
+            setNote("وقفت السماع: " + message);
+            stopSelf();
+            return;
+        }
+        scheduleRetry(1500);
+    }
+
+    public void onResults(List<String> candidates) {
+        if (!running) return;
+        if (candidates == null || candidates.isEmpty()) {
+            scheduleRetry(400);
+            return;
+        }
+        hardErrors = 0;
+        String heard = candidates.get(0);
+        setNote("سمعت: " + heard);
+        boolean woke = awaiting || hasWake(heard);
+        if (!woke) {
+            scheduleRetry(300);
+            return;
+        }
+        awaiting = false;
+        Command chosen = null;
+        String cleanFirst = stripWake(heard);
+        for (int i = 0; i < candidates.size(); i++) {
+            String clean = stripWake(candidates.get(i));
+            Command parsed = CommandParser.parse(clean);
+            if (parsed.type != Command.UNKNOWN) {
+                chosen = parsed;
+                break;
+            }
+        }
+        if (chosen == null) {
+            if (cleanFirst.trim().length() == 0) {
+                awaiting = true;
+                setNote("قول أمرك...");
+                scheduleRetry(300);
+                return;
+            }
+            setNote("مفهمتش: " + heard);
+            scheduleRetry(600);
+            return;
+        }
+        run(chosen);
+    }
+
+    private void run(final Command c) {
+        busy = true;
+        vibrate();
+        Runner.execute(this, c, new Runner.Sink() {
+            public void say(String message) { setNote(message); }
+            public void log(String line) { }
+            public void done(boolean ok, String message) {
+                setNote(message);
+                busy = false;
+                scheduleRetry(2000);
+            }
+        });
+        if (c.type != Command.WA_STATUS) {
+            handler.postDelayed(new Runnable() {
+                public void run() {
+                    busy = false;
+                    listen();
+                }
+            }, 2500);
+        }
+    }
+
+    private boolean hasWake(String text) {
+        String n = ArabicText.normText(text);
+        for (int i = 0; i < WAKE.length; i++) {
+            if (n.contains(WAKE[i])) return true;
+        }
+        return false;
+    }
+
+    private String stripWake(String text) {
+        if (text == null) return "";
+        String n = ArabicText.normText(text);
+        int cut = -1;
+        for (int i = 0; i < WAKE.length; i++) {
+            int at = n.indexOf(WAKE[i]);
+            if (at >= 0) {
+                cut = at + WAKE[i].length();
+                break;
+            }
+        }
+        if (cut < 0) return text.trim();
+        ArabicText.Norm norm = ArabicText.norm(text);
+        if (cut >= norm.map.length) return "";
+        int rawCut = norm.map[cut];
+        return text.substring(Math.min(rawCut, text.length())).trim();
+    }
+
+    private void vibrate() {
+        try {
+            Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (v != null) v.vibrate(60);
+        } catch (Throwable ignored) { }
+    }
+
+    private void createChannel() {
+        if (Build.VERSION.SDK_INT < 26) return;
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        NotificationChannel ch = new NotificationChannel(CHANNEL, "السماع الدائم", NotificationManager.IMPORTANCE_LOW);
+        ch.setDescription("إنجوبيا AI بيس مع أوامرك من غير ما تفتح البرنامج");
+        nm.createNotificationChannel(ch);
+    }
+
+    private Notification notification(String line) {
+        Intent open = new Intent(this, MainActivity.class);
+        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        PendingIntent pi = PendingIntent.getActivity(this, 0, open,
+                Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE : PendingIntent.FLAG_UPDATE_CURRENT);
+
+        Intent stop = new Intent(this, ListeningService.class);
+        stop.setAction(ACTION_STOP);
+        PendingIntent stopPi = PendingIntent.getService(this, 1, stop,
+                Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE : PendingIntent.FLAG_UPDATE_CURRENT);
+
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {
+            b = new Notification.Builder(this, CHANNEL);
+        } else {
+            b = new Notification.Builder(this);
+        }
+        b.setContentTitle("إنجوبيا AI — بسمع")
+                .setContentText(line)
+                .setSmallIcon(R.drawable.mic)
+                .setContentIntent(pi)
+                .setOngoing(true)
+                .addAction(new Notification.Action.Builder(null, "وقف", stopPi).build());
+        return b.build();
+    }
+
+    private void setNote(String line) {
+        lastLine = line;
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.notify(NOTE_ID, notification(line));
+        } catch (Throwable ignored) { }
+    }
+}

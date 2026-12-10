@@ -38,6 +38,7 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
     private TextView permView;
     private TextView langButton;
     private TextView engineView;
+    private TextView listenButton;
     private EditText input;
     private VoiceEngine voice;
     private boolean listening;
@@ -51,6 +52,7 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
         askPermissions();
         setStatus("جاهز — اضغط المايك وقول أمرك");
         updateEngine();
+        if (listenButton != null) listenButton.setText(ListeningService.isRunning() ? "وقّف السماع الدائم" : "شغّل السماع الدائم");
     }
 
     @Override protected void onResume() {
@@ -204,6 +206,15 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
         engineView = label("", 12, MUTED, false);
         engineView.setPadding(0, 0, 0, 12);
         root.addView(engineView);
+
+        listenButton = label("شغّل السماع الدائم", 15, SOFT, true);
+        listenButton.setGravity(Gravity.CENTER);
+        listenButton.setBackground(box(INK, 16, 0));
+        listenButton.setPadding(dp(12), dp(14), dp(12), dp(14));
+        listenButton.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { toggleListening(); }
+        });
+        root.addView(listenButton, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 16));
 
         // examples
         root.addView(label("أمثلة — دوس على أي واحد", 13, MUTED, true));
@@ -489,6 +500,7 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.RECORD_AUDIO);
         if (checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.CALL_PHONE);
         if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.READ_CONTACTS);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) need.add("android.permission.POST_NOTIFICATIONS");
         if (!need.isEmpty()) requestPermissions(need.toArray(new String[0]), REQ_PERMS);
     }
 
@@ -504,6 +516,32 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
             return flat.contains(me);
         } catch (Throwable t) {
             return false;
+        }
+    }
+
+    private void toggleListening() {
+        if (ListeningService.isRunning()) {
+            Intent i = new Intent(this, ListeningService.class);
+            i.setAction(ListeningService.ACTION_STOP);
+            startService(i);
+            listenButton.setText("شغّل السماع الدائم");
+            setStatus("وقفت السماع الدائم");
+            return;
+        }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            setStatus("محتاج إذن المايك الأول");
+            askPermissions();
+            return;
+        }
+        Intent i = new Intent(this, ListeningService.class);
+        i.setAction(ListeningService.ACTION_START);
+        try {
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+            listenButton.setText("وقّف السماع الدائم");
+            setStatus("السماع الدائم شغال — قول «يا إنجوبيا» وبعدها أمرك");
+            appendLog("سماع دائم: شغال");
+        } catch (Throwable t) {
+            setStatus("مش قادر أشغّل السماع الدائم");
         }
     }
 
