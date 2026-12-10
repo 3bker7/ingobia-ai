@@ -291,6 +291,28 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
 
         root.addView(permCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 16));
 
+        // update card
+        LinearLayout upCard = new LinearLayout(this);
+        upCard.setOrientation(LinearLayout.VERTICAL);
+        upCard.setBackground(box(CARD, 20, 0));
+        upCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+        upCard.addView(label("تحديث البرنامج", 14, INK, true));
+        final TextView verView = label("الإصدار " + Updater.versionName(this) + " (" + Updater.versionCode(this) + ")", 13, MUTED, false);
+        verView.setPadding(0, dp(4), 0, dp(10));
+        upCard.addView(verView);
+        final TextView upBtn = label("حدّث البرنامج", 15, SOFT, true);
+        upBtn.setGravity(Gravity.CENTER);
+        upBtn.setBackground(box(INK, 14, 0));
+        upBtn.setPadding(dp(14), dp(12), dp(14), dp(12));
+        upCard.addView(upBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
+        final TextView upInfo = label("", 12, MUTED, false);
+        upInfo.setPadding(0, dp(8), 0, 0);
+        upCard.addView(upInfo);
+        upBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { checkUpdate(upBtn, upInfo); }
+        });
+        root.addView(upCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 16));
+
         root.addView(label("آخر الخطوات", 12, MUTED, true));
         logView = label("", 11, MUTED, false);
         logView.setTypeface(Typeface.MONOSPACE);
@@ -580,5 +602,63 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
         String all = logBuf.toString();
         if (all.length() > 1200) all = all.substring(0, 1200);
         if (logView != null) logView.setText(all);
+    }
+
+    private void checkUpdate(final TextView btn, final TextView info) {
+        btn.setEnabled(false);
+        info.setText("بيسأل على نسخة أحدث...");
+        Updater.check(new Updater.Check() {
+            public void onResult(final int code, final String name, final String url, final String notes) {
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        int mine = Updater.versionCode(MainActivity.this);
+                        if (code <= mine || url == null || url.length() == 0) {
+                            info.setText("إنت على آخر نسخة (" + Updater.versionName(MainActivity.this) + ")");
+                            btn.setEnabled(true);
+                            return;
+                        }
+                        info.setText("فيه نسخة " + name + " — بينزّل...");
+                        downloadAndInstall(btn, info, url);
+                    }
+                });
+            }
+            public void onError(final String m) {
+                runOnUiThread(new Runnable() {
+                    public void run() { info.setText(m); btn.setEnabled(true); }
+                });
+            }
+        });
+    }
+
+    private void downloadAndInstall(final TextView btn, final TextView info, final String url) {
+        if (!Updater.canInstall(this)) {
+            Updater.openInstallPermission(this);
+            info.setText("اسمح للبرنامج إنه يثبّت نفسه، وبعدين دوس على الزرار تاني");
+            btn.setEnabled(true);
+            return;
+        }
+        new Thread(new Runnable() {
+            public void run() {
+                Updater.download(MainActivity.this, url, new Updater.Progress() {
+                    public void onProgress(final long done, final long total) {
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                int pct = total > 0 ? (int) (done * 100 / total) : 0;
+                                info.setText("بينزّل " + pct + "% (" + (done / 1024) + " من " + (total / 1024) + " كيلو)");
+                            }
+                        });
+                    }
+                    public void onDone(final boolean ok, final String msg) {
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                info.setText(msg);
+                                btn.setEnabled(true);
+                                if (ok) Updater.install(MainActivity.this, Updater.apkFile(MainActivity.this));
+                            }
+                        });
+                    }
+                });
+            }
+        }).start();
     }
 }

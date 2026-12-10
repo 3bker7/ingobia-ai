@@ -1,0 +1,205 @@
+package ai.ingobia.voice;
+
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageInstaller;
+import android.content.pm.PackageInfo;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+import org.json.JSONObject;
+
+/** In-app update: ask the site what the newest build is, download it, hand it to Android's installer. */
+public final class Updater {
+
+    public static final String VERSION_URL = "https://3bker7.github.io/ingobia-ai/version.json";
+    public static final String ACTION_STATUS = "ai.ingobia.voice.INSTALL_STATUS";
+
+    public interface Check {
+        void onResult(int code, String name, String apkUrl, String notes);
+        void onError(String message);
+    }
+
+    public interface Progress {
+        void onProgress(long done, long total);
+        void onDone(boolean ok, String message);
+    }
+
+    private Updater() { }
+
+    public static String versionName(Context c) {
+        try {
+            PackageInfo p = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            return p.versionName == null ? "?" : p.versionName;
+        } catch (Throwable t) {
+            return "?";
+        }
+    }
+
+    public static int versionCode(Context c) {
+        try {
+            PackageInfo p = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            if (Build.VERSION.SDK_INT >= 28) return (int) p.getLongVersionCode();
+            return p.versionCode;
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    public static boolean canInstall(Context c) {
+        if (Build.VERSION.SDK_INT >= 26) {
+            try {
+                return c.getPackageManager().canRequestPackageInstalls();
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static void openInstallPermission(Context c) {
+        try {
+            Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+            i.setData(Uri.parse("package:" + c.getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+        } catch (Throwable ignored) { }
+    }
+
+    public static void check(final Check cb) {
+        new Thread(new Runnable() {
+            public void run() {
+                HttpURLConnection conn = null;
+                try {
+                    conn = (HttpURLConnection) new URL(VERSION_URL).openConnection();
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(15000);
+                    conn.setRequestProperty("Cache-Control", "no-cache");
+                    conn.connect();
+                    if (conn.getResponseCode() != 200) {
+                        cb.onError("مش قادر أوصل للسيرفر (" + conn.getResponseCode() + ")");
+                        return;
+                    }
+                    java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                    InputStream in = conn.getInputStream();
+                    byte[] b = new byte[8192];
+                    int n;
+                    while ((n = in.read(b)) > 0) bo.write(b, 0, n);
+                    in.close();
+                    JSONObject o = new JSONObject(new String(bo.toByteArray(), "UTF-8"));
+                    cb.onResult(o.optInt("versionCode", 0), o.optString("versionName", ""),
+                            o.optString("apk", ""), o.optString("notes", ""));
+                } catch (Throwable t) {
+                    cb.onError("النت قطع أو السيرفر مش رادّ");
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+            }
+        }).start();
+    }
+
+    public static File apkFile(Context c) {
+        File dir = new File(c.getFilesDir(), "updates");
+        if (!dir.exists()) dir.mkdirs();
+        return new File(dir, "ingobia-ai-new.apk");
+    }
+
+    /** Blocking; call from a worker thread. Continues a half-finished download when the host allows it. */
+    public static void download(Context c, String url, Progress p) {
+        File target = apkFile(c);
+        File part = new File(target.getAbsolutePath() + ".part");
+        HttpURLConnection conn = null;
+        try {
+            long have = part.exists() ? part.length() : 0L;
+            conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setConnectTimeout(20000);
+            conn.setReadTimeout(30000);
+            conn.setRequestProperty("Accept-Encoding", "identity");
+            if (have > 0) conn.setRequestProperty("Range", "bytes=" + have + "-");
+            conn.connect();
+            int code = conn.getResponseCode();
+            if (code != 200 && code != 206) {
+                p.onDone(false, "السيرفر رفض التنزيل (" + code + ")");
+                return;
+            }
+            if (code == 200 && have > 0) have = 0;
+            long total = conn.getContentLength() + have;
+            InputStream in = conn.getInputStream();
+            FileOutputStream out = new FileOutputStream(part, have > 0);
+            byte[] buf = new byte[64 * 1024];
+            long done = have;
+            long last = 0;
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+                done += n;
+                if (done - last > 256 * 1024) {
+                    last = done;
+                    p.onProgress(done, total);
+                }
+            }
+            out.flush();
+            out.close();
+            in.close();
+            if (target.exists()) target.delete();
+            if (!part.renameTo(target)) {
+                p.onDone(false, "مش قادر أحفظ النسخة الجديدة");
+                return;
+            }
+            p.onDone(true, "النسخة نزلت (" + (target.length() / 1024) + " كيلو)");
+        } catch (Throwable t) {
+            long kept = part.exists() ? part.length() : 0L;
+            p.onDone(false, "التنزيل وقف — هيكمل من " + (kept / 1024) + " كيلو لما تحاول تاني");
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+    }
+
+    /** Hands the downloaded file to Android's package installer; it shows its own confirm screen. */
+    public static void install(Context c, File apk) {
+        try {
+            PackageInstaller pi = c.getPackageManager().getPackageInstaller();
+            PackageInstaller.SessionParams sp =
+                    new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            sp.setAppPackageName(c.getPackageName());
+            int id = pi.createSession(sp);
+            PackageInstaller.Session s = pi.openSession(id);
+            try {
+                OutputStream out = s.openWrite("base.apk", 0, apk.length());
+                InputStream in = new FileInputStream(apk);
+                byte[] buf = new byte[64 * 1024];
+                int n;
+                long written = 0;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                    written += n;
+                }
+                out.flush();
+                s.fsync(out);
+                out.close();
+                in.close();
+                if (written <= 0) throw new java.io.IOException("empty");
+            } finally {
+                s.close();
+            }
+            Intent i = new Intent(c, InstallReceiver.class);
+            i.setAction(ACTION_STATUS);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
+            PendingIntent pi2 = PendingIntent.getBroadcast(c, id, i, flags);
+            s.commit(pi2.getIntentSender());
+        } catch (Throwable t) {
+            android.widget.Toast.makeText(c, "مش قادر أفتح شاشة التثبيت", android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+}
