@@ -121,9 +121,7 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
 
         card.addView(label("اضغط واتكلم", 13, 0xFFBDB6A6, false));
 
-        final android.widget.ImageView mic = new android.widget.ImageView(this);
-        mic.setImageResource(R.drawable.mic);
-        mic.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        final MicView mic = new MicView(this);
         mic.setPadding(dp(26), dp(26), dp(26), dp(26));
         mic.setBackground(box(SOFT, 100, 0));
         LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(dp(96), dp(96));
@@ -365,14 +363,15 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
     }
 
     private void execute(Command c, String heard) {
-        switch (c.type) {
-            case Command.CALL: doCall(c.target); break;
-            case Command.DIAL: doDial(c.target); break;
-            case Command.OPEN_APP: doOpen(c.target); break;
-            case Command.WA_STATUS: doStatus(c.text); break;
-            case Command.WA_MESSAGE: doMessage(c.target, c.text); break;
-            default: setStatus("مش فاهم الأمر");
-        }
+        final long t0 = System.currentTimeMillis();
+        Runner.execute(this, c, new Runner.Sink() {
+            public void say(String message) { setStatus(message); }
+            public void log(String line) { appendLog(line); }
+            public void done(boolean ok, String message) {
+                setStatus(message);
+                appendLog((ok ? "تم: " : "وقف: ") + message + " — " + (System.currentTimeMillis() - t0) + "ms");
+            }
+        });
     }
 
     private void doCall(String name) {

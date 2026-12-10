@@ -28,6 +28,8 @@ public class VoiceEngine {
     private boolean onDevice = false;
     private boolean busy = false;
     private boolean ignoreClientError = false;
+    private boolean networkFallback = false;
+    private boolean retriedNetwork = false;
 
     public VoiceEngine(Context c, Listener l) {
         ctx = c;
@@ -48,7 +50,7 @@ public class VoiceEngine {
 
     private void ensure() {
         if (rec != null) return;
-        if (Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)) {
+        if (!networkFallback && Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)) {
             rec = SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx);
             onDevice = true;
         } else {
@@ -66,6 +68,15 @@ public class VoiceEngine {
                 listener.onListening(false);
                 if (e == SpeechRecognizer.ERROR_CLIENT && ignoreClientError) {
                     ignoreClientError = false;
+                    return;
+                }
+                if ((e == 12 || e == 13) && onDevice && !retriedNetwork) {
+                    retriedNetwork = true;
+                    networkFallback = true;
+                    try { if (rec != null) rec.destroy(); } catch (Throwable ignored) { }
+                    rec = null;
+                    listener.onProblem("العربي أوفلاين مش متسطب على التليفون — بسمع أونلاين دلوقتي");
+                    start();
                     return;
                 }
                 listener.onProblem(explain(e));

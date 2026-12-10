@@ -5,6 +5,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** Runs one parsed command. Shared by the screen and by the background listening service. */
 public final class Runner {
@@ -15,9 +20,36 @@ public final class Runner {
         void done(boolean ok, String message);
     }
 
+    private static final ExecutorService POOL = Executors.newSingleThreadExecutor();
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
     private Runner() { }
 
-    public static void execute(final Context ctx, Command c, final Sink sink) {
+    /** Slow work (contacts, installed apps, launching) runs off the main thread; callbacks come back on it. */
+    public static void execute(final Context ctx, final Command c, final Sink sink) {
+        final Sink ui = new Sink() {
+            public void say(final String message) {
+                MAIN.post(new Runnable() { public void run() { sink.say(message); } });
+            }
+            public void log(final String line) {
+                MAIN.post(new Runnable() { public void run() { sink.log(line); } });
+            }
+            public void done(final boolean ok, final String message) {
+                MAIN.post(new Runnable() { public void run() { sink.done(ok, message); } });
+            }
+        };
+        POOL.execute(new Runnable() {
+            public void run() {
+                try {
+                    runNow(ctx, c, ui);
+                } catch (Throwable t) {
+                    ui.say("حصل خطأ وأنا بنفّذ الأمر");
+                }
+            }
+        });
+    }
+
+    private static void runNow(Context ctx, Command c, Sink sink) {
         switch (c.type) {
             case Command.CALL: call(ctx, c.target, sink); break;
             case Command.DIAL: dial(ctx, c.target, sink); break;

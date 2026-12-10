@@ -46,29 +46,39 @@ public final class AppIndex {
         {"الموسيقي", "__MUSIC__"}, {"الاغاني", "__MUSIC__"}, {"music", "__MUSIC__"}
     };
 
+    private static java.util.List<ApplicationInfo> appCache;
+    private static final java.util.HashMap<String, Hit> HITS = new java.util.HashMap<String, Hit>();
+
     public static Hit resolve(Context c, String name) {
         if (name == null) return null;
         String q = ArabicText.normText(name).trim();
         if (q.length() == 0) return null;
+        if (HITS.containsKey(q)) return HITS.get(q);
         String bare = (q.startsWith("ال") && q.length() > 3) ? q.substring(2) : q;
 
         for (int i = 0; i < KNOWN.length; i++) {
             String key = KNOWN[i][0];
             if (key.equals(q) || key.equals(bare) || ArabicText.near(key, bare)) {
                 Hit h = build(c, KNOWN[i][1], name);
-                if (h != null) return h;
+                if (h != null) { HITS.put(q, h); return h; }
             }
         }
         try {
             PackageManager pm = c.getPackageManager();
-            java.util.List<ApplicationInfo> apps = pm.getInstalledApplications(0);
+            java.util.List<ApplicationInfo> apps = appCache;
+            if (apps == null) {
+                apps = pm.getInstalledApplications(0);
+                appCache = apps;
+            }
             for (ApplicationInfo ai : apps) {
                 String label = ArabicText.normText(String.valueOf(pm.getApplicationLabel(ai)));
                 if (label.equals(q) || label.equals(bare) || ArabicText.near(label, bare)) {
                     Intent i = pm.getLaunchIntentForPackage(ai.packageName);
                     if (i != null) {
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        return new Hit(String.valueOf(pm.getApplicationLabel(ai)), i);
+                        Hit hit = new Hit(String.valueOf(pm.getApplicationLabel(ai)), i);
+                        HITS.put(q, hit);
+                        return hit;
                     }
                 }
             }
