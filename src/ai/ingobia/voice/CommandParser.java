@@ -12,7 +12,7 @@ public final class CommandParser {
     private static final String[] CALL_WORDS = {"اتصل", "اتصلي", "اتصال", "كلم", "كلمي", "رن", "رني", "كلمه", "اتصلو", "رنو",
             "call", "dial", "ring", "phone"};
     private static final String[] OPEN_WORDS = {"افتح", "فتح", "شغل", "شغلي", "open", "launch", "start", "run"};
-    private static final String[] CONNECTORS = {"علي", "لي", "ل", "ب", "با", "مع", "ع", "في", "الي", "رقم", "لو",
+    private static final String[] CONNECTORS = {"علي", "لي", "ل", "ب", "با", "مع", "ع", "في", "الي", "رقم", "لو", "بالرقم", "الرقم", "للرقم",
             "to", "the", "a", "an", "on", "for", "please"};
     private static final String[] STATUS_WORDS = {"حاله", "حالتي", "ستوري", "ستاتس", "ستاتوس", "ستات", "status", "story"};
     private static final String[] WA_WORDS = {"واتس", "واتساب", "وتساب", "الواتس", "الواتساب", "whatsapp", "whats", "wa"};
@@ -47,7 +47,11 @@ public final class CommandParser {
     }
 
     private static boolean eq(String w, String... set) {
-        for (String x : set) if (w.equals(x)) return true;
+        for (String x : set) {
+            if (w.equals(x)) return true;
+            // tolerate the Arabic conjunction "و" / "ف" glued to the front of a word
+            if (w.length() > 3 && (w.charAt(0) == 'و' || w.charAt(0) == 'ف') && w.substring(1).equals(x)) return true;
+        }
         return false;
     }
 
@@ -147,7 +151,7 @@ public final class CommandParser {
         int nameStart = -1;
         for (int i = trig + 1; i < ts.size(); i++) {
             String w = ts.get(i).w;
-            if (isWa(w) || eq(w, "رساله", "مسج", "message", "text", "علي", "في", "ب", "to", "the", "a", "an", "on", "please")) continue;
+            if (isWa(w) || eq(w, "رساله", "مسج", "message", "text", "علي", "في", "ب", "ل", "الي", "to", "the", "a", "an", "on", "please")) continue;
             nameStart = i;
             break;
         }

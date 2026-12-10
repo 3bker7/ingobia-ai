@@ -2,3 +2,4 @@ build/
 keystore.jks
 out-test/
 *.log
+*.idsig

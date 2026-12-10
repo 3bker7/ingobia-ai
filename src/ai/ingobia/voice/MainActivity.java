@@ -250,7 +250,11 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
                 }
             }
         });
-        permCard.addView(acc, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 8));
+        permCard.addView(acc, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 6));
+
+        TextView accHint = label("لو المفتاح مش بيتفعّل: الإعدادات › التطبيقات › إنجوبيا AI › النقط الثلاثة › «السماح بالإعدادات المقيدة»، وبعدها ارجع للشاشة دي وشغّله.", 11, MUTED, false);
+        accHint.setPadding(dp(2), 0, dp(2), dp(8));
+        permCard.addView(accHint);
 
         TextView micPerm = label("إذن المايك وجهات الاتصال", 14, INK, true);
         micPerm.setGravity(Gravity.CENTER);
