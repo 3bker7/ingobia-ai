@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  body { margin:0; background:#F6F0E4; font-family:"Noto Sans Arabic",system-ui,sans-serif; color:#141414; }
+  .wrap { padding:26px 18px 34px; }
+  .head { display:flex; align-items:center; gap:10px; }
+  .head img { width:44px; height:44px; border-radius:12px; }
+  .title { font-size:30px; font-weight:700; }
+  .sub { font-size:14px; color:#7A7364; margin:6px 0 16px; }
+  .card { background:#1D1D1D; border-radius:26px; padding:22px 18px; text-align:center; }
+  .card .hint { color:#BDB6A6; font-size:13px; }
+  .mic { width:96px; height:96px; border-radius:96px; background:#fff; margin:12px auto 0;
+         display:flex; align-items:center; justify-content:center; font-size:38px; }
+  .micLabel { color:#fff; font-weight:700; font-size:17px; margin-top:10px; }
+  .status { color:#EDE7D9; font-size:15px; margin-top:8px; min-height:22px; }
+  .row { display:flex; gap:8px; margin-top:14px; }
+  .input { flex:1; background:#fff; border:1px solid #E2D9C6; border-radius:16px; padding:12px 14px;
+           font-size:15px; color:#141414; }
+  .input.ph { color:#9C9584; }
+  .go { width:74px; background:#141414; color:#fff; border-radius:16px; display:flex;
+        align-items:center; justify-content:center; font-weight:700; font-size:15px; }
+  .langrow { display:flex; align-items:center; gap:8px; margin:14px 0; font-size:13px; color:#7A7364; }
+  .chip { background:#fff; border:1px solid #E2D9C6; border-radius:12px; padding:8px 14px;
+          font-size:13px; font-weight:700; color:#141414; }
+  .seclabel { font-size:13px; color:#7A7364; font-weight:700; margin-top:6px; }
+  .ex { background:#fff; border:1px solid #E2D9C6; border-radius:14px; padding:11px 14px;
+        font-size:14px; margin-top:6px; }
+  .perm { background:#fff; border:1px solid #E2D9C6; border-radius:22px; padding:16px; margin-top:18px; }
+  .perm .t { font-size:14px; font-weight:700; }
+  .perm .list { font-size:13px; margin:8px 0 10px; line-height:1.7; }
+  .ok { color:#2E7D5B; } .no { color:#B03A2E; }
+  .btn { border-radius:14px; padding:12px; text-align:center; font-size:14px; font-weight:700; }
+  .btn.dark { background:#141414; color:#fff; }
+  .btn.light { background:#F6F0E4; border:1px solid #E2D9C6; color:#141414; margin-top:8px; }
+  .engine { font-size:12px; color:#7A7364; margin:0 0 12px; }
+  .log { font-family:"DejaVu Sans Mono",monospace; font-size:11px; color:#7A7364; margin-top:6px;
+         white-space:pre-line; line-height:1.6; direction:rtl; text-align:right; }
+</style></head><body><div class="wrap">
+  <div class="head"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAACQCAYAAADnRuK4AAADQ0lEQVR4nO3cPc7aQBSG0QFlCdSpsoDsfxVZQKrU3kNSRHzix4Dxa5tr+5wukQKj8aNrw4gc2kJOp9Pfpd6L1rquOyzxPrO9iWBqmSuoSV9UNOswZUyTvJBw1mmKkKIXEM42JCEdx/5D8WxHci1HBSSe7Rl7Td8aXcLZh3duaYMnkHj2451rPSgg8ezP0Gv+MiDx7NeQa/80IPHwqoHRH+OhtScBmT6cPWuhNyDxcOtRE3cBiYdH+trwDETkKiDTh1duGzGBiHwFZPow1GUrJhARARE5tub2xfvOzZhARAREREBEDp5/SJhARAREREBEBEREQEQERERARAREREBEvn16AVX9+f3r6s/ff/z8yDqqM4F63Mbz6O8Q0J1noYjonoAuDAlERNcERERARAREREBEBEREQEQERGSTRxlVjiGqrGNOm5tAVY4hqqxjbpsKqMoxRJV1LGEzAVU5hqiyjqVsJiA+Q0BEBEREQEQERERARAREREBEyp2F7eH86B3V96PUBNrL+dFQa9iPMgHt6fxoiLXsR4mA9nZ+9Mqa9qNEQKyXgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIhIiYCG/FSl2s9Z5rSm/SgRUGvPN6TKZi1pLftRJqDW+jem0mYtbQ37Ue6XqdU26NOq70epCcT6CIiIgIgIiIiAiAiIiICIbCagKl//V1nHUjYTUGt1vv6vso4lbCqg1up8/V9lHXMrd5QxhSoXqso65rS5CcSyBEREQEQERERARAREREBEBHRhb8cQUxDQjT0dQ0xBQD32cgwxhcPpdPr76UWwXiYQEQERERARAREREBEBEREQEQERERARARE5dl13+PQiWKeu6w4mEBEBEREQkWNr/+9ln14I63JuxgQiIiAiXwG5jTHUZSsmEJGrgEwhXrltxAQicheQKcQjfW30TiARcetREw9vYSLi7FkLnoGIPA3IFOJVAy8nkIj2a8i1H3QLE9H+DL3mg5+BRLQf71zrUVH4Hz22acyQGPUpzDTanrHXdPTHeBFtR3ItJ4nALW2dphgCk04RIa3DlHeP2W5DYqplrkeOxZ5jBLWspZ5R/wG9Cf/meHUsNgAAAABJRU5ErkJggg=="><div class="title">إنجوبيا AI</div></div>
+  <div class="sub">تحكم في تليفونك بصوتك — شغال من غير نت</div>
+
+  <div class="card">
+    <div class="hint">اضغط واتكلم</div>
+    <div class="mic"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/></svg></div>
+    <div class="micLabel">اسمع</div>
+    <div class="status">جاهز — اضغط المايك وقول أمرك</div>
+  </div>
+
+  <div class="row"><div class="input ph">أو اكتب الأمر هنا</div><div class="go">نفّذ</div></div>
+
+  <div class="langrow"><span>لغة السماع:</span><span class="chip">عربي</span></div>
+
+  <div class="engine">محرك الصوت: على الجهاز ✓ — بيشتغل من غير نت</div>
+
+  <div class="seclabel">أمثلة — دوس على أي واحد</div>
+  <div class="ex">اتصل على محمود</div><div class="ex">افتح واتساب</div><div class="ex">انشر حالة صلي على النبي</div><div class="ex">ابعت واتس لمحمود يقول أنا في الطريق</div><div class="ex">open instagram</div><div class="ex">call Mahmoud</div>
+
+  <div class="perm">
+    <div class="t">الصلاحيات</div>
+    <div class="list"><span class="ok">✓</span> المايك<br><span class="ok">✓</span> جهات الاتصال<br><span class="ok">✓</span> الاتصال<br><span class="no">✗</span> نشر الحالة (خدمة الوصول)</div>
+    <div class="btn dark">تشغيل صلاحية نشر الحالة</div>
+    <div class="btn light">إذن المايك وجهات الاتصال</div>
+    <div class="btn light">إعدادات الصوت واللغة</div>
+  </div>
+
+  <div class="seclabel" style="margin-top:18px">آخر الخطوات</div>
+  <div class="log">جاهز</div>
+</div></body></html>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">إنجوبيا AI</string>
+    <string name="accessibility_label">إنجوبيا AI — نشر حالة واتساب</string>
+    <string name="accessibility_desc">بيسمح لإنجوبيا AI إنه يكتب حالة واتساب وينشرها بدالك.</string>
+</resources>

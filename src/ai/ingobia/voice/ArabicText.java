@@ -1,0 +1,116 @@
+package ai.ingobia.voice;
+
+/** Arabic text folding: strips diacritics, unifies letters, keeps a map back to the raw text. */
+public final class ArabicText {
+    private ArabicText() {}
+
+    public static final class Norm {
+        public final String text;
+        public final int[] map;
+        Norm(String t, int[] m) { text = t; map = m; }
+        /** Raw substring covering normalized chars [start,end). */
+        public String rawSlice(String raw, int start, int end) {
+            if (start < 0) start = 0;
+            if (end > map.length) end = map.length;
+            if (start >= end || map.length == 0) return "";
+            int a = map[start];
+            int b = map[end - 1] + 1;
+            if (a < 0) a = 0;
+            if (b > raw.length()) b = raw.length();
+            if (a >= b) return "";
+            return raw.substring(a, b).trim();
+        }
+    }
+
+    private static boolean isDiacritic(char c) {
+        return (c >= 0x064B && c <= 0x0655) || c == 0x0670 || c == 0x0640;
+    }
+
+    private static char fold(char c) {
+        switch (c) {
+            case 'أ': case 'إ': case 'آ': case 'ٱ': case 'ٲ': case 'ٳ': return 'ا';
+            case 'ى': return 'ي';
+            case 'ة': return 'ه';
+            case 'ؤ': return 'و';
+            case 'ئ': return 'ي';
+            case 'گ': return 'ك';
+            case 'چ': return 'ج';
+            case 'ڤ': case 'ڨ': return 'ف';
+            case 'پ': return 'ب';
+            case '٠': return '0'; case '١': return '1'; case '٢': return '2';
+            case '٣': return '3'; case '٤': return '4'; case '٥': return '5';
+            case '٦': return '6'; case '٧': return '7'; case '٨': return '8'; case '٩': return '9';
+            default: return c;
+        }
+    }
+
+    private static boolean isPunct(char c) {
+        switch (c) {
+            case '?': case '؟': case '.': case ',': case '،': case '!': case '؛': case ';':
+            case ':': case '"': case '\'': case '«': case '»': case '(': case ')': case '-':
+            case '\u2014': case '\u2013': case '\n': case '\t': case '\r':
+                return true;
+            default: return false;
+        }
+    }
+
+    public static Norm norm(String src) {
+        if (src == null) src = "";
+        StringBuilder sb = new StringBuilder();
+        int[] tmp = new int[src.length() + 1];
+        int n = 0;
+        boolean lastSpace = true;
+        for (int i = 0; i < src.length(); i++) {
+            char c = src.charAt(i);
+            if (isDiacritic(c)) continue;
+            char o = fold(c);
+            if (o >= 'A' && o <= 'Z') o = (char) (o + 32);
+            if (isPunct(o)) o = ' ';
+            if (o == ' ') {
+                if (lastSpace) continue;
+                lastSpace = true;
+            } else {
+                lastSpace = false;
+            }
+            sb.append(o);
+            tmp[n++] = i;
+        }
+        int len = sb.length();
+        while (len > 0 && sb.charAt(len - 1) == ' ') len--;
+        sb.setLength(len);
+        int[] map = new int[len];
+        System.arraycopy(tmp, 0, map, 0, len);
+        return new Norm(sb.toString(), map);
+    }
+
+    public static String normText(String s) { return norm(s).text; }
+
+    public static int lev(String a, String b) {
+        int[] prev = new int[b.length() + 1];
+        int[] cur = new int[b.length() + 1];
+        for (int j = 0; j <= b.length(); j++) prev[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            cur[0] = i;
+            for (int j = 1; j <= b.length(); j++) {
+                int cost = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+                int v = Math.min(cur[j - 1] + 1, prev[j] + 1);
+                v = Math.min(v, prev[j - 1] + cost);
+                cur[j] = v;
+            }
+            int[] t = prev; prev = cur; cur = t;
+        }
+        return prev[b.length()];
+    }
+
+    /** Tolerant word comparison, used to survive speech-to-text slips. */
+    public static boolean near(String a, String b) {
+        if (a == null || b == null) return false;
+        if (a.equals(b)) return true;
+        if (a.length() < 3 || b.length() < 3) return false;
+        int d = lev(a, b);
+        int max = Math.max(a.length(), b.length());
+        if (max <= 5) return d <= 1;
+        if (max <= 9) return d <= 2;
+        return d <= 3;
+    }
+}

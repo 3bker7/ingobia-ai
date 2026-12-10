@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -e
+cd "$(dirname "$0")"
+export JAVA_HOME="$HOME/jdk"
+export PATH="$JAVA_HOME/bin:$PATH"
+SDK="$HOME/android-sdk"
+BT="$SDK/build-tools/34.0.0"
+JAR="$SDK/platforms/android-34/android.jar"
+rm -rf build
+mkdir -p build/gen build/classes build/dex
+"$BT/aapt2" compile --dir res -o build/res.zip
+"$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml build/res.zip \
+  --java build/gen --min-sdk-version 24 --target-sdk-version 34 --version-code 1 --version-name 1.0
+javac --release 11 -encoding UTF-8 -classpath "$JAR" -d build/classes $(find src build/gen -name '*.java')
+"$BT/d8" --release --min-api 24 --lib "$JAR" --output build/dex $(find build/classes -name '*.class')
+cp build/base.apk build/app-unsigned.apk
+( cd build/dex && zip -q ../app-unsigned.apk classes.dex )
+"$BT/zipalign" -f -p 4 build/app-unsigned.apk build/app-aligned.apk
+if [ ! -f keystore.jks ]; then
+  keytool -genkeypair -keystore keystore.jks -alias ingobiaai -keyalg RSA -keysize 2048 \
+    -validity 10950 -storepass ingobia2026 -keypass ingobia2026 \
+    -dname "CN=Ingobia AI, OU=Ingobia, O=Ingobia, L=Cairo, C=EG"
+fi
+"$BT/apksigner" sign --ks keystore.jks --ks-pass pass:ingobia2026 --key-pass pass:ingobia2026 \
+  --out ingobia-ai.apk build/app-aligned.apk
+"$BT/apksigner" verify --print-certs ingobia-ai.apk | head -4
+ls -lh ingobia-ai.apk

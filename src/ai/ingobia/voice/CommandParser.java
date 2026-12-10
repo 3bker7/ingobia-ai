@@ -1,0 +1,187 @@
+package ai.ingobia.voice;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Turns an Egyptian-Arabic transcript into one command.
+ * Deliberately grammar-first: no model, no network, just folding + word lists + a few rules.
+ */
+public final class CommandParser {
+
+    private static final String[] CALL_WORDS = {"اتصل", "اتصلي", "اتصال", "كلم", "كلمي", "رن", "رني", "كلمه", "اتصلو", "رنو",
+            "call", "dial", "ring", "phone"};
+    private static final String[] OPEN_WORDS = {"افتح", "فتح", "شغل", "شغلي", "open", "launch", "start", "run"};
+    private static final String[] CONNECTORS = {"علي", "لي", "ل", "ب", "با", "مع", "ع", "في", "الي", "رقم", "لو",
+            "to", "the", "a", "an", "on", "for", "please"};
+    private static final String[] STATUS_WORDS = {"حاله", "حالتي", "ستوري", "ستاتس", "ستاتوس", "ستات", "status", "story"};
+    private static final String[] WA_WORDS = {"واتس", "واتساب", "وتساب", "الواتس", "الواتساب", "whatsapp", "whats", "wa"};
+    private static final String[] PUBLISH_WORDS = {"انشر", "انزل", "نشر", "حط", "ارفع", "post", "publish", "upload"};
+    private static final String[] MSG_TRIGGERS = {"رساله", "مسج", "ابعت", "بعت", "بلغ", "قول", "send", "message", "tell", "text"};
+    private static final String[] BODY_MARKERS = {"يقول", "بتقول", "نصها", "فيها", "مكتوب", "انه", "ان", "بتاع", "عن",
+            "saying", "say", "that", "telling", "with", "text"};
+    private static final String[] SKIP_IN_STATUS = {"في", "علي", "بتاع", "جديده", "الجديده", "ع", "ال", "الجديد",
+            "on", "to", "for", "in", "the", "a"};
+
+    private static final class T {
+        String w;
+        int s, e;
+    }
+
+    private static List<T> tokens(String s) {
+        List<T> out = new ArrayList<T>();
+        int i = 0;
+        while (i < s.length()) {
+            while (i < s.length() && s.charAt(i) == ' ') i++;
+            int st = i;
+            while (i < s.length() && s.charAt(i) != ' ') i++;
+            if (i > st) {
+                T t = new T();
+                t.w = s.substring(st, i);
+                t.s = st;
+                t.e = i;
+                out.add(t);
+            }
+        }
+        return out;
+    }
+
+    private static boolean eq(String w, String... set) {
+        for (String x : set) if (w.equals(x)) return true;
+        return false;
+    }
+
+    private static boolean isWa(String w) { return eq(w, WA_WORDS); }
+
+    private static boolean isConnector(String w) { return eq(w, CONNECTORS); }
+
+    private static int find(List<T> ts, int from, String... words) {
+        for (int i = Math.max(0, from); i < ts.size(); i++) {
+            if (eq(ts.get(i).w, words)) return i;
+        }
+        return -1;
+    }
+
+    public static Command parse(String raw) {
+        Command c = new Command();
+        c.raw = raw == null ? "" : raw;
+        ArabicText.Norm n = ArabicText.norm(raw);
+        List<T> ts = tokens(n.text);
+        if (ts.isEmpty()) return c;
+
+        boolean hasWa = find(ts, 0, WA_WORDS) >= 0;
+        boolean publish = find(ts, 0, PUBLISH_WORDS) >= 0;
+        int statusIdx = find(ts, 0, STATUS_WORDS);
+        if (statusIdx >= 0 && (hasWa || publish)) {
+            parseStatus(c, n, ts, statusIdx);
+            return c;
+        }
+        int msgTrig = find(ts, 0, MSG_TRIGGERS);
+        boolean msgWord = find(ts, 0, "رساله", "مسج") >= 0;
+        boolean strongMsg = msgWord || eq(ts.get(msgTrig < 0 ? 0 : msgTrig).w, "قول", "بلغ", "send", "tell", "message", "text", "ابعت", "بعت");
+        if (msgTrig >= 0 && (hasWa || strongMsg)) {
+            parseMessage(c, n, ts);
+            return c;
+        }
+        int callIdx = find(ts, 0, CALL_WORDS);
+        if (callIdx >= 0) {
+            parseCall(c, n, ts, callIdx);
+            return c;
+        }
+        int openIdx = find(ts, 0, OPEN_WORDS);
+        if (openIdx >= 0) {
+            parseOpen(c, n, ts, openIdx);
+            return c;
+        }
+        return c;
+    }
+
+    private static void parseStatus(Command c, ArabicText.Norm n, List<T> ts, int stIdx) {
+        int i = stIdx + 1;
+        while (i < ts.size() && (isWa(ts.get(i).w) || eq(ts.get(i).w, SKIP_IN_STATUS))) i++;
+        c.type = Command.WA_STATUS;
+        if (i >= ts.size()) {
+            c.text = "";
+            return;
+        }
+        c.text = n.rawSlice(c.raw, ts.get(i).s, ts.get(ts.size() - 1).e).trim();
+    }
+
+    private static void parseCall(Command c, ArabicText.Norm n, List<T> ts, int callIdx) {
+        int i = callIdx + 1;
+        while (i < ts.size() && isConnector(ts.get(i).w)) i++;
+        if (i >= ts.size()) {
+            c.type = Command.CALL;
+            c.target = "";
+            return;
+        }
+        int start = ts.get(i).s;
+        String first = ts.get(i).w;
+        if (first.length() > 3 && first.startsWith("ب")) start += 1;
+        String name = n.rawSlice(c.raw, start, ts.get(ts.size() - 1).e).trim();
+        if (name.matches("[0-9+ ]+")) {
+            c.type = Command.DIAL;
+            c.target = name.replaceAll("[^0-9+]", "");
+            return;
+        }
+        c.type = Command.CALL;
+        c.target = name;
+    }
+
+    private static void parseOpen(Command c, ArabicText.Norm n, List<T> ts, int openIdx) {
+        int i = openIdx + 1;
+        while (i < ts.size() && isConnector(ts.get(i).w)) i++;
+        if (i >= ts.size()) {
+            c.type = Command.OPEN_APP;
+            c.target = "";
+            return;
+        }
+        String name = n.rawSlice(c.raw, ts.get(i).s, ts.get(ts.size() - 1).e).trim();
+        name = name.replaceAll("\\s+(برنامج|التطبيق|تطبيق|ابليكيشن)$", "").trim();
+        c.type = Command.OPEN_APP;
+        c.target = name;
+    }
+
+    private static void parseMessage(Command c, ArabicText.Norm n, List<T> ts) {
+        int trig = find(ts, 0, MSG_TRIGGERS);
+        int nameStart = -1;
+        for (int i = trig + 1; i < ts.size(); i++) {
+            String w = ts.get(i).w;
+            if (isWa(w) || eq(w, "رساله", "مسج", "message", "text", "علي", "في", "ب", "to", "the", "a", "an", "on", "please")) continue;
+            nameStart = i;
+            break;
+        }
+        c.type = Command.WA_MESSAGE;
+        if (nameStart < 0) {
+            c.target = "";
+            c.text = "";
+            return;
+        }
+        int markerIdx = -1;
+        for (int i = nameStart + 1; i < ts.size(); i++) {
+            if (eq(ts.get(i).w, "رساله", "مسج")) continue;
+            if (eq(ts.get(i).w, BODY_MARKERS)) {
+                markerIdx = i;
+                break;
+            }
+        }
+        int nameEnd = markerIdx >= 0 ? markerIdx : nameStart + 1;
+        int nameCharStart = ts.get(nameStart).s;
+        String firstTok = ts.get(nameStart).w;
+        if (firstTok.length() > 2 && firstTok.startsWith("ل")) nameCharStart += 1;
+        if (firstTok.length() > 2 && firstTok.startsWith("to")) nameCharStart += 2;
+        c.target = n.rawSlice(c.raw, nameCharStart, ts.get(nameEnd - 1).e).trim();
+        int bodyStart = markerIdx >= 0 ? ts.get(markerIdx).e : ts.get(nameEnd - 1).e;
+        c.text = n.rawSlice(c.raw, bodyStart, n.text.length()).trim();
+        String bodyNorm = ArabicText.normText(c.text);
+        String[] lead = {"علي الواتس", "علي الواتساب", "الواتس", "الواتساب", "واتس", "واتساب", "علي"};
+        for (String pre : lead) {
+            if (bodyNorm.startsWith(pre + " ")) {
+                bodyNorm = bodyNorm.substring(pre.length() + 1).trim();
+                int cut = ArabicText.norm(c.text).map[0] + (c.text.length() - bodyNorm.length());
+                c.text = c.text.substring(Math.min(cut, c.text.length())).trim();
+                break;
+            }
+        }
+    }
+}

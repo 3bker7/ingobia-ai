@@ -1,0 +1,543 @@
+package ai.ingobia.voice;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.util.List;
+
+public class MainActivity extends Activity implements VoiceEngine.Listener {
+
+    private static final int CREAM = 0xFFF6F0E4;
+    private static final int INK = 0xFF141414;
+    private static final int CARD = 0xFF1D1D1D;
+    private static final int MUTED = 0xFF7A7364;
+    private static final int SOFT = 0xFFFFFFFF;
+    private static final int LINE = 0xFFE2D9C6;
+    private static final int GOOD = 0xFF2E7D5B;
+    private static final int BAD = 0xFFB03A2E;
+    private static final int REQ_PERMS = 1001;
+
+    private TextView statusView;
+    private TextView logView;
+    private TextView micLabel;
+    private TextView permView;
+    private TextView langButton;
+    private TextView engineView;
+    private EditText input;
+    private VoiceEngine voice;
+    private boolean listening;
+    private String language = "ar-EG";
+    private final StringBuilder logBuf = new StringBuilder();
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        voice = new VoiceEngine(this, this);
+        setContentView(buildUi());
+        askPermissions();
+        setStatus("جاهز — اضغط المايك وقول أمرك");
+        updateEngine();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        updatePerms();
+    }
+
+    @Override protected void onDestroy() {
+        if (voice != null) voice.destroy();
+        super.onDestroy();
+    }
+
+    // ---------- UI ----------
+
+    private int dp(int v) {
+        return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private GradientDrawable box(int color, int radius, int stroke) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color);
+        g.setCornerRadius(dp(radius));
+        if (stroke != 0) g.setStroke(dp(1), stroke);
+        return g;
+    }
+
+    private TextView label(String s, int size, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+        return t;
+    }
+
+    private LinearLayout.LayoutParams lp(int w, int h, int top, int bottom) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h);
+        p.topMargin = dp(top);
+        p.bottomMargin = dp(bottom);
+        return p;
+    }
+
+    private View buildUi() {
+        ScrollView sc = new ScrollView(this);
+        sc.setBackgroundColor(CREAM);
+        sc.setFillViewport(true);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setPadding(dp(18), dp(26), dp(18), dp(34));
+        sc.addView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        root.addView(label("إنجوبيا AI", 30, INK, true));
+        TextView sub = label("تحكم في تليفونك بصوتك — شغال من غير نت", 14, MUTED, false);
+        sub.setPadding(0, dp(4), 0, dp(16));
+        root.addView(sub);
+
+        // main voice card
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(box(CARD, 26, 0));
+        card.setPadding(dp(18), dp(22), dp(18), dp(22));
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+
+        card.addView(label("اضغط واتكلم", 13, 0xFFBDB6A6, false));
+
+        final android.widget.ImageView mic = new android.widget.ImageView(this);
+        mic.setImageResource(R.drawable.mic);
+        mic.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        mic.setPadding(dp(26), dp(26), dp(26), dp(26));
+        mic.setBackground(box(SOFT, 100, 0));
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(dp(96), dp(96));
+        mlp.topMargin = dp(12);
+        card.addView(mic, mlp);
+        mic.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { toggleListen(); }
+        });
+
+        micLabel = label("اسمع", 17, SOFT, true);
+        micLabel.setGravity(Gravity.CENTER);
+        micLabel.setPadding(0, dp(10), 0, 0);
+        card.addView(micLabel);
+
+        statusView = label("جاهز", 15, 0xFFEDE7D9, false);
+        statusView.setGravity(Gravity.CENTER);
+        statusView.setPadding(0, dp(8), 0, 0);
+        card.addView(statusView);
+
+        root.addView(card, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 14));
+
+        // typed input
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+
+        input = new EditText(this);
+        input.setHint("أو اكتب الأمر هنا");
+        input.setTextSize(15);
+        input.setTextColor(INK);
+        input.setHintTextColor(0xFF9C9584);
+        input.setBackground(box(SOFT, 16, LINE));
+        input.setPadding(dp(14), dp(10), dp(14), dp(10));
+        input.setSingleLine(true);
+        input.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+        row.addView(input, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView go = label("نفّذ", 15, SOFT, true);
+        go.setGravity(Gravity.CENTER);
+        go.setBackground(box(INK, 16, 0));
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(dp(74), dp(48));
+        glp.leftMargin = dp(8);
+        row.addView(go, glp);
+        go.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                String s = input.getText().toString().trim();
+                if (s.length() > 0) runCommand(s);
+            }
+        });
+
+        root.addView(row, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 16));
+
+        // language
+        LinearLayout langRow = new LinearLayout(this);
+        langRow.setOrientation(LinearLayout.HORIZONTAL);
+        langRow.setGravity(Gravity.CENTER_VERTICAL);
+        langRow.addView(label("لغة السماع:", 13, MUTED, false));
+        langButton = label("عربي", 13, INK, true);
+        langButton.setGravity(Gravity.CENTER);
+        langButton.setBackground(box(SOFT, 12, LINE));
+        langButton.setPadding(dp(14), dp(8), dp(14), dp(8));
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        llp.leftMargin = dp(8);
+        langRow.addView(langButton, llp);
+        langButton.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (language.equals("ar-EG")) {
+                    language = "en-US";
+                    langButton.setText("English");
+                } else {
+                    language = "ar-EG";
+                    langButton.setText("عربي");
+                }
+                if (voice != null) voice.setLanguage(language);
+                appendLog("لغة السماع: " + (language.equals("ar-EG") ? "عربي" : "English"));
+            }
+        });
+        root.addView(langRow, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 6));
+
+        engineView = label("", 12, MUTED, false);
+        engineView.setPadding(0, 0, 0, 12);
+        root.addView(engineView);
+
+        // examples
+        root.addView(label("أمثلة — دوس على أي واحد", 13, MUTED, true));
+        String[] examples = {
+            "اتصل على محمود",
+            "افتح واتساب",
+            "انشر حالة صلي على النبي",
+            "ابعت واتس لمحمود يقول أنا في الطريق",
+            "open instagram",
+            "call Mahmoud"
+        };
+        for (int i = 0; i < examples.length; i++) {
+            final String ex = examples[i];
+            TextView chip = label(ex, 14, INK, false);
+            chip.setBackground(box(SOFT, 14, LINE));
+            chip.setPadding(dp(14), dp(11), dp(14), dp(11));
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { runCommand(ex); }
+            });
+            root.addView(chip, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 6, 0));
+        }
+
+        // permissions card
+        LinearLayout permCard = new LinearLayout(this);
+        permCard.setOrientation(LinearLayout.VERTICAL);
+        permCard.setBackground(box(SOFT, 22, LINE));
+        permCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+        permCard.addView(label("الصلاحيات", 14, INK, true));
+        permView = label("", 13, MUTED, false);
+        permView.setPadding(0, dp(8), 0, dp(10));
+        permCard.addView(permView);
+
+        TextView acc = label("تشغيل صلاحية نشر الحالة", 14, SOFT, true);
+        acc.setGravity(Gravity.CENTER);
+        acc.setBackground(box(INK, 14, 0));
+        acc.setPadding(dp(12), dp(12), dp(12), dp(12));
+        acc.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                    setStatus("فعّل «إنجوبيا AI» من قائمة خدمات الوصول");
+                } catch (Throwable t) {
+                    setStatus("افتح الإعدادات > إمكانية الوصول > إنجوبيا AI");
+                }
+            }
+        });
+        permCard.addView(acc, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 8));
+
+        TextView micPerm = label("إذن المايك وجهات الاتصال", 14, INK, true);
+        micPerm.setGravity(Gravity.CENTER);
+        micPerm.setBackground(box(CREAM, 14, LINE));
+        micPerm.setPadding(dp(12), dp(12), dp(12), dp(12));
+        micPerm.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { askPermissions(); }
+        });
+        permCard.addView(micPerm, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 8));
+
+        TextView voiceSettings = label("إعدادات الصوت واللغة", 14, INK, true);
+        voiceSettings.setGravity(Gravity.CENTER);
+        voiceSettings.setBackground(box(CREAM, 14, LINE));
+        voiceSettings.setPadding(dp(12), dp(12), dp(12), dp(12));
+        voiceSettings.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS));
+                } catch (Throwable t) {
+                    try { startActivity(new Intent(Settings.ACTION_SETTINGS)); } catch (Throwable t2) { }
+                }
+            }
+        });
+        permCard.addView(voiceSettings, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
+
+        root.addView(permCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 16));
+
+        root.addView(label("آخر الخطوات", 12, MUTED, true));
+        logView = label("", 11, MUTED, false);
+        logView.setTypeface(Typeface.MONOSPACE);
+        logView.setPadding(0, dp(6), 0, 0);
+        root.addView(logView);
+
+        return sc;
+    }
+
+    // ---------- voice ----------
+
+    private void toggleListen() {
+        if (listening) {
+            voice.stop();
+            setStatus("وقفت السماع");
+            return;
+        }
+        voice.setLanguage(language);
+        voice.start();
+        setStatus("بسمعك...");
+    }
+
+    public void onListening(boolean on) {
+        listening = on;
+        micLabel.setText(on ? "بسمع..." : "اسمع");
+    }
+
+    public void onPartial(String text) {
+        statusView.setText(text);
+    }
+
+    public void onProblem(String message) {
+        setStatus(message);
+        appendLog("خطأ: " + message);
+    }
+
+    public void onResults(List<String> candidates) {
+        if (candidates == null || candidates.isEmpty()) {
+            setStatus("مسمعتش حاجة");
+            return;
+        }
+        String heard = candidates.get(0);
+        appendLog("سمعت: " + heard);
+        Command chosen = null;
+        for (int i = 0; i < candidates.size(); i++) {
+            Command c = CommandParser.parse(candidates.get(i));
+            if (c.type != Command.UNKNOWN) {
+                chosen = c;
+                heard = candidates.get(i);
+                break;
+            }
+        }
+        if (chosen == null) {
+            setStatus("مفهمتش: " + heard);
+            return;
+        }
+        execute(chosen, heard);
+    }
+
+    // ---------- commands ----------
+
+    private void runCommand(String raw) {
+        appendLog("كتبت: " + raw);
+        Command c = CommandParser.parse(raw);
+        if (c.type == Command.UNKNOWN) {
+            setStatus("مش فاهم الأمر — جرب: اتصل على محمود");
+            return;
+        }
+        execute(c, raw);
+    }
+
+    private void execute(Command c, String heard) {
+        switch (c.type) {
+            case Command.CALL: doCall(c.target); break;
+            case Command.DIAL: doDial(c.target); break;
+            case Command.OPEN_APP: doOpen(c.target); break;
+            case Command.WA_STATUS: doStatus(c.text); break;
+            case Command.WA_MESSAGE: doMessage(c.target, c.text); break;
+            default: setStatus("مش فاهم الأمر");
+        }
+    }
+
+    private void doCall(String name) {
+        if (name == null || name.trim().length() == 0) {
+            setStatus("قول اسم مين أعمل له اتصال");
+            return;
+        }
+        Contacts.P p = Contacts.find(this, name);
+        if (p == null) {
+            setStatus("مش لاقي «" + name + "» في جهات الاتصال");
+            return;
+        }
+        if (checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
+            setStatus("محتاج إذن الاتصال الأول");
+            askPermissions();
+            return;
+        }
+        try {
+            Intent i = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(p.number)));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+            setStatus("بتكلم " + p.name);
+            appendLog("اتصال: " + p.name + " — " + p.number);
+        } catch (Throwable t) {
+            setStatus("مش قادر أعمل اتصال: " + t.getClass().getSimpleName());
+        }
+    }
+
+    private void doDial(String number) {
+        try {
+            Intent i = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number)));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+            setStatus("فتحت الرقم " + number);
+        } catch (Throwable t) {
+            setStatus("مش قادر أفتح الرقم");
+        }
+    }
+
+    private void doOpen(String name) {
+        if (name == null || name.trim().length() == 0) {
+            setStatus("قول اسم التطبيق");
+            return;
+        }
+        AppIndex.Hit h = AppIndex.resolve(this, name);
+        if (h == null) {
+            setStatus("مش لاقي تطبيق «" + name + "» على التليفون");
+            return;
+        }
+        try {
+            startActivity(h.intent);
+            setStatus("فتحت " + h.label);
+            appendLog("فتحت تطبيق: " + h.label);
+        } catch (Throwable t) {
+            setStatus("مش قادر أفتح «" + name + "»");
+        }
+    }
+
+    private void doStatus(String text) {
+        if (text == null || text.trim().length() == 0) {
+            setStatus("قول النص اللي عايز تنشره بعد كلمة «حالة»");
+            return;
+        }
+        if (!WhatsAppStatusService.ready()) {
+            setStatus("محتاج تفعّل صلاحية «نشر الحالة» من الكارت اللي تحت");
+            appendLog("خدمة الوصول مش مفعّلة");
+            return;
+        }
+        appendLog("بنشر حالة: " + text);
+        setStatus("بنشر الحالة...");
+        WhatsAppStatusService service = WhatsAppStatusService.instance();
+        if (service == null) {
+            setStatus("خدمة الوصول مش جاهزة، جرب تاني");
+            return;
+        }
+        service.postStatus(text, new WhatsAppStatusService.Callback() {
+            public void onStep(final String message) {
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        appendLog("• " + message);
+                        setStatus(message);
+                    }
+                });
+            }
+            public void onDone(final boolean ok, final String message) {
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        setStatus(message);
+                        appendLog((ok ? "تم: " : "وقف: ") + message);
+                    }
+                });
+            }
+        });
+    }
+
+    private void doMessage(String name, String text) {
+        if (name == null || name.trim().length() == 0) {
+            setStatus("قول لمين أبعت الرسالة");
+            return;
+        }
+        Contacts.P p = Contacts.find(this, name);
+        if (p == null) {
+            setStatus("مش لاقي «" + name + "» في جهات الاتصال");
+            return;
+        }
+        if (!Wa.installed(this)) {
+            setStatus("واتساب مش متسطب على التليفون");
+            return;
+        }
+        boolean ok = Wa.openChat(this, p.number, text == null ? "" : text);
+        if (ok) {
+            setStatus(text == null || text.length() == 0
+                    ? "فتحت شات " + p.name
+                    : "جهزت الرسالة لـ " + p.name + " — دوس إرسال");
+            appendLog("واتساب: " + p.name + " — " + p.number);
+        } else {
+            setStatus("مش قادر أفتح واتساب");
+        }
+    }
+
+    // ---------- permissions ----------
+
+    private void askPermissions() {
+        java.util.ArrayList<String> need = new java.util.ArrayList<String>();
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.RECORD_AUDIO);
+        if (checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.CALL_PHONE);
+        if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.READ_CONTACTS);
+        if (!need.isEmpty()) requestPermissions(need.toArray(new String[0]), REQ_PERMS);
+    }
+
+    private boolean granted(String p) {
+        return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean accessibilityOn() {
+        try {
+            String flat = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            if (flat == null) return false;
+            String me = getPackageName() + "/" + WhatsAppStatusService.class.getName();
+            return flat.contains(me);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private void updateEngine() {
+        if (engineView == null) return;
+        boolean onDevice = VoiceEngine.onDeviceAvailable(this);
+        engineView.setText(onDevice
+                ? "محرك الصوت: على الجهاز ✓ — بيشتغل من غير نت"
+                : "محرك الصوت: جوجل (ممكن يحتاج نت) — نزّل العربي أوفلاين من إعدادات الصوت");
+    }
+
+    private void updatePerms() {
+        updateEngine();
+        StringBuilder sb = new StringBuilder();
+        sb.append(granted(Manifest.permission.RECORD_AUDIO) ? "✓" : "✗").append(" المايك\n");
+        sb.append(granted(Manifest.permission.READ_CONTACTS) ? "✓" : "✗").append(" جهات الاتصال\n");
+        sb.append(granted(Manifest.permission.CALL_PHONE) ? "✓" : "✗").append(" الاتصال\n");
+        sb.append(accessibilityOn() ? "✓" : "✗").append(" نشر الحالة (خدمة الوصول)");
+        permView.setText(sb.toString());
+        permView.setTextColor(granted(Manifest.permission.RECORD_AUDIO) && granted(Manifest.permission.READ_CONTACTS) ? GOOD : BAD);
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        updatePerms();
+        setStatus("الصلاحيات اتحدثت");
+    }
+
+    // ---------- small helpers ----------
+
+    private void setStatus(String s) {
+        if (statusView != null) statusView.setText(s);
+    }
+
+    private void appendLog(String s) {
+        logBuf.insert(0, s + "\n");
+        String all = logBuf.toString();
+        if (all.length() > 1200) all = all.substring(0, 1200);
+        if (logView != null) logView.setText(all);
+    }
+}
