@@ -26,6 +26,8 @@ public class VoiceEngine {
     private SpeechRecognizer rec;
     private String language = "ar-EG";
     private boolean onDevice = false;
+    private boolean busy = false;
+    private boolean ignoreClientError = false;
 
     public VoiceEngine(Context c, Listener l) {
         ctx = c;
@@ -58,12 +60,18 @@ public class VoiceEngine {
             public void onBeginningOfSpeech() { }
             public void onRmsChanged(float v) { }
             public void onBufferReceived(byte[] b) { }
-            public void onEndOfSpeech() { listener.onListening(false); }
+            public void onEndOfSpeech() { busy = false; listener.onListening(false); }
             public void onError(int e) {
+                busy = false;
                 listener.onListening(false);
+                if (e == SpeechRecognizer.ERROR_CLIENT && ignoreClientError) {
+                    ignoreClientError = false;
+                    return;
+                }
                 listener.onProblem(explain(e));
             }
             public void onResults(Bundle b) {
+                busy = false;
                 listener.onListening(false);
                 ArrayList<String> list = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                 if (list == null || list.isEmpty()) {
@@ -109,11 +117,13 @@ public class VoiceEngine {
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, ctx.getPackageName());
         i.putExtra("android.speech.extra.LANGUAGE_SWITCH_ALLOWED", true);
-        try {
-            rec.cancel();
-        } catch (Throwable ignored) { }
+        if (busy) {
+            ignoreClientError = true;
+            try { rec.cancel(); } catch (Throwable ignored) { }
+        }
         try {
             rec.startListening(i);
+            busy = true;
             listener.onListening(true);
         } catch (Throwable t) {
             listener.onProblem("محرك الصوت مش متاح على الجهاز");
@@ -122,6 +132,7 @@ public class VoiceEngine {
 
     public void stop() {
         try { if (rec != null) rec.stopListening(); } catch (Throwable ignored) { }
+        busy = false;
         listener.onListening(false);
     }
 
