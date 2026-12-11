@@ -280,6 +280,105 @@ public class WhatsAppStatusService extends AccessibilityService {
         }
     }
 
+    // ---- the walk loop: one decision at a time, on a timer, with a watchdog and real choices ----
+
+    private boolean walking;
+    private long walkStartedAt;
+    private long lastPressAt = -1;
+    private int walkRetries;
+    private AppMap walkMap;
+
+    /** The map as it stands on this phone, or an empty one when nothing has been captured yet. */
+    private AppMap loadMap() {
+        try {
+            java.io.File f = new java.io.File(getFilesDir(), "appmap.tsv");
+            if (!f.exists()) return new AppMap();
+            return AppMap.decode(new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8"));
+        } catch (Throwable t) {
+            return new AppMap();
+        }
+    }
+
+    /**
+     * Walks toward one goal in one app, deciding through Walk on every tick: settle, press, retry, or stop
+     * and offer him the choices. It never stops silently: every ending goes through the callback with words.
+     */
+    public void walk(final String pkg, final String goal, final String said, final Callback cb) {
+        if (walking) { cb.onDone(false, "فيه مشية شغالة بالفعل"); return; }
+        walking = true;
+        walkMap = loadMap();
+        walkStartedAt = System.currentTimeMillis();
+        lastPressAt = -1;
+        walkRetries = 0;
+        handler.post(new Runnable() { public void run() { walkTick(pkg, goal, said, cb); } });
+    }
+
+    private void walkTick(final String pkg, final String goal, final String said, final Callback cb) {
+        if (!walking) return;
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) {
+            Trail.add(this, "المشي: مفيش شاشة — بستنى");
+            handler.postDelayed(new Runnable() { public void run() { walkTick(pkg, goal, said, cb); } }, 400);
+            return;
+        }
+        String now = root.getPackageName() == null ? "" : root.getPackageName().toString();
+        java.util.List<MapBuild.Captured> captured = new java.util.ArrayList<MapBuild.Captured>();
+        collect(root, captured, 0);
+        java.util.List<AppMap.Node> nodes = new java.util.ArrayList<AppMap.Node>();
+        for (int i = 0; i < captured.size(); i++) {
+            MapBuild.Captured c = captured.get(i);
+            nodes.add(new AppMap.Node(c.label, c.id, c.kind, ""));
+        }
+        String sig = Signature.of(now, Signature.anchors(nodes));
+        long sincePress = lastPressAt < 0 ? -1 : System.currentTimeMillis() - lastPressAt;
+        long stepElapsed = System.currentTimeMillis() - walkStartedAt;
+        Walk.Decision d = Walk.decide(walkMap, goal, said, now, sig, sincePress, stepElapsed, walkRetries);
+        Trail.add(this, "المشي: " + d.toString());
+        if (d.code == Walk.WAIT) {
+            handler.postDelayed(new Runnable() { public void run() { walkTick(pkg, goal, said, cb); } }, 300);
+            return;
+        }
+        if (d.code == Walk.PRESS) {
+            AccessibilityNodeInfo target = findOne(root, d.node.label);
+            if (target == null) {
+                walking = false;
+                cb.onDone(false, "مش لاقي «" + d.node.label + "» على الشاشة دي");
+                return;
+            }
+            boolean ok = target.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+            lastPressAt = System.currentTimeMillis();
+            note(ok ? "دست على «" + d.node.label + "»" : "مقدرتش أدوس");
+            handler.postDelayed(new Runnable() { public void run() { walkTick(pkg, goal, said, cb); } }, Walk.SETTLE_MS);
+            return;
+        }
+        if (d.code == Walk.RETRY) {
+            walkRetries++;
+            walkStartedAt = System.currentTimeMillis();
+            lastPressAt = -1;
+            handler.postDelayed(new Runnable() { public void run() { walkTick(pkg, goal, said, cb); } }, 500);
+            return;
+        }
+        if (d.code == Walk.DONE) {
+            walking = false;
+            cb.onDone(true, "وصلت");
+            return;
+        }
+        // ASK: the two real choices, on the screen, never a silent stop
+        walking = false;
+        ChooseNext.ask(this, d.say, pkg);
+        cb.onDone(false, d.say);
+    }
+
+    private AccessibilityNodeInfo findOne(AccessibilityNodeInfo root, String label) {
+        java.util.List<AccessibilityNodeInfo> hits = new java.util.ArrayList<AccessibilityNodeInfo>();
+        findLabel(root, label, hits, 0);
+        if (hits.size() != 1) return null;   // none, or more than one: never a guess
+        AccessibilityNodeInfo n = hits.get(0);
+        if (n.isClickable()) return n;
+        AccessibilityNodeInfo up = n.getParent();
+        return up != null && up.isClickable() ? up : null;
+    }
+
     /** The tree walk: only things that can be pressed or typed into, with their label and id. */
     private void collect(AccessibilityNodeInfo n, java.util.List<MapBuild.Captured> out, int depth) {
         if (n == null || depth > 25 || out.size() >= MapBuild.MAX_LABELS_PER_SCREEN) return;
