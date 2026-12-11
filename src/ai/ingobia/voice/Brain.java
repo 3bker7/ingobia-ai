@@ -17,7 +17,7 @@ public final class Brain {
 
     /** The only verbs a model may ask for. Everything else is refused. */
     private static final String[] ALLOWED = {
-        Action.CALL, Action.OPEN, Action.STATUS, Action.SEND, Action.PUBLISH_POST, Action.SEARCH, Action.ASK
+        Action.CALL, Action.OPEN, Action.STATUS, Action.SEND, Action.SEARCH, Action.ASK, Action.SAY
     };
 
     public static final class Proposal {
@@ -26,8 +26,14 @@ public final class Brain {
         public final String why;
         /** True when a person must press a button before this happens. */
         public final boolean needsConfirm;
+        /** Every step the model proposed, in order; a single action is a plan of one. */
+        public final List<Action> steps;
         Proposal(boolean ok, Action action, String why, boolean needsConfirm) {
+            this(ok, action, why, needsConfirm, null);
+        }
+        Proposal(boolean ok, Action action, String why, boolean needsConfirm, List<Action> steps) {
             this.ok = ok; this.action = action; this.why = why; this.needsConfirm = needsConfirm;
+            this.steps = steps == null ? new ArrayList<Action>() : steps;
         }
     }
 
@@ -63,7 +69,13 @@ public final class Brain {
         String target = Json.str(root, "target", "").trim();
         if (verb.length() == 0) return refuse("مفيش فعل");
         if (!allowed(verb)) return refuse("فعل مش مسموح: " + verb);
-        boolean needsTarget = !Action.STATUS.equals(verb) && !Action.ASK.equals(verb);
+        if (Action.ASK.equals(verb)) {
+            // the model says it does not know: its question goes to the screen, and nothing runs
+            String question = Json.str(root, "question", "");
+            if (question.length() == 0) question = "مش فاهم — قول تاني بطريقة تانية";
+            return new Proposal(true, new Action(Action.ASK, Grammar.clean(question), null), "", true);
+        }
+        boolean needsTarget = !Action.STATUS.equals(verb);
         if (target.length() == 0 && needsTarget) return refuse("مفيش هدف");
         List<String> args = new ArrayList<String>();
         List<Object> raw = Json.arr(Json.obj(root).get("args"));
@@ -77,9 +89,105 @@ public final class Brain {
         return new Proposal(true, new Action(verb, target, args), "", needsConfirm(verb));
     }
 
+    /** What the app can actually do, as the model is told it. Anything else is refused. */
+    public static String[] capabilities() {
+        return new String[]{
+            "CALL — اتصل بحد من جهات الاتصال باسمه",
+            "OPEN — افتح برنامج بالاسم",
+            "STATUS — انشر حالة واتساب بنص",
+            "SEND — افتح واتساب لحد بنص (المستخدم هو اللي يدوس إرسال)",
+            "SEARCH — دوّر جوه برنامج على كلمة",
+            "SAY — رد بالكلام بس، من غير أي تنفيذ"
+        };
+    }
+
+    /**
+     * The wider shape: the model may answer with several steps, or with words only. Every step is
+     * checked against the capability list; an unknown verb refuses the whole plan rather than half of it.
+     */
+    public static Proposal parsePlan(String reply) {
+        if (reply == null || reply.trim().length() == 0) return refuse("رد فاضي");
+        int start = reply.indexOf('{');
+        int arrayStart = reply.indexOf('[');
+        if (start < 0 && arrayStart < 0) return refuse("الرد مش فيه أمر");
+        Object root;
+        if (arrayStart >= 0 && (start < 0 || arrayStart < start)) {
+            int end = reply.lastIndexOf(']');
+            if (end <= arrayStart) return refuse("الرد مش مكتمل");
+            root = Json.parse(reply.substring(arrayStart, end + 1));
+        } else {
+            int end = reply.lastIndexOf('}');
+            if (end <= start) return refuse("الرد مش مكتمل");
+            root = Json.parse(reply.substring(start, end + 1));
+        }
+        if (root == null) return refuse("الرد مش مفهوم");
+
+        List<Object> items = new ArrayList<Object>();
+        if (root instanceof List) items.addAll(Json.arr(root));
+        else items.add(root);
+        if (items.isEmpty()) return refuse("الرد فاضي");
+
+        List<Action> actions = new ArrayList<Action>();
+        for (int i = 0; i < items.size(); i++) {
+            Object o = items.get(i);
+            String verb = Json.str(o, "verb", "").trim().toUpperCase();
+            String target = Json.str(o, "target", "").trim();
+            if (verb.length() == 0) return refuse("خطوة من غير فعل");
+            if (!allowed(verb)) return refuse("فعل مش مسموح: " + verb);
+            if (Action.SAY.equals(verb)) {
+                String words = Json.str(o, "text", "");
+                if (words.length() == 0) words = Json.str(o, "say", "");
+                return new Proposal(true, new Action(Action.SAY, Grammar.clean(words), null), "", false);
+            }
+            if (Action.ASK.equals(verb)) {
+                String q = Json.str(o, "question", "");
+                if (q.length() == 0) q = "مش فاهم — قول تاني بطريقة تانية";
+                return new Proposal(true, new Action(Action.ASK, Grammar.clean(q), null), "", false);
+            }
+            List<String> args = new ArrayList<String>();
+            List<Object> raw = Json.arr(Json.obj(o).get("args"));
+            for (int j = 0; j < raw.size(); j++) {
+                Object v = raw.get(j);
+                if (v instanceof String) args.add(Grammar.clean((String) v));
+            }
+            boolean needsTarget = !Action.STATUS.equals(verb);
+            if (target.length() == 0 && needsTarget) return refuse("خطوة من غير هدف");
+            if (Action.STATUS.equals(verb) && (args.isEmpty() || args.get(0).length() == 0)) return refuse("حالة من غير نص");
+            actions.add(new Action(verb, target, args));
+            if (actions.size() >= 5) break;      // a plan longer than five steps is not this app
+        }
+        if (actions.isEmpty()) return refuse("مفيش خطوات");
+        return new Proposal(true, actions.get(0), "", true, actions);
+    }
+
     private static Proposal refuse(String why) {
         Diagnostics.add("brain", "", "", 0, "refused", why);
         return new Proposal(false, null, why, true);
+    }
+
+    /** The wider prompt: the real capability list, one or more steps, words-only answers allowed. */
+    public static String planPrompt(List<String> appNames, String said) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("أنت عقل تطبيق على تليفون. تقدر تعمل الحاجات دي بس: ");
+        String[] caps = capabilities();
+        for (int i = 0; i < caps.length; i++) {
+            if (i > 0) sb.append(" | ");
+            sb.append(caps[i]);
+        }
+        sb.append(". رد بـJSON بس. أمر واحد: {\"verb\":\"...\",\"target\":\"...\",\"args\":[\"...\"]}. ")
+          .append("أكتر من خطوة: [{...},{...}] بالترتيب. لو مش محتاج تنفيذ رد {\"verb\":\"SAY\",\"text\":\"...\"}. ")
+          .append("لو مش فاهم رد {\"verb\":\"ASK\",\"question\":\"...\"}. ")
+          .append("ممنوع تخترع أسماء أو أرقام: الهدف اسم زي ما المستخدم قاله. ");
+        if (appNames != null && !appNames.isEmpty()) {
+            sb.append("البرامج على التليفون: ");
+            for (int i = 0; i < appNames.size() && i < 40; i++) {
+                if (i > 0) sb.append("، ");
+                sb.append(appNames.get(i));
+            }
+            sb.append(". ");
+        }
+        sb.append("كلام المستخدم: «").append(said == null ? "" : said).append("»");
+        return sb.toString();
     }
 
     /** What the model is asked. Short, one line, and it says plainly that prose is not an answer. */

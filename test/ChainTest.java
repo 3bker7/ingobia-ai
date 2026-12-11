@@ -61,6 +61,8 @@ public class ChainTest {
                 phrases.add("افتح " + name);
                 phrases.add("ادخل " + name);
             }
+        } else if ("none".equals(mode)) {
+            phrases = new ArrayList<String>();      // open recogniser: no grammar at all
         } else {
             boolean both = "both".equals(mode);
             if (both) {

@@ -66,6 +66,10 @@ public final class BrainRun {
         }
         step(c, r, "فهمت: " + p.action.line());
 
+        if (Action.ASK.equals(p.action.verb)) {
+            done(c, r, "الموديل بيسأل: " + p.action.target);
+            return;
+        }
         String name = "";
         String number = "";
         String resolved = p.action.target;
@@ -89,8 +93,9 @@ public final class BrainRun {
         }
 
         final String what = Actions.describe(p.action, name, number);
-        if (!p.needsConfirm) {
-            // only opening an app runs without the button
+        if (!p.needsConfirm || Action.CALL.equals(p.action.verb) || Action.STATUS.equals(p.action.verb)) {
+            // opening an app has no button, and a call or a status has the app's own confirmation
+            // screen (ConfirmCall / ConfirmStatus): one confirmation, never two in a row
             execute(c, p.action, resolved, name, number, r);
             return;
         }
@@ -110,17 +115,39 @@ public final class BrainRun {
         }
     }
 
-    /** Runs the confirmed action through the paths the app already had. */
-    static void execute(Context c, Action a, String target, String name, String number, Report r) {
-        Command cmd = Actions.toCommand(a, target, number);
+    /** Runs the confirmed action through the paths the app already had, and says what really happened. */
+    static void execute(final Context c, final Action a, String target, String name, String number, final Report r) {
+        final Command cmd = Actions.toCommand(a, target, number);
         if (cmd == null) { done(c, r, "الأمر ده مش مدعوم للتنفيذ"); return; }
+        if (!permissionsOk(c, a, r)) return;
         Trail.add(c, "تنفيذ من العقل: " + a.line());
         Runner.execute(c, cmd, new Runner.Sink() {
-            public void say(String message) { }
-            public void log(String line) { }
-            public void done(boolean ok, String message) { }
+            public void say(String message) { step(c, r, message); }
+            public void log(String line) { Trail.add(c, "العقل: " + line); }
+            public void done(boolean ok, String message) { BrainRun.done(c, r, message); }
         });
-        done(c, r, "اتنفذ: " + Actions.describe(a, name, number));
+    }
+
+    /** The brain button lives on a screen where Runner's own permission request has nobody to ask. */
+    static boolean permissionsOk(Context c, Action a, Report r) {
+        if (Action.CALL.equals(a.verb)) {
+            if (c.checkSelfPermission(android.Manifest.permission.CALL_PHONE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                done(c, r, "إذن الاتصال مقفول — افتح الإعدادات واسمحله");
+                return false;
+            }
+            if (c.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                done(c, r, "إذن جهات الاتصال مقفول — افتح الإعدادات واسمحله");
+                return false;
+            }
+        }
+        if (Action.SEND.equals(a.verb)) {
+            AppDictionary.Answer wa = Apps.resolve(c, "واتساب");
+            if (wa == null || !wa.opens()) {
+                done(c, r, "واتساب مش متسطب على التليفون");
+                return false;
+            }
+        }
+        return true;
     }
 
     private static void step(Context c, Report r, String line) {

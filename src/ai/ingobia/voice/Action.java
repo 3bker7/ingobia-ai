@@ -18,6 +18,7 @@ public final class Action {
     public static final String PUBLISH_POST = "PUBLISH_POST";
     public static final String SEARCH = "SEARCH";
     public static final String ASK = "ASK";
+    public static final String SAY = "SAY";
 
     public final String verb;
     public final String target;

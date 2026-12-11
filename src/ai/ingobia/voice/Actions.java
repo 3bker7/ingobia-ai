@@ -61,7 +61,9 @@ public final class Actions {
         if (Action.SEND.equals(a.verb)) {
             String who = resolvedName == null || resolvedName.length() == 0 ? a.target : resolvedName;
             String body = a.arg(0);
-            return "هتبعت رسالة لـ«" + who + "»" + (body.length() == 0 ? "" : " تقول: «" + body + "»");
+            // the app opens WhatsApp with the words in the box; the sending is still his
+            return "هفتح واتساب لـ«" + who + "» بالنص" + (body.length() == 0 ? "" : ": «" + body + "»")
+                    + " — وانت اللي هتدوس إرسال";
         }
         if (Action.SEARCH.equals(a.verb)) {
             return "هيدور على «" + a.arg(0) + "» جوه «" + a.target + "»";

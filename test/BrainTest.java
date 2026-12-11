@@ -31,8 +31,9 @@ public class BrainTest {
         Brain.Proposal send = Brain.parse("{\"verb\":\"SEND\",\"target\":\"ماما\",\"args\":[\"جاي\"]}");
         ok(send.ok && send.needsConfirm, "confirm: sending a message waits for the button");
 
+        // no execution path exists for a post yet, so the verb is not accepted at all
         Brain.Proposal post = Brain.parse("{\"verb\":\"PUBLISH_POST\",\"target\":\"facebook\",\"args\":[\"بوست\"]}");
-        ok(post.ok && post.needsConfirm, "confirm: publishing a post waits for the button");
+        ok(!post.ok, "refuse: a post is refused until it has a path -> " + post.why);
 
         Brain.Proposal bad1 = Brain.parse("{\"verb\":\"DELETE_ALL\",\"target\":\"x\"}");
         ok(!bad1.ok && bad1.why.length() > 0, "refuse: an unknown verb is refused with a reason -> " + bad1.why);
@@ -44,8 +45,9 @@ public class BrainTest {
         ok(!bad4.ok, "refuse: prose instead of JSON");
         Brain.Proposal bad5 = Brain.parse("");
         ok(!bad5.ok, "refuse: an empty answer");
-        Brain.Proposal ask = Brain.parse("{\"verb\":\"ASK\"}");
+        Brain.Proposal ask = Brain.parse("{\"verb\":\"ASK\",\"question\":\"تقصد مين؟\"}");
         ok(ask.ok && Action.ASK.equals(ask.action.verb) && ask.needsConfirm, "ask: the model may say it does not know");
+        ok("تقصد مين؟".equals(ask.action.target), "ask: its question is kept for the screen -> " + ask.action.target);
 
         // prose around the object is tolerated, because small models like to explain themselves
         Brain.Proposal wrapped = Brain.parse("تمام، الأمر: {\"verb\":\"CALL\",\"target\":\"سارة\"} شكرًا");
@@ -73,6 +75,9 @@ public class BrainTest {
                 "screen: a call shows the name and number");
         ok(ai.ingobia.voice.Actions.describe(new Action(Action.OPEN, "com.facebook.lite", null), "فيسبوك لايت", "").contains("فيسبوك لايت"),
                 "screen: an app shows its own name");
+        String sendLine = ai.ingobia.voice.Actions.describe(new Action(Action.SEND, "ماما", args), "ماما", "");
+        ok(sendLine.contains("هفتح واتساب") && sendLine.contains("وانت اللي هتدوس إرسال"),
+                "screen: sending says it opens WhatsApp and he still sends -> " + sendLine);
         ok(ai.ingobia.voice.Actions.toCommand(new Action(Action.CALL, "محمود", null), "محمود", "0100").type == 1,
                 "command: a call becomes the call command the app already runs");
 
