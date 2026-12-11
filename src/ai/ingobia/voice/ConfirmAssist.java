@@ -61,6 +61,8 @@ public final class ConfirmAssist extends Activity {
         yes.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 String said = AssistRun.run(ConfirmAssist.this, kind, at, what);
+                if (said != null && said.startsWith("مقدرتش")) Notice.failed(said);
+                else Notice.result(said);
                 Speak.say(ConfirmAssist.this, said);
                 Trail.add(ConfirmAssist.this, "المساعد: " + said);
                 finish();
@@ -74,6 +76,7 @@ public final class ConfirmAssist extends Activity {
         no.setPadding(24, 30, 24, 30);
         no.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
+                Notice.result(AssistRun.CANCELLED);
                 Speak.say(ConfirmAssist.this, AssistRun.CANCELLED);
                 Trail.add(ConfirmAssist.this, "المساعد: اتلغى");
                 finish();
@@ -81,6 +84,7 @@ public final class ConfirmAssist extends Activity {
         });
         root.addView(no, lp());
         setContentView(root);
+        Notice.waiting();
     }
 
     private LinearLayout.LayoutParams lp() {

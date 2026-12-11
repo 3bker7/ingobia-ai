@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -30,6 +32,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
     private TextView status;
     private TextView heard;
     private TextView diag;
+    private TextView notice;
     private TextView action;
     private TextView skip;
     private TextView stop;
@@ -40,12 +43,30 @@ public class Home extends Activity implements VoiceEngine.Listener {
     private boolean listening;
     private long lastTap;
     private int activeSession = -1;
+    private final Handler noticeHandler = new Handler(Looper.getMainLooper());
+    private final Runnable noticeHide = new Runnable() {
+        public void run() {
+            if (notice != null) {
+                notice.setText("");
+                notice.setVisibility(View.GONE);
+            }
+        }
+    };
+    /** The centre line, driven from anywhere in the app through Notice. */
+    private final Notice.Screen noticeScreen = new Notice.Screen() {
+        public void notice(final String text, final long hideAfterMs) {
+            runOnUiThread(new Runnable() {
+                public void run() { showNotice(text, hideAfterMs); }
+            });
+        }
+    };
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         live = this;
         voice = new VoiceEngine(this, this);
         setContentView(build());
+        Notice.attach(noticeScreen);
         AppIndex.warm(this);
         Apps.cleanOldLearnedNames(this);
         if (Pack.ready(this)) {
@@ -59,6 +80,8 @@ public class Home extends Activity implements VoiceEngine.Listener {
     }
 
     @Override protected void onDestroy() {
+        Notice.detach(noticeScreen);
+        noticeHandler.removeCallbacksAndMessages(null);
         if (live == this) live = null;
         if (voice != null) voice.destroy();
         super.onDestroy();
@@ -123,6 +146,25 @@ public class Home extends Activity implements VoiceEngine.Listener {
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(84));
         slp.bottomMargin = dp(10);
         root.addView(stopBtn, slp);
+
+        // the centre notice: what is running, that he must press, or how it ended. It replaces itself
+        // and clears after a few seconds, so it never becomes a second status line that has to be read.
+        notice = new TextView(this);
+        notice.setText("");
+        notice.setTextSize(22);
+        notice.setTextColor(CREAM);
+        notice.setGravity(Gravity.CENTER);
+        notice.setPadding(dp(14), dp(12), dp(14), dp(12));
+        GradientDrawable nbg = new GradientDrawable();
+        nbg.setShape(GradientDrawable.RECTANGLE);
+        nbg.setCornerRadius(dp(16));
+        nbg.setColor(INK);
+        notice.setBackground(nbg);
+        notice.setVisibility(View.GONE);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        nlp.bottomMargin = dp(10);
+        root.addView(notice, nlp);
 
         status = new TextView(this);
         status.setText("جاهز");
@@ -381,14 +423,36 @@ public class Home extends Activity implements VoiceEngine.Listener {
     }
 
     private void execute(Command c) {
+        Notice.running(c);
         Runner.execute(this, c, new Runner.Sink() {
-            public void say(String message) { setStatus(message); }
+            public void say(String message) {
+                setStatus(message);
+                Notice.result(message);
+            }
             public void log(String line) { }
-            public void done(boolean ok, String message) { setStatus(message); }
+            public void done(boolean ok, String message) {
+                setStatus(message);
+                if (ok) Notice.result(message);
+                else Notice.failed(message);
+            }
         });
     }
 
     // ---------- helpers ----------
+
+    /** One line in the middle, replaced in place; a finished line clears itself. */
+    private void showNotice(String text, long hideAfterMs) {
+        if (notice == null) return;
+        noticeHandler.removeCallbacks(noticeHide);
+        if (text == null || text.trim().length() == 0) {
+            notice.setText("");
+            notice.setVisibility(View.GONE);
+            return;
+        }
+        notice.setText(text);
+        notice.setVisibility(View.VISIBLE);
+        if (hideAfterMs > 0) noticeHandler.postDelayed(noticeHide, hideAfterMs);
+    }
 
     public void setStatus(String s) {
         if (status != null) status.setText(s);

@@ -134,6 +134,7 @@ public final class PlanRun {
 
     /** Walks the confirmed plan. Runs off the main thread; the last thing it does is speak the outcome. */
     public static void run(final Context c, final Plan plan) {
+        Notice.begin(plan.steps.size() == 1 ? plan.steps.get(0).line : plan.steps.size() + " خطوات");
         Thread t = new Thread(new Runnable() {
             public void run() {
                 int total = plan.steps.size();
@@ -145,6 +146,7 @@ public final class PlanRun {
                         String line = "وقفت عند الخطوة " + (i + 1) + " من " + total + ": " + s.line
                                 + " — " + why + (left > 0 ? " والباقي ماتنفذش" : "");
                         Trail.add(c, "الخطة: " + line);
+                        Notice.failed(line);
                         Speak.say(c, line);
                         return;
                     }
@@ -155,6 +157,7 @@ public final class PlanRun {
                         : (total == 1 ? "خلصت: " + plan.steps.get(0).line
                         : "خلصت الـ" + total + " خطوات كلها");
                 Trail.add(c, "الخطة: " + done);
+                Notice.result(done);
                 Speak.say(c, done);
             }
         });

@@ -28,6 +28,7 @@ public class ConfirmCall extends Activity {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private String number = "";
+    private String who = "";
     private boolean dialled;
 
     @Override protected void onCreate(Bundle b) {
@@ -35,13 +36,16 @@ public class ConfirmCall extends Activity {
         String name = getIntent().getStringExtra(EXTRA_NAME);
         number = getIntent().getStringExtra(EXTRA_NUMBER);
         if (name == null) name = "";
+        who = name;
         if (number == null) number = "";
         if (number.replaceAll("[^0-9+]", "").length() < 4) {
+            Notice.failed("مفيش رقم");
             setContentView(build(name, "مفيش رقم"));
             handler.postDelayed(new Runnable() { public void run() { finish(); } }, 4000L);
             return;
         }
         setContentView(build(name, number));
+        Notice.waiting();
         Speak.say(this, "هتتكلم مع " + name + "؟");
         handler.postDelayed(new Runnable() {
             public void run() {
@@ -138,6 +142,7 @@ public class ConfirmCall extends Activity {
         if (req == REQ_CALL) {
             if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) doDial();
             else {
+                Notice.failed("من غير اذن الاتصال مش هعرف اتصل");
                 Speak.say(this, "من غير اذن الاتصال مش هعرف اتصل");
                 finish();
             }
@@ -151,7 +156,9 @@ public class ConfirmCall extends Activity {
             Intent i = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(number)));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
+            Notice.result(who.length() == 0 ? "بتتكلم" : "بتتكلم مع " + who);
         } catch (Throwable t) {
+            Notice.failed("مش قادر اعمل اتصال");
             Speak.say(this, "مش قادر اعمل اتصال");
         }
         finish();

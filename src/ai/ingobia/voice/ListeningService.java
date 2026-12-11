@@ -307,6 +307,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         saveNotes(n);
                     }
                     setNote(answer.say);
+                    Notice.result(answer.say);
                     Speak.say(this, answer.say);
                     Trail.add(this, "المساعد: " + answer.say);
                     busy = false;
@@ -318,6 +319,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     startActivity(ConfirmAssist.intent(this, answer.confirm, answer.kind, answer.at, Clock.text(said)));
                 } catch (Throwable ignored) { }
                 setNote(answer.confirm);
+                Notice.waiting();
                 Speak.say(this, answer.confirm);
                 Trail.add(this, "المساعد محتاج تأكيد: " + answer.confirm);
                 busy = false;
@@ -542,6 +544,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private void run(final Command c) {
         busy = true;
         vibrate();
+        Notice.running(c);
         // the voice path gets the same two numbers as the buttons: heard to first word, and to the result
         final long t0 = System.currentTimeMillis();
         final boolean[] firstSaid = {false};
@@ -555,6 +558,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Trail.add(ListeningService.this, "الصوت: أول رد بعد " + ms + " مللي");
                 }
                 setNote(message);
+                Notice.result(message);
             }
             public void log(String line) { }
             public void done(boolean ok, String message) {
@@ -567,6 +571,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 Diagnostics.add("voice", c.typeName(), message, ms, ok ? "result" : "failed", message);
                 Trail.add(ListeningService.this, "الصوت: النتيجة بعد " + ms + " مللي — " + message);
                 setNote(message);
+                if (ok) Notice.result(message);
+                else Notice.failed(message);
                 busy = false;
                 scheduleRetry(300);
             }

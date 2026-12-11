@@ -31,6 +31,7 @@ public class ConfirmStatus extends Activity {
         String text = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_TEXT);
         if (text == null || text.trim().length() == 0) { finish(); return; }
         setContentView(build(text));
+        Notice.waiting();
         Speak.say(this, "هتنشر الحالة دي؟");
         handler.postDelayed(new Runnable() {
             public void run() { if (!posted) finish(); }
@@ -85,6 +86,7 @@ public class ConfirmStatus extends Activity {
                 handler.removeCallbacksAndMessages(null);
                 WhatsAppStatusService service = WhatsAppStatusService.instance();
                 if (service == null) {
+                    Notice.failed("الحالة محتاجة إذن");
                     Speak.say(ConfirmStatus.this, "الحالة محتاجة إذن");
                     finish();
                     return;
@@ -92,6 +94,8 @@ public class ConfirmStatus extends Activity {
                 service.postStatus(text, new WhatsAppStatusService.Callback() {
                     public void onStep(String message) { Trail.add(ConfirmStatus.this, "حالة: " + message); }
                     public void onDone(boolean ok, String message) {
+                        if (ok) Notice.result(message);
+                        else Notice.failed(message);
                         Speak.say(ConfirmStatus.this, message);
                         Trail.add(ConfirmStatus.this, "حالة: " + message);
                         finish();
@@ -109,7 +113,10 @@ public class ConfirmStatus extends Activity {
         no.setTextColor(0xFF6B6B6B);
         no.setPadding(dp(16), dp(16), dp(16), dp(16));
         no.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { finish(); }
+            public void onClick(View v) {
+                Notice.result("مفيش حالة اتنشرت");
+                finish();
+            }
         });
         LinearLayout.LayoutParams lpNo = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lpNo.topMargin = dp(10);

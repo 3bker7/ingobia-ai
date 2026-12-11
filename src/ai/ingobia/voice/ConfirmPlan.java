@@ -34,12 +34,14 @@ public class ConfirmPlan extends Activity {
         String text = in == null ? "" : in.getStringExtra(EXTRA_TEXT);
         if (text == null || text.length() == 0) { finish(); return; }
         setContentView(build(text));
+        Notice.waiting();
         Speak.say(this, text);
         handler.postDelayed(new Runnable() {
             public void run() {
                 if (ran) return;
                 ran = true;
                 Pending.cancel(getIntent() == null ? null : getIntent().getStringExtra(EXTRA_ID));
+                Notice.result("مفيش حاجة اتعملت");
                 finish();
             }
         }, AUTO_CLOSE_MS);
@@ -106,6 +108,7 @@ public class ConfirmPlan extends Activity {
                 if (plan == null) {
                     // expired, already used, or a different plan than the one on screen
                     go.setText("خلص وقتها — قولها تاني");
+                    Notice.failed("الشاشة دي خلص وقتها — قولها تاني");
                     Speak.say(ConfirmPlan.this, "الشاشة دي خلص وقتها — قولها تاني");
                     return;
                 }
