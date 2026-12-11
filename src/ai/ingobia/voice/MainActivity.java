@@ -570,8 +570,8 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
         if (engineView == null) return;
         boolean onDevice = VoiceEngine.onDeviceAvailable(this);
         engineView.setText(onDevice
-                ? "محرك الصوت: على الجهاز ✓ — بيشتغل من غير نت"
-                : "محرك الصوت: جوجل (ممكن يحتاج نت) — نزّل العربي أوفلاين من إعدادات الصوت");
+                ? "محرك الصوت: محرك التليفون — بيشتغل أوفلاين لو حزمة العربي متسطبة، ولو مش متسطبة هيحتاج نت"
+                : "محرك الصوت: جوجل — محتاج نت، أو نزّل العربي أوفلاين من إعدادات الصوت");
     }
 
     private void updatePerms() {

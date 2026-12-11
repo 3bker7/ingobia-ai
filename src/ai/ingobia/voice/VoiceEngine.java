@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -30,6 +32,18 @@ public class VoiceEngine {
     private boolean ignoreClientError = false;
     private boolean networkFallback = false;
     private boolean retriedNetwork = false;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+
+    /** If the recogniser never answers at all, stop waiting instead of looking frozen. */
+    private final Runnable watchdog = new Runnable() {
+        public void run() {
+            if (!busy) return;
+            busy = false;
+            try { if (rec != null) rec.cancel(); } catch (Throwable ignored) { }
+            listener.onListening(false);
+            listener.onProblem("محرك الصوت ماردّش — دوس تاني");
+        }
+    };
 
     public VoiceEngine(Context c, Listener l) {
         ctx = c;
@@ -62,9 +76,10 @@ public class VoiceEngine {
             public void onBeginningOfSpeech() { }
             public void onRmsChanged(float v) { }
             public void onBufferReceived(byte[] b) { }
-            public void onEndOfSpeech() { busy = false; listener.onListening(false); }
+            public void onEndOfSpeech() { busy = false; ui.removeCallbacks(watchdog); listener.onListening(false); }
             public void onError(int e) {
                 busy = false;
+                ui.removeCallbacks(watchdog);
                 listener.onListening(false);
                 if (e == SpeechRecognizer.ERROR_CLIENT && ignoreClientError) {
                     ignoreClientError = false;
@@ -83,6 +98,7 @@ public class VoiceEngine {
             }
             public void onResults(Bundle b) {
                 busy = false;
+                ui.removeCallbacks(watchdog);
                 listener.onListening(false);
                 ArrayList<String> list = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                 if (list == null || list.isEmpty()) {
@@ -135,6 +151,8 @@ public class VoiceEngine {
         try {
             rec.startListening(i);
             busy = true;
+            ui.removeCallbacks(watchdog);
+            ui.postDelayed(watchdog, 15000L);
             listener.onListening(true);
         } catch (Throwable t) {
             listener.onProblem("محرك الصوت مش متاح على الجهاز");
@@ -142,12 +160,14 @@ public class VoiceEngine {
     }
 
     public void stop() {
+        ui.removeCallbacks(watchdog);
         try { if (rec != null) rec.stopListening(); } catch (Throwable ignored) { }
         busy = false;
         listener.onListening(false);
     }
 
     public void destroy() {
+        ui.removeCallbacks(watchdog);
         try { if (rec != null) rec.destroy(); } catch (Throwable ignored) { }
         rec = null;
     }
