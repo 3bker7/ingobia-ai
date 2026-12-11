@@ -1492,24 +1492,57 @@ public class MainActivity extends Activity {
         return card;
     }
 
-    /** ممنوح / مرفوض / مرفوض نهائي — said plainly, with the button that can change it. */
+    /**
+     * The state line comes from a real read, not from the permission check alone: the same one-row query
+     * the command runs, off the main thread, so this card and the home screen can never disagree.
+     */
     private void refreshCallLogState() {
         if (callLogState == null) return;
         boolean on = granted(Manifest.permission.READ_CALL_LOG);
         boolean asked = getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("calllog_asked", false);
-        if (on) {
-            callLogState.setText("الحالة: ممنوح ✓");
-            callLogState.setTextColor(GOOD);
-        } else if (asked && !shouldShowRequestPermissionRationale(Manifest.permission.READ_CALL_LOG)) {
-            callLogState.setText("الحالة: مرفوض نهائي — افتح إعدادات البرنامج واسمحه من هناك");
-            callLogState.setTextColor(BAD);
-        } else if (asked) {
-            callLogState.setText("الحالة: مرفوض — تقدر تسمحه من الزرار");
-            callLogState.setTextColor(BAD);
-        } else {
-            callLogState.setText("الحالة: لسه ماتطلبش");
-            callLogState.setTextColor(MUTED);
+        if (!on) {
+            if (asked && !shouldShowRequestPermissionRationale(Manifest.permission.READ_CALL_LOG)) {
+                callLogState.setText("الحالة: مرفوض نهائي — افتح إعدادات البرنامج واسمحه من هناك");
+                callLogState.setTextColor(BAD);
+            } else if (asked) {
+                callLogState.setText("الحالة: مرفوض — تقدر تسمحه من الزرار");
+                callLogState.setTextColor(BAD);
+            } else {
+                callLogState.setText("الحالة: لسه ماتطلبش");
+                callLogState.setTextColor(MUTED);
+            }
+            return;
         }
+        callLogState.setText("الحالة: ممنوح — بنجرب نقرا…");
+        callLogState.setTextColor(MUTED);
+        new Thread(new Runnable() {
+            public void run() {
+                String line = "";
+                int color = GOOD;
+                android.database.Cursor cur = null;
+                try {
+                    cur = getContentResolver().query(android.provider.CallLog.Calls.CONTENT_URI,
+                            new String[]{android.provider.CallLog.Calls.DATE},
+                            null, null, android.provider.CallLog.Calls.DATE + " DESC");
+                    line = cur == null ? "الحالة: ممنوح — والقراءة رجّعت مفيش" : "الحالة: ممنوح — والقراءة شغالة ✓";
+                } catch (Throwable t) {
+                    color = BAD;
+                    String why = t.getClass().getSimpleName() + (t.getMessage() == null ? "" : ": " + t.getMessage());
+                    line = "الحالة: ممنوح — والقراءة فشلت: " + why;
+                } finally {
+                    if (cur != null) try { cur.close(); } catch (Throwable ignored) { }
+                }
+                final String lineOut = line;
+                final int c2 = color;
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        if (callLogState == null) return;
+                        callLogState.setText(lineOut);
+                        callLogState.setTextColor(c2);
+                    }
+                });
+            }
+        }).start();
     }
 
     /** True while the app is the one changing a field, so its own edits do not look like his. */

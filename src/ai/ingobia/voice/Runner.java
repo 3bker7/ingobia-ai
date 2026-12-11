@@ -319,6 +319,7 @@ public final class Runner {
                     System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS);
             String line = kind + who + " — " + ago;
             sink.say(line);
+            sink.log("آخر مكالمة: اتقرأت (النوع " + type + ")");
             sink.log("سجل المكالمات: " + line);
             Speak.say(ctx, line);
         } catch (Throwable t) {
@@ -360,7 +361,8 @@ public final class Runner {
             } while (cur.moveToNext() && n < 5);
             String line = sb.toString();
             sink.say(line);
-            sink.log(line);
+            // the log keeps the count, never who called him: he forwards this log to someone else
+            sink.log("مكالمات فايتة: " + n);
             Speak.say(ctx, line);
         } catch (Throwable t) {
             // the permission was granted to get this far, so this is the read itself failing
