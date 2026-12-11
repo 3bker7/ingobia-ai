@@ -11,7 +11,10 @@ import ai.ingobia.voice.Clock;
 import ai.ingobia.voice.TaskState;
 import ai.ingobia.voice.Habits;
 import ai.ingobia.voice.IntentModel;
+import ai.ingobia.voice.MapBuild;
+import ai.ingobia.voice.Navigate;
 import ai.ingobia.voice.Registry;
+import ai.ingobia.voice.Signature;
 import ai.ingobia.voice.Notes;
 import ai.ingobia.voice.When;
 import ai.ingobia.voice.Lexicon;
@@ -302,6 +305,54 @@ public class PartsTest {
                     "registry: confidence is split honestly -> verified " + reg.count("verified-doc")
                             + ", plausible " + reg.count("plausible"));
         }
+
+        // the screen signature: ours, stable for the same screen, different when the screen changes
+        java.util.List<AppMap.Node> anchorsA = new java.util.ArrayList<AppMap.Node>();
+        anchorsA.add(new AppMap.Node("الملف الشخصي", "id1", "CLICK", ""));
+        anchorsA.add(new AppMap.Node("بحث", "id2", "EDIT", ""));
+        String sigA = Signature.of("com.facebook.katana", Signature.anchors(anchorsA));
+        java.util.List<AppMap.Node> anchorsB = new java.util.ArrayList<AppMap.Node>(anchorsA);
+        java.util.Collections.reverse(anchorsB);   // same screen, nodes in a different order
+        t(sigA.equals(Signature.of("com.facebook.katana", Signature.anchors(anchorsB))),
+                "signature: node order does not change the screen's identity");
+        java.util.List<AppMap.Node> anchorsC = new java.util.ArrayList<AppMap.Node>(anchorsA);
+        anchorsC.add(new AppMap.Node("إشعارات", "id3", "CLICK", ""));
+        t(!sigA.equals(Signature.of("com.facebook.katana", Signature.anchors(anchorsC))),
+                "signature: a different screen has a different signature");
+        t(!sigA.equals(Signature.of("com.instagram.android", Signature.anchors(anchorsA))),
+                "signature: the same nodes in another app are another screen");
+        t(sigA.startsWith("s1-"), "signature: the hash format is ours and versioned -> " + sigA);
+
+        // the recorder's builder: a capture becomes a map entry, capped, and an empty capture is refused
+        java.util.List<MapBuild.Captured> capture = new java.util.ArrayList<MapBuild.Captured>();
+        capture.add(new MapBuild.Captured("الملف الشخصي", "com.facebook.katana:id/profile", "CLICK"));
+        capture.add(new MapBuild.Captured("بحث", "com.facebook.katana:id/search", "EDIT"));
+        AppMap.Screen built = MapBuild.screen("com.facebook.katana", "الرئيسية", capture);
+        t(built != null && built.nodes.size() == 2, "recorder: a capture becomes a screen with its nodes");
+        t(built != null && built.signature.equals(Signature.of("com.facebook.katana", Signature.anchors(built.nodes))),
+                "recorder: the screen carries our signature, computed from the capture");
+        java.util.List<MapBuild.Captured> many = new java.util.ArrayList<MapBuild.Captured>();
+        for (int i = 0; i < MapBuild.MAX_LABELS_PER_SCREEN + 15; i++) many.add(new MapBuild.Captured("زر " + i, "id" + i, "CLICK"));
+        t(MapBuild.screen("com.x", "كثيرة", many).nodes.size() == MapBuild.MAX_LABELS_PER_SCREEN,
+                "recorder: learned labels are capped per screen");
+        t(MapBuild.screen("com.x", "فاضية", new java.util.ArrayList<MapBuild.Captured>()) == null,
+                "recorder: an empty capture is refused, not stored");
+        t(!MapBuild.fresh(1000, 1000 + MapBuild.LABEL_TTL_MS + 1), "recorder: an old learned label is dropped");
+
+        // the navigator: the next node toward a destination, or a refusal with the exact words
+        AppMap nm = new AppMap();
+        AppMap.Screen home = new AppMap.Screen("com.facebook.katana", "sig-home", "الرئيسية");
+        home.add(new AppMap.Node("الملف الشخصي", "id1", "CLICK", "sig-profile"));
+        home.add(new AppMap.Node("بحث", "id2", "EDIT", ""));
+        nm.add(home);
+        Navigate.Move go = Navigate.next(nm, "com.facebook.katana", "sig-home", "profile", "بروفايلي");
+        t(go.go() && "الملف الشخصي".equals(go.press.label), "navigate: «بروفايلي» finds the profile button");
+        t("UNKNOWN_SCREEN".equals(Navigate.next(nm, "com.facebook.katana", "sig-other", "profile", "بروفايلي").code),
+                "navigate: an unknown screen stops the walk instead of guessing");
+        t("NODE_NOT_FOUND".equals(Navigate.next(nm, "com.facebook.katana", "sig-home", "status", "ستوري").code),
+                "navigate: a node that is not on the screen is refused, not invented");
+        t("NOT_A_BUTTON".equals(Navigate.next(nm, "com.facebook.katana", "sig-home", "search", "بحث").code),
+                "navigate: an edit field is not pressed as a button");
 
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
