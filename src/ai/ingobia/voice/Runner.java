@@ -24,13 +24,31 @@ public final class Runner {
 
     // ---- one rule: nothing is dialled without the confirmation screen ----
     static final int REQ_CONTACTS = 51;
+    static final int REQ_CALLLOG = 52;
 
     public static void onPermissionAnswer(Context ctx, int req, int[] res) {
         boolean ok = res != null && res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
-        if (!ok) Speak.say(ctx, "الاذن مرفوض");
+        if (!ok) {
+            waitingCmd = null;
+            waitingSink = null;
+            Speak.say(ctx, "من غير الاذن مش هينفع");
+            return;
+        }
+        if (waitingCmd != null && waitingSink != null) {
+            final Command c = waitingCmd;
+            final Sink sink = waitingSink;
+            waitingCmd = null;
+            waitingSink = null;
+            execute(ctx, c, sink);
+        }
     }
 
-    private static void ask(Context ctx, String perm, int code, String why) {
+    private static Command waitingCmd;
+    private static Sink waitingSink;
+
+    private static void ask(Context ctx, Command c, Sink sink, String perm, int code, String why) {
+        waitingCmd = c;
+        waitingSink = sink;
         Speak.say(ctx, why);
         Home h = Home.live;
         if (h != null) {
@@ -91,7 +109,10 @@ public final class Runner {
             return;
         }
         if (ctx.checkSelfPermission(Manifest.permission.READ_CONTACTS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            ask(ctx, Manifest.permission.READ_CONTACTS, REQ_CONTACTS, "محتاج اذن جهات الاتصال");
+            Command again = new Command();
+            again.type = Command.CALL;
+            again.target = name;
+            ask(ctx, again, sink, Manifest.permission.READ_CONTACTS, REQ_CONTACTS, "محتاج جهات الاتصال");
             return;
         }
         Contacts.Match m = Contacts.find2(ctx, name);
@@ -151,9 +172,9 @@ public final class Runner {
     }
 
     private static void status(Context ctx, String text, final Sink sink) {
-        if (text == null || text.trim().length() == 0) { sink.say("قول النص اللي عايز تنشره بعد كلمة «حالة»"); return; }
+        if (text == null || text.trim().length() == 0) { sink.say("مفيش نص"); return; }
         WhatsAppStatusService service = WhatsAppStatusService.instance();
-        if (service == null) { sink.say("محتاج تفعّل صلاحية نشر الحالة من إعدادات إمكانية الوصول"); return; }
+        if (service == null) { sink.say("الحالة محتاجة إذن"); return; }
         sink.log("بنشر حالة: " + text);
         sink.say("بنشر الحالة...");
         service.postStatus(text, new WhatsAppStatusService.Callback() {
@@ -163,15 +184,15 @@ public final class Runner {
     }
 
     private static void message(Context ctx, String name, String text, Sink sink) {
-        if (name == null || name.trim().length() == 0) { sink.say("قول لمين أبعت الرسالة"); return; }
+        if (name == null || name.trim().length() == 0) { sink.say("مفيش اسم"); return; }
         Contacts.Match m2 = Contacts.find2(ctx, name);
         if (m2 == null) { sink.say("مش لاقي «" + name + "» في جهات الاتصال"); return; }
-        if (m2.ambiguous) { sink.say("فيه أكتر من واحد قريب من «" + name + "» — قول الاسم بالكامل"); return; }
+        if (m2.ambiguous) { sink.say("أكتر من واحد بنفس الاسم"); return; }
         Contacts.P p = m2.p;
         if (!Wa.installed(ctx)) { sink.say("واتساب مش متسطب على التليفون"); return; }
         boolean ok = Wa.openChat(ctx, p.number, text == null ? "" : text);
         if (ok) {
-            sink.say(text == null || text.length() == 0 ? "فتحت شات " + p.name : "جهزت الرسالة لـ " + p.name + " — دوس إرسال");
+            sink.say(text == null || text.length() == 0 ? "فتحت شات " + p.name : "جهزت الرسالة لـ " + p.name);
             sink.log("واتساب: " + p.name + " — " + p.number);
         } else {
             sink.say("مش قادر أفتح واتساب");
@@ -180,7 +201,9 @@ public final class Runner {
 
     private static void lastCall(Context ctx, Sink sink) {
         if (!allowed(ctx, Manifest.permission.READ_CALL_LOG)) {
-            sink.say("محتاج إذن سجل المكالمات من البرنامج");
+            Command again = new Command();
+            again.type = Command.LAST_CALL;
+            ask(ctx, again, sink, Manifest.permission.READ_CALL_LOG, REQ_CALLLOG, "محتاج سجل المكالمات");
             return;
         }
         android.database.Cursor cur = null;
@@ -217,7 +240,9 @@ public final class Runner {
 
     private static void missedCalls(Context ctx, Sink sink) {
         if (!allowed(ctx, Manifest.permission.READ_CALL_LOG)) {
-            sink.say("محتاج إذن سجل المكالمات من البرنامج");
+            Command again = new Command();
+            again.type = Command.MISSED_CALLS;
+            ask(ctx, again, sink, Manifest.permission.READ_CALL_LOG, REQ_CALLLOG, "محتاج سجل المكالمات");
             return;
         }
         android.database.Cursor cur = null;

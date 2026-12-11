@@ -37,6 +37,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
     private VoiceEngine voice;
     private boolean listening;
     private long lastTap;
+    private int activeSession = -1;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -213,13 +214,14 @@ public class Home extends Activity implements VoiceEngine.Listener {
         voice.setLanguage("ar-EG");
         setStatus("بسمعك...");
         voice.start();
+        activeSession = voice.session();
     }
 
     @Override public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
         super.onRequestPermissionsResult(req, perms, res);
         if (req == 41) {
             if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) startListening();
-            else say("من غير إذن المايك مش هقدر أسمعك");
+            else say("محتاج المايك");
         } else {
             Runner.onPermissionAnswer(this, req, res);
         }
@@ -239,6 +241,16 @@ public class Home extends Activity implements VoiceEngine.Listener {
         heard.setText("");
     }
 
+    /**
+     * The one gate every result passes: it must come from the session this screen opened,
+     * while the app is silent, and it must not be the app's own words.
+     */
+    public static boolean accepts(int sessionAtStart, int currentSession, boolean muted, String text) {
+        if (sessionAtStart < 0 || sessionAtStart != currentSession) return false;
+        if (muted) return false;
+        return !Echo.reject(text);
+    }
+
     /** Nothing on the home screen may be a paragraph. */
     private String shorten(String m) {
         if (m == null) return "حصلت مشكلة";
@@ -252,12 +264,11 @@ public class Home extends Activity implements VoiceEngine.Listener {
 
     public void onResults(List<String> candidates) {
         if (candidates == null || candidates.isEmpty()) {
-            setStatus("مسمعتش حاجة");
+            setStatus("مش سامعك");
             return;
         }
         String said = candidates.get(0);
-        if (!listening) { return; }   // only a live microphone session may produce a command
-        if (SpeechGate.muted() || Echo.reject(said)) {
+        if (!accepts(activeSession, voice.session(), SpeechGate.muted(), said)) {
             setStatus("مش سامعك");
             heard.setText("");
             return;
@@ -299,8 +310,10 @@ public class Home extends Activity implements VoiceEngine.Listener {
     }
 
     private void showDownload() {
-        boolean partial = Pack.sizeOnDisk(this) > 0;
-        setStatus(partial ? "نزّل 7 من 30.7 ميجا — هيكمّل" : "الحزمة 30.7 ميجا — مرة واحدة بس");
+        long have = Pack.sizeOnDisk(this);
+        boolean partial = have > 0;
+        setStatus(partial ? ("نزّل " + (have / 1048576) + " من 30.7 ميجا — هيكمّل")
+                : "الحزمة 30.7 ميجا — مرة واحدة بس");
         if (action != null) {
             action.setText(partial ? "كمّل" : "نزّل");
             action.setVisibility(View.VISIBLE);

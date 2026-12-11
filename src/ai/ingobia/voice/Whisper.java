@@ -20,11 +20,18 @@ public final class Whisper {
 
     public static boolean available() { return load(); }
 
+    private static String openedPath;
+
+    /** Loading the model costs a second and 30 MB of memory, so it happens once per path. */
     public static boolean open(String modelPath) {
         if (!load()) return false;
+        if (modelPath != null && modelPath.equals(openedPath)) return true;
         try {
-            return nativeInit(modelPath) == 1;
+            boolean ok = nativeInit(modelPath) == 1;
+            openedPath = ok ? modelPath : null;
+            return ok;
         } catch (Throwable t) {
+            openedPath = null;
             return false;
         }
     }
@@ -39,6 +46,7 @@ public final class Whisper {
     }
 
     public static void close() {
+        openedPath = null;
         if (!load()) return;
         try { nativeFree(); } catch (Throwable ignored) { }
     }

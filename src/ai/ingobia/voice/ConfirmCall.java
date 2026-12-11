@@ -36,6 +36,11 @@ public class ConfirmCall extends Activity {
         number = getIntent().getStringExtra(EXTRA_NUMBER);
         if (name == null) name = "";
         if (number == null) number = "";
+        if (number.replaceAll("[^0-9+]", "").length() < 4) {
+            setContentView(build(name, "مفيش رقم"));
+            handler.postDelayed(new Runnable() { public void run() { finish(); } }, 4000L);
+            return;
+        }
         setContentView(build(name, number));
         Speak.say(this, "هتتكلم مع " + name + "؟");
         handler.postDelayed(new Runnable() {

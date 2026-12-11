@@ -51,6 +51,7 @@ public final class Recorder {
                     out.write(b);
                 }
                 if (speech && now - lastLoud > 850) break;
+                if (!speech && now - start > 2500) break;   // nothing was said: do not sit here for 7 s
                 if (now - start > maxMs) break;
             }
             byte[] all = out.toByteArray();

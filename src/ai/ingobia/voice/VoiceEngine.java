@@ -39,11 +39,14 @@ public class VoiceEngine {
     private boolean retriedLanguage = false;
     private int consecutiveErrors = 0;
     private int whisperFailures = 0;
+    private volatile int session = 0;
 
     public VoiceEngine(Context c, Listener l) {
         ctx = c;
         listener = l;
     }
+
+    public int session() { return session; }
 
     public void setLanguage(String lang) { language = lang; }
     public String getLanguage() { return language; }
@@ -132,14 +135,15 @@ public class VoiceEngine {
             public void onResults(Bundle b) {
                 busy = false;
                 ui.removeCallbacks(watchdog);
-                listener.onListening(false);
                 ArrayList<String> list = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                 if (list == null || list.isEmpty()) {
-                    listener.onProblem("مسمعتش حاجة، جرب تاني");
+                    listener.onListening(false);
+                    listener.onProblem("مش سامعك");
                     return;
                 }
                 consecutiveErrors = 0;
-                listener.onResults(new ArrayList<String>(list));
+                listener.onResults(new ArrayList<String>(list));   // before the session closes
+                listener.onListening(false);
             }
             public void onPartialResults(Bundle b) {
                 ArrayList<String> list = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
@@ -154,14 +158,14 @@ public class VoiceEngine {
             case SpeechRecognizer.ERROR_AUDIO: return "مشكلة في المايك";
             case SpeechRecognizer.ERROR_CLIENT: return "حصل خطأ في التشغيل، جرب تاني";
             case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: return "البرنامج محتاج إذن المايك";
-            case SpeechRecognizer.ERROR_NETWORK: return "المحرك محتاج نت — نزّل حزمة العربي من تحت";
+            case SpeechRecognizer.ERROR_NETWORK: return "محتاج نت";
             case SpeechRecognizer.ERROR_NETWORK_TIMEOUT: return "النت قطع";
             case SpeechRecognizer.ERROR_NO_MATCH: return "مفهمتش الكلام، جرب تاني";
             case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: return "المحرك مشغول، استنى لحظة";
             case SpeechRecognizer.ERROR_SERVER: return "خدمة الصوت رجعت خطأ";
             case SpeechRecognizer.ERROR_SPEECH_TIMEOUT: return "مسمعتش حاجة";
-            case 12: return "محرك الجهاز مش بيفهم اللغة دي أوفلاين";
-            case 13: return "اللغة دي مش منزّلة على الجهاز";
+            case 12: return "مش سامعك";
+            case 13: return "مش سامعك";
             default: return "حصل خطأ في الصوت (" + e + ")";
         }
     }
@@ -183,6 +187,7 @@ public class VoiceEngine {
 
     public void start() {
         if (busy) return;
+        session++;
         if (SpeechGate.muted()) {
             listener.onListening(false);
             listener.onProblem("استنى");
@@ -235,10 +240,10 @@ public class VoiceEngine {
                 String path = Pack.modelFile(ctx).getAbsolutePath();
                 if (!Whisper.open(path)) {
                     whisperFailures++;
-                    whisperProblem("الحزمة نازلة بس المحرك مارضيش يفتح — جرب تنزلها تاني");
+                    whisperProblem("الحزمة فيها مشكلة");
                     return;
                 }
-                if (SpeechGate.muted()) { whisperProblem("استنى لما أخلص كلام"); return; }
+                if (SpeechGate.muted()) { whisperProblem("استنى"); return; }
                 final short[] pcm = Recorder.capture(7000);
                 if (SpeechGate.muted()) { whisperProblem("استنى لما أخلص كلام"); return; }
                 if (pcm == null) {
@@ -250,15 +255,16 @@ public class VoiceEngine {
                     public void run() {
                         busy = false;
                         ui.removeCallbacks(watchdog);
-                        listener.onListening(false);
                         if (text == null || text.trim().length() == 0) {
-                            listener.onProblem("مفهمتش الكلام، جرب تاني");
+                            listener.onListening(false);
+                            listener.onProblem("مش سامعك");
                             return;
                         }
                         ArrayList<String> one = new ArrayList<String>();
                         one.add(text.trim());
                         listener.onPartial(text.trim());
-                        listener.onResults(one);
+                        listener.onResults(one);       // the result arrives while the session is still open
+                        listener.onListening(false);
                     }
                 });
             }

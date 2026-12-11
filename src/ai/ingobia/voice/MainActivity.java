@@ -22,7 +22,7 @@ import android.widget.TextView;
 
 import java.util.List;
 
-public class MainActivity extends Activity implements VoiceEngine.Listener {
+public class MainActivity extends Activity {
 
     private static final int CREAM = 0xFFF6F0E4;
     private static final int INK = 0xFF141414;
@@ -36,7 +36,6 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
 
     private TextView statusView;
     private TextView logView;
-    private TextView micLabel;
     private TextView permView;
     private TextView langButton;
     private TextView engineView;
@@ -46,11 +45,8 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
     private TextView settingsMsg;
     private TextView packView;
     private TextView packBtn;
-    private long lastMicTap;
     private TextView listenButton;
     private EditText input;
-    private VoiceEngine voice;
-    private boolean listening;
     private String language = "ar-EG";
     private final StringBuilder logBuf = new StringBuilder();
 
@@ -60,7 +56,6 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
         super.onCreate(b);
         live = this;
         AppIndex.warm(this);
-        voice = new VoiceEngine(this, this);
         setContentView(buildUi());
         askPermissions();
         setStatus("جاهز — اضغط المايك وقول أمرك");
@@ -76,7 +71,6 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
 
     @Override protected void onDestroy() {
         if (live == this) live = null;
-        if (voice != null) voice.destroy();
         super.onDestroy();
     }
 
@@ -122,41 +116,13 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
         root.setPadding(dp(18), dp(26), dp(18), dp(34));
         sc.addView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        root.addView(label("إنجوبيا AI", 30, INK, true));
-        TextView sub = label("تحكم في تليفونك بصوتك — شغال من غير نت", 14, MUTED, false);
+        root.addView(label("إعدادات إنجوبيا", 28, INK, true));
+        TextView sub = label("كل حاجة تقنية هنا — الشاشة الأساسية للكلام بس", 14, MUTED, false);
         sub.setPadding(0, dp(4), 0, dp(16));
         root.addView(sub);
-
-        // main voice card
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(box(CARD, 26, 0));
-        card.setPadding(dp(18), dp(22), dp(18), dp(22));
-        card.setGravity(Gravity.CENTER_HORIZONTAL);
-
-        card.addView(label("اضغط واتكلم", 13, 0xFFBDB6A6, false));
-
-        final MicView mic = new MicView(this);
-        mic.setPadding(dp(26), dp(26), dp(26), dp(26));
-        mic.setBackground(box(SOFT, 100, 0));
-        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(dp(96), dp(96));
-        mlp.topMargin = dp(12);
-        card.addView(mic, mlp);
-        mic.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { toggleListen(); }
-        });
-
-        micLabel = label("اسمع", 17, SOFT, true);
-        micLabel.setGravity(Gravity.CENTER);
-        micLabel.setPadding(0, dp(10), 0, 0);
-        card.addView(micLabel);
-
-        statusView = label("جاهز", 15, 0xFFEDE7D9, false);
-        statusView.setGravity(Gravity.CENTER);
-        statusView.setPadding(0, dp(8), 0, 0);
-        card.addView(statusView);
-
-        root.addView(card, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 14));
+        statusView = label("", 14, INK, false);
+        statusView.setPadding(0, dp(6), 0, dp(10));
+        root.addView(statusView);
 
         // typed input
         LinearLayout row = new LinearLayout(this);
@@ -210,7 +176,6 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
                     language = "ar-EG";
                     langButton.setText("عربي");
                 }
-                if (voice != null) voice.setLanguage(language);
                 appendLog("لغة السماع: " + (language.equals("ar-EG") ? "عربي" : "English"));
             }
         });
@@ -225,7 +190,16 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
         listenButton.setBackground(box(INK, 16, 0));
         listenButton.setPadding(dp(12), dp(14), dp(12), dp(14));
         listenButton.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { toggleListening(); }
+            public void onClick(View v) {
+                if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.READ_PHONE_STATE}, 61);
+                }
+                if (Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 62);
+                }
+                toggleListening();
+            }
         });
         root.addView(listenButton, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 16));
 
@@ -415,61 +389,6 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
         root.addView(logView);
 
         return sc;
-    }
-
-    // ---------- voice ----------
-
-    private void toggleListen() {
-        long now = System.currentTimeMillis();
-        if (now - lastMicTap < 700) return;
-        lastMicTap = now;
-        if (listening) {
-            voice.stop();
-            listening = false;
-            micLabel.setText("اسمع");
-            setStatus("وقفت السماع");
-            return;
-        }
-        voice.setLanguage(language);
-        setStatus("بسمعك...");
-        voice.start();
-    }
-
-    public void onListening(boolean on) {
-        listening = on;
-        micLabel.setText(on ? "بسمع..." : "اسمع");
-    }
-
-    public void onPartial(String text) {
-        statusView.setText(text);
-    }
-
-    public void onProblem(String message) {
-        setStatus(message);
-        appendLog("خطأ: " + message);
-    }
-
-    public void onResults(List<String> candidates) {
-        if (candidates == null || candidates.isEmpty()) {
-            setStatus("مسمعتش حاجة");
-            return;
-        }
-        String heard = candidates.get(0);
-        appendLog("سمعت: " + heard);
-        Command chosen = null;
-        for (int i = 0; i < candidates.size(); i++) {
-            Command c = CommandParser.parse(candidates.get(i));
-            if (c.type != Command.UNKNOWN) {
-                chosen = c;
-                heard = candidates.get(i);
-                break;
-            }
-        }
-        if (chosen == null) {
-            setStatus("مفهمتش: " + heard);
-            return;
-        }
-        execute(chosen, heard);
     }
 
     // ---------- commands ----------

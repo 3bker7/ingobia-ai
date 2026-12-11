@@ -21,7 +21,12 @@ public class InstallReceiver extends BroadcastReceiver {
             }
             return;
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
-            msg = "اتحدّث. افتح البرنامج تاني.";
+            msg = "اتحدّث";
+            try {
+                Intent open = new Intent(c, Home.class);
+                open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(open);
+            } catch (Throwable ignored) { }
         } else {
             String reason = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
             msg = "التحديث مكملش" + (reason == null ? "" : " (" + reason + ")");

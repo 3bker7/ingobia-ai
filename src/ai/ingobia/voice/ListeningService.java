@@ -72,7 +72,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private boolean busy;
     private int hardErrors;
     private long backoffMs = 2000L;
-    private String lastLine = "بسمع... قول «يا إنجوبيا»";
+    private String lastLine = "بسمع";
 
     public static boolean isRunning() { return runningFlag; }
 
@@ -91,6 +91,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             return START_NOT_STICKY;
         }
         setKeep(this, true);
+        if (!VoiceEngine.whisperUsable(this) && !VoiceEngine.allowGoogle(this)) {
+            lastLine = "محتاج الحزمة";
+        }
         startForeground(NOTE_ID, notification(lastLine));
         running = true;
         runningFlag = true;

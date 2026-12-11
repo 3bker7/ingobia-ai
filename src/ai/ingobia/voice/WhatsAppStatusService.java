@@ -71,25 +71,40 @@ public class WhatsAppStatusService extends AccessibilityService {
         callback = null;
     }
 
+    /** Reading WhatsApp's screen tree can take a moment, so it never runs on the drawing thread. */
     private final Runnable tick = new Runnable() {
         public void run() {
             if (!running) return;
-            boolean advanced;
-            try {
-                advanced = step();
-            } catch (Throwable t) {
-                advanced = false;
-            }
-            if (advanced) deadline = System.currentTimeMillis() + 12000L;
-            if (System.currentTimeMillis() > deadline) {
-                finish(false, failReason());
-                return;
-            }
-            handler.postDelayed(this, 800);
+            new Thread(new Runnable() {
+                public void run() {
+                    boolean advanced;
+                    try {
+                        advanced = step();
+                    } catch (Throwable t) {
+                        advanced = false;
+                    }
+                    final boolean adv = advanced;
+                    handler.post(new Runnable() {
+                        public void run() {
+                            if (!running) return;
+                            if (adv) deadline = System.currentTimeMillis() + 12000L;
+                            if (System.currentTimeMillis() > deadline) {
+                                finish(false, failReason());
+                                return;
+                            }
+                            handler.postDelayed(tick, 800);
+                        }
+                    });
+                }
+            }).start();
         }
     };
 
-    private void finish(boolean ok, String msg) {
+    private void finish(final boolean ok, final String msg) {
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            handler.post(new Runnable() { public void run() { finish(ok, msg); } });
+            return;
+        }
         running = false;
         handler.removeCallbacks(tick);
         Callback cb = callback;
