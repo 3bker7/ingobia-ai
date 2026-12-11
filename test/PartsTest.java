@@ -5,6 +5,7 @@ import ai.ingobia.voice.Split;
 import ai.ingobia.voice.Command;
 import ai.ingobia.voice.CommandParser;
 import ai.ingobia.voice.NameSlot;
+import ai.ingobia.voice.ScreenCheck;
 import ai.ingobia.voice.SendWords;
 import ai.ingobia.voice.SplitPlan;
 
@@ -74,6 +75,22 @@ public class PartsTest {
         t("محمود".equals(NameSlot.clean("محمود")), "names: a real name survives untouched");
         Command call = CommandParser.parse("اتصل على صفحتي");
         t(call.target.length() == 0, "names: «اتصل على صفحتي» asks instead of calling someone -> «" + call.target + "»");
+
+        // the screen decision: right package, right screen, field belongs to that screen
+        t(ScreenCheck.check("com.whatsapp", "com.whatsapp", ScreenCheck.CHAT, true, true).allow(),
+                "screen: a chat box in WhatsApp is allowed for a message");
+        t(ScreenCheck.check("com.whatsapp", "com.whatsapp", ScreenCheck.CHAT, true, false).refuse(),
+                "screen: a non-chat field in WhatsApp is refused for a message");
+        t(ScreenCheck.check("com.whatsapp", "com.whatsapp", ScreenCheck.STATUS, true, true).refuse(),
+                "screen: a chat box is refused for a status");
+        t(ScreenCheck.check("com.whatsapp", "com.whatsapp", ScreenCheck.STATUS, true, false).allow(),
+                "screen: a status composer is allowed for a status");
+        t(ScreenCheck.check("com.whatsapp", "com.android.chrome", ScreenCheck.CHAT, true, true).code == ScreenCheck.WAIT,
+                "screen: another app in front is a wait, never a type");
+        t(ScreenCheck.check("com.whatsapp", "com.whatsapp", ScreenCheck.CHAT, false, false).code == ScreenCheck.WAIT,
+                "screen: no field yet is a wait");
+        t(ScreenCheck.check("com.whatsapp", "com.whatsapp.w4b", ScreenCheck.CHAT, true, true).allow(),
+                "screen: WhatsApp Business is accepted as WhatsApp");
 
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
