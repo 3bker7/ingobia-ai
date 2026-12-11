@@ -6,7 +6,6 @@ import android.content.pm.PackageManager;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.nio.file.Files;
 import java.util.List;
 
 /**
@@ -27,7 +26,7 @@ public final class Maps {
                 try {
                     File f = new File(c.getFilesDir(), FILE);
                     if (!f.exists()) return "";
-                    return new String(Files.readAllBytes(f.toPath()), "UTF-8");
+                    return Io.readText(f);
                 } catch (Throwable t) {
                     return "";
                 }

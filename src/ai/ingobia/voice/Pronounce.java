@@ -44,7 +44,7 @@ public final class Pronounce {
             String[] from = fold(e.getKey()).split(" ");
             String to = (String) v;
             if (from.length == 0 || from[0].length() == 0) continue;
-            into.add(new String[]{String.join(" ", from), to});
+            into.add(new String[]{Io.join(" ", from), to});
         }
         // longest phrase first, so «دور على» wins over «دور» and «فيس بوك لايت» over «فيس»
         java.util.Collections.sort(into, new java.util.Comparator<String[]>() {

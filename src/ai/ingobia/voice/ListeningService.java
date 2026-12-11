@@ -554,7 +554,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         try {
             java.io.File f = new java.io.File(getFilesDir(), "notes.tsv");
             if (!f.exists()) return new Notes();
-            return Notes.decode(new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8"));
+            return Notes.decode(Io.readText(f));
         } catch (Throwable t) { return new Notes(); }
     }
 
@@ -570,7 +570,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         try {
             java.io.File f = new java.io.File(getFilesDir(), "habits.tsv");
             if (!f.exists()) return new Habits();
-            return Habits.decode(new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8"));
+            return Habits.decode(Io.readText(f));
         } catch (Throwable t) { return new Habits(); }
     }
 
