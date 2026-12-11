@@ -277,6 +277,16 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // local first: a command the local grammar understood completely runs now, with no network at all
         boolean confident = local != null && !freeTextNeedsModel(local);
+        if (!confident) {
+            Command remembered = fromHabits(said);
+            if (remembered != null) {
+                Trail.add(this, "الصوت: من الذاكرة — مش هسأل الموديل");
+                Route.record(Route.LOCAL, 0, false);
+                setNote("من الذاكرة: " + said);
+                run(remembered);
+                return;
+            }
+        }
         Trail.add(this, "الصوت: نص → فهم " + (System.currentTimeMillis() - tParse) + " مللي");
         if (confident) {
             Route.record(Route.LOCAL, 0, false);
@@ -373,6 +383,49 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     private void runCommand(final Command c) { run(c); }
 
+    /** The habits store, as it stands on this phone. */
+    private Habits habits() {
+        try {
+            java.io.File f = new java.io.File(getFilesDir(), "habits.tsv");
+            if (!f.exists()) return new Habits();
+            return Habits.decode(new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8"));
+        } catch (Throwable t) { return new Habits(); }
+    }
+
+    private void saveHabits(Habits h) {
+        try {
+            java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "habits.tsv"));
+            try { out.write(h.encode().getBytes("UTF-8")); } finally { out.close(); }
+        } catch (Throwable ignored) { }
+    }
+
+    /**
+     * The words he repeats, answered from the store instead of the cloud. It only says which command the
+     * words meant; the confirmation gate is untouched, because the command it returns goes through exactly
+     * the same path as a fresh parse.
+     */
+    private Command fromHabits(String said) {
+        Habits.Entry e = habits().lookup(said);
+        if (e == null) return null;
+        Command c = new Command();
+        c.raw = said;
+        if ("CALL".equals(e.verb)) { c.type = Command.CALL; c.target = e.target; }
+        else if ("SEND".equals(e.verb)) { c.type = Command.WA_MESSAGE; c.target = e.target; c.text = ""; }
+        else if ("STATUS".equals(e.verb)) { c.type = Command.WA_STATUS; c.text = ""; }
+        else if ("OPEN".equals(e.verb)) { c.type = Command.OPEN_APP; c.target = e.target; }
+        else return null;
+        Trail.add(this, "من الذاكرة: " + e.verb + " (استخدمها " + e.uses + " مرة)");
+        return c;
+    }
+
+    /** A confirmed, executed action is the only thing that becomes a habit. */
+    private void learn(Command c, String said) {
+        if (c == null || said == null || said.trim().length() == 0) return;
+        Habits h = habits();
+        h.learn(said, c.typeName(), c.target, System.currentTimeMillis());
+        saveHabits(h);
+    }
+
     private void run(final Command c) {
         busy = true;
         vibrate();
@@ -392,6 +445,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             }
             public void log(String line) { }
             public void done(boolean ok, String message) {
+                if (ok) learn(c, c.raw);
                 int ms = (int) (System.currentTimeMillis() - t0);
                 Diagnostics.add("voice", c.typeName(), message, ms, ok ? "result" : "failed", message);
                 Trail.add(ListeningService.this, "الصوت: النتيجة بعد " + ms + " مللي — " + message);
