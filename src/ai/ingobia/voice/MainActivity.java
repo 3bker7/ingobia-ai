@@ -38,7 +38,8 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
     private TextView permView;
     private TextView langButton;
     private TextView engineView;
-    private TextView bgView;
+    private TextView settingsView;
+    private TextView settingsMsg;
     private TextView packView;
     private TextView packBtn;
     private long lastMicTap;
@@ -299,28 +300,39 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
 
         root.addView(permCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 16));
 
-        // background card
-        LinearLayout bgCard = new LinearLayout(this);
-        bgCard.setOrientation(LinearLayout.VERTICAL);
-        bgCard.setBackground(box(CARD, 20, 0));
-        bgCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        bgCard.addView(label("الخلفية والتشغيل التلقائي", 14, INK, true));
-        bgView = label("", 12, MUTED, false);
-        bgView.setPadding(0, dp(6), 0, dp(10));
-        bgCard.addView(bgView);
-        TextView bgBtn = label("اسمح للبرنامج يشتغل في الخلفية", 15, SOFT, true);
-        bgBtn.setGravity(Gravity.CENTER);
-        bgBtn.setBackground(box(INK, 14, 0));
-        bgBtn.setPadding(dp(14), dp(12), dp(14), dp(12));
-        bgCard.addView(bgBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
-        bgBtn.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { askBattery(); }
-        });
-        TextView bgHint = label("وفي إعدادات أوبو: التطبيقات › إنجوبيا AI › التشغيل التلقائي = شغال، والطاقة › اسمح بالتشغيل في الخلفية، وقفل البرنامج في شاشة التطبيقات الأخيرة.", 11, MUTED, false);
-        bgHint.setPadding(0, dp(10), 0, 0);
-        bgCard.addView(bgHint);
-        root.addView(bgCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
-        refreshBackground();
+        // settings and permissions card: one tap per system screen
+        LinearLayout setCard = new LinearLayout(this);
+        setCard.setOrientation(LinearLayout.VERTICAL);
+        setCard.setBackground(box(CARD, 20, 0));
+        setCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+        setCard.addView(label("الصلاحيات والإعدادات", 14, INK, true));
+        settingsView = label("", 12, MUTED, false);
+        settingsView.setPadding(0, dp(6), 0, dp(10));
+        setCard.addView(settingsView);
+        settingsMsg = label("", 11, MUTED, false);
+        settingsMsg.setPadding(0, dp(2), 0, dp(8));
+        String[][] actions = {
+                {"إذن المايك والاتصال والسجل", "perms"},
+                {"شاشة البرنامج في الإعدادات", "app"},
+                {"إعفاء البطارية", "battery"},
+                {"إشعارات البرنامج", "notif"},
+                {"تفعيل نشر الحالة (إمكانية الوصول)", "a11y"},
+                {"التشغيل التلقائي (حسب نوع التليفون)", "auto"}
+        };
+        for (int i = 0; i < actions.length; i++) {
+            final String key = actions[i][1];
+            TextView b = label(actions[i][0], 14, SOFT, false);
+            b.setGravity(Gravity.CENTER);
+            b.setBackground(box(INK, 12, 0));
+            b.setPadding(dp(12), dp(11), dp(12), dp(11));
+            b.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { onShortcut(key); }
+            });
+            setCard.addView(b, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 6, 0));
+        }
+        setCard.addView(settingsMsg, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 10, 0));
+        root.addView(setCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
+        refreshSettings();
 
         // offline pack card
         LinearLayout packCard = new LinearLayout(this);
@@ -801,7 +813,7 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
         }).start();
     }
 
-    // ---------- background ----------
+    // ---------- settings shortcuts ----------
 
     private boolean batteryExempt() {
         try {
@@ -812,22 +824,57 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
         }
     }
 
-    private void refreshBackground() {
-        if (bgView == null) return;
-        String state = batteryExempt() ? "✓ مسموح يشتغل في الخلفية" : "✗ لسه محتاج إذن الطاقة";
-        String service = ListeningService.isRunning() ? "✓ السماع الدائم شغال" : "✗ السماع الدائم واقف";
-        bgView.setText(state + " · " + service);
+    private boolean notificationsOn() {
+        try {
+            android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 24) return nm != null && nm.areNotificationsEnabled();
+            return nm != null;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
-    private void askBattery() {
+    private void refreshSettings() {
+        if (settingsView == null) return;
+        StringBuilder sb = new StringBuilder();
+        sb.append(granted(Manifest.permission.RECORD_AUDIO) ? "✓" : "✗").append(" المايك  ");
+        sb.append(granted(Manifest.permission.READ_CONTACTS) ? "✓" : "✗").append(" جهات الاتصال  ");
+        sb.append(granted(Manifest.permission.CALL_PHONE) ? "✓" : "✗").append(" الاتصال\n");
+        sb.append(granted(Manifest.permission.READ_CALL_LOG) ? "✓" : "✗").append(" سجل المكالمات  ");
+        sb.append(granted(Manifest.permission.READ_PHONE_STATE) ? "✓" : "✗").append(" حالة التليفون\n");
+        sb.append(notificationsOn() ? "✓" : "✗").append(" الإشعارات  ");
+        sb.append(accessibilityOn() ? "✓" : "✗").append(" إمكانية الوصول  ");
+        sb.append(batteryExempt() ? "✓" : "✗").append(" إعفاء البطارية");
+        settingsView.setText(sb.toString());
+    }
+
+    private void onShortcut(String key) {
         try {
-            Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
-            i.setData(Uri.parse("package:" + getPackageName()));
-            startActivity(i);
+            Shortcuts.Step st;
+            if ("perms".equals(key)) {
+                askPermissions();
+                settingsMsg.setText("لو الأندرويد سأل، وافق على كل الصلاحيات");
+                refreshSettings();
+                return;
+            } else if ("app".equals(key)) {
+                st = Shortcuts.appDetails(this);
+            } else if ("battery".equals(key)) {
+                st = Shortcuts.battery(this);
+            } else if ("notif".equals(key)) {
+                st = Shortcuts.notifications(this);
+            } else if ("a11y".equals(key)) {
+                st = Shortcuts.accessibility(this);
+            } else {
+                st = Shortcuts.autostart(this);
+            }
+            settingsMsg.setText(st.message);
+            appendLog("إعدادات: " + st.message);
+            if (!st.opened) setStatus("الشاشة دي مش بتفتح من برّه — شوف الطريق المكتوب تحت الزرار");
+            refreshSettings();
         } catch (Throwable t) {
-            try {
-                startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-            } catch (Throwable t2) { }
+            String m = t.getClass().getSimpleName() + (t.getMessage() == null ? "" : ": " + t.getMessage());
+            settingsMsg.setText("مش قادر أفتح الشاشة — " + m);
+            appendLog("خطأ في الإعدادات: " + m);
         }
     }
 }
