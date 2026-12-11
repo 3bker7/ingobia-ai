@@ -40,6 +40,8 @@ public class VoiceEngine {
     private int consecutiveErrors = 0;
     private int whisperFailures = 0;
     private volatile int session = 0;
+    /** The pack file as it was when the model last refused to load, so a new download is tried again. */
+    private long failedPackAt = -1L;
 
     public VoiceEngine(Context c, Listener l) {
         ctx = c;
@@ -58,6 +60,25 @@ public class VoiceEngine {
         } catch (Throwable t) {
             return false;
         }
+    }
+
+    /**
+     * The one place the model is opened. The microphone and the «جرّب الموديل» test both come
+     * through here, so the test cannot pass on a path the real command does not use.
+     */
+    public static boolean openModel(Context c) {
+        try {
+            return Whisper.open(Pack.modelFile(c).getAbsolutePath());
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** The one place audio is turned into words. Both callers use this exact method. */
+    public static String transcribe(Context c, short[] pcm) {
+        if (pcm == null || pcm.length == 0) return null;
+        if (!openModel(c)) return null;
+        return Whisper.transcribe(pcm, "ar");
     }
 
     /** True when the downloaded pack is in place and the native engine loads. */
@@ -193,6 +214,9 @@ public class VoiceEngine {
             listener.onProblem("استنى");
             return;
         }
+        if (whisperFailures >= 2 && Pack.modelFile(ctx).lastModified() != failedPackAt) {
+            whisperFailures = 0;   // the pack was downloaded or repaired: give the model another go
+        }
         if (whisperFailures < 2 && whisperUsable(ctx)) {
             startWhisper();
             return;
@@ -237,9 +261,9 @@ public class VoiceEngine {
         ui.postDelayed(watchdog, 25000L);
         Thread t = new Thread(new Runnable() {
             public void run() {
-                String path = Pack.modelFile(ctx).getAbsolutePath();
-                if (!Whisper.open(path)) {
+                if (!openModel(ctx)) {
                     whisperFailures++;
+                    failedPackAt = Pack.modelFile(ctx).lastModified();
                     whisperProblem("الحزمة فيها مشكلة");
                     return;
                 }
@@ -250,7 +274,7 @@ public class VoiceEngine {
                     whisperProblem("مسمعتش حاجة، جرب تاني");
                     return;
                 }
-                final String text = Whisper.transcribe(pcm, "ar");
+                final String text = transcribe(ctx, pcm);
                 ui.post(new Runnable() {
                     public void run() {
                         busy = false;

@@ -20,6 +20,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.io.File;
 import java.util.List;
 
 public class MainActivity extends Activity {
@@ -44,6 +45,11 @@ public class MainActivity extends Activity {
     private TextView settingsMsg;
     private TextView packView;
     private TextView packBtn;
+    private TextView modelState;
+    private TextView modelOut;
+    private TextView modelBtn;
+    private LinearLayout packCardRef;
+    private ScrollView scroll;
     private TextView listenButton;
     private EditText input;
     private String language = "ar-EG";
@@ -112,6 +118,7 @@ public class MainActivity extends Activity {
 
     private View buildUi() {
         ScrollView sc = new ScrollView(this);
+        scroll = sc;
         sc.setBackgroundColor(CREAM);
         sc.setFillViewport(true);
 
@@ -362,8 +369,32 @@ public class MainActivity extends Activity {
         packBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { onPackButton(); }
         });
+        packCardRef = packCard;
         root.addView(packCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
         refreshPack();
+
+        // does the downloaded model actually work on this phone? one press, real engine, real audio
+        LinearLayout modelCard = new LinearLayout(this);
+        modelCard.setOrientation(LinearLayout.VERTICAL);
+        modelCard.setBackground(box(SOFT, 20, LINE));
+        modelCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+        modelCard.addView(label("الموديل على التليفون ده", 14, INK, true));
+        modelState = label("", 13, INK, false);
+        modelState.setPadding(0, dp(6), 0, dp(10));
+        modelCard.addView(modelState);
+        modelBtn = label("جرّب الموديل", 15, SOFT, true);
+        modelBtn.setGravity(Gravity.CENTER);
+        modelBtn.setBackground(box(INK, 14, 0));
+        modelBtn.setPadding(dp(14), dp(12), dp(14), dp(12));
+        modelBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { runModelTest(); }
+        });
+        modelCard.addView(modelBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
+        modelOut = label("", 12, MUTED, false);
+        modelOut.setPadding(0, dp(10), 0, 0);
+        modelCard.addView(modelOut);
+        root.addView(modelCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
+        refreshModelState();
 
         // update card
         LinearLayout upCard = new LinearLayout(this);
@@ -746,9 +777,126 @@ public class MainActivity extends Activity {
                                 packView.setText(message);
                                 appendLog("الحزمة: " + message);
                                 updateEngine();
+                                refreshModelState();
                                 setStatus(ok ? "الحزمة جاهزة — هسمعك من غير نت" : message);
                             }
                         });
+                    }
+                });
+            }
+        }).start();
+    }
+
+    // ---------- does the model really run on this phone? ----------
+
+    private static final String PREF_MODEL = "model_last";
+    private static final String PREF_MODEL_TEXT = "model_last_text";
+    private static final String PREF_MODEL_MS = "model_last_ms";
+    private static final String PREF_MODEL_WHY = "model_last_why";
+
+    /** The one line the owner reads: does the model work here, or is something missing. */
+    private void refreshModelState() {
+        if (modelState == null) return;
+        String line;
+        int color = INK;
+        if (!Pack.ready(this)) {
+            line = "الموديل: الحزمة ناقصة";
+            color = BAD;
+            if (modelBtn != null) modelBtn.setText("نزّل الحزمة الأول");
+        } else {
+            String last = getSharedPreferences("ingobia", MODE_PRIVATE).getString(PREF_MODEL, "");
+            if ("ok".equals(last)) {
+                line = "الموديل: شغال";
+                color = GOOD;
+            } else if ("fail".equals(last)) {
+                line = "الموديل: فشل التحميل";
+                color = BAD;
+            } else {
+                line = "الموديل: الحزمة موجودة — ما اتجربش";
+            }
+            if (modelBtn != null) modelBtn.setText("جرّب الموديل");
+        }
+        modelState.setText(line);
+        modelState.setTextColor(color);
+        String why = getSharedPreferences("ingobia", MODE_PRIVATE).getString(PREF_MODEL_WHY, "");
+        if (modelOut != null) modelOut.setText(why);
+    }
+
+    /** Feeds a short clip that ships inside the app through the same engine the microphone uses. */
+    private void runModelTest() {
+        if (!Pack.ready(this)) {
+            setStatus("نزّل الحزمة الأول");
+            Speak.say(this, "نزّل الحزمة الأول");
+            appendLog("تجربة الموديل: الحزمة ناقصة — بوديه على التنزيل");
+            if (packCardRef != null && scroll != null) {
+                final int y = packCardRef.getTop();
+                scroll.post(new Runnable() {
+                    public void run() { scroll.smoothScrollTo(0, y); }
+                });
+            }
+            if (packBtn != null) packBtn.requestFocus();
+            return;
+        }
+        modelBtn.setEnabled(false);
+        modelBtn.setText("بيجرب...");
+        modelState.setText("الموديل: بيجرب دلوقتي");
+        modelOut.setText("");
+        final File model = Pack.modelFile(this);
+        appendLog("تجربة الموديل: " + model.getAbsolutePath());
+        new Thread(new Runnable() {
+            public void run() {
+                long t0 = System.currentTimeMillis();
+                String text = null;
+                String why = null;
+                int rate = 0;
+                int ms = 0;
+                try {
+                    Wav.Clip clip = Wav.read(getAssets().open("model-test.wav"));
+                    rate = clip.rate;
+                    if (rate != 16000) throw new java.io.IOException("الملف مش 16 كيلو هرتز");
+                    if (!VoiceEngine.openModel(MainActivity.this)) throw new java.io.IOException("المحرك مش قادر يفتح الحزمة");
+                    text = VoiceEngine.transcribe(MainActivity.this, clip.pcm);
+                    if (text == null) throw new java.io.IOException("المحرك مقدرش يقرا الصوت");
+                    text = text.trim();
+                    if (text.length() == 0) throw new java.io.IOException("مطلعش كلام من الملف");
+                } catch (Throwable t) {
+                    String m = t.getMessage();
+                    why = t.getClass().getSimpleName() + (m == null ? "" : ": " + m);
+                }
+                final long took = System.currentTimeMillis() - t0;
+                final String got = text;
+                final String bad = why;
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        if (isFinishing() || (Build.VERSION.SDK_INT >= 17 && isDestroyed())) return;
+                        modelBtn.setEnabled(true);
+                        modelBtn.setText("جرّب تاني");
+                        boolean ok = bad == null && got != null;
+                        StringBuilder out = new StringBuilder();
+                        if (ok) {
+                            out.append("سمع: «").append(got).append("»\n");
+                            out.append("الزمن: ").append(took).append(" مللي\n");
+                            out.append("الحزمة: ").append(model.getAbsolutePath()).append("\n");
+                            out.append("حجمها: ").append(model.length() / (1024 * 1024)).append(" ميجا");
+                            appendLog("تجربة الموديل نجحت: " + got + " — " + took + " مللي");
+                        } else {
+                            out.append("مش شغال: ").append(bad == null ? "سبب غير معروف" : bad).append("\n");
+                            out.append("الحزمة: ").append(model.getAbsolutePath());
+                            appendLog("تجربة الموديل فشلت: " + bad);
+                        }
+                        getSharedPreferences("ingobia", MODE_PRIVATE).edit()
+                                .putString(PREF_MODEL, ok ? "ok" : "fail")
+                                .putString(PREF_MODEL_WHY, out.toString())
+                                .putLong(PREF_MODEL_MS, took)
+                                .apply();
+                        refreshModelState();
+                        if (ok) {
+                            setStatus("الموديل شغال");
+                            Speak.say(MainActivity.this, "الموديل شغال");
+                        } else {
+                            setStatus("الموديل مش شغال");
+                            Speak.say(MainActivity.this, "الموديل مش شغال");
+                        }
                     }
                 });
             }
