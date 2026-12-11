@@ -26,19 +26,47 @@ public final class Media {
         public Result(int c, String m) { code = c; message = m; }
     }
 
-    /** «شغل قرآن»: let the phone's media apps take the search, else fall back to a video search. */
+    public static final int NEEDS_PICK = 4;
+
+    /** «شغل قرآن»: hands the words to the app he picked for songs and Quran. */
     public static Result play(Context c, String query) {
         if (query == null || query.trim().length() == 0) return new Result(CANNOT, "قول عايز أشغل إيه");
+        String pkg = Music.chosen(c);
+        if (pkg == null) return new Result(NEEDS_PICK, "محتاج أعرف برنامج الأغاني اللي بتحبه — اختاره مرة واحدة");
+        String label = Music.chosenLabel(c);
+        if (label.length() == 0) label = pkg;
+
         try {
             Intent i = new Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH);
+            i.setPackage(pkg);
             i.putExtra(SearchManager.QUERY, query);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             if (i.resolveActivity(c.getPackageManager()) != null) {
                 c.startActivity(i);
-                return new Result(OK, "بشغل " + query);
+                return new Result(OK, "بشغل «" + query + "» في " + label);
             }
         } catch (Throwable ignored) { }
-        return youTubeSearch(c, query);
+
+        try {
+            Intent i = new Intent(Intent.ACTION_SEARCH);
+            i.setPackage(pkg);
+            i.putExtra(SearchManager.QUERY, query);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (i.resolveActivity(c.getPackageManager()) != null) {
+                c.startActivity(i);
+                return new Result(OK, "بدوّر على «" + query + "» في " + label);
+            }
+        } catch (Throwable ignored) { }
+
+        try {
+            Intent open = c.getPackageManager().getLaunchIntentForPackage(pkg);
+            if (open != null) {
+                open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(open);
+                return new Result(CANNOT, "«" + label + "» مش بيقبل بحث من برّه — فتحته، دوّر جوّاه على «" + query + "»");
+            }
+        } catch (Throwable ignored) { }
+        return new Result(CANNOT, "مش قادر أفتح «" + label + "» — يمكن اتشال من التليفون، اختار برنامج تاني");
     }
 
     public static Result youTubeSearch(Context c, String query) {

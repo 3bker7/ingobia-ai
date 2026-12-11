@@ -80,6 +80,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         super.onCreate();
         engine = new VoiceEngine(this, this);
         engine.setLanguage("ar-EG");
+        AppIndex.warm(this);
         createChannel();
     }
 
@@ -192,7 +193,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             public void done(boolean ok, String message) {
                 setNote(message);
                 busy = false;
-                scheduleRetry(2000);
+                scheduleRetry(300);
             }
         });
         if (c.type != Command.WA_STATUS) {
@@ -201,7 +202,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     busy = false;
                     listen();
                 }
-            }, 2500);
+            }, 400);
         }
     }
 

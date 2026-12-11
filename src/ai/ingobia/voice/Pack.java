@@ -18,6 +18,12 @@ public final class Pack {
     public static final String FILE_NAME = "ggml-tiny-q5_1.bin";
     public static final String URL = "https://3bker7.github.io/ingobia-ai/models/" + FILE_NAME;
     public static final long EXPECTED_BYTES = 32152673L;
+    public static final String EXPECTED_SHA256 = "818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7";
+
+    public static final int MISSING = 0;
+    public static final int PARTIAL = 1;
+    public static final int CORRUPT = 2;
+    public static final int OK = 3;
 
     public interface Progress {
         void onProgress(long done, long total);
@@ -32,9 +38,38 @@ public final class Pack {
         return new File(dir, FILE_NAME);
     }
 
+    /** Cheap check used by the UI thread: size only. */
     public static boolean ready(Context c) {
         File f = modelFile(c);
-        return f.exists() && f.length() > 20L * 1024L * 1024L;
+        return f.exists() && f.length() >= EXPECTED_BYTES - 1024;
+    }
+
+    /** Full check, including the hash. Run it off the UI thread. */
+    public static int state(Context c) {
+        File f = modelFile(c);
+        if (!f.exists()) {
+            File part = new File(f.getAbsolutePath() + ".part");
+            return part.exists() && part.length() > 0 ? PARTIAL : MISSING;
+        }
+        if (f.length() < EXPECTED_BYTES - 1024) return CORRUPT;
+        return hashMatches(f) ? OK : CORRUPT;
+    }
+
+    public static boolean hashMatches(File f) {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            java.io.FileInputStream in = new java.io.FileInputStream(f);
+            byte[] buf = new byte[256 * 1024];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            in.close();
+            byte[] d = md.digest();
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < d.length; i++) sb.append(String.format("%02x", d[i]));
+            return sb.toString().equalsIgnoreCase(EXPECTED_SHA256);
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     public static long sizeOnDisk(Context c) {

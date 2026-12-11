@@ -105,6 +105,11 @@ public final class Runner {
             Media.Result r = Media.play(ctx, name);
             sink.say(r.message);
             sink.log(r.message);
+            if (r.code == Media.NEEDS_PICK) {
+                MainActivity act = MainActivity.live;
+                if (act != null) act.askMusicApp(name);
+                return;
+            }
             if (r.code == Media.OK) Speak.say(ctx, r.message);
             return;
         }

@@ -49,6 +49,16 @@ public final class AppIndex {
     private static java.util.List<ApplicationInfo> appCache;
     private static final java.util.HashMap<String, Hit> HITS = new java.util.HashMap<String, Hit>();
 
+    /** Builds the app list before it is needed, so the first «افتح …» is not the slow one. */
+    public static void warm(final Context c) {
+        if (appCache != null) return;
+        new Thread(new Runnable() {
+            public void run() {
+                try { appCache = c.getPackageManager().getInstalledApplications(0); } catch (Throwable ignored) { }
+            }
+        }).start();
+    }
+
     public static Hit resolve(Context c, String name) {
         if (name == null) return null;
         String q = ArabicText.normText(name).trim();

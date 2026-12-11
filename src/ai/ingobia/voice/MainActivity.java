@@ -2,6 +2,8 @@ package ai.ingobia.voice;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
@@ -50,8 +52,12 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
     private String language = "ar-EG";
     private final StringBuilder logBuf = new StringBuilder();
 
+    public static MainActivity live;
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        live = this;
+        AppIndex.warm(this);
         voice = new VoiceEngine(this, this);
         setContentView(buildUi());
         askPermissions();
@@ -66,6 +72,7 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
     }
 
     @Override protected void onDestroy() {
+        if (live == this) live = null;
         if (voice != null) voice.destroy();
         super.onDestroy();
     }
@@ -740,17 +747,73 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
 
     private void refreshPack() {
         if (packView == null || packBtn == null) return;
+        packBtn.setEnabled(true);
         long have = Pack.sizeOnDisk(this);
         if (Pack.ready(this)) {
-            packView.setText("الحزمة نازلة (" + (have / (1024 * 1024)) + " ميجا) — المحرك بقى جوّه البرنامج وبيسمع من غير نت");
+            packView.setText("الحزمة موجودة (" + (have / (1024 * 1024)) + " ميجا) — بتفضل مع تحديثات البرنامج");
             packBtn.setText("امسح الحزمة");
+            verifyPackQuietly();
         } else if (have > 0) {
-            packView.setText("نزلت " + (have / (1024 * 1024)) + " من 30.7 ميجا — التنزيل بيكمّل من نفس المكان");
+            packView.setText("الحزمة ناقصة: نزل " + (have / (1024 * 1024)) + " من 30.7 ميجا — التنزيل بيكمّل من نفس المكان");
             packBtn.setText("كمّل التنزيل");
         } else {
-            packView.setText("مش نازلة (30.7 ميجا). من غيرها البرنامج بيستخدم محرك التليفون، واللي عندك مش فيه عربي أوفلاين.");
+            packView.setText("الحزمة مش موجودة (30.7 ميجا). من غيرها البرنامج بيستخدم محرك التليفون.");
             packBtn.setText("نزّل الحزمة (30.7 ميجا)");
         }
+    }
+
+    /** Checks the file's fingerprint off the UI thread and only speaks if something is wrong. */
+    private void verifyPackQuietly() {
+        new Thread(new Runnable() {
+            public void run() {
+                final int st = Pack.state(MainActivity.this);
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        if (st == Pack.CORRUPT) {
+                            packView.setText("الملف موجود بس بايظ (البصمة مش مطابقة) — نزّله تاني");
+                            packBtn.setText("نزّل الحزمة تاني");
+                            updateEngine();
+                        } else if (st == Pack.OK) {
+                            long have = Pack.sizeOnDisk(MainActivity.this);
+                            packView.setText("الحزمة موجودة وسليمة (" + (have / (1024 * 1024)) + " ميجا) — بتفضل مع تحديثات البرنامج");
+                            packBtn.setText("امسح الحزمة");
+                        }
+                    }
+                });
+            }
+        }).start();
+    }
+
+    /** Asked once: which app on this phone should play songs and Quran. */
+    public void askMusicApp(final String query) {
+        runOnUiThread(new Runnable() {
+            public void run() {
+                final java.util.List<Music.App> apps = Music.candidates(MainActivity.this);
+                if (apps.isEmpty()) {
+                    setStatus("مفيش برنامج أغاني على التليفون");
+                    return;
+                }
+                String[] names = new String[apps.size()];
+                for (int i = 0; i < apps.size(); i++) names[i] = apps.get(i).label;
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("برنامج الأغاني والقرآن")
+                        .setItems(names, new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int which) {
+                                Music.App a = apps.get(which);
+                                Music.choose(MainActivity.this, a.pkg, a.label);
+                                setStatus("اخترت " + a.label);
+                                appendLog("برنامج الموسيقى: " + a.label);
+                                if (query != null && query.length() > 0) {
+                                    Media.Result r = Media.play(MainActivity.this, query);
+                                    setStatus(r.message);
+                                    appendLog(r.message);
+                                }
+                            }
+                        })
+                        .setNegativeButton("إلغاء", null)
+                        .show();
+            }
+        });
     }
 
     private void onPackButton() {
