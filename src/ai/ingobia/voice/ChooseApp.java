@@ -86,15 +86,32 @@ public class ChooseApp extends Activity {
                 addRow(label, new View.OnClickListener() {
                     public void onClick(View v) {
                         handler.removeCallbacksAndMessages(null);
-                        if (spoken != null && pkg.length() > 0) AppIndex.remember(ChooseApp.this, spoken, pkg, label);
+                        boolean opened = false;
                         try {
                             Intent i2 = getPackageManager().getLaunchIntentForPackage(pkg);
                             if (i2 != null) {
                                 i2.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                 startActivity(i2);
+                                opened = true;
                                 Speak.say(ChooseApp.this, "فتحت " + label);
                             }
                         } catch (Throwable ignored) { }
+                        // the name is only learned once the app really opened: a wrong guess is not remembered
+                        if (opened && spoken != null && pkg.length() > 0) {
+                            AppIndex.remember(ChooseApp.this, spoken, pkg, label);
+                            Trail.add(ChooseApp.this, "اتعلم اسم: «" + spoken + "» = " + label);
+                        }
+                        finish();
+                    }
+                });
+            }
+            if (spoken != null && spoken.length() > 0) {
+                addRow("ده مش هو", new View.OnClickListener() {
+                    public void onClick(View v) {
+                        handler.removeCallbacksAndMessages(null);
+                        AppIndex.forget(ChooseApp.this, spoken);
+                        Trail.add(ChooseApp.this, "اتمسح اسم متعلم: «" + spoken + "»");
+                        Speak.say(ChooseApp.this, "مسحت الاسم");
                         finish();
                     }
                 });

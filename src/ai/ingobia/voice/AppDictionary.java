@@ -135,12 +135,15 @@ public final class AppDictionary {
         }
         if (exact.size() == 1) {
             String key = keyFor(exact.get(0), onPhone);
-            return answer(key.length() > 0 ? OPEN : NONE, key, exact.get(0).label(), null, heard, canon, "مطابقة تامة");
+            if (key.length() > 0) return answer(OPEN, key, exact.get(0).label(), null, heard, canon, "مطابقة تامة");
+            // we know the name but not the package, and it is not on this phone under that name:
+            // the installed search below gets its turn instead of saying no here
         }
         if (exact.size() > 1) {
             List<Installed> choices = choicesFor(exact, onPhone);
             if (choices.size() == 1) return answer(OPEN, choices.get(0).pkg, choices.get(0).label, null, heard, canon, "مطابقة تامة");
             if (choices.size() > 1) return answer(CHOOSE, "", "", trim(choices), heard, canon, "أكتر من برنامج بنفس الاسم");
+            // nothing to open by package: keep going, the installed search may still know it
         }
 
         // 2) partial name, one candidate
@@ -157,7 +160,7 @@ public final class AppDictionary {
         if (bestScore > 0) {
             if (best.size() == 1) {
                 String key = keyFor(best.get(0), onPhone);
-                return answer(key.length() > 0 ? OPEN : NONE, key, best.get(0).label(), null, heard, canon, "مطابقة جزئية");
+                if (key.length() > 0) return answer(OPEN, key, best.get(0).label(), null, heard, canon, "مطابقة جزئية");
             }
             List<Installed> choices = choicesFor(best, onPhone);
             if (choices.size() == 1) return answer(OPEN, choices.get(0).pkg, choices.get(0).label, null, heard, canon, "مطابقة جزئية");
@@ -263,22 +266,40 @@ public final class AppDictionary {
         for (int i = 0; i < q.length; i++) {
             for (int j = 0; j < form.length; j++) {
                 int k = 0;
-                while (i + k < q.length && j + k < form.length && tok(q[i + k], form[j + k])) k++;
+                while (i + k < q.length && j + k < form.length && tok(q[i + k], form[j + k], q.length)) k++;
                 if (k > best) best = k;
             }
         }
         return best;
     }
 
+    /** How many of the said words a name covers, which is what decides between two near names. */
+    static int score(String[] q, String[] form) {
+        int covered = 0;
+        for (int i = 0; i < q.length; i++) {
+            for (int j = 0; j < form.length; j++) {
+                if (tok(q[i], form[j], q.length)) { covered++; break; }
+            }
+        }
+        return covered * 10 + run(q, form);
+    }
+
     /**
      * What he said may be the start of the name («فيس» -> «فيسبوك»)، but never the other way round:
      * «زومبا» must not open «زوم»، because a word that only starts with an app name is another word.
      */
-    static boolean tok(String a, String b) {
+    static boolean tok(String a, String b) { return tok(a, b, 1); }
+
+    /**
+     * The same rule, but a three-letter piece of a longer sentence is not enough on its own:
+     * «افتح كام» may open the camera, «افتح كام على الشغل» may not.
+     */
+    static boolean tok(String a, String b, int wordsInSentence) {
         String x = bare(a), y = bare(b);
         if (x.length() == 0 || y.length() == 0) return false;
         if (x.equals(y)) return true;
         if (x.length() < 3) return false;
+        if (wordsInSentence > 1 && x.length() < 4) return false;
         return y.startsWith(x);
     }
 

@@ -30,6 +30,21 @@ public final class Apps {
 
     private Apps() { }
 
+    /** Which engine the owner picked. Vosk unless he chose otherwise; never switches by itself. */
+    public static String chosenEngine(Context c) {
+        try {
+            return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("engine", EnginePick.VOSK);
+        } catch (Throwable t) {
+            return EnginePick.VOSK;
+        }
+    }
+
+    public static void setChosenEngine(Context c, String name) {
+        try {
+            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("engine", name).commit();
+        } catch (Throwable ignored) { }
+    }
+
     public static synchronized Pronounce pronounce(Context c) { load(c); return pronounce; }
 
     public static synchronized AppDictionary dictionary(Context c) { load(c); return dict; }

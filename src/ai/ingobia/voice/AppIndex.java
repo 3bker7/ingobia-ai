@@ -93,6 +93,28 @@ public final class AppIndex {
         return ArabicText.near(a, b);
     }
 
+    /** Forgets a name he said was wrong, so the dictionary stops opening it. */
+    public static void forget(Context c, String spoken) {
+        try {
+            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                    .remove(KEY_PICK + Apps.pronounce(c).fold(spoken)).commit();
+        } catch (Throwable ignored) { }
+    }
+
+    /** Every learned name, so «ادخل جوا» can clear them all. */
+    public static int forgetAll(Context c) {
+        int n = 0;
+        try {
+            android.content.SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            android.content.SharedPreferences.Editor e = p.edit();
+            for (String k : p.getAll().keySet()) {
+                if (k != null && k.startsWith(KEY_PICK)) { e.remove(k); n++; }
+            }
+            e.commit();
+        } catch (Throwable ignored) { }
+        return n;
+    }
+
     /** What the owner picked for a spoken name last time: opening apps is not a safety decision. */
     private static final String PREFS = "ingobia";
     private static final String KEY_PICK = "app_pick_";
@@ -100,14 +122,14 @@ public final class AppIndex {
     public static void remember(Context c, String spoken, String pkg, String label) {
         try {
             c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                    .putString(KEY_PICK + ArabicText.normText(spoken).trim(), pkg + "\n" + label).commit();
+                    .putString(KEY_PICK + Apps.pronounce(c).fold(spoken), pkg + "\n" + label).commit();
         } catch (Throwable ignored) { }
     }
 
     private static Hit remembered(Context c, String spoken) {
         try {
             String v = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                    .getString(KEY_PICK + ArabicText.normText(spoken).trim(), null);
+                    .getString(KEY_PICK + Apps.pronounce(c).fold(spoken), null);
             if (v == null) return null;
             int nl = v.indexOf('\n');
             if (nl <= 0) return null;

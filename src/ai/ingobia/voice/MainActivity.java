@@ -320,7 +320,7 @@ public class MainActivity extends Activity {
                 {"a11y", "إمكانية الوصول — ينشر الحالة"},
                 {"battery", "إعفاء البطارية — مايتقفلش"},
                 {"auto", "التشغيل التلقائي — يرجع لوحده"},
-                {"google", "سماع جوجل — محتاج نت"}
+                {"google", "سماع جوجل — بيستخدم نت ومش خصوصي"}
         };
         permKeys.clear();
         permStates.clear();
@@ -397,6 +397,35 @@ public class MainActivity extends Activity {
         modelCard.addView(modelOut);
         root.addView(modelCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
         refreshModelState();
+
+        // engine card: what would listen right now, and the learned names he can clear
+        LinearLayout engCard = new LinearLayout(this);
+        engCard.setOrientation(LinearLayout.VERTICAL);
+        engCard.setBackground(box(SOFT, 20, LINE));
+        engCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+        engCard.addView(label("المحرك", 14, INK, true));
+        EnginePick pickNow = EnginePick.decide(VoiceEngine.allowGoogle(this) ? EnginePick.GOOGLE : Apps.chosenEngine(this),
+                VoskPack.ready(this), "الحزمة مش نازلة", Pack.ready(this), "الحزمة مش نازلة", VoiceEngine.allowGoogle(this));
+        String engineLine = pickNow.usable()
+                ? ("بيسمع دلوقتي: " + (EnginePick.VOSK.equals(pickNow.name) ? "محلي (Vosk)"
+                    : EnginePick.WHISPER.equals(pickNow.name) ? "محلي (ويسبر)" : "جوجل"))
+                : pickNow.screen;
+        TextView engView = label(engineLine, 13, MUTED, false);
+        engView.setPadding(0, dp(6), 0, dp(10));
+        engCard.addView(engView);
+        TextView forgetBtn = label("امسح الأسماء المتعلمة", 14, SOFT, true);
+        forgetBtn.setGravity(Gravity.CENTER);
+        forgetBtn.setBackground(box(INK, 12, 0));
+        forgetBtn.setPadding(dp(12), dp(10), dp(12), dp(10));
+        forgetBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                int n = AppIndex.forgetAll(MainActivity.this);
+                Trail.add(MainActivity.this, "مسح الأسماء المتعلمة: " + n);
+                setStatus("مسحت " + n + " اسم متعلم");
+            }
+        });
+        engCard.addView(forgetBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
+        root.addView(engCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
 
         // update card
         LinearLayout upCard = new LinearLayout(this);
@@ -1003,7 +1032,7 @@ public class MainActivity extends Activity {
             } else if ("google".equals(key)) {
                 boolean on = !VoiceEngine.allowGoogle(this);
                 VoiceEngine.setAllowGoogle(this, on);
-                settingsMsg.setText(on ? "سماع جوجل اشتغل — محتاج نت" : "سماع جوجل مقفول — البرنامج بيسمع بالحزمة بس");
+                settingsMsg.setText(on ? "سماع جوجل اشتغل — بيستخدم نت ومش خصوصي" : "سماع جوجل مقفول — البرنامج بيسمع بالحزمة بس");
                 appendLog("سماع جوجل: " + on);
                 refreshSettings();
                 return;

@@ -208,6 +208,24 @@ public class AppDictTest {
         ok(p.fold("رسالة").equals(p.fold("رساله")) && p.fold("رساله").equals(p.fold("رسالت")), "word end: رسالة/رساله/رسالت -> " + p.fold("رسالت"));
         ok(p.fold("تليفون").startsWith("ت") && !p.fold("تليفون").startsWith("ه"), "word end: a ت inside a word is left alone -> " + p.fold("تليفون"));
 
+        // ---- an app whose package we do not know must not block the installed search
+        AppDictionary.Answer noon = d.match("نون", phone, learned);
+        ok(noon.opens() && "com.noon.buyer".equals(noon.key), "empty key: «نون» still opens the installed Noon -> " + noon.key);
+        AppDictionary.Answer tamweel = d.match("تمويل", phone, learned);
+        ok(!tamweel.opens(), "empty key: an app that is not on the phone says so instead of a blank package -> " + tamweel.line);
+
+        // ---- a short piece of a longer sentence is not an app
+        AppDictionary.Answer shortAlone = d.match("كام", phone, learned);
+        ok(shortAlone.opens() && "__CAMERA__".equals(shortAlone.key), "short word alone: «كام» opens the camera");
+        AppDictionary.Answer shortInSentence = d.match("كام على الشغل", phone, learned);
+        ok(!"__CAMERA__".equals(shortInSentence.key), "short word in a sentence: «كام على الشغل» does not open the camera");
+
+        // ---- the call path must never use the strong folding: two different people stay two people
+        ok(!ai.ingobia.voice.ArabicText.normText("محمود").equals(ai.ingobia.voice.ArabicText.normText("مهموز")),
+                "contacts: ArabicText keeps «محمود» and «مهموز» different");
+        ok(p.fold("محمود").equals(p.fold("مهموز")),
+                "contacts: the app dictionary's folding does merge them, so it must stay out of the call path");
+
         // ---- learning a name he used once
         Map<String, String> learnt = new HashMap<String, String>();
         learnt.put(p.fold("حاجة كده"), "com.facebook.lite");
