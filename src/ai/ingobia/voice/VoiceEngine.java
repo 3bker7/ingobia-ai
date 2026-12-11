@@ -111,7 +111,10 @@ public class VoiceEngine {
 
     private void buildRecogniser() {
         dropRecogniser();
-        if (!networkFallback && Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)) {
+        // on-device recognition is materially worse for Egyptian Arabic, so it is only used when there is
+        // no network to do better with; online, the network recogniser is the one that runs
+        boolean online = Net.online(ctx);
+        if (!networkFallback && !online && Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)) {
             try {
                 rec = SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx);
                 onDevice = true;
@@ -123,6 +126,8 @@ public class VoiceEngine {
             rec = SpeechRecognizer.createSpeechRecognizer(ctx);
             onDevice = false;
         }
+        // which engine ran goes in the trail, not on the note line, so it never covers what was heard
+        Trail.add(ctx, onDevice ? "التعرّف: على الجهاز — مفيش نت" : "التعرّف: أونلاين");
         rec.setRecognitionListener(new RecognitionListener() {
             public void onReadyForSpeech(Bundle p) { listener.onListening(true); }
             public void onBeginningOfSpeech() { }
@@ -250,7 +255,8 @@ public class VoiceEngine {
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, language);
         i.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-        i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !networkFallback);
+        // only offline does it prefer the on-device engine, and the note says which one ran
+        i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !Net.online(ctx));
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, ctx.getPackageName());
         i.putExtra("android.speech.extra.LANGUAGE_SWITCH_ALLOWED", true);
