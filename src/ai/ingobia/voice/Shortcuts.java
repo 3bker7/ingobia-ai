@@ -67,10 +67,33 @@ public final class Shortcuts {
         return "";
     }
 
-    /** The written route, for when no screen opens or the screen does not hold the switch. */
-    public static String manualAutostart() {
-        return "الإعدادات › التطبيقات › إدارة التطبيقات › إنجوبيا AI › «التشغيل التلقائي» = شغال، "
-                + "و«السماح بالنشاط في الخلفية» = شغال";
+    /**
+     * The written route for this phone, from the dictionary's oem_path rows: the row for its own skin,
+     * in Arabic, with the honest line when the row is only a model's guess. A skin the table does not
+     * name gets the general path and is told that it is general.
+     */
+    public static String manual(Context c, String need, String fallback) {
+        String skin = OemPath.skin(Build.MANUFACTURER, Build.BRAND);
+        OemPath.Guide g = OemPath.forNeed(Dicts.get(c), skin, need, "إنجوبيا AI");
+        if (g.missing) return fallback;
+        return g.intro() + " — " + g.all();
+    }
+
+    /** The written route to autostart, for when no screen opens or the screen does not hold the switch. */
+    public static String manualAutostart(Context c) {
+        return manual(c, OemPath.AUTOSTART,
+                "الإعدادات › التطبيقات › إدارة التطبيقات › إنجوبيا AI › «التشغيل التلقائي» = شغال، "
+                        + "و«السماح بالنشاط في الخلفية» = شغال");
+    }
+
+    /** The written route to the accessibility switch, for when the settings screen will not open. */
+    public static String manualAccessibility(Context c) {
+        return manual(c, OemPath.A11Y, "الإعدادات › إمكانية الوصول › إنجوبيا AI");
+    }
+
+    /** The written route to the battery exemption, for when the battery screen will not open. */
+    public static String manualBattery(Context c) {
+        return manual(c, OemPath.BATTERY, "الإعدادات › البطارية › تحسين استهلاك البطارية › إنجوبيا AI");
     }
 
     private Shortcuts() { }
@@ -101,7 +124,7 @@ public final class Shortcuts {
         if (s.opened) return s;
         Intent j = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
         return openIntent(c, j, "فتحت قايمة البطارية — اختار إنجوبيا AI ووقّف التحسين",
-                "مش قادر أفتح شاشة البطارية — الإعدادات › البطارية › تحسين استهلاك البطارية");
+                "مش قادر أفتح شاشة البطارية — " + manualBattery(c));
     }
 
     public static Step notifications(Context c) {
@@ -127,7 +150,7 @@ public final class Shortcuts {
         if (s.opened) return s;
         Intent j = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
         return openIntent(c, j, "فتحت إمكانية الوصول — اختار إنجوبيا AI وفعّلها",
-                "مش قادر أفتح إمكانية الوصول — الإعدادات › إمكانية الوصول › إنجوبيا AI");
+                "مش قادر أفتح إمكانية الوصول — " + manualAccessibility(c));
     }
 
     /**
@@ -153,10 +176,10 @@ public final class Shortcuts {
                     }
                     // it opened, but it is not this phone's own screen: say that instead of a brand name
                     return new Step(true, "فتحت شاشة إعدادات — لو مش شاشة التشغيل التلقائي اللي فيها إنجوبيا AI، "
-                            + "ارجع واستخدم الطريق اليدوي: " + manualAutostart());
+                            + "ارجع واستخدم الطريق اليدوي: " + manualAutostart(c));
                 } catch (Throwable ignored) { }
             }
         }
-        return new Step(false, "تليفونك مش بيفتح شاشة التشغيل التلقائي من برّه. الطريق اليدوي: " + manualAutostart());
+        return new Step(false, "تليفونك مش بيفتح شاشة التشغيل التلقائي من برّه. الطريق اليدوي: " + manualAutostart(c));
     }
 }

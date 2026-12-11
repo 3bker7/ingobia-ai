@@ -84,6 +84,11 @@ public class MainActivity extends Activity {
         updatePerms();
         refreshCallLogState();
         refreshSettings();
+        // coming back from Settings: the step he is standing on is the useful line, not the old one
+        if (walkingThrough != null && settingsMsg != null) {
+            String w = walkthrough(walkingThrough);
+            if (w.length() > 0) settingsMsg.setText(w);
+        }
     }
 
     @Override protected void onDestroy() {
@@ -322,7 +327,7 @@ public class MainActivity extends Activity {
                     startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
                     setStatus("فعّل «إنجوبيا AI» من قائمة خدمات الوصول");
                 } catch (Throwable t) {
-                    setStatus("افتح الإعدادات > إمكانية الوصول > إنجوبيا AI");
+                    setStatus(Shortcuts.manualAccessibility(MainActivity.this));
                 }
             }
         });
@@ -2071,6 +2076,33 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Which walkthrough is on screen, so coming back from Settings updates it instead of leaving it stale. */
+    private String walkingThrough;
+
+    /**
+     * The settings walkthrough for one need, from the dictionary's oem_path rows for this phone's skin:
+     * the steps numbered in Arabic, and where he is standing when the screen can be read. It never
+     * presses anything, so he follows it with his own finger.
+     */
+    private String walkthrough(String need) {
+        String skin = OemPath.skin(android.os.Build.MANUFACTURER, android.os.Build.BRAND);
+        OemPath.Guide g = OemPath.forNeed(Dicts.get(this), skin, need, "إنجوبيا AI");
+        if (g.missing) return "";
+        StringBuilder sb = new StringBuilder();
+        sb.append(g.intro());
+        for (int i = 0; i < g.steps.size(); i++) sb.append('\n').append(g.step(i));
+        try {
+            WhatsAppStatusService svc = WhatsAppStatusService.instance();
+            if (svc != null) {
+                int at = g.progress(svc.frontLabels());
+                sb.append('\n').append(at < 0
+                        ? "لسه مش باين إنك في أي خطوة منهم على الشاشة اللي قدامي"
+                        : "إنت واقف عند " + g.step(at));
+            }
+        } catch (Throwable ignored) { }
+        return sb.toString();
+    }
+
     private void onShortcut(String key) {
         try {
             Shortcuts.Step st = null;
@@ -2094,13 +2126,22 @@ public class MainActivity extends Activity {
                 st = Shortcuts.notifications(this);
             } else if ("a11y".equals(key)) {
                 st = Shortcuts.accessibility(this);
+                walkingThrough = OemPath.A11Y;
+                if (st != null) st = new Shortcuts.Step(st.opened, st.message + "\n" + walkthrough(OemPath.A11Y));
             } else if ("battery".equals(key)) {
                 st = Shortcuts.battery(this);
+                walkingThrough = OemPath.BATTERY;
+                if (st != null) st = new Shortcuts.Step(st.opened, st.message + "\n" + walkthrough(OemPath.BATTERY));
             } else if ("auto".equals(key)) {
                 st = Shortcuts.autostart(this);
+                walkingThrough = OemPath.AUTOSTART;
                 if (st != null && !stateOf("auto")) {
                     // still off after the screen: the written route stays on screen instead of "opened"
-                    st = new Shortcuts.Step(st.opened, st.message + "\nالطريق اليدوي: " + Shortcuts.manualAutostart());
+                    st = new Shortcuts.Step(st.opened, st.message + "\nالطريق اليدوي: " + Shortcuts.manualAutostart(MainActivity.this));
+                }
+                if (st != null) {
+                    String w = walkthrough(OemPath.AUTOSTART);
+                    if (w.length() > 0) st = new Shortcuts.Step(st.opened, st.message + "\n" + w);
                 }
             }
             if (st != null) {
