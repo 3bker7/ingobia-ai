@@ -114,6 +114,10 @@ public final class IntentModel {
             {"OPEN", "open|launch"},
             {"SEND", "send|text"},
             {"SEARCH", "search|find"},
+            // The verb with the person glued on as a pronoun: «كلمها»، «ابعتلها»، «قولها». This is how a
+            // sentence about someone already known is actually said, and the model had none of it.
+            {"CALL", "كلمها|كلمه|كلمهم|كلميني|رن عليها|اتصل بيه"},
+            {"SEND", "ابعتلها|ابعتله|قولها|قوليلها|قولي له"},
             // «اتصال» as a noun, and «أشوف» where he means «وريني». Both are his words, not mine.
             {"CALL", "اعمل اتصال بمحمود|اتصال بسارة|اتصل على رقم محمود"},
             {"OPEN", "أشوف الانستجرام|عايز أشوف الفيسبوك|أشوف الرسايل"}
