@@ -50,9 +50,20 @@ public class PipelineTest {
         step("own words 2", 3, 3, false, "مش قادر أفتح واتساب", -1);
         step("ghost", 3, 3, false, "شكرا للمشاهده", -1);
         step("thin", 3, 3, false, "ا", -1);
+        // what the engine really returns: a leading space and a full stop, and it must still work
+        step("engine output with punctuation", 3, 3, false, " اتصل على محمود.", Command.CALL);
+        step("engine output, no alef", 3, 3, false, "إفتح واتساب", Command.OPEN_APP);
         // a common word in the middle of a real command must not cost the command
         step("common word + command", 3, 3, false, "خلصت الشغل، اتصل على محمود", Command.CALL);
         step("common word 2 + command", 3, 3, false, "أنا بتكلم في التليفون، افتح الواتساب", Command.OPEN_APP);
+
+        ok(Gate.check(3, 3, false, "اتصل على محمود") == Gate.OK, "gate: a real command passes");
+        ok(Gate.check(2, 3, false, "اتصل على محمود") == Gate.STALE, "gate: an old session is refused, with a reason");
+        ok(Gate.check(3, 3, true, "اتصل على محمود") == Gate.MUTED, "gate: while speaking is refused, with a reason");
+        ok(Gate.check(3, 3, false, "شكرا للمشاهده") == Gate.GHOST, "gate: an invented line is refused, with a reason");
+        ok(Gate.check(3, 3, false, "هتتكلم مع محمود") == Gate.OWN_WORDS, "gate: our own sentence is refused, with a reason");
+        ok(Gate.check(3, 3, false, "ا") == Gate.THIN, "gate: too short is refused, with a reason");
+        ok(Gate.reason(Gate.STALE).length() > 0 && Gate.reason(Gate.MUTED).length() > 0, "gate: every reason has words");
 
         System.out.println("--- one confirmed person or a question");
         pick("exact only", 100, 0, false);

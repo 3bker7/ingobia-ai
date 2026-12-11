@@ -49,6 +49,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
         if (Pack.ready(this)) {
             setStatus("جاهز");
             verifyPackQuietly();      // size is not proof: check the fingerprint once, in the background
+            warmModel();              // so the first tap starts recording at once instead of loading the model
         } else {
             Trail.add(this, Pack.describe(this));
             showDownload();
@@ -273,12 +274,17 @@ public class Home extends Activity implements VoiceEngine.Listener {
             return;
         }
         String said = candidates.get(0);
-        if (!Gate.accepts(activeSession, voice.session(), SpeechGate.muted(), said)) {
-            setStatus("مش سامعك");
-            heard.setText("");
+        // he must always see what the engine heard, even when it is thrown away after that
+        heard.setText("سمعت: " + said);
+        int gate = Gate.check(activeSession, voice.session(), SpeechGate.muted(), said);
+        if (gate != Gate.OK) {
+            String why = Gate.reason(gate);
+            setStatus(why.length() == 0 ? "مش سامعك" : why);
+            diag.setText("النص مرفوض: " + (why.length() == 0 ? "سبب غير معروف" : why));
+            Trail.add(this, "القرار: رفض (" + why + ") — «" + said + "»");
             return;
         }
-        heard.setText(said);
+        Trail.add(this, "القرار: مقبول — «" + said + "»");
 
         Command chosen = null;
         for (int i = 0; i < candidates.size(); i++) {
@@ -312,6 +318,18 @@ public class Home extends Activity implements VoiceEngine.Listener {
     public void say(String text) {
         setStatus(text);
         Speak.say(this, text);
+    }
+
+    /** Loads the model in the background so it is ready before he speaks. */
+    private void warmModel() {
+        new Thread(new Runnable() {
+            public void run() {
+                long t0 = System.currentTimeMillis();
+                boolean ok = VoiceEngine.openModel(Home.this);
+                Trail.add(Home.this, "تحضير الموديل: " + (ok ? "جاهز" : "فشل") + " في "
+                        + (System.currentTimeMillis() - t0) + " مللي");
+            }
+        }).start();
     }
 
     private void verifyPackQuietly() {

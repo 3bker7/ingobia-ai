@@ -30,7 +30,7 @@ public final class Whisper {
     private static String openedPath;
 
     /** Loading the model costs a second and 30 MB of memory, so it happens once per path. */
-    public static boolean open(String modelPath) {
+    public static synchronized boolean open(String modelPath) {
         if (!load()) return false;
         if (modelPath != null && modelPath.equals(openedPath)) return true;
         try {
@@ -43,7 +43,7 @@ public final class Whisper {
         }
     }
 
-    public static String transcribe(short[] pcm, String language) {
+    public static synchronized String transcribe(short[] pcm, String language) {
         if (!load() || pcm == null || pcm.length == 0) return null;
         try {
             return nativeTranscribe(pcm, pcm.length, language);
@@ -52,7 +52,7 @@ public final class Whisper {
         }
     }
 
-    public static void close() {
+    public static synchronized void close() {
         openedPath = null;
         if (!load()) return;
         try { nativeFree(); } catch (Throwable ignored) { }

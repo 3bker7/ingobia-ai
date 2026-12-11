@@ -279,41 +279,49 @@ public class VoiceEngine {
                         whisperProblem("الموديل مش قادر يشتغل");
                         return;
                     }
-                    if (!openModel(ctx)) {
-                        whisperFailures++;
-                        failedPackAt = Pack.modelFile(ctx).lastModified();
-                        Trail.add(ctx, "الموديل: فتح الحزمة فشل — " + Pack.modelFile(ctx).getAbsolutePath());
-                        whisperProblem("الحزمة فيها مشكلة");
-                        return;
-                    }
                     if (SpeechGate.muted()) { whisperProblem("استنى"); return; }
+                    // the microphone comes first: opening the model takes seconds on a small phone and
+                    // he starts talking the moment he taps, so the words must be caught before anything else
                     stage("المايك بيسمع");
                     Recorder.Result rec = Recorder.capture(6000);
                     if (!rec.ok()) {
                         Trail.add(ctx, "المايك (" + rec.source + "): " + rec.why
                                 + " — أقصى قيمة " + rec.peak + "، " + rec.ms + " مللي");
+                        stage("سجلت " + rec.ms + " مللي — " + rec.why);
                         whisperProblem(rec.why == null ? "مش سامعك" : rec.why);
                         return;
                     }
                     Trail.add(ctx, "المايك (" + rec.source + "): " + rec.pcm.length + " عينة، أقصى قيمة "
                             + rec.peak + "، " + rec.ms + " مللي");
-                    stage("سجلت " + rec.ms + " مللي — الموديل بيحوّل");
+                    if (!openModel(ctx)) {
+                        whisperFailures++;
+                        failedPackAt = Pack.modelFile(ctx).lastModified();
+                        Trail.add(ctx, "الموديل: فتح الحزمة فشل — " + Pack.modelFile(ctx).getAbsolutePath());
+                        stage("سجلت " + rec.ms + " مللي — الموديل مش قادر يفتح الحزمة");
+                        whisperProblem("الحزمة فيها مشكلة");
+                        return;
+                    }
+                    stage("سجلت " + rec.ms + " مللي، أقصى صوت " + rec.peak + " — الموديل بيحوّل");
                     long t0 = System.currentTimeMillis();
                     final String text = transcribe(ctx, rec.pcm);
                     final long took = System.currentTimeMillis() - t0;
                     if (text == null) {
                         Trail.add(ctx, "الموديل: مردّش نتيجة بعد " + took + " مللي");
+                        stage("سجلت " + rec.ms + " مللي — الموديل مردّش حاجة بعد " + took + " مللي");
                         whisperProblem("الموديل مش قادر يقرا الصوت");
                         return;
                     }
                     final String clean = text.trim();
-                    Trail.add(ctx, "الموديل: " + took + " مللي — «" + clean + "»");
+                    Trail.add(ctx, "الموديل: " + took + " مللي — «" + (clean.length() == 0 ? "فاضي" : clean) + "»");
+                    stage("سجلت " + rec.ms + " مللي (أقصى صوت " + rec.peak + ") — الموديل " + took
+                            + " مللي — «" + (clean.length() == 0 ? "فاضي" : clean) + "»");
                     ui.post(new Runnable() {
                         public void run() {
                             busy = false;
                             ui.removeCallbacks(watchdog);
                             if (clean.length() == 0) {
                                 listener.onListening(false);
+                                Trail.add(ctx, "القرار: رفض — الموديل رجع فاضي");
                                 listener.onProblem("مش سامعك");
                                 return;
                             }
