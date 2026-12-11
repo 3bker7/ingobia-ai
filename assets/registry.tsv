@@ -1,0 +1,20 @@
+# Ingobia app registry v1. TAB separated.
+# pkg  names(official|spoken)  deep links(screen=uri|uri)  confidence
+APP	com.whatsapp	WhatsApp|واتساب|واتس|الواتساب	chat=https://wa.me/|status=whatsapp://status	verified-doc
+APP	com.whatsapp.w4b	WhatsApp Business|واتساب بزنس	chat=https://wa.me/	verified-doc
+APP	com.facebook.katana	Facebook|فيسبوك|فيس	profile=fb://profile|feed=fb://feed	plausible
+APP	com.facebook.lite	Facebook Lite|فيسبوك لايت	profile=fb://profile	plausible
+APP	com.facebook.orca	Messenger|ماسنجر|مسانجر	chat=fb-messenger://	plausible
+APP	com.instagram.android	Instagram|انستجرام|انستا	profile=instagram://user?username=	plausible
+APP	org.telegram.messenger	Telegram|تليجرام	app=tg://	verified-doc
+APP	com.twitter.android	X|تويتر|اكس	app=twitter://	plausible
+APP	com.zhiliaoapp.musically	TikTok|تيك توك	app=snssdk1128://	plausible
+APP	com.snapchat.android	Snapchat|سناب	app=snapchat://	plausible
+APP	com.google.android.youtube	YouTube|يوتيوب	app=vnd.youtube://	plausible
+APP	com.android.chrome	Chrome|كروم	url=https://	verified-doc
+APP	com.google.android.apps.maps	Google Maps|خرايط|جوجل ماب	place=geo:0,0?q=	verified-doc
+APP	com.google.android.gm	Gmail|جيميل	app=googlegmail://	plausible
+APP	com.google.android.apps.docs	Google Drive|درايف	app=googledrive://	plausible
+APP	com.android.settings	Settings|الإعدادات	app=android.settings.SETTINGS	verified-doc
+APP	com.google.android.dialer	Phone|التليفون|تليفون	dial=tel:	verified-doc
+APP	com.google.android.apps.messaging	Messages|الرسايل|رسايل	sms=sms:	verified-doc

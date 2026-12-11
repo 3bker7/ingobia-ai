@@ -10,6 +10,8 @@ import ai.ingobia.voice.Calc;
 import ai.ingobia.voice.Clock;
 import ai.ingobia.voice.TaskState;
 import ai.ingobia.voice.Habits;
+import ai.ingobia.voice.IntentModel;
+import ai.ingobia.voice.Registry;
 import ai.ingobia.voice.Notes;
 import ai.ingobia.voice.When;
 import ai.ingobia.voice.Lexicon;
@@ -252,6 +254,54 @@ public class PartsTest {
         t(auth.lastPlanId.equals("plan-3") && !auth.lastPlanId.equals("plan-4"),
                 "task: the state carries the plan id, and a different plan is never the same authorisation");
         t(!auth.describe().contains("0100"), "task: the description he sees carries no number");
+
+        // the local classifier: same sentence same answer, and a refusal when nothing scores
+        IntentModel model = new IntentModel().seed();
+        IntentModel.Guess g1 = model.classify("افتح واتساب");
+        IntentModel.Guess g2 = model.classify("افتح واتساب");
+        t(g1.intent.equals(g2.intent) && g1.score == g2.score, "model: the same sentence gives the same answer");
+        t("OPEN".equals(g1.intent), "model: «افتح واتساب» is an open -> " + g1.intent);
+        t(!model.classify("كلام ملوش معنى خالص").sure(), "model: nonsense is unsure, not a guess");
+        t(IntentModel.decode(model.encode()).classify("شغل الكشاف").intent.equals(model.classify("شغل الكشاف").intent),
+                "model: the stored model answers the same after a restart");
+        model.learn("NOTE", "سجل عندك ملاحظة");
+        t("NOTE".equals(model.classify("سجل عندك ملاحظة").intent), "model: a learned habit is recognised");
+        // the everyday phrasings he actually uses, as a bug in the seed if any of them misses
+        String[][] plain = {
+                {"افتح واتساب", "OPEN"}, {"الرسايل", "OPEN"}, {"الكاميرا", "OPEN"},
+                {"شغل النور", "TORCH"}, {"طفي النور", "TORCH"},
+                {"اكتب ملاحظة", "NOTE"}, {"فكرني بكرة", "REMIND"}, {"نبهني ٧ الصبح", "ALARM"},
+                {"احسب ٢٥ في ٤", "CALC"}, {"انشر حالة", "STATUS"}, {"اتصل على محمود", "CALL"},
+                {"ابعت رسالة لمحمود", "SEND"}
+        };
+        int hit = 0;
+        StringBuilder miss = new StringBuilder();
+        for (int i = 0; i < plain.length; i++) {
+            String got = model.classify(plain[i][0]).intent;
+            if (plain[i][1].equals(got)) hit++;
+            else miss.append(" [").append(plain[i][0]).append(" -> ").append(got).append("]");
+        }
+        t(hit == plain.length, "model: everyday phrasings " + hit + "/" + plain.length + miss);
+
+        // the registry: names to packages, deep links, and the honest confidence split
+        Registry reg = null;
+        try {
+            reg = Registry.parse(new String(java.nio.file.Files.readAllBytes(
+                    java.nio.file.Paths.get("assets/registry.tsv")), "UTF-8"));
+        } catch (Exception e) {
+            t(false, "registry: could not read assets/registry.tsv — " + e);
+        }
+        if (reg != null) {
+            t(reg.entries.size() >= 15, "registry: apps loaded -> " + reg.entries.size());
+            t(reg.find("واتس") != null && "com.whatsapp".equals(reg.find("واتس").pkg), "registry: «واتس» finds WhatsApp");
+            t(reg.find("فيس") != null && "com.facebook.katana".equals(reg.find("فيس").pkg), "registry: «فيس» finds Facebook");
+            t(reg.find("برنامج مش موجود") == null, "registry: an unknown app name is null, never nearest");
+            t(reg.find("com.whatsapp") == null, "registry: a package is not a name he said");
+            t(reg.find("فيسبوك").link("profile").length() > 0, "registry: Facebook has a profile link");
+            t(reg.count("verified-doc") > 0 && reg.count("plausible") > 0,
+                    "registry: confidence is split honestly -> verified " + reg.count("verified-doc")
+                            + ", plausible " + reg.count("plausible"));
+        }
 
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
