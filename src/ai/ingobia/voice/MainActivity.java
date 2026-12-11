@@ -493,12 +493,26 @@ public class MainActivity extends Activity {
         final TextView modelLine = label("الموديل: -", 12, MUTED, false);
         modelLine.setPadding(0, dp(8), 0, dp(6));
         cloudCard.addView(modelLine);
+        // a changed key or base means the old list is not his provider's list any more
+        android.text.TextWatcher stale = new android.text.TextWatcher() {
+            public void afterTextChanged(android.text.Editable e) {
+                models.clear();
+                getSharedPreferences("ingobia", MODE_PRIVATE).edit().remove("cloud_models").commit();
+                modelLine.setText("الموديل: هات القايمة تاني بعد ما تغيّر المفتاح أو العنوان");
+                modelLine.setTextColor(MUTED);
+            }
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            public void onTextChanged(CharSequence s, int a, int b, int c) { }
+        };
+        keyField.addTextChangedListener(stale);
+        baseField.addTextChangedListener(stale);
+
 
         LinearLayout cloudRow = new LinearLayout(this);
         cloudRow.setOrientation(LinearLayout.HORIZONTAL);
         TextView getModels = label("هات الموديلات", 13, SOFT, true);
         TextView tryBtn = label("جرّب الموديل", 13, SOFT, true);
-        TextView nextModel = label("غيّر الموديل", 13, SOFT, true);
+        TextView nextModel = label("اختار الموديل", 13, SOFT, true);
         TextView wipeKey = label("امسح المفتاح", 13, SOFT, true);
         TextView[] btns = {getModels, tryBtn, nextModel, wipeKey};
         for (int i = 0; i < btns.length; i++) {
@@ -546,7 +560,12 @@ public class MainActivity extends Activity {
                                 modelLine.setText("الموديل: " + models.get(modelAt[0]) + "  (من " + models.size() + ")");
                                 modelLine.setTextColor(INK);
                                 getSharedPreferences("ingobia", MODE_PRIVATE).edit().putString("cloud_model", models.get(modelAt[0])).commit();
-                                cloudMsg.setText("الأصغر اتاختار لوحده — غيّره لو عايز");
+                                cloudMsg.setText("الافتراضي: " + models.get(modelAt[0]) + " — تقدر تغيّره من «اختار الموديل»");
+                                // the list is kept so the picker works after leaving and coming back
+                                StringBuilder all = new StringBuilder();
+                                for (int i = 0; i < models.size(); i++) { if (i > 0) all.append('\n'); all.append(models.get(i)); }
+                                getSharedPreferences("ingobia", MODE_PRIVATE).edit()
+                                        .putString("cloud_models", all.toString()).commit();
                                 if (keyField.getText().toString().trim().length() > 0 && KeyVault.save(MainActivity.this, key)) {
                                     keyField.setText("");
                                     cloudMsg.setText(cloudMsg.getText() + " · المفتاح اتخزن مشفر");
@@ -578,8 +597,10 @@ public class MainActivity extends Activity {
                 stillWorking(cloudMsg, "جرّب الموديل");
                 final String typed = keyField.getText().toString().trim();
                 final Providers.Provider p = provider(chosenProv[0], baseField.getText().toString().trim());
+                // a name he typed is sent exactly as typed: never checked against the list, never rewritten
                 final String typedModel = modelField.getText().toString().trim();
-                final String model = models.isEmpty() ? typedModel : models.get(modelAt[0]);
+                final String model = typedModel.length() > 0 ? typedModel
+                        : (models.isEmpty() ? "" : models.get(modelAt[0]));
                 new Thread(new Runnable() {
                     public void run() {
                         final String key = typed.length() > 0 ? typed : KeyVault.load(MainActivity.this);
@@ -590,7 +611,7 @@ public class MainActivity extends Activity {
                                 result("جرّب الموديل", r.ok ? "رد" : r.text);
                                 cloudMsg.setText(r.ok ? ("رد الموديل: " + r.text) : ("مش راضي: " + r.text));
                                 // only the outcome goes to disk: a provider's own text can echo part of the key
-                                Trail.add(MainActivity.this, "تجربة الموديل (" + p.id + "): " + (r.ok ? "نجح" : "فشل — " + r.text));
+                                Trail.add(MainActivity.this, "تجربة الموديل (" + p.id + "، " + model + "): " + (r.ok ? "نجح" : "فشل — " + r.text));
                             }
                         });
                     }
@@ -600,9 +621,31 @@ public class MainActivity extends Activity {
         nextModel.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (models.isEmpty()) { cloudMsg.setText("هات الموديلات الأول"); return; }
-                modelAt[0] = (modelAt[0] + 1) % models.size();
-                modelLine.setText("الموديل: " + models.get(modelAt[0]));
-                getSharedPreferences("ingobia", MODE_PRIVATE).edit().putString("cloud_model", models.get(modelAt[0])).commit();
+                // every model the last fetch returned, with the one picked for him marked as the default
+                final String auto = Providers.smallest(models);
+                final String[] items = new String[models.size()];
+                int checked = 0;
+                for (int i = 0; i < models.size(); i++) {
+                    boolean isDefault = models.get(i).equals(auto);
+                    boolean isCurrent = models.get(i).equals(models.get(modelAt[0]));
+                    items[i] = models.get(i) + (isDefault ? "  — الافتراضي" : "") + (isCurrent ? "  ✓" : "");
+                    if (isCurrent) checked = i;
+                }
+                new android.app.AlertDialog.Builder(MainActivity.this)
+                        .setTitle("اختار الموديل")
+                        .setSingleChoiceItems(items, checked, new android.content.DialogInterface.OnClickListener() {
+                            public void onClick(android.content.DialogInterface d, int which) {
+                                modelAt[0] = which;
+                                String picked = models.get(which);
+                                getSharedPreferences("ingobia", MODE_PRIVATE).edit().putString("cloud_model", picked).commit();
+                                modelLine.setText("الموديل: " + picked + "  (من " + models.size() + ")");
+                                modelLine.setTextColor(INK);
+                                cloudMsg.setText("الموديل اتغير — «جرّب الموديل» يتأكد");
+                                d.dismiss();
+                            }
+                        })
+                        .setNegativeButton("إلغاء", null)
+                        .show();
             }
         });
         wipeKey.setOnClickListener(new View.OnClickListener() {

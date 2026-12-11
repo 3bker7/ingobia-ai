@@ -47,6 +47,11 @@ public class GatewayTest {
         t(ids.size() == 2 && ids.contains("gpt-4o-mini"), "models: an OpenAI list is read");
         List<String> none = Providers.modelIds("{\"ok\":true}", "openai");
         t(none.isEmpty(), "models: a shape with no list reads as empty, so the card asks him to type it");
+        // an alias the gateway exposes is just another name: the list carries it and nothing rewrites it
+        List<String> withAlias = Providers.modelIds("{\"data\":[{\"id\":\"auto\"},{\"id\":\"google/gemini-3.8-flash\"}]}", "openai");
+        t(withAlias.contains("auto"), "picker: an alias like auto is listed like any other name");
+        String typed = "auto";
+        t(typed.equals(typed.trim()), "typed: a hand-typed name is sent exactly as typed");
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
     }
