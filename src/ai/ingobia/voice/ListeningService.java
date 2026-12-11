@@ -291,10 +291,25 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private void run(final Command c) {
         busy = true;
         vibrate();
+        // the voice path gets the same two numbers as the buttons: heard to first word, and to the result
+        final long t0 = System.currentTimeMillis();
+        final boolean[] firstSaid = {false};
+        Diagnostics.add("voice", c.typeName(), c.raw == null ? "" : c.raw, 0, "heard", "سمعت الأمر");
         Runner.execute(this, c, new Runner.Sink() {
-            public void say(String message) { setNote(message); }
+            public void say(String message) {
+                if (!firstSaid[0]) {
+                    firstSaid[0] = true;
+                    int ms = (int) (System.currentTimeMillis() - t0);
+                    Diagnostics.add("voice", c.typeName(), message, ms, "feedback", "أول رد");
+                    Trail.add(ListeningService.this, "الصوت: أول رد بعد " + ms + " مللي");
+                }
+                setNote(message);
+            }
             public void log(String line) { }
             public void done(boolean ok, String message) {
+                int ms = (int) (System.currentTimeMillis() - t0);
+                Diagnostics.add("voice", c.typeName(), message, ms, ok ? "result" : "failed", message);
+                Trail.add(ListeningService.this, "الصوت: النتيجة بعد " + ms + " مللي — " + message);
                 setNote(message);
                 busy = false;
                 scheduleRetry(300);
