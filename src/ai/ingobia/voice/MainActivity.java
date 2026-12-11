@@ -1309,6 +1309,31 @@ public class MainActivity extends Activity {
         card.addView(selfBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(8)));
         card.addView(selfLine);
 
+        TextView forget = label("امسح كل اللي اتعلمه", 13, 0xFFFFFFFF, true);
+        forget.setGravity(Gravity.CENTER);
+        forget.setBackground(box(0xFFB3261E, 12, 0));
+        forget.setPadding(dp(12), dp(11), dp(12), dp(11));
+        forget.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                new android.app.AlertDialog.Builder(MainActivity.this)
+                        .setTitle("امسح كل اللي اتعلمه؟")
+                        .setTitle("امسح كل اللي اتعلمه؟")
+                        .setMessage("هيمسح الشاشات اللي اتعلمها، والدروس اللي اتعلمها من أوامرك، والموديل المحلي. مش هيتمسح أي حاجة من برامجك.")
+                        .setPositiveButton("امسح", new android.content.DialogInterface.OnClickListener() {
+                            public void onClick(android.content.DialogInterface d, int w) {
+                                Maps.wipe(MainActivity.this);
+                                Lessons.wipe(MainActivity.this);
+                                getSharedPreferences("ingobia", MODE_PRIVATE).edit().remove("intent_model").commit();
+                                setStatus("اتمسح كل اللي اتعلمه");
+                                Trail.add(MainActivity.this, "المستخدم مسح كل اللي اتعلمه");
+                            }
+                        })
+                        .setNegativeButton("إلغاء", null)
+                        .show();
+            }
+        });
+        card.addView(forget, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(10)));
+
         TextView learned = label("الشاشات اللي اتعلمتها", 13, SOFT, true);
         learned.setGravity(Gravity.CENTER);
         learned.setBackground(box(INK, 12, 0));

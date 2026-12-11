@@ -69,6 +69,8 @@ public class Home extends Activity implements VoiceEngine.Listener {
         Notice.attach(noticeScreen);
         AppIndex.warm(this);
         Apps.cleanOldLearnedNames(this);
+        // the self-review: only when the phone is charging, only marks what went stale, never acts
+        try { Lessons.review(this, true, null); } catch (Throwable ignored) { }
         if (Pack.ready(this)) {
             setStatus("جاهز");
             verifyPackQuietly();      // size is not proof: check the fingerprint once, in the background

@@ -1,0 +1,93 @@
+package ai.ingobia.voice;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.BatteryManager;
+
+/**
+ * The learning loop's memory on the phone: one book of lessons, in the app's own private preferences,
+ * nothing uploaded, wiped by one button.
+ *
+ * The review runs only when the app is open, the phone is charging and nothing else is happening. It
+ * reads facts (is the app still installed, is the label still on the screen) and marks entries stale. It
+ * never presses, never opens an app, and never runs on a schedule of its own.
+ */
+public final class Lessons {
+
+    private static final String PREFS = "ingobia";
+    private static final String KEY = "lessons";
+
+    private Lessons() { }
+
+    public static Lesson book(Context c) {
+        try {
+            String raw = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "");
+            return Lesson.decode(raw);
+        } catch (Throwable t) {
+            return new Lesson();
+        }
+    }
+
+    public static void save(Context c, Lesson l) {
+        try {
+            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, l.encode()).commit();
+        } catch (Throwable ignored) { }
+    }
+
+    /** A command that actually worked teaches the phrase, the intent, the target and the screen. */
+    public static void success(Context c, String phrase, String intent, String target, String screen) {
+        if (phrase == null || phrase.trim().length() == 0 || intent == null || intent.length() == 0) return;
+        Lesson l = book(c);
+        l.success(phrase, intent, target, screen, System.currentTimeMillis());
+        save(c, l);
+    }
+
+    /** A failure is kept with its own reason, so the same approach is not retried blindly. */
+    public static void failure(Context c, String phrase, String reason) {
+        if (phrase == null || phrase.trim().length() == 0) return;
+        Lesson l = book(c);
+        l.failure(phrase, reason, System.currentTimeMillis());
+        save(c, l);
+    }
+
+    /** He corrected it once: the correction wins and the old entry decays. */
+    public static void correction(Context c, String phrase, String rightIntent) {
+        if (phrase == null || phrase.trim().length() == 0 || rightIntent == null) return;
+        Lesson l = book(c);
+        l.correction(phrase, rightIntent, System.currentTimeMillis());
+        save(c, l);
+    }
+
+    public static void wipe(Context c) {
+        try { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY).commit(); }
+        catch (Throwable ignored) { }
+    }
+
+    /** True when the phone is charging: the only condition under which a review may run. */
+    public static boolean charging(Context c) {
+        try {
+            Intent b = c.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (b == null) return false;
+            int status = b.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+            return status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /**
+     * The self-review: marks stale entries and returns how many. It only ever runs while charging, and it
+     * takes the facts it needs as arguments, so it has no way to open an app or press anything.
+     */
+    public static int review(Context c, boolean appInstalled, java.util.List<String> labelsOnScreen) {
+        if (!charging(c)) return 0;
+        Lesson l = book(c);
+        int marked = l.review(appInstalled, labelsOnScreen, System.currentTimeMillis());
+        if (marked > 0) {
+            save(c, l);
+            Trail.add(c, "المراجعة: " + marked + " حاجة اتعلمها بقت قديمة (اتعلمت مش اتمسحت)");
+        }
+        return marked;
+    }
+}

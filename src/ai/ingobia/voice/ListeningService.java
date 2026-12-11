@@ -606,6 +606,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     try { model().learn(intent, c.raw == null ? "" : c.raw); saveModel(); }
                     catch (Throwable ignored) { }
                 }
+                // the lesson book: what worked, on which screen; and what failed, with its own reason
+                try {
+                    if (ok) Lessons.success(ListeningService.this, c.raw, intent.length() > 0 ? intent : c.typeName(), c.target, "");
+                    else Lessons.failure(ListeningService.this, c.raw, message);
+                } catch (Throwable ignored) { }
                 TaskState st = state();
                 if (ok) st.ran(c.typeName(), c.target, c.target, "", c.raw, System.currentTimeMillis());
                 else st.failed(message, System.currentTimeMillis());
