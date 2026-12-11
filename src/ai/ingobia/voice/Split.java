@@ -12,10 +12,28 @@ public final class Split {
     /** The joiners he actually says, longest first so «وبعدين» is not read as «و». */
     private static final String[] JOINERS = {"وبعد كده", "وبعدين", "بعد كده", "بعدين", "ثم", "و"};
 
+    /**
+     * How one half is recognised as a command. The app passes a reader that asks the parser first and the
+     * intent model second; a half nobody understands is not a half, and the sentence stays whole.
+     */
+    public interface Read {
+        Command of(String part);
+    }
+
+    /** The parser alone, which is what every caller used before the model could read a half. */
+    public static final Read PARSER = new Read() {
+        public Command of(String part) {
+            Command c = CommandParser.parse(part);
+            return c == null || c.type == Command.UNKNOWN ? null : c;
+        }
+    };
+
     private Split() { }
 
     /** The parts of the sentence that are each a known command, or just the whole sentence. */
-    public static List<String> parts(String said) {
+    public static List<String> parts(String said) { return parts(said, PARSER); }
+
+    public static List<String> parts(String said, Read read) {
         List<String> out = new ArrayList<String>();
         String s = said == null ? "" : said.trim();
         if (s.length() == 0) return out;
@@ -25,9 +43,9 @@ public final class Split {
             if (s.charAt(i - 1) != ' ') continue;
             String left = s.substring(0, i).trim();
             String right = s.substring(i + 1).trim();
-            if (known(left) && known(right)) {
-                out.addAll(parts(left));
-                out.addAll(parts(right));
+            if (known(left, read) && known(right, read)) {
+                out.addAll(parts(left, read));
+                out.addAll(parts(right, read));
                 return out;
             }
         }
@@ -37,9 +55,9 @@ public final class Split {
             while (at > 0) {
                 String left = s.substring(0, at).trim();
                 String right = s.substring(at + joiner.length() + 2).trim();
-                if (known(left) && known(right)) {
-                    out.addAll(parts(left));
-                    out.addAll(parts(right));
+                if (known(left, read) && known(right, read)) {
+                    out.addAll(parts(left, read));
+                    out.addAll(parts(right, read));
                     return out;
                 }
                 at = s.indexOf(" " + joiner + " ", at + 1);
@@ -49,7 +67,35 @@ public final class Split {
         return out;
     }
 
-    private static boolean known(String text) {
-        return text.length() > 0 && CommandParser.parse(text).type != Command.UNKNOWN;
+    /** The joiners that only ever mean "and then": a sentence with one of these really is two requests. */
+    private static final String[] STRONG = {"وبعدين", "وكمان", "وبعد كده", "بعد كده", "ثم"};
+
+    /** The verbs that can start the second half of a compound request, glued to the «و». */
+    private static final String[] VERBS = {"افتح", "ابعت", "كلم", "اتصل", "قول", "شغل", "دور", "انشر",
+            "وريني", "ابحث", "رن", "فكرني", "نبهني", "اقول", "اكلم", "اعمل"};
+
+    /**
+     * Whether this sentence looks like more than one request. Used only to decide whether a sentence that
+     * could not be split must be refused whole: a sentence with «وبعدين» in it is two requests even when one
+     * half is not understood, and running the half we did understand would be doing half of what he asked.
+     */
+    public static boolean compound(String said) {
+        String s = said == null ? "" : said.trim();
+        if (s.length() == 0) return false;
+        for (int i = 0; i < STRONG.length; i++) if (s.indexOf(STRONG[i]) >= 0) return true;
+        for (int i = 0; i < VERBS.length; i++) {
+            if (s.indexOf("و" + VERBS[i]) >= 0) return true;
+            if (s.indexOf(" و" + VERBS[i]) >= 0) return true;
+        }
+        return false;
+    }
+
+    /** What he hears when a compound sentence could not be split: the whole thing, refused, in one line. */
+    public static final String ONE_AT_A_TIME = "الجملة دي فيها أكتر من طلب، ومقدرتش أفصلها — قولهالي واحدة واحدة";
+
+    private static boolean known(String text, Read read) {
+        if (text.length() == 0) return false;
+        if (read == null) return CommandParser.parse(text).type != Command.UNKNOWN;
+        return read.of(text) != null;
     }
 }

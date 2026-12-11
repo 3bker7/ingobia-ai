@@ -1,0 +1,104 @@
+import ai.ingobia.voice.Brain;
+import ai.ingobia.voice.Command;
+import ai.ingobia.voice.CommandParser;
+import ai.ingobia.voice.IntentModel;
+import ai.ingobia.voice.IntentRoute;
+import ai.ingobia.voice.Split;
+import ai.ingobia.voice.SplitPlan;
+
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Two requests in one breath: split only where each half stands alone, keep his order, and refuse the whole
+ * sentence when a half is not understood rather than doing half of what he asked.
+ *
+ * The compound number is reported on its own and is never folded into the single-intent number: they are
+ * different questions and one of them is much harder.
+ */
+public class CompoundTest {
+
+    static int pass = 0, fail = 0;
+
+    static void ok(String what, boolean b) {
+        if (b) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what);
+    }
+
+    /** The parser first, the model second: the same reader the phone uses. */
+    static Split.Read reader(final IntentModel m) {
+        return new Split.Read() {
+            public Command of(String part) {
+                Command c = CommandParser.parse(part);
+                if (c != null && c.type != Command.UNKNOWN) return c;
+                if (part == null || part.trim().length() == 0) return null;
+                // the same clock the model was seeded with: weights decay with real time, so a model
+                // seeded at 1000L and asked at "now" would have decayed to nothing
+                IntentModel.Guess g = m.classify(part, 1000L);
+                if (!g.sure()) return null;
+                return IntentRoute.from(g.intent, part);
+            }
+        };
+    }
+
+    public static void main(String[] a) throws Exception {
+        IntentModel m = new IntentModel().seed(1000L);
+        Split.Read r = reader(m);
+
+        // ---- one breath, two steps, in the order he said them ----
+        List<String> p = Split.parts("كلمها وقولها اني جاي", r);
+        ok("a two-verb sentence splits into two", p.size() == 2);
+        if (p.size() == 2) {
+            ok("the first half is the call", p.get(0).indexOf("كلم") >= 0);
+            ok("the second half is the telling", p.get(1).indexOf("قول") >= 0);
+        }
+        Brain.Proposal plan = SplitPlan.proposal(p, r);
+        ok("and the two halves become one plan", plan != null);
+        if (plan != null) {
+            ok("with the call first", "CALL".equals(plan.steps.get(0).verb));
+            ok("and the message second", "SEND".equals(plan.steps.get(1).verb));
+        }
+
+        // ---- a half nobody understands refuses the whole sentence ----
+        List<String> broken = Split.parts("كلمها وكلام ملوش معنى خالص", r);
+        ok("a sentence with a half nobody understands does not split", broken.size() == 1);
+        // the compound detector is deliberately narrow: a strong joiner, or a «و» glued to a verb. A «و»
+        // inside a message body («ابعت لمحمود اني جاي وانا في الطريق») must never make a message compound.
+        ok("a strong joiner makes a sentence compound", Split.compound("كلمها وبعدين كلام ملوش معنى خالص"));
+        ok("a «و» glued to a verb makes it compound", Split.compound("كلمها وابعت رسالة"));
+        ok("a «و» inside what he wants to say does not", !Split.compound("ابعت لمحمود اني جاي وانا في الطريق"));
+        ok("a plain sentence is not called compound", !Split.compound("اتصل على محمود"));
+
+        // ---- the order is his order, never sorted ----
+        List<String> order = Split.parts("ابعت لمحمود رسالة وكلم سارة", r);
+        Brain.Proposal back = SplitPlan.proposal(order, r);
+        ok("the order he said is the order of the steps", back != null && "SEND".equals(back.steps.get(0).verb));
+
+        // ---- the number, reported on its own ----
+        int right = 0, refused = 0, wrong = 0, n = 0;
+        List<String> lines = Files.readAllLines(Paths.get("assets/compound.tsv"), java.nio.charset.StandardCharsets.UTF_8);
+        for (int i = 0; i < lines.size(); i++) {
+            String l = lines.get(i).trim();
+            if (l.length() == 0 || l.startsWith("#")) continue;
+            String[] f = l.split("\t");
+            if (f.length < 2) continue;
+            n++;
+            List<String> parts = Split.parts(f[0].trim(), r);
+            Brain.Proposal pr = parts.size() < 2 ? null : SplitPlan.proposal(parts, r);
+            if (pr == null) { refused++; continue; }
+            StringBuilder got = new StringBuilder();
+            for (int k = 0; k < pr.steps.size(); k++) { if (k > 0) got.append(','); got.append(pr.steps.get(k).verb); }
+            if (got.toString().equals(f[1].trim())) right++;
+            else { wrong++; System.out.println("   WRONG SPLIT «" + f[0] + "» -> " + got + " (want " + f[1] + ")"); }
+        }
+        System.out.println("     compound: " + right + "/" + n + " split into the right steps, " + refused + " refused whole, " + wrong + " split wrong");
+        ok("no compound is split into the wrong steps", wrong == 0);
+        ok("the splitter splits more than it refuses", right > refused);
+
+        System.out.println("CompoundTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}

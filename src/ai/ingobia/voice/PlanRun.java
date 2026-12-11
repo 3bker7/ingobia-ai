@@ -103,10 +103,17 @@ public final class PlanRun {
      * first failure. Returns false when the sentence is not a clean split, so the caller keeps the old
      * single-command behaviour.
      */
-    public static boolean fromParts(Context c, String sentence) {
-        List<String> parts = Split.parts(sentence);
+    public static boolean fromParts(Context c, String sentence) { return fromParts(c, sentence, Split.PARSER); }
+
+    /**
+     * The same, with a reader that can also ask the intent model what a half means. The model never runs
+     * anything: it only says whether a half is a request at all, and the plan it produces goes through the
+     * same single confirmation and the same contact resolution as any other plan.
+     */
+    public static boolean fromParts(Context c, String sentence, Split.Read read) {
+        List<String> parts = Split.parts(sentence, read);
         if (parts.size() < 2) return false;
-        Brain.Proposal p = SplitPlan.proposal(parts);
+        Brain.Proposal p = SplitPlan.proposal(parts, read);
         if (p == null) return false;
         Out o = prepare(c, p);
         if (o.plan == null) {

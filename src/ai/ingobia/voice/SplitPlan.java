@@ -37,13 +37,15 @@ public final class SplitPlan {
      * the parser does not understand, or a part whose shape a plan cannot carry. Null means the caller
      * handles the sentence as one command, which is the old behaviour and never worse.
      */
-    public static Brain.Proposal proposal(List<String> parts) {
+    public static Brain.Proposal proposal(List<String> parts) { return proposal(parts, Split.PARSER); }
+
+    public static Brain.Proposal proposal(List<String> parts, Split.Read read) {
         if (parts == null || parts.size() < 2) return null;
         List<Action> steps = new ArrayList<Action>();
         for (int i = 0; i < parts.size(); i++) {
             String part = parts.get(i);
             if (part == null || part.trim().length() == 0) return null;
-            Command c = CommandParser.parse(part);
+            Command c = read == null ? CommandParser.parse(part) : read.of(part);
             if (c == null || c.type == Command.UNKNOWN) return null;
             Action a = action(c);
             if (a == null) return null;

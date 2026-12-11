@@ -394,7 +394,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (confident) {
             Route.record(Route.LOCAL, 0, false);
             setNote(Route.line(Route.LOCAL, ""));
-            if (PlanRun.fromParts(this, said)) { busy = false; scheduleRetry(300); return; }
+            if (PlanRun.fromParts(this, said, reader())) { busy = false; scheduleRetry(300); return; }
+            // two requests in one breath that could not be split: the whole thing is refused rather than
+            // running the half we happened to understand
+            if (Split.compound(said)) {
+                Trail.add(this, "الجملة مركبة ومش اتقسمت — مش هعمل نصها");
+                SafeLog.add("SPLIT", "REFUSED");
+                setNote(Split.ONE_AT_A_TIME);
+                Notice.result(Split.ONE_AT_A_TIME);
+                Speak.say(this, Split.ONE_AT_A_TIME);
+                busy = false;
+                scheduleRetry(300);
+                return;
+            }
             runCommand(local);
             return;
         }
@@ -617,6 +629,27 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             getSharedPreferences("ingobia", MODE_PRIVATE).edit()
                     .putString("intent_model", model().encode()).commit();
         } catch (Throwable ignored) { }
+    }
+
+    /**
+     * How a half of a compound sentence is recognised: the parser first, and when the parser does not know
+     * the half, the intent model. The model only says whether the half is a request at all; the plan it
+     * produces still goes through one confirmation and the same contact resolution, so it can never run
+     * anything by itself.
+     */
+    private Split.Read reader() {
+        return new Split.Read() {
+            public Command of(String part) {
+                Command c = CommandParser.parse(part);
+                if (c != null && c.type != Command.UNKNOWN) return c;
+                if (part == null || part.trim().length() == 0) return null;
+                IntentModel.Guess g = model().classify(part);
+                if (!g.sure()) return null;
+                Command m = IntentRoute.from(g.intent, part);
+                if (m != null) SafeLog.add("SPLIT", "HALF_FROM_MODEL", g.intent);
+                return m;
+            }
+        };
     }
 
     /** Off by default: the model predicts, the parser decides, and the log carries both. */
