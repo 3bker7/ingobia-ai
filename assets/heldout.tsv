@@ -1,0 +1,81 @@
+# Held-out sentences: never used in training. Written the way he speaks - short, sometimes no verb,
+# sometimes just the app name. intent TAB sentence
+CALL	اتصل بمحمود
+CALL	كلم سارة
+CALL	رن على بابا
+CALL	اتصل على ماما
+CALL	عايز أكلم محمود
+CALL	اتصل بأحمد
+SEND	ابعت لمحمود رسالة
+SEND	رسالة لسارة
+SEND	ابعت واتس لماما
+SEND	قول لسارة إني جاي
+SEND	ابعت لبابا
+SEND	ابعت رسالة لسارة
+STATUS	انشر حالة
+STATUS	حالة جديدة على واتساب
+STATUS	انشر ستوري
+STATUS	عايز أنشر حالة
+STATUS	حالة صلي على النبي
+STATUS	ستوري جديد
+OPEN	افتح يوتيوب
+OPEN	افتح الكاميرا
+OPEN	شغل فيسبوك
+OPEN	افتح انستجرام
+OPEN	شغل واتساب
+OPEN	افتح التليفون
+OPEN	ادخل على تيك توك
+SEARCH	دور على مطعم
+SEARCH	ابحث عن قهوة
+SEARCH	دور في يوتيوب
+SEARCH	ابحث عن صيدلية
+SEARCH	دور على أقرب سوبر ماركت
+SEARCH	ابحث في جوجل
+TORCH	شغل الكشاف
+TORCH	طفي الفلاش
+TORCH	شغل النور
+TORCH	اقفل الكشاف
+TORCH	النور
+TORCH	عايز أشغل الكشاف
+CALC	احسب ١٠ زايد ٢٠
+CALC	كام ٥ في ٦
+CALC	احسب ١٠٠ ناقص ٢٥
+CALC	جذر ٦٤
+CALC	٧ تربيع
+CALC	احسب ٩ على ٣
+ALARM	نبهني ٦ الصبح
+ALARM	نبهني بكرة الصبح
+ALARM	صحيلي الساعة ٧
+ALARM	المنبه
+ALARM	عايز منبه
+ALARM	نبهني بعد ٨ ساعات
+TIMER	مؤقت ٥ دقايق
+TIMER	مؤقت نص ساعة
+TIMER	عد تنازلي ١٠ دقايق
+TIMER	مؤقت ساعتين
+TIMER	مؤقت
+TIMER	اعمل مؤقت ١٥ دقيقة
+REMIND	فكرني بعد ساعة
+REMIND	ذكرني بكرة
+REMIND	فكرني بكرة الصبح
+REMIND	فكرني بعد ساعتين
+REMIND	ذكرني أكلم الدكتور
+REMIND	فكرني
+NOTE	اكتب ملاحظة
+NOTE	سجل ملاحظة
+NOTE	اقرا ملاحظاتي
+NOTE	اكتب عندك ملاحظة
+NOTE	ملاحظاتي
+NOTE	سجل ملاحظة جديدة
+CALENDAR	ضيف موعد بكرة
+CALENDAR	موعد الخميس
+CALENDAR	ضيف موعد ٥ العصر
+CALENDAR	التقويم
+CALENDAR	موعد بكرة الصبح
+CALENDAR	اعمل موعد يوم الجمعة
+VOLUME	علي الصوت
+VOLUME	وطي الصوت
+VOLUME	اسكت
+VOLUME	الصوت
+VOLUME	زود الصوت
+VOLUME	قلل الصوت

@@ -25,7 +25,7 @@ public final class IntentModel {
     /** The starting threshold, replaced by calibrate() whenever a held-out set exists. */
     public static final double DEFAULT_THRESHOLD = 0.55;  // a lone seed word (0.50) is not enough; a phrase match (0.58) is
     /** How much better the winner must be than the runner-up before it is allowed to answer at all. */
-    public static final double MARGIN = 1.10;   // refuse only a near-tie: an exact tie still asks
+    public static final double MARGIN = 1.02;   // refuse only a near-tie: a 2% lead is enough
     /** A feature can never count for more than this, however often it is confirmed. */
     public static final double MAX_WEIGHT = 8.0;
     /** The weight that counts as "fully sure" for scoring: a seed feature is 1.0, two confirmations 2.0. */
@@ -157,6 +157,31 @@ public final class IntentModel {
     /** Words that carry no intent: they must not create a tie between two commands. */
     private static final String[] STOP = {"في", "علي", "عن", "من", "الي", "ال", "و", "يا", "ان", "مع", "بـ", "دلوقتي", "كده"};
 
+    /** Any number, Arabic-Indic or Latin, is one class: «٥ دقايق» and «١٠ دقايق» are the same shape. */
+    static boolean isNumber(String w) {
+        if (w.length() == 0) return false;
+        for (int i = 0; i < w.length(); i++) {
+            char c = w.charAt(i);
+            boolean digit = (c >= '0' && c <= '9') || (c >= 0x0660 && c <= 0x0669);
+            if (!digit) return false;
+        }
+        return true;
+    }
+
+    private static int matchedCount(List<String> feats, Map<String, W> w) {
+        int n = 0;
+        for (int i = 0; i < feats.size(); i++) if (w.containsKey(feats.get(i))) n++;
+        return n;
+    }
+
+    /** How many intents share this feature: a word every intent knows says little about which one it is. */
+    private double idf(String feature) {
+        int df = 0;
+        for (Map<String, W> w : weights.values()) if (w.containsKey(feature)) df++;
+        if (df <= 1) return 1.0;
+        return 1.0 / Math.sqrt(df);
+    }
+
     static boolean stop(String w) {
         for (int i = 0; i < STOP.length; i++) if (STOP[i].equals(w)) return true;
         return false;
@@ -169,8 +194,12 @@ public final class IntentModel {
         String[] tok = n.split("\\s+");
         for (int i = 0; i < tok.length; i++) {
             if (tok[i].length() == 0 || stop(tok[i])) continue;
-            out.add(tok[i]);
-            if (i + 1 < tok.length && !stop(tok[i + 1])) out.add(tok[i] + " " + tok[i + 1]);
+            String w = isNumber(tok[i]) ? "#NUM" : tok[i];
+            out.add(w);
+            if (i + 1 < tok.length && !stop(tok[i + 1])) {
+                String nxt = isNumber(tok[i + 1]) ? "#NUM" : tok[i + 1];
+                out.add(w + " " + nxt);
+            }
         }
         return out;
     }
@@ -203,19 +232,31 @@ public final class IntentModel {
         if (feats.isEmpty()) return new Guess("", 0, 0);
         String best = "", second = "";
         double bestScore = 0, secondScore = 0;
+        int bestCovered = 0;
+        double utteranceIdf = 0;
+        for (int i = 0; i < feats.size(); i++) utteranceIdf += idf(feats.get(i)) * (feats.get(i).indexOf(' ') > 0 ? 1.5 : 1.0);
+        if (utteranceIdf <= 0) return new Guess("", 0, 0);
         for (Map.Entry<String, Map<String, W>> e : weights.entrySet()) {
-            double sum = 0;
+            double sum = 0, totalIdf = 0;
             int matched = 0;
             Map<String, W> w = e.getValue();
             for (int i = 0; i < feats.size(); i++) {
                 W cur = w.get(feats.get(i));
                 if (cur == null) continue;
-                sum += decay(cur.value, cur.at, now) * (feats.get(i).indexOf(' ') > 0 ? 1.5 : 1.0);
-                matched++;
+                double idf = idf(feats.get(i));
+                sum += decay(cur.value, cur.at, now) * (feats.get(i).indexOf(' ') > 0 ? 1.5 : 1.0) * idf;
+                matched += idf >= 0.999 ? 1 : 1;
+                totalIdf += idf;
             }
             if (matched == 0) continue;
-            double score = Math.min(1.0, (sum / matched) / REFERENCE_WEIGHT);
-            if (score > bestScore) { second = best; secondScore = bestScore; best = e.getKey(); bestScore = score; }
+            double score = Math.min(1.0, (sum / Math.max(1e-9, totalIdf)) / REFERENCE_WEIGHT);
+            int covered = matchedCount(feats, w);
+            if (score > bestScore + 0.02) { second = best; secondScore = bestScore; best = e.getKey(); bestScore = score; bestCovered = covered; }
+            else if (Math.abs(score - bestScore) <= 0.02 && score > 0) {
+                // a near-tie: the intent that explained more of the sentence wins; a real tie stays unsure
+                if (covered > bestCovered) { second = best; secondScore = bestScore; best = e.getKey(); bestScore = score; bestCovered = covered; }
+                else if (score > secondScore) { second = e.getKey(); secondScore = score; }
+            }
             else if (score > secondScore) { second = e.getKey(); secondScore = score; }
         }
         if (bestScore < threshold) return new Guess("", bestScore, secondScore);
