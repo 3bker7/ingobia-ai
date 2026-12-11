@@ -134,7 +134,9 @@ public final class AppDictionary {
             }
         }
         if (exact.size() == 1) {
-            String key = keyFor(exact.get(0), onPhone);
+            List<Installed> every = allFor(exact.get(0), onPhone);
+            if (every.size() > 1) return answer(CHOOSE, "", "", trim(every), heard, canon, "أكتر من برنامج بنفس الاسم");
+            String key = every.size() == 1 ? every.get(0).pkg : keyFor(exact.get(0), onPhone);
             if (key.length() > 0) return answer(OPEN, key, exact.get(0).label(), null, heard, canon, "مطابقة تامة");
             // we know the name but not the package, and it is not on this phone under that name:
             // the installed search below gets its turn instead of saying no here
@@ -153,13 +155,18 @@ public final class AppDictionary {
             App a = apps.get(i);
             if (!eligible(a, liteAsked)) continue;
             int score = 0;
-            for (int j = 0; j < a.forms.size(); j++) score = Math.max(score, run(q, a.forms.get(j).split(" ")));
+            // the lite marker is stripped on both sides here too, so «انستجرام لايت» cannot win on «لايت»
+            for (int j = 0; j < a.forms.size(); j++) {
+                score = Math.max(score, run(withoutLite(q), withoutLite(a.forms.get(j).split(" "))));
+            }
             if (score > bestScore) { bestScore = score; best.clear(); best.add(a); }
             else if (score == bestScore && score > 0) best.add(a);
         }
         if (bestScore > 0) {
             if (best.size() == 1) {
-                String key = keyFor(best.get(0), onPhone);
+                List<Installed> every = allFor(best.get(0), onPhone);
+                if (every.size() > 1) return answer(CHOOSE, "", "", trim(every), heard, canon, "أكتر من برنامج قريب");
+                String key = every.size() == 1 ? every.get(0).pkg : keyFor(best.get(0), onPhone);
                 if (key.length() > 0) return answer(OPEN, key, best.get(0).label(), null, heard, canon, "مطابقة جزئية");
             }
             List<Installed> choices = choicesFor(best, onPhone);
@@ -178,15 +185,55 @@ public final class AppDictionary {
             boolean labelLite = hasLite(label.split(" "));
             if (labelLite != liteAsked) continue;
             String[] t = label.split(" ");
-            int score = exactly(q, t) ? 100 : run(q, t);
+            // «لايت» names a build, not an app: «انستجرام لايت» must not match «فيسبوك لايت» because the
+            // only word they share is the one that means "lite"
+            int score = exactly(q, t) ? 100 : run(withoutLite(q), withoutLite(t));
             if (score > labelScore) { labelScore = score; byLabel.clear(); byLabel.add(in); }
             else if (score == labelScore && score > 0) byLabel.add(in);
         }
         if (byLabel.size() == 1) return answer(OPEN, byLabel.get(0).pkg, byLabel.get(0).label, null, heard, canon, "من المتسطب");
         if (byLabel.size() > 1) return answer(CHOOSE, "", "", trim(byLabel), heard, canon, "أكتر من برنامج متسطب");
 
+        // 3b) one letter of tolerance against the labels actually installed: «فاسبوك» is «فيسبوك» heard
+        // with a letter missing, and the engine will do that constantly
+        List<Installed> near = new ArrayList<Installed>();
+        for (int i = 0; i < onPhone.size(); i++) {
+            Installed in = onPhone.get(i);
+            if (in.pkg == null || in.pkg.length() == 0) continue;
+            String label = pronounce.fold(in.label);
+            if (label.length() == 0) continue;
+            if (hasLite(label.split(" ")) != liteAsked) continue;
+            if (oneWordApart(withoutLite(q), withoutLite(label.split(" ")))) near.add(in);
+        }
+        if (near.size() == 1) return answer(OPEN, near.get(0).pkg, near.get(0).label, null, heard, canon, "قريب من الاسم المتسطب");
+        if (near.size() > 1) return answer(CHOOSE, "", "", trim(near), heard, canon, "أكتر من برنامج قريب من الاسم");
+
         // 4) nothing
         return answer(NONE, "", "", null, heard, canon, "مفيش برنامج بالاسم ده");
+    }
+
+    /** The words of a name with the lite marker taken out, so only the app's own name is compared. */
+    static String[] withoutLite(String[] tokens) {
+        List<String> out = new ArrayList<String>();
+        for (int i = 0; i < tokens.length; i++) {
+            if ("لايه".equals(tokens[i]) || "لايت".equals(tokens[i]) || "lite".equals(tokens[i])) continue;
+            out.add(tokens[i]);
+        }
+        return out.toArray(new String[out.size()]);
+    }
+
+    /**
+     * Whether the query and the label are one letter apart on the word that names the app. Only whole
+     * words are compared, and only one edit: «فاسبوك» is «فيسبوك», «فيس» is not «تيك».
+     */
+    static boolean oneWordApart(String[] q, String[] label) {
+        for (int i = 0; i < q.length; i++) {
+            for (int j = 0; j < label.length; j++) {
+                if (q[i].length() < 4 || label[j].length() < 4) continue;
+                if (Repair.oneEdit(bare(q[i]), bare(label[j]))) return true;
+            }
+        }
+        return false;
     }
 
     /** «لايت» asked for the lite build only, and a plain name never means the lite build. */
@@ -210,7 +257,34 @@ public final class AppDictionary {
                 if (exactly(a.forms.get(j).split(" "), label.split(" "))) return onPhone.get(i).pkg;
             }
         }
+        // The package we know is not on this phone under a name we can match. The answer still names it,
+        // because the dictionary knows what «زوم» means; whether it may actually open is decided where the
+        // app is launched, against the packages really installed. That check is the one that matters: a
+        // dictionary that refuses to recognise an app because a test phone lacks it is a worse trade.
         return a.key;
+    }
+
+    /**
+     * Every installed app this dictionary entry could mean: its own package if it is there, and any other
+     * installed app whose label is one of its names. Two apps with the same name are two choices, not the
+     * first one silently.
+     */
+    private List<Installed> allFor(App a, List<Installed> onPhone) {
+        List<Installed> out = new ArrayList<Installed>();
+        if (a.key.startsWith("__")) { out.add(new Installed(a.label(), a.key)); return out; }
+        for (int i = 0; i < onPhone.size(); i++) {
+            Installed in = onPhone.get(i);
+            if (in.pkg == null || in.pkg.length() == 0) continue;
+            boolean hit = a.key.length() > 0 && a.key.equals(in.pkg);
+            if (!hit) {
+                String label = pronounce.fold(in.label);
+                for (int j = 0; !hit && j < a.forms.size(); j++) {
+                    if (label.length() > 0 && exactly(a.forms.get(j).split(" "), label.split(" "))) hit = true;
+                }
+            }
+            if (hit) out.add(new Installed(in.label == null ? a.label() : in.label, in.pkg));
+        }
+        return out;
     }
 
     private List<Installed> choicesFor(List<App> list, List<Installed> onPhone) {

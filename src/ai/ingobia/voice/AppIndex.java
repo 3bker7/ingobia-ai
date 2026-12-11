@@ -224,7 +224,24 @@ public final class AppIndex {
     /** The dictionary resolves a name to a package or a built-in token; this turns it into a launch. */
     public static Hit hitFor(Context c, String key, String spoken) {
         if (key == null || key.length() == 0) return null;
-        return build(c, key, spoken);
+        Hit h = build(c, key, spoken);
+        if (h == null) return null;
+        // never hand back a package this phone does not have: opening one fails with a system error and
+        // looks like the app is broken, when the truth is simply that the app is not installed
+        if (installed(c, key)) return h;
+        return null;
+    }
+
+    /** Whether that package is really on this phone. Capability tokens are ours, not packages. */
+    public static boolean installed(Context c, String pkg) {
+        if (pkg == null || pkg.length() == 0) return false;
+        if (pkg.startsWith("__")) return true;
+        try {
+            c.getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private static Hit build(Context c, String key, String spoken) {

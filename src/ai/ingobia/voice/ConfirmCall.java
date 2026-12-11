@@ -156,10 +156,11 @@ public class ConfirmCall extends Activity {
             Intent i = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(number)));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
-            Notice.result(who.length() == 0 ? "بتتكلم" : "بتتكلم مع " + who);
+            Notice.result(Dial.done(who));
         } catch (Throwable t) {
-            Notice.failed("مش قادر اعمل اتصال");
-            Speak.say(this, "مش قادر اعمل اتصال");
+            String why = Dial.failure(t);
+            Notice.failed(why);
+            Speak.say(this, why);
         }
         finish();
     }

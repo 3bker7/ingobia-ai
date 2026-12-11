@@ -65,6 +65,10 @@ public final class PlanRun {
                 }
                 name = m.p.name;
                 number = m.p.number;
+                if (Action.CALL.equals(a.verb)) {
+                    String why = Dial.whyNot(name, number);
+                    if (why.length() > 0) return new Out(null, why, null, a);
+                }
             } else if (Action.OPEN.equals(a.verb) || Action.SEARCH.equals(a.verb)) {
                 AppDictionary.Answer an = Apps.resolve(c, a.target);
                 if (an == null || !an.opens()) {
@@ -258,16 +262,20 @@ public final class PlanRun {
             }
         }
         if (Action.CALL.equals(a.verb)) {
+            // three different reasons, three different sentences: a missing number is his to fix, a refused
+            // permission is a settings trip, and a refused dial is neither
+            String why = Dial.whyNot(s.name, s.number);
+            if (why.length() > 0) return why;
             if (c.checkSelfPermission(android.Manifest.permission.CALL_PHONE)
-                    != android.content.pm.PackageManager.PERMISSION_GRANTED) return "إذن الاتصال مقفول";
-            if (s.number == null || s.number.trim().length() == 0) return "مفيش رقم";
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) return Dial.NO_PERMISSION;
             try {
                 Intent i = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(s.number)));
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 c.startActivity(i);
                 return null;
             } catch (Throwable t) {
-                return "مش قادر أتصل";
+                Trail.add(c, "الاتصال فشل: " + t.getClass().getSimpleName());
+                return Dial.failure(t);
             }
         }
         if (Action.SEND.equals(a.verb)) {
