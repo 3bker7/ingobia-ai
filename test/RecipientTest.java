@@ -1,0 +1,82 @@
+import ai.ingobia.voice.Recipient;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/** Who the message is for: resolved against the contacts, and refused when two people fit. */
+public class RecipientTest {
+
+    static int pass = 0, fail = 0;
+
+    static void ok(String what, boolean b) {
+        if (b) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what);
+    }
+
+    static void eq(String what, String got, String want) {
+        if (want.equals(got)) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what + "\n  got:  " + got + "\n  want: " + want);
+    }
+
+    /** A contact list where only whole, real names resolve. */
+    static final class Book implements Recipient.Lookup {
+        final Map<String, String> exact = new HashMap<String, String>();
+        Book add(String name, String key) { exact.put(name, key); return this; }
+        public String resolve(String name) {
+            String k = exact.get(name);
+            return k == null ? "" : k;
+        }
+    }
+
+    public static void main(String[] a) {
+        Book b = new Book()
+                .add("عبد الرحمن", "c1")
+                .add("محمود", "c2")
+                .add("سارة", "c3")
+                .add("محمد علي", "c4")
+                .add("محمد", "c5");
+
+        // ---- the case that motivated this: a two-word name that starts like another contact ----
+        Recipient.Result r = Recipient.split("ابعت رسالة لعبد الرحمن أنا في الطريق", b);
+        ok("it resolved", r.found());
+        eq("to the two-word name", r.name, "عبد الرحمن");
+        eq("with the body after it", r.body, "أنا في الطريق");
+        // the old behaviour would have taken «عبد» as the name: that is what this replaces
+        ok("and not to the first word alone", !r.name.equals("عبد"));
+
+        // ---- a single word name ----
+        Recipient.Result one = Recipient.split("ابعت رسالة لمحمود تمام", b);
+        eq("a one-word name", one.name, "محمود");
+        eq("and its body", one.body, "تمام");
+
+        // ---- two candidates that resolve to two different people: it does not pick ----
+        Recipient.Result two = Recipient.split("ابعت رسالة لمحمد علي أنا جاي", b);
+        ok("two real names is an ambiguity", two.ambiguous);
+        eq("and it says so", two.say, Recipient.AMBIGUOUS);
+        ok("and it picked nobody", !two.found());
+
+        // ---- a name that is not a contact resolves to nothing, and nothing is invented ----
+        Recipient.Result none = Recipient.split("ابعت رسالة لفلان الفلاني كلام", b);
+        ok("an unknown name resolves to nothing", !none.found());
+        ok("and is not called ambiguous", !none.ambiguous);
+
+        // ---- a sentence with no body ----
+        Recipient.Result bare = Recipient.split("ابعت رسالة لسارة", b);
+        eq("the name is still resolved", bare.name, "سارة");
+        eq("and there is no body", bare.body, "");
+
+        // ---- a body marker between the name and the words ----
+        Recipient.Result marked = Recipient.split("ابعت رسالة لمحمود بتقول أنا وصلت", b);
+        eq("the marker is not part of the body", marked.body, "أنا وصلت");
+
+        // ---- nothing to parse stays nothing ----
+        ok("an empty sentence resolves to nothing", !Recipient.split("", b).found());
+        ok("null resolves to nothing", !Recipient.split(null, b).found());
+        ok("no contact list resolves to nothing", !Recipient.split("ابعت رسالة لمحمود", null).found());
+
+        System.out.println("RecipientTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}

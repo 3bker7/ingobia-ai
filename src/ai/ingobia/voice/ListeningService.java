@@ -605,6 +605,37 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         busy = true;
         vibrate();
         Notice.running(c);
+        // who the message is for, resolved against the real contacts before anything runs. The parser takes
+        // the first word after «ابعت رسالة», which turns «عبد الرحمن» into «عبد» and a body that starts
+        // with «الرحمن»; here the name is the longest candidate that is exactly one person, and two people
+        // means it asks instead of picking.
+        if (c.type == Command.WA_MESSAGE && c.raw != null && c.raw.trim().length() > 0) {
+            try {
+                Recipient.Result who = Recipient.split(c.raw, new Recipient.Lookup() {
+                    public String resolve(String name) {
+                        Contacts.Match m = Contacts.find2(ListeningService.this, name);
+                        if (m == null || m.ambiguous) return "";
+                        return m.p == null || m.p.number == null ? "" : m.p.number;
+                    }
+                });
+                if (who.ambiguous) {
+                    Trail.add(this, "المرسل إليه: أكتر من اسم — مش هختار");
+                    setNote(who.say);
+                    Notice.result(who.say);
+                    Speak.say(this, who.say);
+                    busy = false;
+                    scheduleRetry(300);
+                    return;
+                }
+                if (who.found()) {
+                    if (!who.name.equals(c.target) || (c.text == null || c.text.length() == 0)) {
+                        Trail.add(this, "المرسل إليه: «" + who.name + "» بدل «" + c.target + "»");
+                    }
+                    c.target = who.name;
+                    if (who.body.length() > 0) c.text = who.body;
+                }
+            } catch (Throwable ignored) { }
+        }
         // the voice path gets the same two numbers as the buttons: heard to first word, and to the result
         final long t0 = System.currentTimeMillis();
         final boolean[] firstSaid = {false};

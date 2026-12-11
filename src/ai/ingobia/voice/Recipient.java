@@ -1,0 +1,136 @@
+package ai.ingobia.voice;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Who the message is for, decided against his real contacts instead of by taking the first word after
+ * «ابعت رسالة». That old rule splits «عبد الرحمن» into the name «عبد» and a body starting with «الرحمن»,
+ * which is the largest everyday source of a wrong interpretation, and it happens before anything is shown
+ * to him.
+ *
+ * The rule here: try the first one, two and three words after the trigger against the contact list, keep
+ * the candidates that resolve to exactly one person, and use the longest of them. If two candidates
+ * resolve to two different people, it does not pick: it says so and lets the chooser ask.
+ *
+ * The contact list is a Lookup, so this is pure and testable without a phone.
+ */
+public final class Recipient {
+
+    /** Answers with a stable key for the person a name means, or null when it is nobody or more than one. */
+    public interface Lookup {
+        String resolve(String name);
+    }
+
+    /** The words that introduce a message, as he says them. */
+    private static final String[] TRIGGERS = {"رسالة", "رساله", "مسج", "مسدج", "message", "text", "ابعت", "send"};
+
+    /** The words that separate the name from what he wants to say. */
+    private static final String[] MARKERS = {"بتقول", "بتقولو", "فيها", "فيها", "يقول", "قول", ":", "ان", "أن"};
+
+    public static final String AMBIGUOUS = "فيه أكتر من اسم ينفع — مين فيهم؟";
+
+    public static final class Result {
+        public final String name;      // the resolved name, or "" when nothing resolved
+        public final String body;      // what he wants to say, or ""
+        public final boolean ambiguous;
+        public final String say;       // the sentence when it could not decide
+        Result(String name, String body, boolean ambiguous, String say) {
+            this.name = name == null ? "" : name;
+            this.body = body == null ? "" : body;
+            this.ambiguous = ambiguous;
+            this.say = say == null ? "" : say;
+        }
+        public boolean found() { return name.length() > 0 && !ambiguous; }
+    }
+
+    private Recipient() { }
+
+    public static Result split(String said, Lookup lookup) {
+        if (said == null || said.trim().length() == 0 || lookup == null) return new Result("", "", false, "");
+        String[] tok = said.trim().split("\\s+");
+        int start = triggerEnd(tok);
+        if (start < 0 || start >= tok.length) return new Result("", "", false, "");
+        // «لعبد الرحمن» is one word: the preposition is attached, so the first candidate drops it
+        tok[start] = stripPreposition(tok[start]);
+
+        List<String> names = new ArrayList<String>();
+        List<String> keys = new ArrayList<String>();
+        int chosenAt = -1;
+        String chosenKey = "";
+        for (int n = 1; n <= 3 && start + n <= tok.length; n++) {
+            String candidate = join(tok, start, start + n);
+            String key = lookup.resolve(candidate);
+            if (key == null || key.length() == 0) continue;
+            if (!keys.contains(key)) { keys.add(key); names.add(candidate); }
+            if (chosenAt < 0 || n > chosenAt) { chosenAt = n; chosenKey = key; }
+        }
+        if (keys.size() > 1) return new Result("", "", true, AMBIGUOUS);
+        if (chosenAt < 0) return new Result("", "", false, "");
+        String name = join(tok, start, start + chosenAt);
+        String body = body(tok, start + chosenAt);
+        return new Result(name, body, false, "");
+    }
+
+    /** Where the name starts: the first token after the trigger word. */
+    private static int triggerEnd(String[] tok) {
+        for (int i = 0; i < tok.length; i++) {
+            if (!isTrigger(tok[i])) continue;
+            int j = i + 1;
+            while (j < tok.length && isFiller(tok[j])) j++;
+            return j;
+        }
+        return -1;
+    }
+
+    /** «لعبد» -> «عبد»، «بمحمود» -> «محمود»: the preposition is glued to the name as people say it. */
+    static String stripPreposition(String w) {
+        if (w == null) return "";
+        String s = w.trim();
+        if (s.length() < 3) return s;
+        char c = s.charAt(0);
+        if ((c == 'ل' || c == 'ب' || c == 'ك') && s.charAt(1) != ' ') return s.substring(1);
+        if (s.startsWith("الي") && s.length() > 4) return s.substring(3);
+        return s;
+    }
+
+    private static boolean isTrigger(String w) {
+        String n = ArabicText.normText(w);
+        for (int i = 0; i < TRIGGERS.length; i++) if (n.equals(ArabicText.normText(TRIGGERS[i]))) return true;
+        return false;
+    }
+
+    private static boolean isFiller(String w) {
+        if (isTrigger(w)) return true;      // «ابعت رسالة …» has two trigger words in a row
+        String n = ArabicText.normText(w);
+        String[] f = {"ل", "الي", "علي", "في", "ب", "على", "to", "the", "a", "an", "علي", "لو"};
+        for (int i = 0; i < f.length; i++) if (n.equals(ArabicText.normText(f[i]))) return true;
+        return false;
+    }
+
+    private static boolean isMarker(String w) {
+        String n = ArabicText.normText(w);
+        for (int i = 0; i < MARKERS.length; i++) if (n.equals(ArabicText.normText(MARKERS[i]))) return true;
+        return false;
+    }
+
+    private static String body(String[] tok, int from) {
+        int i = from;
+        while (i < tok.length && isMarker(tok[i])) i++;
+        StringBuilder sb = new StringBuilder();
+        for (; i < tok.length; i++) {
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(tok[i]);
+        }
+        return sb.toString().trim();
+    }
+
+    private static String join(String[] tok, int from, int to) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = from; i < to && i < tok.length; i++) {
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(tok[i]);
+        }
+        return sb.toString().trim();
+    }
+}
