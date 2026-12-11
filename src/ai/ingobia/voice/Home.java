@@ -190,6 +190,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
             return;
         }
         String said = candidates.get(0);
+        if (!listening) { return; }   // only a live microphone session may produce a command
         if (SpeechGate.muted() || Echo.reject(said)) {
             setStatus("مش سامعك");
             heard.setText("");
@@ -206,8 +207,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
             }
         }
         if (chosen == null) {
-            setStatus("مش فاهم");
-            say("مش فاهم — قول مثلا: اتصل على محمود");
+            say("مش فاهم");
             return;
         }
         execute(chosen);

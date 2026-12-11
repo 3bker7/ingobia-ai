@@ -30,7 +30,7 @@ public final class Media {
 
     /** «شغل قرآن»: hands the words to the app he picked for songs and Quran. */
     public static Result play(Context c, String query) {
-        if (query == null || query.trim().length() == 0) return new Result(CANNOT, "قول عايز أشغل إيه");
+        if (query == null || query.trim().length() == 0) return new Result(CANNOT, "مفيش حاجة مطلوبة");
         String pkg = Music.chosen(c);
         if (pkg == null) {
             java.util.List<Music.App> apps = Music.candidates(c);
@@ -90,7 +90,7 @@ public final class Media {
 
     /** «دور في يوتيوب على ...»: only works where the app exposes a search of its own. */
     public static Result searchIn(Context c, String appName, String query) {
-        if (query == null || query.trim().length() == 0) return new Result(CANNOT, "عايز أدور على إيه؟");
+        if (query == null || query.trim().length() == 0) return new Result(CANNOT, "مفيش كلمة للبحث");
         if (!Net.online(c)) return new Result(CANNOT, "البحث جوّه البرامج محتاج نت — مش شغال من غير نت");
         AppIndex.Hit hit = AppIndex.resolve(c, appName);
         if (hit == null) return new Result(NO_APP, "مش لاقي تطبيق «" + appName + "» على التليفون");

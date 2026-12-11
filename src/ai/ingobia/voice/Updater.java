@@ -165,8 +165,27 @@ public final class Updater {
         }
     }
 
-    /** Hands the downloaded file to Android's package installer; it shows its own confirm screen. */
-    public static void install(Context c, File apk) {
+    /** True when the file really is an installable APK newer than what is running. */
+    public static String verifyApk(Context c, File apk) {
+        try {
+            if (!apk.exists() || apk.length() < 1024) return "الملف ناقص";
+            java.io.FileInputStream in = new java.io.FileInputStream(apk);
+            byte[] head = new byte[2];
+            int n = in.read(head);
+            in.close();
+            if (n < 2 || head[0] != 'P' || head[1] != 'K') return "الملف مش برنامج صالح";
+            android.content.pm.PackageInfo pi = c.getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), 0);
+            if (pi == null) return "مش قادر أقرا الملف";
+            int code = Build.VERSION.SDK_INT >= 28 ? (int) pi.getLongVersionCode() : pi.versionCode;
+            if (code <= versionCode(c)) return "الملف مش أحدث من اللي عندك";
+            return null;
+        } catch (Throwable t) {
+            return "مش قادر أتحقق من الملف";
+        }
+    }
+
+    /** Hands the downloaded file to Android's package installer. Returns null on success, else the reason. */
+    public static String install(Context c, File apk) {
         try {
             PackageInstaller pi = c.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams sp =
@@ -198,8 +217,12 @@ public final class Updater {
             if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
             PendingIntent pi2 = PendingIntent.getBroadcast(c, id, i, flags);
             s.commit(pi2.getIntentSender());
+            return null;
+        } catch (SecurityException se) {
+            return "محتاج تسمح للبرنامج يثبّت نفسه";
         } catch (Throwable t) {
-            android.widget.Toast.makeText(c, "مش قادر أفتح شاشة التثبيت", android.widget.Toast.LENGTH_LONG).show();
+            String m = t.getMessage();
+            return "أندرويد رفض التثبيت" + (m == null ? "" : " (" + m + ")");
         }
     }
 }

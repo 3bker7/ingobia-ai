@@ -51,8 +51,9 @@ public final class Speak {
         }
     }
 
-    public static void say(Context c, String text) {
-        if (text == null || text.trim().length() == 0) return;
+    public static void say(Context c, String rawText) {
+        if (rawText == null || rawText.trim().length() == 0) return;
+        String text = Say.safe(rawText);
         init(c);
         if (broken) { SpeechGate.endSpeaking(1200); return; }
         try {

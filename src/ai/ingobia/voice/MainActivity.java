@@ -569,29 +569,33 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
 
     private void checkUpdate(final TextView btn, final TextView info) {
         if (!Net.online(this)) {
-            info.setText("التحديث محتاج نت — البرنامج نفسه شغال من غير نت");
+            info.setText("مفيش نت دلوقتي — التحديث محتاج نت، والبرنامج شغال من غيره");
             return;
         }
         btn.setEnabled(false);
-        info.setText("بيسأل على نسخة أحدث...");
+        info.setText("بيسأل على أحدث نسخة...");
         Updater.check(new Updater.Check() {
             public void onResult(final int code, final String name, final String url, final String notes) {
                 runOnUiThread(new Runnable() {
                     public void run() {
                         int mine = Updater.versionCode(MainActivity.this);
-                        if (code <= mine || url == null || url.length() == 0) {
-                            info.setText("إنت على آخر نسخة (" + Updater.versionName(MainActivity.this) + ")");
+                        if (code <= mine) {
+                            info.setText("عندك أحدث نسخة: " + Updater.versionName(MainActivity.this) + " (" + mine + ")");
                             btn.setEnabled(true);
                             return;
                         }
-                        info.setText("فيه نسخة " + name + " — بينزّل...");
+                        info.setText("عندك " + Updater.versionName(MainActivity.this) + " (" + mine + ")، فيه " + name + " (" + code + ")");
+                        btn.setEnabled(true);
                         downloadAndInstall(btn, info, url);
                     }
                 });
             }
             public void onError(final String m) {
                 runOnUiThread(new Runnable() {
-                    public void run() { info.setText(m); btn.setEnabled(true); }
+                    public void run() {
+                        info.setText("مش قادر أوصل للسيرفر — " + m);
+                        btn.setEnabled(true);
+                    }
                 });
             }
         });
@@ -600,10 +604,14 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
     private void downloadAndInstall(final TextView btn, final TextView info, final String url) {
         if (!Updater.canInstall(this)) {
             Updater.openInstallPermission(this);
-            info.setText("اسمح للبرنامج إنه يثبّت نفسه، وبعدين دوس على الزرار تاني");
+            info.setText("اسمح للبرنامج إنه يثبّت نفسه، وبعدين دوس «حاول تاني»");
+            btn.setText("حاول تاني");
             btn.setEnabled(true);
             return;
         }
+        btn.setEnabled(false);
+        btn.setText("بينزّل...");
+        info.setText("بيجيب النسخة الجديدة...");
         new Thread(new Runnable() {
             public void run() {
                 Updater.download(MainActivity.this, url, new Updater.Progress() {
@@ -611,16 +619,49 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
                         runOnUiThread(new Runnable() {
                             public void run() {
                                 int pct = total > 0 ? (int) (done * 100 / total) : 0;
-                                info.setText("بينزّل " + pct + "% (" + (done / 1024) + " من " + (total / 1024) + " كيلو)");
+                                info.setText("بيجيب النسخة الجديدة... " + pct + "%");
                             }
                         });
                     }
-                    public void onDone(final boolean ok, final String msg) {
+                    public void onDone(final boolean ok, final String message) {
                         runOnUiThread(new Runnable() {
                             public void run() {
-                                info.setText(msg);
-                                btn.setEnabled(true);
-                                if (ok) Updater.install(MainActivity.this, Updater.apkFile(MainActivity.this));
+                                if (!ok) {
+                                    info.setText("التنزيل مكملش — " + message);
+                                    btn.setText("حاول تاني");
+                                    btn.setEnabled(true);
+                                    return;
+                                }
+                                info.setText("بيتحقق من الملف...");
+                                final java.io.File apk = Updater.apkFile(MainActivity.this);
+                                new Thread(new Runnable() {
+                                    public void run() {
+                                        final String bad = Updater.verifyApk(MainActivity.this, apk);
+                                        runOnUiThread(new Runnable() {
+                                            public void run() {
+                                                if (bad != null) {
+                                                    info.setText("الملف اللي نزل مش سليم — " + bad + ". هفتحلك لينك التحميل بالمتصفح");
+                                                    btn.setText("نزّل من المتصفح");
+                                                    btn.setEnabled(true);
+                                                    openBrowserDownload();
+                                                    return;
+                                                }
+                                                info.setText("بيجهّز التثبيت...");
+                                                String problem = Updater.install(MainActivity.this, apk);
+                                                if (problem == null) {
+                                                    info.setText("خلص — اسمح بالتركيب من الشاشة اللي هتظهر");
+                                                    btn.setText("حدّث البرنامج");
+                                                    btn.setEnabled(true);
+                                                } else {
+                                                    info.setText("مش قادر أحدّث من جوه — " + problem + ". هفتحلك لينك التحميل بالمتصفح");
+                                                    btn.setText("نزّل من المتصفح");
+                                                    btn.setEnabled(true);
+                                                    openBrowserDownload();
+                                                }
+                                            }
+                                        });
+                                    }
+                                }).start();
                             }
                         });
                     }
@@ -629,7 +670,13 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
         }).start();
     }
 
-    // ---------- offline pack ----------
+    private void openBrowserDownload() {
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://3bker7.github.io/ingobia-ai/ingobia-ai.apk"));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Throwable ignored) { }
+    }
 
     private void refreshPack() {
         if (packView == null || packBtn == null) return;

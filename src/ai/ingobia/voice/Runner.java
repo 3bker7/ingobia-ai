@@ -27,7 +27,7 @@ public final class Runner {
 
     public static void onPermissionAnswer(Context ctx, int req, int[] res) {
         boolean ok = res != null && res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
-        if (!ok) Speak.say(ctx, "من غير الاذن ده مش هعرف اعملها");
+        if (!ok) Speak.say(ctx, "الاذن مرفوض");
     }
 
     private static void ask(Context ctx, String perm, int code, String why) {
@@ -86,8 +86,8 @@ public final class Runner {
 
     private static void call(Context ctx, String name, Sink sink) {
         if (name == null || name.trim().length() == 0) {
-            sink.say("قول اسم مين أعمل له اتصال");
-            Speak.say(ctx, "قول اسم مين");
+            sink.say("مفيش اسم");
+            Speak.say(ctx, "مفيش اسم");
             return;
         }
         if (ctx.checkSelfPermission(Manifest.permission.READ_CONTACTS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -126,7 +126,7 @@ public final class Runner {
     }
 
     private static void open(Context ctx, String name, Sink sink) {
-        if (name == null || name.trim().length() == 0) { sink.say("قول اسم التطبيق"); return; }
+        if (name == null || name.trim().length() == 0) { sink.say("مفيش اسم تطبيق"); return; }
         AppIndex.Hit h = AppIndex.resolve(ctx, name);
         if (h == null) {
             // not an app name: treat it as something to play or search for, e.g. «شغل قرآن»
