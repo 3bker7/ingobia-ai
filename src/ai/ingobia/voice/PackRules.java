@@ -16,6 +16,8 @@ public final class PackRules {
     public static final String MSG_NO_SPACE = "المساحة مش كفاية — محتاج " + (neededBytes() / (1024L * 1024L)) + " ميجا فاضية";
     public static final String MSG_BAD_FILE = "الحزمة ناقصة أو بايظة — نزّلها تاني";
     public static final String MSG_NO_NET = "مفيش نت — الحزمة محتاجة تنزيل";
+    /** The connection dropped in the middle. His internet is fine; the download is not. */
+    public static final String MSG_DROPPED = "التنزيل اتقطع — جرّب تاني، بيكمّل من نفس المكان";
     public static final String MSG_SERVER = "السيرفر مش بيرد — جرّب بعد شوية";
     public static final String MSG_MIC_OFF = "إذن المايك مقفول — افتح الإعدادات واسمحله";
     public static final String MSG_KILLED = "النظام وقف السماع — بيرجع لوحده";

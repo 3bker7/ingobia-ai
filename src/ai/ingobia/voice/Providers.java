@@ -21,7 +21,9 @@ public final class Providers {
             this.id = id; this.label = label; this.base = base; this.modelsStyle = modelsStyle; this.custom = custom;
         }
         public String modelsUrl() {
-            if ("gemini".equals(modelsStyle)) return base + "/models";
+            // Gemini's OpenAI-compatible base serves chat but not a models list: /v1beta/openai/models is a 404.
+            // The list lives on Google's own path, which answers 400 "API key not valid" for a bad key.
+            if ("gemini".equals(modelsStyle)) return "https://generativelanguage.googleapis.com/v1beta/models";
             return base + "/models";
         }
         public String chatUrl() { return base + "/chat/completions"; }

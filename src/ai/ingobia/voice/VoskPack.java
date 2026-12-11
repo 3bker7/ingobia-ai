@@ -224,7 +224,7 @@ public final class VoskPack {
             int mode = PackRules.resume(have, code);
             if (mode == PackRules.FAIL) {
                 log(c, part.getName() + ": الخادم رد " + code);
-                done(p, false, code == 404 || code >= 500 ? PackRules.MSG_SERVER : PackRules.MSG_NO_NET);
+                done(p, false, code == 404 || code >= 500 ? PackRules.MSG_SERVER : PackRules.MSG_DROPPED);
                 return false;
             }
             if (mode == PackRules.RESTART) {
@@ -240,7 +240,7 @@ public final class VoskPack {
             if (code == 200) expectThis = expected;
             if (!PackRules.acceptZip(type, length, expectThis) && code == 200) {
                 log(c, part.getName() + ": رد مش ملف (" + type + "، " + length + ")");
-                done(p, false, PackRules.MSG_NO_NET);
+                done(p, false, PackRules.MSG_SERVER);
                 return false;
             }
             in = conn.getInputStream();

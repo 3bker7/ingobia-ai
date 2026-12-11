@@ -492,7 +492,7 @@ public class MainActivity extends Activity {
         LinearLayout cloudRow = new LinearLayout(this);
         cloudRow.setOrientation(LinearLayout.HORIZONTAL);
         TextView getModels = label("هات الموديلات", 13, SOFT, true);
-        TextView tryBtn = label("جرّب", 13, SOFT, true);
+        TextView tryBtn = label("جرّب الموديل", 13, SOFT, true);
         TextView nextModel = label("غيّر الموديل", 13, SOFT, true);
         TextView wipeKey = label("امسح المفتاح", 13, SOFT, true);
         TextView[] btns = {getModels, tryBtn, nextModel, wipeKey};
@@ -564,11 +564,11 @@ public class MainActivity extends Activity {
         });
         tryBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                press("جرّب");
+                press("جرّب الموديل");
                 tryBtn.setEnabled(false);
                 cloudMsg.setText("بيبعت للموديل…");
-                feedback("جرّب");
-                stillWorking(cloudMsg, "جرّب");
+                feedback("جرّب الموديل");
+                stillWorking(cloudMsg, "جرّب الموديل");
                 final String typed = keyField.getText().toString().trim();
                 final Providers.Provider p = provider(chosenProv[0], baseField.getText().toString().trim());
                 final String model = models.isEmpty() ? "" : models.get(modelAt[0]);
@@ -579,7 +579,7 @@ public class MainActivity extends Activity {
                         runOnUiThread(new Runnable() {
                             public void run() {
                                 tryBtn.setEnabled(true);
-                                result("جرّب", r.ok ? "رد" : r.text);
+                                result("جرّب الموديل", r.ok ? "رد" : r.text);
                                 cloudMsg.setText(r.ok ? ("رد الموديل: " + r.text) : ("مش راضي: " + r.text));
                                 // only the outcome goes to disk: a provider's own text can echo part of the key
                                 Trail.add(MainActivity.this, "تجربة الموديل (" + p.id + "): " + (r.ok ? "نجح" : "فشل — " + r.text));
@@ -895,22 +895,18 @@ public class MainActivity extends Activity {
     void checkKeyDot(final TextView dot) {
         if (dot == null) return;
         if (!Net.online(this)) {
-            keyDotWhy = "مفيش نت";
-            dot.setTextColor(MUTED);
+            chip(dot, "المفتاح: مفيش نت", MUTED);
             return;
         }
         if (KeyVault.load(this).length() == 0) {
-            keyDotWhy = "مفيش مفتاح";
-            dot.setTextColor(MUTED);
+            chip(dot, "مفيش مفتاح", MUTED);
             return;
         }
         if (!cloudRouteOn()) {
-            keyDotWhy = "الطريق الأونلاين مقفول";
-            dot.setTextColor(MUTED);
+            chip(dot, "الطريق الأونلاين مقفول", MUTED);
             return;
         }
-        keyDotWhy = "بنسأل على المفتاح…";
-        dot.setTextColor(MUTED);
+        chip(dot, "المفتاح: بنسأل…", MUTED);
         new Thread(new Runnable() {
             public void run() {
                 final String id = getSharedPreferences("ingobia", MODE_PRIVATE).getString("cloud_provider", "groq");
@@ -919,12 +915,20 @@ public class MainActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     public void run() {
                         keyDotWhy = r.ok ? "شغال" : (r.text == null || r.text.length() == 0 ? "المفتاح مرفوض" : r.text);
-                        dot.setTextColor(r.ok ? GOOD : BAD);
+                        chip(dot, r.ok ? "المفتاح: شغال" : "المفتاح: مرفوض", r.ok ? GOOD : BAD);
                         Trail.add(MainActivity.this, "المفتاح: " + keyDotWhy);
                     }
                 });
             }
         }).start();
+    }
+
+    /** The chip says its state in words, not only in colour, so it reads without a tap. */
+    private void chip(TextView v, String words, int color) {
+        if (v == null) return;
+        keyDotWhy = words.replace("المفتاح: ", "");
+        v.setText(words);
+        v.setTextColor(color);
     }
 
     private void updateEngine() {
