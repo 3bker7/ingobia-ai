@@ -185,7 +185,7 @@ public class VoiceEngine {
         if (busy) return;
         if (SpeechGate.muted()) {
             listener.onListening(false);
-            listener.onProblem("استنى لما أخلص كلام");
+            listener.onProblem("استنى");
             return;
         }
         if (whisperFailures < 2 && whisperUsable(ctx)) {
@@ -194,7 +194,7 @@ public class VoiceEngine {
         }
         if (!allowGoogle(ctx)) {
             listener.onListening(false);
-            listener.onProblem("محتاج ننزّل الحزمة الأول — من الإعدادات تقدر تشغّل سماع جوجل");
+            listener.onProblem("محتاج ننزّل الحزمة");
             return;
         }
         try {

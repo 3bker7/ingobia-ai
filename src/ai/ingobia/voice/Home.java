@@ -29,6 +29,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
 
     private TextView status;
     private TextView heard;
+    private TextView action;
     private TextView micLabel;
     private MicView mic;
     private VoiceEngine voice;
@@ -41,8 +42,11 @@ public class Home extends Activity implements VoiceEngine.Listener {
         voice = new VoiceEngine(this, this);
         setContentView(build());
         AppIndex.warm(this);
-        say("قول أمرك");
-        ensurePackQuietly();
+        if (Pack.ready(this)) {
+            setStatus("جاهز");
+        } else {
+            showDownload();
+        }
     }
 
     @Override protected void onResume() {
@@ -114,6 +118,24 @@ public class Home extends Activity implements VoiceEngine.Listener {
         status.setPadding(0, dp(6), 0, dp(10));
         root.addView(status);
 
+        action = new TextView(this);
+        action.setText("نزّل");
+        action.setTextSize(34);
+        action.setTextColor(0xFFFFFFFF);
+        action.setGravity(Gravity.CENTER);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.RECTANGLE);
+        bg.setCornerRadius(dp(24));
+        bg.setColor(INK);
+        action.setBackground(bg);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(110));
+        alp.topMargin = dp(16);
+        action.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startPackDownload(); }
+        });
+        action.setVisibility(View.GONE);
+        root.addView(action, alp);
+
         heard = new TextView(this);
         heard.setText("");
         heard.setTextSize(22);
@@ -180,8 +202,19 @@ public class Home extends Activity implements VoiceEngine.Listener {
     public void onPartial(String text) { heard.setText(text); }
 
     public void onProblem(String message) {
-        setStatus(message);
+        setStatus(shorten(message));
         heard.setText("");
+    }
+
+    /** Nothing on the home screen may be a paragraph. */
+    private String shorten(String m) {
+        if (m == null) return "حصلت مشكلة";
+        if (m.contains("الحزمة")) return "محتاج ننزّل الحزمة";
+        if (m.contains("نت")) return "محتاج نت";
+        if (m.contains("استنى")) return "استنى";
+        if (m.contains("سامع")) return "مش سامعك";
+        if (m.length() > 18) return "حصلت مشكلة";
+        return m;
     }
 
     public void onResults(List<String> candidates) {
@@ -232,20 +265,47 @@ public class Home extends Activity implements VoiceEngine.Listener {
         Speak.say(this, text);
     }
 
-    /** Downloads the speech pack without asking, and without numbers on the screen. */
-    private void ensurePackQuietly() {
-        if (Pack.ready(this) || Pack.sizeOnDisk(this) > 0) return;
+    private void showDownload() {
+        setStatus("محتاج ننزّل الحزمة");
+        if (action != null) action.setVisibility(View.VISIBLE);
+        Speak.say(this, "محتاج ننزل الحزمة");
+    }
+
+    /** One button, one job: fetch the pack, say the progress, then hand the microphone back. */
+    private void startPackDownload() {
+        if (action != null) {
+            action.setEnabled(false);
+            action.setVisibility(View.GONE);
+        }
+        setStatus("بنزّل 0%");
+        Speak.say(this, "بنزل");
         new Thread(new Runnable() {
             public void run() {
-                runOnUiThread(new Runnable() {
-                    public void run() { say("بنزل حاجة صغيرة مرة واحدة، استنى شوية"); }
-                });
                 Pack.download(Home.this, new Pack.Progress() {
-                    public void onProgress(long done, long total) { }
+                    private int lastSaid;
+                    public void onProgress(final long done, final long total) {
+                        final int pct = total > 0 ? (int) (done * 100 / total) : 0;
+                        runOnUiThread(new Runnable() {
+                            public void run() { setStatus("بنزّل " + pct + "%"); }
+                        });
+                        if (pct >= lastSaid + 25) {
+                            lastSaid = pct;
+                            Speak.say(Home.this, "بنزل " + pct + " في المية");
+                        }
+                    }
                     public void onDone(final boolean ok, final String message) {
                         runOnUiThread(new Runnable() {
                             public void run() {
-                                say(ok ? "خلصت التنزيل، هسمعك اوفلاين" : "التنزيل محتاج نت — هجرب تاني بعدين");
+                                if (action != null) action.setEnabled(true);
+                                if (ok) {
+                                    setStatus("جاهز");
+                                    Speak.say(Home.this, "خلصت");
+                                    startListening();
+                                } else {
+                                    setStatus("محتاج نت");
+                                    Speak.say(Home.this, "محتاج نت");
+                                    if (action != null) action.setVisibility(View.VISIBLE);
+                                }
                             }
                         });
                     }
