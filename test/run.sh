@@ -8,7 +8,7 @@ JAR="$HOME/android-sdk/platforms/android-34/android.jar"
 PURE="src/ai/ingobia/voice/ArabicText.java src/ai/ingobia/voice/Translit.java src/ai/ingobia/voice/Command.java src/ai/ingobia/voice/CommandParser.java src/ai/ingobia/voice/Echo.java src/ai/ingobia/voice/Gate.java src/ai/ingobia/voice/Pick.java src/ai/ingobia/voice/Names.java src/ai/ingobia/voice/Plan.java src/ai/ingobia/voice/Pending.java src/ai/ingobia/voice/Route.java src/ai/ingobia/voice/Ask.java src/ai/ingobia/voice/Resume.java src/ai/ingobia/voice/Wav.java src/ai/ingobia/voice/Labels.java src/ai/ingobia/voice/Diagnostics.java src/ai/ingobia/voice/VoiceSession.java src/ai/ingobia/voice/Json.java src/ai/ingobia/voice/Pronounce.java src/ai/ingobia/voice/AppDictionary.java src/ai/ingobia/voice/Engine.java src/ai/ingobia/voice/EnginePick.java src/ai/ingobia/voice/PackRules.java src/ai/ingobia/voice/Action.java src/ai/ingobia/voice/Steps.java src/ai/ingobia/voice/Planner.java src/ai/ingobia/voice/Grammar.java src/ai/ingobia/voice/Words.java src/ai/ingobia/voice/Providers.java src/ai/ingobia/voice/Brain.java src/ai/ingobia/voice/Actions.java src/ai/ingobia/voice/Command.java"
 rm -rf out-test
 mkdir -p out-test
-javac -encoding UTF-8 -d out-test $PURE test/PipelineTest.java test/Check.java test/WavTest.java test/LabelsTest.java test/SessionTest.java test/ParserTest.java test/ParserTest2.java test/ParserTest3.java test/AppDictTest.java test/FailureTest.java test/CloudTest.java test/BrainTest.java test/NamesTest.java test/PlanTest.java test/RouteTest.java test/GatewayTest.java
+javac -encoding UTF-8 -d out-test $PURE test/PipelineTest.java test/Check.java test/WavTest.java test/LabelsTest.java test/SessionTest.java test/ParserTest.java test/ParserTest2.java test/ParserTest3.java test/AppDictTest.java test/FailureTest.java test/CloudTest.java test/BrainTest.java test/NamesTest.java test/PlanTest.java test/RouteTest.java test/GatewayTest.java test/StatusTest.java
 java -Dfile.encoding=UTF-8 -cp out-test PipelineTest | tail -3
 java -Dfile.encoding=UTF-8 -cp out-test Check | tail -2
 java -Dfile.encoding=UTF-8 -cp out-test WavTest | tail -8
@@ -22,6 +22,7 @@ java -Dfile.encoding=UTF-8 -cp out-test NamesTest | tail -4
 java -Dfile.encoding=UTF-8 -cp out-test PlanTest | tail -4
 java -Dfile.encoding=UTF-8 -cp out-test RouteTest | tail -3
 java -Dfile.encoding=UTF-8 -cp out-test GatewayTest | tail -3
+java -Dfile.encoding=UTF-8 -cp out-test StatusTest | tail -3
 if [ -d build/classes ]; then
   javac -encoding UTF-8 -cp "$JAR:build/classes" -d out-test test/AppMatch.java
   java -Dfile.encoding=UTF-8 -cp "out-test:$JAR:build/classes" AppMatch | tail -3

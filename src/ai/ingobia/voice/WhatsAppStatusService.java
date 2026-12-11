@@ -32,6 +32,8 @@ public class WhatsAppStatusService extends AccessibilityService {
     private boolean running;
     private boolean launched;
     private boolean typed;
+    /** Set only after we walked into the status flow ourselves: nothing is typed before that. */
+    private boolean entered;
     private boolean sent;
     private boolean busy;
     private long sentAt;
@@ -65,6 +67,7 @@ public class WhatsAppStatusService extends AccessibilityService {
         busy = false;
         launched = false;
         typed = false;
+        entered = false;
         sent = false;
         sentAt = 0;
         lastNote = "";
@@ -161,6 +164,17 @@ public class WhatsAppStatusService extends AccessibilityService {
 
         AccessibilityNodeInfo field = findEditText(root);
         if (field != null) {
+            // a status is only ever typed into the status composer. A chat that happened to be open is
+            // the wrong place, so if we did not walk in through the status steps we stop and say so.
+            String hint = field.getText() == null ? "" : String.valueOf(field.getText());
+            if (!entered) {
+                finish(false, "مش هكتب في شات — دي مش شاشة الحالة، افتح واتساب على الحالة وجرب تاني");
+                return false;
+            }
+            if (hint.contains("رسالة") || hint.toLowerCase().contains("message")) {
+                finish(false, "دي شاشة شات مش حالة — مفيش حاجة اتنشرت");
+                return false;
+            }
             if (!typed) {
                 if (setText(field, body)) {
                     typed = true;
@@ -187,6 +201,7 @@ public class WhatsAppStatusService extends AccessibilityService {
                 new String[]{"نص", "Text", "اكتب نص", "Text status"},
                 new String[]{"text_status", "status_text", "text_btn"}, null);
         if (textEntry != null && click(textEntry)) {
+            entered = true;          // we are inside the status flow now, and only now
             note("اخترت حالة نصية");
             return true;
         }
@@ -196,6 +211,7 @@ public class WhatsAppStatusService extends AccessibilityService {
                 new String[]{"إضافة إلى الحالة", "إضافة حالة", "حالة جديدة", "أضف حالة", "حالتي", "Add to status", "New status", "My status", "Add status", "حالة"},
                 new String[]{"pencil", "add_status", "status_fab", "status_button", "camera", "my_status", "status_fab_button"}, null);
         if (add != null && click(add)) {
+            entered = true;
             note("دخلت إنشاء حالة");
             return true;
         }

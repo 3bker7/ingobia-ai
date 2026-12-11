@@ -223,8 +223,10 @@ public final class VoskPack {
             int code = conn.getResponseCode();
             int mode = PackRules.resume(have, code);
             if (mode == PackRules.FAIL) {
+                // the record names the URL and the code, so his next attempt can be diagnosed from here
+                Trail.add(c, "فوسك " + part.getName() + ": HTTP " + code + " من " + BASE + part.getName()
+                        + " (النطاق المطلوب من " + have + ")");
                 log(c, part.getName() + ": الخادم رد " + code);
-                // any refusal from the server is a refusal; only a drop in the middle is a dropped download
                 done(p, false, code >= 400 ? PackRules.MSG_SERVER : PackRules.MSG_DROPPED);
                 return false;
             }
