@@ -286,15 +286,16 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     busy = false;
                     scheduleRetry(300);
                 }
-            }, new Runnable() {
-                public void run() {
+            }, new BrainRun.Fallback() {
+                public void run(String why) {
                     if (!settled.compareAndSet(false, true)) return;
                     timer.removeCallbacks(fallbackRun);
                     int ms = (int) (System.currentTimeMillis() - t0);
                     Route.record(Route.LOCAL, ms, true);
                     busy = false;
-                    if (local != null) { setNote(Route.fellBack(ms)); runCommand(local); }
-                    else { setNote(Route.fellBack(ms) + " · مفهمتش: " + heard); scheduleRetry(600); }
+                    String line = whyLine(why);
+                    if (local != null) { setNote(line); runCommand(local); }
+                    else { setNote(line + " · مفهمتش: " + heard); scheduleRetry(600); }
                 }
             });
             return;
@@ -303,6 +304,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (local == null) { setNote(Route.line(Route.LOCAL, "") + " · مفهمتش: " + heard); scheduleRetry(600); return; }
         setNote(Route.line(Route.LOCAL, ""));
         runCommand(local);
+    }
+
+    /**
+     * The reason the model did not answer, said as what actually happened. Only the watchdog is a delay;
+     * a refused key or a reply that made no sense are different facts and get different words.
+     */
+    private String whyLine(String why) {
+        String w = why == null ? "" : why;
+        if (w.contains("مفتاح")) return "المفتاح مرفوض — فهمت محلي";
+        if (w.contains("مفهوم") || w.contains("مردّش")) return "رد الموديل مش مفهوم — فهمت محلي";
+        if (w.contains("نت")) return "مفيش نت — فهمت محلي";
+        if (w.contains("موديل") && w.contains("اختار")) return "مفيش موديل مختار — فهمت محلي";
+        return "الموديل ماردّش — فهمت محلي";
     }
 
     /** The switch he can turn off: off means local only, whatever the network says. */

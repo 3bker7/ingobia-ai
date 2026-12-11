@@ -224,7 +224,8 @@ public final class VoskPack {
             int mode = PackRules.resume(have, code);
             if (mode == PackRules.FAIL) {
                 log(c, part.getName() + ": الخادم رد " + code);
-                done(p, false, code == 404 || code >= 500 ? PackRules.MSG_SERVER : PackRules.MSG_DROPPED);
+                // any refusal from the server is a refusal; only a drop in the middle is a dropped download
+                done(p, false, code >= 400 ? PackRules.MSG_SERVER : PackRules.MSG_DROPPED);
                 return false;
             }
             if (mode == PackRules.RESTART) {

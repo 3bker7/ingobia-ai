@@ -14,6 +14,11 @@ import java.util.List;
  */
 public final class BrainRun {
 
+    /** The local answer taking over, with the reason the model did not give one. */
+    public interface Fallback {
+        void run(String why);
+    }
+
     public interface Report {
         void onStep(String line);
         void onDone(String message);
@@ -30,7 +35,7 @@ public final class BrainRun {
      * The same, with a local answer to fall back on. When the model cannot be reached, or answers with
      * something unusable, the local parse of the same text runs instead of the command being dropped.
      */
-    public static void ask(final Context c, final String said, final Report r, final Runnable fallback) {
+    public static void ask(final Context c, final String said, final Report r, final Fallback fallback) {
         Thread t = new Thread(new Runnable() {
             public void run() {
                 try { askNow(c, said, r, fallback); }
@@ -44,7 +49,7 @@ public final class BrainRun {
         t.start();
     }
 
-    private static void askNow(Context c, String said, Report r, Runnable fallback) {
+    private static void askNow(Context c, String said, Report r, Fallback fallback) {
         String key = KeyVault.load(c);
         if (!Providers.canCall(key)) { fall(c, r, fallback, "مفيش مفتاح — الزقه في الخانة الأول"); return; }
         if (!Net.online(c)) { fall(c, r, fallback, "مفيش نت — دي حاجة محتاجة نت"); return; }
@@ -144,11 +149,11 @@ public final class BrainRun {
     }
 
     /** The local answer takes over, and he is told which one understood him. */
-    private static void fall(Context c, Report r, Runnable fallback, String why) {
+    private static void fall(Context c, Report r, Fallback fallback, String why) {
         if (fallback != null) {
             Route.record(Route.LOCAL, 0, true);
             Trail.add(c, "العقل: " + why + " — رجعت للمحلي");
-            fallback.run();
+            fallback.run(why);
             return;
         }
         done(c, r, why + " — مفيش حاجة اتنفذت");
