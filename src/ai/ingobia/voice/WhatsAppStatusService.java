@@ -286,6 +286,33 @@ public class WhatsAppStatusService extends AccessibilityService {
     private AppMap walkMap;
 
     /** The map as it stands on this phone, or an empty one when nothing has been captured yet. */
+    /**
+     * Types into the one field a route named for a search step. It refuses anything else: the package must
+     * be the one he named, the node must be found by its own id exactly once, and it must be editable.
+     * Returns "" when the words went in, otherwise the sentence he hears.
+     */
+    public String typeInto(String expectedPkg, String nodeId, String text) {
+        if (expectedPkg == null || nodeId == null || nodeId.length() == 0 || text == null) return Typing.NO_FIELD;
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) return "مفيش شاشة قدامي";
+        String pkg = root.getPackageName() == null ? "" : root.getPackageName().toString();
+        if (!pkg.equals(expectedPkg)) return "البرنامج اللي قدامي مش اللي كنت متوقعه";
+        java.util.List<AccessibilityNodeInfo> hits = null;
+        try { hits = root.findAccessibilityNodeInfosByViewId(nodeId); } catch (Throwable ignored) { }
+        if (hits == null || hits.size() != 1) return Typing.NO_FIELD;
+        AccessibilityNodeInfo field = hits.get(0);
+        boolean editable = false;
+        try { editable = field.isEditable(); } catch (Throwable ignored) { }
+        if (!editable) return Typing.NO_FIELD;
+        try { field.performAction(AccessibilityNodeInfo.ACTION_FOCUS); } catch (Throwable ignored) { }
+        android.os.Bundle args = new android.os.Bundle();
+        args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
+        boolean ok = false;
+        try { ok = field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args); } catch (Throwable ignored) { }
+        Trail.add(this, "كتبت في البحث (" + nodeId + "): " + (ok ? "تم" : "فشل"));
+        return ok ? "" : "مقدرتش أكتب في البحث";
+    }
+
     private AppMap loadMap() {
         return Learned.load(Maps.store(this));
     }

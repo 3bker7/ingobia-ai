@@ -201,6 +201,34 @@ public final class PlanRun {
         return ok[0];
     }
 
+    /**
+     * Types into the search field a route named, and returns "" when the words went in. Anything else comes
+     * back as the sentence to say. It never invents a field: the route has to have recorded one for search.
+     */
+    private static String typeSearch(Context c, String appName, String phrase) {
+        WhatsAppStatusService svc = WhatsAppStatusService.instance();
+        if (svc == null || phrase == null || phrase.trim().length() == 0) return Typing.NO_FIELD;
+        AppIndex.Hit h = AppIndex.hitFor(c, appName, appName);
+        if (h == null || h.intent == null || h.intent.getComponent() == null) return Typing.NO_FIELD;
+        String pkg = h.intent.getComponent().getPackageName();
+        java.util.List<AppMap.Screen> all = Maps.screens(c);
+        for (int i = 0; i < all.size(); i++) {
+            AppMap.Screen sc = all.get(i);
+            if (!sc.pkg.equals(pkg)) continue;
+            java.util.List<Typing.Field> fields = new java.util.ArrayList<Typing.Field>();
+            for (int j = 0; j < sc.nodes.size(); j++) {
+                AppMap.Node n = sc.nodes.get(j);
+                fields.add(new Typing.Field(n.id, n.label, n.kind));
+            }
+            Typing.Decision d = Typing.forSearch("SEARCH", fields);
+            if (!d.typing()) continue;
+            String why = svc.typeInto(pkg, d.field.id, phrase.trim());
+            if (why.length() == 0) return "";
+            return why;
+        }
+        return Typing.NO_FIELD;
+    }
+
     /** True when this phone has already learned a screen for that app. */
     private static boolean hasRoute(Context c, String pkg) {
         java.util.List<AppMap.Screen> all = Maps.screens(c);
@@ -268,6 +296,11 @@ public final class PlanRun {
             return ok[0] ? null : "الحالة ماتنشرتش";
         }
         if (Action.SEARCH.equals(a.verb)) {
+            // the plan's own search step may type, and only here: the phrase from his request, into the
+            // field a learned route named for search, in the app he named, behind the confirmation he
+            // already pressed. The walker's refusal of edit nodes is untouched.
+            String typed = typeSearch(c, s.name, a.arg(0));
+            if ("".equals(typed)) return null;
             Media.Result r = Media.searchIn(c, s.name, a.arg(0));
             if (r.code == Media.OK) return null;
             // the deep link did not work. If the app is the one in front, let it learn the way in once,
