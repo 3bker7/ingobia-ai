@@ -74,6 +74,7 @@ public class MainActivity extends Activity {
         askPermissions();
         setStatus("جاهز");
         updateEngine();
+        checkKeyDot(keyDot);
         if (listenButton != null) listenButton.setText(ListeningService.isRunning() ? "وقّف السماع الدائم" : "شغّل السماع الدائم");
     }
 
@@ -131,6 +132,32 @@ public class MainActivity extends Activity {
         root.setPadding(dp(18), dp(26), dp(18), dp(34));
         sc.addView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        // the header: a dot that says whether the saved key really works, and the switch for the route
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        final TextView dot = label("●", 20, MUTED, true);
+        keyDot = dot;
+        dot.setPadding(0, 0, dp(8), 0);
+        dot.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { setStatus(keyDotWhy); }
+        });
+        header.addView(dot);
+        header.addView(label("المفتاح", 13, MUTED, false), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        final TextView routeSwitch = label(cloudRouteOn() ? "الطريق الأونلاين: مفتوح" : "الطريق الأونلاين: مقفول", 13, SOFT, true);
+        routeSwitch.setPadding(dp(10), dp(6), dp(10), dp(6));
+        routeSwitch.setBackground(box(INK, 10, 0));
+        routeSwitch.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean now = !cloudRouteOn();
+                getSharedPreferences("ingobia", MODE_PRIVATE).edit().putBoolean("cloud_route_on", now).commit();
+                routeSwitch.setText(now ? "الطريق الأونلاين: مفتوح" : "الطريق الأونلاين: مقفول");
+                setStatus(now ? "الطريق الأونلاين مفتوح — كلامك بيروح للموديل لما يكون فيه نت" : "الطريق الأونلاين مقفول — بيسمع ويفهم محلي بس");
+                checkKeyDot(dot);
+            }
+        });
+        header.addView(routeSwitch);
+        root.addView(header, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
         root.addView(label("إعدادات إنجوبيا", 28, INK, true));
         TextView sub = label("كل حاجة تقنية هنا — الشاشة الأساسية للكلام بس", 14, MUTED, false);
         sub.setPadding(0, dp(4), 0, dp(16));
@@ -517,6 +544,17 @@ public class MainActivity extends Activity {
                                 if (keyField.getText().toString().trim().length() > 0 && KeyVault.save(MainActivity.this, key)) {
                                     keyField.setText("");
                                     cloudMsg.setText(cloudMsg.getText() + " · المفتاح اتخزن مشفر");
+                                    checkKeyDot(keyDot);
+                                    boolean told = getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("key_notice_shown", false);
+                                    if (!told) {
+                                        // said once, in plain words: this is the change from "nothing automatic"
+                                        getSharedPreferences("ingobia", MODE_PRIVATE).edit().putBoolean("key_notice_shown", true).commit();
+                                        android.app.AlertDialog.Builder d = new android.app.AlertDialog.Builder(MainActivity.this);
+                                        d.setTitle("حاجة لازم تعرفها");
+                                        d.setMessage("بما إن فيه مفتاح، كلامك هيطلع من التليفون للموديل لوحده كل مرة يكون فيه نت، عشان يفهمك أحسن.\n\nلو مش عايز، امسح المفتاح أو اقفل «الطريق الأونلاين» من فوق، ويفضل يسمع ويفهم محلي عادي.");
+                                        d.setPositiveButton("فهمت", null);
+                                        d.show();
+                                    }
                                 }
                             }
                         });
@@ -843,6 +881,52 @@ public class MainActivity extends Activity {
     }
 
     /** The engine card asks the system about the recogniser, which costs time: it runs off the screen. */
+    private String keyDotWhy = "المفتاح: لسه ماشفناه";
+    private TextView keyDot;
+
+    private boolean cloudRouteOn() {
+        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("cloud_route_on", true);
+    }
+
+    /**
+     * One cheap call decides the dot: the model list, not a chat. On open and after a key is saved only.
+     * The dot is neutral until the answer lands, so the screen never waits for it.
+     */
+    void checkKeyDot(final TextView dot) {
+        if (dot == null) return;
+        if (!Net.online(this)) {
+            keyDotWhy = "مفيش نت";
+            dot.setTextColor(MUTED);
+            return;
+        }
+        if (KeyVault.load(this).length() == 0) {
+            keyDotWhy = "مفيش مفتاح";
+            dot.setTextColor(MUTED);
+            return;
+        }
+        if (!cloudRouteOn()) {
+            keyDotWhy = "الطريق الأونلاين مقفول";
+            dot.setTextColor(MUTED);
+            return;
+        }
+        keyDotWhy = "بنسأل على المفتاح…";
+        dot.setTextColor(MUTED);
+        new Thread(new Runnable() {
+            public void run() {
+                final String id = getSharedPreferences("ingobia", MODE_PRIVATE).getString("cloud_provider", "groq");
+                final String base = getSharedPreferences("ingobia", MODE_PRIVATE).getString("cloud_base", "");
+                final Cloud.Result r = Cloud.listModels(MainActivity.this, provider(id, base), KeyVault.load(MainActivity.this));
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        keyDotWhy = r.ok ? "شغال" : (r.text == null || r.text.length() == 0 ? "المفتاح مرفوض" : r.text);
+                        dot.setTextColor(r.ok ? GOOD : BAD);
+                        Trail.add(MainActivity.this, "المفتاح: " + keyDotWhy);
+                    }
+                });
+            }
+        }).start();
+    }
+
     private void updateEngine() {
         if (engineView == null) return;
         new Thread(new Runnable() {

@@ -23,9 +23,17 @@ public final class BrainRun {
 
     /** Runs on its own thread; every step goes to the report and to the log. */
     public static void ask(final Context c, final String said, final Report r) {
+        ask(c, said, r, null);
+    }
+
+    /**
+     * The same, with a local answer to fall back on. When the model cannot be reached, or answers with
+     * something unusable, the local parse of the same text runs instead of the command being dropped.
+     */
+    public static void ask(final Context c, final String said, final Report r, final Runnable fallback) {
         Thread t = new Thread(new Runnable() {
             public void run() {
-                try { askNow(c, said, r); }
+                try { askNow(c, said, r, fallback); }
                 catch (Throwable e) {
                     Trail.add(c, "العقل وقع: " + e.getClass().getSimpleName());
                     done(c, r, "حصلت مشكلة — مفيش حاجة اتنفذت");
@@ -36,13 +44,13 @@ public final class BrainRun {
         t.start();
     }
 
-    private static void askNow(Context c, String said, Report r) {
+    private static void askNow(Context c, String said, Report r, Runnable fallback) {
         String key = KeyVault.load(c);
-        if (!Providers.canCall(key)) { done(c, r, "مفيش مفتاح — الزقه في الخانة الأول"); return; }
-        if (!Net.online(c)) { done(c, r, "مفيش نت — دي حاجة محتاجة نت"); return; }
+        if (!Providers.canCall(key)) { fall(c, r, fallback, "مفيش مفتاح — الزقه في الخانة الأول"); return; }
+        if (!Net.online(c)) { fall(c, r, fallback, "مفيش نت — دي حاجة محتاجة نت"); return; }
         String providerId = c.getSharedPreferences("ingobia", Context.MODE_PRIVATE).getString("cloud_provider", "groq");
         String model = c.getSharedPreferences("ingobia", Context.MODE_PRIVATE).getString("cloud_model", "");
-        if (model.length() == 0) { done(c, r, "اختار موديل الأول من «هات الموديلات»"); return; }
+        if (model.length() == 0) { fall(c, r, fallback, "اختار موديل الأول من «هات الموديلات»"); return; }
 
         List<String> apps = new ArrayList<String>();
         try {
@@ -55,14 +63,14 @@ public final class BrainRun {
         step(c, r, "بنسأل الموديل عن: «" + said + "»");
         Cloud.Result reply = Cloud.chat(c, Providers.byId(providerId), model, key, prompt);
         long ms = System.currentTimeMillis() - t0;
-        if (!reply.ok) { done(c, r, "الموديل مش راضي: " + reply.text); return; }
+        if (!reply.ok) { fall(c, r, fallback, "الموديل مش راضي: " + reply.text); return; }
         step(c, r, "رد في " + ms + " مللي");
 
         // his words went to the model once, and the model's answer is data from here on: it is never
         // sent back as an instruction, and the text he dictated is only ever a message body
         Brain.Proposal p = Brain.parsePlan(reply.text);
         if (!p.ok) {
-            done(c, r, "الموديل مردّش أمر مفهوم (" + p.why + ") — مفيش حاجة اتنفذت");
+            fall(c, r, fallback, "الموديل مردّش أمر مفهوم (" + p.why + ")");
             return;
         }
         if (Action.SAY.equals(p.action.verb)) {
@@ -133,6 +141,17 @@ public final class BrainRun {
             }
         }
         return true;
+    }
+
+    /** The local answer takes over, and he is told which one understood him. */
+    private static void fall(Context c, Report r, Runnable fallback, String why) {
+        if (fallback != null) {
+            Route.record(Route.LOCAL, 0, true);
+            Trail.add(c, "العقل: " + why + " — رجعت للمحلي");
+            fallback.run();
+            return;
+        }
+        done(c, r, why + " — مفيش حاجة اتنفذت");
     }
 
     private static void step(Context c, Report r, String line) {

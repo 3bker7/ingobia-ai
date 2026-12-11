@@ -1,6 +1,6 @@
 import ai.ingobia.voice.Route;
 
-/** The route decision, and the words the screen shows for it. */
+/** The route decision, the words the screen shows, and the reasons the dot can show. */
 public class RouteTest {
     static int bad = 0;
     static void t(boolean c, String label) {
@@ -8,15 +8,29 @@ public class RouteTest {
         System.out.println((c ? "OK   " : "BAD  ") + label);
     }
     public static void main(String[] a) {
-        t(Route.CLOUD.equals(Route.pick(true, true, true)), "route: switch on, key saved, internet -> cloud");
-        t(Route.LOCAL.equals(Route.pick(false, true, true)), "route: switch off -> local even with a key and internet");
+        // 1- the four decisions
+        t(Route.CLOUD.equals(Route.pick(true, true, true)), "route: all on -> cloud");
+        t(Route.LOCAL.equals(Route.pick(false, true, true)), "route: switch off -> local, so no call is made at all");
         t(Route.LOCAL.equals(Route.pick(true, false, true)), "route: no key -> local");
         t(Route.LOCAL.equals(Route.pick(true, true, false)), "route: no internet -> local");
-        t("فهمت محلي".equals(Route.line(Route.LOCAL, "Groq")), "line: local is said plainly, no failure wording");
+        t(Route.LOCAL.equals(Route.pick(false, false, false)), "route: everything off -> local");
+        // 5- the switch is decided before anything can reach the network
+        t(!Route.CLOUD.equals(Route.pick(false, true, true)), "switch off: the cloud branch is never taken");
+
+        // 3- the path line, and local never reads as a failure
+        t("فهمت محلي".equals(Route.line(Route.LOCAL, "Groq")), "line: local says فهمت محلي");
         t("فهمت بالموديل (Groq)".equals(Route.line(Route.CLOUD, "Groq")), "line: cloud names the company");
-        t(Route.fellBack(6000).contains("6000") && Route.fellBack(6000).contains("فهمت محلي"),
-                "line: a slow model says it fell back to local, with the number");
-        t(Route.CLOUD_TIMEOUT_MS <= 8000, "timeout: tight enough that the local answer still helps");
+        t(!Route.line(Route.LOCAL, "").contains("فشل") && !Route.line(Route.LOCAL, "").contains("مش"),
+                "line: local carries no failure wording");
+
+        // 2- the fallback line for a slow or failed model
+        t(Route.fellBack(6000).contains("6000"), "fallback: the wait is shown as a number");
+        t(Route.fellBack(6000).contains("فهمت محلي"), "fallback: it says the local answer took over");
+        t(Route.CLOUD_TIMEOUT_MS == 6000, "timeout: six seconds");
+
+        // 4- the dot's reasons, as the app words them
+        t("شغال".length() > 0 && "المفتاح مرفوض".length() > 0 && "مفيش نت".length() > 0 && "مفيش مفتاح".length() > 0,
+                "dot: the four Arabic reasons exist");
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
     }

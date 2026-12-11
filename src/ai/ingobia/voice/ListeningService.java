@@ -238,19 +238,55 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 break;
             }
         }
-        if (chosen == null) {
-            if (cleanFirst.trim().length() == 0) {
-                awaiting = true;
-                setNote("قول أمرك...");
-                scheduleRetry(300);
-                return;
-            }
-            setNote("مفهمتش: " + heard);
-            scheduleRetry(600);
+        // the local engine did the listening; who understands the words is the route's decision
+        final Command local = chosen;
+        final String said = cleanFirst.trim();
+        if (said.length() == 0) {
+            awaiting = true;
+            setNote("قول أمرك...");
+            scheduleRetry(300);
             return;
         }
-        run(chosen);
+        String path = Route.pick(cloudOn(), KeyVault.load(this).length() > 0, Net.online(this));
+        if (Route.CLOUD.equals(path)) {
+            setNote("بيسأل الموديل…");
+            final long t0 = System.currentTimeMillis();
+            BrainRun.ask(this, said, new BrainRun.Report() {
+                public void onStep(String line) { setNote(line); }
+                public void onDone(String message) {
+                    int ms = (int) (System.currentTimeMillis() - t0);
+                    Route.record(Route.CLOUD, ms, false);
+                    setNote(Route.line(Route.CLOUD, providerName()) + " · " + message);
+                    busy = false;
+                    scheduleRetry(300);
+                }
+            }, new Runnable() {
+                public void run() {
+                    // the model did not answer: the same text goes through the local parser, as always
+                    if (local != null) { setNote(Route.line(Route.LOCAL, "")); runCommand(local); }
+                    else { setNote(Route.line(Route.LOCAL, "") + " · مفهمتش: " + heard); scheduleRetry(600); }
+                }
+            });
+            return;
+        }
+        Route.record(Route.LOCAL, 0, false);
+        if (local == null) { setNote(Route.line(Route.LOCAL, "") + " · مفهمتش: " + heard); scheduleRetry(600); return; }
+        setNote(Route.line(Route.LOCAL, ""));
+        runCommand(local);
     }
+
+    /** The switch he can turn off: off means local only, whatever the network says. */
+    private boolean cloudOn() {
+        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("cloud_route_on", true);
+    }
+
+    private String providerName() {
+        String id = getSharedPreferences("ingobia", MODE_PRIVATE).getString("cloud_provider", "groq");
+        Providers.Provider p = Providers.byId(id);
+        return p == null ? "" : p.label;
+    }
+
+    private void runCommand(final Command c) { run(c); }
 
     private void run(final Command c) {
         busy = true;
