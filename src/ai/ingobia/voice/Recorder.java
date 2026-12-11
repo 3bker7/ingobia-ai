@@ -23,7 +23,7 @@ public final class Recorder {
     private static final int LOUD_PEAK = 1800;
     private static final int LOUD_AVG = 450;
     private static final int PRE_ROLL_BLOCKS = 4;     // ~400 ms kept before the first loud block
-    private static final int SILENCE_STOP_MS = 900;
+    private static final int SILENCE_STOP_MS = 600;   // he stopped talking: stop quickly instead of waiting
 
     public static final class Result {
         public final short[] pcm;

@@ -189,11 +189,22 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }, ms);
     }
 
+    /** When the engine said he had stopped talking, so the stages can be timed separately. */
+    private long endOfSpeechAt;
+
     // ---- VoiceEngine.Listener ----
 
-    public void onListening(boolean on) { }
+    public void onListening(boolean on) {
+        // the moment the engine says he stopped talking is the start of the wait that matters
+        if (!on && endOfSpeechAt == 0) endOfSpeechAt = System.currentTimeMillis();
+    }
 
-    public void onPartial(String text) { }
+    public void onPartial(String text) {
+        // the screen is alive while he is still talking, instead of waiting for the whole sentence
+        if (text == null) return;
+        String t = text.trim();
+        if (t.length() > 0) setNote("بسمع: " + t);
+    }
 
     public void onStage(String stage) { }
 
@@ -220,6 +231,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         hardErrors = 0;
         backoffMs = 2000L;
         String heard = candidates.get(0);
+        long tText = System.currentTimeMillis();
+        if (endOfSpeechAt > 0) {
+            Trail.add(this, "الصوت: آخر كلمة → نص " + (tText - endOfSpeechAt) + " مللي");
+        }
         // the same gate the home screen uses: our own session, our silence, not our own words
         if (!Gate.accepts(sessionAtStart, engine.session(), SpeechGate.muted(), heard)) { scheduleRetry(400); return; }
         // what the engine heard goes on the screen and in the trail before anything is interpreted
@@ -230,6 +245,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             setNote("سمعت: " + heard);
         }
         boolean woke = awaiting || hasWake(heard);
+        long tParse = System.currentTimeMillis();
         if (!woke) {
             scheduleRetry(300);
             return;
@@ -261,6 +277,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // local first: a command the local grammar understood completely runs now, with no network at all
         boolean confident = local != null && !freeTextNeedsModel(local);
+        Trail.add(this, "الصوت: نص → فهم " + (System.currentTimeMillis() - tParse) + " مللي");
         if (confident) {
             Route.record(Route.LOCAL, 0, false);
             setNote(Route.line(Route.LOCAL, ""));
