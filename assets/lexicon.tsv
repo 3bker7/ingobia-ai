@@ -1,0 +1,67 @@
+# Ingobia lexicon v1. TAB separated. '#' lines are comments.
+# APP  package  official names (|)  Egyptian/colloquial names (|)
+APP	com.facebook.katana	Facebook	فيسبوك|فيس بوك|فيس
+APP	com.facebook.lite	Facebook Lite	فيسبوك لايت|فيس لايت
+APP	com.facebook.orca	Messenger	ماسنجر|مسانجر|ميسنجر
+APP	com.instagram.android	Instagram	انستجرام|انستقرام|انستا|انستاجرام
+APP	com.instagram.lite	Instagram Lite	انستجرام لايت|انستا لايت
+APP	com.whatsapp	WhatsApp	واتساب|واتس|الواتساب
+APP	com.whatsapp.w4b	WhatsApp Business	واتساب بزنس|واتس بزنس|واتساب اعمال
+APP	org.telegram.messenger	Telegram	تليجرام|تلجرام|تيليجرام|تليجيرام
+APP	com.twitter.android	X	اكس|تويتر|تويتر اكس
+APP	com.zhiliaoapp.musically	TikTok	تيك توك|تيكتوك|تيك توك
+APP	com.snapchat.android	Snapchat	سناب|سناب شات|سنابشات
+APP	com.google.android.youtube	YouTube	يوتيوب|اليوتيوب
+APP	com.google.android.apps.youtube.music	YouTube Music	يوتيوب ميوزيك|يوتيوب موسيقى
+APP	com.google.android.googlequicksearchbox	Google	جوجل|جوجل ابليكيشن
+APP	com.android.chrome	Chrome	كروم|جوجل كروم|متصفح جوجل
+APP	com.google.android.apps.maps	Google Maps	خرايط|خرايط جوجل|جوجل ماب|ماب
+APP	com.google.android.gm	Gmail	جيميل|جى ميل|بريد جوجل
+APP	com.google.android.apps.docs	Google Drive	درايف|جوجل درايف|درايف جوجل
+# TERM  package|*  action  Arabic label  English label
+TERM	*	profile	الملف الشخصي	Profile
+TERM	com.facebook.katana	profile	الملف الشخصي	Profile
+TERM	com.facebook.lite	profile	الملف الشخصي	Profile
+TERM	com.instagram.android	profile	الملف الشخصي	Profile
+TERM	com.zhiliaoapp.musically	profile	الملف الشخصي	Profile
+TERM	*	message	رسالة	Message
+TERM	com.facebook.katana	message	رسالة	Message
+TERM	com.instagram.android	message	رسالة	Message
+TERM	*	comment	تعليق	Comment
+TERM	*	post	منشور	Post
+TERM	*	like	إعجاب	Like
+TERM	*	status	الحالة	Status
+TERM	com.instagram.android	status	قصتك	Your story
+TERM	com.zhiliaoapp.musically	status	قصتك	Your story
+TERM	com.whatsapp	status	الحالة	Status
+TERM	*	story	الستوري	Story
+TERM	*	publish	نشر	Publish
+TERM	*	search	بحث	Search
+TERM	*	share	مشاركة	Share
+TERM	*	follow	متابعة	Follow
+TERM	*	settings	إعدادات	Settings
+TERM	*	home	الرئيسية	Home
+TERM	*	notifications	الإشعارات	Notifications
+TERM	*	back	رجوع	Back
+TERM	*	next	التالي	Next
+TERM	*	allow	سماح	Allow
+TERM	*	deny	رفض	Deny
+# PHONE  brand  path/label notes (best effort unless marked)
+PHONE	oppo	الإعدادات > التطبيقات > إدارة التطبيقات > ingobia > السماح بالتشغيل التلقائي	ColorOS
+PHONE	xiaomi	الإعدادات > التطبيقات > إدارة التطبيقات > ingobia > التشغيل التلقائي	MIUI
+PHONE	samsung	الإعدادات > العناية بالجهاز > البطارية > الحدود الخلفية	One UI
+PHONE	huawei	الإعدادات > البطارية > تشغيل التطبيقات في الخلفية	EMUI
+PHONE	vivo	الإعدادات > البطارية > تشغيل في الخلفية	Funtouch
+PHONE	stock	الإعدادات > التطبيقات > ingobia > البطارية > غير مقيد	AOSP
+# SYN  action  the words people actually say (|), Arabic and Latin
+SYN	profile	بروفايلي|بروفايل|صفحتي|حسابي|الصفحه|الصفحه الشخصيه|البروفايل|profile
+SYN	status	ستوري|ستوريه|حالتي|قصتي|status|story
+SYN	message	ماسدج|مسدج|رساله|مسج|message
+SYN	post	بوست|منشور|بوستات|post
+SYN	comment	كومنت|كومنتات|تعليق|comment
+SYN	like	لايك|اعجاب|like
+SYN	publish	انشر|نشر|بوست|publish
+SYN	search	بحث|دور|ابحث|search
+SYN	share	شير|مشاركه|share
+SYN	follow	متابعه|فولو|follow
+SYN	settings	اعدادات|setting

@@ -6,6 +6,7 @@ import ai.ingobia.voice.Command;
 import ai.ingobia.voice.CommandParser;
 import ai.ingobia.voice.NameSlot;
 import ai.ingobia.voice.AppMap;
+import ai.ingobia.voice.Lexicon;
 import ai.ingobia.voice.ScreenCheck;
 import ai.ingobia.voice.SendWords;
 import ai.ingobia.voice.SplitPlan;
@@ -111,6 +112,32 @@ public class PartsTest {
         t(again.find("com.facebook.katana", "fb:home") != null
                 && again.nodeFor(again.find("com.facebook.katana", "fb:home"), "الملف الشخصي") != null,
                 "map: a stored map comes back the same");
+
+        // the lexicon: his words to an app, and an app's word back to a label
+        Lexicon lex = null;
+        try {
+            lex = Lexicon.parse(new String(java.nio.file.Files.readAllBytes(
+                    java.nio.file.Paths.get("assets/lexicon.tsv")), "UTF-8"));
+        } catch (Exception e) {
+            t(false, "lexicon: could not read assets/lexicon.tsv — " + e);
+        }
+        if (lex != null) {
+            t(lex.appCount() >= 18, "lexicon: apps loaded -> " + lex.appCount());
+            t(lex.termCount() >= 25, "lexicon: terms loaded -> " + lex.termCount());
+            t(lex.packagesFor("فيس").contains("com.facebook.katana"), "lexicon: «فيس» finds Facebook");
+            t(lex.packagesFor("فيس لايت").contains("com.facebook.lite"), "lexicon: «فيس لايت» finds Lite");
+            t(lex.packagesFor("الواتساب").contains("com.whatsapp"), "lexicon: «الواتساب» finds WhatsApp");
+            t("profile".equals(lex.action("بروفايلي")), "lexicon: «بروفايلي» means profile");
+            t("status".equals(lex.action("ستوري")), "lexicon: «ستوري» means status");
+            t("قصتك".equals(lex.label("com.instagram.android", "status", true)),
+                    "lexicon: Instagram calls it «قصتك»");
+            t("الحالة".equals(lex.label("com.whatsapp", "status", true)),
+                    "lexicon: WhatsApp calls it «الحالة»");
+            t("Status".equals(lex.label("com.whatsapp", "status", false)),
+                    "lexicon: an English phone gets the English label");
+            t(lex.action("كلام مش موجود خالص").length() == 0, "lexicon: an unknown phrase is unknown, not nearest");
+            t(lex.packagesFor("برنامج مش موجود").isEmpty(), "lexicon: an unknown app name matches nothing");
+        }
 
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
