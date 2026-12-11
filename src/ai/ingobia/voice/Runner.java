@@ -303,7 +303,7 @@ public final class Runner {
                                  android.provider.CallLog.Calls.CACHED_NAME,
                                  android.provider.CallLog.Calls.TYPE,
                                  android.provider.CallLog.Calls.DATE},
-                    null, null, android.provider.CallLog.Calls.DATE + " DESC LIMIT 1");
+                    null, null, android.provider.CallLog.Calls.DATE + " DESC");
             if (cur == null || !cur.moveToNext()) { sink.say("سجل المكالمات فاضي"); return; }
             String number = cur.getString(0);
             String name = cur.getString(1);
@@ -322,7 +322,10 @@ public final class Runner {
             sink.log("سجل المكالمات: " + line);
             Speak.say(ctx, line);
         } catch (Throwable t) {
-            sink.say("مش قادر أقرا سجل المكالمات");
+            // the permission was granted to get this far, so this is the read itself failing
+            String why = t.getClass().getSimpleName() + (t.getMessage() == null ? "" : ": " + t.getMessage());
+            Trail.add(ctx, "سجل المكالمات: القراءة فشلت — " + why);
+            sink.say("القراءة نفسها فشلت: " + why);
         } finally {
             if (cur != null) cur.close();
         }
@@ -342,7 +345,7 @@ public final class Runner {
                                  android.provider.CallLog.Calls.CACHED_NAME,
                                  android.provider.CallLog.Calls.DATE},
                     android.provider.CallLog.Calls.TYPE + " = " + android.provider.CallLog.Calls.MISSED_TYPE,
-                    null, android.provider.CallLog.Calls.DATE + " DESC LIMIT 5");
+                    null, android.provider.CallLog.Calls.DATE + " DESC");
             if (cur == null || !cur.moveToNext()) { sink.say("مفيش مكالمات فايتة"); return; }
             StringBuilder sb = new StringBuilder("مكالمات فايتة: ");
             int n = 0;
@@ -360,7 +363,10 @@ public final class Runner {
             sink.log(line);
             Speak.say(ctx, line);
         } catch (Throwable t) {
-            sink.say("مش قادر أقرا سجل المكالمات");
+            // the permission was granted to get this far, so this is the read itself failing
+            String why = t.getClass().getSimpleName() + (t.getMessage() == null ? "" : ": " + t.getMessage());
+            Trail.add(ctx, "سجل المكالمات: القراءة فشلت — " + why);
+            sink.say("القراءة نفسها فشلت: " + why);
         } finally {
             if (cur != null) cur.close();
         }

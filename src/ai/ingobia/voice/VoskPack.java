@@ -161,6 +161,12 @@ public final class VoskPack {
         done(p, true, "الحزمة جاهزة");
     }
 
+    /** The exception's own words, when it has any, for the trail. Never a secret on this path. */
+    private static String msg(Throwable t) {
+        String m = t == null ? null : t.getMessage();
+        return m == null || m.length() == 0 ? "" : " — " + m;
+    }
+
     /** One part at a time, resumed from what is already on disk, one percentage for the whole download. */
     private static boolean download(Context c, File root, Progress p) {
         long doneBytes = 0;
@@ -195,6 +201,7 @@ public final class VoskPack {
             }
             out.flush();
         } catch (Throwable t) {
+            Trail.add(c, "فوسك تجميع: " + t.getClass().getSimpleName() + msg(t));
             log(c, "تجميع الأجزاء فشل: " + t.getClass().getSimpleName());
             return false;
         } finally {
@@ -268,6 +275,9 @@ public final class VoskPack {
             progress(p, "تنزيل", (int) ((already + total) * 100L / ZIP_BYTES), "بننزّل " + mb(already + total));
             return part.length() == expected;
         } catch (Throwable t) {
+            // the per-part download is where a fast failure lands: class, message and URL
+            Trail.add(c, "فوسك " + part.getName() + ": وقف عند " + part.length() + " — "
+                    + t.getClass().getSimpleName() + msg(t) + " · " + BASE + part.getName());
             log(c, part.getName() + ": وقف عند " + (part.length()) + " — " + t.getClass().getSimpleName());
             return false;
         } finally {
@@ -323,6 +333,7 @@ public final class VoskPack {
             }
             return true;
         } catch (Throwable t) {
+            Trail.add(c, "فوسك فك: " + t.getClass().getSimpleName() + msg(t));
             log(c, "فك الحزمة وقع: " + t.getClass().getSimpleName());
             return false;
         } finally {

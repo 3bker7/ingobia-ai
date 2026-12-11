@@ -81,6 +81,7 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         updatePerms();
+        refreshCallLogState();
         refreshSettings();
     }
 
@@ -364,7 +365,7 @@ public class MainActivity extends Activity {
                 {"notif", "الإشعارات — يفضل شغال"},
                 {"a11y", "إمكانية الوصول — ينشر الحالة"},
                 {"battery", "إعفاء البطارية — مايتقفلش"},
-                {"auto", "التشغيل التلقائي — يرجع لوحده"},
+                {"auto", "التشغيل التلقائي — بيرجّع البرنامج لوحده لو النظام قفله، مش بيعمل حاجة من نفسه"},
                 {"google", "سماع جوجل — بيستخدم نت ومش خصوصي"}
         };
         permKeys.clear();
@@ -734,6 +735,7 @@ public class MainActivity extends Activity {
                 Trail.add(MainActivity.this, "المستخدم مسح مفتاح الـAPI");
             }
         });
+        root.addView(callLogPermCard(), lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 14, 0));
         root.addView(cloudCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
 
         // ---- self test: proves the chain and leaves a playable recording
@@ -936,6 +938,18 @@ public class MainActivity extends Activity {
     private void runCommand(String raw) {
         appendLog("كتبت: " + raw);
         Command c = CommandParser.parse(raw);
+        if ((c.type == Command.LAST_CALL || c.type == Command.MISSED_CALLS)
+                && checkSelfPermission(Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) {
+            // the example cannot work without it, so it says so and offers the button, not a generic failure
+            setStatus("المثال ده محتاج إذن سجل المكالمات — دوس «اسمح بقراءة سجل المكالمات» في الإعدادات");
+            Speak.say(this, "محتاج إذن سجل المكالمات");
+            Trail.add(this, "سجل المكالمات: الإذن مش متاخد — الأمر ماتنفذش");
+            if (scroll != null && callLogCard != null) {
+                final int y = callLogCard.getTop();
+                scroll.post(new Runnable() { public void run() { scroll.smoothScrollTo(0, y); } });
+            }
+            return;
+        }
         if (c.type == Command.UNKNOWN) {
             setStatus("مش فاهم الأمر — جرب: اتصل على محمود");
             return;
@@ -1426,6 +1440,76 @@ public class MainActivity extends Activity {
                 }
             }
         }, 6000L);
+    }
+
+    private LinearLayout callLogCard;
+    private TextView callLogState;
+
+    /**
+     * The call log is a sensitive permission, so it is asked for on a card that says why, with a button,
+     * and the state shown afterwards. A permanent refusal gets a button to the app's own settings page.
+     */
+    private View callLogPermCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(box(SOFT, 20, LINE));
+        card.setPadding(dp(16), dp(16), dp(16), dp(16));
+        card.addView(label("سجل المكالمات", 14, INK, true));
+        TextView why = label("محتاجه عشان تعرف مين كلمك ومين مردتش عليه — ومش بيتبعت لحاجة برة التليفون.", 12, MUTED, false);
+        why.setPadding(0, dp(6), 0, dp(8));
+        card.addView(why);
+        callLogState = label("", 12, MUTED, false);
+        callLogState.setPadding(0, 0, 0, dp(8));
+        card.addView(callLogState);
+        final TextView grant = label("اسمح بقراءة سجل المكالمات", 14, SOFT, true);
+        grant.setGravity(Gravity.CENTER);
+        grant.setBackground(box(INK, 12, 0));
+        grant.setPadding(dp(12), dp(10), dp(12), dp(10));
+        grant.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (granted(Manifest.permission.READ_CALL_LOG)) { setStatus("الإذن متاخد بالفعل"); return; }
+                getSharedPreferences("ingobia", MODE_PRIVATE).edit().putBoolean("calllog_asked", true).commit();
+                requestPermissions(new String[]{Manifest.permission.READ_CALL_LOG}, 41);
+            }
+        });
+        card.addView(grant);
+        final TextView open = label("افتح إعدادات البرنامج", 13, MUTED, false);
+        open.setGravity(Gravity.CENTER);
+        open.setPadding(0, dp(10), 0, 0);
+        open.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try {
+                    android.content.Intent i = new android.content.Intent(
+                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.parse("package:" + getPackageName()));
+                    startActivity(i);
+                } catch (Throwable t) { setStatus("مش قادر أفتح الإعدادات — افتحها بإيدك"); }
+            }
+        });
+        card.addView(open);
+        callLogCard = card;
+        refreshCallLogState();
+        return card;
+    }
+
+    /** ممنوح / مرفوض / مرفوض نهائي — said plainly, with the button that can change it. */
+    private void refreshCallLogState() {
+        if (callLogState == null) return;
+        boolean on = granted(Manifest.permission.READ_CALL_LOG);
+        boolean asked = getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("calllog_asked", false);
+        if (on) {
+            callLogState.setText("الحالة: ممنوح ✓");
+            callLogState.setTextColor(GOOD);
+        } else if (asked && !shouldShowRequestPermissionRationale(Manifest.permission.READ_CALL_LOG)) {
+            callLogState.setText("الحالة: مرفوض نهائي — افتح إعدادات البرنامج واسمحه من هناك");
+            callLogState.setTextColor(BAD);
+        } else if (asked) {
+            callLogState.setText("الحالة: مرفوض — تقدر تسمحه من الزرار");
+            callLogState.setTextColor(BAD);
+        } else {
+            callLogState.setText("الحالة: لسه ماتطلبش");
+            callLogState.setTextColor(MUTED);
+        }
     }
 
     /** True while the app is the one changing a field, so its own edits do not look like his. */
