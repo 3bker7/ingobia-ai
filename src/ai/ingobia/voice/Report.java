@@ -37,6 +37,8 @@ public final class Report {
         public int logLines;
         /** How long the listening part has been up, or how long it has been down. */
         public String serviceUp = "";
+        /** Whether this phone can hear Arabic offline, and in what mode the app is running. */
+        public String speech = "";
         public String dictionary = "";
         /**
          * The codes and states the app recorded for itself (SafeLog). Not his log: that one stays on his
@@ -56,6 +58,7 @@ public final class Report {
         sb.append("التليفون: ").append(f.skin.length() > 0 ? f.skin : "مش معروف").append(" · أندرويد ").append(f.android).append('\n');
         sb.append("خدمة الوصول: ").append(f.serviceOn ? "شغالة" : "مقفولة").append('\n');
         if (f.serviceUp != null && f.serviceUp.length() > 0) sb.append(f.serviceUp).append('\n');
+        if (f.speech != null && f.speech.length() > 0) sb.append("السماع: ").append(f.speech).append('\n');
         sb.append("آخر شاشة شفتها: ").append(frontLine(f)).append('\n');
         sb.append("أسامي استخدمها التطبيق: ").append(Calc.toArabicDigits("" + f.namesKnown)).append('\n');
         sb.append("الشاشات المتعلمة: ").append(Calc.toArabicDigits("" + f.screensMapped)).append('\n');

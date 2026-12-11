@@ -425,6 +425,12 @@ public class MainActivity extends Activity {
         packCard.setBackground(box(SOFT, 20, LINE));
         packCard.setPadding(dp(16), dp(16), dp(16), dp(16));
         packCard.addView(label("موديل ويسبر (30.7 ميجا) — اختياري", 14, INK, true));
+        final Speech.State speech = Speech.of(VoskPack.ready(this), VoiceEngine.onDeviceAvailable(this),
+                android.os.Build.VERSION.SDK_INT);
+        TextView speechLine = label(speech.sentence
+                + (speech.offline() ? "" : "\n" + Speech.installPath(false)), 12, MUTED, false);
+        speechLine.setPadding(0, dp(4), 0, dp(6));
+        packCard.addView(speechLine);
         packView = label("", 12, MUTED, false);
         packView.setPadding(0, dp(6), 0, dp(10));
         packCard.addView(packView);
@@ -2191,6 +2197,8 @@ public class MainActivity extends Activity {
                 f.frontState = v.kind;
             }
             f.serviceUp = Alive.upLine(System.currentTimeMillis());
+            f.speech = Speech.modeLine(Speech.of(VoskPack.ready(this), VoiceEngine.onDeviceAvailable(this),
+                    android.os.Build.VERSION.SDK_INT));
             f.namesKnown = NameBook.count();
             f.screensMapped = Maps.count(this);
             f.logLines = SafeLog.count();
