@@ -1,0 +1,11 @@
+# Shaped like the phrases the model learned, but not one of them. Fits the seed, reports the fit.
+كلم سارة	CALL
+اتصل على خالد	CALL
+رن على ماما	CALL
+افتحلي يوتيوب	OPEN
+شغللي الكاميرا	OPEN
+دورلي على مطعم	SEARCH
+ابحث عن صيدلية	SEARCH
+ابعتلي رسالة لمحمود	SEND
+قول لمحمود اني جاي	SEND
+انشر حالة	STATUS

@@ -1,0 +1,13 @@
+# Never seen in any form: different shape, different filler, the way a person actually talks.
+ممكن تكلم محمود؟	CALL
+عايز أكلم ماما	CALL
+لو سمحت اعمل اتصال بمحمود	CALL
+محمود كلمهولي	CALL
+ممكن تفتحلي الفيسبوك؟	OPEN
+عايز أشوف بروفايلي على الفيسبوك	OPEN
+شغل الكاميرا شوية	OPEN
+دورلي على حاجة قريبة أكل	SEARCH
+ممكن تدور على صيدلية؟	SEARCH
+ابعت لسارة إني وصلت	SEND
+قول لمحمود إني مش جاي النهاردة	SEND
+ابعت رسالة لمحمود بكرة الصبح	SEND

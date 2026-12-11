@@ -80,6 +80,24 @@ public final class IntentModel {
     };
 
     /** The way people actually speak: one or two words, the thing itself. A miss here is a bug in this list. */
+    /**
+     * How he actually speaks, as opposed to textbook Arabic: the same request with the preposition glued on
+     * («افتحلي»، «كلملي»، «دورلي»)، with the name in the middle of the sentence, and with the everyday verbs
+     * he uses («وريني»، «رن على»، «قول»). Every phrase here is COVERAGE: it teaches, and it is therefore never
+     * counted in a reported number. The report sets are separate files, and the number that matters is the
+     * one measured on phrases that are not here.
+     */
+    static final String[][] COVERAGE = {
+            {"CALL", "كلم محمود|اتصل بمحمود|رن على محمود|كلملي محمود|اتصل على محمود دلوقتي|رن على ماما الصبح"},
+            {"CALL", "كلم محمود بسرعة|اتصل بمحمود بكرة|رن على بابا حالا|كلم سارة|اتصل على خالد"},
+            {"OPEN", "افتحلي الواتساب|افتح لي يوتيوب|شغللي الكاميرا|افتح واتساب دلوقتي|وريني الفيسبوك"},
+            {"OPEN", "افتحلي الكاميرا|وريني الانستجرام|افتح لي التليفون"},
+            {"SEARCH", "دورلي على قهوة|دور على مطعم قريب|ابحث عن صيدلية|دورلي في يوتيوب على قرآن"},
+            {"SEARCH", "دورلي على حداد|ابحث عن مستشفى قريب"},
+            {"SEND", "ابعتلي رسالة لمحمود|ابعت لسارة رسالة|قول لمحمود اني جاي|ابعت رسالة لمحمود بكرة"},
+            {"SEND", "ابعتلي رسالة لسارة|قول لسارة اني وصلت"}
+    };
+
     static final String[][] EVERYDAY = {
             {"OPEN", "الرسايل|الكاميرا|الانستجرام|يوتيوب|فيسبوك|التليفون|الاعدادات"},
             {"TORCH", "النور|الكشاف|الفلاش|شغل النور|طفي النور"},
@@ -103,6 +121,7 @@ public final class IntentModel {
     public IntentModel seed(long now) {
         for (int i = 0; i < SEED.length; i++) add(SEED[i][0], SEED[i][1], now);
         for (int i = 0; i < EVERYDAY.length; i++) add(EVERYDAY[i][0], EVERYDAY[i][1], now);
+        for (int i = 0; i < COVERAGE.length; i++) add(COVERAGE[i][0], COVERAGE[i][1], now);
         return this;
     }
 
