@@ -1,0 +1,82 @@
+package ai.ingobia.voice;
+
+/**
+ * The assistant answers, not only commands: the calculator and the notes need no confirmation because they
+ * change nothing outside the app, and the four that create something (alarm, timer, reminder, calendar event)
+ * produce the sentence he must confirm first, with the resolved time in it.
+ */
+public final class Assist {
+
+    private Assist() { }
+
+    public static final int NONE = 0;
+    public static final int CALC = 1;
+    public static final int NOTE = 2;
+    public static final int NOTE_READ = 3;
+    public static final int ALARM = 4;
+    public static final int TIMER = 5;
+    public static final int REMIND = 6;
+    public static final int CALENDAR = 7;
+
+    /** What to do, what to say now, and what he must confirm first when it creates something. */
+    public static final class Reply {
+        public final int kind;
+        public final String say;        // the sentence he hears immediately
+        public final String confirm;    // the sentence he must approve first, "" when none is needed
+        public final long at;           // the resolved moment, 0 when not time-based
+        Reply(int kind, String say, String confirm, long at) {
+            this.kind = kind; this.say = say; this.confirm = confirm; this.at = at;
+        }
+        public boolean needsConfirm() { return confirm.length() > 0; }
+    }
+
+    /** The answer for an intent, or null when this intent is not the assistant's to answer. */
+    public static Reply decide(String intent, String said, long now) {
+        if (intent == null || said == null) return null;
+        if ("CALC".equals(intent)) {
+            String a = Calc.answer(said);
+            return new Reply(CALC, a, "", 0);
+        }
+        if ("NOTE".equals(intent)) {
+            String body = Clock.text(said);
+            if (body.length() == 0) body = stripVerb(said);
+            if (body.length() == 0) return new Reply(NOTE, "قوللي الملاحظة نفسها", "", 0);
+            return new Reply(NOTE, "كتبت ملاحظة: " + body, "", 0);
+        }
+        if ("ALARM".equals(intent)) {
+            Clock.Alarm a = Clock.alarm(said, now);
+            if (a.at == 0) return new Reply(ALARM, a.say, "", 0);
+            return new Reply(ALARM, "", a.say + " — أظبطه؟", a.at);
+        }
+        if ("TIMER".equals(intent)) {
+            Clock.Timer t = Clock.timer(said, now);
+            if (t.ms <= 0) return new Reply(TIMER, t.say, "", 0);
+            return new Reply(TIMER, "", t.say + " — أظبطه؟", t.firesAt);
+        }
+        if ("REMIND".equals(intent)) {
+            Clock.Timer t = Clock.reminder(said, now);
+            if (t.ms <= 0) return new Reply(REMIND, t.say, "", 0);
+            return new Reply(REMIND, "", t.say + " — أفكرك؟", t.firesAt);
+        }
+        if ("CALENDAR".equals(intent)) {
+            When.Out w = When.resolve(said, now);
+            if (!w.ok()) return new Reply(CALENDAR, w.why, "", 0);
+            return new Reply(CALENDAR, "", "موعد " + w.said + " — أضيفه في التقويم؟", w.at);
+        }
+        return null;
+    }
+
+    /** «اكتب ملاحظة اشتري فاكهة» → «اشتري فاكهة»: the words after the verb. */
+    static String stripVerb(String said) {
+        String s = said.trim();
+        String[] verbs = {"اكتب ملاحظة", "سجل ملاحظة", "اكتب عندك ملاحظة", "اكتب", "سجل", "ملاحظة"};
+        for (int i = 0; i < verbs.length; i++) {
+            if (s.startsWith(verbs[i])) {
+                String rest = s.substring(verbs[i].length()).trim();
+                if (rest.startsWith("عن ")) rest = rest.substring(3).trim();
+                return rest;
+            }
+        }
+        return s;
+    }
+}

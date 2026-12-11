@@ -41,7 +41,24 @@ public class HeldOutTest {
         t("TORCH".equals(one), "heldout: a one-word command resolves at the shipped threshold -> " + one);
         t(shipped.threshold() == IntentModel.DEFAULT_THRESHOLD, "heldout: the shipped threshold is the default one");
         t(ai.ingobia.voice.IntentRoute.routable("OPEN") && !ai.ingobia.voice.IntentRoute.routable("CALC"),
-                "heldout: only the intents that have a safe command are routed");
+                "heldout: commands route through IntentRoute, assistant intents through Assist");
+        // the assistant answers: no confirmation for the two that change nothing, one for the four that create
+        ai.ingobia.voice.Assist.Reply calc = ai.ingobia.voice.Assist.decide("CALC", "احسب ١٠ زايد ٢٠", now);
+        t(calc != null && !calc.needsConfirm() && calc.say.contains("٣٠"), "assist: the calculator answers with no confirmation");
+        ai.ingobia.voice.Assist.Reply note = ai.ingobia.voice.Assist.decide("NOTE", "اكتب ملاحظة اشتري فاكهة", now);
+        t(note != null && !note.needsConfirm() && note.say.contains("اشتري فاكهة"), "assist: the note is written with no confirmation");
+        ai.ingobia.voice.Assist.Reply alarm = ai.ingobia.voice.Assist.decide("ALARM", "نبهني ٧ الصبح", now);
+        t(alarm != null && alarm.needsConfirm() && alarm.at > now, "assist: the alarm confirms first, with its time");
+        ai.ingobia.voice.Assist.Reply timer = ai.ingobia.voice.Assist.decide("TIMER", "مؤقت ١٠ دقايق", now);
+        t(timer != null && timer.needsConfirm(), "assist: the timer confirms first");
+        ai.ingobia.voice.Assist.Reply rem = ai.ingobia.voice.Assist.decide("REMIND", "فكرني بعد ساعة بـ«كلم الدكتور»", now);
+        t(rem != null && rem.needsConfirm() && rem.say.contains("الدكتور") == false, "assist: the reminder confirms first");
+        ai.ingobia.voice.Assist.Reply cal = ai.ingobia.voice.Assist.decide("CALENDAR", "ضيف موعد بكرة ٥ العصر", now);
+        t(cal != null && cal.needsConfirm(), "assist: a calendar event always confirms");
+        t(ai.ingobia.voice.Assist.decide("CALENDAR", "ضيف موعد", now).needsConfirm() == false,
+                "assist: a calendar sentence with no time is refused, not confirmed");
+        t(ai.ingobia.voice.Assist.decide("CALL", "اتصل على محمود", now) == null,
+                "assist: it does not answer intents that belong to the command path");
         t(wrong <= 3, "heldout: at most 3 confident wrong answers -> wrong=" + wrong + " refused=" + refused);
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);

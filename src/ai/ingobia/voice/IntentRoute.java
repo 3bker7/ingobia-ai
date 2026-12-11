@@ -33,8 +33,7 @@ public final class IntentRoute {
         if ("CALL".equals(intent)) { c.type = Command.CALL; c.target = NameSlot.clean(said); return c; }
         if ("SEND".equals(intent)) { c.type = Command.WA_MESSAGE; c.target = NameSlot.clean(said); c.text = ""; return c; }
         if ("SEARCH".equals(intent)) { c.type = Command.SEARCH_IN; c.target = said.trim(); c.text = ""; return c; }
-        // CALC, ALARM, TIMER, REMIND, NOTE and CALENDAR are answered by their own pure handlers, not by a
-        // Command type, so they are deliberately not routed here yet rather than half-wired.
+        // CALC, ALARM, TIMER, REMIND, NOTE and CALENDAR are answered by Assist, not by a Command type.
         return null;
     }
 

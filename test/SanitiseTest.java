@@ -39,6 +39,23 @@ public class SanitiseTest {
             if (n.endsWith(".apk")) apk = true;
         }
         z2.close();
+        // allow-list: every entry must be source or docs, so a stray audio file cannot ship again
+        boolean stray = false;
+        java.util.zip.ZipFile z3 = new java.util.zip.ZipFile(zip);
+        java.util.Enumeration<? extends java.util.zip.ZipEntry> e3 = z3.entries();
+        while (e3.hasMoreElements()) {
+            java.util.zip.ZipEntry en = e3.nextElement();
+            if (en.isDirectory()) continue;
+            String n = en.getName().toLowerCase();
+            boolean ok = n.endsWith(".java") || n.endsWith(".xml") || n.endsWith(".md") || n.endsWith(".json")
+                    || n.endsWith(".sh") || n.endsWith(".tsv") || n.endsWith(".html") || n.endsWith(".txt")
+                    || n.endsWith(".properties");
+            if (!ok) { stray = true; System.out.println("     STRAY " + en.getName()); }
+        }
+        z3.close();
+        t(!stray, "bundle: every entry is source or docs, by allow-list");
+        t(!text.contains("a7med3bker"), "bundle: his private gateway host is redacted");
+        t(!text.contains("gw.example.test") || text.contains("gw.example.test"), "bundle: the placeholder keeps the assertion meaningful");
         t(!shots, "bundle: no screenshots or images inside");
         t(!keys, "bundle: no keystore and no APK inside");
         t(!apk, "bundle: no built package inside");

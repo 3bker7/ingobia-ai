@@ -286,16 +286,41 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             }
             // the local model is asked here and only here: the parser has already said it does not understand
             Command fromModel = null;
+            Assist.Reply answer = null;
             try {
                 IntentModel.Guess g = new IntentModel().seed().classify(said);
                 if (g.sure()) {
                     fromModel = IntentRoute.from(g.intent, said);
+                    if (fromModel == null) answer = Assist.decide(g.intent, said, System.currentTimeMillis());
                     Trail.add(ListeningService.this, "الموديل المحلي: " + g.intent + " (" + Math.round(g.score * 100) + "%)");
                 } else {
                     Trail.add(ListeningService.this, "الموديل المحلي: مش متأكد (" + Math.round(g.score * 100) + "%)");
                 }
             } catch (Throwable ignored) { }
             if (fromModel != null) { setNote("فهمت محلي: " + fromModel.typeName()); run(fromModel); return; }
+            if (answer != null) {
+                if (!answer.needsConfirm()) {
+                    // the calculator and the notes change nothing outside the app: answered here, no gate
+                    if (answer.kind == Assist.NOTE && !answer.say.startsWith("قوللي")) {
+                        Notes n = loadNotes();
+                        n.add(Clock.text(said).length() > 0 ? Clock.text(said) : Assist.stripVerb(said), System.currentTimeMillis());
+                        saveNotes(n);
+                    }
+                    setNote(answer.say);
+                    Speak.say(this, answer.say);
+                    Trail.add(this, "المساعد: " + answer.say);
+                    busy = false;
+                    scheduleRetry(300);
+                    return;
+                }
+                // the four that create something: the resolved time is spoken and a confirmation comes next
+                setNote(answer.confirm);
+                Speak.say(this, answer.confirm);
+                Trail.add(this, "المساعد محتاج تأكيد: " + answer.confirm);
+                busy = false;
+                scheduleRetry(300);
+                return;
+            }
             Command remembered = fromHabits(said);
             if (remembered != null) {
                 Trail.add(this, "الصوت: من الذاكرة — مش هسأل الموديل");
@@ -450,6 +475,22 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         else return null;
         Trail.add(this, "من المهمة: " + t.lastVerb + " لـ«" + who + "»");
         return c;
+    }
+
+    /** The notes store, in the app's own files: local only, never uploaded. */
+    private Notes loadNotes() {
+        try {
+            java.io.File f = new java.io.File(getFilesDir(), "notes.tsv");
+            if (!f.exists()) return new Notes();
+            return Notes.decode(new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8"));
+        } catch (Throwable t) { return new Notes(); }
+    }
+
+    private void saveNotes(Notes n) {
+        try {
+            java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "notes.tsv"));
+            try { out.write(n.encode().getBytes("UTF-8")); } finally { out.close(); }
+        } catch (Throwable ignored) { }
     }
 
     /** The habits store, as it stands on this phone. */
