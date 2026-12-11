@@ -47,6 +47,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
         voice = new VoiceEngine(this, this);
         setContentView(build());
         AppIndex.warm(this);
+        Apps.cleanOldLearnedNames(this);
         if (Pack.ready(this)) {
             setStatus("جاهز");
             verifyPackQuietly();      // size is not proof: check the fingerprint once, in the background
@@ -239,7 +240,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
         setStatus("بسمعك...");
         // the local engine first, but only when its pack is really here and he chose it.
         // If it cannot open, the screen says why: no quiet switch to another engine.
-        if (EnginePick.VOSK.equals(Apps.chosenEngine(this)) && VoskPack.ready(this)) {
+        if (Apps.localEngineActive(this)) {
             listenLocally();
             return;
         }

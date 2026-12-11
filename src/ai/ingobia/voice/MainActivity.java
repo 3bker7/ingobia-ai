@@ -63,6 +63,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         live = this;
         AppIndex.warm(this);
+        Apps.cleanOldLearnedNames(this);
         setContentView(buildUi());
         // what happened while no screen was open (a restart, an install) is waiting here, not lost
         String trail = Trail.read(this);
@@ -404,12 +405,19 @@ public class MainActivity extends Activity {
         engCard.setBackground(box(SOFT, 20, LINE));
         engCard.setPadding(dp(16), dp(16), dp(16), dp(16));
         engCard.addView(label("المحرك", 14, INK, true));
-        EnginePick pickNow = EnginePick.decide(VoiceEngine.allowGoogle(this) ? EnginePick.GOOGLE : Apps.chosenEngine(this),
-                VoskPack.ready(this), "الحزمة مش نازلة", Pack.ready(this), "الحزمة مش نازلة", VoiceEngine.allowGoogle(this));
-        String engineLine = pickNow.usable()
-                ? ("بيسمع دلوقتي: " + (EnginePick.VOSK.equals(pickNow.name) ? "محلي (Vosk)"
-                    : EnginePick.WHISPER.equals(pickNow.name) ? "محلي (ويسبر)" : "جوجل"))
-                : pickNow.screen;
+        // the line follows the engine that will really listen, not the one we wish for
+        String engineLine;
+        if (VoiceEngine.allowGoogle(this)) {
+            engineLine = "بيسمع دلوقتي: جوجل — بيستخدم نت ومش خصوصي";
+        } else if (Apps.localEngineActive(this)) {
+            engineLine = "بيسمع دلوقتي: محلي (Vosk) — من غير نت";
+        } else if (Pack.ready(this) && EnginePick.WHISPER.equals(Apps.chosenEngine(this))) {
+            engineLine = "بيسمع دلوقتي: محلي (ويسبر)";
+        } else if (Pack.ready(this)) {
+            engineLine = "بيسمع دلوقتي: محلي (ويسبر) — حزمة فوسك مش نازلة";
+        } else {
+            engineLine = "مفيش حزمة نازلة — نزّل حزمة عشان يسمع من غير نت";
+        }
         TextView engView = label(engineLine, 13, MUTED, false);
         engView.setPadding(0, dp(6), 0, dp(10));
         engCard.addView(engView);

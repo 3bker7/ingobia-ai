@@ -45,6 +45,32 @@ public final class Apps {
         } catch (Throwable ignored) { }
     }
 
+    /**
+     * True only when the local engine is the one that will really listen: he chose it AND its pack is
+     * on the phone. The screen and the microphone both read this, so they cannot say different things.
+     */
+    public static boolean localEngineActive(Context c) {
+        return EnginePick.VOSK.equals(chosenEngine(c)) && VoskPack.ready(c);
+    }
+
+    /** One-time cleanup of names learned by the old path before 5.3 (kept under a different key). */
+    public static void cleanOldLearnedNames(Context c) {
+        try {
+            android.content.SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            if (p.getBoolean("learned_cleanup_53", false)) return;
+            int n = 0;
+            android.content.SharedPreferences.Editor e = p.edit();
+            for (String k : p.getAll().keySet()) {
+                if (k != null && k.startsWith(KEY_PICK)) { e.remove(k); n++; }
+            }
+            e.putBoolean("learned_cleanup_53", true).commit();
+            Trail.add(c, "تنضيف مرة واحدة: اتمسح " + n + " اسم متعلم قديم");
+            Diagnostics.add("apps", "cleanup", "", 0, n + " removed", "أسماء من 5.1");
+        } catch (Throwable t) {
+            Trail.add(c, "تنضيف الأسماء القديمة وقع: " + t.getClass().getSimpleName());
+        }
+    }
+
     public static synchronized Pronounce pronounce(Context c) { load(c); return pronounce; }
 
     public static synchronized AppDictionary dictionary(Context c) { load(c); return dict; }
