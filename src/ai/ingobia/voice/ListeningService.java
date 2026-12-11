@@ -284,6 +284,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 run(repeat);
                 return;
             }
+            // the local model is asked here and only here: the parser has already said it does not understand
+            Command fromModel = null;
+            try {
+                IntentModel.Guess g = new IntentModel().seed().classify(said);
+                if (g.sure()) {
+                    fromModel = IntentRoute.from(g.intent, said);
+                    Trail.add(ListeningService.this, "الموديل المحلي: " + g.intent + " (" + Math.round(g.score * 100) + "%)");
+                } else {
+                    Trail.add(ListeningService.this, "الموديل المحلي: مش متأكد (" + Math.round(g.score * 100) + "%)");
+                }
+            } catch (Throwable ignored) { }
+            if (fromModel != null) { setNote("فهمت محلي: " + fromModel.typeName()); run(fromModel); return; }
             Command remembered = fromHabits(said);
             if (remembered != null) {
                 Trail.add(this, "الصوت: من الذاكرة — مش هسأل الموديل");

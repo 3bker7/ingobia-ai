@@ -35,6 +35,13 @@ public class HeldOutTest {
             if (s[1].equals(got)) continue;
             if (got.length() == 0) refused++; else wrong++;
         }
+        // the shipped threshold must resolve a one-word command without calibrating anything at runtime
+        IntentModel shipped = new IntentModel().seed(now);
+        String one = shipped.classify("النور", now).intent;
+        t("TORCH".equals(one), "heldout: a one-word command resolves at the shipped threshold -> " + one);
+        t(shipped.threshold() == IntentModel.DEFAULT_THRESHOLD, "heldout: the shipped threshold is the default one");
+        t(ai.ingobia.voice.IntentRoute.routable("OPEN") && !ai.ingobia.voice.IntentRoute.routable("CALC"),
+                "heldout: only the intents that have a safe command are routed");
         t(wrong <= 3, "heldout: at most 3 confident wrong answers -> wrong=" + wrong + " refused=" + refused);
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
