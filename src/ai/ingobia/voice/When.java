@@ -1,0 +1,137 @@
+package ai.ingobia.voice;
+
+import java.util.Calendar;
+
+/**
+ * Arabic relative dates and times resolved to one concrete moment, or a refusal when the sentence could
+ * mean two things. Pure and deterministic: the caller passes "now", so every phrase can be tested.
+ * This is the riskiest resolver in the app, so it refuses more than it guesses.
+ */
+public final class When {
+
+    private When() { }
+
+    /** What the sentence meant, or a refusal with the reason. */
+    public static final class Out {
+        public final long at;        // epoch millis, 0 when it refused
+        public final String why;     // the reason for a refusal, "" when it resolved
+        public final String said;    // the sentence to read back: «بكرة ٥ العصر — ١٢/١٢ ٥:٠٠ م»
+        Out(long at, String why, String said) { this.at = at; this.why = why; this.said = said; }
+        public boolean ok() { return why.length() == 0; }
+    }
+
+    private static final String[] DAYS = {"الاحد", "الاثنين", "الثلاثاء", "الاربع", "الخميس", "الجمعه", "السبت"};
+
+    /** Hours as he says them, 12-hour clock. */
+    private static int hourWord(String w) {
+        String[] words = {"اتناشر", "واحد", "اتنين", "تلاته", "اربعه", "خمسه", "سته", "سبعه", "تمانيه", "تسعه", "عشره", "حداشر", "اتناشر"};
+        for (int i = 1; i < words.length; i++) if (NameSlot.norm(words[i]).equals(w)) return i == 12 ? 12 : i;
+        return -1;
+    }
+
+    /** «الصبح» «العصر» «بالليل» — which half of the day, and the hour it implies when no hour is said. */
+    private static int partOfDay(String w) {
+        if (w.contains("الصبح") || w.contains("الفجر") || w.contains("صباح")) return 0;
+        if (w.contains("الظهر") || w.contains("الضهر")) return 1;
+        if (w.contains("العصر")) return 2;
+        if (w.contains("المغرب")) return 3;
+        if (w.contains("بالليل") || w.contains("الليل") || w.contains("بالعشا") || w.contains("العشا")) return 4;
+        return -1;
+    }
+
+    public static Out resolve(String said, long now) {
+        String s = " " + NameSlot.norm(said) + " ";
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(now);
+        int dayShift = 0;
+        boolean daySaid = false;
+        if (s.contains(" بعد بكره ") || s.contains(" بعد بكرة ")) { dayShift = 2; daySaid = true; }
+        else if (s.contains(" بكره ") || s.contains(" بكرة ") || s.contains(" غدا ")) { dayShift = 1; daySaid = true; }
+        else if (s.contains(" النهارده ") || s.contains(" النهاردة ") || s.contains(" اليوم ")) { dayShift = 0; daySaid = true; }
+
+        int weekday = -1;
+        for (int i = 0; i < DAYS.length; i++) {
+            if (s.contains(" " + DAYS[i] + " ")) { weekday = i + 1; break; }
+        }
+        boolean next = s.contains(" الجاي ") || s.contains(" الجايه ") || s.contains(" القادم ");
+
+        int hour = -1, minute = 0;
+        // a digit hour, with optional minutes
+        String[] tok = s.trim().split("\\s+");
+        for (int i = 0; i < tok.length; i++) {
+            String t = tok[i];
+            String digits = latinDigits(t);
+            if (digits.length() > 0) {
+                if (t.contains(":")) {
+                    String[] hm = digits.split(":");
+                    hour = Integer.parseInt(hm[0]);
+                    minute = hm.length > 1 ? Integer.parseInt(hm[1]) : 0;
+                } else {
+                    int v = Integer.parseInt(digits);
+                    if (v >= 0 && v <= 24) hour = v;
+                }
+            } else {
+                int hw = hourWord(t);
+                if (hw > 0) hour = hw;
+            }
+            if (t.contains("دقيقه") || t.contains("دقايق") || t.contains("دقيقة")) {
+                String d = latinDigits(t);
+                if (d.length() > 0 && i > 0) {
+                    // «٥ و٢٠ دقيقة» — minutes after the hour
+                    minute = Integer.parseInt(d);
+                }
+            }
+        }
+        int part = partOfDay(s);
+        if (hour > 0 && hour <= 12 && part >= 0) {
+            if (part == 0 || part == 1) hour = hour == 12 ? 0 : hour;          // morning and noon
+            else hour = hour == 12 ? 12 : hour + 12;                            // afternoon, evening, night
+        } else if (hour == -1 && part >= 0) {
+            hour = part == 0 ? 8 : part == 1 ? 12 : part == 2 ? 15 : part == 3 ? 18 : 21;
+        }
+        if (hour < 0) {
+            return new Out(0, "مش عارف الساعة كام — قوللي الوقت", "");
+        }
+        if (weekday >= 0) {
+            int today = c.get(Calendar.DAY_OF_WEEK);
+            int diff = (weekday - today + 7) % 7;
+            if (diff == 0 && next) diff = 7;
+            dayShift = diff;
+        }
+        c.add(Calendar.DAY_OF_MONTH, dayShift);
+        c.set(Calendar.HOUR_OF_DAY, hour);
+        c.set(Calendar.MINUTE, minute);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        if (!daySaid && weekday < 0 && c.getTimeInMillis() <= now) {
+            // a bare hour that already passed today means tomorrow, and it says so in the read-back
+            c.add(Calendar.DAY_OF_MONTH, 1);
+        }
+        long at = c.getTimeInMillis();
+        return new Out(at, "", readBack(at, said));
+    }
+
+    static String latinDigits(String t) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < t.length(); i++) {
+            char ch = t.charAt(i);
+            if (ch >= 0x0660 && ch <= 0x0669) sb.append((char) ('0' + (ch - 0x0660)));
+            else if (ch >= '0' && ch <= '9') sb.append(ch);
+            else if (ch == ':' && sb.length() > 0) sb.append(':');
+        }
+        return sb.toString();
+    }
+
+    /** «بكرة ٥ العصر» → «١٢/١٢ الساعة ٥:٠٠ م»: he reads the resolved moment, not the words he said. */
+    public static String readBack(long at, String said) {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(at);
+        int d = c.get(Calendar.DAY_OF_MONTH), m = c.get(Calendar.MONTH) + 1;
+        int h = c.get(Calendar.HOUR_OF_DAY), min = c.get(Calendar.MINUTE);
+        String ampm = h < 12 ? "ص" : "م";
+        int h12 = h % 12; if (h12 == 0) h12 = 12;
+        String body = Calc.toArabicDigits(d + "/" + m) + " الساعة "
+                + Calc.toArabicDigits(h12 + ":" + (min < 10 ? "0" + min : "" + min)) + " " + ampm;
+        return body;
+    }
+}

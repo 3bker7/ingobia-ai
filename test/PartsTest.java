@@ -6,7 +6,10 @@ import ai.ingobia.voice.Command;
 import ai.ingobia.voice.CommandParser;
 import ai.ingobia.voice.NameSlot;
 import ai.ingobia.voice.AppMap;
+import ai.ingobia.voice.Calc;
 import ai.ingobia.voice.Habits;
+import ai.ingobia.voice.Notes;
+import ai.ingobia.voice.When;
 import ai.ingobia.voice.Lexicon;
 import ai.ingobia.voice.Utilities;
 import ai.ingobia.voice.ScreenCheck;
@@ -179,6 +182,41 @@ public class PartsTest {
         t(app.capability.length() == 0 && "com.facebook.katana".equals(app.app), "utility: a real app still resolves as an app");
         t(Utilities.resolve("حاجة مش معروفة", "").unknown, "utility: nothing at all is unknown, not a guess");
         t(Utilities.panelInstead(Utilities.WIFI_ON).contains("اللوحة"), "utility: the wifi limit is said plainly, not pretended");
+
+        // the calculator: a safe parser, never eval, and a refusal instead of a guess
+        t(Calc.value("احسب ٢٥ في ٤") != null && Math.abs(Calc.value("احسب ٢٥ في ٤").doubleValue() - 100) < 1e-9,
+                "calc: «احسب ٢٥ في ٤» = ١٠٠");
+        t(Math.abs(Calc.value("١٥٠ ناقص ٣٠").doubleValue() - 120) < 1e-9, "calc: «١٥٠ ناقص ٣٠» = ١٢٠");
+        t(Math.abs(Calc.value("(2 زائد 3) في 4").doubleValue() - 20) < 1e-9, "calc: parentheses are respected");
+        t(Math.abs(Calc.value("جذر ٨١").doubleValue() - 9) < 1e-9, "calc: the square root works");
+        t(Math.abs(Calc.value("٧ تربيع").doubleValue() - 49) < 1e-9, "calc: «٧ تربيع» = ٤٩");
+        t(Calc.value("اتصل على محمود") == null, "calc: a sentence that is not arithmetic is refused");
+        t(Calc.UNSURE.equals(Calc.answer("كام الساعة")), "calc: it says it does not understand, it does not guess");
+        t(Calc.answer("احسب ٢٥ في ٤").indexOf("١٠٠") >= 0, "calc: the answer comes back in Arabic digits");
+
+        // the Arabic time resolver: relative phrases, and a refusal when the hour was never said
+        long now = 1765480000000L; // a fixed moment, so the test is deterministic
+        t(When.resolve("ضيف موعد بكرة ٥ العصر", now).ok(), "when: «بكرة ٥ العصر» resolves");
+        t(When.resolve("ضيف موعد بكرة ٥ العصر", now).at > now, "when: it lands in the future");
+        t(!When.resolve("ضيف موعد بكرة", now).ok(), "when: a day with no hour refuses instead of guessing");
+        t(!When.resolve("ضيف موعد", now).ok(), "when: nothing at all refuses");
+        t(When.resolve("فكرني الساعة ٧ الصبح", now).ok(), "when: an hour with a part of day resolves");
+        t(When.resolve("موعد الخميس الجاي ٣ العصر", now).ok(), "when: «الخميس الجاي» resolves");
+        t(When.resolve("موعد الخميس الجاي ٣ العصر", now).at > When.resolve("موعد بكرة ٣ العصر", now).at,
+                "when: next Thursday is after tomorrow");
+        t(When.readBack(now, "").length() > 0, "when: the read-back sentence exists");
+
+        // notes: local, bounded, survives a restart
+        Notes nt = new Notes();
+        nt.add("اشتري فاكهة", 1000);
+        nt.add("كلم الدكتور", 2000);
+        t(nt.readBack(2).contains("كلم الدكتور") && nt.readBack(2).contains("اشتري فاكهة"),
+                "notes: reading back gives the last notes");
+        t(Notes.decode(nt.encode()).notes.size() == 2, "notes: the store survives a restart");
+        t(new Notes().readBack(3).contains("مفيش"), "notes: an empty store says so");
+        Notes full = new Notes();
+        for (int i = 0; i < Notes.CAP + 5; i++) full.add("ملاحظة " + i, 1000 + i);
+        t(full.notes.size() == Notes.CAP, "notes: the store is bounded -> " + full.notes.size());
 
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
