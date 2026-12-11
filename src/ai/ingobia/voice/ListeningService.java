@@ -278,6 +278,12 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // local first: a command the local grammar understood completely runs now, with no network at all
         boolean confident = local != null && !freeTextNeedsModel(local);
         if (!confident) {
+            Command repeat = fromTask(said);
+            if (repeat != null) {
+                setNote("من المهمة: " + repeat.target);
+                run(repeat);
+                return;
+            }
             Command remembered = fromHabits(said);
             if (remembered != null) {
                 Trail.add(this, "الصوت: من الذاكرة — مش هسأل الموديل");
@@ -383,6 +389,57 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     private void runCommand(final Command c) { run(c); }
 
+    /** The task state, kept in the app's own preferences: who the current task concerns, and what failed. */
+    private TaskState state() {
+        TaskState t = new TaskState();
+        try {
+            android.content.SharedPreferences p = getSharedPreferences("ingobia", MODE_PRIVATE);
+            t.lastRecipient = p.getString("task_recipient", "");
+            t.lastNumber = p.getString("task_number", "");
+            t.recipientAt = p.getLong("task_recipient_at", 0);
+            t.lastVerb = p.getString("task_verb", "");
+            t.lastTarget = p.getString("task_target", "");
+            t.lastPlanId = p.getString("task_plan", "");
+            t.lastFailure = p.getString("task_failure", "");
+            t.lastFailureAt = p.getLong("task_failure_at", 0);
+        } catch (Throwable ignored) { }
+        return t;
+    }
+
+    private void saveState(TaskState t) {
+        try {
+            getSharedPreferences("ingobia", MODE_PRIVATE).edit()
+                    .putString("task_recipient", t.lastRecipient)
+                    .putString("task_number", t.lastNumber)
+                    .putLong("task_recipient_at", t.recipientAt)
+                    .putString("task_verb", t.lastVerb)
+                    .putString("task_target", t.lastTarget)
+                    .putString("task_plan", t.lastPlanId)
+                    .putString("task_failure", t.lastFailure)
+                    .putLong("task_failure_at", t.lastFailureAt)
+                    .commit();
+        } catch (Throwable ignored) { }
+    }
+
+    /**
+     * «تاني» and «ابعتله كمان» resolved to the person the current task concerns. The command it builds names
+     * that person, so the confirmation screen shows who he is repeating to before he presses. It proposes a
+     * recipient; it never approves one.
+     */
+    private Command fromTask(String said) {
+        TaskState t = state();
+        t.expire(System.currentTimeMillis());
+        String who = t.recipientFor(said, System.currentTimeMillis());
+        if (who.length() == 0) return null;
+        Command c = new Command();
+        c.raw = said;
+        if ("CALL".equals(t.lastVerb)) { c.type = Command.CALL; c.target = who; }
+        else if ("SEND".equals(t.lastVerb)) { c.type = Command.WA_MESSAGE; c.target = who; c.text = ""; }
+        else return null;
+        Trail.add(this, "من المهمة: " + t.lastVerb + " لـ«" + who + "»");
+        return c;
+    }
+
     /** The habits store, as it stands on this phone. */
     private Habits habits() {
         try {
@@ -446,6 +503,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             public void log(String line) { }
             public void done(boolean ok, String message) {
                 if (ok) learn(c, c.raw);
+                TaskState st = state();
+                if (ok) st.ran(c.typeName(), c.target, c.target, "", c.raw, System.currentTimeMillis());
+                else st.failed(message, System.currentTimeMillis());
+                saveState(st);
                 int ms = (int) (System.currentTimeMillis() - t0);
                 Diagnostics.add("voice", c.typeName(), message, ms, ok ? "result" : "failed", message);
                 Trail.add(ListeningService.this, "الصوت: النتيجة بعد " + ms + " مللي — " + message);
