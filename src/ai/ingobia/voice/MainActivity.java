@@ -55,7 +55,6 @@ public class MainActivity extends Activity {
     private TextView listenButton;
     private EditText input;
     private String language = "ar-EG";
-    private final StringBuilder logBuf = new StringBuilder();
 
     public static MainActivity live;
 
@@ -68,7 +67,7 @@ public class MainActivity extends Activity {
         // what happened while no screen was open (a restart, an install) is waiting here, not lost
         String trail = Trail.read(this);
         if (trail.length() > 0) {
-            logBuf.append(trail);
+            LogBook.seed(trail);
             renderLog();
         }
         askPermissions();
@@ -175,6 +174,19 @@ public class MainActivity extends Activity {
             }
         });
         header.addView(routeSwitch);
+        TextView logBtn = label("اللوج", 13, SOFT, true);
+        logBtn.setPadding(dp(10), dp(6), dp(10), dp(6));
+        logBtn.setBackground(box(INK, 10, 0));
+        LinearLayout.LayoutParams lbp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lbp.leftMargin = dp(8);
+        logBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try { startActivity(new Intent(MainActivity.this, LogPage.class)); }
+                catch (Throwable t) { setStatus("مش قادر أفتح اللوج"); }
+            }
+        });
+        header.addView(logBtn, lbp);
         root.addView(header, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
         root.addView(label("إعدادات إنجوبيا", 28, INK, true));
         TextView sub = label("كل حاجة تقنية هنا — الشاشة الأساسية للكلام بس", 14, MUTED, false);
@@ -930,26 +942,26 @@ public class MainActivity extends Activity {
         LinearLayout copyRow = new LinearLayout(this);
         copyRow.setOrientation(LinearLayout.HORIZONTAL);
         copyRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView copySafe = label("نسخ اللوج", 12, SOFT, true);
+        TextView copySafe = label(LogCopy.SAFE_LABEL, 12, SOFT, true);
         copySafe.setGravity(Gravity.CENTER);
         copySafe.setBackground(box(INK, 10, 0));
         copySafe.setPadding(dp(12), dp(8), dp(12), dp(8));
         copySafe.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 // the default copy: the shape of every command, none of his words
-                copyToClipboard(LogMask.maskAll(logBuf.toString()));
-                setStatus("اتنسخ — من غير كلامك");
+                copyToClipboard(LogCopy.safe(LogBook.text()));
+                setStatus(LogCopy.SAFE_DONE);
             }
         });
-        TextView copyFull = label("نسخ اللوج كامل", 12, SOFT, true);
+        TextView copyFull = label(LogCopy.FULL_LABEL, 12, SOFT, true);
         copyFull.setGravity(Gravity.CENTER);
         copyFull.setBackground(box(INK, 10, 0));
         copyFull.setPadding(dp(12), dp(8), dp(12), dp(8));
         copyFull.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 // full detail, and it carries his own words, so the warning comes before the copy
-                copyToClipboard(logBuf.toString());
-                setStatus("اتنسخ بالكامل — ده فيه كلامك انت، ابعته بس لو محتاج");
+                copyToClipboard(LogCopy.full(LogBook.text()));
+                setStatus(LogCopy.FULL_DONE);
             }
         });
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
@@ -1178,9 +1190,7 @@ public class MainActivity extends Activity {
     }
 
     private void appendLog(String s) {
-        logBuf.insert(0, s + "\n");
-        String all = logBuf.toString();
-        if (all.length() > 2000) all = all.substring(0, 2000);
+        LogBook.add(s);
         renderLog();
     }
 
@@ -1188,7 +1198,7 @@ public class MainActivity extends Activity {
     private void renderLog() {
         if (logView == null) return;
         // what he copies leaves the phone: the command shape stays, the dictated body becomes «…»
-        String all = LogMask.maskAll(logBuf.toString());
+        String all = LogCopy.safe(LogBook.text());
         if (logOpen) {
             logView.setText(all);
             return;
