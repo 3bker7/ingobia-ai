@@ -253,19 +253,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             // the service is busy from this moment: while the model thinks, a second utterance is refused
             busy = true;
             final long t0 = System.currentTimeMillis();
-            final boolean[] settled = {false};
+            final java.util.concurrent.atomic.AtomicBoolean settled = new java.util.concurrent.atomic.AtomicBoolean(false);
             final Handler timer = new Handler(Looper.getMainLooper());
             final Runnable fallbackRun = new Runnable() {
                 public void run() {
-                    if (settled[0]) return;
-                    settled[0] = true;
+                    if (!settled.compareAndSet(false, true)) return;
                     int ms = (int) (System.currentTimeMillis() - t0);
                     Route.record(Route.LOCAL, ms, true);
                     busy = false;
                     Trail.add(ListeningService.this, "الموديل ماتكلمش في الوقت — رجعت للمحلي");
                     // the wait and the reason are said on the note, then the same text runs locally
                     if (local != null) {
-                        setNote(Route.fellBack(ms) + " · " + local.typeName());
+                        setNote(Route.fellBack(ms));
                         runCommand(local);
                     } else {
                         setNote(Route.fellBack(ms) + " · مفهمتش: " + heard);
@@ -276,10 +275,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             // the budget is enforced here: a socket that hangs does not keep him waiting
             timer.postDelayed(fallbackRun, Route.CLOUD_TIMEOUT_MS);
             BrainRun.ask(this, said, new BrainRun.Report() {
-                public void onStep(String line) { if (!settled[0]) setNote(line); }
+                public void onStep(String line) { if (!settled.get()) setNote(line); }
                 public void onDone(String message) {
-                    if (settled[0]) return;      // the local answer already took over: this reply is ignored
-                    settled[0] = true;
+                    // the local answer already took over: this reply is ignored, and only one side can win
+                    if (!settled.compareAndSet(false, true)) return;
                     timer.removeCallbacks(fallbackRun);
                     int ms = (int) (System.currentTimeMillis() - t0);
                     Route.record(Route.CLOUD, ms, false);
@@ -289,8 +288,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 }
             }, new Runnable() {
                 public void run() {
-                    if (settled[0]) return;
-                    settled[0] = true;
+                    if (!settled.compareAndSet(false, true)) return;
                     timer.removeCallbacks(fallbackRun);
                     int ms = (int) (System.currentTimeMillis() - t0);
                     Route.record(Route.LOCAL, ms, true);
