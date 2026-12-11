@@ -1,0 +1,113 @@
+package ai.ingobia.voice;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The phone itself, as things he can say: the torch, the radios, the alarm. Separate from the app map,
+ * because a torch is not an app and «شغل كشاف» must never open the camera. Pure, so the resolution order
+ * is testable: a capability if the phrase names one, then an installed app, then unknown. Never a guess
+ * between them.
+ */
+public final class Utilities {
+
+    private Utilities() { }
+
+    public static final String TORCH_ON = "TORCH_ON";
+    public static final String TORCH_OFF = "TORCH_OFF";
+    public static final String TORCH_STATE = "TORCH_STATE";
+    public static final String CAMERA = "CAMERA";
+    public static final String WIFI_ON = "WIFI_ON";
+    public static final String WIFI_OFF = "WIFI_OFF";
+    public static final String BLUETOOTH_ON = "BT_ON";
+    public static final String BLUETOOTH_OFF = "BT_OFF";
+    public static final String AIRPLANE_ON = "AIRPLANE_ON";
+    public static final String AIRPLANE_OFF = "AIRPLANE_OFF";
+    public static final String DATA_ON = "DATA_ON";
+    public static final String DATA_OFF = "DATA_OFF";
+    public static final String ALARM = "ALARM";
+    public static final String TIMER = "TIMER";
+    public static final String VOLUME_UP = "VOL_UP";
+    public static final String VOLUME_DOWN = "VOL_DOWN";
+    public static final String MUTE = "MUTE";
+    public static final String CALCULATOR = "CALCULATOR";
+    public static final String CALENDAR = "CALENDAR";
+    public static final String SETTINGS = "SETTINGS";
+
+    /** One phrase and what it means, in the words he actually uses. */
+    private static final String[][] TABLE = {
+            {TORCH_ON, "شغل الكشاف|شغل النور|شغل الفلاش|الفلاش|الكشاف|النور|شغل الكشاف بتاع الكاميرا|torch on|flashlight on|flashlight"},
+            {TORCH_OFF, "اقفل الكشاف|طفي الكشاف|اقفل النور|طفي النور|طفي الفلاش|اقفل الفلاش|torch off|flashlight off"},
+            {TORCH_STATE, "الكشاف شغال ولا مقفول|حالة الكشاف|torch state"},
+            {CAMERA, "الكاميرا|افتح الكاميرا|صور|camera"},
+            {WIFI_ON, "شغل الواي فاي|شغل الوايفاي|الواي فاي|wifi on|wi-fi"},
+            {WIFI_OFF, "اقفل الواي فاي|اقفل الوايفاي|wifi off"},
+            {BLUETOOTH_ON, "شغل البلوتوث|البلوتوث|bluetooth on"},
+            {BLUETOOTH_OFF, "اقفل البلوتوث|bluetooth off"},
+            {AIRPLANE_ON, "شغل وضع الطيران|وضع الطيران|airplane mode"},
+            {AIRPLANE_OFF, "اقفل وضع الطيران|اطفي وضع الطيران|airplane off"},
+            {DATA_ON, "شغل البيانات|شغل النت|شغل الداتا|mobile data on"},
+            {DATA_OFF, "اقفل البيانات|اقفل النت|اقفل الداتا|mobile data off"},
+            {ALARM, "المنبه|افتح المنبه|alarm"},
+            {TIMER, "مؤقت|المؤقت|عدّاد|عداد|timer"},
+            {VOLUME_UP, "علي الصوت|زود الصوت|volume up"},
+            {VOLUME_DOWN, "وطي الصوت|قلل الصوت|volume down"},
+            {MUTE, "اسكت|اكتم الصوت|mute"},
+            {CALCULATOR, "الحاسبة|الآلة الحاسبة|calculator"},
+            {CALENDAR, "التقويم|الكالندر|calendar"},
+            {SETTINGS, "الإعدادات|الاعدادات|settings"}
+    };
+
+    /** True when the phrase names a capability of the phone rather than an app on it. */
+    public static String capability(String said) {
+        String w = NameSlot.norm(said);
+        if (w.length() == 0) return "";
+        for (int i = 0; i < TABLE.length; i++) {
+            String[] names = TABLE[i][1].split("\\|");
+            for (int j = 0; j < names.length; j++) {
+                if (NameSlot.norm(names[j]).equals(w)) return TABLE[i][0];
+            }
+        }
+        return "";
+    }
+
+    /** Everything this layer knows, for the tests and for his own list of what he can say. */
+    public static List<String> allPhrases() {
+        List<String> out = new ArrayList<String>();
+        for (int i = 0; i < TABLE.length; i++) {
+            String[] names = TABLE[i][1].split("\\|");
+            for (int j = 0; j < names.length; j++) out.add(names[j]);
+        }
+        return out;
+    }
+
+    /**
+     * The resolution order, in one place: a capability if the phrase names one, otherwise the app list,
+     * otherwise unknown. Nothing here guesses between the two, and a capability answer never carries an app.
+     */
+    public static final class Resolved {
+        public final String capability; // "" when it is an app
+        public final String app;        // the app the caller resolved, "" when it is a capability
+        public final boolean unknown;
+        Resolved(String capability, String app, boolean unknown) {
+            this.capability = capability; this.app = app; this.unknown = unknown;
+        }
+    }
+
+    public static Resolved resolve(String said, String appFromList) {
+        String cap = capability(said);
+        if (cap.length() > 0) return new Resolved(cap, "", false);
+        if (appFromList != null && appFromList.length() > 0) return new Resolved("", appFromList, false);
+        return new Resolved("", "", true);
+    }
+
+    /** The honest sentence for a radio Android will not let an app toggle silently. */
+    public static String panelInstead(String capability) {
+        if (capability == null) return "";
+        if (capability.startsWith("WIFI")) return "أندرويد مش بيسمحلي أشغل الواي فاي لوحدي — فتحتلك اللوحة، دوس عليها";
+        if (capability.startsWith("BT")) return "أندرويد مش بيسمحلي أشغل البلوتوث لوحدي — فتحتلك اللوحة، دوس عليه";
+        if (capability.startsWith("AIRPLANE")) return "وضع الطيران بيتقفل من اللوحة — فتحتهالك";
+        if (capability.startsWith("DATA")) return "البيانات بتتقفل من اللوحة — فتحتهالك";
+        return "";
+    }
+}

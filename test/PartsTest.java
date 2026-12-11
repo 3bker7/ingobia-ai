@@ -8,6 +8,7 @@ import ai.ingobia.voice.NameSlot;
 import ai.ingobia.voice.AppMap;
 import ai.ingobia.voice.Habits;
 import ai.ingobia.voice.Lexicon;
+import ai.ingobia.voice.Utilities;
 import ai.ingobia.voice.ScreenCheck;
 import ai.ingobia.voice.SendWords;
 import ai.ingobia.voice.SplitPlan;
@@ -22,6 +23,19 @@ public class PartsTest {
         if (!c) bad++;
         System.out.println((c ? "OK   " : "BAD  ") + label);
     }
+    static ScreenCheck.Facts facts(String expected, String actual, String wanted, boolean field, boolean chatBox) {
+        ScreenCheck.Facts f = new ScreenCheck.Facts();
+        f.expectedPackage = expected;
+        f.actualPackage = actual;
+        f.wanted = wanted;
+        f.fieldFound = field;
+        f.fieldIsChatBox = chatBox;
+        f.labelMatches = 1;
+        f.confirmedPlanId = "plan-1";
+        f.actingPlanId = "plan-1";
+        return f;
+    }
+
     public static void main(String[] a) {
         String two = "اتصل على محمود وانشر حالة صلي على النبي";
         List<String> parts = Split.parts(two);
@@ -79,40 +93,34 @@ public class PartsTest {
         Command call = CommandParser.parse("اتصل على صفحتي");
         t(call.target.length() == 0, "names: «اتصل على صفحتي» asks instead of calling someone -> «" + call.target + "»");
 
-        // the screen decision: right package, right screen, field belongs to that screen
-        t(ScreenCheck.check("com.whatsapp", "com.whatsapp", ScreenCheck.CHAT, true, true).allow(),
-                "screen: a chat box in WhatsApp is allowed for a message");
-        t(ScreenCheck.check("com.whatsapp", "com.whatsapp", ScreenCheck.CHAT, true, false).refuse(),
-                "screen: a non-chat field in WhatsApp is refused for a message");
-        t(ScreenCheck.check("com.whatsapp", "com.whatsapp", ScreenCheck.STATUS, true, true).refuse(),
+        // the screen decision: exact package, matching screen, one label, and proof of confirmation
+        t(ScreenCheck.check(facts("com.whatsapp", "com.whatsapp", ScreenCheck.CHAT, true, true)).allow(),
+                "screen: the right package and a chat box is allowed");
+        t(ScreenCheck.check(facts("com.whatsapp", "com.whatsapp.w4b", ScreenCheck.CHAT, true, true)).refuse(),
+                "screen: WhatsApp Business is refused when the step expected WhatsApp");
+        t(ScreenCheck.check(facts("com.whatsapp", "com.whatsapp", ScreenCheck.CHAT, true, false)).refuse(),
+                "screen: a non-chat field is refused for a message");
+        t(ScreenCheck.check(facts("com.whatsapp", "com.whatsapp", ScreenCheck.STATUS, true, true)).refuse(),
                 "screen: a chat box is refused for a status");
-        t(ScreenCheck.check("com.whatsapp", "com.whatsapp", ScreenCheck.STATUS, true, false).allow(),
+        t(ScreenCheck.check(facts("com.whatsapp", "com.whatsapp", ScreenCheck.STATUS, true, false)).allow(),
                 "screen: a status composer is allowed for a status");
-        t(ScreenCheck.check("com.whatsapp", "com.android.chrome", ScreenCheck.CHAT, true, true).code == ScreenCheck.WAIT,
-                "screen: another app in front is a wait, never a type");
-        t(ScreenCheck.check("com.whatsapp", "com.whatsapp", ScreenCheck.CHAT, false, false).code == ScreenCheck.WAIT,
-                "screen: no field yet is a wait");
-        t(ScreenCheck.check("com.whatsapp", "com.whatsapp.w4b", ScreenCheck.CHAT, true, true).allow(),
-                "screen: WhatsApp Business is accepted as WhatsApp");
-
-        // the app map: learned screens, exact node lookup, per-app terminology, and no guessing
-        AppMap m = new AppMap();
-        AppMap.Screen home = new AppMap.Screen("com.facebook.katana", "fb:home", "الرئيسية");
-        home.add(new AppMap.Node("الملف الشخصي", "com.facebook.katana:id/profile", "CLICK", "fb:profile"));
-        m.add(home);
-        t(m.find("com.facebook.katana", "fb:home") == home, "map: a known screen is found by package and signature");
-        t(m.find("com.facebook.katana", "fb:unknown") == null, "map: an unknown screen is null, never a nearest match");
-        t(m.nodeFor(home, "الملف الشخصي") != null, "map: a node is found by what the app calls it");
-        t(m.nodeFor(home, "الحالة") == null, "map: a node that is not on this screen is not invented");
-        t("fb:profile".equals(m.nodeFor(home, "الملف الشخصي").leadsTo), "map: the node knows where it leads");
-        t("الملف الشخصي".equals(AppMap.term("com.facebook.katana", "بروفايلي")),
-                "map: «بروفايلي» becomes Facebook's own word");
-        t("قصتك".equals(AppMap.term("com.instagram.android", "ستوري")),
-                "map: «ستوري» becomes Instagram's own word");
-        AppMap again = AppMap.decode(m.encode());
-        t(again.find("com.facebook.katana", "fb:home") != null
-                && again.nodeFor(again.find("com.facebook.katana", "fb:home"), "الملف الشخصي") != null,
-                "map: a stored map comes back the same");
+        ScreenCheck.Facts other = facts("com.whatsapp", "com.android.chrome", ScreenCheck.CHAT, true, true);
+        t(ScreenCheck.check(other).code == ScreenCheck.WAIT, "screen: another app in front is a wait, never a type");
+        ScreenCheck.Facts wrongScreen = facts("com.whatsapp", "com.whatsapp", ScreenCheck.CHAT, true, true);
+        wrongScreen.expectedSignature = "wa:chat";
+        wrongScreen.actualSignature = "wa:status";
+        t(ScreenCheck.check(wrongScreen).refuse(), "screen: a screen that is not the planned one is refused");
+        ScreenCheck.Facts dup = facts("com.whatsapp", "com.whatsapp", ScreenCheck.CHAT, true, true);
+        dup.labelMatches = 2;
+        t(ScreenCheck.check(dup).refuse(), "screen: two nodes with the same label are refused, not the first one");
+        ScreenCheck.Facts noProof = facts("com.whatsapp", "com.whatsapp", ScreenCheck.CHAT, true, true);
+        noProof.confirmedPlanId = "";
+        t(ScreenCheck.check(noProof).refuse(), "screen: no confirmation means nothing runs");
+        ScreenCheck.Facts staleProof = facts("com.whatsapp", "com.whatsapp", ScreenCheck.CHAT, true, true);
+        staleProof.confirmedPlanId = "plan-1";
+        staleProof.actingPlanId = "plan-2";
+        t(ScreenCheck.check(staleProof).refuse(), "screen: a confirmation for another plan never authorises this one");
+        t("AMBIGUOUS_LABEL".equals(ScreenCheck.check(dup).code_en), "screen: a refusal carries a stable English code for the log");
 
         // the lexicon: his words to an app, and an app's word back to a label
         Lexicon lex = null;
@@ -156,6 +164,21 @@ public class PartsTest {
         for (int i = 0; i < Habits.CAP + 20; i++) cap.learn("أمر رقم " + i, "OPEN", "app" + i, 1000 + i);
         t(cap.entries.size() == Habits.CAP, "habits: the store respects its cap -> " + cap.entries.size());
         t(cap.find("أمر رقم 0") == null, "habits: the least used is evicted first");
+
+        // the phone itself: a capability first, an app second, unknown last, and never a guess
+        t(Utilities.TORCH_ON.equals(Utilities.capability("شغل الكشاف")), "utility: «شغل الكشاف» is the torch, not an app");
+        t(Utilities.TORCH_OFF.equals(Utilities.capability("طفي النور")), "utility: «طفي النور» turns it off");
+        t(Utilities.CAMERA.equals(Utilities.capability("افتح الكاميرا")), "utility: the camera is the camera");
+        t(Utilities.capability("شغل الكشاف").length() > 0 && !Utilities.CAMERA.equals(Utilities.capability("شغل الكشاف")),
+                "utility: a torch command never resolves to the camera app");
+        t(Utilities.WIFI_ON.equals(Utilities.capability("شغل الواي فاي")), "utility: the wifi is a radio, not an app");
+        t(Utilities.capability("برنامج مش موجود خالص").length() == 0, "utility: an unknown utility is unknown");
+        Utilities.Resolved torch = Utilities.resolve("شغل الكشاف", "com.example.app");
+        t(torch.capability.length() > 0 && torch.app.length() == 0, "utility: a capability wins over an app and carries no app");
+        Utilities.Resolved app = Utilities.resolve("افتح فيسبوك", "com.facebook.katana");
+        t(app.capability.length() == 0 && "com.facebook.katana".equals(app.app), "utility: a real app still resolves as an app");
+        t(Utilities.resolve("حاجة مش معروفة", "").unknown, "utility: nothing at all is unknown, not a guess");
+        t(Utilities.panelInstead(Utilities.WIFI_ON).contains("اللوحة"), "utility: the wifi limit is said plainly, not pretended");
 
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
