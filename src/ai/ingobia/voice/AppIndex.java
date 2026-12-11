@@ -47,19 +47,56 @@ public final class AppIndex {
     };
 
     private static java.util.List<ApplicationInfo> appCache;
+    private static long appCacheAt;
+    /** The list of apps goes stale: something installed or removed is picked up within this. */
+    private static final long CACHE_MS = 5 * 60 * 1000L;
     private static final java.util.HashMap<String, Hit> HITS = new java.util.HashMap<String, Hit>();
 
     /** Builds the app list before it is needed, so the first «افتح …» is not the slow one. */
     public static void warm(final Context c) {
-        if (appCache != null) return;
+        if (fresh()) return;
         new Thread(new Runnable() {
-            public void run() {
-                try { appCache = c.getPackageManager().getInstalledApplications(0); } catch (Throwable ignored) { }
-            }
+            public void run() { apps(c); }
         }).start();
     }
 
+    private static boolean fresh() {
+        return appCache != null && System.currentTimeMillis() - appCacheAt < CACHE_MS;
+    }
+
+    private static java.util.List<ApplicationInfo> apps(Context c) {
+        if (fresh()) return appCache;
+        try {
+            appCache = c.getPackageManager().getInstalledApplications(0);
+            appCacheAt = System.currentTimeMillis();
+            HITS.clear();   // a hit may point at an app that is gone, and a new one may now match
+        } catch (Throwable t) {
+            if (appCache == null) appCache = new java.util.ArrayList<ApplicationInfo>();
+        }
+        return appCache;
+    }
+
+    /**
+     * Short names are not guessed at: two letters apart on a four-letter name is a different app.
+     * A long name may be a prefix of what is installed, or one or two letters off.
+     */
+    public static boolean matches(String name, String said) {
+        if (name == null || said == null) return false;
+        String a = ArabicText.normText(name).trim();
+        String b = ArabicText.normText(said).trim();
+        if (a.length() == 0 || b.length() == 0) return false;
+        if (a.equals(b)) return true;
+        if (b.length() < 3) return false;                      // «نت» or «ف» is not an app
+        if (a.startsWith(b) && a.length() - b.length() <= 3) return true;   // «فيس» -> «فيسبوك»
+        if (b.length() < 4) return false;                      // one letter off a short name is another app
+        return ArabicText.near(a, b);
+    }
+
     public static Hit resolve(Context c, String name) {
+        return resolve(c, name, true);
+    }
+
+    private static Hit resolve(Context c, String name, boolean mayLookAgain) {
         if (name == null) return null;
         String q = ArabicText.normText(name).trim();
         if (q.length() == 0) return null;
@@ -68,31 +105,32 @@ public final class AppIndex {
 
         for (int i = 0; i < KNOWN.length; i++) {
             String key = KNOWN[i][0];
-            if (key.equals(q) || key.equals(bare) || ArabicText.near(key, bare)) {
+            if (matches(key, q) || matches(key, bare)) {
                 Hit h = build(c, KNOWN[i][1], name);
                 if (h != null) { HITS.put(q, h); return h; }
             }
         }
         try {
             PackageManager pm = c.getPackageManager();
-            java.util.List<ApplicationInfo> apps = appCache;
-            if (apps == null) {
-                apps = pm.getInstalledApplications(0);
-                appCache = apps;
-            }
+            java.util.List<ApplicationInfo> apps = apps(c);
             for (ApplicationInfo ai : apps) {
-                String label = ArabicText.normText(String.valueOf(pm.getApplicationLabel(ai)));
-                if (label.equals(q) || label.equals(bare) || ArabicText.near(label, bare)) {
+                String label = String.valueOf(pm.getApplicationLabel(ai));
+                if (matches(label, q) || matches(label, bare)) {
                     Intent i = pm.getLaunchIntentForPackage(ai.packageName);
                     if (i != null) {
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        Hit hit = new Hit(String.valueOf(pm.getApplicationLabel(ai)), i);
+                        Hit hit = new Hit(label, i);
                         HITS.put(q, hit);
                         return hit;
                     }
                 }
             }
         } catch (Throwable ignored) { }
+        // the app may have just been installed: look at the phone once more before saying no
+        if (mayLookAgain && System.currentTimeMillis() - appCacheAt > 20000L) {
+            appCache = null;
+            return resolve(c, name, false);
+        }
         return null;
     }
 

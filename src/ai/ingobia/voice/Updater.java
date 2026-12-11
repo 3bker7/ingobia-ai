@@ -186,13 +186,15 @@ public final class Updater {
 
     /** Hands the downloaded file to Android's package installer. Returns null on success, else the reason. */
     public static String install(Context c, File apk) {
+        int id = -1;
         try {
             PackageInstaller pi = c.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams sp =
                     new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
             sp.setAppPackageName(c.getPackageName());
-            int id = pi.createSession(sp);
+            id = pi.createSession(sp);
             PackageInstaller.Session s = pi.openSession(id);
+            boolean committed = false;
             try {
                 OutputStream out = s.openWrite("base.apk", 0, apk.length());
                 InputStream in = new FileInputStream(apk);
@@ -208,16 +210,22 @@ public final class Updater {
                 out.close();
                 in.close();
                 if (written <= 0) throw new java.io.IOException("empty");
+
+                Intent i = new Intent(c, InstallReceiver.class);
+                i.setAction(ACTION_STATUS);
+                // The system puts EXTRA_STATUS into this intent before sending it, so the sender must be
+                // able to change it; the intent names our own receiver, so no other app can answer for it.
+                int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
+                PendingIntent status = PendingIntent.getBroadcast(c, id, i, flags);
+                // commit first, then close: closing the session before the commit cancels it
+                s.commit(status.getIntentSender());
+                committed = true;
+                return null;
             } finally {
-                s.close();
+                try { s.close(); } catch (Throwable ignored) { }
+                if (!committed) { try { pi.abandonSession(id); } catch (Throwable ignored) { } }
             }
-            Intent i = new Intent(c, InstallReceiver.class);
-            i.setAction(ACTION_STATUS);
-            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-            if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
-            PendingIntent pi2 = PendingIntent.getBroadcast(c, id, i, flags);
-            s.commit(pi2.getIntentSender());
-            return null;
         } catch (SecurityException se) {
             return "محتاج تسمح للبرنامج يثبّت نفسه";
         } catch (Throwable t) {

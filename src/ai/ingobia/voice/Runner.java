@@ -190,6 +190,7 @@ public final class Runner {
             if (r.code == Media.NEEDS_PICK) {
                 MainActivity act = MainActivity.live;
                 if (act != null) act.askMusicApp(name);
+                else Speak.say(ctx, "افتح البرنامج واختار برنامج الأغاني");
                 return;
             }
             if (r.code == Media.OK) Speak.say(ctx, r.message);

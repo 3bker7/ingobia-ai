@@ -56,8 +56,14 @@ public class MainActivity extends Activity {
         live = this;
         AppIndex.warm(this);
         setContentView(buildUi());
+        // what happened while no screen was open (a restart, an install) is waiting here, not lost
+        String trail = Trail.read(this);
+        if (trail.length() > 0) {
+            logBuf.append(trail);
+            if (logView != null) logView.setText(logBuf.toString());
+        }
         askPermissions();
-        setStatus("جاهز — اضغط المايك وقول أمرك");
+        setStatus("جاهز");
         updateEngine();
         if (listenButton != null) listenButton.setText(ListeningService.isRunning() ? "وقّف السماع الدائم" : "شغّل السماع الدائم");
     }
@@ -664,6 +670,7 @@ public class MainActivity extends Activity {
     public void askMusicApp(final String query) {
         runOnUiThread(new Runnable() {
             public void run() {
+                if (isFinishing() || (Build.VERSION.SDK_INT >= 17 && isDestroyed())) return;
                 final java.util.List<Music.App> apps = Music.candidates(MainActivity.this);
                 if (apps.isEmpty()) {
                     setStatus("مفيش برنامج أغاني على التليفون");
@@ -713,11 +720,7 @@ public class MainActivity extends Activity {
             setStatus("مسحت الحزمة");
             return;
         }
-        if (!granted(Manifest.permission.RECORD_AUDIO)) {
-            askPermissions();
-            setStatus("البرنامج محتاج إذن المايك الأول");
-            return;
-        }
+        // the download needs no permission at all: the microphone is only needed to use the pack
         packBtn.setEnabled(false);
         packBtn.setText("بينزّل...");
         packView.setText("بيبدأ التنزيل... (لو النت قطع هيكمل من نفس المكان)");

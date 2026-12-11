@@ -35,9 +35,8 @@ public final class Media {
         if (pkg == null) {
             java.util.List<Music.App> apps = Music.candidates(c);
             if (apps.isEmpty()) return new Result(CANNOT, "مفيش برنامج أغاني على التليفون");
-            Music.App first = apps.get(0);
-            Music.choose(c, first.pkg, first.label);
-            pkg = first.pkg;
+            // never pick for him and never save a choice he did not make: he chooses once, then it is kept
+            return new Result(NEEDS_PICK, "فيه " + apps.size() + " برامج أغاني — محتاج تختار واحد");
         }
         String label = Music.chosenLabel(c);
         if (label.length() == 0) label = pkg;
@@ -119,7 +118,9 @@ public final class Media {
             for (int k = 0; k < deep.length; k++) {
                 try {
                     Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(deep[k]));
+                    i.setPackage(pkg);   // only the app he named may answer; never a browser instead
                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    if (i.resolveActivity(c.getPackageManager()) == null) continue;
                     c.startActivity(i);
                     return new Result(OK, "فتحت بحث «" + query + "» في " + hit.label);
                 } catch (Throwable ignored) { }

@@ -11,17 +11,24 @@ public class InstallReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context c, Intent i) {
+        if (i == null) {
+            Trail.add(c, "المثبّت رد برد فاضي");
+            return;
+        }
         int status = i.getIntExtra(PackageInstaller.EXTRA_STATUS, Integer.MIN_VALUE);
         String msg;
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             Intent confirm = (Intent) i.getParcelableExtra(Intent.EXTRA_INTENT);
             if (confirm != null) {
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                try { c.startActivity(confirm); } catch (Throwable ignored) { }
+                try { c.startActivity(confirm); } catch (Throwable t) {
+                    Trail.add(c, "مش قادر أفتح شاشة الموافقة على التثبيت: " + t.getClass().getSimpleName());
+                }
             }
             return;
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
             msg = "اتحدّث";
+            Trail.add(c, "التحديث اشتغل");
             try {
                 Intent open = new Intent(c, Home.class);
                 open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -30,6 +37,7 @@ public class InstallReceiver extends BroadcastReceiver {
         } else {
             String reason = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
             msg = "التحديث مكملش" + (reason == null ? "" : " (" + reason + ")");
+            Trail.add(c, "التحديث مكملش — status=" + status + (reason == null ? "" : " " + reason));
         }
         Toast.makeText(c, msg, Toast.LENGTH_LONG).show();
     }

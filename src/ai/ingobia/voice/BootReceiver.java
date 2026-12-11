@@ -20,6 +20,12 @@ public class BootReceiver extends BroadcastReceiver {
             s.setAction(ListeningService.ACTION_START);
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(s);
             else c.startService(s);
-        } catch (Throwable ignored) { }
+            Trail.add(c, "بعد التشغيل: السماع الدائم اشتغل");
+        } catch (Throwable t) {
+            // never silent: the reason is waiting in the log behind «ادخل جوا»
+            String m = t.getMessage();
+            Trail.add(c, "بعد التشغيل: مش قادر أشغل السماع — " + t.getClass().getSimpleName()
+                    + (m == null ? "" : ": " + m));
+        }
     }
 }
