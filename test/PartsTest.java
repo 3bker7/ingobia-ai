@@ -13,6 +13,7 @@ import ai.ingobia.voice.Habits;
 import ai.ingobia.voice.IntentModel;
 import ai.ingobia.voice.MapBuild;
 import ai.ingobia.voice.Navigate;
+import ai.ingobia.voice.Paths;
 import ai.ingobia.voice.Registry;
 import ai.ingobia.voice.Signature;
 import ai.ingobia.voice.Notes;
@@ -353,6 +354,25 @@ public class PartsTest {
                 "navigate: a node that is not on the screen is refused, not invented");
         t("NOT_A_BUTTON".equals(Navigate.next(nm, "com.facebook.katana", "sig-home", "search", "بحث").code),
                 "navigate: an edit field is not pressed as a button");
+
+        // the three starting paths: a placeholder is never run as if it were learned
+        Paths paths = null;
+        try {
+            paths = Paths.parse(new String(java.nio.file.Files.readAllBytes(
+                    java.nio.file.Paths.get("assets/paths.tsv")), "UTF-8"));
+        } catch (Exception e) {
+            t(false, "paths: could not read assets/paths.tsv — " + e);
+        }
+        if (paths != null) {
+            Paths.Path fb = paths.find("com.facebook.katana", "profile");
+            t(fb != null && fb.steps.size() == 2, "paths: the Facebook profile path has its steps");
+            t(fb != null && !fb.ready(), "paths: a path with placeholders is not ready");
+            t(fb != null && fb.firstUnlearned() != null && fb.firstUnlearned().index == 1,
+                    "paths: the first unlearned step is named");
+            t(Paths.whyNot(fb).contains("الخطوة"), "paths: the refusal says which step needs a capture -> " + Paths.whyNot(fb));
+            t(paths.find("com.android.chrome", "search") != null, "paths: Chrome search exists as a placeholder");
+            t(Paths.whyNot(null).length() > 0, "paths: an unknown path is refused, not attempted");
+        }
 
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);

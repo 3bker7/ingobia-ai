@@ -1,0 +1,7 @@
+# Ingobia paths v1. A step's label is a PLACEHOLDER until the recorder reads it off his phone.
+# PATH  package  goal  step  label  learned(0=placeholder,1=captured)
+PATH	com.google.android.googlequicksearchbox	search	1	?	0
+PATH	com.android.chrome	search	1	?	0
+PATH	com.android.chrome	url	1	?	0
+PATH	com.facebook.katana	profile	1	?	0
+PATH	com.facebook.katana	profile	2	?	0

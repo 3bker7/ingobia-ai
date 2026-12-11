@@ -252,6 +252,88 @@ public class WhatsAppStatusService extends AccessibilityService {
         }
     }
 
+    /** Reads the screen in front once and stores it as a map entry. Nothing is pressed here. */
+    public void capture(final Callback cb) {
+        final AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) { cb.onDone(false, "مفيش شاشة قدامي"); return; }
+        final String pkg = root.getPackageName() == null ? "" : root.getPackageName().toString();
+        if (pkg.length() == 0) { cb.onDone(false, "مش عارف الشاشة دي بتاعة مين"); return; }
+        final java.util.List<MapBuild.Captured> captured = new java.util.ArrayList<MapBuild.Captured>();
+        collect(root, captured, 0);
+        AppMap.Screen screen = MapBuild.screen(pkg, "", captured);
+        if (screen == null) { cb.onDone(false, "الشاشة دي مافيهاش حاجة تتعلم"); return; }
+        AppMap map = new AppMap();
+        map.add(screen);
+        try {
+            java.io.File f = new java.io.File(getFilesDir(), "appmap.tsv");
+            String old = f.exists() ? new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8") : "";
+            java.io.FileOutputStream out = new java.io.FileOutputStream(f, true);
+            try {
+                String add = map.encode();
+                if (old.length() > 0) add = "\n" + add;
+                out.write(add.getBytes("UTF-8"));
+            } finally { out.close(); }
+            Trail.add(this, "تعلمت شاشة " + screen.signature + " (" + screen.nodes.size() + " عنصر)");
+            cb.onDone(true, "اتعلمت الشاشة — " + Calc.toArabicDigits(String.valueOf(screen.nodes.size())) + " عنصر");
+        } catch (Throwable t) {
+            cb.onDone(false, "مش قادر أحفظ الشاشة");
+        }
+    }
+
+    /** The tree walk: only things that can be pressed or typed into, with their label and id. */
+    private void collect(AccessibilityNodeInfo n, java.util.List<MapBuild.Captured> out, int depth) {
+        if (n == null || depth > 25 || out.size() >= MapBuild.MAX_LABELS_PER_SCREEN) return;
+        String label = "";
+        try { if (n.getText() != null) label = String.valueOf(n.getText()); } catch (Throwable ignored) { }
+        if (label.length() == 0) {
+            try { if (n.getContentDescription() != null) label = String.valueOf(n.getContentDescription()); } catch (Throwable ignored) { }
+        }
+        String kind = n.isEditable() ? "EDIT" : (n.isClickable() ? "CLICK" : "");
+        if (kind.length() > 0 && (label.length() > 0 || n.getViewIdResourceName() != null)) {
+            String id = "";
+            try { id = n.getViewIdResourceName() == null ? "" : n.getViewIdResourceName(); } catch (Throwable ignored) { }
+            out.add(new MapBuild.Captured(label, id, kind));
+        }
+        for (int i = 0; i < n.getChildCount(); i++) collect(n.getChild(i), out, depth + 1);
+    }
+
+    /**
+     * Presses one node by its label, after the three checks the strict ScreenCheck demands of us here:
+     * the package must be the expected one, exactly one node may carry that label, and the node must be
+     * clickable. Anything else is refused with the sentence, never pressed anyway.
+     */
+    public void press(final String expectedPkg, final String label, final Callback cb) {
+        final AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) { cb.onDone(false, "مفيش شاشة قدامي"); return; }
+        String pkg = root.getPackageName() == null ? "" : root.getPackageName().toString();
+        if (!pkg.equals(expectedPkg)) { cb.onDone(false, "البرنامج اللي قدامي مش اللي كنت متوقعه"); return; }
+        java.util.List<AccessibilityNodeInfo> hits = new java.util.ArrayList<AccessibilityNodeInfo>();
+        findLabel(root, label, hits, 0);
+        if (hits.isEmpty()) { cb.onDone(false, "مش لاقي «" + label + "» على الشاشة دي"); return; }
+        if (hits.size() > 1) { cb.onDone(false, "فيه أكتر من «" + label + "» — مش هدوس على واحد منهم"); return; }
+        AccessibilityNodeInfo n = hits.get(0);
+        if (!n.isClickable()) {
+            // the label may sit on a child of the pressable row: walk up once, never guess sideways
+            AccessibilityNodeInfo up = n.getParent();
+            if (up == null || !up.isClickable()) { cb.onDone(false, "«" + label + "» مش زرار"); return; }
+            n = up;
+        }
+        boolean ok = n.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+        cb.onDone(ok, ok ? "دست على «" + label + "»" : "مقدرتش أدوس على «" + label + "»");
+    }
+
+    private void findLabel(AccessibilityNodeInfo n, String label, java.util.List<AccessibilityNodeInfo> out, int depth) {
+        if (n == null || depth > 25 || out.size() > 5) return;
+        String want = NameSlot.norm(label);
+        String text = "";
+        try { if (n.getText() != null) text = String.valueOf(n.getText()); } catch (Throwable ignored) { }
+        if (text.length() == 0) {
+            try { if (n.getContentDescription() != null) text = String.valueOf(n.getContentDescription()); } catch (Throwable ignored) { }
+        }
+        if (NameSlot.norm(text).equals(want) && want.length() > 0) out.add(n);
+        for (int i = 0; i < n.getChildCount(); i++) findLabel(n.getChild(i), label, out, depth + 1);
+    }
+
     private boolean step() {
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null) return false;
