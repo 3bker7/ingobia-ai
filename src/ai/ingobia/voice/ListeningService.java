@@ -153,6 +153,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         hardErrors = 0;
         backoffMs = 2000L;
         String heard = candidates.get(0);
+        if (Runner.hasPending()) {
+            String n = ArabicText.normText(heard);
+            if (n.contains("ايوه") || n.contains("تمام") || n.contains("ماشي") || n.contains("ينفع")
+                    || n.contains("اكيد") || n.contains("yes")) {
+                Runner.confirmPending(this);
+                scheduleRetry(400);
+                return;
+            }
+            if (n.contains("لا") || n.contains("غلط") || n.contains("بلاش") || n.contains("no")) {
+                Runner.cancelPending(this);
+                scheduleRetry(400);
+                return;
+            }
+        }
         setNote("سمعت: " + heard);
         boolean woke = awaiting || hasWake(heard);
         if (!woke) {

@@ -39,7 +39,7 @@ public final class Recorder {
                     sum += v;
                 }
                 long avg = sum / Math.max(1, n);
-                boolean loud = peak > 2600 || avg > 650;
+                boolean loud = peak > 2200 || avg > 550;
                 long now = System.currentTimeMillis();
                 if (loud) { speech = true; lastLoud = now; }
                 if (speech) {
@@ -50,7 +50,7 @@ public final class Recorder {
                     }
                     out.write(b);
                 }
-                if (speech && now - lastLoud > 1100) break;
+                if (speech && now - lastLoud > 850) break;
                 if (now - start > maxMs) break;
             }
             byte[] all = out.toByteArray();

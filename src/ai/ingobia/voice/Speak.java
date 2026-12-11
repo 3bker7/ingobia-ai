@@ -56,6 +56,22 @@ public final class Speak {
         } catch (Throwable ignored) { }
     }
 
+    private static final String[] DIGITS = {"صفر", "واحد", "اتنين", "تلاتة", "أربعة", "خمسة", "ستة", "سبعة", "تمانية", "تسعة"};
+
+    /** Reads a phone number digit by digit so the voice never guesses a number. */
+    public static String digits(String number) {
+        if (number == null) return "";
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < number.length(); i++) {
+            char ch = number.charAt(i);
+            if (ch >= '0' && ch <= '9') {
+                if (sb.length() > 0) sb.append(' ');
+                sb.append(DIGITS[ch - '0']);
+            }
+        }
+        return sb.toString();
+    }
+
     public static void stop() {
         try { if (tts != null) tts.stop(); } catch (Throwable ignored) { }
     }

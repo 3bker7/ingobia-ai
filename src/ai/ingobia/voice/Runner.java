@@ -21,6 +21,69 @@ public final class Runner {
     }
 
     private static final ExecutorService POOL = Executors.newSingleThreadExecutor();
+
+    // ---- one rule: never ring someone who was not asked for ----
+    private static String pendingName;
+    private static String pendingNumber;
+    private static long pendingAt;
+    static final int REQ_CONTACTS = 51;
+    static final int REQ_CALL = 52;
+
+    public static boolean hasPending() {
+        return pendingNumber != null && System.currentTimeMillis() - pendingAt < 25000L;
+    }
+
+    private static void setPending(String name, String number) {
+        pendingName = name;
+        pendingNumber = number;
+        pendingAt = System.currentTimeMillis();
+    }
+
+    private static void clearPending() {
+        pendingName = null;
+        pendingNumber = null;
+        pendingAt = 0;
+    }
+
+    public static void confirmPending(Context ctx) {
+        String number = pendingNumber;
+        String name = pendingName;
+        clearPending();
+        if (number == null) return;
+        dialNumber(ctx, name, number);
+    }
+
+    public static void cancelPending(Context ctx) {
+        clearPending();
+        Speak.say(ctx, "تمام، مش هتصل");
+    }
+
+    public static void onPermissionAnswer(Context ctx, int req, int[] res) {
+        boolean ok = res != null && res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        if (!ok) Speak.say(ctx, "من غير الاذن ده مش هعرف اعملها");
+    }
+
+    private static void ask(Context ctx, String perm, int code, String why) {
+        Speak.say(ctx, why);
+        Home h = Home.live;
+        if (h != null) {
+            try { h.requestPermissions(new String[]{perm}, code); } catch (Throwable ignored) { }
+        }
+    }
+
+    private static void dialNumber(Context ctx, String name, String number) {
+        if (ctx.checkSelfPermission(Manifest.permission.CALL_PHONE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            ask(ctx, Manifest.permission.CALL_PHONE, REQ_CALL, "محتاج اذن الاتصال");
+            return;
+        }
+        try {
+            Intent i = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(number)));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(i);
+        } catch (Throwable t) {
+            Speak.say(ctx, "مش قادر اعمل اتصال");
+        }
+    }
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private Runner() { }
@@ -68,22 +131,32 @@ public final class Runner {
     }
 
     private static void call(Context ctx, String name, Sink sink) {
-        if (name == null || name.trim().length() == 0) { sink.say("قول اسم مين أعمل له اتصال"); return; }
-        Contacts.Match m = Contacts.find2(ctx, name);
-        if (m == null) { sink.say("مش لاقي «" + name + "» في جهات الاتصال"); return; }
-        if (m.ambiguous) { sink.say("فيه أكتر من واحد قريب من «" + name + "» — قول الاسم بالكامل"); return; }
-        Contacts.P p = m.p;
-        if (!allowed(ctx, Manifest.permission.CALL_PHONE)) { sink.say("محتاج إذن الاتصال من البرنامج"); return; }
-        try {
-            Intent i = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(p.number)));
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            ctx.startActivity(i);
-            sink.say("بتكلم " + p.name);
-            Speak.say(ctx, "بتكلم " + p.name);
-            sink.log("اتصال: " + p.name + " — " + p.number);
-        } catch (Throwable t) {
-            sink.say("مش قادر أعمل اتصال");
+        if (name == null || name.trim().length() == 0) {
+            sink.say("قول اسم مين أعمل له اتصال");
+            Speak.say(ctx, "قول اسم مين");
+            return;
         }
+        if (ctx.checkSelfPermission(Manifest.permission.READ_CONTACTS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            ask(ctx, Manifest.permission.READ_CONTACTS, REQ_CONTACTS, "محتاج اذن جهات الاتصال");
+            return;
+        }
+        Contacts.Match m = Contacts.find2(ctx, name);
+        if (m == null) {
+            sink.say("مش لاقي حد اسمه " + name);
+            Speak.say(ctx, "مش لاقي حد اسمه " + name);
+            return;
+        }
+        if (m.ambiguous || m.score < 92) {
+            setPending(m.p.name, m.p.number);
+            String q = "تقصد " + m.p.name + "، رقم " + Speak.digits(m.p.number) + "؟ قول ايوه";
+            sink.say(q);
+            Speak.say(ctx, q);
+            return;
+        }
+        setPending(m.p.name, m.p.number);
+        sink.say("بتكلم " + m.p.name);
+        Speak.say(ctx, "بتكلم " + m.p.name);
+        confirmPending(ctx);
     }
 
     private static void dial(Context ctx, String number, Sink sink) {

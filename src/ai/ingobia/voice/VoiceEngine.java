@@ -212,7 +212,7 @@ public class VoiceEngine {
                     whisperProblem("الحزمة نازلة بس المحرك مارضيش يفتح — جرب تنزلها تاني");
                     return;
                 }
-                final short[] pcm = Recorder.capture(9000);
+                final short[] pcm = Recorder.capture(7000);
                 if (pcm == null) {
                     whisperProblem("مسمعتش حاجة، جرب تاني");
                     return;

@@ -49,8 +49,9 @@ public final class Contacts {
         public final P p;
         public final boolean ambiguous;
         public final String other;
-        public Match(P p, boolean ambiguous, String other) {
-            this.p = p; this.ambiguous = ambiguous; this.other = other;
+        public final int score;
+        public Match(P p, boolean ambiguous, String other, int score) {
+            this.p = p; this.ambiguous = ambiguous; this.other = other; this.score = score;
         }
     }
 
@@ -101,7 +102,7 @@ public final class Contacts {
         }
         if (bestScore < 52) return null;
         boolean ambiguous = second != null && bestScore < 85;
-        return new Match(best, ambiguous, ambiguous ? second.name : null);
+        return new Match(best, ambiguous, ambiguous ? second.name : null, bestScore);
     }
 
     public static P find(Context c, String query) {

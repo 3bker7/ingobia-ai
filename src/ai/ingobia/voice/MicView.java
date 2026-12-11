@@ -15,6 +15,12 @@ public class MicView extends View {
         p.setStrokeCap(Paint.Cap.ROUND);
     }
 
+    /** Lets the screen pick a colour that actually shows on its background. */
+    public void setInk(int color) {
+        p.setColor(color);
+        invalidate();
+    }
+
     @Override protected void onDraw(Canvas cv) {
         float w = getWidth(), h = getHeight();
         float cx = w / 2f;

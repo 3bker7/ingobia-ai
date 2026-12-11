@@ -32,7 +32,13 @@ public final class Media {
     public static Result play(Context c, String query) {
         if (query == null || query.trim().length() == 0) return new Result(CANNOT, "قول عايز أشغل إيه");
         String pkg = Music.chosen(c);
-        if (pkg == null) return new Result(NEEDS_PICK, "محتاج أعرف برنامج الأغاني اللي بتحبه — اختاره مرة واحدة");
+        if (pkg == null) {
+            java.util.List<Music.App> apps = Music.candidates(c);
+            if (apps.isEmpty()) return new Result(CANNOT, "مفيش برنامج أغاني على التليفون");
+            Music.App first = apps.get(0);
+            Music.choose(c, first.pkg, first.label);
+            pkg = first.pkg;
+        }
         String label = Music.chosenLabel(c);
         if (label.length() == 0) label = pkg;
 
