@@ -116,8 +116,8 @@ public final class IntentModel {
             {"SEARCH", "search|find"},
             // The verb with the person glued on as a pronoun: «كلمها»، «ابعتلها»، «قولها». This is how a
             // sentence about someone already known is actually said, and the model had none of it.
-            {"CALL", "كلمها|كلمه|كلمهم|كلميني|رن عليها|اتصل بيه"},
-            {"SEND", "ابعتلها|ابعتله|قولها|قوليلها|قولي له"},
+            {"CALL", "كلمها|كلمه|كلمهم|كلميني|رن عليها|اتصل بيه|تكلمه|تكلمها|تكلمهم|تكلميني|اكلمه|اكلمها|اكلمهم"},
+            {"SEND", "ابعتلها|ابعتله|قولها|قوليلها|قولي له|اقولها|اقوله|اقولهم|اقولك"},
             // «اتصال» as a noun, and «أشوف» where he means «وريني». Both are his words, not mine.
             {"CALL", "اعمل اتصال بمحمود|اتصال بسارة|اتصل على رقم محمود"},
             {"OPEN", "أشوف الانستجرام|عايز أشوف الفيسبوك|أشوف الرسايل"}
@@ -228,7 +228,14 @@ public final class IntentModel {
             // this, «خالد» on its own scored as a phone call, and a word the speech engine mangled could
             // be repaired into a name and become one too. The verb decides, and the name is carried
             // separately by the recipient resolution.
-            "محمود", "سارة", "ساره", "خالد", "محمد", "بابا", "ماما", "سلمى", "عبد الرحمن"};
+            "محمود", "سارة", "ساره", "خالد", "محمد", "بابا", "ماما", "سلمى", "عبد الرحمن",
+            // Time words say WHEN, not WHAT. «الساعة» was learned under REMIND because one seed phrase was
+            // «فكرني بعد ساعة», so «نبهني الساعة سبعة» came out a reminder instead of an alarm. A clock time
+            // belongs to whichever verb he used, and to no verb on its own.
+            "الساعه", "الساعة", "ساعه", "ساعة", "بكره", "بكرة", "الصبح", "العصر", "بالليل", "النهارده", "بعد",
+            // «حاجة» is the filler he will use most («عايز أقولها حاجة»)، and leaving it unknown let the repair
+            // step turn it into «حاله» — a word the model happens to know. A filler is not a typo.
+            "حاجه", "حاجة", "حاجات", "حوالين"};
 
     /** Any number, Arabic-Indic or Latin, is one class: «٥ دقايق» and «١٠ دقايق» are the same shape. */
     static boolean isNumber(String w) {

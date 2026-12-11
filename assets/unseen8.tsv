@@ -1,0 +1,13 @@
+# Written at this build, before any of it was measured. Fresh sentences, none of them in any earlier set.
+عايز أكلمها بكرة	CALL
+ممكن أكلمه بعد شوية؟	CALL
+لازم أكلمهم النهاردة	CALL
+رن عليها وقولها اني جاي	CALL
+أقولها اني وصلت	SEND
+ممكن أقولهم اني مش جاي؟	SEND
+عايز أقولك حاجة	SEND
+ابعتلها رسالة صغيرة	SEND
+أفتح الفيسبوك لو سمحت	OPEN
+أشوف الواتساب	OPEN
+أبحث عن صيدلية	SEARCH
+نبهني الساعة عشرة	ALARM

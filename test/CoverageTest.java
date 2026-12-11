@@ -37,7 +37,7 @@ public class CoverageTest {
 
         List<String[]> shaped = load("assets/coverage-shaped.tsv");
         // The set whose number is reported. It was written at the build it measures and never tuned on.
-        List<String[]> unseen = load("assets/unseen5.tsv");
+        List<String[]> unseen = load("assets/unseen8.tsv");
         ok("the shaped set loaded", shaped.size() >= 8);
         ok("the unseen set loaded", unseen.size() >= 8);
 
@@ -55,7 +55,8 @@ public class CoverageTest {
 
         // ---- sets that found a defect and were then partly taught: they report nothing, but nothing
         // may become confidently wrong on them either ----
-        String[] retired = {"assets/coverage-unseen.tsv", "assets/unseen2.tsv", "assets/unseen3.tsv", "assets/unseen4.tsv"};
+        String[] retired = {"assets/coverage-unseen.tsv", "assets/unseen2.tsv", "assets/unseen3.tsv",
+                "assets/unseen4.tsv", "assets/unseen5.tsv", "assets/unseen6.tsv", "assets/unseen7.tsv"};
         int retiredWrong = 0;
         for (int i = 0; i < retired.length; i++) retiredWrong += score(m, load(retired[i]), now)[3];
         System.out.println("     earlier sets (taught after they found a defect): " + retiredWrong + " confidently wrong");
