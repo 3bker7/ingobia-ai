@@ -41,6 +41,8 @@ public final class Report {
         public String speech = "";
         /** The two engine timings, when both have run: the numbers that decide which engine stays. */
         public String engines = "";
+        /** Which of the three first-run items were on, as one code. */
+        public String firstRun = "";
         public String dictionary = "";
         /**
          * The codes and states the app recorded for itself (SafeLog). Not his log: that one stays on his
@@ -62,6 +64,7 @@ public final class Report {
         if (f.serviceUp != null && f.serviceUp.length() > 0) sb.append(f.serviceUp).append('\n');
         if (f.speech != null && f.speech.length() > 0) sb.append("السماع: ").append(f.speech).append('\n');
         if (f.engines != null && f.engines.length() > 0) sb.append("المحركات: ").append(f.engines).append('\n');
+        if (f.firstRun != null && f.firstRun.length() > 0) sb.append("الأول: ").append(f.firstRun).append('\n');
         sb.append("آخر شاشة شفتها: ").append(frontLine(f)).append('\n');
         sb.append("أسامي استخدمها التطبيق: ").append(Calc.toArabicDigits("" + f.namesKnown)).append('\n');
         sb.append("الشاشات المتعلمة: ").append(Calc.toArabicDigits("" + f.screensMapped)).append('\n');

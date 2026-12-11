@@ -84,6 +84,7 @@ public class MainActivity extends Activity {
         updatePerms();
         refreshCallLogState();
         refreshSettings();
+        renderFirstRun();
         // coming back from Settings: the step he is standing on is the useful line, not the old one
         if (walkingThrough != null && settingsMsg != null) {
             String w = walkthrough(walkingThrough);
@@ -418,6 +419,7 @@ public class MainActivity extends Activity {
         setCard.addView(settingsMsg, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 10, 0));
         root.addView(setCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
         refreshSettings();
+        renderFirstRun();
 
         // offline pack card
         LinearLayout packCard = new LinearLayout(this);
@@ -955,6 +957,21 @@ public class MainActivity extends Activity {
             public void onClick(View v) { checkUpdate(upBtn, upInfo); }
         });
         root.addView(upCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 16));
+
+        // ---- the first two minutes: three items, each read from what the app can see, never from a button
+        LinearLayout firstCard = new LinearLayout(this);
+        firstCard.setOrientation(LinearLayout.VERTICAL);
+        firstCard.setBackground(box(SOFT, 20, LINE));
+        firstCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+        firstCard.addView(label("أول حاجة — التلاتة دول", 14, INK, true));
+        firstOut = new LinearLayout(this);
+        firstOut.setOrientation(LinearLayout.VERTICAL);
+        firstOut.setPadding(0, dp(6), 0, 0);
+        firstCard.addView(firstOut);
+        firstBlocked = label("", 12, MUTED, false);
+        firstBlocked.setPadding(0, dp(6), 0, 0);
+        firstCard.addView(firstBlocked);
+        root.addView(firstCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
 
         // ---- «اللي سمعته»: what the engine handed us and what we made of it, on this phone only
         LinearLayout heardCard = new LinearLayout(this);
@@ -2166,9 +2183,71 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** The three items, read from the system each time the screen comes back, never from what he pressed. */
+    private java.util.List<FirstRun.Item> firstItems() {
+        boolean a11y = WhatsAppStatusService.instance() != null;
+        boolean mic = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        boolean battery = false;
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            battery = pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+        } catch (Throwable ignored) { }
+        return FirstRun.items(a11y, mic, battery);
+    }
+
+    /** Draws the checklist: a tick or a cross, the sentence, and one press that opens the screen it names. */
+    private void renderFirstRun() {
+        if (firstOut == null) return;
+        firstOut.removeAllViews();
+        final java.util.List<FirstRun.Item> items = firstItems();
+        for (int i = 0; i < items.size(); i++) {
+            final FirstRun.Item it = items.get(i);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, dp(5), 0, dp(5));
+            TextView mark = label(it.done() ? "✓" : "✗", 15, it.done() ? INK : SOFT, true);
+            mark.setPadding(dp(2), 0, dp(8), 0);
+            row.addView(mark);
+            TextView what = label(it.name + " — " + it.line, 12, MUTED, false);
+            row.addView(what, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            if (!it.done()) {
+                TextView open = label("افتح", 12, SOFT, true);
+                open.setGravity(Gravity.CENTER);
+                open.setBackground(box(INK, 10, 0));
+                open.setPadding(dp(10), dp(7), dp(10), dp(7));
+                open.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) { openFirstRunItem(it.key); }
+                });
+                row.addView(open);
+            }
+            firstOut.addView(row);
+        }
+        if (firstBlocked != null) firstBlocked.setText(FirstRun.blockedLine(items));
+    }
+
+    /**
+     * One press per item, to the screen that holds it. Nothing here presses inside Settings: the app opens the
+     * screen it can name and leaves the switch to him.
+     */
+    private void openFirstRunItem(String key) {
+        try {
+            if ("a11y".equals(key)) Shortcuts.accessibility(this);
+            else if ("mic".equals(key)) askPermissions();
+            else if ("battery".equals(key)) Shortcuts.battery(this);
+            setStatus("افتحت الشاشة — رجّع لي وأنا هشوف الحالة لوحدي");
+        } catch (Throwable t) {
+            setStatus("الشاشة دي مش بتفتح من برّه");
+        }
+        refreshSettings();
+    }
+
     /** Which walkthrough is on screen, so coming back from Settings updates it instead of leaving it stale. */
     private String walkingThrough;
 
+    private LinearLayout firstOut;
+    private TextView firstBlocked;
     private TextView diagOut;
     private TextView heardOut;
     private String lastReport = "";
@@ -2200,6 +2279,7 @@ public class MainActivity extends Activity {
             f.speech = Speech.modeLine(Speech.of(VoskPack.ready(this), VoiceEngine.onDeviceAvailable(this),
                     android.os.Build.VERSION.SDK_INT));
             f.engines = Timing.code();
+            f.firstRun = FirstRun.code(firstItems());
             f.namesKnown = NameBook.count();
             f.screensMapped = Maps.count(this);
             f.logLines = SafeLog.count();
