@@ -119,6 +119,30 @@ public class SafetyTest {
                 !Dest.find(new ArrayList<Dest.Cand>(), Dest.PROFILE).found());
         ok("and it says what it looked for", Dest.find(new ArrayList<Dest.Cand>(), Dest.PROFILE).say.contains("الملف الشخصي"));
 
+        // ---- evidence classes: strongest class decides, context never promotes across a class ----
+        List<Dest.Cand> byId = new ArrayList<Dest.Cand>();
+        byId.add(new Dest.Cand("", "", "بحث", "", "", true, -1));                    // exact label
+        byId.add(new Dest.Cand("com.x:id/search", "حاجة تانية", "", "", "", true, -1)); // exact id, misleading text
+        Dest.Pick idWins = Dest.find(byId, Dest.SEARCH);
+        ok("an exact id beats an exact label", idWins.found() && idWins.node.id.endsWith("search"));
+        eq("and the class is reported", Dest.className(idWins.evidence), "EXACT_ID");
+        // context promotes inside a class, never across one
+        Dest.Cand tab = new Dest.Cand("", "بحث", "", "", "", true, 2);
+        eq("a bottom tab is still an exact label, not an id", Dest.className(Dest.evidence(tab, Dest.SEARCH)), "EXACT_LABEL");
+        Dest.Cand partialTab = new Dest.Cand("", "حاجة فيها بحث", "", "", "", true, 0);
+        eq("a partial stays partial even in a bottom group",
+                Dest.className(Dest.evidence(partialTab, Dest.SEARCH)), "PARTIAL");
+        // an exact label that is not clickable is still the best evidence, and the gate refuses it later
+        List<Dest.Cand> faint = new ArrayList<Dest.Cand>();
+        faint.add(new Dest.Cand("", "", "بحث", "", "", false, -1));
+        ok("a non-clickable exact label is found by evidence",
+                Dest.find(faint, Dest.SEARCH).found());
+        // a duplicate label in a list is ambiguous
+        List<Dest.Cand> list = new ArrayList<Dest.Cand>();
+        list.add(new Dest.Cand("", "", "بحث", "", "", true, 0));
+        list.add(new Dest.Cand("", "", "بحث", "", "", true, 1));
+        ok("a duplicate label in a list is ambiguous", Dest.find(list, Dest.SEARCH).ambiguous);
+
         // ---- the route states ----
         eq("a route starts proposed", RouteState.name(RouteState.PROPOSED), "PROPOSED");
         ok("a proposal is not usable", !RouteState.usable(RouteState.PROPOSED));
