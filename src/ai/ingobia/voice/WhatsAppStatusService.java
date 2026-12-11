@@ -34,6 +34,8 @@ public class WhatsAppStatusService extends AccessibilityService {
     private boolean typed;
     /** Set only after we walked into the status flow ourselves: nothing is typed before that. */
     private boolean entered;
+    /** How many times we tried to leave a conversation and find the status flow ourselves. */
+    private int navigated;
     private boolean sent;
     private boolean busy;
     private long sentAt;
@@ -68,6 +70,7 @@ public class WhatsAppStatusService extends AccessibilityService {
         launched = false;
         typed = false;
         entered = false;
+        navigated = 0;
         sent = false;
         sentAt = 0;
         lastNote = "";
@@ -166,12 +169,28 @@ public class WhatsAppStatusService extends AccessibilityService {
         if (field != null) {
             // a status is only ever typed into the status composer. A chat that happened to be open is
             // the wrong place, so if we did not walk in through the status steps we stop and say so.
-            String hint = field.getText() == null ? "" : String.valueOf(field.getText());
+            // a chat box carries its own hint or description, not the typed text, so read those
+            String hint = "";
+            try {
+                if (field.getHintText() != null) hint = String.valueOf(field.getHintText());
+                if (hint.length() == 0 && field.getContentDescription() != null) {
+                    hint = String.valueOf(field.getContentDescription());
+                }
+            } catch (Throwable ignored) { }
+            String low = hint.toLowerCase();
+            boolean chatBox = hint.contains("رسالة") || low.contains("message") || low.contains("type a message");
             if (!entered) {
-                finish(false, "مش هكتب في شات — دي مش شاشة الحالة، افتح واتساب على الحالة وجرب تاني");
+                // leaving the conversation first is the whole point: refuse only when that fails too
+                if (navigated < 2) {
+                    navigated++;
+                    note("شفت خانة شات — بخرج منها وبجيب الحالة");
+                    if (chatBox) performGlobalAction(GLOBAL_ACTION_BACK);
+                    return true;      // next tick looks again, now from a different screen
+                }
+                finish(false, "مش لاقي شاشة الحالة — افتح واتساب وجرب تاني، مفيش حاجة اتنشرت");
                 return false;
             }
-            if (hint.contains("رسالة") || hint.toLowerCase().contains("message")) {
+            if (chatBox) {
                 finish(false, "دي شاشة شات مش حالة — مفيش حاجة اتنشرت");
                 return false;
             }
