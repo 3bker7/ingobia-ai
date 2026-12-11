@@ -79,8 +79,13 @@ public class ChainTest {
 
         VoskEngine engine = new VoskEngine(new File(modelDir), phrases);
         if (!engine.open()) { System.out.println("BAD engine did not open: " + engine.lastError()); System.exit(1); }
+        boolean twoPass = "twopass".equals(System.getenv("GRAMMAR"));
+        List<String> verbPhrases = new ArrayList<String>();
+        String[] verbs = {"اتصل", "كلم", "رن على", "افتح", "ادخل", "ابعت", "قول", "انشر", "حط", "دور", "ابحث", "شغل"};
+        for (int i = 0; i < verbs.length; i++) verbPhrases.add(verbs[i]);
         int right = 0;
         int heardRight = 0;
+        long twoPassMs = 0;
         for (int i = 0; i < rows.size(); i++) {
             String[] p = rows.get(i);
             String idx = p[0].substring(1);
@@ -98,6 +103,34 @@ public class ChainTest {
                 engine.feed(chunk, n);
             }
             String heard = engine.finish();
+            if (twoPass) {
+                long t2 = System.currentTimeMillis();
+                VoskEngine verbs2 = new VoskEngine(new File(modelDir), verbPhrases);
+                if (verbs2.open()) {
+                    for (int at = 0; at < pcm.length; at += 1600) {
+                        int n = Math.min(1600, pcm.length - at);
+                        short[] chunk = new short[n];
+                        System.arraycopy(pcm, at, chunk, 0, n);
+                        verbs2.feed(chunk, n);
+                    }
+                    String first = verbs2.finish();
+                    verbs2.close();
+                    String verb = verbOf(first);
+                    VoskEngine second = new VoskEngine(new File(modelDir),
+                            RuntimeDictionary.phrasesFor(verb, contacts, installed));
+                    if (second.open()) {
+                        for (int at = 0; at < pcm.length; at += 1600) {
+                            int n = Math.min(1600, pcm.length - at);
+                            short[] chunk = new short[n];
+                            System.arraycopy(pcm, at, chunk, 0, n);
+                            second.feed(chunk, n);
+                        }
+                        heard = second.finish();
+                        second.close();
+                    }
+                }
+                twoPassMs += System.currentTimeMillis() - t2;
+            }
             Command c = CommandParser.parse(heard);
             boolean same = want.equals(heard);
             if (same) heardRight++;
@@ -111,9 +144,20 @@ public class ChainTest {
         engine.close();
         VoskEngine.closeModel();
         System.out.println("chain: " + heardRight + "/" + rows.size() + " heard word for word, "
-                + right + "/" + rows.size() + " produced the expected command");
+                + right + "/" + rows.size() + " produced the expected command"
+                + (twoPass ? (", two passes cost " + twoPassMs + " ms total (" + (twoPassMs / Math.max(1, rows.size())) + " ms per command)") : ""));
         System.out.println(right >= rows.size() - 2 ? "ALL PASS" : (rows.size() - right) + " FAILED");
         if (right < rows.size() - 2) System.exit(1);
+    }
+
+    static String verbOf(String heard) {
+        String t = heard == null ? "" : heard;
+        if (t.contains("اتصل") || t.contains("كلم") || t.contains("رن")) return "CALL";
+        if (t.contains("افتح") || t.contains("ادخل")) return "OPEN";
+        if (t.contains("ابعت") || t.contains("قول")) return "SEND";
+        if (t.contains("انشر") || t.contains("حط")) return "POST";
+        if (t.contains("دور") || t.contains("ابحث")) return "SEARCH";
+        return "";
     }
 
     static String typeName(int t) {

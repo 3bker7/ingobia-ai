@@ -48,6 +48,11 @@ public final class Apps {
         } catch (Throwable t) {
             Trail.add(c, "جمل المحرك مش متاحة: " + t.getClass().getSimpleName());
         }
+        if (RuntimeDictionary.hitCap(out)) {
+            // the tail was cut: say it instead of dropping contacts in silence
+            Trail.add(c, "قاموس المحرك وصل السقف (" + out.size() + ") — ناس زيادة مش هتتسمع");
+            Diagnostics.add("engine", "vosk", "", 0, "cap", out.size() + " phrases");
+        }
         return out;
     }
 

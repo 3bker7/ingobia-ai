@@ -18,6 +18,65 @@ public final class RuntimeDictionary {
 
     public static final int MAX_PHRASES = 400;
 
+    /** True when the list hit the cap, so the caller can say so instead of dropping the tail in silence. */
+    public static boolean hitCap(List<String> phrases) {
+        return phrases != null && phrases.size() >= MAX_PHRASES;
+    }
+
+    /**
+     * One command type only: the verb pass says which, and this is the second pass. Calls get contact
+     * sentences, opens get app sentences, status and search keep their own few shapes.
+     */
+    public static List<String> phrasesFor(String verb, List<String> contactNames, List<String> appNames) {
+        LinkedHashSet<String> out = new LinkedHashSet<String>();
+        String v = verb == null ? "" : verb;
+        if ("CALL".equals(v)) {
+            if (contactNames != null) {
+                for (int i = 0; i < contactNames.size() && out.size() < MAX_PHRASES; i++) {
+                    String name = clean(contactNames.get(i));
+                    if (name.length() == 0) continue;
+                    out.add("اتصل على " + name);
+                    out.add("اتصل ب" + name);
+                    out.add("كلم " + name);
+                    out.add("رن على " + name);
+                }
+            }
+        } else if ("OPEN".equals(v)) {
+            if (appNames != null) {
+                for (int i = 0; i < appNames.size() && out.size() < MAX_PHRASES; i++) {
+                    String name = clean(appNames.get(i));
+                    if (name.length() == 0) continue;
+                    out.add("افتح " + name);
+                    out.add("افتح ال" + name);
+                    out.add("ادخل " + name);
+                }
+            }
+        } else if ("SEND".equals(v)) {
+            if (contactNames != null) {
+                for (int i = 0; i < contactNames.size() && out.size() < MAX_PHRASES; i++) {
+                    String name = clean(contactNames.get(i));
+                    if (name.length() == 0) continue;
+                    out.add("ابعت رسالة ل" + name);
+                    out.add("ابعت واتس ل" + name);
+                    out.add("قول ل" + name + " إني جاي");
+                }
+            }
+        } else if ("POST".equals(v)) {
+            out.add("انشر حالة");
+            out.add("انشر حالة صلي على النبي");
+            out.add("حط حالة النهاردة جميل");
+        } else if ("SEARCH".equals(v)) {
+            out.add("دور على قرآن");
+            out.add("ابحث عن قرآن");
+            out.add("دور في يوتيوب على قرآن");
+        } else {
+            String[] fixed = {"مين آخر حد كلمني", "المكالمات اللي مردتش عليها", "مكالمات فايتة",
+                    "شغل قرآن", "شغل سورة البقرة", "انشر حالة"};
+            for (int i = 0; i < fixed.length; i++) out.add(fixed[i]);
+        }
+        return new ArrayList<String>(out);
+    }
+
     private RuntimeDictionary() { }
 
     /**
