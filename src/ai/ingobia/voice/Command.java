@@ -9,6 +9,7 @@ public class Command {
     public static final int DIAL = 5;
     public static final int LAST_CALL = 6;
     public static final int MISSED_CALLS = 7;
+    public static final int SEARCH_IN = 8;
 
     public int type = UNKNOWN;
     public String target = "";
@@ -24,6 +25,7 @@ public class Command {
             case DIAL: return "DIAL";
             case LAST_CALL: return "LAST_CALL";
             case MISSED_CALLS: return "MISSED_CALLS";
+            case SEARCH_IN: return "SEARCH_IN";
             default: return "UNKNOWN";
         }
     }

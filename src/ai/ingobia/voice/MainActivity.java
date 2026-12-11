@@ -228,7 +228,9 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
             "open instagram",
             "call Mahmoud",
             "مين آخر حد كلمني",
-            "المكالمات اللي مردتش عليها"
+            "المكالمات اللي مردتش عليها",
+            "شغل سورة البقرة",
+            "دور في يوتيوب على قرآن"
         };
         for (int i = 0; i < examples.length; i++) {
             final String ex = examples[i];

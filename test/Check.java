@@ -27,6 +27,9 @@ public class Check {
         s("سارة", "Sara", true);
         s("مصطفى", "Mostafa", true);
         s("محمود", "Mostafa", false);
+        t("دور في يوتيوب على قرآن", Command.SEARCH_IN);
+        t("ابحث في سبوتيفاي عن سورة البقرة", Command.SEARCH_IN);
+        t("شغل قرآن", Command.OPEN_APP);
         System.out.println(bad == 0 ? "ALL PASS" : (bad + " FAILED"));
     }
 }

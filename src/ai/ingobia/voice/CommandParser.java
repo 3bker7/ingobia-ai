@@ -86,6 +86,22 @@ public final class CommandParser {
             return c;
         }
 
+        int searchIdx = find(ts, 0, "دور", "ابحث", "بحث", "search", "find");
+        int inIdx = find(ts, 0, "في", "جوه", "داخل", "in", "inside");
+        if (searchIdx >= 0 && inIdx > searchIdx) {
+            int onIdx = find(ts, inIdx + 1, "على", "عن", "علي", "about", "for");
+            int appStart = inIdx + 1;
+            int appEnd = onIdx > inIdx ? onIdx : ts.size();
+            if (appStart < appEnd) {
+                c.type = Command.SEARCH_IN;
+                c.target = n.rawSlice(c.raw, ts.get(appStart).s, ts.get(appEnd - 1).e).trim();
+                if (onIdx > inIdx && onIdx + 1 < ts.size()) {
+                    c.text = n.rawSlice(c.raw, ts.get(onIdx + 1).s, ts.get(ts.size() - 1).e).trim();
+                }
+                if (c.target.length() > 0) return c;
+            }
+        }
+
         boolean hasWa = find(ts, 0, WA_WORDS) >= 0;
         boolean publish = find(ts, 0, PUBLISH_WORDS) >= 0;
         int statusIdx = find(ts, 0, STATUS_WORDS);

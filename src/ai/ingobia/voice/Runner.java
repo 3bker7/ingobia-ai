@@ -58,6 +58,7 @@ public final class Runner {
             case Command.WA_MESSAGE: message(ctx, c.target, c.text, sink); break;
             case Command.LAST_CALL: lastCall(ctx, sink); break;
             case Command.MISSED_CALLS: missedCalls(ctx, sink); break;
+            case Command.SEARCH_IN: searchIn(ctx, c.target, c.text, sink); break;
             default: sink.say("مش فاهم الأمر");
         }
     }
@@ -99,7 +100,14 @@ public final class Runner {
     private static void open(Context ctx, String name, Sink sink) {
         if (name == null || name.trim().length() == 0) { sink.say("قول اسم التطبيق"); return; }
         AppIndex.Hit h = AppIndex.resolve(ctx, name);
-        if (h == null) { sink.say("مش لاقي تطبيق «" + name + "» على التليفون"); return; }
+        if (h == null) {
+            // not an app name: treat it as something to play or search for, e.g. «شغل قرآن»
+            Media.Result r = Media.play(ctx, name);
+            sink.say(r.message);
+            sink.log(r.message);
+            if (r.code == Media.OK) Speak.say(ctx, r.message);
+            return;
+        }
         try {
             ctx.startActivity(h.intent);
             sink.say("فتحت " + h.label);
@@ -208,5 +216,12 @@ public final class Runner {
         } finally {
             if (cur != null) cur.close();
         }
+    }
+
+    private static void searchIn(Context ctx, String app, String query, Sink sink) {
+        Media.Result r = Media.searchIn(ctx, app, query);
+        sink.say(r.message);
+        sink.log(r.message);
+        if (r.code == Media.OK) Speak.say(ctx, r.message);
     }
 }
