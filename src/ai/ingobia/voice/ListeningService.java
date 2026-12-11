@@ -626,6 +626,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     public String resolve(String name) {
                         Contacts.Match m = Contacts.find2(ListeningService.this, name);
                         if (m == null || m.ambiguous) return "";
+                        // remembered only so the report can take the name back out of anything that leaves
+                        NameBook.add(name);
                         return m.p == null || m.p.number == null ? "" : m.p.number;
                     }
                 });
@@ -639,6 +641,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     return;
                 }
                 if (who.found()) {
+                    NameBook.add(who.name);
                     if (!who.name.equals(c.target) || (c.text == null || c.text.length() == 0)) {
                         Trail.add(this, "المرسل إليه: «" + who.name + "» بدل «" + c.target + "»");
                     }

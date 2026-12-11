@@ -1,0 +1,203 @@
+package ai.ingobia.voice;
+
+/**
+ * One plain-text report about this app, for the one person who can tell us what is wrong: the man holding
+ * the phone.
+ *
+ * It is built only from facts the app already holds — its own version, the system version, the state of
+ * its own accessibility service, the last screen it already saw, its own counters and its own log. It
+ * opens nothing, reads no app and touches no other program to produce it, and it says so on its last line.
+ *
+ * Everything that could carry a person is taken out: the sentence he spoke becomes its length, a name
+ * becomes a count, and a phone number becomes a word. What is left is codes, states and reasons, which is
+ * exactly what a failure needs in order to be diagnosed.
+ */
+public final class Report {
+
+    /** The line that has to be on every report, so nobody thinks this reads his other apps. */
+    public static final String CLOSING = "التقرير ده مقروء من التطبيق نفسه، مش من برامجك";
+
+    /** How many log lines travel with the report: enough to see a pattern, few enough to read. */
+    public static final int LOG_LINES = 20;
+
+    private Report() { }
+
+    /** Everything the report says, filled by the app from what it already knows. */
+    public static final class Facts {
+        public String version = "?";
+        public int versionCode;
+        public String skin = "";
+        public String android = "";
+        public boolean serviceOn;
+        public String frontPkg = "";
+        public int frontState = TreeGate.WORTH_TRYING;
+        public boolean frontSeen;
+        public int namesKnown;
+        public int screensMapped;
+        public int logLines;
+        public String dictionary = "";
+        public String log = "";
+        /** The names this app has used this session, so the report can take them out. */
+        public java.util.List<String> knownNames;
+    }
+
+    /** The whole report, as plain text, ready to be copied in one press. */
+    public static String build(Facts f) {
+        if (f == null) f = new Facts();
+        StringBuilder sb = new StringBuilder();
+        sb.append("تقرير إنجوبيا AI — للفحص\n");
+        sb.append("الإصدار: ").append(f.version).append(" (").append(f.versionCode).append(")\n");
+        sb.append("التليفون: ").append(f.skin.length() > 0 ? f.skin : "مش معروف").append(" · أندرويد ").append(f.android).append('\n');
+        sb.append("خدمة الوصول: ").append(f.serviceOn ? "شغالة" : "مقفولة").append('\n');
+        sb.append("آخر شاشة شفتها: ").append(frontLine(f)).append('\n');
+        sb.append("أسامي استخدمها التطبيق: ").append(Calc.toArabicDigits("" + f.namesKnown)).append('\n');
+        sb.append("الشاشات المتعلمة: ").append(Calc.toArabicDigits("" + f.screensMapped)).append('\n');
+        sb.append("سطور اللوج: ").append(Calc.toArabicDigits("" + f.logLines)).append('\n');
+        if (f.dictionary != null && f.dictionary.length() > 0) sb.append(f.dictionary).append('\n');
+        sb.append("آخر ").append(Calc.toArabicDigits("" + LOG_LINES)).append(" سطر:\n");
+        String tail = tail(f.log, LOG_LINES);
+        if (tail.length() == 0) sb.append("(مفيش سطور)\n");
+        else {
+            String[] lines = tail.split("\n");
+            for (int i = 0; i < lines.length; i++) {
+                sb.append(Calc.toArabicDigits("" + (i + 1))).append(") ")
+                        .append(noNames(lines[i], f.knownNames)).append('\n');
+            }
+        }
+        sb.append(CLOSING);
+        return sb.toString();
+    }
+
+    /** The last N lines, oldest first, so the report reads in the order things happened. */
+    static String tail(String log, int n) {
+        if (log == null || log.trim().length() == 0) return "";
+        String[] all = log.trim().split("\n");
+        int from = all.length > n ? all.length - n : 0;
+        StringBuilder sb = new StringBuilder();
+        for (int i = from; i < all.length; i++) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(all[i].trim());
+        }
+        return sb.toString();
+    }
+
+    /** Which screen, and whether it could be read at all: the two facts that explain most failures. */
+    static String frontLine(Facts f) {
+        if (!f.frontSeen || f.frontPkg == null || f.frontPkg.length() == 0) return "مش شفت برنامج قدامي لسه";
+        String state;
+        if (f.frontState == TreeGate.NOT_WORTH_TRYING) state = "شاشتها مخبّية عني";
+        else if (f.frontState == TreeGate.WORTH_TRYING_DOUBT) state = "شاشتها مقروءة جزئيًا";
+        else state = "شاشتها مقروءة";
+        return f.frontPkg + " — " + state;
+    }
+
+    /**
+     * One log line with every person taken out: the spoken sentence becomes its length, a name becomes a
+     * count, a long number becomes a word. Nothing here tries to recognise a name by its sound, so no
+     * phrasing can slip through.
+     */
+    public static String noNames(String line) { return noNames(line, null); }
+
+    public static String noNames(String line, java.util.List<String> knownNames) {
+        if (line == null) return "";
+        String s = LogMask.maskNames(LogMask.mask(line));
+        s = maskKnown(s, knownNames);
+        s = countNames(s);
+        s = maskNumbers(s);
+        return s.trim().replaceAll("  +", " ");
+    }
+
+    /**
+     * The names this app itself used, taken out wherever they appear. This is the reliable half of the
+     * masking: the app knows the names it resolved, so it does not have to guess at them from the shape of
+     * a sentence. Both the name as it was written and its normalised form are matched.
+     */
+    static String maskKnown(String s, java.util.List<String> names) {
+        if (s == null || s.length() == 0 || names == null || names.isEmpty()) return s;
+        String out = s;
+        for (int i = 0; i < names.size(); i++) {
+            String n = names.get(i);
+            if (n == null) continue;
+            String raw = n.trim();
+            if (raw.length() < 2) continue;
+            out = maskOne(out, raw);
+        }
+        return out;
+    }
+
+    /** One name out, with a preposition glued to it: «لمحمود» goes whole, not as a stray «ل». */
+    static String maskOne(String s, String name) {
+        if (s.indexOf(name) < 0) return s;
+        StringBuilder sb = new StringBuilder();
+        int from = 0;
+        while (true) {
+            int at = s.indexOf(name, from);
+            if (at < 0) break;
+            int start = at;
+            if (at > 0) {
+                char p = s.charAt(at - 1);
+                boolean glued = p == 'ل' || p == 'ب';
+                boolean wordStart = at - 1 == 0 || s.charAt(at - 2) == ' ';
+                if (glued && wordStart) start = at - 1;
+            }
+            sb.append(s, from, start).append('…');
+            from = at + name.length();
+        }
+        sb.append(s.substring(from));
+        return sb.toString();
+    }
+
+    /** «…» is where a name was; how many were there is the useful fact, not who they were. */
+    static String countNames(String s) {
+        if (s == null || s.indexOf('…') < 0) return s;
+        int n = 0;
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '…') { n++; continue; }
+            sb.append(c);
+        }
+        String count = n == 1 ? "اسم واحد" : (n == 2 ? "اسمين" : Calc.toArabicDigits("" + n) + " أسماء");
+        // the count goes back where the first name was, so the line still reads as a sentence
+        return replaceFirstWordGap(s, count);
+    }
+
+    /**
+     * The count goes back into the first place a name was, so the line still reads as a sentence:
+     * «بتتكلم مع …» becomes «بتتكلم مع اسم واحد».
+     */
+    private static String replaceFirstWordGap(String original, String count) {
+        int at = original.indexOf('…');
+        if (at < 0) return original;
+        StringBuilder sb = new StringBuilder();
+        boolean used = false;
+        for (int i = 0; i < original.length(); i++) {
+            char c = original.charAt(i);
+            if (c == '…') {
+                if (!used) { sb.append(count); used = true; }
+                continue;
+            }
+            sb.append(c);
+        }
+        return sb.toString();
+    }
+
+    /** A phone number or any long run of digits is a person too. */
+    static String maskNumbers(String s) {
+        if (s == null || s.length() == 0) return s;
+        StringBuilder out = new StringBuilder(s.length());
+        int run = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            boolean digit = (c >= '0' && c <= '9') || (c >= 0x0660 && c <= 0x0669);
+            if (digit) { run++; continue; }
+            if (run >= 7) out.append("رقم");
+            else for (int k = i - run; k < i; k++) out.append(s.charAt(k));
+            run = 0;
+            out.append(c);
+        }
+        if (run >= 7) out.append("رقم");
+        else for (int k = s.length() - run; k < s.length(); k++) out.append(s.charAt(k));
+        return out.toString();
+    }
+}

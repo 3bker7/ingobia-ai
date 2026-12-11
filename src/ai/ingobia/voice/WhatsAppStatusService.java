@@ -45,6 +45,11 @@ public class WhatsAppStatusService extends AccessibilityService {
 
     public static WhatsAppStatusService instance() { return live; }
 
+    /** The last package this service already saw in front, so the report can name it without reading again. */
+    private static String lastFront = "";
+    public static String lastFrontPkg() { return lastFront; }
+    static void noteFront(String pkg) { if (pkg != null && pkg.length() > 0) lastFront = pkg; }
+
     @Override protected void onServiceConnected() {
         super.onServiceConnected();
         live = this;
@@ -258,6 +263,7 @@ public class WhatsAppStatusService extends AccessibilityService {
         if (root == null) { cb.onDone(false, "مفيش شاشة قدامي"); return; }
         final String pkg = root.getPackageName() == null ? "" : root.getPackageName().toString();
         if (pkg.length() == 0) { cb.onDone(false, "مش عارف الشاشة دي بتاعة مين"); return; }
+        noteFront(pkg);
         // the dictionary's hides_tree rows decide whether reading this app is worth trying at all, so an
         // app that hides its screen is never reported to him as an empty screen
         final TreeGate.Verdict gate = gate(pkg, "");
@@ -360,7 +366,9 @@ public class WhatsAppStatusService extends AccessibilityService {
     public String frontPackage() {
         try {
             AccessibilityNodeInfo root = getRootInActiveWindow();
-            return root == null || root.getPackageName() == null ? "" : root.getPackageName().toString();
+            String pkg = root == null || root.getPackageName() == null ? "" : root.getPackageName().toString();
+            noteFront(pkg);
+            return pkg;
         } catch (Throwable t) {
             return "";
         }

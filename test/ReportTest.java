@@ -1,0 +1,113 @@
+import ai.ingobia.voice.Report;
+import ai.ingobia.voice.TreeGate;
+
+/**
+ * The diagnostics report: what it says, and the one thing it must never say — a person.
+ */
+public class ReportTest {
+
+    static int pass = 0, fail = 0;
+
+    static void ok(String what, boolean b) {
+        if (b) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what);
+    }
+
+    static void eq(String what, Object got, Object want) {
+        ok(what + " (got " + got + ", want " + want + ")", got == null ? want == null : got.equals(want));
+    }
+
+    static boolean has(String hay, String needle) { return hay != null && hay.indexOf(needle) >= 0; }
+
+    static Report.Facts sample() {
+        Report.Facts f = new Report.Facts();
+        f.version = "5.23";
+        f.versionCode = 55;
+        f.skin = "ColorOS";
+        f.android = "9";
+        f.serviceOn = true;
+        f.frontPkg = "com.whatsapp";
+        f.frontState = TreeGate.WORTH_TRYING_DOUBT;
+        f.frontSeen = true;
+        f.namesKnown = 3;
+        f.screensMapped = 12;
+        f.logLines = 7;
+        f.dictionary = "القاموس: 272 صف (0 مرفوض) — 6 موثّق، 24 مجتمع، 242 من ذاكرة موديل — بيفتح 0، بيساعد بس 205";
+        StringBuilder log = new StringBuilder();
+        for (int i = 1; i <= 25; i++) log.append("سطر رقم ").append(i).append(" — CODE_").append(i).append('\n');
+        log.append("بتتكلم مع محمود — المفتاح مرفوض\n");
+        log.append("اتصلت بـ 01012345678 — تم\n");
+        log.append("الصوت سمع: اتصل على سارة · CALL\n");
+        f.log = log.toString();
+        java.util.List<String> names = new java.util.ArrayList<String>();
+        names.add("محمود");
+        names.add("سارة");
+        f.knownNames = names;
+        return f;
+    }
+
+    public static void main(String[] a) throws Exception {
+        Report.Facts f = sample();
+        String r = Report.build(f);
+
+        // ---- what it says ----
+        ok("it names itself", has(r, "تقرير إنجوبيا AI"));
+        ok("it carries the version and the code", has(r, "5.23") && has(r, "(55)"));
+        ok("it carries the phone's skin and Android version", has(r, "ColorOS") && has(r, "أندرويد 9"));
+        ok("it says whether the accessibility service is alive", has(r, "خدمة الوصول: شغالة"));
+        ok("it names the last screen and how readable it was", has(r, "com.whatsapp") && has(r, "مقروءة جزئيًا"));
+        ok("it carries the counters", has(r, "أسامي استخدمها التطبيق: ٣") && has(r, "الشاشات المتعلمة: ١٢"));
+        ok("it carries the dictionary line", has(r, "القاموس: 272 صف"));
+        ok("it carries the closing line about what it read", has(r, Report.CLOSING));
+        ok("the closing line is the last line", r.trim().endsWith(Report.CLOSING));
+
+        // ---- and the one thing it must never say ----
+        ok("no contact name survives", !has(r, "محمود"));
+        ok("no other contact name survives", !has(r, "سارة"));
+        ok("no phone number survives", !has(r, "01012345678"));
+        ok("a name is replaced by a count, not by nothing", has(r, "اسم واحد"));
+        ok("nothing is left as a bare ellipsis", !has(r, "…"));
+        ok("what he said is not in the report", !has(r, "اتصل على سارة"));
+        ok("the shape of what he said is kept", has(r, "الصوت سمع: "));
+
+        // ---- exactly the last twenty lines, oldest first ----
+        int numbered = 0;
+        String[] rl = r.split("\n");
+        boolean inLog = false;
+        for (int i = 0; i < rl.length; i++) {
+            if (rl[i].startsWith("آخر ") && rl[i].indexOf("سطر") > 0) { inLog = true; continue; }
+            if (inLog && rl[i].startsWith(Report.CLOSING)) break;
+            if (inLog && rl[i].indexOf(") ") > 0) numbered++;
+        }
+        eq("exactly twenty lines are numbered", numbered, 20);
+        ok("the oldest line of the window is not the first line of the log", !has(r, "سطر رقم 1 — CODE_1"));
+        ok("the newest line is there", has(r, "سطر رقم 25"));
+
+        // ---- a quiet app reports honestly rather than looking broken ----
+        Report.Facts empty = new Report.Facts();
+        empty.version = "5.23";
+        String r2 = Report.build(empty);
+        ok("with nothing seen it says so", has(r2, "مش شفت برنامج قدامي لسه"));
+        ok("with the service off it says so", has(r2, "خدمة الوصول: مقفولة"));
+        ok("with no log it says so", has(r2, "مفيش سطور"));
+        ok("and it still closes with the same line", r2.trim().endsWith(Report.CLOSING));
+
+        // ---- the masker, on the shapes that carry a person ----
+        eq("a name after «مع» is a count", Report.noNames("بتتكلم مع محمود — المفتاح مرفوض"),
+                "بتتكلم مع اسم واحد — المفتاح مرفوض");
+        java.util.List<String> two = new java.util.ArrayList<String>();
+        two.add("سارة");
+        two.add("محمود");
+        eq("two known names are two", Report.noNames("ابعت لـ سارة و قول لمحمود", two),
+                "ابعت لـ اسمين و قول");
+        eq("a number is a word", Report.noNames("اتصلت بـ 01012345678 — تم"), "اتصلت بـ رقم — تم");
+        eq("a line with nobody in it is untouched", Report.noNames("المسار: HOME — تم"), "المسار: HOME — تم");
+
+        System.out.println("---- sample report ----");
+        System.out.println(r);
+        System.out.println("---- end ----");
+        System.out.println("ReportTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}

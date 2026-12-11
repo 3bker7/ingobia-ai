@@ -950,6 +950,62 @@ public class MainActivity extends Activity {
         });
         root.addView(upCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 16));
 
+        // ---- the diagnostics page: one press, one plain report, and nothing read from his other apps
+        LinearLayout diagCard = new LinearLayout(this);
+        diagCard.setOrientation(LinearLayout.VERTICAL);
+        diagCard.setBackground(box(SOFT, 20, LINE));
+        diagCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+        diagCard.addView(label("افحص التطبيق", 14, INK, true));
+        TextView diagHint = label("تقرير واحد بحالة التطبيق — من غير أسامي ولا رسايل ولا كلامك", 12, MUTED, false);
+        diagHint.setPadding(0, dp(2), 0, dp(10));
+        diagCard.addView(diagHint);
+        TextView diagBtn = label("افحص التطبيق", 15, SOFT, true);
+        diagBtn.setGravity(Gravity.CENTER);
+        diagBtn.setBackground(box(INK, 14, 0));
+        diagBtn.setPadding(dp(14), dp(12), dp(14), dp(12));
+        diagCard.addView(diagBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
+        diagOut = label("", 11, MUTED, false);
+        diagOut.setTypeface(Typeface.MONOSPACE);
+        diagOut.setPadding(0, dp(10), 0, 0);
+        diagOut.setTextIsSelectable(true);
+        diagCard.addView(diagOut);
+        LinearLayout diagRow = new LinearLayout(this);
+        diagRow.setOrientation(LinearLayout.HORIZONTAL);
+        diagRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView diagCopy = label("انسخ التقرير", 12, SOFT, true);
+        diagCopy.setGravity(Gravity.CENTER);
+        diagCopy.setBackground(box(INK, 10, 0));
+        diagCopy.setPadding(dp(12), dp(8), dp(12), dp(8));
+        diagCopy.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (lastReport.length() == 0) lastReport = diagnosticsReport();
+                copyToClipboard(lastReport);
+                setStatus("التقرير اتنسخ — ابعته زي ما هو");
+            }
+        });
+        TextView diagSend = label("ابعته", 12, SOFT, true);
+        diagSend.setGravity(Gravity.CENTER);
+        diagSend.setBackground(box(INK, 10, 0));
+        diagSend.setPadding(dp(12), dp(8), dp(12), dp(8));
+        diagSend.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { shareReport(); }
+        });
+        LinearLayout.LayoutParams dp1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        diagRow.addView(diagCopy, dp1);
+        LinearLayout.LayoutParams dp2 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        dp2.leftMargin = dp(8);
+        diagRow.addView(diagSend, dp2);
+        diagCard.addView(diagRow, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 10, 0));
+        diagBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                lastReport = diagnosticsReport();
+                if (diagOut != null) diagOut.setText(lastReport);
+                setStatus("الفحص خلص — التقرير تحت، وتقدر تنسخه أو تبعته");
+                appendLog("فحص: تم");
+            }
+        });
+        root.addView(diagCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
+
         LinearLayout logHead = new LinearLayout(this);
         logHead.setOrientation(LinearLayout.HORIZONTAL);
         logHead.setGravity(Gravity.CENTER_VERTICAL);
@@ -2078,6 +2134,63 @@ public class MainActivity extends Activity {
 
     /** Which walkthrough is on screen, so coming back from Settings updates it instead of leaving it stale. */
     private String walkingThrough;
+
+    private TextView diagOut;
+    private String lastReport = "";
+
+    /**
+     * The report he can send us: one plain text, built from facts this app already holds. It reads no
+     * other app, opens nothing and touches nothing: the screen it names is the last one the accessibility
+     * service already saw, and the names in the log are the app's own record of names it used, taken back
+     * out and replaced by a count.
+     */
+    private String diagnosticsReport() {
+        Report.Facts f = new Report.Facts();
+        try {
+            f.version = Updater.versionName(this);
+            f.versionCode = Updater.versionCode(this);
+            f.skin = OemPath.skin(android.os.Build.MANUFACTURER, android.os.Build.BRAND);
+            f.android = android.os.Build.VERSION.RELEASE == null ? "?" : android.os.Build.VERSION.RELEASE;
+            WhatsAppStatusService svc = WhatsAppStatusService.instance();
+            f.serviceOn = svc != null;
+            f.frontPkg = WhatsAppStatusService.lastFrontPkg();
+            f.frontSeen = f.frontPkg.length() > 0;
+            if (f.frontSeen) {
+                TreeGate.Verdict v = svc != null
+                        ? svc.gate(f.frontPkg, "")
+                        : TreeGate.forApp(Dicts.get(this), f.frontPkg, "", false);
+                f.frontState = v.kind;
+            }
+            f.namesKnown = NameBook.count();
+            f.screensMapped = Maps.count(this);
+            f.logLines = LogBook.size();
+            f.dictionary = Dicts.state();
+            f.log = LogBook.text();
+            f.knownNames = NameBook.all();
+        } catch (Throwable t) {
+            f.log = LogBook.text();
+            f.knownNames = NameBook.all();
+        }
+        return Report.build(f);
+    }
+
+    /** One press, the report leaves as text he can paste anywhere: nothing to hunt for in a folder. */
+    private void shareReport() {
+        if (lastReport.length() == 0) {
+            lastReport = diagnosticsReport();
+            if (diagOut != null) diagOut.setText(lastReport);
+        }
+        try {
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(Intent.EXTRA_SUBJECT, "تقرير إنجوبيا AI");
+            send.putExtra(Intent.EXTRA_TEXT, lastReport);
+            startActivity(Intent.createChooser(send, "ابعت التقرير"));
+        } catch (Throwable t) {
+            copyToClipboard(lastReport);
+            setStatus("مفيش برنامج للإرسال — التقرير اتنسخ بدل ما يتبعت");
+        }
+    }
 
     /**
      * The settings walkthrough for one need, from the dictionary's oem_path rows for this phone's skin:
