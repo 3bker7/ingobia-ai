@@ -258,12 +258,20 @@ public class WhatsAppStatusService extends AccessibilityService {
         if (root == null) { cb.onDone(false, "مفيش شاشة قدامي"); return; }
         final String pkg = root.getPackageName() == null ? "" : root.getPackageName().toString();
         if (pkg.length() == 0) { cb.onDone(false, "مش عارف الشاشة دي بتاعة مين"); return; }
+        // the dictionary's hides_tree rows decide whether reading this app is worth trying at all, so an
+        // app that hides its screen is never reported to him as an empty screen
+        final TreeGate.Verdict gate = gate(pkg, "");
+        if (gate.kind == TreeGate.NOT_WORTH_TRYING) {
+            Trail.add(this, TreeGate.line(gate));
+            cb.onDone(false, gate.sentence);
+            return;
+        }
         final java.util.List<MapBuild.Captured> captured = new java.util.ArrayList<MapBuild.Captured>();
         collect(root, captured, 0);
         AppMap.Screen screen = MapBuild.screen(pkg, "", captured);
         if (screen == null) {
             // two different nothings, said differently: nothing on the screen at all, or not enough to be sure
-            cb.onDone(false, captured.isEmpty() ? Capture.NOTHING : Capture.THIN);
+            cb.onDone(false, captured.isEmpty() ? TreeGate.emptyReading(gate) : Capture.THIN);
             return;
         }
         try {
@@ -311,6 +319,41 @@ public class WhatsAppStatusService extends AccessibilityService {
         try { ok = field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args); } catch (Throwable ignored) { }
         Trail.add(this, "كتبت في البحث (" + nodeId + "): " + (ok ? "تم" : "فشل"));
         return ok ? "" : "مقدرتش أكتب في البحث";
+    }
+
+    /**
+     * What the dictionary says about reading this app's screen on this phone: read it, read it with
+     * doubt, or do not read it. The app's own name is used when the caller does not have it, and whether
+     * the app carries a Flutter runtime is checked here because it is the one generic condition that can
+     * be answered without opening the app.
+     */
+    public TreeGate.Verdict gate(String pkg, String appName) {
+        String label = appName == null || appName.length() == 0 ? appLabel(pkg) : appName;
+        return TreeGate.forApp(Dicts.get(this), pkg, label, flutter(pkg));
+    }
+
+    /** The name on the icon, so the row can be found by name when the package is not in the table. */
+    private String appLabel(String pkg) {
+        try {
+            android.content.pm.PackageManager pm = getPackageManager();
+            android.content.pm.ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
+            CharSequence l = pm.getApplicationLabel(ai);
+            return l == null ? "" : l.toString();
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** Whether the installed app carries Flutter's runtime. Cheap, and it is a real answer, not a guess. */
+    private boolean flutter(String pkg) {
+        try {
+            android.content.pm.ApplicationInfo ai = getPackageManager().getApplicationInfo(pkg, 0);
+            if (ai.nativeLibraryDir == null) return false;
+            String[] libs = new java.io.File(ai.nativeLibraryDir).list();
+            if (libs == null) return false;
+            for (int i = 0; i < libs.length; i++) if (libs[i].indexOf("flutter") >= 0) return true;
+        } catch (Throwable ignored) { }
+        return false;
     }
 
     /** The package in front, or "" when there is no screen. */
@@ -377,6 +420,14 @@ public class WhatsAppStatusService extends AccessibilityService {
     public void selfExplore(final String pkg, final String appName, final String dest, final Callback cb) {
         if (exploring || walking) { cb.onDone(false, "فيه حاجة شغالة بالفعل"); return; }
         if (!selfExploreOn(this)) { cb.onDone(false, "التعلم لوحده مقفول من الإعدادات"); return; }
+        // walking an app whose screen it cannot see would be eight blind taps, so the gate stops it first
+        final TreeGate.Verdict gate = gate(pkg, appName);
+        if (gate.kind == TreeGate.NOT_WORTH_TRYING) {
+            Trail.add(this, "التعلم الذاتي ملغي: " + TreeGate.line(gate));
+            cb.onDone(false, gate.sentence);
+            return;
+        }
+        if (gate.kind == TreeGate.WORTH_TRYING_DOUBT) Trail.add(this, "التعلم الذاتي بتحفّظ: " + TreeGate.line(gate));
         exploring = true;
         explorePkg = pkg == null ? "" : pkg;
         exploreDest = dest == null ? "" : dest;
