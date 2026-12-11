@@ -313,7 +313,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     scheduleRetry(300);
                     return;
                 }
-                // the four that create something: the resolved time is spoken and a confirmation comes next
+                // the four that create something: one screen with the resolved time, then it completes
+                try {
+                    startActivity(ConfirmAssist.intent(this, answer.confirm, answer.kind, answer.at, Clock.text(said)));
+                } catch (Throwable ignored) { }
                 setNote(answer.confirm);
                 Speak.say(this, answer.confirm);
                 Trail.add(this, "المساعد محتاج تأكيد: " + answer.confirm);

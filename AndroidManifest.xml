@@ -54,6 +54,10 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Material.Light.NoActionBar" />
         <activity
+            android:name=".ConfirmAssist"
+            android:exported="false"
+            android:excludeFromRecents="true" />
+        <activity
             android:name=".ChooseNext"
             android:exported="false"
             android:excludeFromRecents="true" />
@@ -132,4 +136,6 @@
                 android:resource="@xml/accessibility_service_config" />
         </service>
     </application>
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
 </manifest>
