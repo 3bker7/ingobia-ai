@@ -151,6 +151,22 @@ public final class Providers {
         return "model=" + model + " · stream=لا · رسايل=1 · max_tokens=" + (lean ? "مش مبعوت" : "64") + " · temperature=" + (lean ? "مش مبعوت" : "0.2");
     }
 
+    /**
+     * An error code is shown only when it looks like a code: lowercase letters, digits-free, short.
+     * Every real code («model_not_found», «rate_limit_exceeded») passes; anything key-shaped does not.
+     */
+    public static String cleanCode(String code) {
+        if (code == null) return "";
+        String c = code.trim();
+        if (c.length() == 0 || c.length() > 40) return "";
+        for (int i = 0; i < c.length(); i++) {
+            char ch = c.charAt(i);
+            boolean plain = (ch >= 'a' && ch <= 'z') || ch == '_' || ch == '.' || ch == '-';
+            if (!plain) return "";      // a digit or a capital means it could be a key fragment
+        }
+        return c;
+    }
+
     /** The provider's own error code, when it gives one, without its text. */
     public static String errorCode(String body) {
         try {
@@ -163,7 +179,7 @@ public final class Providers {
             if (err == null) return "";
             String code = Json.str(err, "code", "");
             if (code.length() == 0) code = Json.str(err, "status", "");
-            return code;
+            return cleanCode(code);  // a code field can be abused too: only plain lowercase identifiers pass
         } catch (Throwable t) {
             return "";
         }
@@ -202,7 +218,8 @@ public final class Providers {
 
     /** One place that turns the saved provider id and base into the provider every caller uses. */
     public static Provider resolve(String id, String base) {
-        if ("custom".equals(id) && base != null && base.trim().length() > 0) {
+        // a base he typed is itself the decision: whatever chip is selected, that URL is what he wants
+        if (base != null && base.trim().length() > 0) {
             return new Provider("custom", "آخر", normalizeBase(base), "openai", true);
         }
         return byId(id);

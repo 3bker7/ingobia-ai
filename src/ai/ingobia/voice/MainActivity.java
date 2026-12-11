@@ -140,7 +140,24 @@ public class MainActivity extends Activity {
         keyDot = dot;
         dot.setPadding(0, 0, dp(8), 0);
         dot.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { setStatus(keyDotWhy); }
+            public void onClick(View v) {
+                setStatus(keyDotWhy);
+                // the same safe detail as «تشخيص»: status and provider code, never any key text
+                final String id = getSharedPreferences("ingobia", MODE_PRIVATE).getString("cloud_provider", "groq");
+                final String base = getSharedPreferences("ingobia", MODE_PRIVATE).getString("cloud_base", "");
+                final String model = getSharedPreferences("ingobia", MODE_PRIVATE).getString("cloud_model", "");
+                new Thread(new Runnable() {
+                    public void run() {
+                        final Cloud.Result r = Cloud.diagnose(MainActivity.this, Providers.resolve(id, base), model, KeyVault.load(MainActivity.this));
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                Trail.add(MainActivity.this, "المفتاح: " + r.text);
+                                setStatus(r.text);
+                            }
+                        });
+                    }
+                }).start();
+            }
         });
         header.addView(dot);
         header.addView(label("المفتاح", 13, MUTED, false), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -496,6 +513,7 @@ public class MainActivity extends Activity {
         // a changed key or base means the old list is not his provider's list any more
         android.text.TextWatcher stale = new android.text.TextWatcher() {
             public void afterTextChanged(android.text.Editable e) {
+                if (selfEdit) return;      // the app clearing the field after a save is not a new key
                 models.clear();
                 getSharedPreferences("ingobia", MODE_PRIVATE).edit().remove("cloud_models").commit();
                 modelLine.setText("الموديل: هات القايمة تاني بعد ما تغيّر المفتاح أو العنوان");
@@ -545,6 +563,12 @@ public class MainActivity extends Activity {
                             public void run() {
                                 getModels.setEnabled(true);
                                 result("هات الموديلات", r.ok ? "جاب الموديلات" : r.text);
+                                if (r.ok) {
+                                    // a list that came back is the proof: the chip must not stay red after it
+                                    chip(keyDot, "المفتاح: شغال", GOOD);
+                                    getSharedPreferences("ingobia", MODE_PRIVATE).edit()
+                                            .putLong("key_ok_at", System.currentTimeMillis()).commit();
+                                }
                                 if (!r.ok) {
                                     // the reason belongs on the card, not only in the log under it
                                     modelLine.setText("الموديل: مفيش — " + r.text);
@@ -568,7 +592,9 @@ public class MainActivity extends Activity {
                                 getSharedPreferences("ingobia", MODE_PRIVATE).edit()
                                         .putString("cloud_models", all.toString()).commit();
                                 if (keyField.getText().toString().trim().length() > 0 && KeyVault.save(MainActivity.this, key)) {
+                                    selfEdit = true;
                                     keyField.setText("");
+                                    selfEdit = false;
                                     cloudMsg.setText(cloudMsg.getText() + " · المفتاح اتخزن مشفر");
                                     checkKeyDot(keyDot);
                                     boolean told = getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("key_notice_shown", false);
@@ -981,6 +1007,7 @@ public class MainActivity extends Activity {
             chip(dot, "المفتاح: مفيش نت", MUTED);
             return;
         }
+        long okAt = getSharedPreferences("ingobia", MODE_PRIVATE).getLong("key_ok_at", 0);
         if (KeyVault.load(this).length() == 0) {
             chip(dot, "مفيش مفتاح", MUTED);
             return;
@@ -997,8 +1024,18 @@ public class MainActivity extends Activity {
                 final Cloud.Result r = Cloud.listModels(MainActivity.this, provider(id, base), KeyVault.load(MainActivity.this));
                 runOnUiThread(new Runnable() {
                     public void run() {
-                        keyDotWhy = r.ok ? "شغال" : (r.text == null || r.text.length() == 0 ? "المفتاح مرفوض" : r.text);
-                        chip(dot, r.ok ? "المفتاح: شغال" : "المفتاح: مرفوض", r.ok ? GOOD : BAD);
+                        long ok = getSharedPreferences("ingobia", MODE_PRIVATE).getLong("key_ok_at", 0);
+                        boolean fresh = ok > 0 && System.currentTimeMillis() - ok < 30 * 60 * 1000L;
+                        if (r.ok || fresh) {
+                            // a fetch that succeeded a moment ago outranks a probe that failed now
+                            keyDotWhy = r.ok ? "شغال" : "شغال — آخر قايمة رجعت، والفحص ده فشل: " + r.text;
+                            chip(dot, "المفتاح: شغال", GOOD);
+                            if (r.ok) getSharedPreferences("ingobia", MODE_PRIVATE).edit()
+                                    .putLong("key_ok_at", System.currentTimeMillis()).commit();
+                        } else {
+                            keyDotWhy = r.text == null || r.text.length() == 0 ? "المفتاح مرفوض" : r.text;
+                            chip(dot, "المفتاح: مرفوض", BAD);
+                        }
                         Trail.add(MainActivity.this, "المفتاح: " + keyDotWhy);
                     }
                 });
@@ -1292,7 +1329,7 @@ public class MainActivity extends Activity {
     /** Saves what he typed so the rest of the app uses it, not only the screen that is open. */
     private void saveCloud(String id, String base, String model) {
         android.content.SharedPreferences.Editor e = getSharedPreferences("ingobia", MODE_PRIVATE).edit();
-        e.putString("cloud_provider", id);
+        e.putString("cloud_provider", base != null && base.trim().length() > 0 ? "custom" : id);
         if (base != null) e.putString("cloud_base", Providers.normalizeBase(base));
         if (model != null && model.trim().length() > 0) e.putString("cloud_model", model.trim());
         e.commit();
@@ -1369,6 +1406,9 @@ public class MainActivity extends Activity {
             }
         }, 6000L);
     }
+
+    /** True while the app is the one changing a field, so its own edits do not look like his. */
+    private boolean selfEdit;
 
     private long pressedAt;
     private void press(String what) {

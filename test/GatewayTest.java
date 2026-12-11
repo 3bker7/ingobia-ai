@@ -29,6 +29,8 @@ public class GatewayTest {
         Providers.Provider saved = Providers.resolve("custom", gw);
         t((gw + "/models").equals(saved.modelsUrl()), "resolve: a saved base gives an absolute models URL");
         t((gw + "/chat/completions").equals(saved.chatUrl()), "resolve: a saved base gives an absolute chat URL");
+        t((gw + "/models").equals(Providers.resolve("groq", gw).modelsUrl()),
+                "resolve: a typed base wins over a selected chip, so the chip cannot probe the wrong provider");
         t(Providers.resolve("custom", "").chatUrl().startsWith("http") == false,
                 "resolve: no base means no absolute URL, which is why the base must be saved");
 
@@ -63,7 +65,9 @@ public class GatewayTest {
 
         // a provider error object: the code always, the message only when it is safe
         String errBody = "{\"error\":{\"code\":\"model_not_found\",\"message\":\"model auto does not exist\"}}";
-        t("model_not_found".equals(Providers.errorCode(errBody)), "diag: the provider's code is read");
+        t("model_not_found".equals(Providers.errorCode(errBody)), "diag: the provider's code is read -> " + Providers.errorCode(errBody));
+        t(Providers.errorCode("{\"error\":{\"code\":\"sk-gw-abc123\"}}").length() == 0,
+                "diag: a key-shaped code is not shown");
         t(Providers.clean(Providers.detailOf(errBody)).contains("does not exist"), "diag: a safe message is shown");
         String leak = "{\"error\":{\"code\":\"x\",\"message\":\"bad key AIzaSyD-1234567890abcdef\"}}";
         t(Providers.clean(Providers.detailOf(leak)).length() == 0, "diag: a message with a key is not shown");
