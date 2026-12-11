@@ -2190,6 +2190,7 @@ public class MainActivity extends Activity {
                         : TreeGate.forApp(Dicts.get(this), f.frontPkg, "", false);
                 f.frontState = v.kind;
             }
+            f.serviceUp = Alive.upLine(System.currentTimeMillis());
             f.namesKnown = NameBook.count();
             f.screensMapped = Maps.count(this);
             f.logLines = SafeLog.count();

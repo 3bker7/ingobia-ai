@@ -35,6 +35,8 @@ public final class Report {
         public int namesKnown;
         public int screensMapped;
         public int logLines;
+        /** How long the listening part has been up, or how long it has been down. */
+        public String serviceUp = "";
         public String dictionary = "";
         /**
          * The codes and states the app recorded for itself (SafeLog). Not his log: that one stays on his
@@ -53,6 +55,7 @@ public final class Report {
         sb.append("الإصدار: ").append(f.version).append(" (").append(f.versionCode).append(")\n");
         sb.append("التليفون: ").append(f.skin.length() > 0 ? f.skin : "مش معروف").append(" · أندرويد ").append(f.android).append('\n');
         sb.append("خدمة الوصول: ").append(f.serviceOn ? "شغالة" : "مقفولة").append('\n');
+        if (f.serviceUp != null && f.serviceUp.length() > 0) sb.append(f.serviceUp).append('\n');
         sb.append("آخر شاشة شفتها: ").append(frontLine(f)).append('\n');
         sb.append("أسامي استخدمها التطبيق: ").append(Calc.toArabicDigits("" + f.namesKnown)).append('\n');
         sb.append("الشاشات المتعلمة: ").append(Calc.toArabicDigits("" + f.screensMapped)).append('\n');

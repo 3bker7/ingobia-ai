@@ -2,6 +2,7 @@ package ai.ingobia.voice;
 
 import android.accessibilityservice.AccessibilityService;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -53,9 +54,18 @@ public class WhatsAppStatusService extends AccessibilityService {
     @Override protected void onServiceConnected() {
         super.onServiceConnected();
         live = this;
+        // how long it has been up is a fact the report carries, and a stop is never silent
+        Alive.start(System.currentTimeMillis());
+        Trail.add(this, "خدمة الوصول اشتغلت — الساعة " + Alive.clock(System.currentTimeMillis()));
     }
 
     @Override public void onDestroy() {
+        long now = System.currentTimeMillis();
+        Alive.stop(now, "DESTROYED");
+        Trail.add(this, "خدمة الوصلت وقفت — الساعة " + Alive.clock(now));
+        SafeLog.add("SERVICE", "STOPPED", "DESTROYED");
+        // the one thing the app can do about it: say it, and leave one press to come back
+        noticeStopped(now);
         if (live == this) live = null;
         running = false;
         handler.removeCallbacksAndMessages(null);
@@ -64,6 +74,44 @@ public class WhatsAppStatusService extends AccessibilityService {
     }
 
     @Override public void onInterrupt() { }
+
+    /**
+     * The notification that says the service stopped, with the phone's own settings screen behind it. Android
+     * does not let a dead accessibility service start itself again, so the honest thing is one press, not a
+     * silent restart loop.
+     */
+    private void noticeStopped(long now) {
+        try {
+            android.app.NotificationManager nm =
+                    (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            String channel = "ingobia_alive";
+            if (Build.VERSION.SDK_INT >= 26) {
+                android.app.NotificationChannel ch = new android.app.NotificationChannel(
+                        channel, "حالة الخدمة", android.app.NotificationManager.IMPORTANCE_HIGH);
+                nm.createNotificationChannel(ch);
+            }
+            android.content.Intent open = new android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS);
+            open.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            android.app.PendingIntent pi = android.app.PendingIntent.getActivity(this, 71, open,
+                    android.app.PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0));
+            String text = Alive.stopSentence(now);
+            // when this phone's own battery management is the likely killer, say so and give the path
+            String skin = OemPath.skin(Build.MANUFACTURER, Build.BRAND);
+            if (skin.length() > 0) text = text + "\n" + Alive.batterySentence(Dicts.get(this), skin, "إنجوبيا AI", now);
+            android.app.Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                    ? new android.app.Notification.Builder(this, channel)
+                    : new android.app.Notification.Builder(this);
+            b.setSmallIcon(android.R.drawable.stat_notify_error)
+                    .setContentTitle(Alive.STOPPED_TITLE)
+                    .setContentText(text)
+                    .setStyle(new android.app.Notification.BigTextStyle().bigText(text))
+                    .setContentIntent(pi)
+                    .setAutoCancel(true)
+                    .setOngoing(false);
+            nm.notify(4212, b.build());
+        } catch (Throwable ignored) { }
+    }
 
     @Override public void onAccessibilityEvent(android.view.accessibility.AccessibilityEvent event) { }
 
