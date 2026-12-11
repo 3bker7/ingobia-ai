@@ -134,29 +134,6 @@ public class Home extends Activity implements VoiceEngine.Listener {
 
         LinearLayout dlRow = new LinearLayout(this);
         dlRow.setOrientation(LinearLayout.HORIZONTAL);
-        skip = new TextView(this);
-        skip.setText("لأ");
-        skip.setTextSize(26);
-        skip.setTextColor(INK);
-        skip.setGravity(Gravity.CENTER);
-        GradientDrawable sg = new GradientDrawable();
-        sg.setShape(GradientDrawable.RECTANGLE);
-        sg.setCornerRadius(dp(20));
-        sg.setColor(0xFFE7DFCF);
-        skip.setBackground(sg);
-        skip.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                setStatus("مش هنزّل");
-                Speak.say(Home.this, "مفيش تنزيل");
-                if (action != null) action.setVisibility(View.GONE);
-                if (skip != null) skip.setVisibility(View.GONE);
-            }
-        });
-        skip.setVisibility(View.GONE);
-        LinearLayout.LayoutParams skp = new LinearLayout.LayoutParams(0, dp(84), 1f);
-        skp.rightMargin = dp(10);
-        dlRow.addView(skip, skp);
-
         stop = new TextView(this);
         stop.setText("وقف");
         stop.setTextSize(26);
@@ -322,9 +299,12 @@ public class Home extends Activity implements VoiceEngine.Listener {
     }
 
     private void showDownload() {
-        setStatus("الحزمة 30.7 ميجا — مرة واحدة بس");
-        if (action != null) action.setVisibility(View.VISIBLE);
-        if (skip != null) skip.setVisibility(View.VISIBLE);
+        boolean partial = Pack.sizeOnDisk(this) > 0;
+        setStatus(partial ? "نزّل 7 من 30.7 ميجا — هيكمّل" : "الحزمة 30.7 ميجا — مرة واحدة بس");
+        if (action != null) {
+            action.setText(partial ? "كمّل" : "نزّل");
+            action.setVisibility(View.VISIBLE);
+        }
         if (stop != null) stop.setVisibility(View.GONE);
         Speak.say(this, "الحزمة تلاتين ميجا، مرة واحدة بس");
     }
@@ -338,7 +318,6 @@ public class Home extends Activity implements VoiceEngine.Listener {
         setStatus("بنزّل 0%");
         Speak.say(this, "بنزل");
         if (stop != null) stop.setVisibility(View.VISIBLE);
-        if (skip != null) skip.setVisibility(View.GONE);
         new Thread(new Runnable() {
             public void run() {
                 final long started = System.currentTimeMillis();
@@ -384,10 +363,14 @@ public class Home extends Activity implements VoiceEngine.Listener {
                                             });
                                         }
                                     }).start();
+                                } else if (message != null && message.contains("وقفت")) {
+                                    setStatus("واقف");
+                                    Speak.say(Home.this, "وقفت");
+                                    showDownload();
                                 } else {
                                     setStatus("محتاج نت");
                                     Speak.say(Home.this, "محتاج نت");
-                                    if (action != null) action.setVisibility(View.VISIBLE);
+                                    showDownload();
                                 }
                             }
                         });
