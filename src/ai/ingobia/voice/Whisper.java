@@ -4,6 +4,7 @@ package ai.ingobia.voice;
 public final class Whisper {
 
     private static boolean loaded;
+    private static String lastError = "";
 
     private Whisper() { }
 
@@ -12,13 +13,19 @@ public final class Whisper {
         try {
             System.loadLibrary("ingobia_whisper");
             loaded = true;
+            lastError = "";
         } catch (Throwable t) {
             loaded = false;
+            String m = t.getMessage();
+            lastError = t.getClass().getSimpleName() + (m == null ? "" : ": " + m);
         }
         return loaded;
     }
 
     public static boolean available() { return load(); }
+
+    /** Why the engine would not load, in the words the log needs. */
+    public static String lastError() { return lastError == null ? "" : lastError; }
 
     private static String openedPath;
 

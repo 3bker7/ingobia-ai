@@ -143,6 +143,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     public void onPartial(String text) { }
 
+    public void onStage(String stage) { }
+
     public void onProblem(String message) {
         if (!running) return;
         hardErrors++;

@@ -29,6 +29,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
 
     private TextView status;
     private TextView heard;
+    private TextView diag;
     private TextView action;
     private TextView skip;
     private TextView stop;
@@ -171,6 +172,14 @@ public class Home extends Activity implements VoiceEngine.Listener {
         heard.setGravity(Gravity.CENTER);
         root.addView(heard);
 
+        diag = new TextView(this);
+        diag.setText("");
+        diag.setTextSize(15);
+        diag.setTextColor(MUTED);
+        diag.setGravity(Gravity.CENTER);
+        diag.setPadding(0, dp(6), 0, 0);
+        root.addView(diag);
+
         sc.addView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return sc;
     }
@@ -231,19 +240,30 @@ public class Home extends Activity implements VoiceEngine.Listener {
     public void onPartial(String text) { heard.setText(text); }
 
     public void onProblem(String message) {
-        setStatus(shorten(message));
+        setStatus(shortLine(message));
         heard.setText("");
+        Trail.add(this, "السماع: " + (message == null ? "بدون رسالة" : message));
     }
 
-    /** Nothing on the home screen may be a paragraph. */
-    private String shorten(String m) {
-        if (m == null) return "حصلت مشكلة";
-        if (m.contains("الحزمة")) return "محتاج ننزّل الحزمة";
-        if (m.contains("نت")) return "محتاج نت";
-        if (m.contains("استنى")) return "استنى";
-        if (m.contains("سامع")) return "مش سامعك";
-        if (m.length() > 18) return "حصلت مشكلة";
-        return m;
+    /** What the engine is doing right now, under the line it heard. */
+    public void onStage(String stage) {
+        if (diag != null) diag.setText(stage == null ? "" : stage);
+    }
+
+    /**
+     * Nothing on the home screen may be a paragraph, and nothing may be a shrug either: every line
+     * says what actually went wrong. The full sentence goes to the log behind «ادخل جوا».
+     */
+    private String shortLine(String m) {
+        if (m == null || m.trim().length() == 0) return "البرنامج ماردّش — دوس تاني";
+        String t = m.trim();
+        if (t.contains("الحزمة")) return "الحزمة فيها مشكلة";
+        if (t.contains("المكتبة") || t.contains("الموديل")) return "الموديل مش شغال";
+        if (t.contains("المايك") || t.contains("ميكروفون")) return t.length() > 24 ? "مش لاقي المايك" : t;
+        if (t.contains("سامع")) return "مش سامعك";
+        if (t.contains("استنى")) return "استنى";
+        if (t.contains("نت")) return "محتاج نت";
+        return t.length() > 24 ? t.substring(0, 24) : t;
     }
 
     public void onResults(List<String> candidates) {

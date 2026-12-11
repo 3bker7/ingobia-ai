@@ -16,33 +16,62 @@ public final class Shortcuts {
         public Step(boolean o, String m) { opened = o; message = m; }
     }
 
-    /** Manufacturer autostart screens, most common first. Each is tried by its real component name. */
+    /**
+     * Manufacturer autostart screens. The phone's own family is tried first: some phones carry another
+     * brand's settings package as well, and opening that one shows a screen that does not belong there.
+     * Row: {family, label, package, activity}.
+     */
     private static final String[][] AUTOSTART = {
             // OPPO / realme / ColorOS
-            {"أوبو (ColorOS)", "com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
-            {"أوبو (ColorOS)", "com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"},
-            {"أوبو (ColorOS)", "com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"},
-            {"أوبو (ColorOS)", "com.coloros.oppoguardelf", "com.coloros.powermanager.fuelgaue.PowerUsageModelActivity"},
+            {"oppo", "ColorOS", "com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+            {"oppo", "ColorOS", "com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"},
+            {"oppo", "ColorOS", "com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"},
+            {"oppo", "ColorOS", "com.coloros.oppoguardelf", "com.coloros.powermanager.fuelgaue.PowerUsageModelActivity"},
+            {"oppo", "ColorOS", "com.coloros.safecenter", "com.coloros.safecenter.permission.PermissionManagerActivity"},
             // Xiaomi / Redmi / POCO
-            {"شاومي (MIUI)", "com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+            {"xiaomi", "MIUI", "com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
             // Huawei / Honor
-            {"هواوي", "com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
-            {"هواوي", "com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"},
+            {"huawei", "EMUI", "com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+            {"huawei", "EMUI", "com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"},
             // vivo / iQOO
-            {"فيفو", "com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
-            {"فيفو", "com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"},
+            {"vivo", "Funtouch", "com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+            {"vivo", "Funtouch", "com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"},
             // OnePlus
-            {"ون بلس", "com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"},
+            {"oneplus", "OxygenOS", "com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"},
             // Samsung
-            {"سامسونج", "com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"},
-            {"سامسونج", "com.samsung.android.sm", "com.samsung.android.sm.ui.battery.BatteryActivity"},
+            {"samsung", "One UI", "com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"},
+            {"samsung", "One UI", "com.samsung.android.sm", "com.samsung.android.sm.ui.battery.BatteryActivity"},
             // Meizu
-            {"ميزو", "com.meizu.safe", "com.meizu.safe.permission.SmartBGActivity"},
-            // Asus / Nokia / Lenovo / Letv
-            {"أسوس", "com.asus.mobilemanager", "com.asus.mobilemanager.autostart.AutoStartActivity"},
-            {"لينوفو", "com.lenovo.security", "com.lenovo.security.purebackground.PureBackgroundActivity"},
-            {"ليت في", "com.letv.android.letvsafe", "com.letv.android.letvsafe.AutobootManageActivity"},
+            {"meizu", "Flyme", "com.meizu.safe", "com.meizu.safe.permission.SmartBGActivity"},
+            // Asus / Lenovo / Letv
+            {"asus", "Asus", "com.asus.mobilemanager", "com.asus.mobilemanager.autostart.AutoStartActivity"},
+            {"lenovo", "Lenovo", "com.lenovo.security", "com.lenovo.security.purebackground.PureBackgroundActivity"},
+            {"letv", "Letv", "com.letv.android.letvsafe", "com.letv.android.letvsafe.AutobootManageActivity"},
     };
+
+    /** The phone's own family, from what the system reports. */
+    static String family() {
+        String m = (Build.MANUFACTURER == null ? "" : Build.MANUFACTURER).toLowerCase();
+        String b = (Build.BRAND == null ? "" : Build.BRAND).toLowerCase();
+        String s = m + " " + b;
+        if (s.contains("oppo") || s.contains("realme")) return "oppo";
+        if (s.contains("oneplus")) return "oneplus";
+        if (s.contains("xiaomi") || s.contains("redmi") || s.contains("poco")) return "xiaomi";
+        if (s.contains("huawei") || s.contains("honor")) return "huawei";
+        if (s.contains("vivo") || s.contains("iqoo")) return "vivo";
+        if (s.contains("samsung")) return "samsung";
+        if (s.contains("meizu")) return "meizu";
+        if (s.contains("asus")) return "asus";
+        if (s.contains("lenovo") || s.contains("motorola")) return "lenovo";
+        if (s.contains("letv")) return "letv";
+        return "";
+    }
+
+    /** The written route, for when no screen opens or the screen does not hold the switch. */
+    public static String manualAutostart() {
+        return "الإعدادات › التطبيقات › إدارة التطبيقات › إنجوبيا AI › «التشغيل التلقائي» = شغال، "
+                + "و«السماح بالنشاط في الخلفية» = شغال";
+    }
 
     private Shortcuts() { }
 
@@ -101,20 +130,33 @@ public final class Shortcuts {
                 "مش قادر أفتح إمكانية الوصول — الإعدادات › إمكانية الوصول › إنجوبيا AI");
     }
 
-    /** Tries every known autostart screen; returns the first that actually opened. */
+    /**
+     * Tries the phone's own autostart screen first, then the others. It only says a screen opened when
+     * a component really resolved and started, and it never claims a brand it did not open.
+     */
     public static Step autostart(Context c) {
-        for (int i = 0; i < AUTOSTART.length; i++) {
-            try {
-                Intent intent = new Intent();
-                intent.setComponent(new ComponentName(AUTOSTART[i][1], AUTOSTART[i][2]));
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                if (intent.resolveActivity(c.getPackageManager()) == null) continue;
-                c.startActivity(intent);
-                return new Step(true, "فتحت شاشة التشغيل التلقائي بتاعة " + AUTOSTART[i][0] + " — شغّل إنجوبيا AI");
-            } catch (Throwable ignored) { }
+        String mine = family();
+        // two passes: the phone's own family first, then everything else
+        for (int pass = 0; pass < 2; pass++) {
+            for (int i = 0; i < AUTOSTART.length; i++) {
+                boolean same = mine.length() > 0 && mine.equals(AUTOSTART[i][0]);
+                if (pass == 0 && !same) continue;
+                if (pass == 1 && same) continue;
+                try {
+                    Intent intent = new Intent();
+                    intent.setComponent(new ComponentName(AUTOSTART[i][2], AUTOSTART[i][3]));
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    if (intent.resolveActivity(c.getPackageManager()) == null) continue;
+                    c.startActivity(intent);
+                    if (same) {
+                        return new Step(true, "فتحت شاشة التشغيل التلقائي — شغّل إنجوبيا AI");
+                    }
+                    // it opened, but it is not this phone's own screen: say that instead of a brand name
+                    return new Step(true, "فتحت شاشة إعدادات — لو مش شاشة التشغيل التلقائي اللي فيها إنجوبيا AI، "
+                            + "ارجع واستخدم الطريق اليدوي: " + manualAutostart());
+                } catch (Throwable ignored) { }
+            }
         }
-        return new Step(false, "تليفونك مش بيفتح شاشة التشغيل التلقائي من برّه. الطريق اليدوي: "
-                + "الإعدادات › التطبيقات › إدارة التطبيقات › إنجوبيا AI › «التشغيل التلقائي» = شغال، "
-                + "و«السماح بالنشاط في الخلفية» = شغال، وبعدين في شاشة التطبيقات الأخيرة اقفل كارت إنجوبيا.");
+        return new Step(false, "تليفونك مش بيفتح شاشة التشغيل التلقائي من برّه. الطريق اليدوي: " + manualAutostart());
     }
 }

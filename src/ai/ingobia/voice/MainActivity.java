@@ -36,6 +36,8 @@ public class MainActivity extends Activity {
 
     private TextView statusView;
     private TextView logView;
+    private TextView logAll;
+    private boolean logOpen;
     private TextView permView;
     private TextView langButton;
     private TextView engineView;
@@ -66,7 +68,7 @@ public class MainActivity extends Activity {
         String trail = Trail.read(this);
         if (trail.length() > 0) {
             logBuf.append(trail);
-            if (logView != null) logView.setText(logBuf.toString());
+            renderLog();
         }
         askPermissions();
         setStatus("جاهز");
@@ -418,7 +420,24 @@ public class MainActivity extends Activity {
         });
         root.addView(upCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 16));
 
-        root.addView(label("آخر الخطوات", 12, MUTED, true));
+        LinearLayout logHead = new LinearLayout(this);
+        logHead.setOrientation(LinearLayout.HORIZONTAL);
+        logHead.setGravity(Gravity.CENTER_VERTICAL);
+        TextView logTitle = label("آخر الأخطاء", 13, INK, true);
+        logHead.addView(logTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        logAll = label("كل اللوج", 12, SOFT, true);
+        logAll.setGravity(Gravity.CENTER);
+        logAll.setBackground(box(INK, 10, 0));
+        logAll.setPadding(dp(12), dp(8), dp(12), dp(8));
+        logAll.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                logOpen = !logOpen;
+                if (logAll != null) logAll.setText(logOpen ? "أقل" : "كل اللوج");
+                renderLog();
+            }
+        });
+        logHead.addView(logAll);
+        root.addView(logHead);
         logView = label("", 11, MUTED, false);
         logView.setTypeface(Typeface.MONOSPACE);
         logView.setPadding(0, dp(6), 0, 0);
@@ -543,8 +562,27 @@ public class MainActivity extends Activity {
     private void appendLog(String s) {
         logBuf.insert(0, s + "\n");
         String all = logBuf.toString();
-        if (all.length() > 1200) all = all.substring(0, 1200);
-        if (logView != null) logView.setText(all);
+        if (all.length() > 2000) all = all.substring(0, 2000);
+        renderLog();
+    }
+
+    /** Two lines by default: the newest reason first. «كل اللوج» opens the rest. */
+    private void renderLog() {
+        if (logView == null) return;
+        String all = logBuf.toString();
+        if (logOpen) {
+            logView.setText(all);
+            return;
+        }
+        String[] lines = all.split("\n");
+        StringBuilder sb = new StringBuilder();
+        int shown = 0;
+        for (int i = 0; i < lines.length && shown < 2; i++) {
+            if (lines[i].trim().length() == 0) continue;
+            sb.append(lines[i]).append('\n');
+            shown++;
+        }
+        logView.setText(sb.toString().trim());
     }
 
     private void checkUpdate(final TextView btn, final TextView info) {
@@ -974,6 +1012,10 @@ public class MainActivity extends Activity {
                 st = Shortcuts.battery(this);
             } else if ("auto".equals(key)) {
                 st = Shortcuts.autostart(this);
+                if (st != null && !stateOf("auto")) {
+                    // still off after the screen: the written route stays on screen instead of "opened"
+                    st = new Shortcuts.Step(st.opened, st.message + "\nالطريق اليدوي: " + Shortcuts.manualAutostart());
+                }
             }
             if (st != null) {
                 settingsMsg.setText(st.message);

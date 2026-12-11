@@ -25,6 +25,8 @@ public class VoiceEngine {
         void onResults(List<String> candidates);
         void onProblem(String message);
         void onPartial(String text);
+        /** What the engine is doing right now, in plain words, for the line under the microphone. */
+        void onStage(String stage);
     }
 
     private final Context ctx;
@@ -217,13 +219,23 @@ public class VoiceEngine {
         if (whisperFailures >= 2 && Pack.modelFile(ctx).lastModified() != failedPackAt) {
             whisperFailures = 0;   // the pack was downloaded or repaired: give the model another go
         }
-        if (whisperFailures < 2 && whisperUsable(ctx)) {
+        boolean havePack = Pack.ready(ctx);
+        boolean haveLib = Whisper.available();
+        if (whisperFailures < 2 && havePack && haveLib) {
             startWhisper();
             return;
         }
         if (!allowGoogle(ctx)) {
             listener.onListening(false);
-            listener.onProblem("محتاج ننزّل الحزمة");
+            if (!haveLib) {
+                Trail.add(ctx, "المكتبة مش موجودة — " + Whisper.lastError());
+                listener.onProblem("الموديل مش قادر يشتغل");
+            } else if (!havePack) {
+                listener.onProblem("محتاج ننزّل الحزمة");
+            } else {
+                Trail.add(ctx, "الموديل فشل " + whisperFailures + " مرات — مش هجرب تاني في الجلسة دي");
+                listener.onProblem("الحزمة فيها مشكلة");
+            }
             return;
         }
         try {
@@ -258,43 +270,76 @@ public class VoiceEngine {
         busy = true;
         listener.onListening(true);
         ui.removeCallbacks(watchdog);
-        ui.postDelayed(watchdog, 25000L);
+        ui.postDelayed(watchdog, 40000L);
         Thread t = new Thread(new Runnable() {
             public void run() {
-                if (!openModel(ctx)) {
-                    whisperFailures++;
-                    failedPackAt = Pack.modelFile(ctx).lastModified();
-                    whisperProblem("الحزمة فيها مشكلة");
-                    return;
-                }
-                if (SpeechGate.muted()) { whisperProblem("استنى"); return; }
-                final short[] pcm = Recorder.capture(7000);
-                if (SpeechGate.muted()) { whisperProblem("استنى لما أخلص كلام"); return; }
-                if (pcm == null) {
-                    whisperProblem("مسمعتش حاجة، جرب تاني");
-                    return;
-                }
-                final String text = transcribe(ctx, pcm);
-                ui.post(new Runnable() {
-                    public void run() {
-                        busy = false;
-                        ui.removeCallbacks(watchdog);
-                        if (text == null || text.trim().length() == 0) {
-                            listener.onListening(false);
-                            listener.onProblem("مش سامعك");
-                            return;
-                        }
-                        ArrayList<String> one = new ArrayList<String>();
-                        one.add(text.trim());
-                        listener.onPartial(text.trim());
-                        listener.onResults(one);       // the result arrives while the session is still open
-                        listener.onListening(false);
+                try {
+                    if (!Whisper.available()) {
+                        Trail.add(ctx, "الموديل: المكتبة مش موجودة — " + Whisper.lastError());
+                        whisperProblem("الموديل مش قادر يشتغل");
+                        return;
                     }
-                });
+                    if (!openModel(ctx)) {
+                        whisperFailures++;
+                        failedPackAt = Pack.modelFile(ctx).lastModified();
+                        Trail.add(ctx, "الموديل: فتح الحزمة فشل — " + Pack.modelFile(ctx).getAbsolutePath());
+                        whisperProblem("الحزمة فيها مشكلة");
+                        return;
+                    }
+                    if (SpeechGate.muted()) { whisperProblem("استنى"); return; }
+                    stage("المايك بيسمع");
+                    Recorder.Result rec = Recorder.capture(6000);
+                    if (!rec.ok()) {
+                        Trail.add(ctx, "المايك (" + rec.source + "): " + rec.why
+                                + " — أقصى قيمة " + rec.peak + "، " + rec.ms + " مللي");
+                        whisperProblem(rec.why == null ? "مش سامعك" : rec.why);
+                        return;
+                    }
+                    Trail.add(ctx, "المايك (" + rec.source + "): " + rec.pcm.length + " عينة، أقصى قيمة "
+                            + rec.peak + "، " + rec.ms + " مللي");
+                    stage("سجلت " + rec.ms + " مللي — الموديل بيحوّل");
+                    long t0 = System.currentTimeMillis();
+                    final String text = transcribe(ctx, rec.pcm);
+                    final long took = System.currentTimeMillis() - t0;
+                    if (text == null) {
+                        Trail.add(ctx, "الموديل: مردّش نتيجة بعد " + took + " مللي");
+                        whisperProblem("الموديل مش قادر يقرا الصوت");
+                        return;
+                    }
+                    final String clean = text.trim();
+                    Trail.add(ctx, "الموديل: " + took + " مللي — «" + clean + "»");
+                    ui.post(new Runnable() {
+                        public void run() {
+                            busy = false;
+                            ui.removeCallbacks(watchdog);
+                            if (clean.length() == 0) {
+                                listener.onListening(false);
+                                listener.onProblem("مش سامعك");
+                                return;
+                            }
+                            ArrayList<String> one = new ArrayList<String>();
+                            one.add(clean);
+                            listener.onPartial(clean);
+                            listener.onResults(one);       // the result arrives while the session is still open
+                            listener.onListening(false);
+                        }
+                    });
+                } catch (Throwable t) {
+                    String m = t.getMessage();
+                    Trail.add(ctx, "السماع وقع: " + t.getClass().getSimpleName() + (m == null ? "" : ": " + m));
+                    whisperProblem("حصلت مشكلة في الصوت — افتح «ادخل جوا» وشوف اللوج");
+                }
             }
         });
         t.setDaemon(true);
         t.start();
+    }
+
+    /** Says what stage the engine is at, so the screen can show it under the microphone. */
+    private void stage(final String s) {
+        ui.post(new Runnable() {
+            public void run() { listener.onStage(s); }
+        });
     }
 
     private void whisperProblem(final String msg) {
