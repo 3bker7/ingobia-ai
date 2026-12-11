@@ -686,6 +686,10 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
     }
 
     private void checkUpdate(final TextView btn, final TextView info) {
+        if (!Net.online(this)) {
+            info.setText("التحديث محتاج نت — البرنامج نفسه شغال من غير نت");
+            return;
+        }
         btn.setEnabled(false);
         info.setText("بيسأل على نسخة أحدث...");
         Updater.check(new Updater.Check() {

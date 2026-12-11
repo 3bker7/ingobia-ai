@@ -147,6 +147,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
     }
 
     private void startListening() {
+        Speak.stop();
         voice.setLanguage("ar-EG");
         setStatus("بسمعك...");
         voice.start();

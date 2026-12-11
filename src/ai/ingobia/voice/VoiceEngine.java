@@ -200,6 +200,7 @@ public class VoiceEngine {
     }
 
     private void startWhisper() {
+        Speak.stop();
         busy = true;
         listener.onListening(true);
         ui.removeCallbacks(watchdog);

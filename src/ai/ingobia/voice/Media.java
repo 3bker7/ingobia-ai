@@ -76,6 +76,7 @@ public final class Media {
     }
 
     public static Result youTubeSearch(Context c, String query) {
+        if (!Net.online(c)) return new Result(CANNOT, "دي حاجة محتاجة نت — مش شغالة من غير نت");
         try {
             Intent i = new Intent(Intent.ACTION_VIEW,
                     Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(query)));
@@ -90,6 +91,7 @@ public final class Media {
     /** «دور في يوتيوب على ...»: only works where the app exposes a search of its own. */
     public static Result searchIn(Context c, String appName, String query) {
         if (query == null || query.trim().length() == 0) return new Result(CANNOT, "عايز أدور على إيه؟");
+        if (!Net.online(c)) return new Result(CANNOT, "البحث جوّه البرامج محتاج نت — مش شغال من غير نت");
         AppIndex.Hit hit = AppIndex.resolve(c, appName);
         if (hit == null) return new Result(NO_APP, "مش لاقي تطبيق «" + appName + "» على التليفون");
         String pkg = hit.intent.getComponent() == null ? "" : hit.intent.getComponent().getPackageName();
