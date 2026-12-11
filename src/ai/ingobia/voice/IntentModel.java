@@ -281,8 +281,15 @@ public final class IntentModel {
         return new Guess(best, bestScore, secondScore);
     }
 
-    /** Pick the threshold that answers best on phrases the model was never trained on. */
-    public double calibrate(List<String[]> heldOut) { return calibrate(heldOut, System.currentTimeMillis()); }
+    /**
+     * Fits the threshold on the phrases given here. The number it returns is a FITTED number: it must
+     * never be reported as accuracy, and the set passed in here must never be the set you report on.
+     * Report with accuracy() on a set that was not passed to this method, and say which is which.
+     */
+    public double calibrate(List<String[]> fitSet) { return calibrate(fitSet, System.currentTimeMillis()); }
+
+    /** The same, named so a caller cannot mistake the fit set for the report set. */
+    public double calibrateOn(List<String[]> fitSet, long now) { return calibrate(fitSet, now); }
 
     public double calibrate(List<String[]> heldOut, long now) {
         double bestT = DEFAULT_THRESHOLD;
@@ -300,6 +307,17 @@ public final class IntentModel {
         return bestT;
     }
 
+    /**
+     * The one sentence worth printing: «fitted on 39, reported on 40 → 36/40». The fit set only chooses
+     * the threshold; the report set is the only thing that says how well it generalises.
+     */
+    public String measure(List<String[]> fitSet, List<String[]> reportSet, long now) {
+        double fitted = calibrateOn(fitSet, now);
+        int[] r = accuracy(reportSet, now);
+        return "threshold " + (Math.round(fitted * 100) / 100.0) + " fitted on " + fitSet.size()
+                + ", reported on " + reportSet.size() + " → " + r[0] + "/" + r[1];
+    }
+
     /** Accuracy on a set the model was not trained on, as hits over total. */
     public int[] accuracy(List<String[]> heldOut) { return accuracy(heldOut, System.currentTimeMillis()); }
 
@@ -315,9 +333,15 @@ public final class IntentModel {
     public int intents() { return weights.size(); }
     public int examplesOf(String intent) { Integer n = examples.get(intent); return n == null ? 0 : n.intValue(); }
 
-    /** intent TAB feature TAB value TAB lastCountedAt — values and evidence both survive a reload. */
+    /**
+     * intent TAB feature TAB value TAB lastCountedAt, plus a TH line carrying the threshold — values,
+     * evidence and the fitted threshold all survive a reload. A threshold that is lost on save would
+     * silently undo any calibration the moment the model was stored.
+     */
     public String encode() {
         StringBuilder sb = new StringBuilder();
+        // four fields like every other line, so the reader's shape check does not throw it away
+        sb.append("TH").append('\t').append(trim(threshold)).append('\t').append(0).append('\t').append(0);
         for (Map.Entry<String, Map<String, W>> e : weights.entrySet()) {
             for (Map.Entry<String, W> f : e.getValue().entrySet()) {
                 if (sb.length() > 0) sb.append('\n');
@@ -343,6 +367,10 @@ public final class IntentModel {
             if (lines[i].length() == 0) continue;
             String[] f = lines[i].split("\t", -1);
             if (f.length < 4) continue;
+            if ("TH".equals(f[0])) {
+                try { m.threshold = Double.parseDouble(f[1]); } catch (Throwable ignored) { }
+                continue;
+            }
             if ("EX".equals(f[0])) {
                 try { m.examples.put(f[1], Integer.valueOf(f[2])); } catch (Throwable ignored) { }
                 continue;

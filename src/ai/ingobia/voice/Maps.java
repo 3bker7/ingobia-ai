@@ -10,8 +10,10 @@ import java.nio.file.Files;
 import java.util.List;
 
 /**
- * The learned screens, stored where the walk already reads them: one file in the app's own directory,
- * nothing in the cloud and nothing in a backup. The rules live in Learned; this is only the file.
+ * The learned screens, stored where the walk already reads them: one file in the app's own directory.
+ * Nothing in the cloud, and nothing in a backup: the app declares android:allowBackup="false", so this
+ * file cannot be carried to his Google account by Android's own backup. The rules live in Learned; this
+ * is only the file.
  */
 public final class Maps {
 

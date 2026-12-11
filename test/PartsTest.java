@@ -270,10 +270,21 @@ public class PartsTest {
                 {"ضيف موعد الخميس", "CALENDAR"}, {"وطي الصوت", "VOLUME"}, {"كلم بابا", "CALL"}
         };
         for (int i = 0; i < ho.length; i++) heldOut.add(ho[i]);
+        // the fit set chooses the threshold; the report set is the only one that is a number. They are
+        // disjoint on purpose: a threshold fitted on the phrases it is then scored on is not a measurement.
+        java.util.List<String[]> fit = new java.util.ArrayList<String[]>(heldOut.subList(0, 6));
+        java.util.List<String[]> report = new java.util.ArrayList<String[]>(heldOut.subList(6, heldOut.size()));
         IntentModel model = new IntentModel().seed(1000L);
-        double t = model.calibrate(heldOut, 1000L);
-        int[] acc = model.accuracy(heldOut, 1000L);
-        t(acc[0] >= 8, "model: held-out accuracy " + acc[0] + "/" + acc[1] + " at threshold " + t);
+        double t = model.calibrateOn(fit, 1000L);
+        int[] acc = model.accuracy(report, 1000L);
+        System.out.println("     model: " + model.measure(fit, report, 1000L));
+        t(acc[0] >= 4, "model: reported accuracy on the untouched half " + acc[0] + "/" + acc[1] + " at fitted threshold " + t);
+        // the fitted threshold must survive a save and a reload, or calibration is silently undone
+        IntentModel kept = IntentModel.decode(model.encode());
+        t(Math.abs(kept.threshold() - t) < 1e-9,
+                "model: the fitted threshold survives a reload -> " + kept.threshold());
+        t(kept.classify("افتح واتساب", 1000L).intent.equals("OPEN"),
+                "model: the reloaded model still answers");
         IntentModel.Guess g1 = model.classify("افتح واتساب", 1000L);
         IntentModel.Guess g2 = model.classify("افتح واتساب", 1000L);
         t(g1.intent.equals(g2.intent) && g1.score == g2.score, "model: the same sentence gives the same answer");
@@ -363,9 +374,30 @@ public class PartsTest {
         // the recorder's builder: a capture becomes a map entry, capped, and an empty capture is refused
         java.util.List<MapBuild.Captured> capture = new java.util.ArrayList<MapBuild.Captured>();
         capture.add(new MapBuild.Captured("الملف الشخصي", "com.facebook.katana:id/profile", "CLICK"));
-        capture.add(new MapBuild.Captured("بحث", "com.facebook.katana:id/search", "EDIT"));
+        capture.add(new MapBuild.Captured("بحث", "com.facebook.katana:id/search", "CLICK"));
+        capture.add(new MapBuild.Captured("الرئيسية", "com.facebook.katana:id/home", "CLICK"));
         AppMap.Screen built = MapBuild.screen("com.facebook.katana", "الرئيسية", capture);
-        t(built != null && built.nodes.size() == 2, "recorder: a capture becomes a screen with its nodes");
+        t(built != null && built.nodes.size() == 3, "recorder: a capture becomes a screen with its nodes");
+        // B3: a thin capture is nothing, never a weak map that later looks authoritative
+        java.util.List<MapBuild.Captured> thin = new java.util.ArrayList<MapBuild.Captured>();
+        thin.add(new MapBuild.Captured("زر", "a", "CLICK"));
+        thin.add(new MapBuild.Captured("زر تاني", "b", "CLICK"));
+        t(MapBuild.screen("com.facebook.katana", "", thin) == null,
+                "recorder: fewer than " + MapBuild.MIN_NODES + " nodes is nothing to learn, not a weak map");
+        // B1: a password field is dropped whole, and a field keeps its hint, never what he typed
+        java.util.List<MapBuild.Captured> secret = new java.util.ArrayList<MapBuild.Captured>(capture);
+        secret.add(new MapBuild.Captured("كلمة السر", "pass", "EDIT", true, ""));
+        AppMap.Screen noSecret = MapBuild.screen("com.facebook.katana", "", secret);
+        t(noSecret != null && noSecret.nodes.size() == 3, "recorder: a password field never reaches the map");
+        java.util.List<MapBuild.Captured> typed = new java.util.ArrayList<MapBuild.Captured>(capture);
+        typed.add(new MapBuild.Captured("هيا نروح بكرة", "input", "EDIT", false, "اكتب رسالة"));
+        AppMap.Screen draft = MapBuild.screen("com.facebook.katana", "", typed);
+        boolean keepsHint = false, keepsText = false;
+        for (int i = 0; draft != null && i < draft.nodes.size(); i++) {
+            if (draft.nodes.get(i).label.contains("اكتب رسالة")) keepsHint = true;
+            if (draft.nodes.get(i).label.contains("هيا نروح بكرة")) keepsText = true;
+        }
+        t(keepsHint && !keepsText, "recorder: a field keeps the app's hint and never the text he typed");
         t(built != null && built.signature.equals(Signature.of("com.facebook.katana", Signature.anchors(built.nodes))),
                 "recorder: the screen carries our signature, computed from the capture");
         java.util.List<MapBuild.Captured> many = new java.util.ArrayList<MapBuild.Captured>();

@@ -261,7 +261,7 @@ public class WhatsAppStatusService extends AccessibilityService {
         final java.util.List<MapBuild.Captured> captured = new java.util.ArrayList<MapBuild.Captured>();
         collect(root, captured, 0);
         AppMap.Screen screen = MapBuild.screen(pkg, "", captured);
-        if (screen == null) { cb.onDone(false, "الشاشة دي مافيهاش حاجة تتعلم"); return; }
+        if (screen == null) { cb.onDone(false, Capture.THIN); return; }
         try {
             // one entry per screen: a screen taught twice replaces itself instead of piling up
             int nodes = Maps.save(this, screen);
@@ -365,19 +365,38 @@ public class WhatsAppStatusService extends AccessibilityService {
         return up != null && up.isClickable() ? up : null;
     }
 
-    /** The tree walk: only things that can be pressed or typed into, with their label and id. */
+    /**
+     * The tree walk: only things that can be pressed or typed into, with their label and id.
+     *
+     * Two things never reach the map. A password field is dropped whole, because whatever it exposes to
+     * accessibility is not ours to keep. A field he can type into keeps its id and the app's own hint,
+     * never the text in it: a capture must not copy a draft, a search, an address or a message he was
+     * writing. Both are checked here, at the only place a node enters the map.
+     */
     private void collect(AccessibilityNodeInfo n, java.util.List<MapBuild.Captured> out, int depth) {
         if (n == null || depth > 25 || out.size() >= MapBuild.MAX_LABELS_PER_SCREEN) return;
+        boolean secret = false;
+        try { secret = n.isPassword(); } catch (Throwable ignored) { }
+        if (secret) {
+            // its children go too: a password field's contents are not something to walk into
+            return;
+        }
         String label = "";
         try { if (n.getText() != null) label = String.valueOf(n.getText()); } catch (Throwable ignored) { }
         if (label.length() == 0) {
             try { if (n.getContentDescription() != null) label = String.valueOf(n.getContentDescription()); } catch (Throwable ignored) { }
         }
-        String kind = n.isEditable() ? "EDIT" : (n.isClickable() ? "CLICK" : "");
-        if (kind.length() > 0 && (label.length() > 0 || n.getViewIdResourceName() != null)) {
-            String id = "";
-            try { id = n.getViewIdResourceName() == null ? "" : n.getViewIdResourceName(); } catch (Throwable ignored) { }
-            out.add(new MapBuild.Captured(label, id, kind));
+        String hint = "";
+        try { if (n.getHintText() != null) hint = String.valueOf(n.getHintText()); } catch (Throwable ignored) { }
+        String id = "";
+        try { id = n.getViewIdResourceName() == null ? "" : n.getViewIdResourceName(); } catch (Throwable ignored) { }
+        boolean editable = false;
+        try { editable = n.isEditable(); } catch (Throwable ignored) { }
+        String kind = editable ? "EDIT" : (n.isClickable() ? "CLICK" : "");
+        if (kind.length() > 0) {
+            // an EDIT node is kept by its id and hint only; its current text is dropped here
+            String keep = "EDIT".equals(kind) ? hint : label;
+            if (keep.length() > 0 || id.length() > 0) out.add(new MapBuild.Captured(keep, id, kind, false, hint));
         }
         for (int i = 0; i < n.getChildCount(); i++) collect(n.getChild(i), out, depth + 1);
     }

@@ -12,6 +12,7 @@ import java.util.List;
 public final class Capture {
 
     public static final String NOTHING = "مفيش حاجة أتعلمها هنا";
+    public static final String THIN = "الشاشة دي مفيش فيها حاجة واضحة أتعلمها";
     public static final String NO_SCREEN = "مفيش شاشة قدامي — افتح البرنامج اللي عايزه الأول";
 
     private Capture() { }
