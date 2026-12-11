@@ -17,6 +17,13 @@ public final class Dest {
 
     public static final String AMBIGUOUS = "لقيت أكتر من مكان ممكن يكون كذا، ومش قادر أحدد الصح بأمان";
 
+    /**
+     * The floor a candidate must reach to count at all. A word that merely appears somewhere scores 60 and
+     * is below it: without a floor, the best of a bad set always wins and the app presses the nearest wrong
+     * thing with confidence. A starting constant, tuned from the log, not evidence.
+     */
+    public static final int MIN = 80;
+
     private Dest() { }
 
     /** What a candidate looks like, independent of the accessibility classes so it can be tested. */
@@ -87,6 +94,7 @@ public final class Dest {
         int bestScore = 0;
         for (int i = 0; i < nodes.size(); i++) {
             int s = score(nodes.get(i), dest);
+            if (s < MIN) continue;                     // nothing under the floor is a candidate at all
             if (s > bestScore) { bestScore = s; best = nodes.get(i); }
         }
         if (best == null) return new Pick(null, false, "مفيش حاجة على الشاشة دي تشبه " + name(dest));
@@ -118,8 +126,12 @@ public final class Dest {
             return closer(a, b, dest, 3);
         }
         if (step == 3) {
-            String ta = NameSlot.norm(Normalize.of(a.parentText)), tb = NameSlot.norm(Normalize.of(b.parentText));
-            if (ta.length() != tb.length()) return ta.length() > tb.length() ? a : b;
+            // parent context counts only when one side's parent actually names the destination and the
+            // other's does not. A longer parent text is not evidence, and preferring it was a defect.
+            String term = NameSlot.norm(Normalize.of(name(dest)));
+            boolean pa = a.parentText.length() > 0 && NameSlot.norm(Normalize.of(a.parentText)).contains(term);
+            boolean pb = b.parentText.length() > 0 && NameSlot.norm(Normalize.of(b.parentText)).contains(term);
+            if (pa != pb) return pa ? a : b;
             return closer(a, b, dest, 4);
         }
         if (step == 4) {

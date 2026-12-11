@@ -98,6 +98,23 @@ public class SafetyTest {
         breakable.add(new Dest.Cand("com.x:id/search", "", "", "", "", true, -1));
         Dest.Pick b2 = Dest.find(breakable, Dest.SEARCH);
         ok("an exact id breaks the tie", b2.found() && b2.node.id.endsWith("search"));
+        // ---- the floor: a partial match under it is not a candidate at all ----
+        List<Dest.Cand> weak = new ArrayList<Dest.Cand>();
+        weak.add(new Dest.Cand("com.x:id/random", "حاجة فيها بحث", "", "", "", true, -1));
+        ok("a 60-point partial alone finds nothing", !Dest.find(weak, Dest.SEARCH).found());
+        ok("and it is absent rather than ambiguous", !Dest.find(weak, Dest.SEARCH).ambiguous);
+        List<Dest.Cand> strong = new ArrayList<Dest.Cand>();
+        strong.add(new Dest.Cand("", "", "بحث", "", "", true, -1));
+        ok("an exact description still clears the floor", Dest.find(strong, Dest.SEARCH).found());
+        ok("the floor is above the partial score",
+                Dest.score(new Dest.Cand("", "حاجة فيها بحث", "", "", "", true, -1), Dest.SEARCH) < Dest.MIN);
+        // ---- a longer parent text is not evidence ----
+        List<Dest.Cand> parents = new ArrayList<Dest.Cand>();
+        parents.add(new Dest.Cand("", "", "بحث", "", "شريط طويل جدا مش ليه لازمة ومفيهوش الكلمة", true, -1));
+        parents.add(new Dest.Cand("", "", "بحث", "", "", true, -1));
+        ok("a longer parent text does not break the tie",
+                Dest.find(parents, Dest.SEARCH).ambiguous);
+
         ok("nothing on the screen is not ambiguous, it is absent",
                 !Dest.find(new ArrayList<Dest.Cand>(), Dest.PROFILE).found());
         ok("and it says what it looked for", Dest.find(new ArrayList<Dest.Cand>(), Dest.PROFILE).say.contains("الملف الشخصي"));
