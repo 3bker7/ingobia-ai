@@ -498,6 +498,7 @@ public class MainActivity extends Activity {
                                 String smallest = Providers.smallest(models);
                                 for (int i = 0; i < models.size(); i++) if (models.get(i).equals(smallest)) modelAt[0] = i;
                                 modelLine.setText("الموديل: " + models.get(modelAt[0]) + "  (من " + models.size() + ")");
+                                getSharedPreferences("ingobia", MODE_PRIVATE).edit().putString("cloud_model", models.get(modelAt[0])).commit();
                                 cloudMsg.setText("الأصغر اتاختار لوحده — غيّره لو عايز");
                                 if (keyField.getText().toString().trim().length() > 0 && KeyVault.save(MainActivity.this, key)) {
                                     keyField.setText("");
@@ -535,6 +536,7 @@ public class MainActivity extends Activity {
                 if (models.isEmpty()) { cloudMsg.setText("هات الموديلات الأول"); return; }
                 modelAt[0] = (modelAt[0] + 1) % models.size();
                 modelLine.setText("الموديل: " + models.get(modelAt[0]));
+                getSharedPreferences("ingobia", MODE_PRIVATE).edit().putString("cloud_model", models.get(modelAt[0])).commit();
             }
         });
         wipeKey.setOnClickListener(new View.OnClickListener() {
@@ -656,6 +658,31 @@ public class MainActivity extends Activity {
             }
         });
         engCard.addView(voskBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
+
+        // the model as a brain: it proposes one action for the last sentence, and nothing runs without the button
+        TextView brainBtn = label("اسأل الموديل على آخر جملة", 14, SOFT, true);
+        brainBtn.setGravity(Gravity.CENTER);
+        brainBtn.setBackground(box(INK, 12, 0));
+        brainBtn.setPadding(dp(12), dp(10), dp(12), dp(10));
+        final TextView brainOut = label("", 12, MUTED, false);
+        brainOut.setPadding(0, dp(8), 0, 0);
+        brainBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                String last = getSharedPreferences("ingobia", MODE_PRIVATE).getString("last_heard", "");
+                if (last == null || last.length() == 0) { brainOut.setText("مفيش جملة مسموعة لسه — اتكلم الأول"); return; }
+                brainOut.setText("بنسأل الموديل...");
+                BrainRun.ask(MainActivity.this, last, new BrainRun.Report() {
+                    public void onStep(final String line) {
+                        runOnUiThread(new Runnable() { public void run() { brainOut.setText(brainOut.getText() + "\n" + line); } });
+                    }
+                    public void onDone(final String line) {
+                        runOnUiThread(new Runnable() { public void run() { brainOut.setText(brainOut.getText() + "\n" + line); } });
+                    }
+                });
+            }
+        });
+        engCard.addView(brainBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(8)));
+        engCard.addView(brainOut);
         root.addView(engCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
 
         // update card

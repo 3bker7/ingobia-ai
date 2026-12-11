@@ -1,0 +1,71 @@
+package ai.ingobia.voice;
+
+/**
+ * One Action in, one existing path out. Nothing new is executed here: a confirmed call goes to the
+ * same ConfirmCall screen, a status to the same ConfirmStatus, a message to the same WhatsApp path,
+ * and an app launch to the same AppIndex. The model never gets its own way of doing things.
+ */
+public final class Actions {
+
+    private Actions() { }
+
+    /** The Command the rest of the app already knows how to run, or null when this action has none. */
+    public static Command toCommand(Action a, String resolvedTarget, String number) {
+        if (a == null) return null;
+        Command c = new Command();
+        c.raw = a.line();
+        if (Action.CALL.equals(a.verb)) {
+            c.type = Command.CALL;
+            c.target = resolvedTarget == null ? "" : resolvedTarget;
+            c.text = number == null ? "" : number;
+            return c;
+        }
+        if (Action.OPEN.equals(a.verb)) {
+            c.type = Command.OPEN_APP;
+            c.target = resolvedTarget == null ? a.target : resolvedTarget;
+            return c;
+        }
+        if (Action.STATUS.equals(a.verb)) {
+            c.type = Command.WA_STATUS;
+            c.target = a.arg(0);
+            c.text = a.arg(0);
+            return c;
+        }
+        if (Action.SEND.equals(a.verb)) {
+            c.type = Command.WA_MESSAGE;
+            c.target = resolvedTarget == null ? "" : resolvedTarget;
+            c.text = a.arg(0);
+            return c;
+        }
+        if (Action.SEARCH.equals(a.verb)) {
+            c.type = Command.SEARCH_IN;
+            c.target = resolvedTarget == null ? a.target : resolvedTarget;
+            c.text = a.arg(0);
+            return c;
+        }
+        return null;
+    }
+
+    /** What the owner reads on the confirmation screen: exactly what will happen, in Arabic. */
+    public static String describe(Action a, String resolvedName, String number) {
+        if (a == null) return "مفيش حاجة هتتنفذ";
+        if (Action.CALL.equals(a.verb)) {
+            String who = resolvedName == null || resolvedName.length() == 0 ? a.target : resolvedName;
+            return "هتتصل بـ«" + who + "»" + (number == null || number.length() == 0 ? "" : " (" + number + ")");
+        }
+        if (Action.OPEN.equals(a.verb)) {
+            String who = resolvedName == null || resolvedName.length() == 0 ? a.target : resolvedName;
+            return "هيفتح «" + who + "»";
+        }
+        if (Action.STATUS.equals(a.verb)) return "هتنشر حالة واتساب بالنص: «" + a.arg(0) + "»";
+        if (Action.SEND.equals(a.verb)) {
+            String who = resolvedName == null || resolvedName.length() == 0 ? a.target : resolvedName;
+            String body = a.arg(0);
+            return "هتبعت رسالة لـ«" + who + "»" + (body.length() == 0 ? "" : " تقول: «" + body + "»");
+        }
+        if (Action.SEARCH.equals(a.verb)) {
+            return "هيدور على «" + a.arg(0) + "» جوه «" + a.target + "»";
+        }
+        return a.line();
+    }
+}

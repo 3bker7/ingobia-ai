@@ -51,6 +51,13 @@ public final class Brain {
         int end = reply.lastIndexOf('}');
         if (start < 0 || end <= start) return refuse("الرد مش فيه أمر");
         Object root = Json.parse(reply.substring(start, end + 1));
+        // one utterance, one action: if the model answers with a list, the first is taken and the rest dropped
+        if (root instanceof List) {
+            List<Object> list = Json.arr(root);
+            if (list.isEmpty()) return refuse("الرد قايمة فاضية");
+            Diagnostics.add("brain", "", "", 0, "first-of", list.size() + " actions");
+            root = list.get(0);
+        }
         if (root == null) return refuse("الرد مش مفهوم");
         String verb = Json.str(root, "verb", "").trim().toUpperCase();
         String target = Json.str(root, "target", "").trim();

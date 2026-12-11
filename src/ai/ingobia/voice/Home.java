@@ -352,6 +352,9 @@ public class Home extends Activity implements VoiceEngine.Listener {
         String said = candidates.get(0);
         // he must always see what the engine heard, even when it is thrown away after that
         heard.setText("سمعت: " + said);
+        try {
+            getSharedPreferences("ingobia", MODE_PRIVATE).edit().putString("last_heard", said).commit();
+        } catch (Throwable ignored) { }
         int gate = Gate.check(activeSession, voice.session(), SpeechGate.muted(), said);
         if (gate != Gate.OK) {
             String why = Gate.reason(gate);

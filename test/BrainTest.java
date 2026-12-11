@@ -60,6 +60,22 @@ public class BrainTest {
         String prompt = Brain.prompt(apps, "افتح واتساب");
         ok(prompt.contains("JSON") && prompt.contains("واتساب") && prompt.contains("افتح واتساب"), "prompt: asks for JSON, lists apps, keeps his words");
 
+        // one utterance, one action: a list keeps the first and drops the rest
+        Brain.Proposal list = Brain.parse("[{\"verb\":\"CALL\",\"target\":\"محمود\"},{\"verb\":\"OPEN\",\"target\":\"فيسبوك\"}]");
+        ok(list.ok && Action.CALL.equals(list.action.verb), "list: the first action is taken and the rest dropped");
+
+        // what the confirmation screen says, in Arabic, with the exact name and text
+        List<String> args = new ArrayList<String>();
+        args.add("صلي على النبي");
+        ok(ai.ingobia.voice.Actions.describe(new Action(Action.STATUS, "whatsapp", args), "", "").contains("صلي على النبي"),
+                "screen: a status shows the exact words");
+        ok(ai.ingobia.voice.Actions.describe(new Action(Action.CALL, "محمود", null), "محمود", "0100").contains("0100"),
+                "screen: a call shows the name and number");
+        ok(ai.ingobia.voice.Actions.describe(new Action(Action.OPEN, "com.facebook.lite", null), "فيسبوك لايت", "").contains("فيسبوك لايت"),
+                "screen: an app shows its own name");
+        ok(ai.ingobia.voice.Actions.toCommand(new Action(Action.CALL, "محمود", null), "محمود", "0100").type == 1,
+                "command: a call becomes the call command the app already runs");
+
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
     }
