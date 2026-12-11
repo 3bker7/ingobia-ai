@@ -5,14 +5,14 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 
 import java.util.ArrayList;
 
 /**
- * Drives WhatsApp's own screens to post a text status, because WhatsApp has no public way
- * to post a status from outside the app. Every step is logged so a failure says where it stopped.
+ * Drives WhatsApp's own screens to post a text status, because WhatsApp has no public way to post
+ * one from outside the app. Each tick reads whatever screen is showing and does the one thing that
+ * screen allows, instead of walking a fixed script, because the labels differ between versions.
  */
 public class WhatsAppStatusService extends AccessibilityService {
 
@@ -23,11 +23,15 @@ public class WhatsAppStatusService extends AccessibilityService {
 
     private static WhatsAppStatusService live;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private int step;
     private long deadline;
     private String body = "";
     private Callback callback;
     private boolean running;
+    private boolean launched;
+    private boolean typed;
+    private boolean sent;
+    private long sentAt;
+    private String lastNote = "";
 
     public static boolean ready() { return live != null; }
 
@@ -45,14 +49,18 @@ public class WhatsAppStatusService extends AccessibilityService {
 
     @Override public void onInterrupt() { }
 
-    @Override public void onAccessibilityEvent(AccessibilityEvent event) { }
+    @Override public void onAccessibilityEvent(android.view.accessibility.AccessibilityEvent event) { }
 
     public void postStatus(String text, Callback cb) {
         body = text == null ? "" : text;
         callback = cb;
-        step = 0;
         running = true;
-        deadline = System.currentTimeMillis() + 15000L;
+        launched = false;
+        typed = false;
+        sent = false;
+        sentAt = 0;
+        lastNote = "";
+        deadline = System.currentTimeMillis() + 25000L;
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, 400);
     }
@@ -68,23 +76,16 @@ public class WhatsAppStatusService extends AccessibilityService {
             if (!running) return;
             boolean advanced;
             try {
-                advanced = doStep();
+                advanced = step();
             } catch (Throwable t) {
                 advanced = false;
             }
-            if (advanced) {
-                step++;
-                deadline = System.currentTimeMillis() + 9000L;
-                if (step > 5) {
-                    finish(true, "الحالة اتنشرت على واتساب");
-                    return;
-                }
-            }
+            if (advanced) deadline = System.currentTimeMillis() + 12000L;
             if (System.currentTimeMillis() > deadline) {
-                finish(false, failReason(step));
+                finish(false, failReason());
                 return;
             }
-            handler.postDelayed(this, 700);
+            handler.postDelayed(this, 800);
         }
     };
 
@@ -97,98 +98,178 @@ public class WhatsAppStatusService extends AccessibilityService {
     }
 
     private void note(String s) {
+        lastNote = s;
         Callback cb = callback;
         if (cb != null) cb.onStep(s);
     }
 
-    private boolean doStep() {
-        switch (step) {
-            case 0: {
-                Intent i = getPackageManager().getLaunchIntentForPackage("com.whatsapp");
-                if (i == null) i = getPackageManager().getLaunchIntentForPackage("com.whatsapp.w4b");
-                if (i == null) return false;
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(i);
+    /** Reads the current screen and does the one useful thing on it. */
+    private boolean step() {
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) return false;
+        String pkg = root.getPackageName() == null ? "" : root.getPackageName().toString();
+        if (!pkg.startsWith("com.whatsapp")) {
+            if (!launched) {
+                launched = true;
+                launchWhatsApp();
                 note("فتحت واتساب");
+            }
+            return false;
+        }
+
+        if (sent) {
+            AccessibilityNodeInfo still = findEditText(root);
+            if (still == null) {
+                finish(true, "الحالة اتنشرت على واتساب");
                 return true;
             }
-            case 1: {
-                AccessibilityNodeInfo root = getRootInActiveWindow();
-                if (root == null) return false;
-                String pkg = root.getPackageName() == null ? "" : root.getPackageName().toString();
-                if (!pkg.startsWith("com.whatsapp")) return false;
-                AccessibilityNodeInfo tab = find(root,
-                        new String[]{"التحديثات", "الحالات", "التحديث", "Updates"},
-                        new String[]{"التحديثات", "Updates", "Status", "الحالات"},
-                        new String[]{"updates", "tab_status"}, null);
-                if (tab == null) return false;
-                if (!click(tab)) return false;
-                note("فتحت تبويب التحديثات");
-                return true;
+            if (System.currentTimeMillis() - sentAt > 6000L) {
+                finish(false, "كتبت النص بس مش لاقي زر الإرسال — دوس إرسال بنفسك");
+                return false;
             }
-            case 2: {
-                AccessibilityNodeInfo root = getRootInActiveWindow();
-                AccessibilityNodeInfo add = find(root,
-                        new String[]{"إضافة إلى الحالة", "إضافة حالة", "حالة جديدة", "أضف حالة", "Add to status", "New status"},
-                        new String[]{"إضافة إلى الحالة", "إضافة حالة", "حالة جديدة", "Add to status", "New status", "إضافة"},
-                        new String[]{"pencil", "add_status", "status_fab", "status_button", "camera"}, null);
-                if (add == null) return false;
-                if (!click(add)) return false;
-                note("دخلت إنشاء حالة");
-                return true;
-            }
-            case 3: {
-                AccessibilityNodeInfo root = getRootInActiveWindow();
-                AccessibilityNodeInfo txt = find(root,
-                        new String[]{"نص", "Text"},
-                        new String[]{"نص", "Text", "إضافة نص"},
-                        new String[]{"text_status", "status_text", "text_btn"}, null);
-                if (txt == null) return false;
-                if (!click(txt)) return false;
-                note("اخترت حالة نصية");
-                return true;
-            }
-            case 4: {
-                AccessibilityNodeInfo root = getRootInActiveWindow();
-                AccessibilityNodeInfo field = find(root, null, null, null,
-                        new String[]{"android.widget.EditText", "androidx.appcompat.widget.AppCompatEditText"});
-                if (field == null) return false;
-                Bundle b = new Bundle();
-                b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, body);
-                boolean ok = field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b);
-                if (!ok) {
-                    field.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
-                    ok = field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b);
+            return false;
+        }
+
+        AccessibilityNodeInfo field = findEditText(root);
+        if (field != null) {
+            if (!typed) {
+                if (setText(field, body)) {
+                    typed = true;
+                    note("كتبت النص");
+                    return true;
                 }
-                if (!ok) return false;
-                note("كتبت النص");
-                return true;
+                return false;
             }
-            case 5: {
-                AccessibilityNodeInfo root = getRootInActiveWindow();
-                AccessibilityNodeInfo send = find(root,
-                        new String[]{"إرسال", "Send", "نشر", "Post"},
-                        new String[]{"إرسال", "Send", "نشر", "Post"},
-                        new String[]{"send"}, null);
-                if (send == null) return false;
-                if (!click(send)) return false;
+            AccessibilityNodeInfo send = find(root,
+                    new String[]{"إرسال", "Send", "نشر", "Post"},
+                    new String[]{"إرسال", "Send", "نشر", "Post"},
+                    new String[]{"send", "post"}, null);
+            if (send != null && click(send)) {
+                sent = true;
+                sentAt = System.currentTimeMillis();
                 note("دست إرسال");
                 return true;
             }
-            default:
-                return false;
+            return false;
+        }
+
+        AccessibilityNodeInfo textEntry = find(root,
+                new String[]{"نص", "Text", "اكتب", "كتابة"},
+                new String[]{"نص", "Text", "اكتب نص", "Text status"},
+                new String[]{"text_status", "status_text", "text_btn"}, null);
+        if (textEntry != null && click(textEntry)) {
+            note("اخترت حالة نصية");
+            return true;
+        }
+
+        AccessibilityNodeInfo add = find(root,
+                new String[]{"إضافة إلى الحالة", "إضافة حالة", "حالة جديدة", "أضف حالة", "حالتي", "Add to status", "New status", "My status", "Add status"},
+                new String[]{"إضافة إلى الحالة", "إضافة حالة", "حالة جديدة", "أضف حالة", "حالتي", "Add to status", "New status", "My status", "Add status", "حالة"},
+                new String[]{"pencil", "add_status", "status_fab", "status_button", "camera", "my_status", "status_fab_button"}, null);
+        if (add != null && click(add)) {
+            note("دخلت إنشاء حالة");
+            return true;
+        }
+
+        AccessibilityNodeInfo tab = find(root,
+                new String[]{"التحديثات", "الحالات", "التحديث", "Updates", "Status"},
+                new String[]{"التحديثات", "Updates", "Status", "الحالات"},
+                new String[]{"updates", "tab_status"}, null);
+        if (tab != null && click(tab)) {
+            note("فتحت تبويب التحديثات");
+            return true;
+        }
+        return false;
+    }
+
+    private void launchWhatsApp() {
+        try {
+            Intent i = getPackageManager().getLaunchIntentForPackage("com.whatsapp");
+            if (i == null) i = getPackageManager().getLaunchIntentForPackage("com.whatsapp.w4b");
+            if (i == null) return;
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Throwable ignored) { }
+    }
+
+    private String failReason() {
+        String seen = visibleLabels();
+        String where = lastNote.length() == 0 ? "أول ما بدأت" : ("بعد «" + lastNote + "»");
+        String base;
+        if (sent) base = "دست إرسال بس الحالة مش اتأكدت";
+        else if (typed) base = "كتبت النص بس مش لاقي زر الإرسال";
+        else if (launched) base = "وقفت " + where + " — يمكن نسخة واتساب عندك مختلفة";
+        else base = "مش قادر أفتح واتساب";
+        if (seen.length() == 0) return base;
+        return base + "\nاللي شفته على الشاشة: " + seen;
+    }
+
+    /** The labels actually on screen, so a screenshot of the error tells us what to match next. */
+    private String visibleLabels() {
+        try {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null) return "";
+            ArrayList<String> labels = new ArrayList<String>();
+            ArrayList<AccessibilityNodeInfo> queue = new ArrayList<AccessibilityNodeInfo>();
+            queue.add(root);
+            int guard = 0;
+            while (!queue.isEmpty() && guard++ < 800 && labels.size() < 10) {
+                AccessibilityNodeInfo n = queue.remove(0);
+                if (n == null) continue;
+                CharSequence t = n.getText();
+                CharSequence d = n.getContentDescription();
+                String s = t != null && t.length() > 0 ? t.toString()
+                        : (d != null && d.length() > 0 ? d.toString() : "");
+                if (s.length() > 0 && s.length() < 30 && !labels.contains(s)) labels.add(s);
+                int count = n.getChildCount();
+                for (int i = 0; i < count; i++) {
+                    AccessibilityNodeInfo ch = n.getChild(i);
+                    if (ch != null) queue.add(ch);
+                }
+            }
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < labels.size(); i++) {
+                if (i > 0) sb.append(" · ");
+                sb.append(labels.get(i));
+            }
+            return sb.toString();
+        } catch (Throwable t) {
+            return "";
         }
     }
 
-    private String failReason(int s) {
-        switch (s) {
-            case 0: return "مش قادر أفتح واتساب";
-            case 1: return "مش لاقي تبويب التحديثات — يمكن نسخة واتساب عندك مختلفة";
-            case 2: return "مش لاقي زر إضافة حالة";
-            case 3: return "مش لاقي زر «نص» في شاشة الحالة";
-            case 4: return "مش لاقي مكان الكتابة";
-            case 5: return "كتبت النص بس مش لاقي زر النشر — دوس إرسال بنفسك";
-            default: return "وقفت في خطوة " + s;
+    private AccessibilityNodeInfo findEditText(AccessibilityNodeInfo root) {
+        if (root == null) return null;
+        ArrayList<AccessibilityNodeInfo> queue = new ArrayList<AccessibilityNodeInfo>();
+        queue.add(root);
+        int guard = 0;
+        while (!queue.isEmpty() && guard++ < 3000) {
+            AccessibilityNodeInfo n = queue.remove(0);
+            if (n == null) continue;
+            CharSequence cn = n.getClassName();
+            String cls = cn == null ? "" : cn.toString();
+            if (cls.contains("EditText") || cls.contains("EditTextCompat")) return n;
+            int count = n.getChildCount();
+            for (int i = 0; i < count; i++) {
+                AccessibilityNodeInfo ch = n.getChild(i);
+                if (ch != null) queue.add(ch);
+            }
+        }
+        return null;
+    }
+
+    private boolean setText(AccessibilityNodeInfo field, String text) {
+        try {
+            Bundle b = new Bundle();
+            b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
+            boolean ok = field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b);
+            if (!ok) {
+                field.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
+                ok = field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b);
+            }
+            return ok;
+        } catch (Throwable t) {
+            return false;
         }
     }
 
@@ -198,7 +279,11 @@ public class WhatsAppStatusService extends AccessibilityService {
             if (cur.isClickable() && cur.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true;
             cur = cur.getParent();
         }
-        return n.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+        try {
+            return n.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private AccessibilityNodeInfo find(AccessibilityNodeInfo root, String[] texts, String[] descs, String[] idParts, String[] classes) {

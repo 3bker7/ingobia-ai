@@ -36,6 +36,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private boolean awaiting;
     private boolean busy;
     private int hardErrors;
+    private long backoffMs = 2000L;
     private String lastLine = "بسمع... قول «يا إنجوبيا»";
 
     public static boolean isRunning() { return runningFlag; }
@@ -95,12 +96,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (!running) return;
         hardErrors++;
         setNote(message);
-        if (hardErrors >= 6) {
+        if (hardErrors >= 5) {
             setNote("وقفت السماع: " + message);
             stopSelf();
             return;
         }
-        scheduleRetry(1500);
+        long wait = backoffMs;
+        backoffMs = Math.min(backoffMs * 2, 30000L);
+        scheduleRetry(wait);
     }
 
     public void onResults(List<String> candidates) {
@@ -110,6 +113,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             return;
         }
         hardErrors = 0;
+        backoffMs = 2000L;
         String heard = candidates.get(0);
         setNote("سمعت: " + heard);
         boolean woke = awaiting || hasWake(heard);

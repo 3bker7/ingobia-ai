@@ -10,11 +10,14 @@ rm -rf build
 mkdir -p build/gen build/classes build/dex
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml build/res.zip \
-  --java build/gen --min-sdk-version 24 --target-sdk-version 34 --version-code 7 --version-name 1.7
+  --java build/gen --min-sdk-version 24 --target-sdk-version 34 --version-code 8 --version-name 1.8
 javac --release 11 -encoding UTF-8 -classpath "$JAR" -d build/classes $(find src build/gen -name '*.java')
 "$BT/d8" --release --min-api 24 --lib "$JAR" --output build/dex $(find build/classes -name '*.class')
 cp build/base.apk build/app-unsigned.apk
 ( cd build/dex && zip -q ../app-unsigned.apk classes.dex )
+mkdir -p build/lib/arm64-v8a
+cp app-libs/arm64-v8a/*.so build/lib/arm64-v8a/
+( cd build && zip -q app-unsigned.apk lib/arm64-v8a/*.so )
 "$BT/zipalign" -f -p 4 build/app-unsigned.apk build/app-aligned.apk
 if [ ! -f keystore.jks ]; then
   keytool -genkeypair -keystore keystore.jks -alias ingobiaai -keyalg RSA -keysize 2048 \

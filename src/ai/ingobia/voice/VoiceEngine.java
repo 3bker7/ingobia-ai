@@ -13,7 +13,11 @@ import android.speech.SpeechRecognizer;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Wraps the phone's own speech recogniser, on-device first, offline preferred. */
+/**
+ * Turns speech into text. When the downloaded pack is present the on-device Whisper model does it,
+ * which is the only path that hears Egyptian Arabic properly on a phone with no Google pack.
+ * Otherwise the phone's own recogniser is used, on-device first, then over the network.
+ */
 public class VoiceEngine {
 
     public interface Listener {
@@ -25,25 +29,16 @@ public class VoiceEngine {
 
     private final Context ctx;
     private final Listener listener;
+    private final Handler ui = new Handler(Looper.getMainLooper());
     private SpeechRecognizer rec;
     private String language = "ar-EG";
     private boolean onDevice = false;
     private boolean busy = false;
-    private boolean ignoreClientError = false;
     private boolean networkFallback = false;
     private boolean retriedNetwork = false;
-    private final Handler ui = new Handler(Looper.getMainLooper());
-
-    /** If the recogniser never answers at all, stop waiting instead of looking frozen. */
-    private final Runnable watchdog = new Runnable() {
-        public void run() {
-            if (!busy) return;
-            busy = false;
-            try { if (rec != null) rec.cancel(); } catch (Throwable ignored) { }
-            listener.onListening(false);
-            listener.onProblem("محرك الصوت ماردّش — دوس تاني");
-        }
-    };
+    private boolean retriedLanguage = false;
+    private int consecutiveErrors = 0;
+    private int whisperFailures = 0;
 
     public VoiceEngine(Context c, Listener l) {
         ctx = c;
@@ -62,12 +57,43 @@ public class VoiceEngine {
         }
     }
 
-    private void ensure() {
-        if (rec != null) return;
+    /** True when the downloaded pack is in place and the native engine loads. */
+    public static boolean whisperUsable(Context c) {
+        try {
+            return Pack.ready(c) && Whisper.available();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** A recogniser that never answers must never leave the screen waiting. */
+    private final Runnable watchdog = new Runnable() {
+        public void run() {
+            if (!busy) return;
+            busy = false;
+            try { if (rec != null) rec.cancel(); } catch (Throwable ignored) { }
+            dropRecogniser();
+            listener.onListening(false);
+            listener.onProblem("محرك الصوت ماردّش — دوس تاني");
+        }
+    };
+
+    private void dropRecogniser() {
+        try { if (rec != null) rec.destroy(); } catch (Throwable ignored) { }
+        rec = null;
+    }
+
+    private void buildRecogniser() {
+        dropRecogniser();
         if (!networkFallback && Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)) {
-            rec = SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx);
-            onDevice = true;
-        } else {
+            try {
+                rec = SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx);
+                onDevice = true;
+            } catch (Throwable t) {
+                rec = null;
+            }
+        }
+        if (rec == null) {
             rec = SpeechRecognizer.createSpeechRecognizer(ctx);
             onDevice = false;
         }
@@ -76,24 +102,31 @@ public class VoiceEngine {
             public void onBeginningOfSpeech() { }
             public void onRmsChanged(float v) { }
             public void onBufferReceived(byte[] b) { }
-            public void onEndOfSpeech() { busy = false; ui.removeCallbacks(watchdog); listener.onListening(false); }
+            public void onEndOfSpeech() { ui.removeCallbacks(watchdog); listener.onListening(true); }
             public void onError(int e) {
                 busy = false;
                 ui.removeCallbacks(watchdog);
                 listener.onListening(false);
-                if (e == SpeechRecognizer.ERROR_CLIENT && ignoreClientError) {
-                    ignoreClientError = false;
-                    return;
+                if (e == 12 || e == 13) {
+                    if (!retriedNetwork) {
+                        retriedNetwork = true;
+                        networkFallback = true;
+                        dropRecogniser();
+                        listener.onProblem("مفيش حزمة عربي على الجهاز — بسمع أونلاين دلوقتي");
+                        start();
+                        return;
+                    }
+                    if (!retriedLanguage && "ar-EG".equals(language)) {
+                        retriedLanguage = true;
+                        language = "ar";
+                        dropRecogniser();
+                        listener.onProblem("جربت عربي مصري وفشل — بجرب عربي عادي");
+                        start();
+                        return;
+                    }
                 }
-                if ((e == 12 || e == 13) && onDevice && !retriedNetwork) {
-                    retriedNetwork = true;
-                    networkFallback = true;
-                    try { if (rec != null) rec.destroy(); } catch (Throwable ignored) { }
-                    rec = null;
-                    listener.onProblem("العربي أوفلاين مش متسطب على التليفون — بسمع أونلاين دلوقتي");
-                    start();
-                    return;
-                }
+                consecutiveErrors++;
+                if (consecutiveErrors >= 2) dropRecogniser();
                 listener.onProblem(explain(e));
             }
             public void onResults(Bundle b) {
@@ -105,6 +138,7 @@ public class VoiceEngine {
                     listener.onProblem("مسمعتش حاجة، جرب تاني");
                     return;
                 }
+                consecutiveErrors = 0;
                 listener.onResults(new ArrayList<String>(list));
             }
             public void onPartialResults(Bundle b) {
@@ -120,7 +154,7 @@ public class VoiceEngine {
             case SpeechRecognizer.ERROR_AUDIO: return "مشكلة في المايك";
             case SpeechRecognizer.ERROR_CLIENT: return "حصل خطأ في التشغيل، جرب تاني";
             case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: return "البرنامج محتاج إذن المايك";
-            case SpeechRecognizer.ERROR_NETWORK: return "المحرك محتاج نت — شوف إعدادات المايك";
+            case SpeechRecognizer.ERROR_NETWORK: return "المحرك محتاج نت — نزّل حزمة العربي من تحت";
             case SpeechRecognizer.ERROR_NETWORK_TIMEOUT: return "النت قطع";
             case SpeechRecognizer.ERROR_NO_MATCH: return "مفهمتش الكلام، جرب تاني";
             case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: return "المحرك مشغول، استنى لحظة";
@@ -133,30 +167,87 @@ public class VoiceEngine {
     }
 
     public void start() {
-        ensure();
+        if (busy) return;
+        if (whisperFailures < 2 && whisperUsable(ctx)) {
+            startWhisper();
+            return;
+        }
+        try {
+            buildRecogniser();
+        } catch (Throwable t) {
+            listener.onProblem("محرك الصوت مش متاح على الجهاز");
+            return;
+        }
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, language);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, language);
         i.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-        i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+        i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !networkFallback);
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, ctx.getPackageName());
         i.putExtra("android.speech.extra.LANGUAGE_SWITCH_ALLOWED", true);
-        if (busy) {
-            ignoreClientError = true;
-            try { rec.cancel(); } catch (Throwable ignored) { }
-        }
         try {
             rec.startListening(i);
             busy = true;
             ui.removeCallbacks(watchdog);
-            ui.postDelayed(watchdog, 15000L);
+            ui.postDelayed(watchdog, 12000L);
             listener.onListening(true);
         } catch (Throwable t) {
             listener.onProblem("محرك الصوت مش متاح على الجهاز");
         }
+    }
+
+    private void startWhisper() {
+        busy = true;
+        listener.onListening(true);
+        ui.removeCallbacks(watchdog);
+        ui.postDelayed(watchdog, 25000L);
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                String path = Pack.modelFile(ctx).getAbsolutePath();
+                if (!Whisper.open(path)) {
+                    whisperFailures++;
+                    whisperProblem("الحزمة نازلة بس المحرك مارضيش يفتح — جرب تنزلها تاني");
+                    return;
+                }
+                final short[] pcm = Recorder.capture(9000);
+                if (pcm == null) {
+                    whisperProblem("مسمعتش حاجة، جرب تاني");
+                    return;
+                }
+                final String text = Whisper.transcribe(pcm, "ar");
+                ui.post(new Runnable() {
+                    public void run() {
+                        busy = false;
+                        ui.removeCallbacks(watchdog);
+                        listener.onListening(false);
+                        if (text == null || text.trim().length() == 0) {
+                            listener.onProblem("مفهمتش الكلام، جرب تاني");
+                            return;
+                        }
+                        ArrayList<String> one = new ArrayList<String>();
+                        one.add(text.trim());
+                        listener.onPartial(text.trim());
+                        listener.onResults(one);
+                    }
+                });
+            }
+        });
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void whisperProblem(final String msg) {
+        ui.post(new Runnable() {
+            public void run() {
+                busy = false;
+                ui.removeCallbacks(watchdog);
+                listener.onListening(false);
+                listener.onProblem(msg);
+            }
+        });
     }
 
     public void stop() {
@@ -168,7 +259,7 @@ public class VoiceEngine {
 
     public void destroy() {
         ui.removeCallbacks(watchdog);
-        try { if (rec != null) rec.destroy(); } catch (Throwable ignored) { }
-        rec = null;
+        dropRecogniser();
+        busy = false;
     }
 }

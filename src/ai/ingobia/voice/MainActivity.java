@@ -38,6 +38,9 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
     private TextView permView;
     private TextView langButton;
     private TextView engineView;
+    private TextView packView;
+    private TextView packBtn;
+    private long lastMicTap;
     private TextView listenButton;
     private EditText input;
     private VoiceEngine voice;
@@ -291,6 +294,26 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
 
         root.addView(permCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 16));
 
+        // offline pack card
+        LinearLayout packCard = new LinearLayout(this);
+        packCard.setOrientation(LinearLayout.VERTICAL);
+        packCard.setBackground(box(CARD, 20, 0));
+        packCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+        packCard.addView(label("حزمة العربي — اختيارية", 14, INK, true));
+        packView = label("", 12, MUTED, false);
+        packView.setPadding(0, dp(6), 0, dp(10));
+        packCard.addView(packView);
+        packBtn = label("نزّل الحزمة", 15, SOFT, true);
+        packBtn.setGravity(Gravity.CENTER);
+        packBtn.setBackground(box(INK, 14, 0));
+        packBtn.setPadding(dp(14), dp(12), dp(14), dp(12));
+        packCard.addView(packBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
+        packBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { onPackButton(); }
+        });
+        root.addView(packCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
+        refreshPack();
+
         // update card
         LinearLayout upCard = new LinearLayout(this);
         upCard.setOrientation(LinearLayout.VERTICAL);
@@ -325,14 +348,19 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
     // ---------- voice ----------
 
     private void toggleListen() {
+        long now = System.currentTimeMillis();
+        if (now - lastMicTap < 700) return;
+        lastMicTap = now;
         if (listening) {
             voice.stop();
+            listening = false;
+            micLabel.setText("اسمع");
             setStatus("وقفت السماع");
             return;
         }
         voice.setLanguage(language);
-        voice.start();
         setStatus("بسمعك...");
+        voice.start();
     }
 
     public void onListening(boolean on) {
@@ -569,9 +597,13 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
     private void updateEngine() {
         if (engineView == null) return;
         boolean onDevice = VoiceEngine.onDeviceAvailable(this);
+        if (VoiceEngine.whisperUsable(this)) {
+            engineView.setText("محرك الصوت: الموديل جوّه البرنامج ✓ — بيسمع من غير نت");
+            return;
+        }
         engineView.setText(onDevice
                 ? "محرك الصوت: محرك التليفون — بيشتغل أوفلاين لو حزمة العربي متسطبة، ولو مش متسطبة هيحتاج نت"
-                : "محرك الصوت: جوجل — محتاج نت، أو نزّل العربي أوفلاين من إعدادات الصوت");
+                : "محرك الصوت: جوجل — محتاج نت، أو نزّل حزمة العربي من تحت");
     }
 
     private void updatePerms() {
@@ -654,6 +686,66 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
                                 info.setText(msg);
                                 btn.setEnabled(true);
                                 if (ok) Updater.install(MainActivity.this, Updater.apkFile(MainActivity.this));
+                            }
+                        });
+                    }
+                });
+            }
+        }).start();
+    }
+
+    // ---------- offline pack ----------
+
+    private void refreshPack() {
+        if (packView == null || packBtn == null) return;
+        long have = Pack.sizeOnDisk(this);
+        if (Pack.ready(this)) {
+            packView.setText("الحزمة نازلة (" + (have / (1024 * 1024)) + " ميجا) — المحرك بقى جوّه البرنامج وبيسمع من غير نت");
+            packBtn.setText("امسح الحزمة");
+        } else if (have > 0) {
+            packView.setText("نزلت " + (have / (1024 * 1024)) + " من 30.7 ميجا — التنزيل بيكمّل من نفس المكان");
+            packBtn.setText("كمّل التنزيل");
+        } else {
+            packView.setText("مش نازلة (30.7 ميجا). من غيرها البرنامج بيستخدم محرك التليفون، واللي عندك مش فيه عربي أوفلاين.");
+            packBtn.setText("نزّل الحزمة (30.7 ميجا)");
+        }
+    }
+
+    private void onPackButton() {
+        if (Pack.ready(this)) {
+            Pack.delete(this);
+            refreshPack();
+            updateEngine();
+            setStatus("مسحت الحزمة");
+            return;
+        }
+        if (!granted(Manifest.permission.RECORD_AUDIO)) {
+            askPermissions();
+            setStatus("البرنامج محتاج إذن المايك الأول");
+            return;
+        }
+        packBtn.setEnabled(false);
+        packView.setText("بيبدأ التنزيل...");
+        new Thread(new Runnable() {
+            public void run() {
+                Pack.download(MainActivity.this, new Pack.Progress() {
+                    public void onProgress(final long done, final long total) {
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                int mb = (int) (done / (1024 * 1024));
+                                int pct = total > 0 ? (int) (done * 100 / total) : 0;
+                                packView.setText("بينزّل " + pct + "% — " + mb + " من 30.7 ميجا");
+                            }
+                        });
+                    }
+                    public void onDone(final boolean ok, final String message) {
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                packBtn.setEnabled(true);
+                                packView.setText(message);
+                                refreshPack();
+                                updateEngine();
+                                if (ok) setStatus("الحزمة جاهزة — هسمعك من غير نت");
                             }
                         });
                     }
