@@ -279,6 +279,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // the report's own record: a code and a token, never the words. SafeLog refuses Arabic outright.
         SafeLog.add("CMD", chosen == null ? "UNKNOWN" : chosen.typeName());
+        // and his own page: what the engine handed us, and what we made of it. It stays on this phone.
+        Heard.add(heard, chosen == null ? "" : chosen.typeName());
+        HeardStore.save(this);
         // the name as the parser took it, remembered before anything resolves it
         if (chosen != null) NameBook.add(chosen.target);
         // the local engine did the listening; who understands the words is the route's decision
@@ -295,6 +298,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 saveHabits(h);
                 Command repl = CommandParser.parse(corr.rest);
                 Lessons.correction(this, last, repl.type != Command.UNKNOWN ? IntentRoute.intentFor(repl) : "");
+                // he corrected it: that is the one signal that says the app heard him wrong
+                Heard.wrong();
+                HeardStore.save(this);
                 Trail.add(this, "تصحيح: «" + last + "» اتعلمت غلط"
                         + (corr.rest.length() > 0 ? " — والبديل: " + corr.rest : ""));
                 Notice.result(Correction.learnedLine());

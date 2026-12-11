@@ -950,6 +950,33 @@ public class MainActivity extends Activity {
         });
         root.addView(upCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 16));
 
+        // ---- «اللي سمعته»: what the engine handed us and what we made of it, on this phone only
+        LinearLayout heardCard = new LinearLayout(this);
+        heardCard.setOrientation(LinearLayout.VERTICAL);
+        heardCard.setBackground(box(SOFT, 20, LINE));
+        heardCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+        heardCard.addView(label("اللي سمعته", 14, INK, true));
+        TextView heardHint = label("آخر طلباتك: اللي المحرك سمعه، واللي فهمته منه. ده على تليفونك بس ومش بيتبعت لحد", 12, MUTED, false);
+        heardHint.setPadding(0, dp(2), 0, dp(10));
+        heardCard.addView(heardHint);
+        TextView heardBtn = label("وريني", 15, SOFT, true);
+        heardBtn.setGravity(Gravity.CENTER);
+        heardBtn.setBackground(box(INK, 14, 0));
+        heardBtn.setPadding(dp(14), dp(12), dp(14), dp(12));
+        heardCard.addView(heardBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
+        heardOut = label("", 12, MUTED, false);
+        heardOut.setPadding(0, dp(10), 0, 0);
+        heardOut.setTextIsSelectable(true);
+        heardCard.addView(heardOut);
+        heardBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                HeardStore.loadOnce(MainActivity.this);
+                if (heardOut != null) heardOut.setText(Heard.page());
+                setStatus("دي آخر طلباتك زي ما البرنامج سمعها");
+            }
+        });
+        root.addView(heardCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
+
         // ---- the diagnostics page: one press, one plain report, and nothing read from his other apps
         LinearLayout diagCard = new LinearLayout(this);
         diagCard.setOrientation(LinearLayout.VERTICAL);
@@ -2137,6 +2164,7 @@ public class MainActivity extends Activity {
     private String walkingThrough;
 
     private TextView diagOut;
+    private TextView heardOut;
     private String lastReport = "";
 
     /**
