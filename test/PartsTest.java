@@ -458,6 +458,23 @@ public class PartsTest {
         t(stuck.code == Walk.ASK && stuck.say.contains(Walk.CHOICE_OPEN), "walk: after two retries he is offered the real choices");
         Walk.Decision unknown = Walk.decide(wm, "profile", "بروفايلي", "com.facebook.katana", "sig-other", 1000, 1000, 0);
         t(unknown.code == Walk.ASK && unknown.say.length() > 0, "walk: an unknown screen stops and speaks, never silently");
+
+        // an EDIT node is never a navigation decision: the walker stops instead of pressing it
+        AppMap editMap = new AppMap();
+        AppMap.Screen editScreen = new AppMap.Screen("com.facebook.katana", "sig-edit", "الرئيسية");
+        editScreen.add(new AppMap.Node("بحث", "search_field", "EDIT", ""));
+        editMap.add(editScreen);
+        Walk.Decision editDecision = Walk.decide(editMap, "بحث", "بحث", "com.facebook.katana", "sig-edit", 1000, 1000, 0);
+        t(editDecision.code == Walk.ASK, "walk: an EDIT node stops the walk instead of pressing");
+        t(editDecision.node == null, "walk: an EDIT node is never returned to the executor");
+        t("EDIT_NODE_REFUSED".equals(editDecision.code_en), "walk: the EDIT refusal has a stable code");
+        t(editDecision.say.contains("مش هلمسه"), "walk: the EDIT refusal says why it stopped");
+        AppMap unknownMap = new AppMap();
+        AppMap.Screen unknownScreen = new AppMap.Screen("com.facebook.katana", "sig-unknown", "الرئيسية");
+        unknownScreen.add(new AppMap.Node("بحث", "search_unknown", "OTHER", ""));
+        unknownMap.add(unknownScreen);
+        Walk.Decision unknownKind = Walk.decide(unknownMap, "بحث", "بحث", "com.facebook.katana", "sig-unknown", 1000, 1000, 0);
+        t(unknownKind.code == Walk.ASK && unknownKind.node == null, "walk: an unknown node kind fails closed too");
         t(Walk.arrived(wm, "com.facebook.katana", "sig-profile", "sig-profile") == false,
                 "walk: arrival needs the destination screen to be a known one");
         t(Walk.decide(wm, "status", "ستوري", "com.facebook.katana", "sig-home", 1000, 1000, 0).code == Walk.ASK,

@@ -63,8 +63,13 @@ public final class Walk {
             return new Decision(ASK, null,
                     "مش لاقي «" + wanted + "» هنا — " + CHOICE_OPEN + " ولا " + CHOICE_STOP + "؟", "NODE_NOT_FOUND");
         }
-        if (node.kind.equals("EDIT")) {
-            return new Decision(PRESS, node, "", "PRESS_TO_TYPE");
+        // an EDIT node is never a navigation action: it is not focused, its keyboard is not opened, and
+        // it is never handed back to the executor. One rule, in one place, for the whole walker.
+        if ("EDIT".equals(node.kind)) {
+            return new Decision(ASK, null, "لقيت مكان كتابة مش زرار تنقل — وقفت ومش هلمسه", "EDIT_NODE_REFUSED");
+        }
+        if (!"CLICK".equals(node.kind)) {
+            return new Decision(ASK, null, "نوع العنصر مش معروف — وقفت ومش هخمن", "UNKNOWN_NODE_KIND");
         }
         if (stepElapsed > STEP_TIMEOUT_MS) {
             if (retries < MAX_RETRIES) {

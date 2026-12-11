@@ -93,6 +93,9 @@ public final class Explorer {
         if (pick.ambiguous) return new Decision(STOP, null, pick.say, "AMBIGUOUS");
         if (pick.found()) {
             SafetyGate.Node n = nodeWithId(here.nodes, pick.node.id, pick.node.label);
+            if (n != null && n.editable) {
+                return new Decision(STOP, null, "لقيت مكان كتابة مش زرار تنقل — وقفت ومش هلمسه", "EDIT_NODE_REFUSED");
+            }
             String why = n == null ? "NO_NODE" : SafetyGate.refuse(expectedPkg, here.pkg, false, n);
             if (why.length() == 0) return new Decision(PRESS, n, "", "PRESS_DESTINATION");
             // it looked right but the gate refuses it: that is a stop, not a second guess
