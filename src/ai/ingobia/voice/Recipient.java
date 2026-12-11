@@ -26,7 +26,12 @@ public final class Recipient {
     private static final String[] TRIGGERS = {"رسالة", "رساله", "مسج", "مسدج", "message", "text", "ابعت", "send"};
 
     /** The words that separate the name from what he wants to say. */
-    private static final String[] MARKERS = {"بتقول", "بتقولو", "فيها", "فيها", "يقول", "قول", ":", "ان", "أن"};
+    /**
+     * The words that separate the name from what he wants to say. «قول» is deliberately NOT here: a body can
+     * begin with it («ابعت لمحمود قول اني جاي»)، and eating it silently changed the message he was sending.
+     * The forms that carry the separation by themselves stay.
+     */
+    private static final String[] MARKERS = {"بتقول", "بتقولو", "فيها", "فيها", "يقول", ":", "ان", "أن"};
 
     public static final String AMBIGUOUS = "فيه أكتر من اسم ينفع — مين فيهم؟";
 

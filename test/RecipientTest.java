@@ -71,6 +71,11 @@ public class RecipientTest {
         Recipient.Result marked = Recipient.split("ابعت رسالة لمحمود بتقول أنا وصلت", b);
         eq("the marker is not part of the body", marked.body, "أنا وصلت");
 
+        // ---- a body that begins with «قول» keeps it ----
+        Recipient.Result keeps = Recipient.split("ابعت رسالة لمحمود قول اني جاي", b);
+        eq("a body starting with «قول» keeps the word", keeps.body, "قول اني جاي");
+        ok("and the person is still resolved", keeps.found());
+
         // ---- nothing to parse stays nothing ----
         ok("an empty sentence resolves to nothing", !Recipient.split("", b).found());
         ok("null resolves to nothing", !Recipient.split(null, b).found());
