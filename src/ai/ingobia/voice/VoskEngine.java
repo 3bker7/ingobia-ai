@@ -78,8 +78,19 @@ public final class VoskEngine implements Engine {
 
     public void feed(short[] pcm, int count) {
         if (rec == null || pcm == null || count <= 0) return;
+        byte[] bytes = new byte[count * 2];
+        for (int i = 0; i < count; i++) {
+            bytes[i * 2] = (byte) (pcm[i] & 0xff);
+            bytes[i * 2 + 1] = (byte) ((pcm[i] >> 8) & 0xff);
+        }
+        feed(bytes, count);
+    }
+
+    /** The same block as raw little-endian PCM16, which is what the microphone hands over. */
+    public void feed(byte[] pcm, int samples) {
+        if (rec == null || pcm == null || samples <= 0) return;
         try {
-            if (rec.acceptWaveForm(pcm, count)) {
+            if (rec.acceptWaveForm(pcm, samples * 2)) {
                 String t = Words.field(rec.getResult(), "text");
                 if (t.length() > 0) {
                     if (done.length() > 0) done.append(' ');

@@ -23,6 +23,9 @@ public interface Engine {
     /** One block of 16 kHz mono PCM16, count samples. Cheap: the caller feeds it on its own thread. */
     void feed(short[] pcm, int count);
 
+    /** The same block as raw little-endian PCM16 bytes, which is exactly what the microphone reads. */
+    void feed(byte[] pcm16, int samples);
+
     /** The words heard so far, best effort, never null. */
     String partial();
 
