@@ -36,8 +36,12 @@ public final class Report {
         public int screensMapped;
         public int logLines;
         public String dictionary = "";
-        public String log = "";
-        /** The names this app has used this session, so the report can take them out. */
+        /**
+         * The codes and states the app recorded for itself (SafeLog). Not his log: that one stays on his
+         * screen, because it carries his words and the names he spoke.
+         */
+        public java.util.List<String> events;
+        /** The names this app has used this session, as a second line of defence over the event lines. */
         public java.util.List<String> knownNames;
     }
 
@@ -54,14 +58,14 @@ public final class Report {
         sb.append("الشاشات المتعلمة: ").append(Calc.toArabicDigits("" + f.screensMapped)).append('\n');
         sb.append("سطور اللوج: ").append(Calc.toArabicDigits("" + f.logLines)).append('\n');
         if (f.dictionary != null && f.dictionary.length() > 0) sb.append(f.dictionary).append('\n');
-        sb.append("آخر ").append(Calc.toArabicDigits("" + LOG_LINES)).append(" سطر:\n");
-        String tail = tail(f.log, LOG_LINES);
-        if (tail.length() == 0) sb.append("(مفيش سطور)\n");
+        sb.append("آخر ").append(Calc.toArabicDigits("" + LOG_LINES)).append(" سطر (كودات):\n");
+        java.util.List<String> events = f.events == null ? new java.util.ArrayList<String>() : f.events;
+        int from = events.size() > LOG_LINES ? events.size() - LOG_LINES : 0;
+        if (events.isEmpty()) sb.append("(مفيش سطور)\n");
         else {
-            String[] lines = tail.split("\n");
-            for (int i = 0; i < lines.length; i++) {
-                sb.append(Calc.toArabicDigits("" + (i + 1))).append(") ")
-                        .append(noNames(lines[i], f.knownNames)).append('\n');
+            for (int i = from; i < events.size(); i++) {
+                sb.append(Calc.toArabicDigits("" + (i - from + 1))).append(") ")
+                        .append(noNames(events.get(i), f.knownNames)).append('\n');
             }
         }
         sb.append(CLOSING);

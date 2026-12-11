@@ -34,12 +34,13 @@ public class ReportTest {
         f.screensMapped = 12;
         f.logLines = 7;
         f.dictionary = "القاموس: 272 صف (0 مرفوض) — 6 موثّق، 24 مجتمع، 242 من ذاكرة موديل — بيفتح 0، بيساعد بس 205";
-        StringBuilder log = new StringBuilder();
-        for (int i = 1; i <= 25; i++) log.append("سطر رقم ").append(i).append(" — CODE_").append(i).append('\n');
-        log.append("بتتكلم مع محمود — المفتاح مرفوض\n");
-        log.append("اتصلت بـ 01012345678 — تم\n");
-        log.append("الصوت سمع: اتصل على سارة · CALL\n");
-        f.log = log.toString();
+        java.util.List<String> events = new java.util.ArrayList<String>();
+        for (int i = 1; i <= 25; i++) events.add("CODE_" + i + " · STEP_" + i);
+        // the two shapes that used to carry a person, now impossible by construction: an Arabic token is
+        // refused by the record itself, and a long number is masked on the way out
+        events.add("CALL · OK · 1200MS");
+        events.add("RUN · WA_MESSAGE · FAIL · 01012345678");
+        f.events = events;
         java.util.List<String> names = new java.util.ArrayList<String>();
         names.add("محمود");
         names.add("سارة");
@@ -66,10 +67,8 @@ public class ReportTest {
         ok("no contact name survives", !has(r, "محمود"));
         ok("no other contact name survives", !has(r, "سارة"));
         ok("no phone number survives", !has(r, "01012345678"));
-        ok("a name is replaced by a count, not by nothing", has(r, "اسم واحد"));
-        ok("nothing is left as a bare ellipsis", !has(r, "…"));
-        ok("what he said is not in the report", !has(r, "اتصل على سارة"));
-        ok("the shape of what he said is kept", has(r, "الصوت سمع: "));
+        ok("a masked number becomes a word", has(r, "رقم"));
+        ok("the report has no Arabic sentence from a log line", !has(r, "الصوت سمع: اتصل"));
 
         // ---- exactly the last twenty lines, oldest first ----
         int numbered = 0;
@@ -81,8 +80,8 @@ public class ReportTest {
             if (inLog && rl[i].indexOf(") ") > 0) numbered++;
         }
         eq("exactly twenty lines are numbered", numbered, 20);
-        ok("the oldest line of the window is not the first line of the log", !has(r, "سطر رقم 1 — CODE_1"));
-        ok("the newest line is there", has(r, "سطر رقم 25"));
+        ok("the oldest line of the window is not the first line of the log", !has(r, "CODE_1 · STEP_1"));
+        ok("the newest line is there", has(r, "CODE_25"));
 
         // ---- a quiet app reports honestly rather than looking broken ----
         Report.Facts empty = new Report.Facts();
@@ -90,7 +89,7 @@ public class ReportTest {
         String r2 = Report.build(empty);
         ok("with nothing seen it says so", has(r2, "مش شفت برنامج قدامي لسه"));
         ok("with the service off it says so", has(r2, "خدمة الوصول: مقفولة"));
-        ok("with no log it says so", has(r2, "مفيش سطور"));
+        ok("with no events it says so", has(r2, "مفيش سطور"));
         ok("and it still closes with the same line", r2.trim().endsWith(Report.CLOSING));
 
         // ---- the masker, on the shapes that carry a person ----

@@ -998,6 +998,7 @@ public class MainActivity extends Activity {
         diagCard.addView(diagRow, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 10, 0));
         diagBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
+                SafeLog.add("REPORT", "OK");
                 lastReport = diagnosticsReport();
                 if (diagOut != null) diagOut.setText(lastReport);
                 setStatus("الفحص خلص — التقرير تحت، وتقدر تنسخه أو تبعته");
@@ -2163,12 +2164,12 @@ public class MainActivity extends Activity {
             }
             f.namesKnown = NameBook.count();
             f.screensMapped = Maps.count(this);
-            f.logLines = LogBook.size();
+            f.logLines = SafeLog.count();
             f.dictionary = Dicts.state();
-            f.log = LogBook.text();
+            f.events = SafeLog.lines(Report.LOG_LINES);
             f.knownNames = NameBook.all();
         } catch (Throwable t) {
-            f.log = LogBook.text();
+            f.events = SafeLog.lines(Report.LOG_LINES);
             f.knownNames = NameBook.all();
         }
         return Report.build(f);

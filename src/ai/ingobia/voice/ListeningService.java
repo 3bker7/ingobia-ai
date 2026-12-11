@@ -277,6 +277,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (heard != null && heard.trim().length() > 0) {
             Trail.add(this, "الصوت سمع: " + heard + " · " + (chosen == null ? "UNKNOWN" : chosen.typeName()));
         }
+        // the report's own record: a code and a token, never the words. SafeLog refuses Arabic outright.
+        SafeLog.add("CMD", chosen == null ? "UNKNOWN" : chosen.typeName());
+        // the name as the parser took it, remembered before anything resolves it
+        if (chosen != null) NameBook.add(chosen.target);
         // the local engine did the listening; who understands the words is the route's decision
         final Command local = chosen;
         String work = cleanFirst.trim();
@@ -329,8 +333,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         fromModel = IntentRoute.from(g.intent, said);
                         if (fromModel == null) answer = Assist.decide(g.intent, said, System.currentTimeMillis());
                         Trail.add(ListeningService.this, "الموديل المحلي: " + g.intent + " (" + Math.round(g.score * 100) + "%)");
+                        SafeLog.add("MODEL", g.intent, Math.round(g.score * 100) + "PCT");
                     } else {
                         Trail.add(ListeningService.this, "الموديل المحلي: مش متأكد (" + Math.round(g.score * 100) + "%)");
+                        SafeLog.add("MODEL", "REFUSED", Math.round(g.score * 100) + "PCT");
                     }
                 } else {
                     // shadow mode, off by default: the model predicts and says so, and changes nothing
@@ -633,6 +639,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 });
                 if (who.ambiguous) {
                     Trail.add(this, "المرسل إليه: أكتر من اسم — مش هختار");
+                    SafeLog.add("RECIPIENT", "AMBIGUOUS");
                     setNote(who.say);
                     Notice.result(who.say);
                     Speak.say(this, who.say);
@@ -695,6 +702,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 int ms = (int) (System.currentTimeMillis() - t0);
                 Diagnostics.add("voice", c.typeName(), message, ms, ok ? "result" : "failed", message);
                 Trail.add(ListeningService.this, "الصوت: النتيجة بعد " + ms + " مللي — " + message);
+                SafeLog.add("RUN", c.typeName(), ok ? "OK" : "FAIL", ms + "MS");
                 if (shadow.length() > 0) {
                     Trail.add(ListeningService.this, shadow + "، والنتيجة " + (ok ? "تم: " : "فشل: ") + message);
                     shadow = "";

@@ -98,6 +98,9 @@ public final class Contacts {
         if (query == null) return out;
         String q = ArabicText.normText(query).trim();
         if (q.length() == 0) return out;
+        // every name this app looks up is remembered, whether or not anyone answers to it: a name that
+        // was searched for is a name that could end up in a log line, and the report has to take it out
+        NameBook.add(query);
         LinkedHashMap<String, Cand> byNumber = new LinkedHashMap<String, Cand>();
         for (P p : all(c)) {
             int s = score(p.name, q, query);
@@ -108,6 +111,8 @@ public final class Contacts {
             if (prev == null || s > prev.score) byNumber.put(key, new Cand(p, s));
         }
         out.addAll(byNumber.values());
+        // the names that came back are the ones a log line would use, so they are remembered too
+        for (int i = 0; i < out.size() && i < 3; i++) NameBook.add(out.get(i).p.name);
         Collections.sort(out, new Comparator<Cand>() {
             public int compare(Cand a, Cand b) {
                 if (a.score != b.score) return b.score - a.score;

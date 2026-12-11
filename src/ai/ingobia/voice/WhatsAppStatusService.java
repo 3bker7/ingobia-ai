@@ -269,14 +269,17 @@ public class WhatsAppStatusService extends AccessibilityService {
         final TreeGate.Verdict gate = gate(pkg, "");
         if (gate.kind == TreeGate.NOT_WORTH_TRYING) {
             Trail.add(this, TreeGate.line(gate));
+            SafeLog.add("CAPTURE", "SKIP", "TREE_HIDDEN");
             cb.onDone(false, gate.sentence);
             return;
         }
+        SafeLog.add("CAPTURE", "TRY", gate.kind == TreeGate.WORTH_TRYING_DOUBT ? "TREE_PARTIAL" : "TREE_OPEN");
         final java.util.List<MapBuild.Captured> captured = new java.util.ArrayList<MapBuild.Captured>();
         collect(root, captured, 0);
         AppMap.Screen screen = MapBuild.screen(pkg, "", captured);
         if (screen == null) {
             // two different nothings, said differently: nothing on the screen at all, or not enough to be sure
+            SafeLog.add("CAPTURE", "EMPTY", captured.isEmpty() ? "NO_NODES" : "THIN");
             cb.onDone(false, captured.isEmpty() ? TreeGate.emptyReading(gate) : Capture.THIN);
             return;
         }
@@ -284,6 +287,7 @@ public class WhatsAppStatusService extends AccessibilityService {
             // one entry per screen: a screen taught twice replaces itself instead of piling up
             int nodes = Maps.save(this, screen);
             Trail.add(this, "تعلمت شاشة " + screen.signature + " (" + nodes + " عنصر)");
+            SafeLog.add("CAPTURE", "OK", nodes + "NODES");
             cb.onDone(true, Capture.answer(nodes));
         } catch (Throwable t) {
             cb.onDone(false, "مش قادر أحفظ الشاشة");
@@ -432,6 +436,7 @@ public class WhatsAppStatusService extends AccessibilityService {
         final TreeGate.Verdict gate = gate(pkg, appName);
         if (gate.kind == TreeGate.NOT_WORTH_TRYING) {
             Trail.add(this, "التعلم الذاتي ملغي: " + TreeGate.line(gate));
+            SafeLog.add("WALK", "SKIP", "TREE_HIDDEN");
             cb.onDone(false, gate.sentence);
             return;
         }
