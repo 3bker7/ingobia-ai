@@ -247,10 +247,17 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(300);
             return;
         }
+        // local first: a command the local grammar understood completely runs now, with no network at all
+        boolean confident = local != null && !freeTextNeedsModel(local);
+        if (confident) {
+            Route.record(Route.LOCAL, 0, false);
+            setNote(Route.line(Route.LOCAL, ""));
+            runCommand(local);
+            return;
+        }
         String path = Route.pick(cloudOn(), KeyVault.load(this).length() > 0, Net.online(this));
         if (Route.CLOUD.equals(path)) {
             setNote("بيسأل الموديل…");
-            // the service is busy from this moment: while the model thinks, a second utterance is refused
             busy = true;
             final long t0 = System.currentTimeMillis();
             final java.util.concurrent.atomic.AtomicBoolean settled = new java.util.concurrent.atomic.AtomicBoolean(false);
@@ -261,23 +268,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     int ms = (int) (System.currentTimeMillis() - t0);
                     Route.record(Route.LOCAL, ms, true);
                     busy = false;
-                    Trail.add(ListeningService.this, "الموديل ماتكلمش في الوقت — رجعت للمحلي");
-                    // the wait and the reason are said on the note, then the same text runs locally
-                    if (local != null) {
-                        setNote(Route.fellBack(ms));
-                        runCommand(local);
-                    } else {
-                        setNote(Route.fellBack(ms) + " · مفهمتش: " + heard);
-                        scheduleRetry(600);
-                    }
+                    if (local != null) { setNote(Route.fellBack(ms)); runCommand(local); }
+                    else { setNote(Route.fellBack(ms) + " · مفهمتش: " + heard); scheduleRetry(600); }
                 }
             };
-            // the budget is enforced here: a socket that hangs does not keep him waiting
             timer.postDelayed(fallbackRun, Route.CLOUD_TIMEOUT_MS);
             BrainRun.ask(this, said, new BrainRun.Report() {
                 public void onStep(String line) { if (!settled.get()) setNote(line); }
                 public void onDone(String message) {
-                    // the local answer already took over: this reply is ignored, and only one side can win
                     if (!settled.compareAndSet(false, true)) return;
                     timer.removeCallbacks(fallbackRun);
                     int ms = (int) (System.currentTimeMillis() - t0);
@@ -300,10 +298,34 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             });
             return;
         }
+        // no cloud: the local answer is the answer, whether it understood or not
         Route.record(Route.LOCAL, 0, false);
         if (local == null) { setNote(Route.line(Route.LOCAL, "") + " · مفهمتش: " + heard); scheduleRetry(600); return; }
         setNote(Route.line(Route.LOCAL, ""));
         runCommand(local);
+    }
+
+    /**
+     * The local parse is complete unless the sentence carries words the local grammar cannot cover:
+     * a message or a status with no text, or a command the parser left as unknown.
+     */
+    private boolean freeTextNeedsModel(Command c) {
+        if (c == null) return true;
+        if (c.type == Command.UNKNOWN) return true;
+        if (c.type == Command.WA_STATUS && (c.text == null || c.text.trim().length() == 0)) return true;
+        if (c.type == Command.WA_MESSAGE && (c.text == null || c.text.trim().length() == 0)) return true;
+        return false;
+    }
+
+    /** The switch he can turn off: off means local only, whatever the network says. */
+    private boolean cloudOn() {
+        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("cloud_route_on", true);
+    }
+
+    private String providerName() {
+        String id = getSharedPreferences("ingobia", MODE_PRIVATE).getString("cloud_provider", "groq");
+        Providers.Provider p = Providers.byId(id);
+        return p == null ? "" : p.label;
     }
 
     /**
@@ -317,17 +339,6 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (w.contains("نت")) return "مفيش نت — فهمت محلي";
         if (w.contains("موديل") && w.contains("اختار")) return "مفيش موديل مختار — فهمت محلي";
         return "الموديل ماردّش — فهمت محلي";
-    }
-
-    /** The switch he can turn off: off means local only, whatever the network says. */
-    private boolean cloudOn() {
-        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("cloud_route_on", true);
-    }
-
-    private String providerName() {
-        String id = getSharedPreferences("ingobia", MODE_PRIVATE).getString("cloud_provider", "groq");
-        Providers.Provider p = Providers.byId(id);
-        return p == null ? "" : p.label;
     }
 
     private void runCommand(final Command c) { run(c); }

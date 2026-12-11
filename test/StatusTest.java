@@ -35,6 +35,9 @@ public class StatusTest {
 
         Brain.Proposal p = Brain.parsePlan("{\"verb\":\"STATUS\",\"args\":[\"\u0635\u0644\u064a \u0639\u0644\u0649 \u0627\u0644\u0646\u0628\u064a\"]}");
         t(p.ok && Action.STATUS.equals(p.action.verb), "brain: a STATUS proposal is accepted");
+        // local-first: a complete local command needs no model, a free-text one does
+        t(CommandParser.parse("اتصل على محمود").type == Command.CALL, "local first: a complete call is understood locally");
+        t(CommandParser.parse("انشر حالة").type == Command.WA_STATUS, "local first: a status with no text parses as a status");
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
     }
