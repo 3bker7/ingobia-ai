@@ -1,6 +1,6 @@
 import ai.ingobia.voice.Dict;
 
-/** The dictionary rules: a recalled row never drives an action, and a capture outranks any row. */
+/** The dictionary rules on the real table format: a model row never opens, a capture outranks any row. */
 public class DictTest {
 
     static int pass = 0, fail = 0;
@@ -18,50 +18,64 @@ public class DictTest {
     }
 
     static final String TSV =
-            "kind\tapp\tlabel_ar\tlabel_en\thint\tsource\tconfidence\n" +
-            "deeplink\tcom.whatsapp\t\twa.me\t\thttps://faq.whatsapp.com\tdocumented\n" +
-            "deeplink\tcom.facebook.katana\t\tfb://profile\t\tcatalogue:deeplinkx\tcatalogue\n" +
-            "deeplink\tcom.google.android.youtube\t\tyoutube\t\tmodel\tmodel\n" +
-            "label\tcom.facebook.katana\tالإعدادات\tSettings\ttab\tmodel\tmodel\n" +
-            "label\tcom.tiktok\tالرسائل\tInbox\ttab\tmodel\tmodel\n";
+            "kind\tapp\tkey\tvalue_ar\tvalue_en\tnode_hint\tsource\tconfidence\tnote\n" +
+            "deeplink\tTelegram\ttg://resolve\tفتح قناة\topen channel\t-\thttps://core.telegram.org\tdocumented\t-\n" +
+            "deeplink\tFacebook\tfb://profile\tالملف الشخصي\tprofile\t-\thttps://catalogue.example\tcommunity\t-\n" +
+            "deeplink\tYouTube\tvnd.youtube://\tفتح يوتيوب\topen youtube\t-\tmodel\tmodel\t-\n" +
+            "label\tFacebook\tprofile\tالإعدادات\tSettings\ttab\tmodel\tmodel\tshould be profile\n" +
+            "label\tTikTok\tcompose\tالرسائل\tInbox\ttab\tmodel\tmodel\tinbox is not compose\n" +
+            "label\tWhatsApp\tsearch\tبحث\tSearch\t-\tmodel\tmodel\t-\n";
 
     public static void main(String[] a) {
         Dict d = Dict.parse(TSV);
-        eq("the header is skipped", "" + d.rows.size(), "5");
+        eq("the header is skipped", "" + d.rows.size(), "6");
+        eq("nothing rejected", "" + d.rejected, "0");
 
-        // ---- a documented deep link may open something ----
-        ok("a documented deep link may drive an action", Dict.mayDriveAction(d.rows.get(0)));
-        ok("a catalogued deep link may too", Dict.mayDriveAction(d.rows.get(1)));
-        // ---- a model's recall never may, whatever kind it is ----
-        ok("a recalled deep link may not", !Dict.mayDriveAction(d.rows.get(2)));
-        ok("a recalled label may not", !Dict.mayDriveAction(d.rows.get(3)));
-        ok("a recalled label may still hint", Dict.mayHint(d.rows.get(3)));
+        // ---- documented opens, community opens, model never ----
+        ok("a documented deep link opens", Dict.mayDriveAction(d.rows.get(0)));
+        ok("a community deep link opens", Dict.mayDriveAction(d.rows.get(1)));
+        ok("a model deep link never opens, whatever it claims", !Dict.mayDriveAction(d.rows.get(2)));
+        ok("a model label never opens", !Dict.mayDriveAction(d.rows.get(3)));
+        ok("a model label may still hint", Dict.mayHint(d.rows.get(3)));
+        ok("a row with a dash hint carries no hint", !d.rows.get(0).hasHint());
+        ok("a row with a real hint says so", d.rows.get(3).hasHint());
 
         // ---- a capture is the authority ----
-        Dict.Row fb = d.rows.get(3);           // model said: profile -> «الإعدادات»
-        Dict.observe(fb, "الملف الشخصي", "CLICK");
-        eq("one contradiction does not drop it", "" + fb.contradictions, "1");
-        ok("it is still live after one", !fb.dropped());
-        Dict.observe(fb, "الرئيسية", "CLICK");
-        eq("two contradictions", "" + fb.contradictions, "2");
-        ok("and now it is dropped", fb.dropped());
-        ok("a dropped row may not hint", !Dict.mayHint(fb));
-        eq("the live list excludes it", "" + d.live().size(), "4");
+        Dict.Row community = d.rows.get(1);
+        Dict.observe(community, "الملف الشخصي", "CLICK");
+        eq("a matching capture confirms", "" + community.confirms, "1");
+        ok("and it keeps opening", Dict.mayDriveAction(community));
+        Dict.observe(community, "الرئيسية", "CLICK");
+        eq("one contradiction", "" + community.contradictions, "1");
+        ok("a community row stops opening after one contradiction", !Dict.mayDriveAction(community));
+        ok("but it is not dropped yet", !community.dropped());
+        Dict.observe(community, "الأصدقاء", "CLICK");
+        ok("two contradictions drop it", community.dropped());
+        eq("the live list excludes it", "" + d.live().size(), "5");
 
-        // a capture that agrees confirms instead of contradicting
-        Dict.Row good = d.rows.get(4);
-        Dict.observe(good, "الرسائل", "CLICK");
-        eq("a matching capture confirms", "" + good.confirms, "1");
-        eq("and does not contradict", "" + good.contradictions, "0");
+        // a documented row still opens after a contradiction, and is only dropped on the second
+        Dict.Row doc = d.rows.get(0);
+        Dict.observe(doc, "حاجة تانية", "CLICK");
+        ok("documented keeps opening after one contradiction", Dict.mayDriveAction(doc));
 
-        // ---- the sentence in the log ----
-        ok("the description counts what is documented and what is recalled", d.describe().contains("موثّق"));
-        ok("and what was refused", d.describe().contains("اترفض"));
+        // ---- the exact bad rows the table carries ----
+        Dict.Row wrong = d.rows.get(3);              // model said profile -> «الإعدادات»
+        Dict.observe(wrong, "الملف الشخصي", "CLICK");
+        eq("the wrong recalled row is contradicted by a capture", "" + wrong.contradictions, "1");
+        ok("and it still cannot open anything", !Dict.mayDriveAction(wrong));
 
-        // ---- an empty or broken table is empty, not a crash ----
+        // ---- the log line keeps the source ----
+        ok("the opened line names the source", Dict.openedLine(d.rows.get(0)).contains("core.telegram.org"));
+        ok("and the confidence", Dict.openedLine(d.rows.get(0)).contains("documented"));
+
+        // ---- counts and rejects ----
+        eq("counts by confidence", "" + d.countConfidence(Dict.MODEL), "4");
+        ok("the description reports rows, rejects and what can open", d.describe().contains("مرفوض"));
+        eq("a short row is rejected", "" + Dict.parse("label\tapp\tkey\n").rejected, "1");
+        eq("an unknown kind is rejected", "" + Dict.parse(
+                "kind\tapp\tkey\ta\tb\t-\ts\tmodel\tn\nnonsense\tx\tk\ta\tb\t-\ts\tmodel\tn\n").rejected, "1");
         eq("nothing parses from nothing", "" + Dict.parse(null).rows.size(), "0");
-        eq("a short line is ignored", "" + Dict.parse("a\tb\n").rows.size(), "0");
-        ok("nothing in an empty table drives an action", !Dict.mayDriveAction(null));
+        ok("nothing in an empty table opens", !Dict.mayDriveAction(null));
 
         System.out.println("DictTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

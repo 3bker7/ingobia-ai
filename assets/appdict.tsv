@@ -1,0 +1,273 @@
+kind	app	key	value_ar	value_en	node_hint	source	confidence	note
+deeplink	WhatsApp	whatsapp://send?phone={number}&text={text}	فتح محادثة برقم ورسالة جاهزة	open chat with a number, prefilled	-	https://raw.githubusercontent.com/DeeplinkX/DeeplinkX/master/doc/apps/whatsapp.md	community	third-party scheme catalogue; confirm on device
+deeplink	WhatsApp	whatsapp://send?text={text}	مشاركة نص	share text to a chat	-	https://raw.githubusercontent.com/DeeplinkX/DeeplinkX/master/doc/apps/whatsapp.md	community	opens the chat picker
+deeplink	WhatsApp	whatsapp://send?username={username}	فتح محادثة باسم المستخدم	open chat by username	-	https://raw.githubusercontent.com/DeeplinkX/DeeplinkX/master/doc/apps/whatsapp.md	community	newer username links; may not exist on older builds
+deeplink	WhatsApp	https://wa.me/{number}?text={text}	رابط ويب لنفس المحادثة	web fallback	-	https://faq.whatsapp.com/425247423114725/	documented	official WhatsApp help page
+deeplink	Facebook	fb://profile/{id}	فتح بروفايل	open profile by id	-	https://raw.githubusercontent.com/DeeplinkX/DeeplinkX/master/doc/apps/facebook.md	community	
+deeplink	Facebook	fb://page/{pageId}	فتح صفحة	open page	-	https://raw.githubusercontent.com/DeeplinkX/DeeplinkX/master/doc/apps/facebook.md	community	
+deeplink	Facebook	fb://group/{groupId}	فتح جروب	open group	-	https://raw.githubusercontent.com/DeeplinkX/DeeplinkX/master/doc/apps/facebook.md	community	
+deeplink	Facebook	fb://event/{eventId}	فتح حدث	open event	-	https://raw.githubusercontent.com/DeeplinkX/DeeplinkX/master/doc/apps/facebook.md	community	
+deeplink	Instagram	instagram://user?username={username}	فتح حساب	open profile	-	https://raw.githubusercontent.com/DeeplinkX/DeeplinkX/master/doc/apps/instagram.md	community	
+deeplink	Snapchat	snapchat://	فتح الكاميرا	open the app at the camera	-	https://raw.githubusercontent.com/DeeplinkX/DeeplinkX/master/doc/apps/snapchat.md	community	profile deep link undocumented in this source
+deeplink	Snapchat	https://www.snapchat.com/add/{username}	إضافة حساب	add a username	-	https://raw.githubusercontent.com/DeeplinkX/DeeplinkX/master/doc/apps/snapchat.md	community	
+deeplink	TikTok	tiktok://user?username={username}	فتح حساب	open profile	-	https://raw.githubusercontent.com/DeeplinkX/DeeplinkX/master/doc/apps/tiktok.md	community	
+deeplink	TikTok	tiktok://video?id={videoId}	فتح فيديو	open a video	-	https://raw.githubusercontent.com/DeeplinkX/DeeplinkX/master/doc/apps/tiktok.md	community	
+deeplink	TikTok	tiktok://tag?name={tagName}	فتح هاشتاج	open a hashtag	-	https://raw.githubusercontent.com/DeeplinkX/DeeplinkX/master/doc/apps/tiktok.md	community	
+deeplink	Telegram	tg://resolve?domain={username}	فتح حساب	open a username	-	https://core.telegram.org/api/links	documented	official Telegram deep-link documentation
+deeplink	Telegram	tg://resolve?phone={number}	فتح برقم	open by phone	-	https://core.telegram.org/api/links	documented	
+deeplink	Telegram	tg://resolve?domain={username}&text={text}	فتح حساب ورسالة جاهزة	open a chat with prefilled text	-	https://core.telegram.org/api/links	documented	
+deeplink	Pinterest	pinterest://pin/{pinId}	فتح بين	open a pin	-	https://raw.githubusercontent.com/DeeplinkX/DeeplinkX/master/doc/apps/pinterest.md	community	
+deeplink	Pinterest	pinterest://user/{username}	فتح حساب	open a profile	-	https://raw.githubusercontent.com/DeeplinkX/DeeplinkX/master/doc/apps/pinterest.md	community	
+deeplink	Pinterest	pinterest://search/pins?q={query}	بحث	search pins	-	https://raw.githubusercontent.com/DeeplinkX/DeeplinkX/master/doc/apps/pinterest.md	community	
+deeplink	YouTube	vnd.youtube:{videoId}	فتح فيديو	open a video	-		model	Android intent scheme, not in a fetched document
+deeplink	Chrome	intent://{url}#Intent;scheme=https;package=com.android.chrome;end	فتح رابط في كروم	open a URL in Chrome	-		model	Android intent, not in a fetched document
+deeplink	Gmail	googlegmail://	فتح جيميل	open Gmail	-		model	iOS scheme; on Android use the package launch intent
+deeplink	Maps	geo:0,0?q={query}	فتح خريطة على عنوان	open maps at a query	-		model	standard Android geo URI, not app-specific
+label	WhatsApp	open app	WhatsApp	WhatsApp	-		model	اسم التطبيق؛ قد يختلف حسب الإصدار
+label	WhatsApp	search	بحث	Search	-		model	أيقونة البحث قد تكون content description
+label	WhatsApp	compose message	محادثة جديدة	New chat	-		model	-
+label	WhatsApp	send	إرسال	Send	-		model	أيقونة إرسال
+label	WhatsApp	attach	إرفاق	Attach	-		model	قائمة المرفقات
+label	WhatsApp	call	اتصال	Call	-		model	داخل المحادثة
+label	WhatsApp	camera	الكاميرا	Camera	-		model	-
+label	WhatsApp	status	الحالة	Status	-		model	التبويب قد يظهر Updates
+label	WhatsApp	profile	الإعدادات	Settings	-		model	-
+label	WhatsApp	settings	الإعدادات	Settings	-		model	-
+label	WhatsApp	back	رجوع	Back	-		model	وصف زر النظام أو التطبيق
+label	WhatsApp	share	مشاركة	Share	-		model	-
+label	WhatsApp Business	open app	WhatsApp Business	WhatsApp Business	-		model	-
+label	WhatsApp Business	search	بحث	Search	-		model	-
+label	WhatsApp Business	compose message	محادثة جديدة	New chat	-		model	-
+label	WhatsApp Business	send	إرسال	Send	-		model	-
+label	WhatsApp Business	attach	إرفاق	Attach	-		model	-
+label	WhatsApp Business	call	اتصال	Call	-		model	-
+label	WhatsApp Business	camera	الكاميرا	Camera	-		model	-
+label	WhatsApp Business	settings	الإعدادات	Settings	-		model	-
+label	WhatsApp Business	profile	أدوات النشاط التجاري	Business tools	-		model	تسمية قد تختلف بالإصدار
+label	WhatsApp Business	back	رجوع	Back	-		model	-
+label	Facebook	open app	Facebook	Facebook	-		model	-
+label	Facebook	search	بحث	Search	-		model	-
+label	Facebook	compose message	بم تفكر؟	What's on your mind?	-		model	منشور جديد
+label	Facebook	post status	نشر	Post	-		model	-
+label	Facebook	camera	صورة/فيديو	Photo/video	-		model	-
+label	Facebook	profile	الملف الشخصي	Profile	-		model	-
+label	Facebook	notifications	الإشعارات	Notifications	-		model	-
+label	Facebook	home	الرئيسية	Home	-		model	-
+label	Facebook	settings	الإعدادات والخصوصية	Settings & privacy	-		model	-
+label	Facebook	share	مشاركة	Share	-		model	-
+label	Facebook	back	رجوع	Back	-		model	-
+label	Facebook Lite	open app	Facebook Lite	Facebook Lite	-		model	-
+label	Facebook Lite	search	بحث	Search	-		model	-
+label	Facebook Lite	compose message	بم تفكر؟	What's on your mind?	-		model	قد تختلف صياغة المنشور
+label	Facebook Lite	post status	نشر	Post	-		model	-
+label	Facebook Lite	profile	الملف الشخصي	Profile	-		model	-
+label	Facebook Lite	notifications	الإشعارات	Notifications	-		model	-
+label	Facebook Lite	home	الرئيسية	Home	-		model	-
+label	Facebook Lite	settings	الإعدادات	Settings	-		model	-
+label	Facebook Lite	share	مشاركة	Share	-		model	-
+label	Messenger	open app	Messenger	Messenger	-		model	-
+label	Messenger	search	بحث	Search	-		model	-
+label	Messenger	compose message	رسالة جديدة	New message	-		model	-
+label	Messenger	send	إرسال	Send	-		model	-
+label	Messenger	attach	إرفاق	Attach	-		model	-
+label	Messenger	call	اتصال صوتي	Audio call	-		model	-
+label	Messenger	camera	الكاميرا	Camera	-		model	-
+label	Messenger	profile	القائمة	Menu	-		model	-
+label	Messenger	settings	الإعدادات	Settings	-		model	-
+label	Messenger	back	رجوع	Back	-		model	-
+label	Instagram	open app	Instagram	Instagram	-		model	-
+label	Instagram	search	بحث	Search	-		model	-
+label	Instagram	compose message	رسالة جديدة	New message	-		model	-
+label	Instagram	send	إرسال	Send	-		model	-
+label	Instagram	attach	إضافة صورة أو فيديو	Add photo or video	-		model	-
+label	Instagram	call	اتصال صوتي	Audio call	-		model	قد لا يظهر في كل الحسابات
+label	Instagram	camera	الكاميرا	Camera	-		model	إنشاء Story أو Reel
+label	Instagram	post status	مشاركة	Share	-		model	-
+label	Instagram	profile	الملف الشخصي	Profile	-		model	-
+label	Instagram	home	الرئيسية	Home	-		model	-
+label	Instagram	notifications	الإشعارات	Notifications	-		model	-
+label	Instagram	settings	الإعدادات والنشاط	Settings and activity	-		model	-
+label	Instagram	back	رجوع	Back	-		model	-
+label	Instagram Lite	open app	Instagram Lite	Instagram Lite	-		model	-
+label	Instagram Lite	search	بحث	Search	-		model	-
+label	Instagram Lite	compose message	رسالة جديدة	New message	-		model	قد لا تتوفر كل خصائص التطبيق
+label	Instagram Lite	camera	الكاميرا	Camera	-		model	-
+label	Instagram Lite	profile	الملف الشخصي	Profile	-		model	-
+label	Instagram Lite	home	الرئيسية	Home	-		model	-
+label	Instagram Lite	notifications	الإشعارات	Notifications	-		model	-
+label	Instagram Lite	settings	الإعدادات	Settings	-		model	-
+label	Telegram	open app	Telegram	Telegram	-		model	-
+label	Telegram	search	بحث	Search	-		model	-
+label	Telegram	compose message	رسالة جديدة	New Message	-		model	-
+label	Telegram	send	إرسال	Send	-		model	-
+label	Telegram	attach	إرفاق	Attach	-		model	-
+label	Telegram	call	اتصال	Call	-		model	-
+label	Telegram	camera	الكاميرا	Camera	-		model	-
+label	Telegram	profile	القائمة	Menu	-		model	-
+label	Telegram	settings	الإعدادات	Settings	-		model	-
+label	Telegram	back	رجوع	Back	-		model	-
+label	TikTok	open app	TikTok	TikTok	-		model	-
+label	TikTok	search	بحث	Search	-		model	-
+label	TikTok	compose message	الرسائل	Inbox	-		model	-
+label	TikTok	send	إرسال	Send	-		model	-
+label	TikTok	attach	إضافة	Add	-		model	قد تختلف حسب نافذة الرسائل
+label	TikTok	camera	إنشاء	Create	-		model	زر إنشاء الفيديو
+label	TikTok	post status	نشر	Post	-		model	-
+label	TikTok	profile	الملف الشخصي	Profile	-		model	-
+label	TikTok	home	الرئيسية	Home	-		model	-
+label	TikTok	notifications	الوارد	Inbox	-		model	قد يجمع الرسائل والإشعارات
+label	TikTok	settings	الإعدادات والخصوصية	Settings and privacy	-		model	-
+label	TikTok	back	رجوع	Back	-		model	-
+label	Snapchat	open app	Snapchat	Snapchat	-		model	-
+label	Snapchat	search	بحث	Search	-		model	-
+label	Snapchat	compose message	دردشة	Chat	-		model	-
+label	Snapchat	send	إرسال	Send	-		model	-
+label	Snapchat	attach	إرفاق	Attach	-		model	-
+label	Snapchat	call	اتصال	Call	-		model	-
+label	Snapchat	camera	الكاميرا	Camera	-		model	واجهة التصوير الرئيسية
+label	Snapchat	post status	قصتي	My Story	-		model	-
+label	Snapchat	profile	الملف الشخصي	Profile	-		model	-
+label	Snapchat	settings	الإعدادات	Settings	-		model	-
+label	Snapchat	back	رجوع	Back	-		model	-
+label	YouTube	open app	YouTube	YouTube	-		model	-
+label	YouTube	search	بحث	Search	-		model	-
+label	YouTube	compose message	إنشاء	Create	-		model	-
+label	YouTube	share	مشاركة	Share	-		model	-
+label	YouTube	notifications	الإشعارات	Notifications	-		model	-
+label	YouTube	profile	أنت	You	-		model	التبويب السفلي في إصدارات حديثة
+label	YouTube	home	الرئيسية	Home	-		model	-
+label	YouTube	settings	الإعدادات	Settings	-		model	داخل صفحة الحساب
+label	YouTube	back	رجوع	Back	-		model	-
+label	YouTube Music	open app	YouTube Music	YouTube Music	-		model	-
+label	YouTube Music	search	بحث	Search	-		model	-
+label	YouTube Music	home	الرئيسية	Home	-		model	-
+label	YouTube Music	profile	الملف الشخصي	Profile	-		model	-
+label	YouTube Music	settings	الإعدادات	Settings	-		model	-
+label	YouTube Music	back	رجوع	Back	-		model	-
+label	Chrome	open app	Chrome	Chrome	-		model	-
+label	Chrome	search	البحث أو كتابة عنوان URL	Search or type URL	-		model	شريط العنوان
+label	Chrome	compose message	علامة تبويب جديدة	New tab	-		model	-
+label	Chrome	share	مشاركة	Share	-		model	-
+label	Chrome	settings	الإعدادات	Settings	-		model	-
+label	Chrome	back	رجوع	Back	-		model	-
+label	Chrome	home	الصفحة الرئيسية	Home	-		model	قد تكون الصفحة الرئيسية غير مفعلة
+label	Google	open app	Google	Google	-		model	-
+label	Google	search	البحث	Search	-		model	-
+label	Google	voice search	البحث الصوتي	Voice Search	-		model	-
+label	Google	camera	عدسة Google	Google Lens	-		model	-
+label	Google	notifications	الإشعارات	Notifications	-		model	-
+label	Google	profile	الملف الشخصي	Profile	-		model	-
+label	Google	settings	الإعدادات	Settings	-		model	-
+label	Google	back	رجوع	Back	-		model	-
+label	Gmail	open app	Gmail	Gmail	-		model	-
+label	Gmail	search	البحث في البريد	Search in mail	-		model	-
+label	Gmail	compose message	إنشاء	Compose	-		model	-
+label	Gmail	send	إرسال	Send	-		model	-
+label	Gmail	attach	إرفاق ملف	Attach file	-		model	-
+label	Gmail	profile	الملف الشخصي	Profile	-		model	-
+label	Gmail	settings	الإعدادات	Settings	-		model	-
+label	Gmail	back	رجوع	Back	-		model	-
+label	Drive	open app	Drive	Drive	-		model	-
+label	Drive	search	البحث في Drive	Search in Drive	-		model	-
+label	Drive	compose message	إضافة	Add	-		model	زر الإضافة العائم
+label	Drive	attach	تحميل ملف	Upload file	-		model	-
+label	Drive	share	مشاركة	Share	-		model	-
+label	Drive	profile	الملف الشخصي	Profile	-		model	-
+label	Drive	settings	الإعدادات	Settings	-		model	-
+label	Drive	back	رجوع	Back	-		model	-
+label	Maps	open app	خرائط Google	Google Maps	-		model	-
+label	Maps	search	البحث هنا	Search here	-		model	-
+label	Maps	share	مشاركة الموقع	Share location	-		model	-
+label	Maps	camera	عدسة Google	Google Lens	-		model	قد تظهر حسب الإصدار
+label	Maps	profile	الملف الشخصي	Profile	-		model	-
+label	Maps	home	استكشاف	Explore	-		model	-
+label	Maps	settings	الإعدادات	Settings	-		model	-
+label	Maps	back	رجوع	Back	-		model	-
+label	Reddit	open app	Reddit	Reddit	-		model	-
+label	Reddit	search	بحث	Search	-		model	-
+label	Reddit	compose message	إنشاء منشور	Create a post	-		model	-
+label	Reddit	post status	نشر	Post	-		model	-
+label	Reddit	share	مشاركة	Share	-		model	-
+label	Reddit	profile	الملف الشخصي	Profile	-		model	-
+label	Reddit	home	الرئيسية	Home	-		model	-
+label	Reddit	notifications	الإشعارات	Notifications	-		model	-
+label	Reddit	settings	الإعدادات	Settings	-		model	-
+label	Reddit	back	رجوع	Back	-		model	-
+label	Pinterest	open app	Pinterest	Pinterest	-		model	-
+label	Pinterest	search	بحث	Search	-		model	-
+label	Pinterest	compose message	إنشاء	Create	-		model	-
+label	Pinterest	post status	حفظ	Save	-		model	-
+label	Pinterest	share	مشاركة	Share	-		model	-
+label	Pinterest	profile	الملف الشخصي	Profile	-		model	-
+label	Pinterest	home	الرئيسية	Home	-		model	-
+label	Pinterest	notifications	الإشعارات	Notifications	-		model	-
+label	Pinterest	settings	الإعدادات	Settings	-		model	-
+label	Pinterest	back	رجوع	Back	-		model	-
+label	Notion	open app	Notion	Notion	-		model	-
+label	Notion	search	بحث	Search	-		model	-
+label	Notion	compose message	صفحة جديدة	New page	-		model	-
+label	Notion	attach	تحميل ملف	Upload file	-		model	-
+label	Notion	share	مشاركة	Share	-		model	-
+label	Notion	profile	الإعدادات	Settings	-		model	-
+label	Notion	settings	الإعدادات	Settings	-		model	-
+label	Notion	back	رجوع	Back	-		model	-
+label	Trendyol	open app	Trendyol	Trendyol	-		model	-
+label	Trendyol	search	ابحث عن المنتجات	Search products	-		model	قد تختلف الصياغة
+label	Trendyol	compose message	المفضلة	Favorites	-		model	ليس إجراء إنشاء رسالة؛ مدخل تنقل بديل
+label	Trendyol	share	مشاركة	Share	-		model	صفحة المنتج
+label	Trendyol	profile	حسابي	My account	-		model	-
+label	Trendyol	home	الرئيسية	Home	-		model	-
+label	Trendyol	notifications	الإشعارات	Notifications	-		model	-
+label	Trendyol	settings	الإعدادات	Settings	-		model	-
+label	Trendyol	back	رجوع	Back	-		model	-
+label	Amazon Seller	open app	Amazon Seller	Amazon Seller	-		model	قد يظهر Amazon Seller أو Seller
+label	Amazon Seller	search	بحث	Search	-		model	-
+label	Amazon Seller	compose message	إضافة منتج	Add a product	-		model	قد يتطلب صلاحيات أو حساباً مؤهلاً
+label	Amazon Seller	notifications	الإشعارات	Notifications	-		model	-
+label	Amazon Seller	profile	القائمة	Menu	-		model	-
+label	Amazon Seller	home	لوحة المعلومات	Dashboard	-		model	-
+label	Amazon Seller	settings	الإعدادات	Settings	-		model	-
+label	Amazon Seller	back	رجوع	Back	-		model	-
+hides_tree	WhatsApp	partial					model	المحادثات وعناصر التحكم غالباً قابلة للقراءة؛ بعض الوسائط ومحتوى العرض المخصص قد يكون محدوداً
+hides_tree	WhatsApp Business	partial					model	مثل WhatsApp؛ بعض عناصر أدوات النشاط التجاري قد تختلف
+hides_tree	Facebook	partial					model	محتوى المنشورات والإعلانات والعناصر المضمنة قد يستخدم WebView أو عناصر مخصصة
+hides_tree	Facebook Lite	partial					model	غالباً عناصر أساسية قابلة للقراءة؛ بعض المحتوى الديناميكي محدود
+hides_tree	Messenger	partial					model	الرسائل وعناصر التحكم غالباً مكشوفة؛ بعض واجهات الوسائط والمكالمات مخصصة
+hides_tree	Instagram	partial					model	التغذية والريلز والوسائط قد تحتوي عناصر مخصصة أو تسميات ناقصة
+hides_tree	Instagram Lite	partial					model	التغطية تختلف حسب الشاشة والإصدار؛ بعض العناصر ديناميكية
+hides_tree	Telegram	partial					model	قوائم المحادثات والرسائل غالباً مكشوفة؛ الوسائط وبعض عناصر الرسم مخصصة
+hides_tree	TikTok	partial					model	أزرار الفيديو قد تحمل content descriptions؛ سطح الفيديو والتعليقات الديناميكية غير مضمون
+hides_tree	Snapchat	partial					model	واجهة الكاميرا والعدسات والوسائط تعتمد عناصر بصرية مخصصة
+hides_tree	YouTube	partial					model	القوائم والأزرار غالباً مكشوفة؛ مشغل الفيديو وبعض عناصره مخصصة
+hides_tree	YouTube Music	partial					model	القوائم قابلة للقراءة غالباً؛ عناصر المشغل والصور التفاعلية قد تكون محدودة
+hides_tree	Chrome	partial					model	واجهة المتصفح مكشوفة؛ محتوى المواقع يعتمد HTML وWebView وإعدادات الصفحة
+hides_tree	Google	partial					model	البحث والقوائم غالباً مكشوفة؛ Lens وبعض الواجهات البصرية مخصصة
+hides_tree	Gmail	partial					model	القوائم والرسائل غالباً مكشوفة؛ بعض المحررات والمرفقات قد تختلف
+hides_tree	Drive	partial					model	القوائم والملفات غالباً مكشوفة؛ معاينة الملفات وواجهات المستندات قد تكون مخصصة
+hides_tree	Maps	partial					model	القوائم والبحث مكشوفان غالباً؛ الخريطة نفسها سطح رسم وليس شجرة عناصر كاملة
+hides_tree	Reddit	partial					model	المنشورات والأزرار غالباً مكشوفة؛ بعض مشغلات الوسائط والعناصر الديناميكية محدودة
+hides_tree	Pinterest	partial					model	القوائم والبطاقات غالباً مكشوفة؛ الشبكات المرئية وبعض الصور قد لا توفر وصفاً مفيداً
+hides_tree	Notion	partial					model	القوائم والصفحات غالباً مكشوفة؛ المحرر والكتل المعقدة قد تكون محدودة
+hides_tree	Trendyol	partial					model	القوائم والمنتجات غالباً مكشوفة؛ بعض وحدات التسوق والعروض قد تستخدم WebView
+hides_tree	Amazon Seller	partial					model	النماذج والقوائم غالباً مكشوفة؛ الرسوم البيانية والواجهات المضمنة قد تكون محدودة
+hides_tree	any app using Jetpack Compose	partial				https://adbhandbook.com/blog/why-jetpack-compose-elements-don-t-show-up-in-the-uiautomator-accessibility-tree	community	Compose content can be missing from the accessibility tree
+hides_tree	any Flutter app	partial				https://github.com/flutter/flutter/issues/111110	community	Flutter semantics do not always surface as Android views
+hides_tree	any app setting importantForAccessibility=noHideDescendants	yes				https://stackoverflow.com/questions/32600584/android-accessibility-important-for-accessibility-no-is-not-respected	community	a whole subtree can be hidden from services
+hides_tree	any app with a secure flag or custom canvas surface	partial					model	games, video surfaces and secure screens expose little or nothing
+oem_path	ColorOS	enable accessibility service			Settings > System settings (or Additional settings) > Accessibility > Downloaded apps > [Service] > Enable		model	
+oem_path	ColorOS	allow autostart			Settings > Apps > Auto launch / Auto-launch > [App] > On		model	
+oem_path	ColorOS	exempt battery optimization			Settings > Apps > App management > [App] > Battery usage > Allow background activity		model	
+oem_path	MIUI	enable accessibility service			Settings > Additional settings > Accessibility > Downloaded apps > [Service] > Enable	mi.com/uk/support/faq/details/KA-728047/	documented	
+oem_path	MIUI	allow autostart			Security > Permissions > Autostart > [App] > On		model	
+oem_path	MIUI	exempt battery optimization			Settings > Apps > Manage apps > [App] > Battery saver > No restrictions		model	
+oem_path	One UI	enable accessibility service			Settings > Accessibility > Installed apps > [Service] > On		model	
+oem_path	One UI	allow autostart			-		model	
+oem_path	One UI	exempt battery optimization			Settings > Battery > Background usage limits > Never sleeping apps > Add [App]	samsung.com/us/support/answer/ANS10003442/	documented	
+oem_path	Stock Android	enable accessibility service			Settings > Accessibility > Downloaded apps / Installed apps > [Service] > On		model	
+oem_path	Stock Android	allow autostart			-		model	
+oem_path	Stock Android	exempt battery optimization			Settings > Apps > [App] > App battery usage > Allow background usage > Unrestricted		model	
+oem_path	ColorOS	battery/background			Settings > Battery > High background power consumption / allow background activity	https://dontkillmyapp.com/oppo	community	Oppo is documented to kill background services and the accessibility service when the screen turns off
+oem_path	MIUI	autostart			Settings > Apps > Your app > App permissions > Background autostart (MIUI 14)	https://dontkillmyapp.com/xiaomi	community	
+oem_path	MIUI	battery			Settings > Additional Settings > Battery & Performance > Manage apps battery usage > Choose apps > [App] > No restrictions	https://dontkillmyapp.com/xiaomi	community	
+oem_path	One UI	battery			Settings > Apps > (menu) > Special access > Optimize battery usage	https://dontkillmyapp.com/samsung	community	also turn off Adaptive battery and remove the app from Sleeping apps
+oem_path	stock Android	battery			Settings > Apps > [App] > App battery usage > Allow background usage > Unrestricted	https://dontkillmyapp.com/google	community	Android 13 wording; older versions use Battery optimization

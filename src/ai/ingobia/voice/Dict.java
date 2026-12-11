@@ -7,44 +7,53 @@ import java.util.List;
  * The starting dictionary: rows gathered from the internet, each one a PROPOSAL with its confidence
  * attached, and the rules that keep a proposal from becoming an action.
  *
- * Two rules carry the whole design. A row that came from a model's recall may never drive an action, at
- * any point: it can only hint at where to look. And a capture on the phone outranks any row: it confirms
- * a row when the text and the node kind match, contradicts it when they differ, and a row contradicted
- * twice is dropped.
+ * The table is tab separated with the header
+ * kind, app, key, value_ar, value_en, node_hint, source, confidence, note.
  *
- * The format is the tab separated table: kind, app, Arabic label, English label, node hint, source,
- * confidence. A header row is skipped when the first cell says "kind".
+ * Authority follows the confidence, and nothing else does:
+ * - documented may open a screen;
+ * - community may open one too, but only until a capture on this phone disagrees with it, and then it
+ *   stops opening anything;
+ * - model may never open anything, ever. It may only hint at where to look.
+ * A row contradicted twice is dropped, whatever its confidence. A capture is always the authority.
  */
 public final class Dict {
 
-    /** What the row is about. */
-    public static final String LABEL = "label", DEEPLINK = "deeplink", TREE = "tree", OEM = "oem";
+    public static final String LABEL = "label", DEEPLINK = "deeplink", HIDES_TREE = "hides_tree", OEM_PATH = "oem_path";
+    public static final String DOCUMENTED = "documented", COMMUNITY = "community", MODEL = "model";
 
-    /** How much it is trusted. Only DOCUMENTED may open anything. */
-    public static final String DOCUMENTED = "documented", CATALOGUE = "catalogue", RECALL = "recall";
-
-    /** A row contradicted this many times is dropped. */
+    /** A row contradicted this many times is dropped entirely. */
     public static final int DROP_AFTER = 2;
 
     public static final class Row {
-        public final String kind, app, ar, en, hint, source, confidence;
+        public final String kind, app, key, ar, en, hint, source, confidence, note;
         public int confirms, contradictions;
-        public Row(String kind, String app, String ar, String en, String hint, String source, String confidence) {
+
+        public Row(String kind, String app, String key, String ar, String en, String hint,
+                   String source, String confidence, String note) {
             this.kind = low(kind);
-            this.app = app == null ? "" : app.trim();
-            this.ar = ar == null ? "" : ar.trim();
-            this.en = en == null ? "" : en.trim();
-            this.hint = hint == null ? "" : hint.trim();
-            this.source = source == null ? "" : source.trim();
+            this.app = clean(app);
+            this.key = clean(key);
+            this.ar = clean(ar);
+            this.en = clean(en);
+            this.hint = clean(hint);
+            this.source = clean(source);
             this.confidence = low(confidence);
+            this.note = clean(note);
         }
+
         public boolean dropped() { return contradictions >= DROP_AFTER; }
-        public boolean documented() { return DOCUMENTED.equals(confidence) || CATALOGUE.equals(confidence); }
-        public String key() { return kind + "|" + low(app) + "|" + NameSlot.norm(Normalize.of(ar)) + "|" + low(en); }
-        public String toString() { return app + " " + kind + " «" + (ar.length() > 0 ? ar : en) + "» [" + confidence + "]"; }
+        public boolean isModel() { return MODEL.equals(confidence); }
+        public boolean isCommunity() { return COMMUNITY.equals(confidence); }
+        public boolean isDocumented() { return DOCUMENTED.equals(confidence); }
+        /** A dash, or nothing, means the row carries no hint. */
+        public boolean hasHint() { return hint.length() > 0 && !hint.equals("-"); }
+        public String label() { return ar.length() > 0 ? ar : en; }
+        public String toString() { return app + " " + kind + " «" + label() + "» [" + confidence + "]"; }
     }
 
     public final List<Row> rows = new ArrayList<Row>();
+    public int rejected;
 
     private Dict() { }
 
@@ -56,36 +65,52 @@ public final class Dict {
             String line = lines[i];
             if (line.trim().length() == 0 || line.startsWith("#")) continue;
             String[] f = line.split("\t", -1);
-            if (f.length < 7) continue;
-            if (i == 0 && low(f[0]).equals("kind")) continue;      // the header
-            d.rows.add(new Row(f[0], f[1], f[2], f[3], f[4], f[5], f[6]));
+            if (i == 0 && low(f[0]).equals("kind")) continue;          // the header
+            if (f.length < 9) { d.rejected++; continue; }              // a short row is not a row
+            String kind = low(f[0]);
+            if (!(LABEL.equals(kind) || DEEPLINK.equals(kind) || HIDES_TREE.equals(kind) || OEM_PATH.equals(kind))) {
+                d.rejected++;
+                continue;
+            }
+            d.rows.add(new Row(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8]));
         }
         return d;
     }
 
     /**
-     * Whether this row may open a screen or drive a tap. Only a documented or catalogued deep link may, and
-     * never a model's recall, whatever it says about itself.
+     * Whether this row may open a screen or drive a tap. Documented opens; community opens only while no
+     * capture has contradicted it; model never opens anything. Only a deep link is an opening at all.
      */
     public static boolean mayDriveAction(Row r) {
-        if (r == null || r.dropped()) return false;
-        if (RECALL.equals(r.confidence)) return false;
-        if (!r.documented()) return false;
-        return DEEPLINK.equals(r.kind);
+        if (r == null || r.dropped() || !DEEPLINK.equals(r.kind)) return false;
+        if (r.isDocumented()) return true;
+        if (r.isCommunity()) return r.contradictions == 0;
+        return false;                                                   // model, or anything unknown
     }
 
     /** A row may hint at where to look on a screen, at any confidence: it never presses anything itself. */
     public static boolean mayHint(Row r) {
-        return r != null && !r.dropped() && LABEL.equals(r.kind) && (r.ar.length() > 0 || r.en.length() > 0);
+        return r != null && !r.dropped() && LABEL.equals(r.kind) && r.label().length() > 0;
+    }
+
+    /**
+     * What the log line says for something this row opened, with the source kept on it so a wrong entry can
+     * be traced back to where it came from.
+     */
+    public static String openedLine(Row r) {
+        if (r == null) return "";
+        return "من القاموس: " + r.app + " «" + r.label() + "» — " + r.confidence
+                + (r.source.length() > 0 ? " · " + r.source : "");
     }
 
     /**
      * A capture is the authority. It confirms the row when the screen says the same thing with the same
-     * kind, and contradicts it when it says something else. Two contradictions drop the row.
+     * kind, and contradicts it when it says something else. A contradiction stops a community row opening
+     * anything at once, and two of them drop the row.
      */
     public static void observe(Row r, String capturedLabel, String capturedKind) {
         if (r == null) return;
-        String want = NameSlot.norm(Normalize.of(r.ar.length() > 0 ? r.ar : r.en));
+        String want = NameSlot.norm(Normalize.of(r.label()));
         String got = NameSlot.norm(Normalize.of(capturedLabel == null ? "" : capturedLabel));
         boolean sameText = want.length() > 0 && (got.equals(want) || got.contains(want) || want.contains(got));
         boolean sameKind = capturedKind == null || capturedKind.length() == 0
@@ -94,24 +119,45 @@ public final class Dict {
         else r.contradictions++;
     }
 
-    /** The rows worth carrying into the app: everything not dropped. */
+    /** Everything not dropped. */
     public List<Row> live() {
         List<Row> out = new ArrayList<Row>();
         for (int i = 0; i < rows.size(); i++) if (!rows.get(i).dropped()) out.add(rows.get(i));
         return out;
     }
 
-    /** A short line for the log, so what the dictionary contributes is visible rather than assumed. */
-    public String describe() {
-        int doc = 0, rec = 0, dropped = 0;
-        for (int i = 0; i < rows.size(); i++) {
-            Row r = rows.get(i);
-            if (r.dropped()) dropped++;
-            else if (r.documented()) doc++;
-            else rec++;
-        }
-        return "القاموس: " + rows.size() + " صف، " + doc + " موثّق، " + rec + " من ذاكرة موديل، " + dropped + " اترفض";
+    public int countKind(String kind) {
+        int n = 0;
+        for (int i = 0; i < rows.size(); i++) if (rows.get(i).kind.equals(kind)) n++;
+        return n;
     }
 
+    public int countConfidence(String confidence) {
+        int n = 0;
+        for (int i = 0; i < rows.size(); i++) if (rows.get(i).confidence.equals(confidence)) n++;
+        return n;
+    }
+
+    /** How many rows could open something right now, and how many can only hint. */
+    public int canOpen() {
+        int n = 0;
+        for (int i = 0; i < rows.size(); i++) if (mayDriveAction(rows.get(i))) n++;
+        return n;
+    }
+
+    public int hintsOnly() {
+        int n = 0;
+        for (int i = 0; i < rows.size(); i++) if (mayHint(rows.get(i)) && !mayDriveAction(rows.get(i))) n++;
+        return n;
+    }
+
+    /** The line the log carries, so what the dictionary contributes is visible rather than assumed. */
+    public String describe() {
+        return "القاموس: " + rows.size() + " صف (" + rejected + " مرفوض) — "
+                + countConfidence(DOCUMENTED) + " موثّق، " + countConfidence(COMMUNITY) + " مجتمع، "
+                + countConfidence(MODEL) + " من ذاكرة موديل — بيفتح " + canOpen() + "، بيساعد بس " + hintsOnly();
+    }
+
+    private static String clean(String s) { return s == null ? "" : s.trim().replace('\r', ' '); }
     private static String low(String s) { return s == null ? "" : s.trim().toLowerCase(java.util.Locale.ROOT); }
 }
