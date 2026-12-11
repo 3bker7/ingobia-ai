@@ -19,7 +19,16 @@ public final class Cloud {
     public static final class Result {
         public final boolean ok;
         public final String text;
-        public Result(boolean ok, String text) { this.ok = ok; this.text = text; }
+        /** The HTTP code when the server answered, 0 when it did not, -1 when the wait ran out. */
+        public final int code;
+        public Result(boolean ok, String text) { this(ok, text, 0); }
+        public Result(boolean ok, String text, int code) { this.ok = ok; this.text = text; this.code = code; }
+
+        /** True only when the provider itself refused the key, so nothing else may paint the chip red. */
+        public boolean rejected() { return !ok && (code == 401 || code == 403); }
+
+        /** True when the wait ran out: the key is not proven bad, so the chip must not say it is. */
+        public boolean slow() { return !ok && code == -1; }
     }
 
     private Cloud() { }
@@ -65,14 +74,17 @@ public final class Cloud {
         if ("gemini".equals(p.modelsStyle)) url = url + "?key=" + key;
         long t0 = System.currentTimeMillis();
         try {
-            HttpURLConnection conn = open(url, "GET", key, "gemini".equals(p.modelsStyle));
+            HttpURLConnection conn = open(url, "GET", key, "gemini".equals(p.modelsStyle), MODELS_TIMEOUT_MS);
             int code = conn.getResponseCode();
             String body = read(code >= 400 ? conn.getErrorStream() : conn.getInputStream());
             Diagnostics.add("cloud", p.id, "models", System.currentTimeMillis() - t0, "http " + code, "");
-            if (code != 200) return new Result(false, Providers.errorText(code, body));
+            if (code != 200) return new Result(false, Providers.errorText(code, body), code);
             List<String> ids = Providers.modelIds(body, p.modelsStyle);
             if (ids.isEmpty()) return new Result(false, "السيرفر مارجّعش قايمة موديلات — اكتب اسم الموديل بإيدك في الخانة");
             return new Result(true, join(ids));
+        } catch (java.net.SocketTimeoutException te) {
+            Diagnostics.add("cloud", p.id, "models", System.currentTimeMillis() - t0, "timeout", "اتأخر");
+            return new Result(false, "اتأخر — عدّى " + (MODELS_TIMEOUT_MS / 1000) + " ثواني", -1);
         } catch (Throwable t) {
             Diagnostics.add("cloud", p.id, "models", System.currentTimeMillis() - t0, "failed", t.getClass().getSimpleName());
             return new Result(false, "مش قادر أوصل — اتأكد من النت");
@@ -95,14 +107,14 @@ public final class Cloud {
             int code = conn.getResponseCode();
             String body = read(code >= 400 ? conn.getErrorStream() : conn.getInputStream());
             Diagnostics.add("cloud", p.id, "chat", System.currentTimeMillis() - t0, "http " + code, "");
-            if (code != 200) return new Result(false, Providers.errorText(code, body));
+            if (code != 200) return new Result(false, Providers.errorText(code, body), code);
             String reply = Providers.replyText(body);
             if (reply.length() == 0) return new Result(false, "رد فاضي — جرّب موديل تاني");
             return new Result(true, reply);
         } catch (java.net.SocketTimeoutException te) {
             // the socket itself carries the six second budget, so a slow model cannot hold any path open
             Diagnostics.add("cloud", p.id, model, System.currentTimeMillis() - t0, "timeout", "اتأخر");
-            return new Result(false, "اتأخر — عدّى " + (Route.CLOUD_TIMEOUT_MS / 1000) + " ثواني");
+            return new Result(false, "اتأخر — عدّى " + (Route.CLOUD_TIMEOUT_MS / 1000) + " ثواني", -1);
         } catch (Throwable t) {
             Diagnostics.add("cloud", p.id, model, System.currentTimeMillis() - t0, "failed", t.getClass().getSimpleName());
             return new Result(false, "مش قادر أوصل — اتأكد من النت");
@@ -110,12 +122,19 @@ public final class Cloud {
     }
 
     private static HttpURLConnection open(String url, String method, String key, boolean keyInQuery) throws Exception {
+        return open(url, method, key, keyInQuery, Route.CLOUD_TIMEOUT_MS);
+    }
+
+    /** Listing models is a small request; a congested link deserves a little longer than a chat round trip. */
+    public static final int MODELS_TIMEOUT_MS = 8000;
+
+    private static HttpURLConnection open(String url, String method, String key, boolean keyInQuery, int readMs) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setRequestMethod(method);
         // the six second budget is enforced here too, so no path can hang on a socket: the mic path
         // has its own watchdog, but the text box and the key check call Cloud directly
         conn.setConnectTimeout(4000);
-        conn.setReadTimeout(Route.CLOUD_TIMEOUT_MS);
+        conn.setReadTimeout(readMs);
         conn.setRequestProperty("Accept", "application/json");
         if (!keyInQuery) conn.setRequestProperty("Authorization", "Bearer " + key);
         return conn;

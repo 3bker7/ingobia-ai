@@ -1072,9 +1072,17 @@ public class MainActivity extends Activity {
                             chip(dot, "المفتاح: شغال", GOOD);
                             if (r.ok) getSharedPreferences("ingobia", MODE_PRIVATE).edit()
                                     .putLong("key_ok_at", System.currentTimeMillis()).commit();
-                        } else {
+                        } else if (r.slow()) {
+                            // a wait that ran out says nothing about the key, so the chip does not claim it is bad
+                            keyDotWhy = "النت بطيء — مش عارف أتأكد";
+                            chip(dot, "المفتاح: النت بطيء — مش عارف أتأكد", MUTED);
+                        } else if (r.rejected()) {
                             keyDotWhy = r.text == null || r.text.length() == 0 ? "المفتاح مرفوض" : r.text;
                             chip(dot, "المفتاح: مرفوض", BAD);
+                        } else {
+                            // anything else is not a verdict on the key either: no answer is not a refusal
+                            keyDotWhy = (r.text == null || r.text.length() == 0 ? "مش عارف أتأكد" : r.text);
+                            chip(dot, "المفتاح: مش عارف أتأكد", MUTED);
                         }
                         Trail.add(MainActivity.this, "المفتاح: " + keyDotWhy);
                     }

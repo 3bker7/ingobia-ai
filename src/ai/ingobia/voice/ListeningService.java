@@ -228,7 +228,6 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             Trail.add(this, "الصوت: مسمعتش حاجة");
         } else {
             setNote("سمعت: " + heard);
-            Trail.add(this, "الصوت سمع: " + heard);
         }
         boolean woke = awaiting || hasWake(heard);
         if (!woke) {
@@ -245,6 +244,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 chosen = parsed;
                 break;
             }
+        }
+        // the trail keeps the sentence for diagnosis; the copied log replaces it with its length and the
+        // command it produced, so the words he dictated never leave the phone by accident
+        if (heard != null && heard.trim().length() > 0) {
+            Trail.add(this, "الصوت سمع: " + heard + " · " + (chosen == null ? "UNKNOWN" : chosen.typeName()));
         }
         // the local engine did the listening; who understands the words is the route's decision
         final Command local = chosen;

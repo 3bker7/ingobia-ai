@@ -2,6 +2,7 @@ import ai.ingobia.voice.Action;
 import ai.ingobia.voice.Brain;
 import ai.ingobia.voice.LogMask;
 import ai.ingobia.voice.Split;
+import ai.ingobia.voice.SendWords;
 import ai.ingobia.voice.SplitPlan;
 
 import java.util.ArrayList;
@@ -33,18 +34,32 @@ public class PartsTest {
         junk.add("ادخل على صفحتي الشخصية");
         t(SplitPlan.proposal(junk) == null, "plan: a part the app cannot do never becomes a step");
 
-        // the log he forwards keeps the shape and loses the words he dictated
-        String heard = "الصوت سمع: افتح واتساب وابعت رسالة لمحمود بتقول فيها صلي على النبي";
+        // the copied log shows the shape of the command, never the words he dictated
+        String heard = "الصوت سمع: افتح واتساب وابعت رسالة لمحمود بتقول فيها صلي على النبي · WA_MESSAGE";
         String masked = LogMask.mask(heard);
         t(!masked.contains("صلي على النبي"), "log: the dictated body is not in the copied log -> " + masked);
-        t(masked.contains("ابعت") && masked.endsWith("…"), "log: the command shape survives -> " + masked);
-        t(!masked.contains("محمود"), "log: the person is not named in the copied log either -> " + masked);
-        t(LogMask.mask("الصوت سمع: افتح واتساب").equals("الصوت سمع: افتح واتساب"),
-                "log: a command with no body is copied as it is");
+        t(!masked.contains("محمود"), "log: the person he messages is not named in it either -> " + masked);
+        t(masked.contains("WA_MESSAGE"), "log: the command it produced survives -> " + masked);
+        t(masked.contains("حرفًا"), "log: the length is kept so a report is still diagnosable -> " + masked);
+        t(LogMask.mask("الصوت سمع: " + "صلي على النبي انشرها حالة" + " · WA_STATUS").indexOf("صلي") < 0,
+                "log: a body placed before the verb does not slip past");
+        t(LogMask.mask("الصوت سمع: ابعت لماما أنا في الطريق · WA_MESSAGE").indexOf("ماما") < 0,
+                "log: a sentence with no marker word at all is still masked");
         t(LogMask.mask("النتيجة بعد 300 مللي").equals("النتيجة بعد 300 مللي"),
                 "log: a result line is untouched");
-        t(LogMask.maskAll("سمعت: انشر حالة صلي على النبي\nتم").indexOf("صلي على النبي") < 0,
-                "log: maskAll covers a whole log, not one line");
+        t(LogMask.maskAll("الصوت سمع: اتصل على محمود · CALL\nتم").indexOf("محمود") < 0,
+                "log: maskAll covers a whole log, and the call name goes too");
+
+        // the send outcomes: only one sentence may claim the message left
+        String sent = SendWords.sentTo("محمود");
+        t(SendWords.claimsSent(sent), "send: a sent message says so and names him -> " + sent);
+        t(!SendWords.claimsSent(SendWords.TYPED_NOT_SENT), "send: typed but not sent never claims it left");
+        t(!SendWords.claimsSent(SendWords.NO_SEND_BUTTON), "send: no send button never claims it left");
+        t(!SendWords.TYPED_NOT_SENT.equals(SendWords.NO_SEND_BUTTON),
+                "send: the two failures are different sentences, not one");
+        t(SendWords.TYPED_NOT_SENT.contains("ابعت من هناك") && SendWords.NO_SEND_BUTTON.contains("زرار الإرسال"),
+                "send: each failure says what to do next");
+
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
     }

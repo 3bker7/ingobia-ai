@@ -1,37 +1,38 @@
 package ai.ingobia.voice;
 
 /**
- * The transcript line is the most useful thing in a report and the most private thing in a log: he
- * forwards «كل اللوج» to me, and the sentence he dictated may be a message to someone. So the copied
- * log keeps the shape of the command and drops the free text after a send or status verb. The screen
- * still shows the whole sentence.
+ * What he copies out of the log leaves the phone, so the sentence he spoke never goes with it. The trail
+ * keeps the full sentence for diagnosis, and the copied log shows its length and the command it produced
+ * instead: «الصوت سمع: 34 حرفًا → WA_MESSAGE». The screen he reads always shows the whole sentence.
+ * Nothing here tries to recognise the body by its words, so no phrasing can slip past it.
  */
 public final class LogMask {
 
     private LogMask() { }
 
-    /** Where the dictated body starts, in the order the parser uses them. */
-    private static final String[] BODY = {
-            "بتقول فيها", "بتقول", "بتبعت", "رسالة", "حالة", "قول", "بتكتب", "مكتوب فيها"
-    };
+    private static final String HEARD = "الصوت سمع: ";
+    private static final String TYPED = "كتبت: ";
+    private static final String SEP = " · ";
 
-    /** True when the line is a transcript of what he said, so its tail is his words, not ours. */
-    private static boolean isTranscript(String line) {
-        return line.startsWith("الصوت سمع:") || line.startsWith("سمعت:") || line.contains("سمعت: ");
-    }
-
-    /** The line as it may leave the phone: the command shape survives, the dictated body becomes «…». */
+    /** «الصوت سمع: 34 حرفًا → WA_MESSAGE»: the shape of the command, never the words. */
     public static String mask(String line) {
         if (line == null || line.length() == 0) return line;
-        if (!isTranscript(line)) return line;
-        int at = -1;
-        int len = 0;
-        for (int i = 0; i < BODY.length; i++) {
-            int k = line.indexOf(BODY[i]);
-            if (k >= 0 && (at < 0 || k < at)) { at = k; len = BODY[i].length(); }
+        if (line.startsWith(HEARD)) return summary(line.substring(HEARD.length()), HEARD);
+        if (line.startsWith(TYPED)) return summary(line.substring(TYPED.length()), TYPED);
+        return line;
+    }
+
+    private static String summary(String rest, String prefix) {
+        String type = "";
+        int at = rest.lastIndexOf(SEP);
+        if (at >= 0) {
+            type = rest.substring(at + SEP.length()).trim();
+            rest = rest.substring(0, at);
         }
-        if (at < 0) return line;
-        return line.substring(0, at + len) + "…";
+        String text = rest.trim();
+        StringBuilder sb = new StringBuilder(prefix).append(text.length()).append(" حرفًا");
+        if (type.length() > 0) sb.append(" → ").append(type);
+        return sb.toString();
     }
 
     /** Every line of a log, masked where it must be, unchanged where it must not. */
