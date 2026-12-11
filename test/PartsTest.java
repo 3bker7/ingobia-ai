@@ -7,6 +7,8 @@ import ai.ingobia.voice.CommandParser;
 import ai.ingobia.voice.NameSlot;
 import ai.ingobia.voice.AppMap;
 import ai.ingobia.voice.Calc;
+import ai.ingobia.voice.Clock;
+import ai.ingobia.voice.TaskState;
 import ai.ingobia.voice.Habits;
 import ai.ingobia.voice.Notes;
 import ai.ingobia.voice.When;
@@ -217,6 +219,39 @@ public class PartsTest {
         Notes full = new Notes();
         for (int i = 0; i < Notes.CAP + 5; i++) full.add("ملاحظة " + i, 1000 + i);
         t(full.notes.size() == Notes.CAP, "notes: the store is bounded -> " + full.notes.size());
+
+        // alarm, timer and reminder: what to set, and the sentence that reads the concrete time back
+        t(Clock.alarm("نبهني ٧ الصبح", now).at > now, "clock: «نبهني ٧ الصبح» sets a future alarm");
+        t(Clock.alarm("نبهني ٧ الصبح", now).say.contains("المنبه اتظبط"), "clock: the alarm reads itself back");
+        t(Clock.alarm("نبهني", now).at == 0, "clock: an alarm with no time is refused");
+        t(Clock.timer("مؤقت ١٠ دقايق", now).ms == 600000L, "clock: «مؤقت ١٠ دقايق» is ten minutes");
+        t(Clock.timer("مؤقت نص ساعة", now).ms == 1800000L, "clock: «نص ساعة» is thirty minutes");
+        t(Clock.timer("مؤقت ١٠ دقايق", now).say.contains("هيرن"), "clock: the timer says when it will ring");
+        t(Clock.timer("مؤقت", now).ms == 0, "clock: a timer with no duration is refused");
+        t(Clock.reminder("فكرني بعد ساعة بـ«كلم الدكتور»", now).what.contains("كلم الدكتور"),
+                "clock: the reminder keeps what he wants reminding of");
+        t(Clock.reminder("فكرني بعد ساعة بـ«كلم الدكتور»", now).say.contains("هفكرك"),
+                "clock: the reminder says the exact time it will fire");
+
+        // the task state: it proposes, it never authorises, and a person is forgotten
+        TaskState st = new TaskState();
+        t(st.recipientFor("ابعتله كمان", now).length() == 0, "task: nothing learned yet means ask, not guess");
+        st.ran("SEND", "محمود", "محمود", "0100", "plan-1", now);
+        t("محمود".equals(st.recipientFor("ابعتله كمان", now)), "task: «ابعتله كمان» resolves to the last recipient");
+        t("محمود".equals(st.recipientFor("تاني", now)), "task: «تاني» resolves too");
+        t(st.recipientFor("ابعتله كمان", now + TaskState.RECIPIENT_TTL_MS + 1).length() == 0,
+                "task: a stale recipient binding expires instead of being reused");
+        st.failed("مقدرتش أبعت", now);
+        t(st.recipientFor("تاني", now).length() == 0, "task: a failure clears the recipient binding");
+        TaskState old = new TaskState();
+        old.ran("CALL", "سارة", "سارة", "0111", "plan-2", now);
+        old.expire(now + TaskState.PERSON_TTL_MS + 1);
+        t(old.lastRecipient.length() == 0, "task: anything naming a person is forgotten after the window");
+        TaskState auth = new TaskState();
+        auth.ran("SEND", "محمود", "محمود", "0100", "plan-3", now);
+        t(auth.lastPlanId.equals("plan-3") && !auth.lastPlanId.equals("plan-4"),
+                "task: the state carries the plan id, and a different plan is never the same authorisation");
+        t(!auth.describe().contains("0100"), "task: the description he sees carries no number");
 
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);

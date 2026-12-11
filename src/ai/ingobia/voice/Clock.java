@@ -1,0 +1,97 @@
+package ai.ingobia.voice;
+
+/**
+ * «نبهني ٧ الصبح»، «مؤقت ١٠ دقايق»، «فكرني بعد ساعة بـ…» — what to set, and the sentence that reads it
+ * back so he hears the concrete time rather than the words he said. Pure; the Android calls are thin.
+ */
+public final class Clock {
+
+    private Clock() { }
+
+    public static final class Alarm {
+        public final long at;
+        public final String say;
+        Alarm(long at, String say) { this.at = at; this.say = say; }
+    }
+
+    public static final class Timer {
+        public final long ms;
+        public final long firesAt;
+        public final String what;   // for a reminder, the text to show
+        public final String say;
+        Timer(long ms, long firesAt, String what, String say) {
+            this.ms = ms; this.firesAt = firesAt; this.what = what; this.say = say;
+        }
+    }
+
+    /** «نبهني ٧ الصبح» — or a refusal when the hour was never said. */
+    public static Alarm alarm(String said, long now) {
+        When.Out w = When.resolve(said, now);
+        if (!w.ok()) return new Alarm(0, w.why);
+        return new Alarm(w.at, "المنبه اتظبط على " + When.readBack(w.at, said));
+    }
+
+    /** «مؤقت ١٠ دقايق» — minutes, or hours, read straight off the sentence. */
+    public static Timer timer(String said, long now) {
+        long ms = duration(said);
+        if (ms <= 0) return new Timer(0, 0, "", "قوللي المدة — مثلاً «مؤقت ١٠ دقايق»");
+        long at = now + ms;
+        return new Timer(ms, at, "", "المؤقت على " + human(ms) + " — هيرن " + When.readBack(at, said));
+    }
+
+    /** «فكرني بعد ساعة بـ«كلم الدكتور»» — the duration and what he wants to be reminded of. */
+    public static Timer reminder(String said, long now) {
+        long ms = duration(said);
+        if (ms <= 0) return new Timer(0, 0, "", "قوللي بعد قد إيه — مثلاً «فكرني بعد ساعة»");
+        String what = text(said);
+        long at = now + ms;
+        String say = "هفكرك " + When.readBack(at, said);
+        if (what.length() > 0) say = say + " بـ«" + what + "»";
+        return new Timer(ms, at, what, say);
+    }
+
+    /** The duration in a sentence: «١٠ دقايق»، «ساعتين»، «نص ساعة»، «بعد ٣ ساعات». */
+    public static long duration(String said) {
+        String s = " " + NameSlot.norm(said) + " ";
+        if (s.contains(" نص ساعه ") || s.contains(" نص ساعة ")) return 30L * 60 * 1000;
+        if (s.contains(" ربع ساعه ") || s.contains(" ربع ساعة ")) return 15L * 60 * 1000;
+        if (s.contains(" ساعتين ")) return 2L * 60 * 60 * 1000;
+        long n = -1;
+        String[] tok = s.trim().split("\\s+");
+        for (int i = 0; i < tok.length; i++) {
+            String d = When.latinDigits(tok[i]);
+            if (d.length() > 0) {
+                try { n = Long.parseLong(d); } catch (Throwable ignored) { }
+                // the unit is the word after the number
+                String unit = i + 1 < tok.length ? tok[i + 1] : "";
+                if (unit.contains("دقيق") || unit.contains("دقايق")) return n * 60L * 1000;
+                if (unit.contains("ثاني") || unit.contains("ثواني")) return n * 1000L;
+                if (unit.contains("ساع") || unit.contains("ساعت")) return n * 60L * 60 * 1000;
+                if (unit.contains("يوم")) return n * 24L * 60 * 60 * 1000;
+            }
+            if (tok[i].contains("ساعه") || tok[i].contains("ساعة")) return 60L * 60 * 1000;
+        }
+        return -1;
+    }
+
+    /** The words after «بـ» or «عن», which is what he wants to be reminded of. */
+    public static String text(String said) {
+        String s = said == null ? "" : said;
+        int i = s.lastIndexOf(" بـ");
+        if (i < 0) i = s.lastIndexOf(" عن ");
+        if (i < 0) return "";
+        String t = s.substring(i + 2).trim();
+        t = t.replaceAll("^[\"«»]+|[\"«»]+$", "").trim();
+        return t;
+    }
+
+    /** «١٠ دقايق»، «ساعتين»، «٣ ساعات» — how the duration is said back. */
+    public static String human(long ms) {
+        long min = Math.round(ms / 60000.0);
+        if (min < 60) return Calc.toArabicDigits(String.valueOf(min)) + " دقايق";
+        if (min == 60) return "ساعة";
+        if (min == 120) return "ساعتين";
+        if (min % 60 == 0) return Calc.toArabicDigits(String.valueOf(min / 60)) + " ساعات";
+        return Calc.toArabicDigits(String.valueOf(min)) + " دقيقة";
+    }
+}
