@@ -842,16 +842,27 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** The engine card asks the system about the recogniser, which costs time: it runs off the screen. */
     private void updateEngine() {
         if (engineView == null) return;
-        boolean onDevice = VoiceEngine.onDeviceAvailable(this);
-        if (VoiceEngine.whisperUsable(this)) {
-            engineView.setText("محرك الصوت: الموديل جوّه البرنامج ✓ — بيسمع من غير نت");
-            return;
-        }
-        engineView.setText(onDevice
-                ? "محرك الصوت: محرك التليفون — بيشتغل أوفلاين لو حزمة العربي متسطبة، ولو مش متسطبة هيحتاج نت"
-                : "محرك الصوت: جوجل — محتاج نت، أو نزّل حزمة العربي من تحت");
+        new Thread(new Runnable() {
+            public void run() {
+                final boolean onDevice = VoiceEngine.onDeviceAvailable(MainActivity.this);
+                final boolean whisper = VoiceEngine.whisperUsable(MainActivity.this);
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        if (engineView == null) return;
+                        if (whisper) {
+                            engineView.setText("محرك الصوت: الموديل جوّه البرنامج ✓ — بيسمع من غير نت");
+                            return;
+                        }
+                        engineView.setText(onDevice
+                                ? "محرك الصوت: محرك التليفون — بيشتغل أوفلاين لو حزمة العربي متسطبة، ولو مش متسطبة هيحتاج نت"
+                                : "محرك الصوت: جوجل — محتاج نت، أو نزّل حزمة العربي من تحت");
+                    }
+                });
+            }
+        }).start();
     }
 
     private void updatePerms() {
