@@ -6,6 +6,7 @@ import ai.ingobia.voice.Command;
 import ai.ingobia.voice.CommandParser;
 import ai.ingobia.voice.NameSlot;
 import ai.ingobia.voice.AppMap;
+import ai.ingobia.voice.Habits;
 import ai.ingobia.voice.Lexicon;
 import ai.ingobia.voice.ScreenCheck;
 import ai.ingobia.voice.SendWords;
@@ -138,6 +139,23 @@ public class PartsTest {
             t(lex.action("كلام مش موجود خالص").length() == 0, "lexicon: an unknown phrase is unknown, not nearest");
             t(lex.packagesFor("برنامج مش موجود").isEmpty(), "lexicon: an unknown app name matches nothing");
         }
+
+        // the habit store: repeated use skips the model, a correction never wins, and nothing is authorised
+        Habits hb = new Habits();
+        hb.learn("اتصل على محمود", "CALL", "محمود", 1000);
+        t(hb.lookup("اتصل على محمود") == null, "habits: one use is not enough to skip the model");
+        hb.learn("اتصل على محمود", "CALL", "محمود", 2000);
+        t(hb.lookup("اتصل على محمود") != null, "habits: a repeated pattern is reused -> من الذاكرة");
+        t("محمود".equals(hb.lookup("اتصل على محمود").target), "habits: it keeps the resolved target");
+        hb.correct("اتصل على محمود");
+        t(hb.lookup("اتصل على محمود") == null, "habits: a corrected pattern never wins again");
+        Habits back = Habits.decode(hb.encode());
+        t(back.find("اتصل على محمود") != null, "habits: the store survives an app restart");
+        t(back.lookup("اتصل على محمود") == null, "habits: the correction survives the restart too");
+        Habits cap = new Habits();
+        for (int i = 0; i < Habits.CAP + 20; i++) cap.learn("أمر رقم " + i, "OPEN", "app" + i, 1000 + i);
+        t(cap.entries.size() == Habits.CAP, "habits: the store respects its cap -> " + cap.entries.size());
+        t(cap.find("أمر رقم 0") == null, "habits: the least used is evicted first");
 
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
