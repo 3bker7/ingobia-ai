@@ -69,6 +69,8 @@ public class Home extends Activity implements VoiceEngine.Listener {
         Notice.attach(noticeScreen);
         AppIndex.warm(this);
         Apps.cleanOldLearnedNames(this);
+        // what the bundled dictionary contributes, said once in the log instead of being assumed
+        try { Trail.add(this, Dicts.get(this) == null ? "القاموس مش متحمّل" : Dicts.state()); } catch (Throwable ignored) { }
         // the self-review: only when the phone is charging, only marks what went stale, never acts
         try { Lessons.review(this, true, null); } catch (Throwable ignored) { }
         if (Pack.ready(this)) {
