@@ -925,6 +925,39 @@ public class MainActivity extends Activity {
         });
         logHead.addView(logAll);
         root.addView(logHead);
+
+        // two ways out of the log: the safe one he should use by default, and the full one for a bug
+        LinearLayout copyRow = new LinearLayout(this);
+        copyRow.setOrientation(LinearLayout.HORIZONTAL);
+        copyRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView copySafe = label("نسخ اللوج", 12, SOFT, true);
+        copySafe.setGravity(Gravity.CENTER);
+        copySafe.setBackground(box(INK, 10, 0));
+        copySafe.setPadding(dp(12), dp(8), dp(12), dp(8));
+        copySafe.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                // the default copy: the shape of every command, none of his words
+                copyToClipboard(LogMask.maskAll(logBuf.toString()));
+                setStatus("اتنسخ — من غير كلامك");
+            }
+        });
+        TextView copyFull = label("نسخ اللوج كامل", 12, SOFT, true);
+        copyFull.setGravity(Gravity.CENTER);
+        copyFull.setBackground(box(INK, 10, 0));
+        copyFull.setPadding(dp(12), dp(8), dp(12), dp(8));
+        copyFull.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                // full detail, and it carries his own words, so the warning comes before the copy
+                copyToClipboard(logBuf.toString());
+                setStatus("اتنسخ بالكامل — ده فيه كلامك انت، ابعته بس لو محتاج");
+            }
+        });
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        copyRow.addView(copySafe, cp);
+        LinearLayout.LayoutParams cp2 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        cp2.leftMargin = dp(8);
+        copyRow.addView(copyFull, cp2);
+        root.addView(copyRow, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 10));
         logView = label("", 11, MUTED, false);
         logView.setTypeface(Typeface.MONOSPACE);
         logView.setPadding(0, dp(6), 0, 0);
@@ -1169,6 +1202,17 @@ public class MainActivity extends Activity {
             shown++;
         }
         logView.setText(sb.toString().trim());
+    }
+
+    /** One place for the clipboard, so both copy buttons behave the same way. */
+    private void copyToClipboard(String text) {
+        try {
+            android.content.ClipboardManager cm =
+                    (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("ingobia", text == null ? "" : text));
+        } catch (Throwable t) {
+            setStatus("مش قادر أنسخ");
+        }
     }
 
     private void checkUpdate(final TextView btn, final TextView info) {
