@@ -313,6 +313,29 @@ public class WhatsAppStatusService extends AccessibilityService {
         return ok ? "" : "مقدرتش أكتب في البحث";
     }
 
+    /** The package in front, or "" when there is no screen. */
+    public String frontPackage() {
+        try {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            return root == null || root.getPackageName() == null ? "" : root.getPackageName().toString();
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** The labels on the screen in front, for the per-label review. Passwords are never read. */
+    public java.util.List<String> frontLabels() {
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        try {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null) return out;
+            java.util.List<MapBuild.Captured> captured = new java.util.ArrayList<MapBuild.Captured>();
+            collect(root, captured, 0);
+            for (int i = 0; i < captured.size(); i++) out.add(captured.get(i).label);
+        } catch (Throwable ignored) { }
+        return out;
+    }
+
     private AppMap loadMap() {
         return Learned.load(Maps.store(this));
     }

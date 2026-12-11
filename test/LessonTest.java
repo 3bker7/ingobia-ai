@@ -77,6 +77,17 @@ public class LessonTest {
         eq("a month of silence marks it",
                 "" + old.review(true, null, now + Lesson.STALE_AFTER_MS + 1), "1");
 
+        // ---- the per-label check touches one app only, and only marks ----
+        Lesson per = new Lesson();
+        per.success("وريني بروفايلي", "OPEN", "الملف الشخصي", "s8", "com.facebook.katana", now);
+        per.success("دور على حاجة", "SEARCH", "بحث", "s9", "com.whatsapp", now);
+        int markedPer = per.reviewApp("com.facebook.katana", new ArrayList<String>(Arrays.asList("الرئيسية")), now + 5);
+        eq("only that app's entry is marked", "" + markedPer, "1");
+        eq("the other app is untouched", Lesson.stateName(per.find("دور على حاجة").state), "FRESH");
+        eq("and nothing is deleted", "" + per.count(), "2");
+        eq("a label that is still there marks nothing",
+                "" + per.reviewApp("com.whatsapp", new ArrayList<String>(Arrays.asList("بحث")), now + 6), "0");
+
         // ---- the book survives a save, and a wipe empties it ----
         Lesson saved = Lesson.decode(l.encode());
         eq("the entries survive a reload", "" + saved.count(), "" + l.count());

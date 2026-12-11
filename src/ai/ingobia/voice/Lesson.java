@@ -28,6 +28,7 @@ public final class Lesson {
         public String intent = "";
         public String target = "";
         public String screen = "";       // the signature of the screen it acted on, when there was one
+        public String app = "";          // the package it was learned in, so a review can check just that app
         public int hits;
         public int misses;
         public int state = FRESH;
@@ -49,6 +50,10 @@ public final class Lesson {
 
     /** Exactly one entry per phrase: a repeated success strengthens the entry instead of adding one. */
     public Entry success(String phrase, String intent, String target, String screen, long now) {
+        return success(phrase, intent, target, screen, "", now);
+    }
+
+    public Entry success(String phrase, String intent, String target, String screen, String app, long now) {
         String p = key(phrase);
         if (p.length() == 0) return null;
         Entry e = find(p);
@@ -56,6 +61,7 @@ public final class Lesson {
         e.intent = intent == null ? "" : intent;
         if (target != null && target.length() > 0) e.target = target;
         if (screen != null && screen.length() > 0) e.screen = screen;
+        if (app != null && app.length() > 0) e.app = app;
         e.hits++;
         e.state = FRESH;
         e.reason = "";
@@ -107,6 +113,22 @@ public final class Lesson {
             else if (labelsOnScreen != null && labelsOnScreen.size() > 0 && !anyLabelStillThere(e, labelsOnScreen)) stale = true;
             else if (e.lastAt > 0 && now - e.lastAt > STALE_AFTER_MS) stale = true;
             if (stale) { e.state = STALE; marked++; }
+        }
+        return marked;
+    }
+
+    /**
+     * The per-label check, for one app only: an entry is marked stale when the label it was learned from is
+     * not on the screen he is looking at now. It marks and never deletes, and it cannot touch another app's
+     * entries, so a screen from one app can never mark another app's lessons.
+     */
+    public int reviewApp(String app, java.util.List<String> labelsOnScreen, long now) {
+        if (app == null || app.length() == 0 || labelsOnScreen == null || labelsOnScreen.isEmpty()) return 0;
+        int marked = 0;
+        for (int i = 0; i < entries.size(); i++) {
+            Entry e = entries.get(i);
+            if (e.state == STALE || !app.equals(e.app)) continue;
+            if (!anyLabelStillThere(e, labelsOnScreen)) { e.state = STALE; marked++; }
         }
         return marked;
     }
@@ -164,7 +186,8 @@ public final class Lesson {
             sb.append(fix(e.phrase)).append('\t').append(fix(e.intent)).append('\t')
               .append(fix(e.target)).append('\t').append(fix(e.screen)).append('\t')
               .append(e.hits).append('\t').append(e.misses).append('\t')
-              .append(e.state).append('\t').append(e.lastAt).append('\t').append(fix(e.reason));
+              .append(e.state).append('\t').append(e.lastAt).append('\t').append(fix(e.reason))
+              .append('\t').append(fix(e.app));
         }
         return sb.toString();
     }
@@ -186,6 +209,7 @@ public final class Lesson {
             try { e.state = Integer.parseInt(f[6]); } catch (Throwable ignored) { }
             try { e.lastAt = Long.parseLong(f[7]); } catch (Throwable ignored) { }
             e.reason = f[8];
+            if (f.length > 9) e.app = f[9];
             l.entries.add(e);
         }
         return l;

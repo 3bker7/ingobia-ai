@@ -37,10 +37,26 @@ public final class Lessons {
 
     /** A command that actually worked teaches the phrase, the intent, the target and the screen. */
     public static void success(Context c, String phrase, String intent, String target, String screen) {
+        success(c, phrase, intent, target, screen, "");
+    }
+
+    public static void success(Context c, String phrase, String intent, String target, String screen, String app) {
         if (phrase == null || phrase.trim().length() == 0 || intent == null || intent.length() == 0) return;
         Lesson l = book(c);
-        l.success(phrase, intent, target, screen, System.currentTimeMillis());
+        l.success(phrase, intent, target, screen, app, System.currentTimeMillis());
         save(c, l);
+    }
+
+    /** The per-label review for one app, while charging: marks what is gone, deletes nothing. */
+    public static int reviewApp(Context c, String app, java.util.List<String> labelsOnScreen) {
+        if (!charging(c)) return 0;
+        Lesson l = book(c);
+        int marked = l.reviewApp(app, labelsOnScreen, System.currentTimeMillis());
+        if (marked > 0) {
+            save(c, l);
+            Trail.add(c, "المراجعة: " + marked + " حاجة في " + app + " بقت قديمة (اتعلمت مش اتمسحت)");
+        }
+        return marked;
     }
 
     /** A failure is kept with its own reason, so the same approach is not retried blindly. */
