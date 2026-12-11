@@ -17,7 +17,7 @@ public final class Providers {
         public final String base;
         public final String modelsStyle;
         public final boolean custom;
-        Provider(String id, String label, String base, String modelsStyle, boolean custom) {
+        public Provider(String id, String label, String base, String modelsStyle, boolean custom) {
             this.id = id; this.label = label; this.base = base; this.modelsStyle = modelsStyle; this.custom = custom;
         }
         public String modelsUrl() {
@@ -35,6 +35,19 @@ public final class Providers {
             "https://api.groq.com/openai/v1", "openai", false);
     public static final Provider NVIDIA = new Provider("nvidia", "Nvidia",
             "https://integrate.api.nvidia.com/v1", "openai", false);
+    /**
+     * Whatever he pastes, the base ends in exactly one /v1 and no trailing slash. A gateway URL that
+     * already carries /v1 must not become /v1/v1, and one without it must still work.
+     */
+    public static String normalizeBase(String raw) {
+        String b = raw == null ? "" : raw.trim();
+        while (b.endsWith("/")) b = b.substring(0, b.length() - 1);
+        if (b.length() == 0) return "";
+        while (b.endsWith("/v1/v1")) b = b.substring(0, b.length() - 3);   // a pasted double /v1 collapses
+        if (!b.endsWith("/v1")) b = b + "/v1";
+        return b;
+    }
+
     public static final Provider CUSTOM = new Provider("custom", "آخر (OpenAI-compatible)",
             "", "openai", true);
 
@@ -135,6 +148,16 @@ public final class Providers {
     }
 
     /** The model ids out of a list answer, whichever of the two shapes came back. */
+    /** The server's message, only when it is short and carries no key-looking text. */
+    static String clean(String detail) {
+        if (detail == null) return "";
+        String d = detail.trim();
+        if (d.length() == 0 || d.length() > 120) return "";
+        String low = d.toLowerCase();
+        if (low.contains("sk-") || low.contains("api key") || low.contains("api_key")) return "";
+        return d;
+    }
+
     public static List<String> modelIds(String json, String style) {
         List<String> out = new ArrayList<String>();
         Object root = Json.parse(json);
@@ -173,7 +196,11 @@ public final class Providers {
         String low = detail.toLowerCase();
         boolean keyProblem = low.contains("api key") || low.contains("api_key") || low.contains("authoriz")
                 || low.contains("unauthorized") || low.contains("invalid key");
-        if (code == 401 || code == 403 || keyProblem) return "المفتاح مرفوض — اتأكد إنه صح وإنه للحساب ده";
+        if (code == 401 || code == 403 || keyProblem) {
+            // the gateway's own words, when it gives a short clean one; otherwise the plain Arabic line
+            String own = clean(detail);
+            return own.length() > 0 ? "المفتاح مرفوض: " + own : "المفتاح مرفوض — اتأكد إنه صح وإنه للحساب ده";
+        }
         // the server's own words never reach the screen or the log: some providers echo part of the key
         if (code == 404) return "الموديل أو العنوان مش موجود — جرّب موديل تاني";
         if (code == 429) return "وصلت حد الاستخدام — استنى شوية";

@@ -483,6 +483,11 @@ public class MainActivity extends Activity {
         baseField.setTextSize(12);
         cloudCard.addView(baseField, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(6)));
 
+        final android.widget.EditText modelField = new android.widget.EditText(this);
+        modelField.setHint("أو اكتب اسم الموديل بإيدك");
+        modelField.setTextSize(12);
+        cloudCard.addView(modelField, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(6)));
+
         final java.util.List<String> models = new java.util.ArrayList<String>();
         final int[] modelAt = {0};
         final TextView modelLine = label("الموديل: -", 12, MUTED, false);
@@ -571,7 +576,8 @@ public class MainActivity extends Activity {
                 stillWorking(cloudMsg, "جرّب الموديل");
                 final String typed = keyField.getText().toString().trim();
                 final Providers.Provider p = provider(chosenProv[0], baseField.getText().toString().trim());
-                final String model = models.isEmpty() ? "" : models.get(modelAt[0]);
+                final String typedModel = modelField.getText().toString().trim();
+                final String model = models.isEmpty() ? typedModel : models.get(modelAt[0]);
                 new Thread(new Runnable() {
                     public void run() {
                         final String key = typed.length() > 0 ? typed : KeyVault.load(MainActivity.this);
@@ -1203,9 +1209,8 @@ public class MainActivity extends Activity {
     /** The provider the buttons and the base field describe right now. */
     private static Providers.Provider provider(String id, String base) {
         if ("custom".equals(id) && base != null && base.trim().length() > 0) {
-            String b = base.trim();
-            while (b.endsWith("/")) b = b.substring(0, b.length() - 1);
-            return new Providers.Provider("custom", "آخر", b, "openai", true);
+            // one normalisation, shared with the tests: /v1 appears exactly once
+            return new Providers.Provider("custom", "آخر", Providers.normalizeBase(base), "openai", true);
         }
         return Providers.byId(id);
     }

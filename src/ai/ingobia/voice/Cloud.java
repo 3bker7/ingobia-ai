@@ -38,7 +38,7 @@ public final class Cloud {
             Diagnostics.add("cloud", p.id, "models", System.currentTimeMillis() - t0, "http " + code, "");
             if (code != 200) return new Result(false, Providers.errorText(code, body));
             List<String> ids = Providers.modelIds(body, p.modelsStyle);
-            if (ids.isEmpty()) return new Result(false, "السيرفر رجّع قايمة فاضية");
+            if (ids.isEmpty()) return new Result(false, "السيرفر مارجّعش قايمة موديلات — اكتب اسم الموديل بإيدك في الخانة");
             return new Result(true, join(ids));
         } catch (Throwable t) {
             Diagnostics.add("cloud", p.id, "models", System.currentTimeMillis() - t0, "failed", t.getClass().getSimpleName());
