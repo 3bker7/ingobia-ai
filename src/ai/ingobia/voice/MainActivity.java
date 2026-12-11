@@ -937,6 +937,16 @@ public class MainActivity extends Activity {
 
     private void runCommand(String raw) {
         appendLog("كتبت: " + raw);
+        java.util.List<String> parts = Split.parts(raw);
+        if (parts.size() > 1) {
+            appendLog("مقسمة لـ" + parts.size() + ": " + parts);
+            for (int i = 0; i < parts.size(); i++) runOne(parts.get(i));
+            return;
+        }
+        runOne(raw);
+    }
+
+    private void runOne(String raw) {
         Command c = CommandParser.parse(raw);
         if ((c.type == Command.LAST_CALL || c.type == Command.MISSED_CALLS)
                 && checkSelfPermission(Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) {

@@ -222,6 +222,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         String heard = candidates.get(0);
         // the same gate the home screen uses: our own session, our silence, not our own words
         if (!Gate.accepts(sessionAtStart, engine.session(), SpeechGate.muted(), heard)) { scheduleRetry(400); return; }
+        // what the engine heard goes on the screen and in the trail before anything is interpreted
+        if (heard == null || heard.trim().length() == 0) {
+            setNote("مسمعتش حاجة");
+            Trail.add(this, "الصوت: مسمعتش حاجة");
+        } else {
+            setNote("سمعت: " + heard);
+            Trail.add(this, "الصوت سمع: " + heard);
+        }
         boolean woke = awaiting || hasWake(heard);
         if (!woke) {
             scheduleRetry(300);
