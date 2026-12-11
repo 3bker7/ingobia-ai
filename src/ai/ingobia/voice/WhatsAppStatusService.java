@@ -210,6 +210,10 @@ public class WhatsAppStatusService extends AccessibilityService {
         }
         running = false;
         handler.removeCallbacks(tick);
+        // which flow, how it ended, and which of the four strategies was the last one that hit: a failure
+        // on a phone we have never seen then says which step stopped instead of only that something did
+        SafeLog.add("WA", messageMode ? "MESSAGE" : "STATUS", ok ? "OK" : "FAIL",
+                "STEP" + (navigated), lastStrategy.length() == 0 ? "NONE" : lastStrategy);
         Callback cb = callback;
         callback = null;
         if (cb != null) cb.onDone(ok, msg);
@@ -1076,23 +1080,35 @@ public class WhatsAppStatusService extends AccessibilityService {
         }
     }
 
+    /** Which of the four strategies last matched: CLASS, DESC, TEXT, ID, or "" for none. */
+    private String lastStrategy = "";
+
     private boolean matches(AccessibilityNodeInfo n, String[] texts, String[] descs, String[] idParts, String[] classes) {
+        boolean hit = matchesAny(n, texts, descs, idParts, classes);
+        if (hit && lastStrategy.length() == 0) lastStrategy = hitStrategy;
+        return hit;
+    }
+
+    private String hitStrategy = "";
+
+    private boolean matchesAny(AccessibilityNodeInfo n, String[] texts, String[] descs, String[] idParts, String[] classes) {
+        hitStrategy = "";
         if (classes != null) {
             CharSequence cn = n.getClassName();
             String cls = cn == null ? "" : cn.toString();
-            for (int i = 0; i < classes.length; i++) if (cls.equals(classes[i])) return true;
+            for (int i = 0; i < classes.length; i++) if (cls.equals(classes[i])) { hitStrategy = "CLASS"; return true; }
         }
         // description first, then the label; whole words only, counters stripped, so «حالة» still
         // matches «أضف إلى الحالة» and «الحالة ٣» but not a sentence that merely mentions it
         CharSequence d = n.getContentDescription();
-        if (d != null && descs != null && textHit(d.toString(), descs)) return true;
+        if (d != null && descs != null && textHit(d.toString(), descs)) { hitStrategy = "DESC"; return true; }
         CharSequence t = n.getText();
-        if (t != null && texts != null && textHit(t.toString(), texts)) return true;
+        if (t != null && texts != null && textHit(t.toString(), texts)) { hitStrategy = "TEXT"; return true; }
         if (idParts != null) {
             String id = n.getViewIdResourceName();
             if (id != null) {
                 String low = id.toLowerCase();
-                for (int i = 0; i < idParts.length; i++) if (low.contains(idParts[i])) return true;
+                for (int i = 0; i < idParts.length; i++) if (low.contains(idParts[i])) { hitStrategy = "ID"; return true; }
             }
         }
         return false;
