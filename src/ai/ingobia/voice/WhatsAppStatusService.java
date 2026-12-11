@@ -913,6 +913,8 @@ public class WhatsAppStatusService extends AccessibilityService {
         else if (typed) base = "كتبت النص بس مش لاقي زر الإرسال";
         else if (launched) base = "وقفت " + where + " — يمكن نسخة واتساب عندك مختلفة";
         else base = "مش قادر أفتح واتساب";
+        // the screen is left exactly where it is, so the last step is his and it is one tap
+        base = base + "\nسايب الشاشة زي ما هي — كمّل بإيدك من غير ما تخرج";
         String buttons = clickables();
         if (buttons.length() > 0) base = base + "\nالأزرار اللي شفتها: " + buttons;
         if (seen.length() == 0) return base;
