@@ -95,7 +95,21 @@ public final class IntentModel {
             {"SEARCH", "دورلي على قهوة|دور على مطعم قريب|ابحث عن صيدلية|دورلي في يوتيوب على قرآن"},
             {"SEARCH", "دورلي على حداد|ابحث عن مستشفى قريب"},
             {"SEND", "ابعتلي رسالة لمحمود|ابعت لسارة رسالة|قول لمحمود اني جاي|ابعت رسالة لمحمود بكرة"},
-            {"SEND", "ابعتلي رسالة لسارة|قول لسارة اني وصلت"}
+            {"SEND", "ابعتلي رسالة لسارة|قول لسارة اني وصلت"},
+            // The polite openers. He asks rather than commands, and a bare «ممكن تكلم محمود؟» used to be
+            // refused because «ممكن» was in nothing it had learned. Taught across four intents so the
+            // opener itself carries no intent and the verb still decides.
+            {"CALL", "ممكن تكلم محمود|ممكن تكلم ماما|ياريت تكلم سارة|لو سمحت كلم بابا|تقدر تكلم محمود"},
+            {"OPEN", "ممكن تفتحلي الفيسبوك|ممكن تفتح الواتساب|ياريت تفتحلي الكاميرا|لو سمحت افتح يوتيوب"},
+            {"SEARCH", "ممكن تدور على صيدلية|ممكن تدورلي على حداد|ياريت تبحث عن مطعم|لو سمحت دورلي على قهوة"},
+            {"SEND", "ممكن تبعت رسالة لمحمود|ممكن تقول لمحمود اني جاي|ياريت تبعتلي رسالة لسارة"},
+            // What he wants, said as a wish rather than an order.
+            {"CALL", "عايز أكلم ماما|انا عايز اكلم محمود"},
+            {"OPEN", "عايز أشوف بروفايلي على الفيسبوك|عايز أفتح الكاميرا|عايزين نشوف الكاميرا"},
+            {"SEARCH", "عايز أدور على أكل|عايز أعرف فين أقرب صيدلية"},
+            // «اتصال» as a noun, and «أشوف» where he means «وريني». Both are his words, not mine.
+            {"CALL", "اعمل اتصال بمحمود|اتصال بسارة|اتصل على رقم محمود"},
+            {"OPEN", "أشوف الانستجرام|عايز أشوف الفيسبوك|أشوف الرسايل"}
     };
 
     static final String[][] EVERYDAY = {
@@ -193,7 +207,12 @@ public final class IntentModel {
     }
 
     /** Words that carry no intent: they must not create a tie between two commands. */
-    private static final String[] STOP = {"في", "علي", "عن", "من", "الي", "ال", "و", "يا", "ان", "مع", "بـ", "دلوقتي", "كده"};
+    private static final String[] STOP = {"في", "علي", "عن", "من", "الي", "ال", "و", "يا", "ان", "مع", "بـ", "دلوقتي", "كده",
+            // Words about wanting, asking and politeness. He says them constantly and they never say
+            // which action he wants: «أنا عايز أشوف الواتساب» is an OPEN, and «عايز» must not be able to
+            // outvote the app's own name. Removed from the features entirely, so they cannot tie anything.
+            "انا", "عايز", "عايزه", "عايزة", "عايزين", "محتاج", "محتاجه", "ممكن", "ينفع", "لو", "سمحت",
+            "ياريت", "تقدر", "تقدرى", "هو", "هي", "بس", "شوية", "كمان", "عشان"};
 
     /** Any number, Arabic-Indic or Latin, is one class: «٥ دقايق» and «١٠ دقايق» are the same shape. */
     static boolean isNumber(String w) {
@@ -276,27 +295,30 @@ public final class IntentModel {
         if (feats.isEmpty()) return new Guess("", 0, 0);
         String best = "", second = "";
         double bestScore = 0, secondScore = 0;
-        int bestCovered = 0;
+        // how much of the sentence this intent explained, weighted so that a word only it knows counts
+        // for more than a word it shares with two other intents
+        double bestCovered = 0;
         double utteranceIdf = 0;
         for (int i = 0; i < feats.size(); i++) utteranceIdf += idf(feats.get(i)) * (feats.get(i).indexOf(' ') > 0 ? 1.5 : 1.0);
         if (utteranceIdf <= 0) return new Guess("", 0, 0);
         for (Map.Entry<String, Map<String, W>> e : weights.entrySet()) {
             double sum = 0, totalIdf = 0;
             int matched = 0;
+            double covered = 0;
             Map<String, W> w = e.getValue();
             for (int i = 0; i < feats.size(); i++) {
                 W cur = w.get(feats.get(i));
                 if (cur == null) continue;
                 double idf = idf(feats.get(i));
                 sum += decay(cur.value, cur.at, now) * (feats.get(i).indexOf(' ') > 0 ? 1.5 : 1.0) * idf;
-                matched += idf >= 0.999 ? 1 : 1;
+                matched++;
+                covered += idf * (feats.get(i).indexOf(' ') > 0 ? 1.5 : 1.0);
                 totalIdf += idf;
             }
             if (matched == 0) continue;
             // not divided by the matched weights: a word owned by one intent must be able to stand alone,
             // while a word shared by three intents must not be able to win on its own
             double score = Math.min(1.0, sum / REFERENCE_WEIGHT);
-            int covered = matchedCount(feats, w);
             if (score > bestScore + 0.02) { second = best; secondScore = bestScore; best = e.getKey(); bestScore = score; bestCovered = covered; }
             else if (Math.abs(score - bestScore) <= 0.02 && score > 0) {
                 // a near-tie: the intent that explained more of the sentence wins; a real tie stays unsure

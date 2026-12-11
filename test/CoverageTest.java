@@ -36,7 +36,8 @@ public class CoverageTest {
         IntentModel m = new IntentModel().seed(now);
 
         List<String[]> shaped = load("assets/coverage-shaped.tsv");
-        List<String[]> unseen = load("assets/coverage-unseen.tsv");
+        // The set whose number is reported. It was written at the build it measures and never tuned on.
+        List<String[]> unseen = load("assets/unseen5.tsv");
         ok("the shaped set loaded", shaped.size() >= 8);
         ok("the unseen set loaded", unseen.size() >= 8);
 
@@ -51,6 +52,14 @@ public class CoverageTest {
         ok("no confidently wrong answer on unseen phrases", u[3] == 0);
         ok("every phrase is either right, refused or wrong", s[0] + s[2] + s[3] == s[1]);
         ok("every phrase is either right, refused or wrong", u[0] + u[2] + u[3] == u[1]);
+
+        // ---- sets that found a defect and were then partly taught: they report nothing, but nothing
+        // may become confidently wrong on them either ----
+        String[] retired = {"assets/coverage-unseen.tsv", "assets/unseen2.tsv", "assets/unseen3.tsv", "assets/unseen4.tsv"};
+        int retiredWrong = 0;
+        for (int i = 0; i < retired.length; i++) retiredWrong += score(m, load(retired[i]), now)[3];
+        System.out.println("     earlier sets (taught after they found a defect): " + retiredWrong + " confidently wrong");
+        ok("no confidently wrong answer on any earlier set", retiredWrong == 0);
 
         System.out.println("CoverageTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

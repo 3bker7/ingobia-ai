@@ -1,0 +1,16 @@
+# Written before measuring, after the polite openers were taught. None of these sentences is in the
+# learned set; the verb families are the ones he uses, which is the point of the coverage work.
+هو ينفع أكلم محمود؟	CALL
+محمود عايز أكلمه حالا	CALL
+أنا محتاج أكلم بابا	CALL
+اعمل اتصال بسارة	CALL
+شغل الكاميرا عشان أصور	OPEN
+وريني الرسايل بتاعتي	OPEN
+أنا عايز أشوف الانستجرام	OPEN
+دور على أقرب صيدلية	SEARCH
+ابحثلي عن مستشفى	SEARCH
+عايز أعرف فين أقرب حداد	SEARCH
+ابعت لمحمود إني هتأخر	SEND
+محمود قوله إني مش جاي	SEND
+ياريت تقولي لماما إني بخير	SEND
+ينفع تبعت رسالة لسارة؟	SEND

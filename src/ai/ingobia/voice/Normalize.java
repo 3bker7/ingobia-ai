@@ -40,6 +40,9 @@ public final class Normalize {
             if (c >= 0x06D6 && c <= 0x06ED) continue;                    // quranic marks
             if (c == 0x0623 || c == 0x0625 || c == 0x0622 || c == 0x0671) { sb.append('ا'); continue; }
             if (c == 0x0649) { sb.append('ي'); continue; }               // alef maqsura
+            // punctuation is not part of a word. «ممكن تكلم محمود؟» and «ممكن تكلم محمود» are one
+            // sentence, and a glued question mark used to hide the last word from matching entirely.
+            if (isPunct(c)) continue;
             sb.append(c);
         }
         String[] words = sb.toString().trim().split("\\s+");
@@ -50,6 +53,14 @@ public final class Normalize {
             out.append(alias(words[i]));
         }
         return out.toString();
+    }
+
+    static boolean isPunct(char c) {
+        if (c == '?' || c == '!' || c == '.' || c == ',' || c == ';' || c == ':') return true;
+        if (c == '"' || c == '\'' || c == '\u00AB' || c == '\u00BB' || c == '(' || c == ')') return true;
+        if (c == '[' || c == ']' || c == '-' || c == '\u2013' || c == '\u2014' || c == '\u2026') return true;
+        if (c == 0x061F || c == 0x060C || c == 0x061B || c == 0x06D4 || c == 0x060D) return true; // ؟ ، ؛ ۔ ٍ
+        return false;
     }
 
     static String alias(String w) {
