@@ -205,7 +205,7 @@ public final class PlanRun {
      * Types into the search field a route named, and returns "" when the words went in. Anything else comes
      * back as the sentence to say. It never invents a field: the route has to have recorded one for search.
      */
-    private static String typeSearch(Context c, String appName, String phrase) {
+    private static String typeSearch(Context c, String appName, String phrase, String stepVerb) {
         WhatsAppStatusService svc = WhatsAppStatusService.instance();
         if (svc == null || phrase == null || phrase.trim().length() == 0) return Typing.NO_FIELD;
         AppIndex.Hit h = AppIndex.hitFor(c, appName, appName);
@@ -220,7 +220,8 @@ public final class PlanRun {
                 AppMap.Node n = sc.nodes.get(j);
                 fields.add(new Typing.Field(n.id, n.label, n.kind));
             }
-            Typing.Decision d = Typing.forSearch("SEARCH", fields);
+            // the step's own verb, not a constant: a guard that is always handed "SEARCH" can never fire
+            Typing.Decision d = Typing.forSearch(stepVerb, fields);
             if (!d.typing()) continue;
             String why = svc.typeInto(pkg, d.field.id, phrase.trim());
             if (why.length() == 0) return "";
@@ -299,7 +300,7 @@ public final class PlanRun {
             // the plan's own search step may type, and only here: the phrase from his request, into the
             // field a learned route named for search, in the app he named, behind the confirmation he
             // already pressed. The walker's refusal of edit nodes is untouched.
-            String typed = typeSearch(c, s.name, a.arg(0));
+            String typed = typeSearch(c, s.name, a.arg(0), a.verb);
             if ("".equals(typed)) return null;
             Media.Result r = Media.searchIn(c, s.name, a.arg(0));
             if (r.code == Media.OK) return null;

@@ -28,7 +28,7 @@ public class TypingTest {
         return out;
     }
 
-    public static void main(String[] a) {
+    public static void main(String[] a) throws Exception {
         // ---- the named search field is typed into ----
         List<Typing.Field> route = screen(
                 "com.facebook.katana:id/search_edit", "بحث", "EDIT",
@@ -61,6 +61,12 @@ public class TypingTest {
         ok("a null route types nothing", !Typing.forSearch("SEARCH", null).typing());
 
         eq("what he hears after typing", Typing.typedLine("أحمد"), "كتبت «أحمد» في البحث — دوس بحث");
+
+        // ---- the guard is only real if the call site hands it the step's own verb ----
+        String planRun = new String(java.nio.file.Files.readAllBytes(
+                java.nio.file.Paths.get("src/ai/ingobia/voice/PlanRun.java")), java.nio.charset.StandardCharsets.UTF_8);
+        ok("the call site passes the step's verb, not a constant", planRun.indexOf("Typing.forSearch(stepVerb") >= 0);
+        ok("and the constant never comes back", planRun.indexOf("Typing.forSearch(\"SEARCH\"") < 0);
 
         System.out.println("TypingTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
