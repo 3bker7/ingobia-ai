@@ -130,7 +130,20 @@ public final class Contacts {
         if (list.isEmpty()) return null;
         int best = list.get(0).score;
         int second = list.size() > 1 ? list.get(1).score : 0;
-        return new Match(list.get(0).p, Pick.needsChoice(best, second), list, best, second);
+        boolean choice = Pick.needsChoice(best, second);
+        if (!choice && closeName(list.get(0).p.name, list)) choice = true;   // «بابا» heard as «ماما»
+        return new Match(list.get(0).p, choice, list, best, second);
+    }
+
+    /** True when another person's name is one or two letters away: that is a guess, not a match. */
+    static boolean closeName(String name, List<Cand> all) {
+        String a = ArabicText.normText(name);
+        for (int i = 1; i < all.size(); i++) {
+            String b = ArabicText.normText(all.get(i).p.name);
+            if (b.length() == 0) continue;
+            if (ArabicText.lev(a, b) <= 2) return true;
+        }
+        return false;
     }
 
     public static P find(Context c, String query) {

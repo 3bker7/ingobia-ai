@@ -229,6 +229,8 @@ public class WhatsAppStatusService extends AccessibilityService {
         else if (typed) base = "كتبت النص بس مش لاقي زر الإرسال";
         else if (launched) base = "وقفت " + where + " — يمكن نسخة واتساب عندك مختلفة";
         else base = "مش قادر أفتح واتساب";
+        String buttons = clickables();
+        if (buttons.length() > 0) base = base + "\nالأزرار اللي شفتها: " + buttons;
         if (seen.length() == 0) return base;
         return base + "\nاللي شفته على الشاشة: " + seen;
     }
@@ -315,22 +317,77 @@ public class WhatsAppStatusService extends AccessibilityService {
         }
     }
 
+    /** Whole-word match on the folded label, with any counter numbers removed. */
+    static boolean textHit(String raw, String[] wanted) {
+        return Labels.hit(raw, wanted);
+    }
+
     private AccessibilityNodeInfo find(AccessibilityNodeInfo root, String[] texts, String[] descs, String[] idParts, String[] classes) {
         if (root == null) return null;
         ArrayList<AccessibilityNodeInfo> queue = new ArrayList<AccessibilityNodeInfo>();
         queue.add(root);
+        AccessibilityNodeInfo loose = null;
         int guard = 0;
         while (!queue.isEmpty() && guard++ < 5000) {
             AccessibilityNodeInfo n = queue.remove(0);
             if (n == null) continue;
-            if (matches(n, texts, descs, idParts, classes)) return n;
+            if (matches(n, texts, descs, idParts, classes)) {
+                if (clickableUp(n)) return n;   // a button is worth more than a label
+                if (loose == null) loose = n;
+            }
             int count = n.getChildCount();
             for (int i = 0; i < count; i++) {
                 AccessibilityNodeInfo ch = n.getChild(i);
                 if (ch != null) queue.add(ch);
             }
         }
-        return null;
+        return loose;
+    }
+
+    private boolean clickableUp(AccessibilityNodeInfo n) {
+        AccessibilityNodeInfo cur = n;
+        for (int i = 0; i < 5 && cur != null; i++) {
+            if (cur.isClickable()) return true;
+            cur = cur.getParent();
+        }
+        return false;
+    }
+
+    /** The first clickable things on screen, so a failed post says what to match next time. */
+    private String clickables() {
+        try {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null) return "";
+            ArrayList<AccessibilityNodeInfo> queue = new ArrayList<AccessibilityNodeInfo>();
+            queue.add(root);
+            ArrayList<String> out = new ArrayList<String>();
+            int guard = 0;
+            while (!queue.isEmpty() && guard++ < 3000 && out.size() < 10) {
+                AccessibilityNodeInfo n = queue.remove(0);
+                if (n == null) continue;
+                if (n.isClickable()) {
+                    CharSequence t = n.getText();
+                    CharSequence d = n.getContentDescription();
+                    String s = t != null && t.length() > 0 ? t.toString()
+                            : (d != null && d.length() > 0 ? d.toString() : "");
+                    String id = n.getViewIdResourceName();
+                    String line = (s.length() == 0 ? "?" : s) + (id == null ? "" : " [" + id.replaceAll(".*/", "") + "]");
+                    if (!out.contains(line)) out.add(line);
+                }
+                for (int i = 0; i < n.getChildCount(); i++) {
+                    AccessibilityNodeInfo ch = n.getChild(i);
+                    if (ch != null) queue.add(ch);
+                }
+            }
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < out.size(); i++) {
+                if (i > 0) sb.append(" · ");
+                sb.append(out.get(i));
+            }
+            return sb.toString();
+        } catch (Throwable t) {
+            return "";
+        }
     }
 
     private boolean matches(AccessibilityNodeInfo n, String[] texts, String[] descs, String[] idParts, String[] classes) {
@@ -339,21 +396,12 @@ public class WhatsAppStatusService extends AccessibilityService {
             String cls = cn == null ? "" : cn.toString();
             for (int i = 0; i < classes.length; i++) if (cls.equals(classes[i])) return true;
         }
-        // whole-label match only: «حالة» inside a longer sentence is not the button we are after
-        CharSequence t = n.getText();
-        if (t != null && texts != null) {
-            String nt = ArabicText.normText(t.toString()).trim();
-            for (int i = 0; i < texts.length; i++) {
-                if (nt.equals(ArabicText.normText(texts[i]).trim())) return true;
-            }
-        }
+        // description first, then the label; whole words only, counters stripped, so «حالة» still
+        // matches «أضف إلى الحالة» and «الحالة ٣» but not a sentence that merely mentions it
         CharSequence d = n.getContentDescription();
-        if (d != null && descs != null) {
-            String nd = ArabicText.normText(d.toString()).trim();
-            for (int i = 0; i < descs.length; i++) {
-                if (nd.equals(ArabicText.normText(descs[i]).trim())) return true;
-            }
-        }
+        if (d != null && descs != null && textHit(d.toString(), descs)) return true;
+        CharSequence t = n.getText();
+        if (t != null && texts != null && textHit(t.toString(), texts)) return true;
         if (idParts != null) {
             String id = n.getViewIdResourceName();
             if (id != null) {

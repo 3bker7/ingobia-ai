@@ -28,6 +28,32 @@ public class ChooseApp extends Activity {
     private LinearLayout list;
     private TextView head;
 
+    public static final String EXTRA_PKGS = "pkgs";
+    public static final String EXTRA_LABELS = "labels";
+    public static final String EXTRA_SPOKEN = "spoken";
+
+    /** A short list of apps that all fit the spoken name; the pick is remembered for those words. */
+    public static void show(Context c, String spoken, java.util.List<AppIndex.Hit> hits, Runner.Sink sink) {
+        try {
+            String[] pkgs = new String[hits.size()];
+            String[] labels = new String[hits.size()];
+            for (int i = 0; i < hits.size(); i++) {
+                labels[i] = hits.get(i).label;
+                android.content.ComponentName cn = hits.get(i).intent.getComponent();
+                pkgs[i] = cn == null ? "" : cn.getPackageName();
+            }
+            Intent i = new Intent(c, ChooseApp.class);
+            i.putExtra(EXTRA_PKGS, pkgs);
+            i.putExtra(EXTRA_LABELS, labels);
+            i.putExtra(EXTRA_SPOKEN, spoken);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+        } catch (Throwable t) {
+            sink.say("مش قادر أفتح شاشة البرامج");
+            Speak.say(c, "مش قادر أفتح شاشة البرامج");
+        }
+    }
+
     /** Opens the picker from wherever the command came from. The screen does the talking. */
     public static void ask(Context c, String query, Runner.Sink sink) {
         try {
@@ -44,6 +70,34 @@ public class ChooseApp extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(build());
+        final String[] pkgs = getIntent() == null ? null : getIntent().getStringArrayExtra(EXTRA_PKGS);
+        final String[] labels = getIntent() == null ? null : getIntent().getStringArrayExtra(EXTRA_LABELS);
+        final String spoken = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_SPOKEN);
+        if (pkgs != null && labels != null && pkgs.length == labels.length && pkgs.length > 0) {
+            head.setText("أنهي برنامج؟");
+            Speak.say(this, "فيه أكتر من برنامج — اختار");
+            for (int i = 0; i < pkgs.length; i++) {
+                final String pkg = pkgs[i];
+                final String label = labels[i];
+                addRow(label, new View.OnClickListener() {
+                    public void onClick(View v) {
+                        handler.removeCallbacksAndMessages(null);
+                        if (spoken != null && pkg.length() > 0) AppIndex.remember(ChooseApp.this, spoken, pkg, label);
+                        try {
+                            Intent i2 = getPackageManager().getLaunchIntentForPackage(pkg);
+                            if (i2 != null) {
+                                i2.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                startActivity(i2);
+                                Speak.say(ChooseApp.this, "فتحت " + label);
+                            }
+                        } catch (Throwable ignored) { }
+                        finish();
+                    }
+                });
+            }
+            handler.postDelayed(new Runnable() { public void run() { finish(); } }, AUTO_CLOSE_MS);
+            return;
+        }
         Speak.say(this, "اختار برنامج الأغاني");
         handler.postDelayed(new Runnable() { public void run() { finish(); } }, AUTO_CLOSE_MS);
         final String query = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_QUERY);
@@ -124,14 +178,7 @@ public class ChooseApp extends Activity {
         head.setText("أنهي برنامج؟");
         for (int i = 0; i < apps.size(); i++) {
             final Music.App a = apps.get(i);
-            TextView row = new TextView(this);
-            row.setText(a.label);
-            row.setTextSize(28);
-            row.setTextColor(0xFF141414);
-            row.setGravity(Gravity.CENTER);
-            row.setBackground(box(0xFFFFFFFF, 22, 0xFF141414));
-            row.setPadding(dp(16), dp(16), dp(16), dp(16));
-            row.setOnClickListener(new View.OnClickListener() {
+            addRow(a.label, new View.OnClickListener() {
                 public void onClick(View v) {
                     handler.removeCallbacksAndMessages(null);
                     Music.choose(ChooseApp.this, a.pkg, a.label);
@@ -140,10 +187,22 @@ public class ChooseApp extends Activity {
                     finish();
                 }
             });
-            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
-            rlp.bottomMargin = dp(12);
-            list.addView(row, rlp);
         }
+    }
+
+    /** One big button per app. */
+    private void addRow(String label, View.OnClickListener click) {
+        TextView row = new TextView(this);
+        row.setText(label);
+        row.setTextSize(28);
+        row.setTextColor(0xFF141414);
+        row.setGravity(Gravity.CENTER);
+        row.setBackground(box(0xFFFFFFFF, 22, 0xFF141414));
+        row.setPadding(dp(16), dp(16), dp(16), dp(16));
+        row.setOnClickListener(click);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        rlp.bottomMargin = dp(12);
+        list.addView(row, rlp);
     }
 }

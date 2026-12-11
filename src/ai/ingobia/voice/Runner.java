@@ -90,7 +90,7 @@ public final class Runner {
         switch (c.type) {
             case Command.CALL: call(ctx, c.target, sink); break;
             case Command.DIAL: dial(ctx, c.target, sink); break;
-            case Command.OPEN_APP: open(ctx, c.target, sink); break;
+            case Command.OPEN_APP: open(ctx, c, c.target, sink); break;
             case Command.WA_STATUS: status(ctx, c.text, sink); break;
             case Command.WA_MESSAGE: message(ctx, c.target, c.text, sink); break;
             case Command.LAST_CALL: lastCall(ctx, sink); break;
@@ -184,21 +184,38 @@ public final class Runner {
         }
     }
 
-    private static void open(Context ctx, String name, Sink sink) {
+    /** «شغل» asks for something to play; «افتح» asks for an app. Only the first may end up in a media app. */
+    private static boolean playVerb(Command c) {
+        String n = ArabicText.normText(c == null ? "" : c.raw);
+        return n.startsWith("شغل") || n.startsWith("غني") || n.startsWith("سمعني") || n.contains("شغل لي");
+    }
+
+    private static void open(Context ctx, Command cmd, String name, Sink sink) {
         if (name == null || name.trim().length() == 0) { sink.say("مفيش اسم تطبيق"); return; }
+        // a name he picked before, or one clear match, opens straight away
         AppIndex.Hit h = AppIndex.resolve(ctx, name);
-        if (h == null) {
-            // not an app name: treat it as something to play or search for, e.g. «شغل قرآن»
+        if (h != null) { launch(ctx, h, name, sink); return; }
+        java.util.List<AppIndex.Hit> all = AppIndex.rank(ctx, name);
+        if (all.size() == 1) { launch(ctx, all.get(0), name, sink); return; }
+        if (all.size() > 1) {
+            // genuinely close: he picks once, and that pick is remembered for the same words
+            ChooseApp.show(ctx, name, all, sink);
+            return;
+        }
+        if (playVerb(cmd)) {
+            // «شغل قرآن» is not an app: it is something to play in whatever app he chose for that
             Media.Result r = Media.play(ctx, name);
             sink.say(r.message);
             sink.log(r.message);
-            if (r.code == Media.NEEDS_PICK) {
-                ChooseApp.ask(ctx, name, sink);
-                return;
-            }
+            if (r.code == Media.NEEDS_PICK) { ChooseApp.ask(ctx, name, sink); return; }
             if (r.code == Media.OK) Speak.say(ctx, r.message);
             return;
         }
+        sink.say("مش لاقي تطبيق اسمه " + name);
+        Speak.say(ctx, "مش لاقي تطبيق اسمه " + name);
+    }
+
+    private static void launch(Context ctx, AppIndex.Hit h, String name, Sink sink) {
         try {
             ctx.startActivity(h.intent);
             sink.say("فتحت " + h.label);

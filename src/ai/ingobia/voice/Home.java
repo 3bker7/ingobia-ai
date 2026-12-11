@@ -34,6 +34,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
     private TextView skip;
     private TextView stop;
     private TextView micLabel;
+    private TextView stopBtn;
     private MicView mic;
     private VoiceEngine voice;
     private boolean listening;
@@ -103,6 +104,24 @@ public class Home extends Activity implements VoiceEngine.Listener {
         micLabel.setGravity(Gravity.CENTER);
         micLabel.setPadding(0, dp(6), 0, dp(20));
         root.addView(micLabel);
+
+        stopBtn = new TextView(this);
+        stopBtn.setText("وقف");
+        stopBtn.setTextSize(26);
+        stopBtn.setTextColor(0xFFFFFFFF);
+        stopBtn.setGravity(Gravity.CENTER);
+        GradientDrawable sbg = new GradientDrawable();
+        sbg.setShape(GradientDrawable.RECTANGLE);
+        sbg.setCornerRadius(dp(20));
+        sbg.setColor(0xFFB3261E);
+        stopBtn.setBackground(sbg);
+        stopBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { stopNow(); }
+        });
+        stopBtn.setVisibility(View.GONE);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(84));
+        slp.bottomMargin = dp(10);
+        root.addView(stopBtn, slp);
 
         status = new TextView(this);
         status.setText("جاهز");
@@ -237,6 +256,18 @@ public class Home extends Activity implements VoiceEngine.Listener {
     public void onListening(boolean on) {
         listening = on;
         micLabel.setText(on ? "بسمعك" : "اتكلم");
+        if (stopBtn != null) stopBtn.setVisibility(on ? View.VISIBLE : View.GONE);
+    }
+
+    /** Always gets the screen back, whatever the engine is doing. */
+    private void stopNow() {
+        try { if (voice != null) voice.stop(); } catch (Throwable ignored) { }
+        listening = false;
+        setStatus("واقف");
+        if (micLabel != null) micLabel.setText("اتكلم");
+        if (stopBtn != null) stopBtn.setVisibility(View.GONE);
+        diag.setText("");
+        Trail.add(this, "المستخدم دوس «وقف»");
     }
 
     public void onPartial(String text) { heard.setText(text); }

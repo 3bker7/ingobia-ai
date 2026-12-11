@@ -17,6 +17,17 @@ public class AppMatch {
         m("نوت", "نت", false);
         m("واتساب", "واتس", true);
         m("ماسنجر", "ماسنج", true);
+        // the ten names he actually says: does the name open straight away or ask?
+        m("واتساب", "واتساب", true);
+        m("يوتيوب", "يوتيوب", true);
+        m("انستجرام", "انستجرام", true);
+        m("تليجرام", "تليجرام", true);
+        m("فيسبوك", "فيسبوك", true);
+        m("الكاميرا", "الكاميرا", true);
+        m("الرسائل", "الرسايل", true);
+        m("الساعة", "الساعة", true);
+        m("الآلة الحاسبة", "الآلة", true);
+        m("الألعاب", "الألعاب", true);
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
     }
 }

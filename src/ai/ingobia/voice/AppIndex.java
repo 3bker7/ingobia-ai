@@ -88,8 +88,69 @@ public final class AppIndex {
         if (a.equals(b)) return true;
         if (b.length() < 3) return false;                      // «نت» or «ف» is not an app
         if (a.startsWith(b) && a.length() - b.length() <= 3) return true;   // «فيس» -> «فيسبوك»
+        if (a.startsWith(b + " ")) return true;                             // «الآلة» -> «الآلة الحاسبة»
         if (b.length() < 4) return false;                      // one letter off a short name is another app
         return ArabicText.near(a, b);
+    }
+
+    /** What the owner picked for a spoken name last time: opening apps is not a safety decision. */
+    private static final String PREFS = "ingobia";
+    private static final String KEY_PICK = "app_pick_";
+
+    public static void remember(Context c, String spoken, String pkg, String label) {
+        try {
+            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                    .putString(KEY_PICK + ArabicText.normText(spoken).trim(), pkg + "\n" + label).commit();
+        } catch (Throwable ignored) { }
+    }
+
+    private static Hit remembered(Context c, String spoken) {
+        try {
+            String v = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .getString(KEY_PICK + ArabicText.normText(spoken).trim(), null);
+            if (v == null) return null;
+            int nl = v.indexOf('\n');
+            if (nl <= 0) return null;
+            String pkg = v.substring(0, nl);
+            String label = v.substring(nl + 1);
+            Intent i = c.getPackageManager().getLaunchIntentForPackage(pkg);
+            if (i == null) return null;      // uninstalled since: fall back to the normal lookup
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            return new Hit(label, i);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** Every installed app whose name fits, best first. */
+    public static java.util.List<Hit> rank(Context c, String name) {
+        java.util.List<Hit> out = new java.util.ArrayList<Hit>();
+        if (name == null) return out;
+        String q = ArabicText.normText(name).trim();
+        if (q.length() == 0) return out;
+        String bare = (q.startsWith("ال") && q.length() > 3) ? q.substring(2) : q;
+        java.util.LinkedHashMap<String, Hit> seen = new java.util.LinkedHashMap<String, Hit>();
+        for (int i = 0; i < KNOWN.length; i++) {
+            if (matches(KNOWN[i][0], q) || matches(KNOWN[i][0], bare)) {
+                Hit h = build(c, KNOWN[i][1], name);
+                if (h != null) seen.put(KNOWN[i][1], h);
+            }
+        }
+        try {
+            PackageManager pm = c.getPackageManager();
+            for (ApplicationInfo ai : apps(c)) {
+                String label = String.valueOf(pm.getApplicationLabel(ai));
+                if (matches(label, q) || matches(label, bare)) {
+                    Intent i = pm.getLaunchIntentForPackage(ai.packageName);
+                    if (i != null) {
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        seen.put(ai.packageName, new Hit(label, i));
+                    }
+                }
+            }
+        } catch (Throwable ignored) { }
+        out.addAll(seen.values());
+        return out;
     }
 
     public static Hit resolve(Context c, String name) {
@@ -100,6 +161,8 @@ public final class AppIndex {
         if (name == null) return null;
         String q = ArabicText.normText(name).trim();
         if (q.length() == 0) return null;
+        Hit saved = remembered(c, name);
+        if (saved != null) { HITS.put(q, saved); return saved; }
         if (HITS.containsKey(q)) return HITS.get(q);
         String bare = (q.startsWith("ال") && q.length() > 3) ? q.substring(2) : q;
 
