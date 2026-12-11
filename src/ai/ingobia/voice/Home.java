@@ -47,6 +47,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
         AppIndex.warm(this);
         if (Pack.ready(this)) {
             setStatus("جاهز");
+            verifyPackQuietly();      // size is not proof: check the fingerprint in the background
         } else {
             showDownload();
         }
@@ -307,6 +308,22 @@ public class Home extends Activity implements VoiceEngine.Listener {
     public void say(String text) {
         setStatus(text);
         Speak.say(this, text);
+    }
+
+    private void verifyPackQuietly() {
+        new Thread(new Runnable() {
+            public void run() {
+                final int st = Pack.state(Home.this);
+                if (st == Pack.OK) return;
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        setStatus("الملف بايظ — نزّله تاني");
+                        Speak.say(Home.this, "الملف بايظ");
+                        showDownload();
+                    }
+                });
+            }
+        }).start();
     }
 
     private void showDownload() {
