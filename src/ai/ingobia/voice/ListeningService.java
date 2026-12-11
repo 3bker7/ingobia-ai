@@ -288,13 +288,21 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             Command fromModel = null;
             Assist.Reply answer = null;
             try {
-                IntentModel.Guess g = new IntentModel().seed().classify(said);
-                if (g.sure()) {
-                    fromModel = IntentRoute.from(g.intent, said);
-                    if (fromModel == null) answer = Assist.decide(g.intent, said, System.currentTimeMillis());
-                    Trail.add(ListeningService.this, "الموديل المحلي: " + g.intent + " (" + Math.round(g.score * 100) + "%)");
+                IntentModel.Guess g = model().classify(said);
+                if (modelLive()) {
+                    if (g.sure()) {
+                        fromModel = IntentRoute.from(g.intent, said);
+                        if (fromModel == null) answer = Assist.decide(g.intent, said, System.currentTimeMillis());
+                        Trail.add(ListeningService.this, "الموديل المحلي: " + g.intent + " (" + Math.round(g.score * 100) + "%)");
+                    } else {
+                        Trail.add(ListeningService.this, "الموديل المحلي: مش متأكد (" + Math.round(g.score * 100) + "%)");
+                    }
                 } else {
-                    Trail.add(ListeningService.this, "الموديل المحلي: مش متأكد (" + Math.round(g.score * 100) + "%)");
+                    // shadow mode, off by default: the model predicts and says so, and changes nothing
+                    shadow = "الظل: توقّع " + (g.intent.length() == 0 ? "ولا حاجة" : g.intent)
+                            + " بثقة " + Math.round(g.score * 100) + "، والبارسر قال "
+                            + (local == null ? "UNKNOWN" : local.typeName());
+                    Trail.add(ListeningService.this, shadow);
                 }
             } catch (Throwable ignored) { }
             if (fromModel != null) { setNote("فهمت محلي: " + fromModel.typeName()); run(fromModel); return; }
@@ -541,6 +549,34 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         saveHabits(h);
     }
 
+    /** One model for the life of the service, loaded from its saved form; built only when nothing is saved. */
+    private IntentModel model;
+    /** The last shadow prediction, so the outcome can be written next to it once the command ends. */
+    private String shadow = "";
+
+    private IntentModel model() {
+        if (model != null) return model;
+        try {
+            String saved = getSharedPreferences("ingobia", MODE_PRIVATE).getString("intent_model", "");
+            model = saved == null || saved.length() == 0 ? new IntentModel().seed() : IntentModel.decode(saved);
+        } catch (Throwable t) {
+            model = new IntentModel().seed();
+        }
+        return model;
+    }
+
+    private void saveModel() {
+        try {
+            getSharedPreferences("ingobia", MODE_PRIVATE).edit()
+                    .putString("intent_model", model().encode()).commit();
+        } catch (Throwable ignored) { }
+    }
+
+    /** Off by default: the model predicts, the parser decides, and the log carries both. */
+    private boolean modelLive() {
+        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("model_live", false);
+    }
+
     private void run(final Command c) {
         busy = true;
         vibrate();
@@ -563,6 +599,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             public void log(String line) { }
             public void done(boolean ok, String message) {
                 if (ok) learn(c, c.raw);
+                // a command that actually worked is the only evidence the model is allowed to learn from,
+                // and it is saved at once so it survives a restart
+                String intent = IntentRoute.intentFor(c);
+                if (ok && intent.length() > 0) {
+                    try { model().learn(intent, c.raw == null ? "" : c.raw); saveModel(); }
+                    catch (Throwable ignored) { }
+                }
                 TaskState st = state();
                 if (ok) st.ran(c.typeName(), c.target, c.target, "", c.raw, System.currentTimeMillis());
                 else st.failed(message, System.currentTimeMillis());
@@ -570,6 +613,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 int ms = (int) (System.currentTimeMillis() - t0);
                 Diagnostics.add("voice", c.typeName(), message, ms, ok ? "result" : "failed", message);
                 Trail.add(ListeningService.this, "الصوت: النتيجة بعد " + ms + " مللي — " + message);
+                if (shadow.length() > 0) {
+                    Trail.add(ListeningService.this, shadow + "، والنتيجة " + (ok ? "تم: " : "فشل: ") + message);
+                    shadow = "";
+                }
                 setNote(message);
                 if (ok) Notice.result(message);
                 else Notice.failed(message);

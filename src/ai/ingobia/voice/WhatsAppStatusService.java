@@ -261,7 +261,11 @@ public class WhatsAppStatusService extends AccessibilityService {
         final java.util.List<MapBuild.Captured> captured = new java.util.ArrayList<MapBuild.Captured>();
         collect(root, captured, 0);
         AppMap.Screen screen = MapBuild.screen(pkg, "", captured);
-        if (screen == null) { cb.onDone(false, Capture.THIN); return; }
+        if (screen == null) {
+            // two different nothings, said differently: nothing on the screen at all, or not enough to be sure
+            cb.onDone(false, captured.isEmpty() ? Capture.NOTHING : Capture.THIN);
+            return;
+        }
         try {
             // one entry per screen: a screen taught twice replaces itself instead of piling up
             int nodes = Maps.save(this, screen);

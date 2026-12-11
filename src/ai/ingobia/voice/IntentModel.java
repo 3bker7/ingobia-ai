@@ -201,7 +201,9 @@ public final class IntentModel {
 
     static List<String> features(String phrase) {
         List<String> out = new ArrayList<String>();
-        String n = NameSlot.norm(phrase);
+        // one Arabic form before anything is counted: alif forms, diacritics and the Egyptian imperative
+        // variants collapse here, so «افتحلي الواتس» and «افتح الواتساب» are the same features
+        String n = NameSlot.norm(Normalize.of(phrase));
         if (n.length() == 0) return out;
         String[] tok = n.split("\\s+");
         for (int i = 0; i < tok.length; i++) {

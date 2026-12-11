@@ -1,0 +1,64 @@
+package ai.ingobia.voice;
+
+/**
+ * The Arabic the way people actually type and say it, reduced to one form before anything is matched:
+ * the alif forms are one alif, the diacritics and the tatweel are gone, and the handful of Egyptian
+ * imperative variants he actually uses collapse onto the verb they mean («افتحلي» and «افتح» are the
+ * same request).
+ *
+ * What it deliberately does NOT do is stem. Removing prefixes and suffixes would merge different
+ * commands («شغل» and «شغّال», «فكرني» and «فكر»), and a merged word is a wrong command executed with
+ * confidence. Only whole words are rewritten, and only from an explicit table.
+ */
+public final class Normalize {
+
+    private Normalize() { }
+
+    /** Whole-word rewrites. Left side as it is said, right side the form everything else uses. */
+    private static final String[][] ALIASES = {
+            {"افتحلي", "افتح"}, {"افتحلى", "افتح"}, {"فتحلي", "افتح"}, {"فتحلى", "افتح"},
+            {"شغلي", "شغل"}, {"شغلى", "شغل"}, {"شغللي", "شغل"}, {"شغّلي", "شغل"},
+            {"نبهني", "نبه"}, {"نبّهني", "نبه"}, {"نبهلى", "نبه"}, {"نبهلي", "نبه"},
+            {"فكرني", "فكر"}, {"فكّرني", "فكر"}, {"ذكرني", "فكر"}, {"ذكّرني", "فكر"},
+            {"كلملي", "كلم"}, {"كلملى", "كلم"}, {"رنلي", "رن"}, {"رنلى", "رن"},
+            {"ابعتلي", "ابعت"}, {"ابعتلى", "ابعت"}, {"ارسل", "ابعت"}, {"أرسل", "ابعت"},
+            {"قوللي", "قول"}, {"قوللى", "قول"},
+            {"الفيسبوك", "فيسبوك"}, {"الواتساب", "واتساب"}, {"الواتس", "واتساب"},
+            {"الانستجرام", "انستجرام"}, {"الانستا", "انستجرام"}, {"فيس", "فيسبوك"},
+            {"انستا", "انستجرام"}, {"واتس", "واتساب"}
+    };
+
+    /** One form for matching: no diacritics, one alif, one yaa, and the aliases applied word by word. */
+    public static String of(String s) {
+        if (s == null) return "";
+        StringBuilder sb = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == 0x0640) continue;                                   // tatweel
+            if (c >= 0x064B && c <= 0x065F) continue;                    // harakat
+            if (c == 0x0670) continue;                                   // dagger alif
+            if (c >= 0x06D6 && c <= 0x06ED) continue;                    // quranic marks
+            if (c == 0x0623 || c == 0x0625 || c == 0x0622 || c == 0x0671) { sb.append('ا'); continue; }
+            if (c == 0x0649) { sb.append('ي'); continue; }               // alef maqsura
+            sb.append(c);
+        }
+        String[] words = sb.toString().trim().split("\\s+");
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < words.length; i++) {
+            if (words[i].length() == 0) continue;
+            if (out.length() > 0) out.append(' ');
+            out.append(alias(words[i]));
+        }
+        return out.toString();
+    }
+
+    static String alias(String w) {
+        for (int i = 0; i < ALIASES.length; i++) {
+            if (ALIASES[i][0].equals(w)) return ALIASES[i][1];
+        }
+        return w;
+    }
+
+    /** How many whole-word rewrites the table holds, for the log line that says what this layer does. */
+    public static int aliasCount() { return ALIASES.length; }
+}
