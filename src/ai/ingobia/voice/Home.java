@@ -80,12 +80,6 @@ public class Home extends Activity implements VoiceEngine.Listener {
         title.setTextColor(INK);
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, 0, 0, dp(18));
-        title.setOnLongClickListener(new View.OnLongClickListener() {
-            public boolean onLongClick(View v) {
-                startActivity(new Intent(Home.this, MainActivity.class));
-                return true;
-            }
-        });
         root.addView(title);
 
         mic = new MicView(this);
@@ -135,6 +129,24 @@ public class Home extends Activity implements VoiceEngine.Listener {
         });
         action.setVisibility(View.GONE);
         root.addView(action, alp);
+
+        TextView enter = new TextView(this);
+        enter.setText("ادخل جوا");
+        enter.setTextSize(24);
+        enter.setTextColor(INK);
+        enter.setGravity(Gravity.CENTER);
+        GradientDrawable eg = new GradientDrawable();
+        eg.setShape(GradientDrawable.RECTANGLE);
+        eg.setCornerRadius(dp(20));
+        eg.setColor(0xFFFFFFFF);
+        eg.setStroke(dp(2), 0xFF141414);
+        enter.setBackground(eg);
+        LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(84));
+        elp.topMargin = dp(14);
+        enter.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(Home.this, MainActivity.class)); }
+        });
+        root.addView(enter, elp);
 
         heard = new TextView(this);
         heard.setText("");

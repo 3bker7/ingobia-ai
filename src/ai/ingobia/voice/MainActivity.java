@@ -41,6 +41,8 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
     private TextView langButton;
     private TextView engineView;
     private TextView settingsView;
+    private final java.util.ArrayList<TextView> permStates = new java.util.ArrayList<TextView>();
+    private final java.util.ArrayList<String> permKeys = new java.util.ArrayList<String>();
     private TextView settingsMsg;
     private TextView packView;
     private TextView packBtn;
@@ -69,6 +71,7 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
     @Override protected void onResume() {
         super.onResume();
         updatePerms();
+        refreshSettings();
     }
 
     @Override protected void onDestroy() {
@@ -307,35 +310,57 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
 
         root.addView(permCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 16));
 
-        // settings and permissions card: one tap per system screen
+        // permissions, one row each: plain name, live state, and a button that opens its screen
         LinearLayout setCard = new LinearLayout(this);
         setCard.setOrientation(LinearLayout.VERTICAL);
         setCard.setBackground(box(CARD, 20, 0));
         setCard.setPadding(dp(16), dp(16), dp(16), dp(16));
         setCard.addView(label("الصلاحيات والإعدادات", 14, INK, true));
-        settingsView = label("", 12, MUTED, false);
-        settingsView.setPadding(0, dp(6), 0, dp(10));
-        setCard.addView(settingsView);
+        TextView setHint = label("كل سطر بيوريك مفعّل ولا مقفول، والزرار بيفتح شاشته", 11, MUTED, false);
+        setHint.setPadding(0, dp(4), 0, dp(10));
+        setCard.addView(setHint);
         settingsMsg = label("", 11, MUTED, false);
-        settingsMsg.setPadding(0, dp(2), 0, dp(8));
-        String[][] actions = {
-                {"إذن المايك والاتصال والسجل", "perms"},
-                {"شاشة البرنامج في الإعدادات", "app"},
-                {"إعفاء البطارية", "battery"},
-                {"إشعارات البرنامج", "notif"},
-                {"تفعيل نشر الحالة (إمكانية الوصول)", "a11y"},
-                {"التشغيل التلقائي (حسب نوع التليفون)", "auto"}
+        settingsMsg.setPadding(0, dp(8), 0, 0);
+
+        final String[][] rows = {
+                {"mic", "المايك — يسمعك"},
+                {"contacts", "جهات الاتصال — يلاقي الاسم"},
+                {"call", "الاتصال — يعمل مكالمة"},
+                {"calllog", "سجل المكالمات — آخر متصل"},
+                {"phonestate", "حالة التليفون — يقول مين بيتصل"},
+                {"notif", "الإشعارات — يفضل شغال"},
+                {"a11y", "إمكانية الوصول — ينشر الحالة"},
+                {"battery", "إعفاء البطارية — مايتقفلش"},
+                {"auto", "التشغيل التلقائي — يرجع لوحده"},
+                {"google", "سماع جوجل — محتاج نت"}
         };
-        for (int i = 0; i < actions.length; i++) {
-            final String key = actions[i][1];
-            TextView b = label(actions[i][0], 14, SOFT, false);
-            b.setGravity(Gravity.CENTER);
-            b.setBackground(box(INK, 12, 0));
-            b.setPadding(dp(12), dp(11), dp(12), dp(11));
-            b.setOnClickListener(new View.OnClickListener() {
+        permKeys.clear();
+        permStates.clear();
+        for (int i = 0; i < rows.length; i++) {
+            final String key = rows[i][0];
+            LinearLayout permRow = new LinearLayout(this);
+            permRow.setOrientation(LinearLayout.HORIZONTAL);
+            permRow.setGravity(Gravity.CENTER_VERTICAL);
+            permRow.setPadding(0, dp(7), 0, dp(7));
+
+            TextView name = label(rows[i][1], 13, INK, false);
+            permRow.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView state = label("", 12, MUTED, true);
+            state.setPadding(dp(6), 0, dp(8), 0);
+            permRow.addView(state);
+            permKeys.add(key);
+            permStates.add(state);
+
+            TextView open = label("افتح", 13, SOFT, true);
+            open.setGravity(Gravity.CENTER);
+            open.setBackground(box(INK, 10, 0));
+            open.setPadding(dp(14), dp(9), dp(14), dp(9));
+            open.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) { onShortcut(key); }
             });
-            setCard.addView(b, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 6, 0));
+            permRow.addView(open);
+            setCard.addView(permRow);
         }
         setCard.addView(settingsMsg, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 10, 0));
         root.addView(setCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
@@ -830,42 +855,62 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
         }
     }
 
+    private boolean stateOf(String key) {
+        if ("mic".equals(key)) return granted(Manifest.permission.RECORD_AUDIO);
+        if ("contacts".equals(key)) return granted(Manifest.permission.READ_CONTACTS);
+        if ("call".equals(key)) return granted(Manifest.permission.CALL_PHONE);
+        if ("calllog".equals(key)) return granted(Manifest.permission.READ_CALL_LOG);
+        if ("phonestate".equals(key)) return granted(Manifest.permission.READ_PHONE_STATE);
+        if ("notif".equals(key)) return notificationsOn();
+        if ("a11y".equals(key)) return accessibilityOn();
+        if ("battery".equals(key)) return batteryExempt();
+        if ("auto".equals(key)) return ListeningService.shouldKeep(this);
+        if ("google".equals(key)) return VoiceEngine.allowGoogle(this);
+        return false;
+    }
+
     private void refreshSettings() {
-        if (settingsView == null) return;
-        StringBuilder sb = new StringBuilder();
-        sb.append(granted(Manifest.permission.RECORD_AUDIO) ? "✓" : "✗").append(" المايك  ");
-        sb.append(granted(Manifest.permission.READ_CONTACTS) ? "✓" : "✗").append(" جهات الاتصال  ");
-        sb.append(granted(Manifest.permission.CALL_PHONE) ? "✓" : "✗").append(" الاتصال\n");
-        sb.append(granted(Manifest.permission.READ_CALL_LOG) ? "✓" : "✗").append(" سجل المكالمات  ");
-        sb.append(granted(Manifest.permission.READ_PHONE_STATE) ? "✓" : "✗").append(" حالة التليفون\n");
-        sb.append(notificationsOn() ? "✓" : "✗").append(" الإشعارات  ");
-        sb.append(accessibilityOn() ? "✓" : "✗").append(" إمكانية الوصول  ");
-        sb.append(batteryExempt() ? "✓" : "✗").append(" إعفاء البطارية");
-        settingsView.setText(sb.toString());
+        for (int i = 0; i < permKeys.size() && i < permStates.size(); i++) {
+            boolean on = stateOf(permKeys.get(i));
+            TextView t = permStates.get(i);
+            t.setText(on ? "مفعّل" : "مقفول");
+            t.setTextColor(on ? 0xFF1B7F3B : 0xFFB3261E);
+        }
     }
 
     private void onShortcut(String key) {
         try {
-            Shortcuts.Step st;
-            if ("perms".equals(key)) {
-                askPermissions();
-                settingsMsg.setText("لو الأندرويد سأل، وافق على كل الصلاحيات");
+            Shortcuts.Step st = null;
+            if ("mic".equals(key) || "contacts".equals(key) || "call".equals(key)
+                    || "calllog".equals(key) || "phonestate".equals(key)) {
+                if (!stateOf(key)) {
+                    askPermissions();
+                    settingsMsg.setText("لو الأندرويد سأل، وافق — وبعدها اضغط «افتح» تاني لو محتاج");
+                    refreshSettings();
+                    return;
+                }
+                st = Shortcuts.appDetails(this);
+            } else if ("google".equals(key)) {
+                boolean on = !VoiceEngine.allowGoogle(this);
+                VoiceEngine.setAllowGoogle(this, on);
+                settingsMsg.setText(on ? "سماع جوجل اشتغل — محتاج نت" : "سماع جوجل مقفول — البرنامج بيسمع بالحزمة بس");
+                appendLog("سماع جوجل: " + on);
                 refreshSettings();
                 return;
-            } else if ("app".equals(key)) {
-                st = Shortcuts.appDetails(this);
-            } else if ("battery".equals(key)) {
-                st = Shortcuts.battery(this);
             } else if ("notif".equals(key)) {
                 st = Shortcuts.notifications(this);
             } else if ("a11y".equals(key)) {
                 st = Shortcuts.accessibility(this);
-            } else {
+            } else if ("battery".equals(key)) {
+                st = Shortcuts.battery(this);
+            } else if ("auto".equals(key)) {
                 st = Shortcuts.autostart(this);
             }
-            settingsMsg.setText(st.message);
-            appendLog("إعدادات: " + st.message);
-            if (!st.opened) setStatus("الشاشة دي مش بتفتح من برّه — شوف الطريق المكتوب تحت الزرار");
+            if (st != null) {
+                settingsMsg.setText(st.message);
+                appendLog("إعدادات: " + st.message);
+                if (!st.opened) setStatus("الشاشة دي مش بتفتح من برّه — الطريق مكتوب تحت");
+            }
             refreshSettings();
         } catch (Throwable t) {
             String m = t.getClass().getSimpleName() + (t.getMessage() == null ? "" : ": " + t.getMessage());
