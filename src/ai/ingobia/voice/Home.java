@@ -237,8 +237,73 @@ public class Home extends Activity implements VoiceEngine.Listener {
         }
         voice.setLanguage("ar-EG");
         setStatus("بسمعك...");
+        // the local engine first, but only when its pack is really here and he chose it.
+        // If it cannot open, the screen says why: no quiet switch to another engine.
+        if (EnginePick.VOSK.equals(Apps.chosenEngine(this)) && VoskPack.ready(this)) {
+            listenLocally();
+            return;
+        }
         voice.start();
         activeSession = voice.session();
+    }
+
+    /** The new path: Vosk streaming straight off the microphone, 8 seconds at most. */
+    private void listenLocally() {
+        final long t0 = System.currentTimeMillis();
+        Diagnostics.add("engine", "vosk", "", 0, "start", "المايك");
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                final VoskEngine engine = new VoskEngine(VoskPack.dir(Home.this), grammarPhrases());
+                if (!engine.open()) {
+                    final String why = engine.lastError();
+                    Diagnostics.add("engine", "vosk", "", System.currentTimeMillis() - t0, "failed", why);
+                    runOnUiThread(new Runnable() { public void run() { onProblem(why); } });
+                    return;
+                }
+                StreamRecorder.Result r = StreamRecorder.capture(engine, StreamRecorder.MAX_MS, new StreamRecorder.Screen() {
+                    public void heard(final String partial) {
+                        runOnUiThread(new Runnable() { public void run() { onPartial(partial); } });
+                    }
+                });
+                engine.close();
+                final long ms = System.currentTimeMillis() - t0;
+                Diagnostics.add("engine", "vosk", r.text, ms, r.ok() ? "heard" : "none", r.why == null ? "" : r.why);
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        if (r.ok()) {
+                            java.util.List<String> one = new java.util.ArrayList<String>();
+                            one.add(r.text);
+                            onResults(one);
+                        } else {
+                            onProblem(r.why);
+                        }
+                    }
+                });
+            }
+        });
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** What the local engine is allowed to hear: his own commands and the apps in the dictionary. */
+    private java.util.List<String> grammarPhrases() {
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        String[] fixed = {"اتصل", "كلم", "رن على", "افتح", "شغل", "قفل", "انشر حالة", "ابعت رسالة",
+                "ابعت واتس", "دور على", "ابحث عن", "مين كلمني", "المكالمات اللي مردتش عليها"};
+        for (int i = 0; i < fixed.length; i++) out.add(fixed[i]);
+        try {
+            java.util.List<AppDictionary.App> apps = Apps.dictionary(this).apps();
+            for (int i = 0; i < apps.size(); i++) {
+                String name = apps.get(i).label();
+                if (name == null || name.length() == 0) continue;
+                out.add(name);
+                out.add("افتح " + name);
+                out.add("ادخل " + name);
+            }
+        } catch (Throwable t) {
+            Trail.add(this, "جمل المحرك مش متاحة: " + t.getClass().getSimpleName());
+        }
+        return out;
     }
 
     @Override public void onRequestPermissionsResult(int req, String[] perms, int[] res) {

@@ -424,7 +424,53 @@ public class MainActivity extends Activity {
                 setStatus("مسحت " + n + " اسم متعلم");
             }
         });
-        engCard.addView(forgetBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
+        engCard.addView(forgetBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(8)));
+
+        // the pack is only ever fetched by this button: nothing downloads on its own
+        final TextView packState = label(VoskPack.ready(this) ? "حزمة فوسك جاهزة" : "حزمة فوسك مش نازلة (104 ميجا)", 12, MUTED, false);
+        packState.setPadding(0, 0, 0, dp(6));
+        engCard.addView(packState);
+        TextView voskBtn = label(VoskPack.ready(this) ? "امسح حزمة فوسك" : "نزّل حزمة فوسك", 14, SOFT, true);
+        voskBtn.setGravity(Gravity.CENTER);
+        voskBtn.setBackground(box(INK, 12, 0));
+        voskBtn.setPadding(dp(12), dp(10), dp(12), dp(10));
+        final TextView voskBtnRef = voskBtn;
+        voskBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (VoskPack.ready(MainActivity.this)) {
+                    Trail.add(MainActivity.this, "مسح حزمة فوسك من الزرار");
+                    deleteTree(VoskPack.modelsRoot(MainActivity.this));
+                    getSharedPreferences("ingobia", MODE_PRIVATE).edit().remove("vosk_model_dir").commit();
+                    packState.setText("حزمة فوسك مش نازلة (104 ميجا)");
+                    voskBtnRef.setText("نزّل حزمة فوسك");
+                    return;
+                }
+                voskBtnRef.setEnabled(false);
+                voskBtnRef.setText("بينزّل...");
+                Trail.add(MainActivity.this, "بدأ تنزيل حزمة فوسك من الزرار");
+                VoskPack.install(MainActivity.this, new VoskPack.Progress() {
+                    public void onProgress(final String stage, final int percent, final String line) {
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                packState.setText(stage + " " + percent + "% — " + line);
+                                voskBtnRef.setText(stage + " " + percent + "%");
+                            }
+                        });
+                    }
+                    public void onDone(final boolean ok, final String why) {
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                voskBtnRef.setEnabled(true);
+                                voskBtnRef.setText(ok ? "امسح حزمة فوسك" : "نزّل حزمة فوسك");
+                                packState.setText(ok ? "حزمة فوسك جاهزة" : why);
+                                appendLog("حزمة فوسك: " + why);
+                            }
+                        });
+                    }
+                });
+            }
+        });
+        engCard.addView(voskBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
         root.addView(engCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
 
         // update card
@@ -810,6 +856,14 @@ public class MainActivity extends Activity {
             appendLog("خطأ في زرار الحزمة: " + m);
             setStatus("زرار الحزمة وقع — " + m);
         }
+    }
+
+    /** Deletes a folder and everything under it. Used only by the button that says it will. */
+    private static void deleteTree(java.io.File f) {
+        if (f == null || !f.exists()) return;
+        java.io.File[] kids = f.listFiles();
+        if (kids != null) for (int i = 0; i < kids.length; i++) deleteTree(kids[i]);
+        f.delete();
     }
 
     private void onPackButtonInner() {
