@@ -25,6 +25,12 @@ java -Dfile.encoding=UTF-8 -cp out-test GatewayTest | tail -3
 java -Dfile.encoding=UTF-8 -cp out-test StatusTest | tail -3
 java -Dfile.encoding=UTF-8 -cp out-test SplitTest | tail -3
 java -Dfile.encoding=UTF-8 -cp out-test PartsTest | tail -12
+if [ -f /downloads/ingobia-public-*.zip ] 2>/dev/null || ls /downloads/ingobia-public-*.zip >/dev/null 2>&1; then
+  javac --release 11 -encoding UTF-8 -d out-test test/SanitiseTest.java
+  java -Dfile.encoding=UTF-8 -cp out-test SanitiseTest $(ls -t /downloads/ingobia-public-*.zip | head -1) | tail -3
+else
+  echo "SKIP SanitiseTest: no external bundle built yet"
+fi
 if [ -d build/classes ]; then
   javac -encoding UTF-8 -cp "$JAR:build/classes" -d out-test test/AppMatch.java
   java -Dfile.encoding=UTF-8 -cp "out-test:$JAR:build/classes" AppMatch | tail -3

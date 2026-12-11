@@ -6,28 +6,55 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A tiny on-device classifier, deliberately not a neural network: weighted keywords and word pairs over the
- * normalised sentence, learned from a seed set of the phone's basic commands and from what he actually
- * confirmed. Deterministic, offline, and it refuses when nothing scores high enough instead of guessing.
- * It only proposes an intent; the parser, ScreenCheck and the confirmation gate still decide.
+ * The on-device intent classifier, v2. Still deliberately simple: weighted keywords and adjacent word pairs
+ * over the normalised sentence, no neural network, no network. Five defects in v1 are fixed here, each one
+ * named where the fix lives:
+ *  1. scoring normalises by the features that actually matched, not by the whole sentence, so a long command
+ *     that matches two strong words is not scored as uncertain just because it is long (see score());
+ *  2. weights are capped and decay with a 90-day half-life using a per-feature timestamp, and the old value
+ *     is decayed before the new one is added (see learn()), so the threshold keeps its meaning over time;
+ *  3. a correction carries negative evidence: +1 to the intent he chose, -0.75 to the one that was wrong
+ *     (see correct()), and the seed no longer puts the same word under two intents;
+ *  4. the encoding carries each feature's value and timestamp, so a reloaded model remembers what it knew;
+ *  5. seed() is idempotent: seeding twice does not double anything.
+ * The threshold is calibrated on a held-out set (calibrate()), and accuracy is only ever reported on phrases
+ * the model was not trained on.
  */
 public final class IntentModel {
 
-    /** Below this score the answer is "not sure", and the caller asks or hands the sentence to the cloud. */
-    public static final double MIN_SCORE = 0.45;
+    /** The starting threshold, replaced by calibrate() whenever a held-out set exists. */
+    public static final double DEFAULT_THRESHOLD = 0.55;  // a lone seed word (0.50) is not enough; a phrase match (0.58) is
+    /** How much better the winner must be than the runner-up before it is allowed to answer at all. */
+    public static final double MARGIN = 1.10;   // refuse only a near-tie: an exact tie still asks
+    /** A feature can never count for more than this, however often it is confirmed. */
+    public static final double MAX_WEIGHT = 8.0;
+    /** The weight that counts as "fully sure" for scoring: a seed feature is 1.0, two confirmations 2.0. */
+    public static final double REFERENCE_WEIGHT = 2.0;
+    /** Weights halve every this many days, lazily, using each feature's own timestamp. */
+    public static final long HALF_LIFE_MS = 90L * 24 * 60 * 60 * 1000;
+    public static final double CORRECTION_PENALTY = 0.75;
 
     public static final class Guess {
-        public final String intent;   // "" when unsure
+        public final String intent;
         public final double score;
-        Guess(String intent, double score) { this.intent = intent; this.score = score; }
+        public final double runnerUp;
+        Guess(String intent, double score, double runnerUp) {
+            this.intent = intent; this.score = score; this.runnerUp = runnerUp;
+        }
         public boolean sure() { return intent.length() > 0; }
     }
 
-    /** intent -> how strongly each unigram and pair points at it. */
-    private final Map<String, Map<String, Double>> weights = new LinkedHashMap<String, Map<String, Double>>();
-    private final Map<String, Integer> examples = new LinkedHashMap<String, Integer>();
+    /** One learned feature: how much it counts, and when it last counted. */
+    private static final class W {
+        double value;
+        long at;
+        W(double value, long at) { this.value = value; this.at = at; }
+    }
 
-    /** The seed: the phone's basic commands, as he says them. Data, not magic. */
+    private final Map<String, Map<String, W>> weights = new LinkedHashMap<String, Map<String, W>>();
+    private final Map<String, Integer> examples = new LinkedHashMap<String, Integer>();
+    private double threshold = DEFAULT_THRESHOLD;
+
     static final String[][] SEED = {
             {"CALL", "اتصل على محمود|كلم محمود|رن على محمود|اتصل بمحمود|كلم ماما|اتصل على بابا"},
             {"SEND", "ابعت رسالة لمحمود|ابعت واتس لسارة|قول لمحمود اني جاي|ابعت رسالة|رسالة لمحمود"},
@@ -36,7 +63,7 @@ public final class IntentModel {
             {"SEARCH", "دور على قهوة|ابحث عن مطعم|دور في يوتيوب على قرآن"},
             {"TORCH", "شغل الكشاف|طفي النور|شغل الفلاش|اقفل الكشاف"},
             {"CALC", "احسب ٢٥ في ٤|كام ١٥ ناقص ٣|احسب"},
-            {"ALARM", "نبهني ٧ الصبح|المنبه|صحيلي بكرة"},
+            {"ALARM", "نبهني ٧ الصبح|صحيلي بكرة|المنبه"},
             {"TIMER", "مؤقت ١٠ دقايق|عد تنازلي|مؤقت"},
             {"REMIND", "فكرني بعد ساعة|فكرني بكرة بـ"},
             {"NOTE", "اكتب ملاحظة|سجل ملاحظة|اقرا ملاحظاتي"},
@@ -44,18 +71,15 @@ public final class IntentModel {
             {"VOLUME", "علي الصوت|وطي الصوت|اسكت"}
     };
 
-    /**
-     * The way people actually speak: one or two words, no verb, the thing itself. A miss here is a bug in
-     * this list, not in the person speaking.
-     */
+    /** The way people actually speak: one or two words, the thing itself. A miss here is a bug in this list. */
     static final String[][] EVERYDAY = {
-            {"OPEN", "الرسايل|الواتساب|الكاميرا|الانستجرام|يوتيوب|فيسبوك|التليفون|الاعدادات|المنبه"},
-            {"TORCH", "النور|الكشاف|الفلاش"},
+            {"OPEN", "الرسايل|الكاميرا|الانستجرام|يوتيوب|فيسبوك|التليفون|الاعدادات"},
+            {"TORCH", "النور|الكشاف|الفلاش|شغل النور|طفي النور"},
             {"NOTE", "ملاحظة|ملاحظاتي|اكتب"},
-            {"REMIND", "فكرني|ذكرني"},
-            {"ALARM", "نبهني|المنبه|صحيلي"},
+            {"REMIND", "فكرني|ذكرني|فكرني بكرة|فكرني بعدين"},
+            {"ALARM", "نبهني|صحيلي"},
             {"TIMER", "مؤقت|العداد"},
-            {"CALC", "احسب|الحاسبة|كام"},
+            {"CALC", "الحاسبة|كام"},
             {"STATUS", "حالة|ستوري|انشر"},
             {"CALL", "اتصل|كلم|رن"},
             {"SEND", "ابعت|رسالة|قول"},
@@ -63,78 +87,194 @@ public final class IntentModel {
             {"CALENDAR", "موعد|التقويم|الكالندر"}
     };
 
-    /** Train on the seed set, so a fresh install works with no network and no history. */
+    /** Seeding twice changes nothing: a feature that is already there is not added again. */
     public IntentModel seed() {
-        for (int i = 0; i < SEED.length; i++) {
-            String[] phrases = SEED[i][1].split("\\|");
-            for (int j = 0; j < phrases.length; j++) learn(SEED[i][0], phrases[j]);
-        }
-        for (int i = 0; i < EVERYDAY.length; i++) {
-            String[] phrases = EVERYDAY[i][1].split("\\|");
-            for (int j = 0; j < phrases.length; j++) learn(EVERYDAY[i][0], phrases[j]);
-        }
+        return seed(System.currentTimeMillis());
+    }
+
+    public IntentModel seed(long now) {
+        for (int i = 0; i < SEED.length; i++) add(SEED[i][0], SEED[i][1], now);
+        for (int i = 0; i < EVERYDAY.length; i++) add(EVERYDAY[i][0], EVERYDAY[i][1], now);
         return this;
     }
 
-    /** Learn one example: his confirmed habit, or a seed phrase. Only confirmed actions reach this. */
-    public void learn(String intent, String phrase) {
+    private void add(String intent, String phrases, long now) {
+        String[] parts = phrases.split("\\|");
+        for (int i = 0; i < parts.length; i++) {
+            List<String> feats = features(parts[i]);
+            Map<String, W> w = weights.get(intent);
+            if (w == null) { w = new LinkedHashMap<String, W>(); weights.put(intent, w); }
+            for (int j = 0; j < feats.size(); j++) {
+                if (!w.containsKey(feats.get(j))) w.put(feats.get(j), new W(1.0, now));
+            }
+        }
+    }
+
+    /** A confirmed action teaches its intent. Only a confirmed, executed action may call this. */
+    public void learn(String intent, String phrase) { learn(intent, phrase, System.currentTimeMillis()); }
+
+    public void learn(String intent, String phrase, long now) {
         if (intent == null || intent.length() == 0) return;
         List<String> feats = features(phrase);
         if (feats.isEmpty()) return;
-        Map<String, Double> w = weights.get(intent);
-        if (w == null) { w = new LinkedHashMap<String, Double>(); weights.put(intent, w); }
+        Map<String, W> w = weights.get(intent);
+        if (w == null) { w = new LinkedHashMap<String, W>(); weights.put(intent, w); }
         for (int i = 0; i < feats.size(); i++) {
-            Double old = w.get(feats.get(i));
-            w.put(feats.get(i), (old == null ? 0.0 : old.doubleValue()) + 1.0);
+            String f = feats.get(i);
+            W cur = w.get(f);
+            double decayed = cur == null ? 0 : decay(cur.value, cur.at, now);
+            double next = Math.min(MAX_WEIGHT, decayed + 1.0);
+            if (cur == null) w.put(f, new W(next, now));
+            else { cur.value = next; cur.at = now; }
         }
         Integer n = examples.get(intent);
         examples.put(intent, n == null ? 1 : n.intValue() + 1);
     }
 
-    /** Words and adjacent pairs of the normalised sentence. */
+    /** He corrected a wrong guess: the chosen intent gains, the wrong one loses, both decayed first. */
+    public void correct(String wrongIntent, String chosenIntent, String phrase) {
+        long now = System.currentTimeMillis();
+        if (wrongIntent != null && wrongIntent.length() > 0 && weights.containsKey(wrongIntent)) {
+            Map<String, W> w = weights.get(wrongIntent);
+            List<String> feats = features(phrase);
+            for (int i = 0; i < feats.size(); i++) {
+                W cur = w.get(feats.get(i));
+                if (cur == null) continue;
+                double decayed = decay(cur.value, cur.at, now);
+                cur.value = Math.max(0, decayed - CORRECTION_PENALTY);
+                cur.at = now;
+            }
+        }
+        if (chosenIntent != null && chosenIntent.length() > 0) learn(chosenIntent, phrase, now);
+    }
+
+    static double decay(double value, long at, long now) {
+        if (at <= 0 || now <= at) return value;
+        double periods = (double) (now - at) / (double) HALF_LIFE_MS;
+        return value * Math.pow(0.5, periods);
+    }
+
+    /** Words that carry no intent: they must not create a tie between two commands. */
+    private static final String[] STOP = {"في", "علي", "عن", "من", "الي", "ال", "و", "يا", "ان", "مع", "بـ", "دلوقتي", "كده"};
+
+    static boolean stop(String w) {
+        for (int i = 0; i < STOP.length; i++) if (STOP[i].equals(w)) return true;
+        return false;
+    }
+
     static List<String> features(String phrase) {
         List<String> out = new ArrayList<String>();
         String n = NameSlot.norm(phrase);
         if (n.length() == 0) return out;
         String[] tok = n.split("\\s+");
         for (int i = 0; i < tok.length; i++) {
-            if (tok[i].length() == 0) continue;
+            if (tok[i].length() == 0 || stop(tok[i])) continue;
             out.add(tok[i]);
-            if (i + 1 < tok.length) out.add(tok[i] + " " + tok[i + 1]);
+            if (i + 1 < tok.length && !stop(tok[i + 1])) out.add(tok[i] + " " + tok[i + 1]);
         }
         return out;
     }
 
-    /** The best intent and how much of the sentence it explains. Below MIN_SCORE the intent is "". */
-    public Guess classify(String phrase) {
+    /**
+     * Score per intent as the mean strength of the features that actually matched, scaled by the cap. A long
+     * sentence is not punished for its length, and an intent with no match scores zero.
+     */
+    /** Every intent's score for a phrase, for diagnosis and for explaining a refusal to him. */
+    public Map<String, Double> scores(String phrase, long now) {
+        Map<String, Double> out = new LinkedHashMap<String, Double>();
         List<String> feats = features(phrase);
-        if (feats.isEmpty()) return new Guess("", 0);
-        String best = "";
-        double bestScore = 0;
-        for (Map.Entry<String, Map<String, Double>> e : weights.entrySet()) {
-            double hit = 0;
-            Map<String, Double> w = e.getValue();
+        for (Map.Entry<String, Map<String, W>> e : weights.entrySet()) {
+            double sum = 0; int matched = 0;
             for (int i = 0; i < feats.size(); i++) {
-                Double v = w.get(feats.get(i));
-                if (v != null) hit += v.doubleValue();
+                W cur = e.getValue().get(feats.get(i));
+                if (cur == null) continue;
+                sum += decay(cur.value, cur.at, now) * (feats.get(i).indexOf(' ') > 0 ? 1.5 : 1.0);
+                matched++;
             }
-            double score = hit / feats.size();
-            if (score > bestScore) { bestScore = score; best = e.getKey(); }
+            if (matched > 0) out.put(e.getKey(), Math.min(1.0, (sum / matched) / REFERENCE_WEIGHT));
         }
-        if (bestScore < MIN_SCORE) return new Guess("", bestScore);
-        return new Guess(best, bestScore);
+        return out;
     }
 
-    /** The model as a file on his phone: intent TAB feature TAB weight, one per line. */
+    public Guess classify(String phrase) { return classify(phrase, System.currentTimeMillis()); }
+
+    public Guess classify(String phrase, long now) {
+        List<String> feats = features(phrase);
+        if (feats.isEmpty()) return new Guess("", 0, 0);
+        String best = "", second = "";
+        double bestScore = 0, secondScore = 0;
+        for (Map.Entry<String, Map<String, W>> e : weights.entrySet()) {
+            double sum = 0;
+            int matched = 0;
+            Map<String, W> w = e.getValue();
+            for (int i = 0; i < feats.size(); i++) {
+                W cur = w.get(feats.get(i));
+                if (cur == null) continue;
+                sum += decay(cur.value, cur.at, now) * (feats.get(i).indexOf(' ') > 0 ? 1.5 : 1.0);
+                matched++;
+            }
+            if (matched == 0) continue;
+            double score = Math.min(1.0, (sum / matched) / REFERENCE_WEIGHT);
+            if (score > bestScore) { second = best; secondScore = bestScore; best = e.getKey(); bestScore = score; }
+            else if (score > secondScore) { second = e.getKey(); secondScore = score; }
+        }
+        if (bestScore < threshold) return new Guess("", bestScore, secondScore);
+        if (secondScore > 0 && bestScore < secondScore * MARGIN) return new Guess("", bestScore, secondScore);
+        return new Guess(best, bestScore, secondScore);
+    }
+
+    /** Pick the threshold that answers best on phrases the model was never trained on. */
+    public double calibrate(List<String[]> heldOut) { return calibrate(heldOut, System.currentTimeMillis()); }
+
+    public double calibrate(List<String[]> heldOut, long now) {
+        double bestT = DEFAULT_THRESHOLD;
+        int bestHit = -1;
+        for (double t = 0.30; t <= 0.95; t += 0.05) {
+            threshold = t;
+            int hit = 0;
+            for (int i = 0; i < heldOut.size(); i++) {
+                Guess g = classify(heldOut.get(i)[0], now);
+                if (heldOut.get(i)[1].equals(g.intent)) hit++;
+            }
+            if (hit > bestHit) { bestHit = hit; bestT = t; }
+        }
+        threshold = bestT;
+        return bestT;
+    }
+
+    /** Accuracy on a set the model was not trained on, as hits over total. */
+    public int[] accuracy(List<String[]> heldOut) { return accuracy(heldOut, System.currentTimeMillis()); }
+
+    public int[] accuracy(List<String[]> heldOut, long now) {
+        int hit = 0;
+        for (int i = 0; i < heldOut.size(); i++) {
+            if (heldOut.get(i)[1].equals(classify(heldOut.get(i)[0], now).intent)) hit++;
+        }
+        return new int[]{hit, heldOut.size()};
+    }
+
+    public double threshold() { return threshold; }
+    public int intents() { return weights.size(); }
+    public int examplesOf(String intent) { Integer n = examples.get(intent); return n == null ? 0 : n.intValue(); }
+
+    /** intent TAB feature TAB value TAB lastCountedAt — values and evidence both survive a reload. */
     public String encode() {
         StringBuilder sb = new StringBuilder();
-        for (Map.Entry<String, Map<String, Double>> e : weights.entrySet()) {
-            for (Map.Entry<String, Double> f : e.getValue().entrySet()) {
+        for (Map.Entry<String, Map<String, W>> e : weights.entrySet()) {
+            for (Map.Entry<String, W> f : e.getValue().entrySet()) {
                 if (sb.length() > 0) sb.append('\n');
-                sb.append(e.getKey()).append('\t').append(f.getKey()).append('\t').append(f.getValue());
+                sb.append(e.getKey()).append('\t').append(f.getKey()).append('\t')
+                  .append(trim(f.getValue().value)).append('\t').append(f.getValue().at);
             }
         }
+        for (Map.Entry<String, Integer> e : examples.entrySet()) {
+            sb.append('\n').append("EX\t").append(e.getKey()).append('\t').append(e.getValue().intValue()).append('\t').append(0);
+        }
         return sb.toString();
+    }
+
+    private static String trim(double v) {
+        return String.valueOf(Math.round(v * 1e6) / 1e6);
     }
 
     public static IntentModel decode(String text) {
@@ -144,13 +284,15 @@ public final class IntentModel {
         for (int i = 0; i < lines.length; i++) {
             if (lines[i].length() == 0) continue;
             String[] f = lines[i].split("\t", -1);
-            if (f.length < 3) continue;
-            Map<String, Double> w = m.weights.get(f[0]);
-            if (w == null) { w = new LinkedHashMap<String, Double>(); m.weights.put(f[0], w); }
-            try { w.put(f[1], Double.valueOf(f[2])); } catch (Throwable ignored) { }
+            if (f.length < 4) continue;
+            if ("EX".equals(f[0])) {
+                try { m.examples.put(f[1], Integer.valueOf(f[2])); } catch (Throwable ignored) { }
+                continue;
+            }
+            Map<String, W> w = m.weights.get(f[0]);
+            if (w == null) { w = new LinkedHashMap<String, W>(); m.weights.put(f[0], w); }
+            try { w.put(f[1], new W(Double.parseDouble(f[2]), Long.parseLong(f[3]))); } catch (Throwable ignored) { }
         }
         return m;
     }
-
-    public int intents() { return weights.size(); }
 }

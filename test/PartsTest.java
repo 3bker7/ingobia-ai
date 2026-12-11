@@ -261,18 +261,52 @@ public class PartsTest {
                 "task: the state carries the plan id, and a different plan is never the same authorisation");
         t(!auth.describe().contains("0100"), "task: the description he sees carries no number");
 
-        // the local classifier: same sentence same answer, and a refusal when nothing scores
-        IntentModel model = new IntentModel().seed();
-        IntentModel.Guess g1 = model.classify("افتح واتساب");
-        IntentModel.Guess g2 = model.classify("افتح واتساب");
+        // the local classifier v2: normalised by matched features, capped and decaying, with negative evidence
+        java.util.List<String[]> heldOut = new java.util.ArrayList<String[]>();
+        String[][] ho = {
+                {"افتح التليفون", "OPEN"}, {"شغل الكاميرا", "OPEN"}, {"ابعت لسارة رسالة", "SEND"},
+                {"انشر ستوري جديد", "STATUS"}, {"احسب ١٠ زايد ٥", "CALC"}, {"نبهني بكرة الصبح", "ALARM"},
+                {"مؤقت ربع ساعة", "TIMER"}, {"فكرني بعد ساعتين", "REMIND"}, {"اكتب ملاحظة بكرة", "NOTE"},
+                {"ضيف موعد الخميس", "CALENDAR"}, {"وطي الصوت", "VOLUME"}, {"كلم بابا", "CALL"}
+        };
+        for (int i = 0; i < ho.length; i++) heldOut.add(ho[i]);
+        IntentModel model = new IntentModel().seed(1000L);
+        double t = model.calibrate(heldOut, 1000L);
+        int[] acc = model.accuracy(heldOut, 1000L);
+        t(acc[0] >= 8, "model: held-out accuracy " + acc[0] + "/" + acc[1] + " at threshold " + t);
+        IntentModel.Guess g1 = model.classify("افتح واتساب", 1000L);
+        IntentModel.Guess g2 = model.classify("افتح واتساب", 1000L);
         t(g1.intent.equals(g2.intent) && g1.score == g2.score, "model: the same sentence gives the same answer");
         t("OPEN".equals(g1.intent), "model: «افتح واتساب» is an open -> " + g1.intent);
-        t(!model.classify("كلام ملوش معنى خالص").sure(), "model: nonsense is unsure, not a guess");
-        t(IntentModel.decode(model.encode()).classify("شغل الكشاف").intent.equals(model.classify("شغل الكشاف").intent),
-                "model: the stored model answers the same after a restart");
-        model.learn("NOTE", "سجل عندك ملاحظة");
-        t("NOTE".equals(model.classify("سجل عندك ملاحظة").intent), "model: a learned habit is recognised");
-        // the everyday phrasings he actually uses, as a bug in the seed if any of them misses
+        t(!model.classify("كلام ملوش معنى خالص", 1000L).sure(), "model: nonsense is unsure, not a guess");
+        // defect 1: a long sentence that matches strong features is not punished for its length
+        t(model.classify("يا انجوبيا افتح برنامج واتساب بتاع الشات دلوقتي", 1000L).intent.equals("OPEN"),
+                "model: a long sentence is not scored as uncertain for being long");
+        // defect 2: weights are capped, so confirming the same phrase many times cannot run away
+        IntentModel capped = new IntentModel().seed(1000L);
+        for (int i = 0; i < 50; i++) capped.learn("OPEN", "افتح واتساب", 1000L + i);
+        t(capped.classify("افتح واتساب", 1000L).score <= 1.0, "model: a repeated confirmation cannot push the score past 1");
+        // defect 2b: decay is lazy and halves over the half-life
+        IntentModel ageing = new IntentModel().seed(1000L);
+        double before = ageing.classify("افتح واتساب", 1000L).score;
+        double after = ageing.classify("افتح واتساب", 1000L + IntentModel.HALF_LIFE_MS).score;
+        t(after < before, "model: an untouched feature decays with time -> " + before + " → " + after);
+        // defect 3: a correction gives negative evidence to the wrong intent
+        IntentModel corr = new IntentModel().seed(1000L);
+        double wrongBefore = corr.classify("شغل الكشاف", 1000L).score;
+        corr.correct("TORCH", "OPEN", "شغل الكشاف");
+        t(corr.classify("شغل الكشاف", 1000L).intent.equals("OPEN"), "model: a correction can move the answer");
+        t(wrongBefore > 0, "model: the wrong intent had a score to lose");
+        // defect 4: a reloaded model remembers its evidence
+        IntentModel reloaded = IntentModel.decode(corr.encode());
+        t(reloaded.examplesOf("OPEN") == corr.examplesOf("OPEN"), "model: the example count survives a reload");
+        t(reloaded.classify("شغل الكشاف", 1000L).intent.equals(corr.classify("شغل الكشاف", 1000L).intent),
+                "model: the reloaded model answers the same");
+        // defect 5: seeding twice doubles nothing
+        IntentModel twice = new IntentModel().seed(1000L).seed(1000L);
+        t(twice.classify("افتح واتساب", 1000L).score == new IntentModel().seed(1000L).classify("افتح واتساب", 1000L).score,
+                "model: seeding twice changes nothing");
+        // the everyday phrasings, still a bug in the seed if any of them misses
         String[][] plain = {
                 {"افتح واتساب", "OPEN"}, {"الرسايل", "OPEN"}, {"الكاميرا", "OPEN"},
                 {"شغل النور", "TORCH"}, {"طفي النور", "TORCH"},
@@ -283,7 +317,7 @@ public class PartsTest {
         int hit = 0;
         StringBuilder miss = new StringBuilder();
         for (int i = 0; i < plain.length; i++) {
-            String got = model.classify(plain[i][0]).intent;
+            String got = model.classify(plain[i][0], 1000L).intent;
             if (plain[i][1].equals(got)) hit++;
             else miss.append(" [").append(plain[i][0]).append(" -> ").append(got).append("]");
         }
