@@ -2,6 +2,9 @@ import ai.ingobia.voice.Action;
 import ai.ingobia.voice.Brain;
 import ai.ingobia.voice.LogMask;
 import ai.ingobia.voice.Split;
+import ai.ingobia.voice.Command;
+import ai.ingobia.voice.CommandParser;
+import ai.ingobia.voice.NameSlot;
 import ai.ingobia.voice.SendWords;
 import ai.ingobia.voice.SplitPlan;
 
@@ -59,6 +62,18 @@ public class PartsTest {
                 "send: the two failures are different sentences, not one");
         t(SendWords.TYPED_NOT_SENT.contains("ابعت من هناك") && SendWords.NO_SEND_BUTTON.contains("زرار الإرسال"),
                 "send: each failure says what to do next");
+
+        // his exact failure: a muddy transcript must never become a call or a message to anyone
+        Command his = CommandParser.parse("شغلي الفيسبوك وفتحيصة فهد الشخصي");
+        t(his.type != Command.CALL && his.type != Command.WA_MESSAGE,
+                "names: his Facebook sentence makes no call and no message -> " + his.typeName());
+        t(NameSlot.clean("صفحتي").length() == 0, "names: «صفحتي» is never a person");
+        t(NameSlot.clean("الحالة").length() == 0, "names: «الحالة» is never a person");
+        t(NameSlot.clean("الرسالة").length() == 0, "names: «الرسالة» is never a person");
+        t(NameSlot.clean("الواتساب").length() == 0, "names: «الواتساب» is never a person");
+        t("محمود".equals(NameSlot.clean("محمود")), "names: a real name survives untouched");
+        Command call = CommandParser.parse("اتصل على صفحتي");
+        t(call.target.length() == 0, "names: «اتصل على صفحتي» asks instead of calling someone -> «" + call.target + "»");
 
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);

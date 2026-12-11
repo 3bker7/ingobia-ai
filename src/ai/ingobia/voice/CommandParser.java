@@ -158,7 +158,8 @@ public final class CommandParser {
             return;
         }
         c.type = Command.CALL;
-        c.target = name;
+        // a word from his command language is never a person: it becomes no name, so the app asks
+        c.target = NameSlot.clean(name);
     }
 
     private static void parseOpen(Command c, ArabicText.Norm n, List<T> ts, int openIdx) {
@@ -203,7 +204,7 @@ public final class CommandParser {
         String firstTok = ts.get(nameStart).w;
         if (firstTok.length() > 2 && firstTok.startsWith("ل")) nameCharStart += 1;
         if (firstTok.length() > 2 && firstTok.startsWith("to")) nameCharStart += 2;
-        c.target = n.rawSlice(c.raw, nameCharStart, ts.get(nameEnd - 1).e).trim();
+        c.target = NameSlot.clean(n.rawSlice(c.raw, nameCharStart, ts.get(nameEnd - 1).e).trim());
         int bodyStart = markerIdx >= 0 ? ts.get(markerIdx).e : ts.get(nameEnd - 1).e;
         c.text = n.rawSlice(c.raw, bodyStart, n.text.length()).trim();
         String bodyNorm = ArabicText.normText(c.text);
