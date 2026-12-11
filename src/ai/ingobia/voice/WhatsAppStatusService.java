@@ -262,19 +262,11 @@ public class WhatsAppStatusService extends AccessibilityService {
         collect(root, captured, 0);
         AppMap.Screen screen = MapBuild.screen(pkg, "", captured);
         if (screen == null) { cb.onDone(false, "الشاشة دي مافيهاش حاجة تتعلم"); return; }
-        AppMap map = new AppMap();
-        map.add(screen);
         try {
-            java.io.File f = new java.io.File(getFilesDir(), "appmap.tsv");
-            String old = f.exists() ? new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8") : "";
-            java.io.FileOutputStream out = new java.io.FileOutputStream(f, true);
-            try {
-                String add = map.encode();
-                if (old.length() > 0) add = "\n" + add;
-                out.write(add.getBytes("UTF-8"));
-            } finally { out.close(); }
-            Trail.add(this, "تعلمت شاشة " + screen.signature + " (" + screen.nodes.size() + " عنصر)");
-            cb.onDone(true, "اتعلمت الشاشة — " + Calc.toArabicDigits(String.valueOf(screen.nodes.size())) + " عنصر");
+            // one entry per screen: a screen taught twice replaces itself instead of piling up
+            int nodes = Maps.save(this, screen);
+            Trail.add(this, "تعلمت شاشة " + screen.signature + " (" + nodes + " عنصر)");
+            cb.onDone(true, Capture.answer(nodes));
         } catch (Throwable t) {
             cb.onDone(false, "مش قادر أحفظ الشاشة");
         }
@@ -290,13 +282,7 @@ public class WhatsAppStatusService extends AccessibilityService {
 
     /** The map as it stands on this phone, or an empty one when nothing has been captured yet. */
     private AppMap loadMap() {
-        try {
-            java.io.File f = new java.io.File(getFilesDir(), "appmap.tsv");
-            if (!f.exists()) return new AppMap();
-            return AppMap.decode(new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8"));
-        } catch (Throwable t) {
-            return new AppMap();
-        }
+        return Learned.load(Maps.store(this));
     }
 
     /**

@@ -774,6 +774,7 @@ public class MainActivity extends Activity {
         });
         root.addView(callLogPermCard(), lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 14, 0));
         root.addView(cloudCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
+        root.addView(captureCard(), lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
 
         // ---- self test: proves the chain and leaves a playable recording
         LinearLayout testCard = new LinearLayout(this);
@@ -1212,6 +1213,114 @@ public class MainActivity extends Activity {
 
     private void setStatus(String s) {
         if (statusView != null) statusView.setText(s);
+    }
+
+    /**
+     * «علّم الشاشة دي»: the control he needs to teach the app a screen without instructions. One card,
+     * one switch, one honest sentence about what it does and what it never does.
+     */
+    private View captureCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(box(SOFT, 20, LINE));
+        card.setPadding(dp(16), dp(16), dp(16), dp(16));
+        card.addView(label("علّم الشاشة دي", 14, INK, true));
+
+        TextView why = label("زرار صغير في الإشعار، ولو عايزه زرار عايم على الشاشة كمان. بيقرا الشاشة اللي قدامك مرة واحدة لما تدوس، ويقولك اتعلم إيه. مش بيدوس، ومش بيكتب، ومش بيطلع من البرنامج اللي انت فيه.", 12, MUTED, false);
+        why.setPadding(0, dp(4), 0, dp(10));
+        card.addView(why);
+
+        final TextView state = label("", 12, MUTED, false);
+        final TextView accState = label("", 12, MUTED, false);
+        final TextView floatState = label("", 12, MUTED, false);
+        final Runnable paint = new Runnable() {
+            public void run() {
+                state.setText(CaptureService.running() ? "الزرار شغال — هتلاقيه في الإشعار" : "الزرار واقف");
+                accState.setText(WhatsAppStatusService.ready()
+                        ? "إذن الوصول شغال، فأقدر أقرا الشاشة"
+                        : "إذن الوصول مقفول — من الإعدادات › إمكانية الوصول › إنجوبيا");
+                boolean on = CaptureService.wantsBubble(MainActivity.this);
+                boolean can = CaptureService.canBubble(MainActivity.this);
+                floatState.setText(!on ? "الزرار العايم مقفول"
+                        : (can ? "الزرار العايم ظاهر على الشاشة" : "محتاج إذن «يظهر فوق التطبيقات» عشان يبان"));
+            }
+        };
+
+        final TextView start = label(CaptureService.running() ? "وقّف الزرار" : "شغّل الزرار", 14, SOFT, true);
+        start.setGravity(Gravity.CENTER);
+        start.setBackground(box(INK, 14, 0));
+        start.setPadding(dp(14), dp(12), dp(14), dp(12));
+        start.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                Intent i = new Intent(MainActivity.this, CaptureService.class);
+                i.setAction(CaptureService.running() ? CaptureService.ACTION_STOP : CaptureService.ACTION_START);
+                try { startService(i); } catch (Throwable t) { setStatus("مش قادر أشغّل الزرار"); }
+                start.setText(CaptureService.running() ? "شغّل الزرار" : "وقّف الزرار");
+                paint.run();
+            }
+        });
+        card.addView(start, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(8)));
+
+        TextView floatBtn = label("الزرار العايم على الشاشة", 13, SOFT, true);
+        floatBtn.setGravity(Gravity.CENTER);
+        floatBtn.setBackground(box(INK, 12, 0));
+        floatBtn.setPadding(dp(12), dp(11), dp(12), dp(11));
+        floatBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean on = CaptureService.wantsBubble(MainActivity.this);
+                if (on) {
+                    CaptureService.setBubble(MainActivity.this, false);
+                    restartCapture();
+                    paint.run();
+                    return;
+                }
+                if (!CaptureService.canBubble(MainActivity.this)) {
+                    // the permission is his to give, in the system's own screen, not a dialog of mine
+                    setStatus("اسمح بـ«يظهر فوق التطبيقات» لإنجوبيا، وارجع هنا");
+                    try {
+                        startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                android.net.Uri.parse("package:" + getPackageName())));
+                    } catch (Throwable ignored) { }
+                    return;
+                }
+                CaptureService.setBubble(MainActivity.this, true);
+                restartCapture();
+                paint.run();
+            }
+        });
+        card.addView(floatBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(8)));
+
+        TextView learned = label("الشاشات اللي اتعلمتها", 13, SOFT, true);
+        learned.setGravity(Gravity.CENTER);
+        learned.setBackground(box(INK, 12, 0));
+        learned.setPadding(dp(12), dp(11), dp(12), dp(11));
+        learned.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try { startActivity(new Intent(MainActivity.this, LearnedPage.class)); }
+                catch (Throwable t) { setStatus("مش قادر أفتح الشاشات"); }
+            }
+        });
+        card.addView(learned, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(10)));
+
+        paint.run();
+        card.addView(state);
+        accState.setPadding(0, dp(4), 0, 0);
+        card.addView(accState);
+        floatState.setPadding(0, dp(2), 0, 0);
+        card.addView(floatState);
+        return card;
+    }
+
+    /** The floating button is drawn when the service starts, so a change means a fresh start. */
+    private void restartCapture() {
+        try {
+            Intent stop = new Intent(this, CaptureService.class);
+            stop.setAction(CaptureService.ACTION_STOP);
+            startService(stop);
+            Intent go = new Intent(this, CaptureService.class);
+            go.setAction(CaptureService.ACTION_START);
+            startService(go);
+        } catch (Throwable ignored) { }
     }
 
     /** One line about the key in use, said the same way wherever it is asked. */
