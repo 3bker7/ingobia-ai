@@ -1334,6 +1334,29 @@ public class MainActivity extends Activity {
         });
         card.addView(forget, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(10)));
 
+        final TextView modelLine = label(getSharedPreferences("ingobia", MODE_PRIVATE)
+                .getBoolean("model_live", false) ? "الموديل بيقرر: شغال" : "الموديل بيقرر: مقفول (وضع الظل)", 12, MUTED, false);
+        modelLine.setPadding(0, dp(6), 0, dp(4));
+        TextView modelBtn = label("الموديل يقرر: شغّل/اقفل", 13, SOFT, true);
+        modelBtn.setGravity(Gravity.CENTER);
+        modelBtn.setBackground(box(INK, 12, 0));
+        modelBtn.setPadding(dp(12), dp(11), dp(12), dp(11));
+        modelBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean now = !getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("model_live", false);
+                getSharedPreferences("ingobia", MODE_PRIVATE).edit().putBoolean("model_live", now).commit();
+                modelLine.setText(now ? "الموديل بيقرر: شغال" : "الموديل بيقرر: مقفول (وضع الظل)");
+                setStatus(now ? "الموديل هيقرر لما البارسر مايفهمش" : "الموديل رجع وضع الظل — بيكتب توقعه بس");
+                Trail.add(MainActivity.this, "الموديل: " + (now ? "شغال" : "ظل"));
+            }
+        });
+        card.addView(modelBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(8)));
+        card.addView(modelLine);
+        // the condition for turning it on, written down before it is turned on, not after
+        TextView flip = label("مش هيتشغّل غير لما اللوج يبيّن: بيكسب البارسر في الحاجات اللي البارسر بيفهمها، وبيساعد في اللي مش بيفهمها، ومفيش زيادة في الأخطاء الواثقة، والرد في أقل من ثانيتين.", 11, MUTED, false);
+        flip.setPadding(0, dp(2), 0, dp(8));
+        card.addView(flip);
+
         TextView learned = label("الشاشات اللي اتعلمتها", 13, SOFT, true);
         learned.setGravity(Gravity.CENTER);
         learned.setBackground(box(INK, 12, 0));

@@ -253,13 +253,24 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         awaiting = false;
         Command chosen = null;
         String cleanFirst = stripWake(heard);
+        // every alternative the recogniser offered is parsed, and if two of them would do different things
+        // it asks instead of trusting the first: the same sentence heard two ways is an ambiguity, not a
+        // reason to pick. With one hypothesis, which is the local engine today, this changes nothing.
+        java.util.List<Command> heardWays = new java.util.ArrayList<Command>();
         for (int i = 0; i < candidates.size(); i++) {
             String clean = stripWake(candidates.get(i));
             Command parsed = CommandParser.parse(clean);
-            if (parsed.type != Command.UNKNOWN) {
-                chosen = parsed;
-                break;
-            }
+            heardWays.add(parsed);
+            if (parsed.type != Command.UNKNOWN && chosen == null) chosen = parsed;
+        }
+        if (Ambiguity.conflicts(heardWays)) {
+            Trail.add(this, "الصوت: أكتر من فهم — " + Ambiguity.describe(heardWays));
+            setNote(Ambiguity.SAY);
+            Notice.result(Ambiguity.SAY);
+            Speak.say(this, Ambiguity.SAY);
+            busy = false;
+            scheduleRetry(300);
+            return;
         }
         // the trail keeps the sentence for diagnosis; the copied log replaces it with its length and the
         // command it produced, so the words he dictated never leave the phone by accident
