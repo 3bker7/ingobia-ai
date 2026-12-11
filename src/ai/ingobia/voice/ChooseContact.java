@@ -46,7 +46,9 @@ public class ChooseContact extends Activity {
             return;
         }
         setContentView(build(asked, names, numbers, mode, text));
-        Speak.say(this, names.length == 1 ? "أكد الاسم" : "أكتر من واحد بنفس الاسم");
+        if (names.length == 1) Speak.say(this, "أكد الاسم");
+        else if (sameName(names)) Speak.say(this, names[0] + " عنده أكتر من رقم");
+        else Speak.say(this, "أكتر من واحد بنفس الاسم");
         handler.postDelayed(new Runnable() { public void run() { finish(); } }, AUTO_CLOSE_MS);
     }
 
@@ -56,6 +58,13 @@ public class ChooseContact extends Activity {
     }
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+
+    /** One person with two numbers reads differently from two people: the question is the same, the words are not. */
+    private static boolean sameName(String[] names) {
+        if (names.length < 2) return false;
+        for (int i = 1; i < names.length; i++) if (!names[i].equals(names[0])) return false;
+        return true;
+    }
 
     private GradientDrawable box(int color, int radius, int stroke) {
         GradientDrawable g = new GradientDrawable();
@@ -77,7 +86,7 @@ public class ChooseContact extends Activity {
         root.setPadding(dp(22), dp(34), dp(22), dp(34));
 
         TextView head = new TextView(this);
-        head.setText(names.length == 1 ? "هو ده؟" : "مين فيهم؟");
+        head.setText(names.length == 1 ? "هو ده؟" : (sameName(names) ? "أنهي رقم؟" : "مين فيهم؟"));
         head.setTextSize(30);
         head.setTextColor(0xFF141414);
         head.setGravity(Gravity.CENTER);
