@@ -25,6 +25,39 @@ public final class Cloud {
     private Cloud() { }
 
     /** The provider's models, newest answer only. Needs a key and a network, and says so when either is missing. */
+    /**
+     * One chat call, reported as facts: status, the provider's code, its message when safe, what we sent,
+     * and how long it took. Nothing that could contain the key ever goes in this string.
+     */
+    public static Result diagnose(Context c, Providers.Provider p, String model, String key) {
+        if (!Providers.canCall(key)) return new Result(false, "مفيش مفتاح");
+        if (!Net.online(c)) return new Result(false, "مفيش نت");
+        if (model == null || model.length() == 0) return new Result(false, "مفيش موديل");
+        long t0 = System.currentTimeMillis();
+        try {
+            HttpURLConnection conn = open(p.chatUrl(), "POST", key, false);
+            conn.setRequestProperty("Content-Type", "application/json");
+            conn.setDoOutput(true);
+            OutputStream out = conn.getOutputStream();
+            try { out.write(Providers.chatBody(model, "قل: تمام", p.custom).getBytes("UTF-8")); }
+            finally { out.close(); }
+            int code = conn.getResponseCode();
+            String body = read(code >= 400 ? conn.getErrorStream() : conn.getInputStream());
+            long ms = System.currentTimeMillis() - t0;
+            String line = "HTTP " + code + " · كود المزود: " + (Providers.errorCode(body).length() == 0 ? "مفيش" : Providers.errorCode(body))
+                    + " · " + Providers.shape(model, p.custom) + " · " + ms + " مللي";
+            if (code != 200) {
+                String safe = Providers.clean(Providers.detailOf(body));
+                line = line + (safe.length() > 0 ? " · رسالة المزود: " + safe : "");
+            } else {
+                line = line + " · رد: " + (Providers.replyText(body).length() > 0 ? "وصل" : "فاضي");
+            }
+            return new Result(code == 200, line);
+        } catch (Throwable t) {
+            return new Result(false, "فشل الاتصال · " + t.getClass().getSimpleName() + " · " + (System.currentTimeMillis() - t0) + " مللي");
+        }
+    }
+
     public static Result listModels(Context c, Providers.Provider p, String key) {
         if (!Providers.canCall(key)) return new Result(false, "مفيش مفتاح — الزق مفتاح الأول");
         if (!Net.online(c)) return new Result(false, "مفيش نت — دي حاجة محتاجة نت");
@@ -57,7 +90,7 @@ public final class Cloud {
             conn.setRequestProperty("Content-Type", "application/json");
             conn.setDoOutput(true);
             OutputStream out = conn.getOutputStream();
-            try { out.write(Providers.chatBody(model, prompt).getBytes("UTF-8")); }
+            try { out.write(Providers.chatBody(model, prompt, p.custom).getBytes("UTF-8")); }
             finally { out.close(); }
             int code = conn.getResponseCode();
             String body = read(code >= 400 ? conn.getErrorStream() : conn.getInputStream());

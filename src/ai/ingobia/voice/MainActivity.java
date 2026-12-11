@@ -514,7 +514,8 @@ public class MainActivity extends Activity {
         TextView tryBtn = label("جرّب الموديل", 13, SOFT, true);
         TextView nextModel = label("اختار الموديل", 13, SOFT, true);
         TextView wipeKey = label("امسح المفتاح", 13, SOFT, true);
-        TextView[] btns = {getModels, tryBtn, nextModel, wipeKey};
+        TextView diag = label("تشخيص", 13, SOFT, true);
+        TextView[] btns = {getModels, tryBtn, nextModel, wipeKey, diag};
         for (int i = 0; i < btns.length; i++) {
             btns[i].setGravity(Gravity.CENTER);
             btns[i].setBackground(box(INK, 10, 0));
@@ -618,6 +619,37 @@ public class MainActivity extends Activity {
                 }).start();
             }
         });
+        diag.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                press("تشخيص");
+                diag.setEnabled(false);
+                cloudMsg.setText("بيشخّص…");
+                feedback("تشخيص");
+                stillWorking(cloudMsg, "تشخيص");
+                final String typed = modelField.getText().toString().trim();
+                final String baseNow = baseField.getText().toString().trim();
+                final Providers.Provider p = provider(chosenProv[0], baseNow);
+                final String picked = typed.length() > 0 ? typed
+                        : (models.isEmpty() ? getSharedPreferences("ingobia", MODE_PRIVATE).getString("cloud_model", "") : models.get(modelAt[0]));
+                new Thread(new Runnable() {
+                    public void run() {
+                        final String key = keyField.getText().toString().trim().length() > 0
+                                ? keyField.getText().toString().trim() : KeyVault.load(MainActivity.this);
+                        final Cloud.Result r = Cloud.diagnose(MainActivity.this, p, picked, key);
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                diag.setEnabled(true);
+                                // the record goes to the trail so «كل اللوج» carries it in one tap
+                                Trail.add(MainActivity.this, "تشخيص (" + p.id + "): " + r.text);
+                                cloudMsg.setText(r.text);
+                                result("تشخيص", r.ok ? "الموديل رد" : "فشل");
+                            }
+                        });
+                    }
+                }).start();
+            }
+        });
+
         nextModel.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (models.isEmpty()) { cloudMsg.setText("هات الموديلات الأول"); return; }

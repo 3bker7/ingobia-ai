@@ -52,6 +52,21 @@ public class GatewayTest {
         t(withAlias.contains("auto"), "picker: an alias like auto is listed like any other name");
         String typed = "auto";
         t(typed.equals(typed.trim()), "typed: a hand-typed name is sent exactly as typed");
+        // the lean body for a custom gateway carries only what the OpenAI spec guarantees
+        String lean = Providers.chatBody("auto", "قل: تمام", true);
+        t(lean.contains("\"model\":\"auto\"") && lean.contains("\"messages\""), "body: lean body has model and messages");
+        t(!lean.contains("max_tokens") && !lean.contains("temperature"), "body: lean body sends nothing exotic -> " + lean);
+        String full = Providers.chatBody("llama", "قل: تمام", false);
+        t(full.contains("max_tokens"), "body: a known provider keeps its small extras");
+        String shape = Providers.shape("auto", true);
+        t(shape.contains("auto") && shape.contains("max_tokens=مش مبعوت"), "diag: the shape says what was sent -> " + shape);
+
+        // a provider error object: the code always, the message only when it is safe
+        String errBody = "{\"error\":{\"code\":\"model_not_found\",\"message\":\"model auto does not exist\"}}";
+        t("model_not_found".equals(Providers.errorCode(errBody)), "diag: the provider's code is read");
+        t(Providers.clean(Providers.detailOf(errBody)).contains("does not exist"), "diag: a safe message is shown");
+        String leak = "{\"error\":{\"code\":\"x\",\"message\":\"bad key AIzaSyD-1234567890abcdef\"}}";
+        t(Providers.clean(Providers.detailOf(leak)).length() == 0, "diag: a message with a key is not shown");
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
     }

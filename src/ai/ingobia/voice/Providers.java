@@ -131,10 +131,42 @@ public final class Providers {
 
     /** The body for one tiny chat call. One user message, no history, nothing hidden. */
     public static String chatBody(String model, String prompt) {
+        return chatBody(model, prompt, false);
+    }
+
+    /**
+     * The body we send. A custom gateway gets only what the OpenAI spec guarantees, model and messages,
+     * because a gateway is free to reject anything else. The known providers keep the small extras.
+     */
+    public static String chatBody(String model, String prompt, boolean lean) {
         StringBuilder sb = new StringBuilder();
         sb.append("{\"model\":\"").append(esc(model)).append("\",\"messages\":[{\"role\":\"user\",\"content\":\"")
-          .append(esc(prompt)).append("\"}],\"max_tokens\":64,\"temperature\":0.2}");
-        return sb.toString();
+          .append(esc(prompt)).append("\"}]");
+        if (!lean) sb.append(",\"max_tokens\":64,\"temperature\":0.2");
+        return sb.append('}').toString();
+    }
+
+    /** What we sent, in words, for the diagnostics screen. Never the prompt, never the key. */
+    public static String shape(String model, boolean lean) {
+        return "model=" + model + " · stream=لا · رسايل=1 · max_tokens=" + (lean ? "مش مبعوت" : "64") + " · temperature=" + (lean ? "مش مبعوت" : "0.2");
+    }
+
+    /** The provider's own error code, when it gives one, without its text. */
+    public static String errorCode(String body) {
+        try {
+            Object root = Json.parse(body);
+            if (root instanceof List) {
+                List<Object> l = Json.arr(root);
+                root = l.isEmpty() ? null : l.get(0);
+            }
+            Object err = Json.obj(root).get("error");
+            if (err == null) return "";
+            String code = Json.str(err, "code", "");
+            if (code.length() == 0) code = Json.str(err, "status", "");
+            return code;
+        } catch (Throwable t) {
+            return "";
+        }
     }
 
     /** choices[0].message.content, or "" when the answer is shaped differently. */
@@ -151,7 +183,7 @@ public final class Providers {
 
     /** The model ids out of a list answer, whichever of the two shapes came back. */
     /** The server's message, only when it is short and carries no key-looking text. */
-    static String clean(String detail) {
+    public static String clean(String detail) {
         if (detail == null) return "";
         String d = detail.trim();
         if (d.length() == 0 || d.length() > 120) return "";
@@ -197,6 +229,23 @@ public final class Providers {
     }
 
     /** What the owner reads when a call fails: the reason in his words, never a stack trace. */
+    /** The provider's own message, before any filtering. */
+    public static String detailOf(String body) {
+        try {
+            Object root = Json.parse(body);
+            if (root instanceof List) {
+                List<Object> l = Json.arr(root);
+                root = l.isEmpty() ? null : l.get(0);
+            }
+            Object err = Json.obj(root).get("error");
+            if (err instanceof String) return (String) err;
+            if (err != null) return Json.str(err, "message", "");
+            return Json.str(root, "message", "");
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
     public static String errorText(int code, String body) {
         String detail = "";
         try {
