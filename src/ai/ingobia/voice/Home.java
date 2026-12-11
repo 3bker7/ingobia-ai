@@ -48,8 +48,9 @@ public class Home extends Activity implements VoiceEngine.Listener {
         AppIndex.warm(this);
         if (Pack.ready(this)) {
             setStatus("جاهز");
-            verifyPackQuietly();      // size is not proof: check the fingerprint in the background
+            verifyPackQuietly();      // size is not proof: check the fingerprint once, in the background
         } else {
+            Trail.add(this, Pack.describe(this));
             showDownload();
         }
     }
@@ -317,11 +318,14 @@ public class Home extends Activity implements VoiceEngine.Listener {
         new Thread(new Runnable() {
             public void run() {
                 final int st = Pack.state(Home.this);
+                Trail.add(Home.this, Pack.describe(Home.this));   // once at open, off the drawing thread
                 if (st == Pack.OK) return;
                 runOnUiThread(new Runnable() {
                     public void run() {
-                        setStatus("الملف بايظ — نزّله تاني");
-                        Speak.say(Home.this, "الملف بايظ");
+                        // the file is kept, not deleted: he decides whether to download it again
+                        Trail.add(Home.this, Pack.describe(Home.this));
+                        setStatus("الحزمة فيها مشكلة");
+                        Speak.say(Home.this, "الملف فيه مشكلة");
                         showDownload();
                     }
                 });

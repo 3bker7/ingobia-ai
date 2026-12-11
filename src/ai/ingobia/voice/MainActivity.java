@@ -718,11 +718,14 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             public void run() {
                 final int st = Pack.state(MainActivity.this);
+                Trail.add(MainActivity.this, Pack.describe(MainActivity.this));
                 runOnUiThread(new Runnable() {
                     public void run() {
                         if (st == Pack.CORRUPT) {
-                            packView.setText("الملف موجود بس بايظ (البصمة مش مطابقة) — نزّله تاني");
+                            // kept, not deleted: the file stays on the phone until he chooses to replace it
+                            packView.setText("الملف موجود بس فيه مشكلة (البصمة مش مطابقة) — تقدر تنزله تاني");
                             packBtn.setText("نزّل الحزمة تاني");
+                            Trail.add(MainActivity.this, Pack.describe(MainActivity.this));
                             updateEngine();
                         } else if (st == Pack.OK) {
                             long have = Pack.sizeOnDisk(MainActivity.this);

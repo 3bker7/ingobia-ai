@@ -84,6 +84,26 @@ public final class Pack {
         }
     }
 
+    /** «الحزمة: موجودة (30.7 ميجا) — بصمة صح — <المسار>» for the log, so a screenshot settles it. */
+    public static String describe(Context c) {
+        File f = modelFile(c);
+        File part = new File(f.getAbsolutePath() + ".part");
+        String path = f.getAbsolutePath();
+        if (!f.exists()) {
+            if (part.exists() && part.length() > 0) {
+                return "الحزمة: ناقصة (" + (part.length() / (1024 * 1024)) + " من 30.7 ميجا نزلوا) — " + path;
+            }
+            return "الحزمة: مش موجودة — " + path;
+        }
+        long size = f.length();
+        if (size < EXPECTED_BYTES - 1024) {
+            return "الحزمة: ناقصة (" + (size / (1024 * 1024)) + " من 30.7 ميجا) — " + path;
+        }
+        boolean ok = hashMatches(f);
+        return "الحزمة: " + (ok ? "موجودة وبصمتها صح" : "موجودة بس بصمتها غلط")
+                + " (" + (size / (1024 * 1024)) + " ميجا) — " + path;
+    }
+
     public static long sizeOnDisk(Context c) {
         File f = modelFile(c);
         if (f.exists()) return f.length();
@@ -201,7 +221,14 @@ public final class Pack {
             p.onDone(false, "الملف نزل ناقص (" + (got / (1024 * 1024)) + " من 30.7 ميجا) — هيكمل من نفس المكان");
             return;
         }
-        if (target.exists()) target.delete();
+        if (!hashMatches(part)) {
+            // a download that arrived damaged can never become right: drop it, keep everything else
+            part.delete();
+            p.onDone(false, "الملف نزل بايظ (البصمة مش مطابقة) — جرب تنزله تاني");
+            return;
+        }
+        // no delete first: on this filesystem the rename replaces the old file in one step, so a good
+        // copy that is already on the phone is never lost to a failed save
         if (!part.renameTo(target)) {
             p.onDone(false, "مش قادر أحفظ الحزمة في " + dir.getAbsolutePath());
             return;
