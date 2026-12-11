@@ -70,8 +70,12 @@ public class ChooseApp extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(build());
-        final String[] pkgs = getIntent() == null ? null : getIntent().getStringArrayExtra(EXTRA_PKGS);
-        final String[] labels = getIntent() == null ? null : getIntent().getStringArrayExtra(EXTRA_LABELS);
+        String[] rawPkgs = getIntent() == null ? null : getIntent().getStringArrayExtra(EXTRA_PKGS);
+        String[] rawLabels = getIntent() == null ? null : getIntent().getStringArrayExtra(EXTRA_LABELS);
+        // a list of twenty apps is not a choice: three at most, best first
+        int keep = rawPkgs == null ? 0 : Math.min(3, rawPkgs.length);
+        final String[] pkgs = rawPkgs == null ? null : java.util.Arrays.copyOf(rawPkgs, keep);
+        final String[] labels = rawLabels == null ? null : java.util.Arrays.copyOf(rawLabels, Math.min(keep, rawLabels.length));
         final String spoken = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_SPOKEN);
         if (pkgs != null && labels != null && pkgs.length == labels.length && pkgs.length > 0) {
             head.setText("أنهي برنامج؟");

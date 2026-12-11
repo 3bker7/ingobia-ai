@@ -197,6 +197,12 @@ public final class AppIndex {
         return null;
     }
 
+    /** The dictionary resolves a name to a package or a built-in token; this turns it into a launch. */
+    public static Hit hitFor(Context c, String key, String spoken) {
+        if (key == null || key.length() == 0) return null;
+        return build(c, key, spoken);
+    }
+
     private static Hit build(Context c, String key, String spoken) {
         Intent i = null;
         String label = spoken;

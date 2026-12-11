@@ -62,6 +62,22 @@ public final class Diagnostics {
 
     public static void add(String stage, String reason) { add(stage, "", "", 0, "", reason); }
 
+    /** What the owner meant, before anything was chosen. */
+    public static void intent(String engine, String text, String reason) {
+        add("intent", engine, text, 0, "hear", reason);
+    }
+
+    /** The plan: one action today, a list later. The whole plan is written down, not just the first. */
+    public static void plan(String engine, int actions, String line) {
+        add("plan", engine, line, 0, actions + " action", "");
+    }
+
+    /** One step of one action: what it tried and whether it worked. */
+    public static void step(String engine, String action, String step, boolean ok, String reason) {
+        add("step", engine, action + " · " + step, 0, ok ? "ok" : "failed", reason);
+    }
+
+
     public static synchronized void watch(Sink s) {
         if (s != null && !sinks.contains(s)) sinks.add(s);
     }

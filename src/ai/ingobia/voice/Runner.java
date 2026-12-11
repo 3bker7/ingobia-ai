@@ -192,6 +192,20 @@ public final class Runner {
 
     private static void open(Context ctx, Command cmd, String name, Sink sink) {
         if (name == null || name.trim().length() == 0) { sink.say("مفيش اسم تطبيق"); return; }
+        // the dictionary first: exact name, then a near name, then what is installed — and it says why
+        AppDictionary.Answer known = Apps.resolve(ctx, name);
+        if (known != null && known.opens()) {
+            AppIndex.Hit quick = AppIndex.hitFor(ctx, known.key, name);
+            if (quick != null) { launch(ctx, quick, name, sink); return; }
+        }
+        if (known != null && known.kind == AppDictionary.CHOOSE) {
+            java.util.List<AppIndex.Hit> shortlist = new java.util.ArrayList<AppIndex.Hit>();
+            for (int i = 0; i < known.choices.size(); i++) {
+                AppIndex.Hit h = AppIndex.hitFor(ctx, known.choices.get(i).pkg, name);
+                if (h != null) shortlist.add(h);
+            }
+            if (!shortlist.isEmpty()) { ChooseApp.show(ctx, name, shortlist, sink); return; }
+        }
         // the engine often hands over the rest of the sentence with the app name, so try the whole
         // thing, then two words, then one: «افتح الواتساب ومن شرحالة…» must still find واتساب
         String[] words = name.trim().split("\\s+");
@@ -205,8 +219,8 @@ public final class Runner {
             java.util.List<AppIndex.Hit> all = AppIndex.rank(ctx, candidate);
             if (all.size() == 1) { h = all.get(0); break; }
             if (all.size() > 1) {
-                // genuinely close: he picks once, and that pick is remembered for the same words
-                ChooseApp.show(ctx, candidate, all, sink);
+                // genuinely close: he picks once from a short list, and that pick is remembered
+                ChooseApp.show(ctx, candidate, all.subList(0, Math.min(3, all.size())), sink);
                 return;
             }
         }
