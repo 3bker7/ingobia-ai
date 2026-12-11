@@ -5,6 +5,7 @@ import ai.ingobia.voice.Split;
 import ai.ingobia.voice.Command;
 import ai.ingobia.voice.CommandParser;
 import ai.ingobia.voice.NameSlot;
+import ai.ingobia.voice.AppMap;
 import ai.ingobia.voice.ScreenCheck;
 import ai.ingobia.voice.SendWords;
 import ai.ingobia.voice.SplitPlan;
@@ -91,6 +92,25 @@ public class PartsTest {
                 "screen: no field yet is a wait");
         t(ScreenCheck.check("com.whatsapp", "com.whatsapp.w4b", ScreenCheck.CHAT, true, true).allow(),
                 "screen: WhatsApp Business is accepted as WhatsApp");
+
+        // the app map: learned screens, exact node lookup, per-app terminology, and no guessing
+        AppMap m = new AppMap();
+        AppMap.Screen home = new AppMap.Screen("com.facebook.katana", "fb:home", "الرئيسية");
+        home.add(new AppMap.Node("الملف الشخصي", "com.facebook.katana:id/profile", "CLICK", "fb:profile"));
+        m.add(home);
+        t(m.find("com.facebook.katana", "fb:home") == home, "map: a known screen is found by package and signature");
+        t(m.find("com.facebook.katana", "fb:unknown") == null, "map: an unknown screen is null, never a nearest match");
+        t(m.nodeFor(home, "الملف الشخصي") != null, "map: a node is found by what the app calls it");
+        t(m.nodeFor(home, "الحالة") == null, "map: a node that is not on this screen is not invented");
+        t("fb:profile".equals(m.nodeFor(home, "الملف الشخصي").leadsTo), "map: the node knows where it leads");
+        t("الملف الشخصي".equals(AppMap.term("com.facebook.katana", "بروفايلي")),
+                "map: «بروفايلي» becomes Facebook's own word");
+        t("قصتك".equals(AppMap.term("com.instagram.android", "ستوري")),
+                "map: «ستوري» becomes Instagram's own word");
+        AppMap again = AppMap.decode(m.encode());
+        t(again.find("com.facebook.katana", "fb:home") != null
+                && again.nodeFor(again.find("com.facebook.katana", "fb:home"), "الملف الشخصي") != null,
+                "map: a stored map comes back the same");
 
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
