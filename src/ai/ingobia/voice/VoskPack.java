@@ -65,7 +65,40 @@ public final class VoskPack {
         }
     }
 
+    /** The answer from the last look, so a screen can ask without walking 288 MB of files on the UI thread. */
+    private static volatile Boolean cachedReady;
+    private static volatile boolean looking;
+
     public static boolean ready(Context c) { return dir(c) != null; }
+
+    /**
+     * What a screen should call: never walks the disk on the UI thread. It answers from the last look,
+     * and the first time (or after a download) it starts the walk in the background and calls back.
+     */
+    public static boolean readyCached(final Context c, final Runnable then) {
+        if (cachedReady != null) return cachedReady.booleanValue();
+        warm(c, then);
+        return false;
+    }
+
+    /** Looks for the model folder off the UI thread, then calls back on it. */
+    public static void warm(final Context c, final Runnable then) {
+        if (looking) return;
+        looking = true;
+        new Thread(new Runnable() {
+            public void run() {
+                final boolean ok = dir(c) != null;
+                cachedReady = Boolean.valueOf(ok);
+                looking = false;
+                if (then != null) {
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(then);
+                }
+            }
+        }).start();
+    }
+
+    /** Called after a download or a delete so the next look is a real one. */
+    public static void forget() { cachedReady = null; }
 
     /** A folder with the config, the decoding graph and the acoustic model — the three that must be there. */
     static boolean looksLikeModel(File d) { return PackRules.looksLikeModel(d); }

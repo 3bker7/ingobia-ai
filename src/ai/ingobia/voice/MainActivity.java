@@ -360,11 +360,11 @@ public class MainActivity extends Activity {
         packCard.setOrientation(LinearLayout.VERTICAL);
         packCard.setBackground(box(SOFT, 20, LINE));
         packCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        packCard.addView(label("حزمة العربي — اختيارية", 14, INK, true));
+        packCard.addView(label("موديل ويسبر (30.7 ميجا) — اختياري", 14, INK, true));
         packView = label("", 12, MUTED, false);
         packView.setPadding(0, dp(6), 0, dp(10));
         packCard.addView(packView);
-        packBtn = label("نزّل الحزمة", 15, SOFT, true);
+        packBtn = label("نزّل موديل ويسبر (30.7 ميجا)", 15, SOFT, true);
         packBtn.setGravity(Gravity.CENTER);
         packBtn.setBackground(box(INK, 14, 0));
         packBtn.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -481,16 +481,29 @@ public class MainActivity extends Activity {
 
         getModels.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                final String key = keyField.getText().toString().trim().length() > 0
-                        ? keyField.getText().toString().trim() : KeyVault.load(MainActivity.this);
+                press("هات الموديلات");
+                getModels.setEnabled(false);
+                cloudMsg.setText("بيجيب الموديلات…");
+                feedback("هات الموديلات");
+                stillWorking(cloudMsg, "هات الموديلات");
+                final String typed = keyField.getText().toString().trim();
                 final Providers.Provider p = provider(chosenProv[0], baseField.getText().toString().trim());
-                cloudMsg.setText("بجيب الموديلات...");
                 new Thread(new Runnable() {
                     public void run() {
+                        // the key is read here, off the UI thread: the Keystore call does not block the screen
+                        final String key = typed.length() > 0 ? typed : KeyVault.load(MainActivity.this);
                         final Cloud.Result r = Cloud.listModels(MainActivity.this, p, key);
                         runOnUiThread(new Runnable() {
                             public void run() {
-                                if (!r.ok) { cloudMsg.setText(r.text); return; }
+                                getModels.setEnabled(true);
+                                result("هات الموديلات", r.ok ? "جاب الموديلات" : r.text);
+                                if (!r.ok) {
+                                    // the reason belongs on the card, not only in the log under it
+                                    modelLine.setText("الموديل: مفيش — " + r.text);
+                                    modelLine.setTextColor(BAD);
+                                    cloudMsg.setText(r.text);
+                                    return;
+                                }
                                 models.clear();
                                 String[] lines = r.text.split("\n");
                                 for (int i = 0; i < lines.length; i++) if (lines[i].trim().length() > 0) models.add(lines[i].trim());
@@ -498,6 +511,7 @@ public class MainActivity extends Activity {
                                 String smallest = Providers.smallest(models);
                                 for (int i = 0; i < models.size(); i++) if (models.get(i).equals(smallest)) modelAt[0] = i;
                                 modelLine.setText("الموديل: " + models.get(modelAt[0]) + "  (من " + models.size() + ")");
+                                modelLine.setTextColor(INK);
                                 getSharedPreferences("ingobia", MODE_PRIVATE).edit().putString("cloud_model", models.get(modelAt[0])).commit();
                                 cloudMsg.setText("الأصغر اتاختار لوحده — غيّره لو عايز");
                                 if (keyField.getText().toString().trim().length() > 0 && KeyVault.save(MainActivity.this, key)) {
@@ -512,16 +526,22 @@ public class MainActivity extends Activity {
         });
         tryBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                final String key = keyField.getText().toString().trim().length() > 0
-                        ? keyField.getText().toString().trim() : KeyVault.load(MainActivity.this);
+                press("جرّب");
+                tryBtn.setEnabled(false);
+                cloudMsg.setText("بيبعت للموديل…");
+                feedback("جرّب");
+                stillWorking(cloudMsg, "جرّب");
+                final String typed = keyField.getText().toString().trim();
                 final Providers.Provider p = provider(chosenProv[0], baseField.getText().toString().trim());
                 final String model = models.isEmpty() ? "" : models.get(modelAt[0]);
-                cloudMsg.setText("بجرب...");
                 new Thread(new Runnable() {
                     public void run() {
+                        final String key = typed.length() > 0 ? typed : KeyVault.load(MainActivity.this);
                         final Cloud.Result r = Cloud.chat(MainActivity.this, p, model, key, "قل: تمام");
                         runOnUiThread(new Runnable() {
                             public void run() {
+                                tryBtn.setEnabled(true);
+                                result("جرّب", r.ok ? "رد" : r.text);
                                 cloudMsg.setText(r.ok ? ("رد الموديل: " + r.text) : ("مش راضي: " + r.text));
                                 // only the outcome goes to disk: a provider's own text can echo part of the key
                                 Trail.add(MainActivity.this, "تجربة الموديل (" + p.id + "): " + (r.ok ? "نجح" : "فشل — " + r.text));
@@ -593,9 +613,9 @@ public class MainActivity extends Activity {
         } else if (Pack.ready(this) && EnginePick.WHISPER.equals(Apps.chosenEngine(this))) {
             engineLine = "بيسمع دلوقتي: محلي (ويسبر)";
         } else if (Pack.ready(this)) {
-            engineLine = "بيسمع دلوقتي: محلي (ويسبر) — حزمة فوسك مش نازلة";
+            engineLine = "بيسمع دلوقتي: محلي (ويسبر) — حزمة فوسك العربي مش نازلة";
         } else {
-            engineLine = "مفيش حزمة نازلة — نزّل حزمة عشان يسمع من غير نت";
+            engineLine = "مفيش حزمة نازلة — نزّل واحدة من الاتنين عشان يسمع من غير نت";
         }
         TextView engView = label(engineLine, 13, MUTED, false);
         engView.setPadding(0, dp(6), 0, dp(10));
@@ -614,21 +634,32 @@ public class MainActivity extends Activity {
         engCard.addView(forgetBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(8)));
 
         // the pack is only ever fetched by this button: nothing downloads on its own
-        final TextView packState = label(VoskPack.ready(this) ? "حزمة فوسك جاهزة" : "حزمة فوسك مش نازلة (104 ميجا)", 12, MUTED, false);
+        final boolean voskNow = VoskPack.readyCached(this, null);
+        final TextView packState = label(voskNow ? "حزمة فوسك العربي موجودة (104 ميجا)" : "حزمة فوسك العربي — بنشوف لو نازلة…", 12, MUTED, false);
         packState.setPadding(0, 0, 0, dp(6));
         engCard.addView(packState);
-        TextView voskBtn = label(VoskPack.ready(this) ? "امسح حزمة فوسك" : "نزّل حزمة فوسك", 14, SOFT, true);
+        TextView voskBtn = label(voskNow ? "امسح حزمة فوسك" : "نزّل حزمة فوسك", 14, SOFT, true);
         voskBtn.setGravity(Gravity.CENTER);
         voskBtn.setBackground(box(INK, 12, 0));
         voskBtn.setPadding(dp(12), dp(10), dp(12), dp(10));
         final TextView voskBtnRef = voskBtn;
+        // the answer arrives after the screen is up, so building the screen never walks the disk
+        VoskPack.warm(this, new Runnable() {
+            public void run() {
+                boolean ok = VoskPack.readyCached(MainActivity.this, null);
+                packState.setText(ok ? "حزمة فوسك العربي موجودة (104 ميجا)" : "حزمة فوسك العربي مش نازلة (104 ميجا)");
+                voskBtnRef.setText(ok ? "امسح حزمة فوسك" : "نزّل حزمة فوسك");
+                updateEngine();
+            }
+        });
         voskBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (VoskPack.ready(MainActivity.this)) {
                     Trail.add(MainActivity.this, "مسح حزمة فوسك من الزرار");
                     deleteTree(VoskPack.modelsRoot(MainActivity.this));
                     getSharedPreferences("ingobia", MODE_PRIVATE).edit().remove("vosk_model_dir").commit();
-                    packState.setText("حزمة فوسك مش نازلة (104 ميجا)");
+                    VoskPack.forget();
+                    packState.setText("حزمة فوسك العربي مش نازلة (104 ميجا)");
                     voskBtnRef.setText("نزّل حزمة فوسك");
                     return;
                 }
@@ -988,15 +1019,15 @@ public class MainActivity extends Activity {
         packBtn.setEnabled(true);
         long have = Pack.sizeOnDisk(this);
         if (Pack.ready(this)) {
-            packView.setText("الحزمة موجودة (" + (have / (1024 * 1024)) + " ميجا) — بتفضل مع تحديثات البرنامج");
-            packBtn.setText("امسح الحزمة");
+            packView.setText("موديل ويسبر موجود على التليفون (" + (have / (1024 * 1024)) + " ميجا) — بتفضل مع تحديثات البرنامج");
+            packBtn.setText("امسح موديل ويسبر");
             verifyPackQuietly();
         } else if (have > 0) {
-            packView.setText("الحزمة ناقصة: نزل " + (have / (1024 * 1024)) + " من 30.7 ميجا — التنزيل بيكمّل من نفس المكان");
+            packView.setText("موديل ويسبر ناقص: نزل " + (have / (1024 * 1024)) + " من 30.7 ميجا — التنزيل بيكمّل من نفس المكان");
             packBtn.setText("كمّل التنزيل");
         } else {
-            packView.setText("الحزمة مش موجودة (30.7 ميجا). من غيرها البرنامج بيستخدم محرك التليفون.");
-            packBtn.setText("نزّل الحزمة (30.7 ميجا)");
+            packView.setText("موديل ويسبر مش موجود (30.7 ميجا). من غيره البرنامج بيستخدم محرك التليفون.");
+            packBtn.setText("نزّل موديل ويسبر (30.7 ميجا)");
         }
     }
 
@@ -1011,13 +1042,13 @@ public class MainActivity extends Activity {
                         if (st == Pack.CORRUPT) {
                             // kept, not deleted: the file stays on the phone until he chooses to replace it
                             packView.setText("الملف موجود بس فيه مشكلة (البصمة مش مطابقة) — تقدر تنزله تاني");
-                            packBtn.setText("نزّل الحزمة تاني");
+                            packBtn.setText("نزّل موديل ويسبر تاني");
                             Trail.add(MainActivity.this, Pack.describe(MainActivity.this));
                             updateEngine();
                         } else if (st == Pack.OK) {
                             long have = Pack.sizeOnDisk(MainActivity.this);
-                            packView.setText("الحزمة موجودة وسليمة (" + (have / (1024 * 1024)) + " ميجا) — بتفضل مع تحديثات البرنامج");
-                            packBtn.setText("امسح الحزمة");
+                            packView.setText("موديل ويسبر موجود وسليم (" + (have / (1024 * 1024)) + " ميجا) — بتفضل مع تحديثات البرنامج");
+                            packBtn.setText("امسح موديل ويسبر");
                         }
                     }
                 });
@@ -1124,7 +1155,7 @@ public class MainActivity extends Activity {
                                 appendLog("الحزمة: " + message);
                                 updateEngine();
                                 refreshModelState();
-                                setStatus(ok ? "الحزمة جاهزة — هسمعك من غير نت" : message);
+                                setStatus(ok ? "موديل ويسبر جاهز — هسمعك من غير نت" : message);
                             }
                         });
                     }
@@ -1137,6 +1168,38 @@ public class MainActivity extends Activity {
 
     private static final String PREF_MODEL = "model_last";
     private static final String PREF_MODEL_TEXT = "model_last_text";
+    /** Press to feedback, and press to result: the two numbers the freeze is judged by. */
+    /** Says it is still working if the answer has not come in a few seconds, so the screen is never dead. */
+    private void stillWorking(final TextView where, final String what) {
+        final String before = where.getText().toString();
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+            public void run() {
+                String now = where.getText().toString();
+                if (now.equals(before)) {
+                    where.setText(before + " — لسه بيشتغل، استنى شوية");
+                    Trail.add(MainActivity.this, what + ": لسه بيشتغل بعد 6 ثواني");
+                }
+            }
+        }, 6000L);
+    }
+
+    private long pressedAt;
+    private void press(String what) {
+        pressedAt = System.currentTimeMillis();
+        Diagnostics.add("ui", what, "", 0, "press", what);
+    }
+    private void feedback(String what) {
+        long ms = pressedAt == 0 ? 0 : System.currentTimeMillis() - pressedAt;
+        Diagnostics.add("ui", what, "", (int) ms, "feedback", what);
+        Trail.add(this, "الضغط: " + what + " — أول رد في " + ms + " مللي");
+    }
+    private void result(String what, String line) {
+        long ms = pressedAt == 0 ? 0 : System.currentTimeMillis() - pressedAt;
+        Diagnostics.add("ui", what, line, (int) ms, "result", line);
+        Trail.add(this, "الضغط: " + what + " — النتيجة بعد " + ms + " مللي: " + line);
+        pressedAt = 0;
+    }
+
     private static final String PREF_MODEL_MS = "model_last_ms";
     private static final String PREF_MODEL_WHY = "model_last_why";
 
@@ -1146,19 +1209,19 @@ public class MainActivity extends Activity {
         String line;
         int color = INK;
         if (!Pack.ready(this)) {
-            line = "الموديل: الحزمة ناقصة";
+            line = "الموديل: موديل ويسبر مش موجود على التليفون (30.7 ميجا)";
             color = BAD;
-            if (modelBtn != null) modelBtn.setText("نزّل الحزمة الأول");
+            if (modelBtn != null) modelBtn.setText("نزّل موديل ويسبر الأول");
         } else {
             String last = getSharedPreferences("ingobia", MODE_PRIVATE).getString(PREF_MODEL, "");
             if ("ok".equals(last)) {
-                line = "الموديل: شغال";
+                line = "الموديل: موديل ويسبر شغال";
                 color = GOOD;
             } else if ("fail".equals(last)) {
-                line = "الموديل: فشل التحميل";
+                line = "الموديل: موديل ويسبر فشل تحميله";
                 color = BAD;
             } else {
-                line = "الموديل: الحزمة موجودة — ما اتجربش";
+                line = "الموديل: موديل ويسبر موجود — ما اتجربش";
             }
             if (modelBtn != null) modelBtn.setText("جرّب الموديل");
         }
@@ -1171,8 +1234,8 @@ public class MainActivity extends Activity {
     /** Feeds a short clip that ships inside the app through the same engine the microphone uses. */
     private void runModelTest() {
         if (!Pack.ready(this)) {
-            setStatus("نزّل الحزمة الأول");
-            Speak.say(this, "نزّل الحزمة الأول");
+            setStatus("نزّل موديل ويسبر الأول");
+            Speak.say(this, "نزّل موديل ويسبر الأول");
             appendLog("تجربة الموديل: الحزمة ناقصة — بوديه على التنزيل");
             if (packCardRef != null && scroll != null) {
                 final int y = packCardRef.getTop();
