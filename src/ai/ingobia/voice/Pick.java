@@ -9,8 +9,8 @@ public final class Pick {
 
     /** Below this a name is not a match at all. */
     public static final int MIN = 52;
-    /** An exact name, or the spoken word is one whole word of the name. Anything weaker is a guess. */
-    public static final int CERTAIN = 85;
+    /** An exact name, or the spoken word is one whole word of the name. A prefix is not enough. */
+    public static final int CERTAIN = 92;
     /** A runner-up this close to the best one is a real tie, not noise. */
     public static final int GAP = 10;
     /** How many names the choice screen shows. */

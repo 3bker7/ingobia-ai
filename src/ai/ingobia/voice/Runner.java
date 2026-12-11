@@ -31,11 +31,16 @@ public final class Runner {
         boolean ok = res != null && res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
         // only the command that asked with this exact code, and only if it is still fresh
         Ask.Req waiting = Ask.take(req);
+        boolean expired = Ask.lastExpired();
         if (!ok) {
             Speak.say(ctx, "من غير الاذن مش هينفع");
             return;
         }
-        if (waiting == null) return;   // an answer to something that is no longer waiting: run nothing
+        if (waiting == null) {
+            // an answer to something that is no longer waiting runs nothing, and says so when it went stale
+            if (expired) Speak.say(ctx, "الأمر فات — قوله تاني");
+            return;
+        }
         if (waiting.sink instanceof Sink) execute(ctx, waiting.cmd, (Sink) waiting.sink);
     }
 
@@ -160,8 +165,8 @@ public final class Runner {
             if (text != null) i.putExtra(ChooseContact.EXTRA_TEXT, text);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.startActivity(i);
+            // the screen says it once; speaking here too made two voices talk over each other
             sink.say(n == 1 ? "أكد الاسم" : "مين فيهم؟");
-            Speak.say(ctx, n == 1 ? "أكد الاسم" : "مين فيهم؟");
         } catch (Throwable t) {
             sink.say("مش قادر أفتح شاشة الأسماء");
             Speak.say(ctx, "مش قادر أفتح شاشة الأسماء");
@@ -188,9 +193,7 @@ public final class Runner {
             sink.say(r.message);
             sink.log(r.message);
             if (r.code == Media.NEEDS_PICK) {
-                MainActivity act = MainActivity.live;
-                if (act != null) act.askMusicApp(name);
-                else Speak.say(ctx, "افتح البرنامج واختار برنامج الأغاني");
+                ChooseApp.ask(ctx, name, sink);
                 return;
             }
             if (r.code == Media.OK) Speak.say(ctx, r.message);

@@ -60,7 +60,7 @@ public class PipelineTest {
         pick("exact beats a close second", 100, 62, false);
         pick("exact vs word match", 100, 92, true);
         pick("one whole word of the name", 92, 0, false);
-        pick("one prefix and nobody else", 85, 0, false);
+        pick("one prefix and nobody else", 85, 0, true);
         pick("contains only", 70, 0, true);
         pick("fuzzy only", 58, 0, true);
         pick("nothing", 40, 0, true);
@@ -96,6 +96,9 @@ public class PipelineTest {
         ok(Ask.take(52) != null, "the newer request answers");
         Ask.putAt(c, "sink-A", 51, System.currentTimeMillis() - Ask.TTL_MS - 1);
         ok(Ask.take(51) == null, "an answer that comes too late runs nothing");
+        ok(Ask.lastExpired(), "a late answer is known to be late, so it can be said out loud");
+        Ask.put(c, "sink-A", 51);
+        ok(Ask.take(51) != null && !Ask.lastExpired(), "a fresh answer is not called late");
         Ask.clear();
         ok(Ask.take(51) == null, "nothing waiting runs nothing");
 

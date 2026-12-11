@@ -19,6 +19,7 @@ public final class Ask {
     }
 
     private static Req pending;
+    private static boolean lastExpired;
 
     private Ask() { }
 
@@ -34,13 +35,20 @@ public final class Ask {
 
     /** Takes the waiting command only if this answer is for it and it has not gone stale. */
     public static synchronized Req take(int code) {
+        lastExpired = false;
         Req r = pending;
         if (r == null) return null;
         if (r.code != code) return null;                 // an answer for a different request
         pending = null;
-        if (System.currentTimeMillis() - r.at > TTL_MS) return null;
+        if (System.currentTimeMillis() - r.at > TTL_MS) {
+            lastExpired = true;                          // so the owner is told the command was dropped
+            return null;
+        }
         return r;
     }
+
+    /** True when the last take() threw away a request that had waited too long. */
+    public static synchronized boolean lastExpired() { return lastExpired; }
 
     public static synchronized void clear() { pending = null; }
 
