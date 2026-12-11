@@ -15,7 +15,7 @@ public final class Plan {
         public final String name;     // the contact or app name from his phone
         public final String number;   // the number, when it is a call
         public final String line;     // the Arabic sentence shown on the confirmation screen
-        Step(Action a, String name, String number, String line) {
+        public Step(Action a, String name, String number, String line) {
             this.action = a; this.name = name; this.number = number; this.line = line;
         }
     }

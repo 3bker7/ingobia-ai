@@ -49,7 +49,7 @@
         </activity>
 
         <activity
-            android:name=".ConfirmAction"
+            android:name=".ConfirmPlan"
             android:exported="false"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Material.Light.NoActionBar" />
