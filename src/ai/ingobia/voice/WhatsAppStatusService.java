@@ -360,6 +360,8 @@ public class WhatsAppStatusService extends AccessibilityService {
         exploreState = new Explorer.State();
         exploreState.startedAt = System.currentTimeMillis();
         Notice.plain(Explorer.startLine(appName), 0);
+        // said out loud as well as shown, because the first walk on his phone is the first walk ever
+        Speak.say(this, "بتعلم " + (appName == null ? "البرنامج ده" : appName) + " — أول مرة بس");
         Trail.add(this, "التعلم الذاتي بدأ: " + explorePkg + " → " + exploreDest);
         handler.post(new Runnable() { public void run() { exploreTick(appName, cb); } });
     }
@@ -388,6 +390,7 @@ public class WhatsAppStatusService extends AccessibilityService {
         if (d.code == Explorer.STOP) {
             exploring = false;
             Notice.result(Explorer.finishLine(exploreState.taps, false) + " — " + d.say);
+            Speak.say(this, Explorer.finishLine(exploreState.taps, false));
             Trail.add(this, "التعلم الذاتي وقف: " + d.code_en + " — " + d.say);
             cb.onDone(false, d.say);
             return;
@@ -415,6 +418,7 @@ public class WhatsAppStatusService extends AccessibilityService {
         if (found || exploreState.taps >= Explore.MAX_TAPS) {
             exploring = false;
             Notice.result(Explorer.finishLine(exploreState.taps, found));
+            Speak.say(this, Explorer.finishLine(exploreState.taps, found));
             Trail.add(this, "التعلم الذاتي خلص: " + exploreState.taps + " ضغطة، "
                     + (found ? "وصل" : "مش لاقي"));
             cb.onDone(found, Explorer.finishLine(exploreState.taps, found));
