@@ -293,6 +293,165 @@ public class WhatsAppStatusService extends AccessibilityService {
      * Walks toward one goal in one app, deciding through Walk on every tick: settle, press, retry, or stop
      * and offer him the choices. It never stops silently: every ending goes through the callback with words.
      */
+    // ---- the self-explorer: it opens nothing itself yet, but once an app is in front and it has no map,
+    // it reads the screen, presses only what the safety gate allows, and records what it learned ----
+
+    private boolean exploring;
+    private Explorer.State exploreState;
+    private String explorePkg = "", exploreDest = "";
+
+    /** On by default, and one switch turns it off completely. */
+    public static boolean selfExploreOn(android.content.Context c) {
+        return c.getSharedPreferences("ingobia", android.content.Context.MODE_PRIVATE)
+                .getBoolean("self_explore", true);
+    }
+
+    public static boolean exploring() { return live != null && live.exploring; }
+
+    /** Stops a walk in progress. Reachable from the notification and from the settings switch. */
+    public static void stopExplore() {
+        WhatsAppStatusService s = live;
+        if (s == null || !s.exploring) return;
+        s.exploring = false;
+        s.handler.removeCallbacksAndMessages(null);
+        Notice.result("وقفت التعلم");
+        Trail.add(s, "التعلم الذاتي اتوقف بأمر من المستخدم");
+    }
+
+    /**
+     * Explores one app toward one destination, inside the bounds: eight taps, depth three, forty-five
+     * seconds, only the closed vocabulary, never a type or a send. Every tap is written to the log with
+     * the label it pressed, so a wrong step is visible afterwards.
+     */
+    public void selfExplore(final String pkg, final String appName, final String dest, final Callback cb) {
+        if (exploring || walking) { cb.onDone(false, "فيه حاجة شغالة بالفعل"); return; }
+        if (!selfExploreOn(this)) { cb.onDone(false, "التعلم لوحده مقفول من الإعدادات"); return; }
+        exploring = true;
+        explorePkg = pkg == null ? "" : pkg;
+        exploreDest = dest == null ? "" : dest;
+        exploreState = new Explorer.State();
+        exploreState.startedAt = System.currentTimeMillis();
+        Notice.plain(Explorer.startLine(appName), 0);
+        Trail.add(this, "التعلم الذاتي بدأ: " + explorePkg + " → " + exploreDest);
+        handler.post(new Runnable() { public void run() { exploreTick(appName, cb); } });
+    }
+
+    private void exploreTick(final String appName, final Callback cb) {
+        if (!exploring) return;
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) {
+            handler.postDelayed(new Runnable() { public void run() { exploreTick(appName, cb); } }, 400);
+            return;
+        }
+        String pkg = root.getPackageName() == null ? "" : root.getPackageName().toString();
+        java.util.List<MapBuild.Captured> captured = new java.util.ArrayList<MapBuild.Captured>();
+        collect(root, captured, 0);
+        // the same privacy path as a manual capture: passwords dropped, hints only, three-node floor
+        AppMap.Screen screen = MapBuild.screen(pkg, "", captured);
+        if (screen != null) Maps.save(this, screen);
+        java.util.List<AppMap.Node> asNodes = new java.util.ArrayList<AppMap.Node>();
+        for (int i = 0; i < captured.size(); i++) {
+            MapBuild.Captured c = captured.get(i);
+            asNodes.add(new AppMap.Node(c.label, c.id, c.kind, ""));
+        }
+        String sig = screen != null ? screen.signature : Signature.of(pkg, Signature.anchors(asNodes));
+        Explorer.Decision d = Explorer.next(exploreState, new Explorer.Frame(pkg, sig, gateNodes(root)),
+                exploreDest, explorePkg, false, System.currentTimeMillis());
+        if (d.code == Explorer.STOP) {
+            exploring = false;
+            Notice.result(Explorer.finishLine(exploreState.taps, false) + " — " + d.say);
+            Trail.add(this, "التعلم الذاتي وقف: " + d.code_en + " — " + d.say);
+            cb.onDone(false, d.say);
+            return;
+        }
+        if (!d.pressing()) {
+            handler.postDelayed(new Runnable() { public void run() { exploreTick(appName, cb); } }, 300);
+            return;
+        }
+        AccessibilityNodeInfo target = findForPress(root, d.node);
+        if (target == null) {
+            exploring = false;
+            Notice.result("وقفت التعلم: الزرار مش موجود دلوقتي");
+            Trail.add(this, "التعلم الذاتي: الزرار «" + d.node.label + "» مش موجود");
+            cb.onDone(false, "مش لاقي الزرار");
+            return;
+        }
+        boolean pressed = target.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+        exploreState.taps++;
+        exploreState.depth++;
+        exploreState.visited.add(sig);
+        // every tap is on the record, with the label it pressed, so a wrong step is visible afterwards
+        Trail.add(this, "التعلم: ضغطة " + exploreState.taps + " على «" + d.node.label + "» (" + d.node.id + ")"
+                + (pressed ? "" : " — التنفيذ رجع فشل"));
+        boolean found = "PRESS_DESTINATION".equals(d.code_en);
+        if (found || exploreState.taps >= Explore.MAX_TAPS) {
+            exploring = false;
+            Notice.result(Explorer.finishLine(exploreState.taps, found));
+            Trail.add(this, "التعلم الذاتي خلص: " + exploreState.taps + " ضغطة، "
+                    + (found ? "وصل" : "مش لاقي"));
+            cb.onDone(found, Explorer.finishLine(exploreState.taps, found));
+            return;
+        }
+        handler.postDelayed(new Runnable() { public void run() { exploreTick(appName, cb); } }, Walk.SETTLE_MS);
+    }
+
+    /** The nodes on this screen as the safety gate sees them. Passwords are never included at all. */
+    private java.util.List<SafetyGate.Node> gateNodes(AccessibilityNodeInfo root) {
+        java.util.List<SafetyGate.Node> out = new java.util.ArrayList<SafetyGate.Node>();
+        collectForGate(root, out, 0);
+        return out;
+    }
+
+    private void collectForGate(AccessibilityNodeInfo n, java.util.List<SafetyGate.Node> out, int depth) {
+        if (n == null || depth > 25 || out.size() >= MapBuild.MAX_LABELS_PER_SCREEN) return;
+        boolean secret = false;
+        try { secret = n.isPassword(); } catch (Throwable ignored) { }
+        if (secret) return;
+        String label = "";
+        try { if (n.getText() != null) label = String.valueOf(n.getText()); } catch (Throwable ignored) { }
+        if (label.length() == 0) {
+            try { if (n.getContentDescription() != null) label = String.valueOf(n.getContentDescription()); } catch (Throwable ignored) { }
+        }
+        String desc = "";
+        try { if (n.getContentDescription() != null) desc = String.valueOf(n.getContentDescription()); } catch (Throwable ignored) { }
+        String id = "";
+        try { id = n.getViewIdResourceName() == null ? "" : n.getViewIdResourceName(); } catch (Throwable ignored) { }
+        String cls = "";
+        try { cls = n.getClassName() == null ? "" : n.getClassName().toString(); } catch (Throwable ignored) { }
+        boolean clickable = false, editable = false, enabled = true, visible = true;
+        try { clickable = n.isClickable(); } catch (Throwable ignored) { }
+        try { editable = n.isEditable(); } catch (Throwable ignored) { }
+        try { enabled = n.isEnabled(); } catch (Throwable ignored) { }
+        try { visible = n.isVisibleToUser(); } catch (Throwable ignored) { }
+        if (clickable || editable) {
+            SafetyGate.Node g = new SafetyGate.Node();
+            g.id = id;
+            g.label = label;
+            g.desc = desc;
+            g.cls = cls;
+            g.clickable = clickable;
+            g.editable = editable;
+            g.enabled = enabled;
+            g.visible = visible;
+            // the navigation score for this first version is the closed vocabulary itself: a safe word is
+            // a hundred, anything else zero, so the gate's threshold cannot be met by a word it does not know
+            g.navScore = Explore.mayPress("CLICK", label) ? 100 : 0;
+            out.add(g);
+        }
+        for (int i = 0; i < n.getChildCount(); i++) collectForGate(n.getChild(i), out, depth + 1);
+    }
+
+    /** The live node behind a gate node: the id is tried first, the label second, never a coordinate. */
+    private AccessibilityNodeInfo findForPress(AccessibilityNodeInfo root, SafetyGate.Node want) {
+        if (want == null) return null;
+        if (want.id != null && want.id.length() > 0) {
+            java.util.List<AccessibilityNodeInfo> byId = null;
+            try { byId = root.findAccessibilityNodeInfosByViewId(want.id); } catch (Throwable ignored) { }
+            if (byId != null && byId.size() == 1) return byId.get(0);
+        }
+        return want.label.length() == 0 ? null : findOne(root, want.label);
+    }
+
     public void walk(final String pkg, final String goal, final String said, final Callback cb) {
         if (walking) { cb.onDone(false, "فيه مشية شغالة بالفعل"); return; }
         walking = true;

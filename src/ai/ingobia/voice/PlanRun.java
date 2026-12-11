@@ -165,6 +165,28 @@ public final class PlanRun {
         t.start();
     }
 
+    /**
+     * Starts the self-explorer toward «search» in this app, and waits for it. True when it finished cleanly,
+     * which means the way in is now learned; the search itself is then his next request, never typed here.
+     */
+    private static boolean learnWayIn(Context c, String appName) {
+        WhatsAppStatusService svc = WhatsAppStatusService.instance();
+        if (svc == null || !WhatsAppStatusService.selfExploreOn(c)) return false;
+        AppIndex.Hit h = AppIndex.hitFor(c, appName, appName);
+        if (h == null || h.intent == null || h.intent.getComponent() == null) return false;
+        final String pkg = h.intent.getComponent().getPackageName();
+        if (pkg == null || pkg.length() == 0) return false;
+        final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        final boolean[] ok = {false};
+        svc.selfExplore(pkg, appName, Dest.SEARCH, new WhatsAppStatusService.Callback() {
+            public void onStep(String message) { }
+            public void onDone(boolean good, String message) { ok[0] = good; latch.countDown(); }
+        });
+        try { latch.await(20, java.util.concurrent.TimeUnit.SECONDS); }
+        catch (InterruptedException e) { return false; }
+        return ok[0];
+    }
+
     /** One step. Null when it happened, otherwise the Arabic reason it did not. */
     private static String one(Context c, Plan.Step s) {
         Action a = s.action;
@@ -226,7 +248,12 @@ public final class PlanRun {
         }
         if (Action.SEARCH.equals(a.verb)) {
             Media.Result r = Media.searchIn(c, s.name, a.arg(0));
-            return r.code == Media.OK ? null : "مش قادر أدور جواه";
+            if (r.code == Media.OK) return null;
+            // the deep link did not work. If the app is the one in front, let it learn the way in once,
+            // inside its bounds: this is the only place the self-explorer is ever started, and only
+            // because he asked for something inside this app.
+            if (learnWayIn(c, s.name)) return null;
+            return "مش قادر أدور جواه";
         }
         return "خطوة مش معروفة";
     }

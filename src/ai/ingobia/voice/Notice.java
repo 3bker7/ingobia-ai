@@ -42,6 +42,9 @@ public final class Notice {
 
     public static void waiting() { show(WAITING, 0); }
 
+    /** A line shown exactly as written, for the sentences that are already a whole sentence. */
+    public static void plain(String text, long hideAfterMs) { show(oneLine(text), hideAfterMs); }
+
     public static void result(String text) { show(resultLine(text), RESULT_MS); }
 
     public static void failed(String text) { show(failLine(text), FAIL_MS); }

@@ -1290,6 +1290,25 @@ public class MainActivity extends Activity {
         });
         card.addView(floatBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(8)));
 
+        final TextView selfLine = label(WhatsAppStatusService.selfExploreOn(this)
+                ? "يتعلم البرامج لوحده: شغال" : "يتعلم البرامج لوحده: مقفول", 12, MUTED, false);
+        selfLine.setPadding(0, dp(6), 0, dp(6));
+        TextView selfBtn = label("علّم البرامج لوحده: شغّل/اقفل", 13, SOFT, true);
+        selfBtn.setGravity(Gravity.CENTER);
+        selfBtn.setBackground(box(INK, 12, 0));
+        selfBtn.setPadding(dp(12), dp(11), dp(12), dp(11));
+        selfBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean now = !WhatsAppStatusService.selfExploreOn(MainActivity.this);
+                getSharedPreferences("ingobia", MODE_PRIVATE).edit().putBoolean("self_explore", now).commit();
+                if (!now) WhatsAppStatusService.stopExplore();     // the switch is also the stop
+                selfLine.setText(now ? "يتعلم البرامج لوحده: شغال" : "يتعلم البرامج لوحده: مقفول");
+                setStatus(now ? "هيتعلم البرامج لوحده لما تحتاجها" : "التعلم لوحده اتقفل — هيفضل يعمل اللي اتعلمه بس");
+            }
+        });
+        card.addView(selfBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(8)));
+        card.addView(selfLine);
+
         TextView learned = label("الشاشات اللي اتعلمتها", 13, SOFT, true);
         learned.setGravity(Gravity.CENTER);
         learned.setBackground(box(INK, 12, 0));
