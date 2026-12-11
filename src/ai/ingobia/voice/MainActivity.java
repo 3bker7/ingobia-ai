@@ -399,6 +399,178 @@ public class MainActivity extends Activity {
         root.addView(modelCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
         refreshModelState();
 
+        // ---- cloud key box: his own API key, his own model, nothing automatic
+        LinearLayout cloudCard = new LinearLayout(this);
+        cloudCard.setOrientation(LinearLayout.VERTICAL);
+        cloudCard.setBackground(box(SOFT, 20, LINE));
+        cloudCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+        cloudCard.addView(label("موديل بمفتاحك", 14, INK, true));
+        final TextView cloudMsg = label(KeyVault.has(this) ? "فيه مفتاح متخزن مشفر" : "مفيش مفتاح", 12, MUTED, false);
+        cloudMsg.setPadding(0, dp(4), 0, dp(8));
+        cloudCard.addView(cloudMsg);
+
+        LinearLayout provRow = new LinearLayout(this);
+        provRow.setOrientation(LinearLayout.HORIZONTAL);
+        final java.util.List<TextView> provBtns = new java.util.ArrayList<TextView>();
+        final java.util.List<String> provIds = java.util.Arrays.asList("gemini", "groq", "nvidia", "custom");
+        final java.util.List<String> provNames = java.util.Arrays.asList("Gemini", "Groq", "Nvidia", "آخر");
+        final String[] chosenProv = {getSharedPreferences("ingobia", MODE_PRIVATE).getString("cloud_provider", "groq")};
+        for (int i = 0; i < provIds.size(); i++) {
+            final String id = provIds.get(i);
+            TextView b = label(provNames.get(i), 12, SOFT, true);
+            b.setGravity(Gravity.CENTER);
+            b.setPadding(dp(10), dp(8), dp(10), dp(8));
+            b.setBackground(box(id.equals(chosenProv[0]) ? INK : 0x00000000, 10, id.equals(chosenProv[0]) ? 0 : LINE));
+            b.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    chosenProv[0] = id;
+                    getSharedPreferences("ingobia", MODE_PRIVATE).edit().putString("cloud_provider", id).commit();
+                    for (int j = 0; j < provBtns.size(); j++) {
+                        boolean on = provIds.get(j).equals(id);
+                        provBtns.get(j).setBackground(box(on ? INK : 0x00000000, 10, on ? 0 : LINE));
+                        provBtns.get(j).setTextColor(on ? SOFT : MUTED);
+                    }
+                    cloudMsg.setText("الشركة: " + provNames.get(provIds.indexOf(id)) + (id.equals("custom") ? " — اكتب العنوان كامل" : ""));
+                }
+            });
+            provBtns.add(b);
+            LinearLayout.LayoutParams lpB = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lpB.setMargins(dp(3), 0, dp(3), 0);
+            provRow.addView(b, lpB);
+        }
+        cloudCard.addView(provRow, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
+
+        final android.widget.EditText keyField = new android.widget.EditText(this);
+        keyField.setHint("الزق المفتاح هنا");
+        keyField.setTextSize(12);
+        keyField.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        keyField.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
+        cloudCard.addView(keyField, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(8)));
+
+        final android.widget.EditText baseField = new android.widget.EditText(this);
+        baseField.setHint("عنوان OpenAI-compatible (اختياري)");
+        baseField.setTextSize(12);
+        cloudCard.addView(baseField, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(6)));
+
+        final java.util.List<String> models = new java.util.ArrayList<String>();
+        final int[] modelAt = {0};
+        final TextView modelLine = label("الموديل: -", 12, MUTED, false);
+        modelLine.setPadding(0, dp(8), 0, dp(6));
+        cloudCard.addView(modelLine);
+
+        LinearLayout cloudRow = new LinearLayout(this);
+        cloudRow.setOrientation(LinearLayout.HORIZONTAL);
+        TextView getModels = label("هات الموديلات", 13, SOFT, true);
+        TextView tryBtn = label("جرّب", 13, SOFT, true);
+        TextView nextModel = label("غيّر الموديل", 13, SOFT, true);
+        TextView wipeKey = label("امسح المفتاح", 13, SOFT, true);
+        TextView[] btns = {getModels, tryBtn, nextModel, wipeKey};
+        for (int i = 0; i < btns.length; i++) {
+            btns[i].setGravity(Gravity.CENTER);
+            btns[i].setBackground(box(INK, 10, 0));
+            btns[i].setPadding(dp(8), dp(9), dp(8), dp(9));
+            LinearLayout.LayoutParams lpB = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lpB.setMargins(dp(3), 0, dp(3), 0);
+            cloudRow.addView(btns[i], lpB);
+        }
+        cloudCard.addView(cloudRow);
+
+        getModels.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                final String key = keyField.getText().toString().trim().length() > 0
+                        ? keyField.getText().toString().trim() : KeyVault.load(MainActivity.this);
+                final Providers.Provider p = provider(chosenProv[0], baseField.getText().toString().trim());
+                cloudMsg.setText("بجيب الموديلات...");
+                new Thread(new Runnable() {
+                    public void run() {
+                        final Cloud.Result r = Cloud.listModels(MainActivity.this, p, key);
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                if (!r.ok) { cloudMsg.setText(r.text); return; }
+                                models.clear();
+                                String[] lines = r.text.split("\n");
+                                for (int i = 0; i < lines.length; i++) if (lines[i].trim().length() > 0) models.add(lines[i].trim());
+                                modelAt[0] = 0;
+                                String smallest = Providers.smallest(models);
+                                for (int i = 0; i < models.size(); i++) if (models.get(i).equals(smallest)) modelAt[0] = i;
+                                modelLine.setText("الموديل: " + models.get(modelAt[0]) + "  (من " + models.size() + ")");
+                                cloudMsg.setText("الأصغر اتاختار لوحده — غيّره لو عايز");
+                                if (keyField.getText().toString().trim().length() > 0 && KeyVault.save(MainActivity.this, key)) {
+                                    keyField.setText("");
+                                    cloudMsg.setText(cloudMsg.getText() + " · المفتاح اتخزن مشفر");
+                                }
+                            }
+                        });
+                    }
+                }).start();
+            }
+        });
+        tryBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                final String key = keyField.getText().toString().trim().length() > 0
+                        ? keyField.getText().toString().trim() : KeyVault.load(MainActivity.this);
+                final Providers.Provider p = provider(chosenProv[0], baseField.getText().toString().trim());
+                final String model = models.isEmpty() ? "" : models.get(modelAt[0]);
+                cloudMsg.setText("بجرب...");
+                new Thread(new Runnable() {
+                    public void run() {
+                        final Cloud.Result r = Cloud.chat(MainActivity.this, p, model, key, "قل: تمام");
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                cloudMsg.setText(r.ok ? ("رد الموديل: " + r.text) : ("مش راضي: " + r.text));
+                                Trail.add(MainActivity.this, "تجربة الموديل (" + p.id + "/" + model + "): " + (r.ok ? r.text : r.text));
+                            }
+                        });
+                    }
+                }).start();
+            }
+        });
+        nextModel.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (models.isEmpty()) { cloudMsg.setText("هات الموديلات الأول"); return; }
+                modelAt[0] = (modelAt[0] + 1) % models.size();
+                modelLine.setText("الموديل: " + models.get(modelAt[0]));
+            }
+        });
+        wipeKey.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                KeyVault.clear(MainActivity.this);
+                keyField.setText("");
+                cloudMsg.setText("المفتاح اتمسح");
+                Trail.add(MainActivity.this, "المستخدم مسح مفتاح الـAPI");
+            }
+        });
+        root.addView(cloudCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
+
+        // ---- self test: proves the chain and leaves a playable recording
+        LinearLayout testCard = new LinearLayout(this);
+        testCard.setOrientation(LinearLayout.VERTICAL);
+        testCard.setBackground(box(SOFT, 20, LINE));
+        testCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+        testCard.addView(label("اختبر المسار كامل", 14, INK, true));
+        final TextView testOut = label("دوس واتكلم: بيسمع، بيسجل الملف، ويقول هيتنفذ إيه", 12, MUTED, false);
+        testOut.setPadding(0, dp(6), 0, dp(8));
+        testCard.addView(testOut);
+        TextView testBtn = label("ابدأ الاختبار", 14, SOFT, true);
+        testBtn.setGravity(Gravity.CENTER);
+        testBtn.setBackground(box(INK, 12, 0));
+        testBtn.setPadding(dp(12), dp(10), dp(12), dp(10));
+        testBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                testOut.setText("بسمع...");
+                SelfTest.run(MainActivity.this, "", new SelfTest.Report() {
+                    public void onStep(final String line) {
+                        runOnUiThread(new Runnable() { public void run() { testOut.setText(testOut.getText() + "\n" + line); } });
+                    }
+                    public void onDone(final String line) {
+                        runOnUiThread(new Runnable() { public void run() { testOut.setText(testOut.getText() + "\n" + line); } });
+                    }
+                });
+            }
+        });
+        testCard.addView(testBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
+        root.addView(testCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
+
         // engine card: what would listen right now, and the learned names he can clear
         LinearLayout engCard = new LinearLayout(this);
         engCard.setOrientation(LinearLayout.VERTICAL);
@@ -864,6 +1036,16 @@ public class MainActivity extends Activity {
             appendLog("خطأ في زرار الحزمة: " + m);
             setStatus("زرار الحزمة وقع — " + m);
         }
+    }
+
+    /** The provider the buttons and the base field describe right now. */
+    private static Providers.Provider provider(String id, String base) {
+        if ("custom".equals(id) && base != null && base.trim().length() > 0) {
+            String b = base.trim();
+            while (b.endsWith("/")) b = b.substring(0, b.length() - 1);
+            return new Providers.Provider("custom", "آخر", b, "openai", true);
+        }
+        return Providers.byId(id);
     }
 
     /** Deletes a folder and everything under it. Used only by the button that says it will. */

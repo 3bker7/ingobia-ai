@@ -1,0 +1,195 @@
+package ai.ingobia.voice;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The cloud providers Ahmed named, described as data: where the model list lives, where the chat lives,
+ * and how the answer comes back. All of them speak the OpenAI chat shape, which is why one client covers
+ * all four. Nothing here sends anything or holds a key: these are the rules, tested off the device.
+ */
+public final class Providers {
+
+    /** "openai" = GET /models with a Bearer key; "gemini" = GET /v1beta/models?key=… on Google's own API. */
+    public static final class Provider {
+        public final String id;
+        public final String label;
+        public final String base;
+        public final String modelsStyle;
+        public final boolean custom;
+        Provider(String id, String label, String base, String modelsStyle, boolean custom) {
+            this.id = id; this.label = label; this.base = base; this.modelsStyle = modelsStyle; this.custom = custom;
+        }
+        public String modelsUrl() {
+            if ("gemini".equals(modelsStyle)) return base + "/models";
+            return base + "/models";
+        }
+        public String chatUrl() { return base + "/chat/completions"; }
+    }
+
+    public static final Provider GEMINI = new Provider("gemini", "Gemini",
+            "https://generativelanguage.googleapis.com/v1beta/openai", "gemini", false);
+    public static final Provider GROQ = new Provider("groq", "Groq",
+            "https://api.groq.com/openai/v1", "openai", false);
+    public static final Provider NVIDIA = new Provider("nvidia", "Nvidia",
+            "https://integrate.api.nvidia.com/v1", "openai", false);
+    public static final Provider CUSTOM = new Provider("custom", "آخر (OpenAI-compatible)",
+            "", "openai", true);
+
+    private Providers() { }
+
+    public static List<Provider> all() {
+        List<Provider> out = new ArrayList<Provider>();
+        out.add(GEMINI);
+        out.add(GROQ);
+        out.add(NVIDIA);
+        out.add(CUSTOM);
+        return out;
+    }
+
+    public static Provider byId(String id) {
+        for (int i = 0; i < all().size(); i++) if (all().get(i).id.equals(id)) return all().get(i);
+        return GROQ;
+    }
+
+    /** Nothing is sent without a key: this is checked before any request is built. */
+    public static boolean canCall(String key) {
+        return key != null && key.trim().length() >= 8;
+    }
+
+    /**
+     * The smallest model of the list, because that is what he asked for: a cheap default he can change.
+     * Names carry the size hints; when nothing hints, the shortest id wins.
+     */
+    public static String smallest(List<String> ids) {
+        List<String> usable = new ArrayList<String>();
+        for (int i = 0; i < ids.size(); i++) {
+            String id = ids.get(i);
+            if (id == null || id.trim().length() == 0) continue;
+            String low = id.toLowerCase();
+            if (low.contains("embed") || low.contains("rerank") || low.contains("guard")
+                    || low.contains("whisper") || low.contains("tts") || low.contains("moderation")) continue;
+            usable.add(id);
+        }
+        if (usable.isEmpty()) usable.addAll(ids);
+        String best = "";
+        int bestScore = Integer.MAX_VALUE;
+        for (int i = 0; i < usable.size(); i++) {
+            String id = usable.get(i);
+            int score = hintScore(id.toLowerCase());
+            if (score < bestScore
+                    || (score == bestScore && (best.length() == 0 || id.length() < best.length()))
+                    || (score == bestScore && id.length() == best.length() && id.compareTo(best) < 0)) {
+                bestScore = score;
+                best = id;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Lower is smaller. The hints are read as whole words, because «gemini» is not a «mini» model,
+     * and an unknown name lands in the middle so any hinted one beats it.
+     */
+    static int hintScore(String low) {
+        String[] tokens = low.split("[^a-z0-9]+");
+        int best = 12;
+        for (int i = 0; i < tokens.length; i++) {
+            String t = tokens[i];
+            int score = 12;
+            if (t.equals("nano")) score = 1;
+            else if (t.equals("mini")) score = 2;
+            else if (t.equals("small")) score = 3;
+            else if (t.equals("lite")) score = 4;
+            else if (t.equals("flash")) score = 5;
+            else if (t.equals("instant")) score = 6;
+            else if (t.matches("\\d+b")) {
+                int n = Integer.parseInt(t.substring(0, t.length() - 1));
+                score = n <= 8 ? 7 : n <= 12 ? 9 : n <= 32 ? 11 : n <= 72 ? 20 : 30;
+            }
+            if (score < best) best = score;
+        }
+        return best;
+    }
+
+    /** The body for one tiny chat call. One user message, no history, nothing hidden. */
+    public static String chatBody(String model, String prompt) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("{\"model\":\"").append(esc(model)).append("\",\"messages\":[{\"role\":\"user\",\"content\":\"")
+          .append(esc(prompt)).append("\"}],\"max_tokens\":64,\"temperature\":0.2}");
+        return sb.toString();
+    }
+
+    /** choices[0].message.content, or "" when the answer is shaped differently. */
+    public static String replyText(String json) {
+        Object root = Json.parse(json);
+        List<Object> choices = Json.arr(Json.obj(root).get("choices"));
+        if (choices.isEmpty()) return "";
+        Object first = choices.get(0);
+        Object message = Json.obj(first).get("message");
+        String text = Json.str(message, "content", "");
+        if (text.length() == 0) text = Json.str(first, "text", "");
+        return Grammar.clean(text);
+    }
+
+    /** The model ids out of a list answer, whichever of the two shapes came back. */
+    public static List<String> modelIds(String json, String style) {
+        List<String> out = new ArrayList<String>();
+        Object root = Json.parse(json);
+        if ("gemini".equals(style)) {
+            List<Object> models = Json.arr(Json.obj(root).get("models"));
+            for (int i = 0; i < models.size(); i++) {
+                String name = Json.str(models.get(i), "name", "");
+                if (name.startsWith("models/")) name = name.substring("models/".length());
+                if (name.length() > 0) out.add(name);
+            }
+            return out;
+        }
+        List<Object> data = Json.arr(Json.obj(root).get("data"));
+        for (int i = 0; i < data.size(); i++) {
+            String id = Json.str(data.get(i), "id", "");
+            if (id.length() > 0) out.add(id);
+        }
+        return out;
+    }
+
+    /** What the owner reads when a call fails: the reason in his words, never a stack trace. */
+    public static String errorText(int code, String body) {
+        String detail = "";
+        try {
+            Object root = Json.parse(body);
+            // Gemini's OpenAI-compatible layer answers errors inside a one-item array
+            if (root instanceof List) {
+                List<Object> list = Json.arr(root);
+                root = list.isEmpty() ? null : list.get(0);
+            }
+            Object err = Json.obj(root).get("error");
+            if (err instanceof String) detail = (String) err;
+            else if (err != null) detail = Json.str(err, "message", "");
+            if (detail.length() == 0) detail = Json.str(root, "message", "");
+        } catch (Throwable ignored) { }
+        String low = detail.toLowerCase();
+        boolean keyProblem = low.contains("api key") || low.contains("api_key") || low.contains("authoriz")
+                || low.contains("unauthorized") || low.contains("invalid key");
+        if (code == 401 || code == 403 || keyProblem) return "المفتاح مرفوض — اتأكد إنه صح وإنه للحساب ده";
+        if (code == 404) return "الموديل أو العنوان مش موجود — جرّب موديل تاني";
+        if (code == 429) return "وصلت حد الاستخدام — استنى شوية";
+        if (code >= 500) return "السيرفر عنده مشكلة — جرّب بعد شوية";
+        if (code == 0) return detail.length() > 0 ? detail : "مفيش نت";
+        return detail.length() > 0 ? ("مش راضي: " + detail) : ("مش راضي (" + code + ")");
+    }
+
+    static String esc(String s) {
+        if (s == null) return "";
+        StringBuilder sb = new StringBuilder(s.length() + 8);
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '"' || c == '\\') sb.append('\\').append(c);
+            else if (c == '\n') sb.append("\\n");
+            else if (c == '\r') sb.append("\\r");
+            else if (c == '\t') sb.append("\\t");
+            else sb.append(c);
+        }
+        return sb.toString();
+    }
+}

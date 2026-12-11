@@ -1,0 +1,108 @@
+package ai.ingobia.voice;
+
+import android.content.Context;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.List;
+
+/**
+ * One client for the owner's own cloud key: fetch the model list, and send one tiny message.
+ * Every call is started by a button he pressed. Nothing here runs on a timer, at startup, or by itself,
+ * and nothing is sent when the phone has no network or no key: it says so and the local engine stays.
+ */
+public final class Cloud {
+
+    public static final class Result {
+        public final boolean ok;
+        public final String text;
+        public Result(boolean ok, String text) { this.ok = ok; this.text = text; }
+    }
+
+    private Cloud() { }
+
+    /** The provider's models, newest answer only. Needs a key and a network, and says so when either is missing. */
+    public static Result listModels(Context c, Providers.Provider p, String key) {
+        if (!Providers.canCall(key)) return new Result(false, "مفيش مفتاح — الزق مفتاح الأول");
+        if (!Net.online(c)) return new Result(false, "مفيش نت — دي حاجة محتاجة نت");
+        String url = p.modelsUrl();
+        if ("gemini".equals(p.modelsStyle)) url = url + "?key=" + key;
+        long t0 = System.currentTimeMillis();
+        try {
+            HttpURLConnection conn = open(url, "GET", key, "gemini".equals(p.modelsStyle));
+            int code = conn.getResponseCode();
+            String body = read(code >= 400 ? conn.getErrorStream() : conn.getInputStream());
+            Diagnostics.add("cloud", p.id, "models", System.currentTimeMillis() - t0, "http " + code, "");
+            if (code != 200) return new Result(false, Providers.errorText(code, body));
+            List<String> ids = Providers.modelIds(body, p.modelsStyle);
+            if (ids.isEmpty()) return new Result(false, "السيرفر رجّع قايمة فاضية");
+            return new Result(true, join(ids));
+        } catch (Throwable t) {
+            Diagnostics.add("cloud", p.id, "models", System.currentTimeMillis() - t0, "failed", t.getClass().getSimpleName());
+            return new Result(false, "مش قادر أوصل — اتأكد من النت");
+        }
+    }
+
+    /** One tiny message, and the answer or the exact reason it failed. */
+    public static Result chat(Context c, Providers.Provider p, String model, String key, String prompt) {
+        if (!Providers.canCall(key)) return new Result(false, "مفيش مفتاح — الزق مفتاح الأول");
+        if (!Net.online(c)) return new Result(false, "مفيش نت — دي حاجة محتاجة نت");
+        if (model == null || model.length() == 0) return new Result(false, "اختار موديل الأول");
+        long t0 = System.currentTimeMillis();
+        try {
+            HttpURLConnection conn = open(p.chatUrl(), "POST", key, false);
+            conn.setRequestProperty("Content-Type", "application/json");
+            conn.setDoOutput(true);
+            OutputStream out = conn.getOutputStream();
+            try { out.write(Providers.chatBody(model, prompt).getBytes("UTF-8")); }
+            finally { out.close(); }
+            int code = conn.getResponseCode();
+            String body = read(code >= 400 ? conn.getErrorStream() : conn.getInputStream());
+            Diagnostics.add("cloud", p.id, model, System.currentTimeMillis() - t0, "http " + code, "");
+            if (code != 200) return new Result(false, Providers.errorText(code, body));
+            String reply = Providers.replyText(body);
+            if (reply.length() == 0) return new Result(false, "رد فاضي — جرّب موديل تاني");
+            return new Result(true, reply);
+        } catch (Throwable t) {
+            Diagnostics.add("cloud", p.id, model, System.currentTimeMillis() - t0, "failed", t.getClass().getSimpleName());
+            return new Result(false, "مش قادر أوصل — اتأكد من النت");
+        }
+    }
+
+    private static HttpURLConnection open(String url, String method, String key, boolean keyInQuery) throws Exception {
+        HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
+        conn.setRequestMethod(method);
+        conn.setConnectTimeout(15000);
+        conn.setReadTimeout(45000);
+        conn.setRequestProperty("Accept", "application/json");
+        if (!keyInQuery) conn.setRequestProperty("Authorization", "Bearer " + key);
+        return conn;
+    }
+
+    private static String read(InputStream in) {
+        if (in == null) return "";
+        try {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            return new String(out.toByteArray(), "UTF-8");
+        } catch (Throwable t) {
+            return "";
+        } finally {
+            try { in.close(); } catch (Throwable ignored) { }
+        }
+    }
+
+    private static String join(List<String> ids) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < ids.size(); i++) {
+            if (i > 0) sb.append('\n');
+            sb.append(ids.get(i));
+        }
+        return sb.toString();
+    }
+}

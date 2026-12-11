@@ -254,7 +254,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
         Diagnostics.add("engine", "vosk", "", 0, "start", "المايك");
         Thread t = new Thread(new Runnable() {
             public void run() {
-                final VoskEngine engine = new VoskEngine(VoskPack.dir(Home.this), grammarPhrases());
+                final VoskEngine engine = new VoskEngine(VoskPack.dir(Home.this), Apps.grammarPhrases(Home.this));
                 if (!engine.open()) {
                     final String why = engine.lastError();
                     Diagnostics.add("engine", "vosk", "", System.currentTimeMillis() - t0, "failed", why);
@@ -284,27 +284,6 @@ public class Home extends Activity implements VoiceEngine.Listener {
         });
         t.setDaemon(true);
         t.start();
-    }
-
-    /** What the local engine is allowed to hear: his own commands and the apps in the dictionary. */
-    private java.util.List<String> grammarPhrases() {
-        java.util.List<String> out = new java.util.ArrayList<String>();
-        String[] fixed = {"اتصل", "كلم", "رن على", "افتح", "شغل", "قفل", "انشر حالة", "ابعت رسالة",
-                "ابعت واتس", "دور على", "ابحث عن", "مين كلمني", "المكالمات اللي مردتش عليها"};
-        for (int i = 0; i < fixed.length; i++) out.add(fixed[i]);
-        try {
-            java.util.List<AppDictionary.App> apps = Apps.dictionary(this).apps();
-            for (int i = 0; i < apps.size(); i++) {
-                String name = apps.get(i).label();
-                if (name == null || name.length() == 0) continue;
-                out.add(name);
-                out.add("افتح " + name);
-                out.add("ادخل " + name);
-            }
-        } catch (Throwable t) {
-            Trail.add(this, "جمل المحرك مش متاحة: " + t.getClass().getSimpleName());
-        }
-        return out;
     }
 
     @Override public void onRequestPermissionsResult(int req, String[] perms, int[] res) {

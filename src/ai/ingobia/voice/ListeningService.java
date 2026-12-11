@@ -99,7 +99,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             return START_NOT_STICKY;
         }
         setKeep(this, true);
-        if (!VoiceEngine.whisperUsable(this) && !VoiceEngine.allowGoogle(this)) {
+        if (!VoiceEngine.whisperUsable(this) && !VoiceEngine.allowGoogle(this) && !Apps.localEngineActive(this)) {
             lastLine = "محتاج الحزمة";
         }
         startForeground(NOTE_ID, notification(lastLine));
@@ -122,12 +122,51 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private void listen() {
         if (!running || busy) return;
         if (SpeechGate.muted()) { scheduleRetry(SpeechGate.remainingMs() + 200L); return; }
+        if (Apps.localEngineActive(this)) { listenLocally(); return; }
         try {
             engine.start();
             sessionAtStart = engine.session();
         } catch (Throwable t) {
             scheduleRetry(2500);
         }
+    }
+
+    /** The same local engine the microphone button uses, so always-on listening hears the same way. */
+    private void listenLocally() {
+        if (busy) return;
+        busy = true;
+        sessionAtStart = engine.session();     // nothing else moves the session while we capture
+        final long t0 = System.currentTimeMillis();
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                VoskEngine e = new VoskEngine(VoskPack.dir(ListeningService.this), Apps.grammarPhrases(ListeningService.this));
+                if (!e.open()) {
+                    final String why = e.lastError();
+                    busy = false;
+                    Diagnostics.add("service", "vosk", "", System.currentTimeMillis() - t0, "failed", why);
+                    handler.post(new Runnable() { public void run() { onProblem(why); } });
+                    return;
+                }
+                StreamRecorder.Result r = StreamRecorder.capture(e, StreamRecorder.MAX_MS, null);
+                e.close();
+                busy = false;
+                Diagnostics.add("service", "vosk", r.text, System.currentTimeMillis() - t0,
+                        r.ok() ? "heard" : "none", r.why == null ? "" : r.why);
+                handler.post(new Runnable() {
+                    public void run() {
+                        if (r.ok()) {
+                            java.util.List<String> one = new java.util.ArrayList<String>();
+                            one.add(r.text);
+                            onResults(one);
+                        } else {
+                            scheduleRetry(300);
+                        }
+                    }
+                });
+            }
+        });
+        t.setDaemon(true);
+        t.start();
     }
 
     private void scheduleRetry(long ms) {
