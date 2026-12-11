@@ -45,6 +45,8 @@ public class MainActivity extends Activity {
     private final java.util.ArrayList<TextView> permStates = new java.util.ArrayList<TextView>();
     private final java.util.ArrayList<String> permKeys = new java.util.ArrayList<String>();
     private TextView settingsMsg;
+    private TextView cloudMsgView;
+    private LinearLayout keysBox;
     private TextView packView;
     private TextView packBtn;
     private TextView modelState;
@@ -148,7 +150,7 @@ public class MainActivity extends Activity {
                 final String model = getSharedPreferences("ingobia", MODE_PRIVATE).getString("cloud_model", "");
                 new Thread(new Runnable() {
                     public void run() {
-                        final Cloud.Result r = Cloud.diagnose(MainActivity.this, Providers.resolve(id, base), model, KeyVault.load(MainActivity.this));
+                        final Cloud.Result r = Cloud.diagnose(MainActivity.this, Providers.resolve(id, base), model, KeyRing.key(MainActivity.this));
                         runOnUiThread(new Runnable() {
                             public void run() {
                                 Trail.add(MainActivity.this, "المفتاح: " + r.text);
@@ -465,10 +467,17 @@ public class MainActivity extends Activity {
         TextView onlyTest = label("ده للتجربة بس — مش بيسمع ومش بينفذ أي أمر", 12, MUTED, false);
         onlyTest.setPadding(0, dp(2), 0, dp(6));
         cloudCard.addView(onlyTest);
-        final TextView cloudMsg = label(KeyVault.has(this) ? "فيه مفتاح متخزن مشفر"
-                : (KeyVault.invalidated(this) ? "المفتاح اتلغى على الجهاز — الزقه تاني" : "مفيش مفتاح"), 12, MUTED, false);
+        final TextView cloudMsg = label(cloudSummary(), 12, MUTED, false);
         cloudMsg.setPadding(0, dp(4), 0, dp(8));
         cloudCard.addView(cloudMsg);
+        cloudMsgView = cloudMsg;
+
+        // every key he saved, in one list: tap one to use it, «حذف» to drop it, and one button for all of them
+        keysBox = new LinearLayout(this);
+        keysBox.setOrientation(LinearLayout.VERTICAL);
+        keysBox.setPadding(0, 0, 0, dp(8));
+        cloudCard.addView(keysBox);
+        renderKeys();
 
         LinearLayout provRow = new LinearLayout(this);
         provRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -519,6 +528,11 @@ public class MainActivity extends Activity {
         keyField.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
         keyField.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
         cloudCard.addView(keyField, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(8)));
+
+        final android.widget.EditText labelField = new android.widget.EditText(this);
+        labelField.setHint("اسم قصير للمفتاح (اختياري) — مثلاً: جروق شخصي");
+        labelField.setTextSize(12);
+        cloudCard.addView(labelField, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(6)));
 
         final android.widget.EditText baseField = new android.widget.EditText(this);
         baseRef[0] = baseField;
@@ -583,7 +597,7 @@ public class MainActivity extends Activity {
                 new Thread(new Runnable() {
                     public void run() {
                         // the key is read here, off the UI thread: the Keystore call does not block the screen
-                        final String key = typed.length() > 0 ? typed : KeyVault.load(MainActivity.this);
+                        final String key = typed.length() > 0 ? typed : KeyRing.key(MainActivity.this);
                         final Cloud.Result r = Cloud.listModels(MainActivity.this, p, key);
                         runOnUiThread(new Runnable() {
                             public void run() {
@@ -617,11 +631,14 @@ public class MainActivity extends Activity {
                                 for (int i = 0; i < models.size(); i++) { if (i > 0) all.append('\n'); all.append(models.get(i)); }
                                 getSharedPreferences("ingobia", MODE_PRIVATE).edit()
                                         .putString("cloud_models", all.toString()).commit();
-                                if (keyField.getText().toString().trim().length() > 0 && KeyVault.save(MainActivity.this, key)) {
+                                if (keyField.getText().toString().trim().length() > 0
+                        && KeyRing.add(MainActivity.this, labelField.getText().toString(), chosenProv[0],
+                        baseField.getText().toString().trim(), modelField.getText().toString().trim(), key)) {
                                     selfEdit = true;
                                     keyField.setText("");
                                     selfEdit = false;
-                                    cloudMsg.setText(cloudMsg.getText() + " · المفتاح اتخزن مشفر");
+                                    cloudMsg.setText(cloudSummary());
+                                    renderKeys();
                                     // a new key starts from zero: nothing it inherits may say it already works
                                     getSharedPreferences("ingobia", MODE_PRIVATE).edit().remove("key_ok_at").commit();
                                     checkKeyDot(keyDot);
@@ -658,7 +675,7 @@ public class MainActivity extends Activity {
                         : (models.isEmpty() ? "" : models.get(modelAt[0]));
                 new Thread(new Runnable() {
                     public void run() {
-                        final String key = typed.length() > 0 ? typed : KeyVault.load(MainActivity.this);
+                        final String key = typed.length() > 0 ? typed : KeyRing.key(MainActivity.this);
                         final Cloud.Result r = Cloud.chat(MainActivity.this, p, model, key, "قل: تمام");
                         runOnUiThread(new Runnable() {
                             public void run() {
@@ -688,7 +705,7 @@ public class MainActivity extends Activity {
                 new Thread(new Runnable() {
                     public void run() {
                         final String key = keyField.getText().toString().trim().length() > 0
-                                ? keyField.getText().toString().trim() : KeyVault.load(MainActivity.this);
+                                ? keyField.getText().toString().trim() : KeyRing.key(MainActivity.this);
                         final Cloud.Result r = Cloud.diagnose(MainActivity.this, p, picked, key);
                         runOnUiThread(new Runnable() {
                             public void run() {
@@ -740,11 +757,19 @@ public class MainActivity extends Activity {
         });
         wipeKey.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                KeyVault.clear(MainActivity.this);
+                // this button deletes the key in use, not every key: the list below is where all of them go
+                String id = KeyRing.selectedId(MainActivity.this);
+                if (id.length() == 0) {
+                    KeyVault.clear(MainActivity.this);      // the older single key, if it is still there
+                    cloudMsg.setText("مفيش مفتاح في الاستخدام");
+                    return;
+                }
+                KeyRing.delete(MainActivity.this, id);
                 keyField.setText("");
                 getSharedPreferences("ingobia", MODE_PRIVATE).edit().remove("key_ok_at").commit();
-                cloudMsg.setText("المفتاح اتمسح");
-                Trail.add(MainActivity.this, "المستخدم مسح مفتاح الـAPI");
+                cloudMsg.setText(cloudSummary());
+                Trail.add(MainActivity.this, "المستخدم مسح المفتاح اللي في الاستخدام");
+                renderKeys();
             }
         });
         root.addView(callLogPermCard(), lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 14, 0));
@@ -1093,7 +1118,7 @@ public class MainActivity extends Activity {
             return;
         }
         long okAt = getSharedPreferences("ingobia", MODE_PRIVATE).getLong("key_ok_at", 0);
-        if (KeyVault.load(this).length() == 0) {
+        if (KeyRing.key(this).length() == 0) {
             chip(dot, "مفيش مفتاح", MUTED);
             return;
         }
@@ -1106,7 +1131,7 @@ public class MainActivity extends Activity {
             public void run() {
                 final String id = getSharedPreferences("ingobia", MODE_PRIVATE).getString("cloud_provider", "groq");
                 final String base = getSharedPreferences("ingobia", MODE_PRIVATE).getString("cloud_base", "");
-                final Cloud.Result r = Cloud.listModels(MainActivity.this, provider(id, base), KeyVault.load(MainActivity.this));
+                final Cloud.Result r = Cloud.listModels(MainActivity.this, provider(id, base), KeyRing.key(MainActivity.this));
                 runOnUiThread(new Runnable() {
                     public void run() {
                         long ok = getSharedPreferences("ingobia", MODE_PRIVATE).getLong("key_ok_at", 0);
@@ -1187,6 +1212,83 @@ public class MainActivity extends Activity {
 
     private void setStatus(String s) {
         if (statusView != null) statusView.setText(s);
+    }
+
+    /** One line about the key in use, said the same way wherever it is asked. */
+    private String cloudSummary() {
+        Keys.Entry e = KeyRing.selected(this);
+        if (e != null) {
+            if (KeyRing.key(this).length() == 0)
+                return "المفتاح «" + e.label + "» مش مقروء — امسحه والزق واحد تاني";
+            return "المفتاح المستخدم: " + e.label + " · " + Keys.providerName(e.provider);
+        }
+        if (KeyRing.invalidated(this)) return "المفتاح اتلغى على الجهاز — الزقه تاني";
+        if (KeyVault.has(this)) return "فيه مفتاح متخزن مشفر";
+        return "مفيش مفتاح";
+    }
+
+    /** The saved keys: what each one is called, which provider, the tail of it, and which one is in use. */
+    private void renderKeys() {
+        if (keysBox == null) return;
+        keysBox.removeAllViews();
+        java.util.List<Keys.Entry> list = KeyRing.all(this);
+        if (list.size() == 0) {
+            keysBox.addView(label("مفيش مفاتيح متخزنة — الزق واحد فوق", 12, MUTED, false));
+            return;
+        }
+        final String sel = KeyRing.selectedId(this);
+        for (int i = 0; i < list.size(); i++) {
+            final Keys.Entry e = list.get(i);
+            final boolean on = e.id.equals(sel);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            TextView name = label((on ? "● " : "○ ") + KeyRing.rowText(this, e), 12, on ? INK : MUTED, on);
+            name.setPadding(dp(8), dp(10), dp(8), dp(10));
+            name.setBackground(box(on ? SOFT : 0x00000000, 10, on ? INK : LINE));
+            name.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    if (!KeyRing.select(MainActivity.this, e.id)) return;
+                    if (cloudMsgView != null) cloudMsgView.setText(cloudSummary());
+                    checkKeyDot(keyDot);
+                    renderKeys();
+                }
+            });
+            row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView del = label("حذف", 12, 0xFFB3261E, true);
+            del.setPadding(dp(12), dp(10), dp(4), dp(10));
+            del.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    KeyRing.delete(MainActivity.this, e.id);
+                    if (cloudMsgView != null) cloudMsgView.setText(cloudSummary());
+                    checkKeyDot(keyDot);
+                    renderKeys();
+                }
+            });
+            row.addView(del);
+            keysBox.addView(row, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(6)));
+        }
+        TextView wipeAll = label("امسح كل المفاتيح", 12, 0xFFB3261E, true);
+        wipeAll.setPadding(dp(8), dp(10), dp(8), dp(10));
+        wipeAll.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                new android.app.AlertDialog.Builder(MainActivity.this)
+                        .setTitle("امسح كل المفاتيح؟")
+                        .setMessage("هيمسح " + KeyRing.all(MainActivity.this).size() + " مفتاح من التليفون، ومش هينفع أرجعهم.")
+                        .setPositiveButton("امسح الكل", new android.content.DialogInterface.OnClickListener() {
+                            public void onClick(android.content.DialogInterface d, int w) {
+                                KeyRing.wipeAll(MainActivity.this);
+                                if (cloudMsgView != null) cloudMsgView.setText(cloudSummary());
+                                checkKeyDot(keyDot);
+                                renderKeys();
+                                Trail.add(MainActivity.this, "المستخدم مسح كل المفاتيح");
+                            }
+                        })
+                        .setNegativeButton("إلغاء", null)
+                        .show();
+            }
+        });
+        keysBox.addView(wipeAll);
     }
 
     private void appendLog(String s) {

@@ -343,7 +343,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             runCommand(local);
             return;
         }
-        String path = Route.pick(cloudOn(), KeyVault.load(this).length() > 0, Net.online(this));
+        String path = Route.pick(cloudOn(), KeyRing.key(this).length() > 0, Net.online(this));
         if (Route.CLOUD.equals(path)) {
             setNote("بيسأل الموديل…");
             busy = true;

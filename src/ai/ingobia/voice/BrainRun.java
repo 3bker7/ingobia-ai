@@ -50,7 +50,7 @@ public final class BrainRun {
     }
 
     private static void askNow(Context c, String said, Report r, Fallback fallback) {
-        String key = KeyVault.load(c);
+        String key = KeyRing.key(c);
         if (!Providers.canCall(key)) { fall(c, r, fallback, "مفيش مفتاح — الزقه في الخانة الأول"); return; }
         if (!Net.online(c)) { fall(c, r, fallback, "مفيش نت — دي حاجة محتاجة نت"); return; }
         String providerId = c.getSharedPreferences("ingobia", Context.MODE_PRIVATE).getString("cloud_provider", "groq");

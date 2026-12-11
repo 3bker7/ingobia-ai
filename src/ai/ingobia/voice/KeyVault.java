@@ -29,8 +29,15 @@ public final class KeyVault {
 
     public static boolean has(Context c) { return load(c).length() > 0; }
 
+    public static boolean has(Context c, String slot) { return load(c, slot).length() > 0; }
+
     /** Saves the key encrypted. Returns false when the phone's keystore refuses: nothing is stored then. */
     public static boolean save(Context c, String key) {
+        return save(c, SLOT, key);
+    }
+
+    /** The same scheme, one slot per saved key: same keystore key, different ciphertext. */
+    public static boolean save(Context c, String slot, String key) {
         if (key == null || key.trim().length() == 0) return false;
         try {
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
@@ -41,7 +48,7 @@ public final class KeyVault {
             all[0] = (byte) iv.length;
             System.arraycopy(iv, 0, all, 1, iv.length);
             System.arraycopy(ct, 0, all, 1 + iv.length, ct.length);
-            prefs(c).edit().putString(SLOT, Base64.encodeToString(all, Base64.NO_WRAP)).commit();
+            prefs(c).edit().putString(slot == null ? SLOT : slot, Base64.encodeToString(all, Base64.NO_WRAP)).commit();
             return true;
         } catch (Throwable t) {
             Trail.add(c, "مفتاح الـAPI ماتخزنش: " + t.getClass().getSimpleName());
@@ -51,8 +58,12 @@ public final class KeyVault {
 
     /** The key back, or "" when there is none (or the keystore entry was lost). */
     public static String load(Context c) {
+        return load(c, SLOT);
+    }
+
+    public static String load(Context c, String slot) {
         try {
-            String stored = prefs(c).getString(SLOT, "");
+            String stored = prefs(c).getString(slot == null ? SLOT : slot, "");
             if (stored == null || stored.length() == 0) return "";
             byte[] all = Base64.decode(stored, Base64.NO_WRAP);
             if (all.length < 2) return "";
@@ -69,9 +80,23 @@ public final class KeyVault {
         }
     }
 
+    /** One slot: its ciphertext goes, the keystore key stays for the others. */
+    public static void clear(Context c, String slot) {
+        try { prefs(c).edit().remove(slot == null ? SLOT : slot).commit(); } catch (Throwable ignored) { }
+    }
+
     /** Removes the ciphertext and the keystore entry itself, so nothing about the key is left behind. */
     public static void clear(Context c) {
         try { prefs(c).edit().remove(SLOT).commit(); } catch (Throwable ignored) { }
+        try {
+            java.security.KeyStore ks = java.security.KeyStore.getInstance(KEYSTORE);
+            ks.load(null);
+            if (ks.containsAlias(ALIAS)) ks.deleteEntry(ALIAS);
+        } catch (Throwable ignored) { }
+    }
+
+    /** The keystore key itself, for the one case that wants it gone: wiping every saved key. */
+    public static void clearKeystore() {
         try {
             java.security.KeyStore ks = java.security.KeyStore.getInstance(KEYSTORE);
             ks.load(null);
