@@ -79,7 +79,10 @@ public class CloudTest {
         ok(Providers.errorText(429, "{}").contains("حد الاستخدام"), "error: 429 says the limit");
         ok(Providers.errorText(500, "{}").contains("السيرفر"), "error: 500 says the server");
         ok(Providers.errorText(0, "").contains("نت"), "error: no network says no network");
-        ok(Providers.errorText(400, "{\"error\":{\"message\":\"bad model\"}}").contains("bad model"), "error: the provider's own words are kept");
+        // the server's own text never reaches the screen: some providers echo part of the key in it
+        String four = Providers.errorText(400, "{\"error\":{\"message\":\"bad model key sk-abc123\"}}");
+        ok(four.indexOf("sk-abc123") < 0, "error: the provider's own words never reach the screen -> " + four);
+        ok(four.indexOf("400") > 0, "error: the code is still shown -> " + four);
 
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);

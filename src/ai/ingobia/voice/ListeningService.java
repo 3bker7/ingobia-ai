@@ -143,24 +143,33 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (local == null) local = new VoskEngine(VoskPack.dir(this), Apps.grammarPhrases(this));
         Thread t = new Thread(new Runnable() {
             public void run() {
-                VoskEngine e = local;
-                if (!e.open()) {
-                    final String why = e.lastError();
+                StreamRecorder.Result r = null;
+                try {
+                    VoskEngine e = local;
+                    if (e == null || !e.open()) {
+                        final String why = e == null ? "مفيش محرك" : e.lastError();
+                        Diagnostics.add("service", "vosk", "", System.currentTimeMillis() - t0, "failed", why);
+                        handler.post(new Runnable() { public void run() { onProblem(why); } });
+                        return;
+                    }
+                    r = StreamRecorder.capture(e, StreamRecorder.MAX_MS, null);
+                    e.cancel();                   // the recogniser ends with the sentence; the model stays
+                    Diagnostics.add("service", "vosk", r.text, System.currentTimeMillis() - t0,
+                            r.ok() ? "heard" : "none", r.why == null ? "" : r.why);
+                } catch (Throwable ex) {
+                    // a throw here used to leave busy true for ever: continuous listening went silent
+                    Trail.add(ListeningService.this, "سماع دائم وقع: " + ex.getClass().getSimpleName());
+                    Diagnostics.add("service", "vosk", "", System.currentTimeMillis() - t0, "crash",
+                            ex.getClass().getSimpleName());
+                } finally {
                     busy = false;
-                    Diagnostics.add("service", "vosk", "", System.currentTimeMillis() - t0, "failed", why);
-                    handler.post(new Runnable() { public void run() { onProblem(why); } });
-                    return;
                 }
-                StreamRecorder.Result r = StreamRecorder.capture(e, StreamRecorder.MAX_MS, null);
-                e.cancel();                       // the recogniser ends with the sentence; the model stays
-                busy = false;
-                Diagnostics.add("service", "vosk", r.text, System.currentTimeMillis() - t0,
-                        r.ok() ? "heard" : "none", r.why == null ? "" : r.why);
+                final StreamRecorder.Result out = r;
                 handler.post(new Runnable() {
                     public void run() {
-                        if (r.ok()) {
+                        if (out != null && out.ok()) {
                             java.util.List<String> one = new java.util.ArrayList<String>();
-                            one.add(r.text);
+                            one.add(out.text);
                             onResults(one);
                         } else {
                             scheduleRetry(300);
