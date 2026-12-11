@@ -19,6 +19,7 @@ import ai.ingobia.voice.Registry;
 import ai.ingobia.voice.Signature;
 import ai.ingobia.voice.Notes;
 import ai.ingobia.voice.When;
+import ai.ingobia.voice.Launcher;
 import ai.ingobia.voice.Lexicon;
 import ai.ingobia.voice.Utilities;
 import ai.ingobia.voice.ScreenCheck;
@@ -395,6 +396,33 @@ public class PartsTest {
                 "walk: arrival needs the destination screen to be a known one");
         t(Walk.decide(wm, "status", "ستوري", "com.facebook.katana", "sig-home", 1000, 1000, 0).code == Walk.ASK,
                 "walk: a goal that is not on this screen asks instead of pressing something else");
+
+        // the launcher dictionary, built from his own home screens
+        Launcher lch = null;
+        try {
+            lch = Launcher.parse(new String(java.nio.file.Files.readAllBytes(
+                    java.nio.file.Paths.get("assets/launcher.tsv")), "UTF-8"));
+        } catch (Exception e) {
+            t(false, "launcher: could not read assets/launcher.tsv — " + e);
+        }
+        if (lch != null) {
+            t(lch.items.size() >= 80, "launcher: labels loaded -> " + lch.items.size());
+            t(lch.count(true) + lch.count(false) == lch.items.size(), "launcher: every label carries a confidence");
+            t(lch.count(false) > 0, "launcher: unresolved labels are marked, not guessed -> " + lch.count(false));
+            t(lch.find("فيسبوك لايت") != null && "com.facebook.lite".equals(lch.find("فيسبوك لايت").pkg),
+                    "launcher: «فيسبوك لايت» resolves to the lite package");
+            t(lch.find("واتساب") != null && "com.whatsapp".equals(lch.find("واتساب").pkg),
+                    "launcher: «واتساب» resolves");
+            t(lch.find("واتساب بزنس") != null && "com.whatsapp.w4b".equals(lch.find("واتساب بزنس").pkg),
+                    "launcher: WhatsApp Business is its own entry");
+            t(lch.find("ترينديول") != null, "launcher: a shop app he actually has is known");
+            t(lch.find("برنامج مش موجود خالص") == null, "launcher: an unknown label is null, never nearest");
+            t("CAP:TORCH_ON".equals(Launcher.resolve("شغل الكشاف", "com.example")),
+                    "launcher: a capability beats an app, in one place");
+            t("APP:com.whatsapp".equals(Launcher.resolve("افتح واتساب", "com.whatsapp")),
+                    "launcher: an app resolves when no capability matches");
+            t(Launcher.resolve("حاجة مش معروفة", "").length() == 0, "launcher: nothing at all stays unknown");
+        }
 
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
