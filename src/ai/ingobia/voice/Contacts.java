@@ -81,16 +81,9 @@ public final class Contacts {
 
     /** How well one contact name fits what was said. Pure: no Android, so it can be tested off device. */
     static int score(String contactName, String query, String rawQuery) {
-        String name = ArabicText.normText(contactName);
-        String q = ArabicText.normText(query).trim();
-        if (name.length() == 0 || q.length() == 0) return 0;
-        if (name.equals(q)) return 100;
-        String[] words = name.split(" ");
-        for (int i = 0; i < words.length; i++) if (words[i].equals(q)) return 92;
-        if (name.startsWith(q)) return 85;
-        if (name.contains(q)) return 70;
-        if (ArabicText.near(name, q)) return 62;
-        for (int i = 0; i < words.length; i++) if (ArabicText.near(words[i], q)) return 58;
+        // the name rules live in Names: no folding that merges two people, weighted edits, article forms
+        int s = Names.score(contactName, query);
+        if (s > 0) return s;
         if (rawQuery != null && Translit.same(contactName, rawQuery)) return 55;
         if (rawQuery != null) {
             String[] raw = contactName.split(" ");
@@ -130,7 +123,7 @@ public final class Contacts {
         if (list.isEmpty()) return null;
         int best = list.get(0).score;
         int second = list.size() > 1 ? list.get(1).score : 0;
-        boolean choice = Pick.needsChoice(best, second);
+        boolean choice = Names.thinMargin(best, second);
         if (!choice && closeName(list.get(0).p.name, list)) choice = true;   // «بابا» heard as «ماما»
         return new Match(list.get(0).p, choice, list, best, second);
     }

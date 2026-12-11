@@ -12,7 +12,7 @@ public final class Pick {
     /** An exact name, or the spoken word is one whole word of the name. A prefix is not enough. */
     public static final int CERTAIN = 92;
     /** A runner-up this close to the best one is a real tie, not noise. */
-    public static final int GAP = 10;
+    public static final int GAP = 15;
     /** How many names the choice screen shows. */
     public static final int MAX_OPTIONS = 4;
 
