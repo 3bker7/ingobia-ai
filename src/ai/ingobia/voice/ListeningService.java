@@ -250,10 +250,37 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         String path = Route.pick(cloudOn(), KeyVault.load(this).length() > 0, Net.online(this));
         if (Route.CLOUD.equals(path)) {
             setNote("بيسأل الموديل…");
+            // the service is busy from this moment: while the model thinks, a second utterance is refused
+            busy = true;
             final long t0 = System.currentTimeMillis();
+            final boolean[] settled = {false};
+            final Handler timer = new Handler(Looper.getMainLooper());
+            final Runnable fallbackRun = new Runnable() {
+                public void run() {
+                    if (settled[0]) return;
+                    settled[0] = true;
+                    int ms = (int) (System.currentTimeMillis() - t0);
+                    Route.record(Route.LOCAL, ms, true);
+                    busy = false;
+                    Trail.add(ListeningService.this, "الموديل ماتكلمش في الوقت — رجعت للمحلي");
+                    // the wait and the reason are said on the note, then the same text runs locally
+                    if (local != null) {
+                        setNote(Route.fellBack(ms) + " · " + local.typeName());
+                        runCommand(local);
+                    } else {
+                        setNote(Route.fellBack(ms) + " · مفهمتش: " + heard);
+                        scheduleRetry(600);
+                    }
+                }
+            };
+            // the budget is enforced here: a socket that hangs does not keep him waiting
+            timer.postDelayed(fallbackRun, Route.CLOUD_TIMEOUT_MS);
             BrainRun.ask(this, said, new BrainRun.Report() {
-                public void onStep(String line) { setNote(line); }
+                public void onStep(String line) { if (!settled[0]) setNote(line); }
                 public void onDone(String message) {
+                    if (settled[0]) return;      // the local answer already took over: this reply is ignored
+                    settled[0] = true;
+                    timer.removeCallbacks(fallbackRun);
                     int ms = (int) (System.currentTimeMillis() - t0);
                     Route.record(Route.CLOUD, ms, false);
                     setNote(Route.line(Route.CLOUD, providerName()) + " · " + message);
@@ -262,9 +289,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 }
             }, new Runnable() {
                 public void run() {
-                    // the model did not answer: the same text goes through the local parser, as always
-                    if (local != null) { setNote(Route.line(Route.LOCAL, "")); runCommand(local); }
-                    else { setNote(Route.line(Route.LOCAL, "") + " · مفهمتش: " + heard); scheduleRetry(600); }
+                    if (settled[0]) return;
+                    settled[0] = true;
+                    timer.removeCallbacks(fallbackRun);
+                    int ms = (int) (System.currentTimeMillis() - t0);
+                    Route.record(Route.LOCAL, ms, true);
+                    busy = false;
+                    if (local != null) { setNote(Route.fellBack(ms)); runCommand(local); }
+                    else { setNote(Route.fellBack(ms) + " · مفهمتش: " + heard); scheduleRetry(600); }
                 }
             });
             return;

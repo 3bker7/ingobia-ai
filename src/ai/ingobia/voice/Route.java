@@ -34,6 +34,11 @@ public final class Route {
         return "فهمت محلي";
     }
 
+    /** True while the cloud call still has time left. The budget is checked here, not trusted to a socket. */
+    public static boolean withinBudget(long startedAt, long now) {
+        return now - startedAt < CLOUD_TIMEOUT_MS;
+    }
+
     /** Said only when the cloud was tried and did not answer in time or at all. */
     public static String fellBack(int ms) {
         return "الموديل اتأخر (" + ms + " مللي) — فهمت محلي";

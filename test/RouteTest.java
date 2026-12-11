@@ -31,6 +31,10 @@ public class RouteTest {
         // 4- the dot's reasons, as the app words them
         t("شغال".length() > 0 && "المفتاح مرفوض".length() > 0 && "مفيش نت".length() > 0 && "مفيش مفتاح".length() > 0,
                 "dot: the four Arabic reasons exist");
+        // D1: the budget is enforced by a clock we own, not by the socket giving up
+        t(Route.withinBudget(1000L, 1000L + Route.CLOUD_TIMEOUT_MS - 1), "budget: still waiting just before the limit");
+        t(!Route.withinBudget(1000L, 1000L + Route.CLOUD_TIMEOUT_MS), "budget: expired exactly at six seconds");
+        t(!Route.withinBudget(1000L, 1000L + 45000L), "budget: a hanging socket is long past the limit");
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
     }
