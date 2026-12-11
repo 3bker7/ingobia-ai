@@ -20,6 +20,22 @@ public final class RuntimeDictionary {
 
     private RuntimeDictionary() { }
 
+    /**
+     * Full command sentences for one phone, in both languages: the name as it is stored (Arabic or
+     * Latin) and the other spelling of the same name, so he can say either and be understood the same.
+     * A name that appears in two spellings is two entries in the list, nothing more.
+     */
+    public static List<String> phrasesBoth(List<String> contactNames, List<String> contactOther,
+                                           List<String> appNames, List<String> appOther) {
+        List<String> contacts = new ArrayList<String>();
+        if (contactNames != null) contacts.addAll(contactNames);
+        if (contactOther != null) contacts.addAll(contactOther);
+        List<String> apps = new ArrayList<String>();
+        if (appNames != null) apps.addAll(appNames);
+        if (appOther != null) apps.addAll(appOther);
+        return phrases(contacts, apps);
+    }
+
     /** Full command sentences for one phone. Empty inputs give the fixed sentences only. */
     public static List<String> phrases(List<String> contactNames, List<String> appNames) {
         LinkedHashSet<String> out = new LinkedHashSet<String>();
@@ -41,6 +57,7 @@ public final class RuntimeDictionary {
                     out.add("افتح " + name.substring(2));
                 }
                 out.add("ادخل " + name);
+                out.add("دور في " + name + " على قرآن");
             }
         }
         if (contactNames != null) {
@@ -54,6 +71,7 @@ public final class RuntimeDictionary {
                 out.add("ابعت رسالة ل" + name);
                 out.add("ابعت واتس ل" + name);
                 out.add("قول ل" + name + " إني جاي");
+                out.add("اتصل " + name);
             }
         }
         List<String> list = new ArrayList<String>(out);

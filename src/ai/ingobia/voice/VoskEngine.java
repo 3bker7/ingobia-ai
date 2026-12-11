@@ -20,6 +20,8 @@ public final class VoskEngine implements Engine {
     private static Model shared;
     private static String sharedPath = "";
     private static long loadMs = -1;
+    /** How many engines hold the shared model right now; the model is only freed when this is zero. */
+    private static int live = 0;
 
     private final File dir;
     private final List<String> phrases;
@@ -27,6 +29,7 @@ public final class VoskEngine implements Engine {
     private final StringBuilder done = new StringBuilder();
     private String partial = "";
     private String error = "";
+    private boolean holding;
 
     public VoskEngine(File modelDir, List<String> phrases) {
         dir = modelDir;
@@ -68,6 +71,7 @@ public final class VoskEngine implements Engine {
             rec = g == null ? new Recognizer(shared, 16000f) : new Recognizer(shared, 16000f, g);
             done.setLength(0);
             partial = "";
+            if (!holding) { holding = true; synchronized (VoskEngine.class) { live++; } }
             return true;
         } catch (Throwable t) {
             rec = null;
@@ -133,14 +137,30 @@ public final class VoskEngine implements Engine {
             try { rec.close(); } catch (Throwable ignored) { }
             rec = null;
         }
+        if (holding) {
+            holding = false;
+            synchronized (VoskEngine.class) { if (live > 0) live--; }
+        }
     }
+
+    /** True when some engine is still using the shared model, so it must not be freed. */
+    public static synchronized boolean inUse() { return live > 0; }
 
     public void close() { cancel(); }
 
     public String lastError() { return error; }
 
-    /** Frees the shared model: the phone should not hold it while nothing is listening. */
+    /**
+     * Frees the shared model, but never while an engine still holds it: closing it underneath a live
+     * Recognizer is a native use-after-free. The caller can try again when nothing is listening.
+     */
     public static void closeModel() {
+        synchronized (VoskEngine.class) {
+            if (live > 0) {
+                Diagnostics.add("engine", "vosk", "", 0, "skip", "الموديل مستخدم — مفيش إغلاق");
+                return;
+            }
+        }
         if (shared != null) {
             try { shared.close(); } catch (Throwable ignored) { }
             shared = null;

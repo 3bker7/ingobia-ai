@@ -62,7 +62,18 @@ public class ChainTest {
                 phrases.add("ادخل " + name);
             }
         } else {
-            phrases = RuntimeDictionary.phrases(contacts, installed);
+            boolean both = "both".equals(mode);
+            if (both) {
+                List<String> latin = new ArrayList<String>();
+                String[] peopleLatin = {"Mahmoud", "Mama", "Sara", "Ahmed", "Mostafa"};
+                for (int i = 0; i < peopleLatin.length; i++) latin.add(peopleLatin[i]);
+                List<String> appsLatin = new ArrayList<String>();
+                String[] appsL = {"WhatsApp", "YouTube", "Instagram", "Facebook", "Phone", "Camera", "Messages", "Settings"};
+                for (int i = 0; i < appsL.length; i++) appsLatin.add(appsL[i]);
+                phrases = RuntimeDictionary.phrasesBoth(contacts, latin, installed, appsLatin);
+            } else {
+                phrases = RuntimeDictionary.phrases(contacts, installed);
+            }
         }
         System.out.println("grammar: " + phrases.size() + " phrases (" + (mode == null ? "runtime" : mode) + ")");
 
@@ -72,7 +83,9 @@ public class ChainTest {
         int heardRight = 0;
         for (int i = 0; i < rows.size(); i++) {
             String[] p = rows.get(i);
-            String clip = "/tmp/voice/b" + p[0].substring(1) + "16.wav";
+            String idx = p[0].substring(1);
+            if (idx.length() == 1) idx = "0" + idx;          // b00…b29, two digits
+            String clip = "/tmp/voice/b" + idx + "16.wav";
             String want = p[4];
             String wantType = p[1];
             short[] pcm = readWav(new File(clip));
