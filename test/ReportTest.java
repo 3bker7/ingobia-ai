@@ -57,7 +57,8 @@ public class ReportTest {
         ok("it carries the version and the code", has(r, "5.23") && has(r, "(55)"));
         ok("it carries the phone's skin and Android version", has(r, "ColorOS") && has(r, "أندرويد 9"));
         ok("it says whether the accessibility service is alive", has(r, "خدمة الوصول: شغالة"));
-        ok("it names the last screen and how readable it was", has(r, "com.whatsapp") && has(r, "مقروءة جزئيًا"));
+        ok("it says how readable the last screen was", has(r, "مقروءة جزئيًا"));
+        ok("it does not name the app he was using", !has(r, "com.whatsapp"));
         ok("it carries the counters", has(r, "أسامي استخدمها التطبيق: ٣") && has(r, "الشاشات المتعلمة: ١٢"));
         ok("it carries the dictionary line", has(r, "القاموس: 272 صف"));
         ok("it carries the closing line about what it read", has(r, Report.CLOSING));

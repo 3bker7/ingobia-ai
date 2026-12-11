@@ -85,14 +85,19 @@ public final class Report {
         return sb.toString();
     }
 
-    /** Which screen, and whether it could be read at all: the two facts that explain most failures. */
+    /**
+     * Whether the last screen could be read at all, and nothing about which app it was.
+     *
+     * The package name was the only device-derived thing in the report and the one field that named an app
+     * he uses. It is not needed to diagnose anything: the state alone says whether the tree was readable,
+     * which is what every screen failure turns on. The package stays inside the app, where it decides the
+     * state.
+     */
     static String frontLine(Facts f) {
         if (!f.frontSeen || f.frontPkg == null || f.frontPkg.length() == 0) return "مش شفت برنامج قدامي لسه";
-        String state;
-        if (f.frontState == TreeGate.NOT_WORTH_TRYING) state = "شاشتها مخبّية عني";
-        else if (f.frontState == TreeGate.WORTH_TRYING_DOUBT) state = "شاشتها مقروءة جزئيًا";
-        else state = "شاشتها مقروءة";
-        return f.frontPkg + " — " + state;
+        if (f.frontState == TreeGate.NOT_WORTH_TRYING) return "شاشتها مخبّية عني";
+        if (f.frontState == TreeGate.WORTH_TRYING_DOUBT) return "شاشتها مقروءة جزئيًا";
+        return "شاشتها مقروءة";
     }
 
     /**
