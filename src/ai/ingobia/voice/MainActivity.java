@@ -2199,6 +2199,7 @@ public class MainActivity extends Activity {
             f.serviceUp = Alive.upLine(System.currentTimeMillis());
             f.speech = Speech.modeLine(Speech.of(VoskPack.ready(this), VoiceEngine.onDeviceAvailable(this),
                     android.os.Build.VERSION.SDK_INT));
+            f.engines = Timing.code();
             f.namesKnown = NameBook.count();
             f.screensMapped = Maps.count(this);
             f.logLines = SafeLog.count();

@@ -78,6 +78,16 @@ public class VoiceEngine {
 
     /** The one place audio is turned into words. Both callers use this exact method. */
     public static String transcribe(Context c, short[] pcm) {
+        long t0 = System.currentTimeMillis();
+        try {
+            return transcribe0(c, pcm);
+        } finally {
+            // the local model's own time, on this phone, next to the phone recogniser's
+            Timing.local(System.currentTimeMillis() - t0);
+        }
+    }
+
+    private static String transcribe0(Context c, short[] pcm) {
         if (pcm == null || pcm.length == 0) return null;
         if (!openModel(c)) return null;
         return Whisper.transcribe(pcm, "ar");

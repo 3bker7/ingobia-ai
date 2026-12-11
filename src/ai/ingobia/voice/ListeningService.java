@@ -233,7 +233,12 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         String heard = candidates.get(0);
         long tText = System.currentTimeMillis();
         if (endOfSpeechAt > 0) {
-            Trail.add(this, "الصوت: آخر كلمة → نص " + (tText - endOfSpeechAt) + " مللي");
+            long took = tText - endOfSpeechAt;
+            Trail.add(this, "الصوت: آخر كلمة → نص " + took + " مللي");
+            // the phone's own recogniser, timed, so the two engines can be compared on his hardware
+            Timing.device(took);
+            String cmp = Timing.line();
+            if (cmp.length() > 0) { Trail.add(this, cmp); SafeLog.add("ENGINE", Timing.code()); }
         }
         // the same gate the home screen uses: our own session, our silence, not our own words
         if (!Gate.accepts(sessionAtStart, engine.session(), SpeechGate.muted(), heard)) { scheduleRetry(400); return; }
