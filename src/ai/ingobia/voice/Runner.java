@@ -25,35 +25,32 @@ public final class Runner {
     // ---- one rule: nothing is dialled without the confirmation screen ----
     static final int REQ_CONTACTS = 51;
     static final int REQ_CALLLOG = 52;
+    static final int REQ_CONTACTS_MSG = 53;
 
     public static void onPermissionAnswer(Context ctx, int req, int[] res) {
         boolean ok = res != null && res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        // only the command that asked with this exact code, and only if it is still fresh
+        Ask.Req waiting = Ask.take(req);
         if (!ok) {
-            waitingCmd = null;
-            waitingSink = null;
             Speak.say(ctx, "من غير الاذن مش هينفع");
             return;
         }
-        if (waitingCmd != null && waitingSink != null) {
-            final Command c = waitingCmd;
-            final Sink sink = waitingSink;
-            waitingCmd = null;
-            waitingSink = null;
-            execute(ctx, c, sink);
-        }
+        if (waiting == null) return;   // an answer to something that is no longer waiting: run nothing
+        if (waiting.sink instanceof Sink) execute(ctx, waiting.cmd, (Sink) waiting.sink);
     }
 
-    private static Command waitingCmd;
-    private static Sink waitingSink;
-
     private static void ask(Context ctx, Command c, Sink sink, String perm, int code, String why) {
-        waitingCmd = c;
-        waitingSink = sink;
-        Speak.say(ctx, why);
         Home h = Home.live;
-        if (h != null) {
-            try { h.requestPermissions(new String[]{perm}, code); } catch (Throwable ignored) { }
+        if (h == null) {
+            // no screen to ask on: say what is missing instead of keeping the command waiting forever
+            Ask.clear();
+            sink.say(why);
+            Speak.say(ctx, why);
+            return;
         }
+        Ask.put(c, sink, code);
+        Speak.say(ctx, why);
+        try { h.requestPermissions(new String[]{perm}, code); } catch (Throwable ignored) { }
     }
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -121,6 +118,11 @@ public final class Runner {
             Speak.say(ctx, "مش لاقي حد اسمه " + name);
             return;
         }
+        if (m.ambiguous) {
+            // more than one person fits, or the name is not certain: he picks, then confirms
+            choose(ctx, name, m, ChooseContact.MODE_CALL, null, sink);
+            return;
+        }
         // nothing dials from here: the confirmation screen decides
         try {
             Intent i = new Intent(ctx, ConfirmCall.class);
@@ -132,6 +134,37 @@ public final class Runner {
         } catch (Throwable t) {
             sink.say("مش قادر أفتح شاشة التأكيد");
             Speak.say(ctx, "مش قادر أفتح شاشة التأكيد");
+        }
+    }
+
+    /** The one road past an unclear name: names and numbers on screen, then the usual confirmation. */
+    private static void choose(Context ctx, String asked, Contacts.Match m, String mode, String text, Sink sink) {
+        int n = Math.min(m.options.size(), Pick.MAX_OPTIONS);
+        if (n == 0) {
+            sink.say("مش لاقي حد اسمه " + asked);
+            Speak.say(ctx, "مش لاقي حد اسمه " + asked);
+            return;
+        }
+        String[] names = new String[n];
+        String[] numbers = new String[n];
+        for (int i = 0; i < n; i++) {
+            names[i] = m.options.get(i).p.name;
+            numbers[i] = m.options.get(i).p.number;
+        }
+        try {
+            Intent i = new Intent(ctx, ChooseContact.class);
+            i.putExtra(ChooseContact.EXTRA_NAMES, names);
+            i.putExtra(ChooseContact.EXTRA_NUMBERS, numbers);
+            i.putExtra(ChooseContact.EXTRA_ASKED, asked);
+            i.putExtra(ChooseContact.EXTRA_MODE, mode);
+            if (text != null) i.putExtra(ChooseContact.EXTRA_TEXT, text);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(i);
+            sink.say(n == 1 ? "أكد الاسم" : "مين فيهم؟");
+            Speak.say(ctx, n == 1 ? "أكد الاسم" : "مين فيهم؟");
+        } catch (Throwable t) {
+            sink.say("مش قادر أفتح شاشة الأسماء");
+            Speak.say(ctx, "مش قادر أفتح شاشة الأسماء");
         }
     }
 
@@ -185,9 +218,17 @@ public final class Runner {
 
     private static void message(Context ctx, String name, String text, Sink sink) {
         if (name == null || name.trim().length() == 0) { sink.say("مفيش اسم"); return; }
+        if (ctx.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+            Command again = new Command();
+            again.type = Command.WA_MESSAGE;
+            again.target = name;
+            again.text = text;
+            ask(ctx, again, sink, Manifest.permission.READ_CONTACTS, REQ_CONTACTS_MSG, "محتاج جهات الاتصال");
+            return;
+        }
         Contacts.Match m2 = Contacts.find2(ctx, name);
         if (m2 == null) { sink.say("مش لاقي «" + name + "» في جهات الاتصال"); return; }
-        if (m2.ambiguous) { sink.say("أكتر من واحد بنفس الاسم"); return; }
+        if (m2.ambiguous) { choose(ctx, name, m2, ChooseContact.MODE_MESSAGE, text, sink); return; }
         Contacts.P p = m2.p;
         if (!Wa.installed(ctx)) { sink.say("واتساب مش متسطب على التليفون"); return; }
         boolean ok = Wa.openChat(ctx, p.number, text == null ? "" : text);

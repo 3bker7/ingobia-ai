@@ -1,13 +1,24 @@
 package ai.ingobia.voice;
 
-/** Throws away transcripts that are the app's own words, or too thin to act on. */
+/**
+ * Throws away transcripts that are the app's own words, or too thin to act on.
+ *
+ * Every entry here is a whole sentence the app says out loud, never a single common word: «خلصت»
+ * or «بتكلم» turn up in normal Egyptian speech, and dropping them would throw away a real command
+ * said next to them. A phrase with no space in it is ignored on purpose.
+ */
 public final class Echo {
 
-    /** Phrases this app says out loud; hearing them back means the mic caught the speaker. */
-    private static final String[] OWN_WORDS = {
-            "بتكلم", "بسمعك", "بسمع", "قول امرك", "قول أمرك", "مش فاهم", "مش سامعك",
-            "تقصد", "قول ايوه", "قول أيوه", "خلصت التنزيل", "بنزل حاجه", "بنزل حاجة",
-            "استنى شويه", "استنى شوية", "الحزمة", "محتاج اذن", "محتاج إذن", "هتتكلم", "اتأكد من المكالمة", "اتحدّث", "خلصت", "تمام، مش هتصل"
+    private static final String[] OWN_SENTENCES = {
+            "هتتكلم مع", "اتأكد من المكالمه", "اكتر من واحد",
+            "محتاج جهات الاتصال", "محتاج سجل المكالمات", "محتاج المايك", "محتاج اسمعك",
+            "محتاج نت", "محتاج الحزمه", "محتاج اذن",
+            "مش لاقي حد اسمه", "مش فاهم الامر", "مش فاهم", "مش سامعك",
+            "مش قادر افتح", "مش قادر اقرا", "مش قادر اعمل",
+            "مفيش مكالمات فايته", "مفيش اسم", "سجل المكالمات فاضي",
+            "من غير الاذن مش هينفع", "الحزمه تلاتين ميجا", "الملف بايظ", "الملف ناقص",
+            "بنشر الحاله", "خلصت التنزيل", "وقفت التنزيل", "قول امرك", "استنى شويه",
+            "واتساب مش متسطب", "في الميه"
     };
 
     /** Whisper invents these on silence or noise; none of them is ever a command. */
@@ -21,8 +32,11 @@ public final class Echo {
 
     public static boolean isOwnVoice(String text) {
         String n = ArabicText.normText(text);
-        for (int i = 0; i < OWN_WORDS.length; i++) {
-            if (n.contains(ArabicText.normText(OWN_WORDS[i]))) return true;
+        for (int i = 0; i < OWN_SENTENCES.length; i++) {
+            String cand = ArabicText.normText(OWN_SENTENCES[i]).trim();
+            if (cand.length() == 0) continue;
+            if (cand.indexOf(' ') < 0) continue;   // a single word is never proof of our own voice
+            if (n.contains(cand)) return true;
         }
         return false;
     }

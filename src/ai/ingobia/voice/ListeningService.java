@@ -53,12 +53,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 Intent again = new Intent(this, ListeningService.class);
                 again.setAction(ACTION_START);
                 android.app.PendingIntent pi = android.app.PendingIntent.getService(this, 7, again,
-                        android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+                        Build.VERSION.SDK_INT >= 23
+                                ? android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE
+                                : android.app.PendingIntent.FLAG_UPDATE_CURRENT);
                 android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(Context.ALARM_SERVICE);
                 if (am != null) {
-                    if (Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP,
-                            System.currentTimeMillis() + 1000L, pi);
-                    else am.set(android.app.AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 1000L, pi);
+                    long when = System.currentTimeMillis() + 1000L;
+                    try {
+                        if (Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, when, pi);
+                        else am.set(android.app.AlarmManager.RTC_WAKEUP, when, pi);
+                    } catch (Throwable denied) {
+                        // an exact alarm can be refused on newer Android; a plain one still brings us back
+                        am.set(android.app.AlarmManager.RTC_WAKEUP, when, pi);
+                    }
                 }
             } catch (Throwable ignored) { }
         }
@@ -71,6 +78,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private boolean awaiting;
     private boolean busy;
     private int hardErrors;
+    private int sessionAtStart = -1;
     private long backoffMs = 2000L;
     private String lastLine = "بسمع";
 
@@ -116,6 +124,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (SpeechGate.muted()) { scheduleRetry(SpeechGate.remainingMs() + 200L); return; }
         try {
             engine.start();
+            sessionAtStart = engine.session();
         } catch (Throwable t) {
             scheduleRetry(2500);
         }
@@ -157,7 +166,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         hardErrors = 0;
         backoffMs = 2000L;
         String heard = candidates.get(0);
-        if (SpeechGate.muted() || Echo.reject(heard)) { scheduleRetry(400); return; }
+        // the same gate the home screen uses: our own session, our silence, not our own words
+        if (!Gate.accepts(sessionAtStart, engine.session(), SpeechGate.muted(), heard)) { scheduleRetry(400); return; }
         boolean woke = awaiting || hasWake(heard);
         if (!woke) {
             scheduleRetry(300);

@@ -26,7 +26,6 @@ public class MainActivity extends Activity {
 
     private static final int CREAM = 0xFFF6F0E4;
     private static final int INK = 0xFF141414;
-    private static final int CARD = 0xFF1D1D1D;
     private static final int MUTED = 0xFF7A7364;
     private static final int SOFT = 0xFFFFFFFF;
     private static final int LINE = 0xFFE2D9C6;
@@ -287,7 +286,7 @@ public class MainActivity extends Activity {
         // permissions, one row each: plain name, live state, and a button that opens its screen
         LinearLayout setCard = new LinearLayout(this);
         setCard.setOrientation(LinearLayout.VERTICAL);
-        setCard.setBackground(box(CARD, 20, 0));
+        setCard.setBackground(box(SOFT, 20, LINE));
         setCard.setPadding(dp(16), dp(16), dp(16), dp(16));
         setCard.addView(label("الصلاحيات والإعدادات", 14, INK, true));
         TextView setHint = label("كل سطر بيوريك مفعّل ولا مقفول، والزرار بيفتح شاشته", 11, MUTED, false);
@@ -343,7 +342,7 @@ public class MainActivity extends Activity {
         // offline pack card
         LinearLayout packCard = new LinearLayout(this);
         packCard.setOrientation(LinearLayout.VERTICAL);
-        packCard.setBackground(box(CARD, 20, 0));
+        packCard.setBackground(box(SOFT, 20, LINE));
         packCard.setPadding(dp(16), dp(16), dp(16), dp(16));
         packCard.addView(label("حزمة العربي — اختيارية", 14, INK, true));
         packView = label("", 12, MUTED, false);
@@ -363,7 +362,7 @@ public class MainActivity extends Activity {
         // update card
         LinearLayout upCard = new LinearLayout(this);
         upCard.setOrientation(LinearLayout.VERTICAL);
-        upCard.setBackground(box(CARD, 20, 0));
+        upCard.setBackground(box(SOFT, 20, LINE));
         upCard.setPadding(dp(16), dp(16), dp(16), dp(16));
         upCard.addView(label("تحديث البرنامج", 14, INK, true));
         final TextView verView = label("الإصدار " + Updater.versionName(this) + " (" + Updater.versionCode(this) + ")", 13, MUTED, false);

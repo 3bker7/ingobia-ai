@@ -1,17 +1,18 @@
 package ai.ingobia.voice;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.io.RandomAccessFile;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
  * Downloads the optional speech pack into the app's own files directory, so an app update keeps it
- * and only uninstalling removes it. Continues from where it stopped when the host supports ranges.
+ * and only uninstalling removes it. Continues from where it stopped, but only when the file on the
+ * server is still the same file: a resume that glues two versions together makes a broken model.
  */
 public final class Pack {
 
@@ -25,6 +26,9 @@ public final class Pack {
     public static final int CORRUPT = 2;
     public static final int OK = 3;
 
+    private static final String PREFS = "ingobia";
+    private static final String KEY_TAG = "pack_resume_tag";
+
     private static volatile boolean cancelled;
 
     public static void cancel() { cancelled = true; }
@@ -35,6 +39,10 @@ public final class Pack {
     }
 
     private Pack() { }
+
+    private static SharedPreferences prefs(Context c) {
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
 
     public static File modelFile(Context c) {
         File dir = new File(c.getFilesDir(), "models");
@@ -78,7 +86,9 @@ public final class Pack {
 
     public static long sizeOnDisk(Context c) {
         File f = modelFile(c);
-        return f.exists() ? f.length() : 0L;
+        if (f.exists()) return f.length();
+        File part = new File(f.getAbsolutePath() + ".part");
+        return part.exists() ? part.length() : 0L;
     }
 
     public static void delete(Context c) {
@@ -86,6 +96,7 @@ public final class Pack {
         if (f.exists()) f.delete();
         File part = new File(f.getAbsolutePath() + ".part");
         if (part.exists()) part.delete();
+        prefs(c).edit().remove(KEY_TAG).commit();
     }
 
     /** Blocking download; call it from a worker thread. Every failure says what layer failed. */
@@ -97,72 +108,106 @@ public final class Pack {
             return;
         }
         File part = new File(target.getAbsolutePath() + ".part");
-        HttpURLConnection conn = null;
         cancelled = false;
-        try {
+        for (int attempt = 0; attempt < 2; attempt++) {
             long have = part.exists() ? part.length() : 0L;
-            conn = (HttpURLConnection) new URL(URL).openConnection();
-            conn.setConnectTimeout(20000);
-            conn.setReadTimeout(30000);
-            conn.setRequestProperty("Accept-Encoding", "identity");
-            if (have > 0) conn.setRequestProperty("Range", "bytes=" + have + "-");
-            conn.connect();
-            int code = conn.getResponseCode();
-            if (code != 200 && code != 206) {
-                p.onDone(false, "السيرفر رد " + code + " على " + URL);
-                return;
-            }
-            if (code == 200 && have > 0) have = 0;
-            long total = conn.getContentLength() + have;
-            InputStream in = conn.getInputStream();
-            FileOutputStream out = new FileOutputStream(part, have > 0);
-            byte[] buf = new byte[64 * 1024];
-            long done = have;
-            long last = 0;
-            int n;
-            while ((n = in.read(buf)) > 0) {
-                if (cancelled) {
-                    out.flush();
-                    out.close();
-                    in.close();
-                    p.onDone(false, "وقفت — الملف محفوظ وهيكمل من نفس المكان");
+            HttpURLConnection conn = null;
+            try {
+                conn = (HttpURLConnection) new URL(URL).openConnection();
+                conn.setConnectTimeout(20000);
+                conn.setReadTimeout(30000);
+                conn.setRequestProperty("Accept-Encoding", "identity");
+                String tag = prefs(c).getString(KEY_TAG, null);
+                if (have > 0) {
+                    conn.setRequestProperty("Range", "bytes=" + have + "-");
+                    if (tag != null && tag.trim().length() > 0) conn.setRequestProperty("If-Range", tag);
+                }
+                conn.connect();
+                int code = conn.getResponseCode();
+                if (code != 200 && code != 206) {
+                    p.onDone(false, "السيرفر رد " + code + " على " + URL);
                     return;
                 }
-                out.write(buf, 0, n);
-                done += n;
-                if (done - last > 256 * 1024) {
-                    last = done;
-                    p.onProgress(done, total);
+                if (code == 200) have = 0;   // the server sent the whole file, so nothing to continue
+                if (code == 206) {
+                    long remote = Resume.total(conn.getHeaderField("Content-Range"));
+                    if (!Resume.sameFile(remote, EXPECTED_BYTES)) {
+                        // the file on the server is not the one this .part came from
+                        part.delete();
+                        prefs(c).edit().remove(KEY_TAG).commit();
+                        continue;
+                    }
                 }
-            }
-            out.flush();
-            out.close();
-            in.close();
-            long got = part.length();
-            if (got < EXPECTED_BYTES - 1024) {
-                p.onDone(false, "الملف نزل ناقص (" + (got / (1024 * 1024)) + " من 30.7 ميجا) — هيكمل من نفس المكان");
+                String newTag = conn.getHeaderField("ETag");
+                if (newTag == null || newTag.trim().length() == 0) newTag = conn.getHeaderField("Last-Modified");
+                if (newTag != null && newTag.trim().length() > 0) {
+                    prefs(c).edit().putString(KEY_TAG, newTag).commit();
+                }
+                stream(c, conn, part, have, target, dir, p);
                 return;
-            }
-            if (target.exists()) target.delete();
-            if (!part.renameTo(target)) {
-                p.onDone(false, "مش قادر أحفظ الحزمة في " + dir.getAbsolutePath());
+            } catch (SecurityException se) {
+                p.onDone(false, "أندرويد رافض الشبكة للبرنامج: " + se.getClass().getSimpleName());
                 return;
+            } catch (java.net.UnknownHostException u) {
+                p.onDone(false, "مفيش نت أو الاسم مش بيتحل (UnknownHostException)");
+                return;
+            } catch (java.net.SocketException se) {
+                p.onDone(false, "الشبكة اتقفلت في وش البرنامج: " + (se.getMessage() == null ? "SocketException" : se.getMessage()));
+                return;
+            } catch (java.io.FileNotFoundException fnf) {
+                p.onDone(false, "الرابط مش موجود على السيرفر (404)");
+                return;
+            } catch (Throwable t) {
+                String m = t.getMessage();
+                p.onDone(false, "التنزيل وقف: " + t.getClass().getSimpleName() + (m == null ? "" : " — " + m));
+                return;
+            } finally {
+                if (conn != null) conn.disconnect();
             }
-            p.onProgress(target.length(), target.length());
-            p.onDone(true, "الحزمة جاهزة (" + (target.length() / (1024 * 1024)) + " ميجا)");
-        } catch (SecurityException se) {
-            p.onDone(false, "أندرويد رافض الشبكة للبرنامج: " + se.getClass().getSimpleName());
-        } catch (java.net.UnknownHostException u) {
-            p.onDone(false, "مفيش نت أو الاسم مش بيتحل (UnknownHostException)");
-        } catch (java.net.SocketException se) {
-            p.onDone(false, "الشبكة اتقفلت في وش البرنامج: " + (se.getMessage() == null ? "SocketException" : se.getMessage()));
-        } catch (java.io.FileNotFoundException fnf) {
-            p.onDone(false, "الرابط مش موجود على السيرفر (404)");
-        } catch (Throwable t) {
-            String m = t.getMessage();
-            p.onDone(false, "التنزيل وقف: " + t.getClass().getSimpleName() + (m == null ? "" : " — " + m));
-        } finally {
-            if (conn != null) conn.disconnect();
         }
+        p.onDone(false, "الملف اللي على السيرفر اتغير وأنا بنزّل — هينزل من الأول");
+    }
+
+    /** Copies the body into the .part file, then only renames it when the whole size arrived. */
+    private static void stream(Context c, HttpURLConnection conn, File part, long have,
+                               File target, File dir, Progress p) throws Exception {
+        long total = Resume.totalForProgress(conn.getContentLength(), have, EXPECTED_BYTES);
+        InputStream in = conn.getInputStream();
+        FileOutputStream out = new FileOutputStream(part, have > 0);
+        byte[] buf = new byte[64 * 1024];
+        long done = have;
+        long last = 0;
+        int n;
+        while ((n = in.read(buf)) > 0) {
+            if (cancelled) {
+                out.flush();
+                out.close();
+                in.close();
+                p.onDone(false, "وقفت — الملف محفوظ وهيكمل من نفس المكان");
+                return;
+            }
+            out.write(buf, 0, n);
+            done += n;
+            if (done - last > 256 * 1024) {
+                last = done;
+                p.onProgress(done, total);
+            }
+        }
+        out.flush();
+        out.close();
+        in.close();
+        long got = part.length();
+        if (got < EXPECTED_BYTES - 1024) {
+            p.onDone(false, "الملف نزل ناقص (" + (got / (1024 * 1024)) + " من 30.7 ميجا) — هيكمل من نفس المكان");
+            return;
+        }
+        if (target.exists()) target.delete();
+        if (!part.renameTo(target)) {
+            p.onDone(false, "مش قادر أحفظ الحزمة في " + dir.getAbsolutePath());
+            return;
+        }
+        prefs(c).edit().remove(KEY_TAG).commit();
+        p.onProgress(target.length(), target.length());
+        p.onDone(true, "الحزمة جاهزة (" + (target.length() / (1024 * 1024)) + " ميجا)");
     }
 }

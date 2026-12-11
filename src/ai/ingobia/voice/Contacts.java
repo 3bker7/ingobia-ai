@@ -6,6 +6,9 @@ import android.database.Cursor;
 import android.provider.ContactsContract;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 /** Contact lookup by spoken Arabic or English name. */
@@ -15,6 +18,13 @@ public final class Contacts {
         public final String name;
         public final String number;
         public P(String n, String num) { name = n; number = num; }
+    }
+
+    /** One possible person and how well the spoken name fits him. */
+    public static class Cand {
+        public final P p;
+        public final int score;
+        public Cand(P p, int score) { this.p = p; this.score = score; }
     }
 
     private static List<P> cache;
@@ -45,68 +55,86 @@ public final class Contacts {
         return out;
     }
 
+    /** The answer for one spoken name: the best person, whether he is certain, and everyone close. */
     public static class Match {
         public final P p;
         public final boolean ambiguous;
-        public final String other;
+        public final List<Cand> options;
         public final int score;
-        public Match(P p, boolean ambiguous, String other, int score) {
-            this.p = p; this.ambiguous = ambiguous; this.other = other; this.score = score;
+        public final int second;
+        public Match(P p, boolean ambiguous, List<Cand> options, int score, int second) {
+            this.p = p; this.ambiguous = ambiguous; this.options = options;
+            this.score = score; this.second = second;
         }
     }
 
-    /** Best contact for a spoken name, in Arabic or Latin spelling, refusing to guess between two people. */
-    public static Match find2(Context c, String query) {
-        if (query == null) return null;
-        String q = ArabicText.normText(query).trim();
-        if (q.length() == 0) return null;
-        P best = null;
-        int bestScore = 0;
-        String bestName = null;
-        P second = null;
-        for (P p : all(c)) {
-            String name = ArabicText.normText(p.name);
-            if (name.length() == 0) continue;
-            int score = 0;
-            if (name.equals(q)) {
-                score = 100;
-            } else {
-                String[] words = name.split(" ");
-                for (int i = 0; i < words.length; i++) {
-                    if (words[i].equals(q)) { score = 92; break; }
-                }
-                if (score == 0 && name.startsWith(q)) score = 85;
-                if (score == 0 && name.contains(q)) score = 70;
-                if (score == 0 && ArabicText.near(name, q)) score = 62;
-                if (score == 0) {
-                    for (int i = 0; i < words.length; i++) {
-                        if (ArabicText.near(words[i], q)) { score = 58; break; }
-                    }
-                }
-                if (score == 0 && Translit.same(p.name, query)) score = 55;
-                if (score == 0) {
-                    String[] words2 = p.name.split(" ");
-                    for (int i = 0; i < words2.length; i++) {
-                        if (Translit.same(words2[i], query)) { score = 52; break; }
-                    }
-                }
-            }
-            if (score > bestScore) {
-                second = best;
-                bestScore = score;
-                best = p;
-                bestName = p.name;
-            } else if (score == bestScore && score >= 52 && best != null && !p.number.equals(best.number)) {
-                second = p;
-            }
+    private static String digitsOnly(String number) {
+        if (number == null) return "";
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < number.length(); i++) {
+            char ch = number.charAt(i);
+            if (ch >= '0' && ch <= '9') sb.append(ch);
+            else if (ch >= '\u0660' && ch <= '\u0669') sb.append((char) ('0' + (ch - '\u0660')));
         }
-        if (bestScore < 52) return null;
-        boolean ambiguous = second != null && bestScore < 85;
-        return new Match(best, ambiguous, ambiguous ? second.name : null, bestScore);
+        return sb.toString();
+    }
+
+    /** How well one contact name fits what was said. Pure: no Android, so it can be tested off device. */
+    static int score(String contactName, String query, String rawQuery) {
+        String name = ArabicText.normText(contactName);
+        String q = ArabicText.normText(query).trim();
+        if (name.length() == 0 || q.length() == 0) return 0;
+        if (name.equals(q)) return 100;
+        String[] words = name.split(" ");
+        for (int i = 0; i < words.length; i++) if (words[i].equals(q)) return 92;
+        if (name.startsWith(q)) return 85;
+        if (name.contains(q)) return 70;
+        if (ArabicText.near(name, q)) return 62;
+        for (int i = 0; i < words.length; i++) if (ArabicText.near(words[i], q)) return 58;
+        if (rawQuery != null && Translit.same(contactName, rawQuery)) return 55;
+        if (rawQuery != null) {
+            String[] raw = contactName.split(" ");
+            for (int i = 0; i < raw.length; i++) if (Translit.same(raw[i], rawQuery)) return 52;
+        }
+        return 0;
+    }
+
+    /** Everyone who could be the person asked for, best first, one entry per phone number. */
+    public static List<Cand> rank(Context c, String query) {
+        List<Cand> out = new ArrayList<Cand>();
+        if (query == null) return out;
+        String q = ArabicText.normText(query).trim();
+        if (q.length() == 0) return out;
+        LinkedHashMap<String, Cand> byNumber = new LinkedHashMap<String, Cand>();
+        for (P p : all(c)) {
+            int s = score(p.name, q, query);
+            if (s < Pick.MIN) continue;
+            String key = digitsOnly(p.number);
+            if (key.length() == 0) key = ArabicText.normText(p.name);
+            Cand prev = byNumber.get(key);
+            if (prev == null || s > prev.score) byNumber.put(key, new Cand(p, s));
+        }
+        out.addAll(byNumber.values());
+        Collections.sort(out, new Comparator<Cand>() {
+            public int compare(Cand a, Cand b) {
+                if (a.score != b.score) return b.score - a.score;
+                return a.p.name.compareTo(b.p.name);
+            }
+        });
+        return out;
+    }
+
+    /** Best contact for a spoken name, refusing to guess between two people. */
+    public static Match find2(Context c, String query) {
+        List<Cand> list = rank(c, query);
+        if (list.isEmpty()) return null;
+        int best = list.get(0).score;
+        int second = list.size() > 1 ? list.get(1).score : 0;
+        return new Match(list.get(0).p, Pick.needsChoice(best, second), list, best, second);
     }
 
     public static P find(Context c, String query) {
         Match m = find2(c, query);
-        return m == null ? null : m.p;
+        return m == null || m.ambiguous ? null : m.p;
     }
 }

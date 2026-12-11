@@ -1,0 +1,160 @@
+package ai.ingobia.voice;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+/**
+ * When the name the owner said fits more than one person, this screen shows the names and numbers
+ * and nothing happens until he picks one. It is the only way past an unclear name, and picking a
+ * name still goes through the call confirmation.
+ */
+public class ChooseContact extends Activity {
+
+    public static final String EXTRA_NAMES = "names";
+    public static final String EXTRA_NUMBERS = "numbers";
+    public static final String EXTRA_ASKED = "asked";
+    public static final String EXTRA_TEXT = "text";
+    public static final String EXTRA_MODE = "mode";
+    public static final String MODE_CALL = "call";
+    public static final String MODE_MESSAGE = "message";
+
+    private static final long AUTO_CLOSE_MS = 25000L;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        String[] names = getIntent().getStringArrayExtra(EXTRA_NAMES);
+        String[] numbers = getIntent().getStringArrayExtra(EXTRA_NUMBERS);
+        String asked = getIntent().getStringExtra(EXTRA_ASKED);
+        String text = getIntent().getStringExtra(EXTRA_TEXT);
+        String mode = getIntent().getStringExtra(EXTRA_MODE);
+        if (mode == null) mode = MODE_CALL;
+        if (asked == null) asked = "";
+        if (names == null || numbers == null || names.length == 0 || names.length != numbers.length) {
+            setContentView(build(asked, new String[0], new String[0], mode, text));
+            handler.postDelayed(new Runnable() { public void run() { finish(); } }, 3000L);
+            return;
+        }
+        setContentView(build(asked, names, numbers, mode, text));
+        Speak.say(this, names.length == 1 ? "أكد الاسم" : "أكتر من واحد بنفس الاسم");
+        handler.postDelayed(new Runnable() { public void run() { finish(); } }, AUTO_CLOSE_MS);
+    }
+
+    @Override protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        super.onDestroy();
+    }
+
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+
+    private GradientDrawable box(int color, int radius, int stroke) {
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.RECTANGLE);
+        g.setCornerRadius(dp(radius));
+        g.setColor(color);
+        if (stroke != 0) g.setStroke(dp(2), stroke);
+        return g;
+    }
+
+    private View build(String asked, String[] names, String[] numbers, final String mode, final String text) {
+        ScrollView sc = new ScrollView(this);
+        sc.setBackgroundColor(0xFFF6F0E4);
+        sc.setFillViewport(true);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setGravity(Gravity.CENTER_HORIZONTAL);
+        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setPadding(dp(22), dp(34), dp(22), dp(34));
+
+        TextView head = new TextView(this);
+        head.setText(names.length == 1 ? "هو ده؟" : "مين فيهم؟");
+        head.setTextSize(30);
+        head.setTextColor(0xFF141414);
+        head.setGravity(Gravity.CENTER);
+        root.addView(head);
+
+        if (asked.length() > 0) {
+            TextView sub = new TextView(this);
+            sub.setText("قلت: " + asked);
+            sub.setTextSize(22);
+            sub.setTextColor(0xFF6B6455);
+            sub.setGravity(Gravity.CENTER);
+            sub.setPadding(0, dp(8), 0, dp(18));
+            root.addView(sub);
+        }
+
+        for (int i = 0; i < names.length && i < Pick.MAX_OPTIONS; i++) {
+            final String name = names[i];
+            final String number = numbers[i];
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.VERTICAL);
+            row.setBackground(box(0xFFFFFFFF, 22, 0xFF141414));
+            row.setPadding(dp(16), dp(14), dp(16), dp(14));
+            row.setGravity(Gravity.CENTER);
+
+            TextView who = new TextView(this);
+            who.setText(name);
+            who.setTextSize(30);
+            who.setTextColor(0xFF141414);
+            who.setGravity(Gravity.CENTER);
+            row.addView(who);
+
+            TextView num = new TextView(this);
+            num.setText(number);
+            num.setTextSize(22);
+            num.setTextColor(0xFF6B6455);
+            num.setGravity(Gravity.CENTER);
+            num.setPadding(0, dp(4), 0, 0);
+            row.addView(num);
+
+            row.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { pick(name, number, mode, text); }
+            });
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.bottomMargin = dp(14);
+            root.addView(row, rlp);
+        }
+
+        TextView cancel = new TextView(this);
+        cancel.setText("إلغاء");
+        cancel.setTextSize(28);
+        cancel.setTextColor(0xFF141414);
+        cancel.setGravity(Gravity.CENTER);
+        cancel.setBackground(box(0xFFE7DFCF, 22, 0));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(92));
+        clp.topMargin = dp(6);
+        cancel.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { finish(); }
+        });
+        root.addView(cancel, clp);
+
+        sc.addView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return sc;
+    }
+
+    private void pick(String name, String number, String mode, String text) {
+        handler.removeCallbacksAndMessages(null);
+        if (MODE_MESSAGE.equals(mode)) {
+            boolean ok = Wa.openChat(this, number, text == null ? "" : text);
+            if (!ok) Speak.say(this, "مش قادر أفتح واتساب");
+            finish();
+            return;
+        }
+        Intent i = new Intent(this, ConfirmCall.class);
+        i.putExtra(ConfirmCall.EXTRA_NAME, name);
+        i.putExtra(ConfirmCall.EXTRA_NUMBER, number);
+        startActivity(i);
+        finish();
+    }
+}

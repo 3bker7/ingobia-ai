@@ -23,6 +23,9 @@ public class WhatsAppStatusService extends AccessibilityService {
 
     private static WhatsAppStatusService live;
     private final Handler handler = new Handler(Looper.getMainLooper());
+    /** One step at a time, in order: a step that takes longer than the gap must not overlap the next. */
+    private final java.util.concurrent.ExecutorService worker =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
     private long deadline;
     private String body = "";
     private Callback callback;
@@ -30,8 +33,9 @@ public class WhatsAppStatusService extends AccessibilityService {
     private boolean launched;
     private boolean typed;
     private boolean sent;
+    private boolean busy;
     private long sentAt;
-    private String lastNote = "";
+    private volatile String lastNote = "";
 
     public static boolean ready() { return live != null; }
 
@@ -44,6 +48,9 @@ public class WhatsAppStatusService extends AccessibilityService {
 
     @Override public void onDestroy() {
         if (live == this) live = null;
+        running = false;
+        handler.removeCallbacksAndMessages(null);
+        try { worker.shutdownNow(); } catch (Throwable ignored) { }
         super.onDestroy();
     }
 
@@ -55,6 +62,7 @@ public class WhatsAppStatusService extends AccessibilityService {
         body = text == null ? "" : text;
         callback = cb;
         running = true;
+        busy = false;
         launched = false;
         typed = false;
         sent = false;
@@ -67,15 +75,20 @@ public class WhatsAppStatusService extends AccessibilityService {
 
     public void cancel() {
         running = false;
+        busy = false;
         handler.removeCallbacks(tick);
         callback = null;
     }
 
-    /** Reading WhatsApp's screen tree can take a moment, so it never runs on the drawing thread. */
+    /**
+     * One step, then the next one is scheduled only after it has finished. Reading WhatsApp's screen
+     * tree can take longer than the gap between steps, and overlapping steps fought each other.
+     */
     private final Runnable tick = new Runnable() {
         public void run() {
-            if (!running) return;
-            new Thread(new Runnable() {
+            if (!running || busy) return;
+            busy = true;
+            worker.execute(new Runnable() {
                 public void run() {
                     boolean advanced;
                     try {
@@ -86,6 +99,7 @@ public class WhatsAppStatusService extends AccessibilityService {
                     final boolean adv = advanced;
                     handler.post(new Runnable() {
                         public void run() {
+                            busy = false;
                             if (!running) return;
                             if (adv) deadline = System.currentTimeMillis() + 12000L;
                             if (System.currentTimeMillis() > deadline) {
@@ -96,7 +110,7 @@ public class WhatsAppStatusService extends AccessibilityService {
                         }
                     });
                 }
-            }).start();
+            });
         }
     };
 
@@ -325,20 +339,19 @@ public class WhatsAppStatusService extends AccessibilityService {
             String cls = cn == null ? "" : cn.toString();
             for (int i = 0; i < classes.length; i++) if (cls.equals(classes[i])) return true;
         }
+        // whole-label match only: «حالة» inside a longer sentence is not the button we are after
         CharSequence t = n.getText();
         if (t != null && texts != null) {
-            String nt = ArabicText.normText(t.toString());
+            String nt = ArabicText.normText(t.toString()).trim();
             for (int i = 0; i < texts.length; i++) {
-                String cand = ArabicText.normText(texts[i]);
-                if (nt.equals(cand) || nt.contains(cand)) return true;
+                if (nt.equals(ArabicText.normText(texts[i]).trim())) return true;
             }
         }
         CharSequence d = n.getContentDescription();
         if (d != null && descs != null) {
-            String nd = ArabicText.normText(d.toString());
+            String nd = ArabicText.normText(d.toString()).trim();
             for (int i = 0; i < descs.length; i++) {
-                String cand = ArabicText.normText(descs[i]);
-                if (nd.equals(cand) || nd.contains(cand)) return true;
+                if (nd.equals(ArabicText.normText(descs[i]).trim())) return true;
             }
         }
         if (idParts != null) {

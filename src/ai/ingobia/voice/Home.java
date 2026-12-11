@@ -53,13 +53,6 @@ public class Home extends Activity implements VoiceEngine.Listener {
         }
     }
 
-    @Override protected void onResume() {
-        super.onResume();
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-            if (!listening) startListening();
-        }
-    }
-
     @Override protected void onDestroy() {
         if (live == this) live = null;
         if (voice != null) voice.destroy();
@@ -242,16 +235,6 @@ public class Home extends Activity implements VoiceEngine.Listener {
         heard.setText("");
     }
 
-    /**
-     * The one gate every result passes: it must come from the session this screen opened,
-     * while the app is silent, and it must not be the app's own words.
-     */
-    public static boolean accepts(int sessionAtStart, int currentSession, boolean muted, String text) {
-        if (sessionAtStart < 0 || sessionAtStart != currentSession) return false;
-        if (muted) return false;
-        return !Echo.reject(text);
-    }
-
     /** Nothing on the home screen may be a paragraph. */
     private String shorten(String m) {
         if (m == null) return "حصلت مشكلة";
@@ -269,7 +252,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
             return;
         }
         String said = candidates.get(0);
-        if (!accepts(activeSession, voice.session(), SpeechGate.muted(), said)) {
+        if (!Gate.accepts(activeSession, voice.session(), SpeechGate.muted(), said)) {
             setStatus("مش سامعك");
             heard.setText("");
             return;
@@ -382,8 +365,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
                                                 public void run() {
                                                     if (st == Pack.OK) {
                                                         setStatus("جاهز");
-                                                        Speak.say(Home.this, "خلصت");
-                                                        startListening();
+                                                        Speak.say(Home.this, "خلصت التنزيل");
                                                     } else {
                                                         setStatus("الملف ناقص — نزّله تاني");
                                                         Speak.say(Home.this, "الملف ناقص");
@@ -395,7 +377,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
                                     }).start();
                                 } else if (message != null && message.contains("وقفت")) {
                                     setStatus("واقف");
-                                    Speak.say(Home.this, "وقفت");
+                                    Speak.say(Home.this, "وقفت التنزيل");
                                     showDownload();
                                 } else {
                                     setStatus("محتاج نت");
