@@ -59,6 +59,17 @@ public final class Lessons {
         save(c, l);
     }
 
+    /** The most recently taught phrase, which is the one a correction is about. */
+    public static String lastPhrase(Context c) {
+        Lesson l = book(c);
+        Lesson.Entry best = null;
+        for (int i = 0; i < l.entries.size(); i++) {
+            Lesson.Entry e = l.entries.get(i);
+            if (best == null || e.lastAt > best.lastAt) best = e;
+        }
+        return best == null ? "" : best.phrase;
+    }
+
     public static void wipe(Context c) {
         try { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY).commit(); }
         catch (Throwable ignored) { }

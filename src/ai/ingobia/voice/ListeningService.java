@@ -268,7 +268,31 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // the local engine did the listening; who understands the words is the route's decision
         final Command local = chosen;
-        final String said = cleanFirst.trim();
+        String work = cleanFirst.trim();
+        // «لأ» straight after a command: the last thing it learned from that command loses, and if he said
+        // the right request in the same breath, that request is handled as an ordinary one below
+        Correction.Said corr = Correction.parse(work);
+        if (corr.correction) {
+            String last = Lessons.lastPhrase(this);
+            if (last.length() > 0) {
+                Habits h = habits();
+                h.correct(last);
+                saveHabits(h);
+                Command repl = CommandParser.parse(corr.rest);
+                Lessons.correction(this, last, repl.type != Command.UNKNOWN ? IntentRoute.intentFor(repl) : "");
+                Trail.add(this, "تصحيح: «" + last + "» اتعلمت غلط"
+                        + (corr.rest.length() > 0 ? " — والبديل: " + corr.rest : ""));
+                Notice.result(Correction.learnedLine());
+                if (corr.rest.length() == 0) {
+                    Speak.say(this, Correction.learnedLine());
+                    busy = false;
+                    scheduleRetry(300);
+                    return;
+                }
+                work = corr.rest;
+            }
+        }
+        final String said = work;
         if (said.length() == 0) {
             awaiting = true;
             setNote("قول أمرك...");
