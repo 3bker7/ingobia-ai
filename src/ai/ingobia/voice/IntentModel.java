@@ -212,7 +212,12 @@ public final class IntentModel {
             // which action he wants: «أنا عايز أشوف الواتساب» is an OPEN, and «عايز» must not be able to
             // outvote the app's own name. Removed from the features entirely, so they cannot tie anything.
             "انا", "عايز", "عايزه", "عايزة", "عايزين", "محتاج", "محتاجه", "ممكن", "ينفع", "لو", "سمحت",
-            "ياريت", "تقدر", "تقدرى", "هو", "هي", "بس", "شوية", "كمان", "عشان"};
+            "ياريت", "تقدر", "تقدرى", "هو", "هي", "بس", "شوية", "كمان", "عشان",
+            // The names that fill the seed phrases. A name is a slot, not evidence of anything: without
+            // this, «خالد» on its own scored as a phone call, and a word the speech engine mangled could
+            // be repaired into a name and become one too. The verb decides, and the name is carried
+            // separately by the recipient resolution.
+            "محمود", "سارة", "ساره", "خالد", "محمد", "بابا", "ماما", "سلمى", "عبد الرحمن"};
 
     /** Any number, Arabic-Indic or Latin, is one class: «٥ دقايق» and «١٠ دقايق» are the same shape. */
     static boolean isNumber(String w) {
@@ -245,13 +250,65 @@ public final class IntentModel {
         return false;
     }
 
-    static List<String> features(String phrase) {
+    /** Every single word the model knows, for the repair step. Rebuilt when the weights change. */
+    private java.util.Set<String> vocabCache;
+    private int vocabSize = -1;
+
+    java.util.Set<String> vocabulary() {
+        int size = 0;
+        for (Map<String, W> w : weights.values()) size += w.size();
+        if (vocabCache != null && size == vocabSize) return vocabCache;
+        java.util.HashSet<String> out = new java.util.HashSet<String>();
+        for (Map<String, W> w : weights.values()) {
+            for (String f : w.keySet()) if (f.indexOf(' ') < 0) out.add(f);
+        }
+        vocabCache = out;
+        vocabSize = size;
+        return out;
+    }
+
+    /**
+     * The vocabulary the repair is allowed to aim at: every word the model knows, plus the words it
+     * deliberately ignores. A stop word is a word the app knows perfectly well («ممكن»، «عايز»)، so
+     * «ممكنتبعت» must be allowed to come apart into «ممكن» and «تبعت» even though «ممكن» carries no intent.
+     */
+    private java.util.Set<String> repairVocabCache;
+    private int repairVocabSize = -1;
+
+    java.util.Set<String> repairVocabulary() {
+        java.util.Set<String> v = vocabulary();
+        int size = v.size();
+        if (repairVocabCache != null && size == repairVocabSize) return repairVocabCache;
+        java.util.HashSet<String> out = new java.util.HashSet<String>(v);
+        for (int i = 0; i < STOP.length; i++) out.add(STOP[i]);
+        repairVocabCache = out;
+        repairVocabSize = size;
+        return out;
+    }
+
+    static List<String> features(String phrase) { return features(phrase, null); }
+
+    /**
+     * The same features, with the speech engine's damage repaired first. A word the model has never seen
+     * that is one letter away from exactly one word it knows becomes that word, and a long unknown token
+     * that cuts into exactly two known words becomes those two. Nothing is repaired on a guess.
+     */
+    static List<String> features(String phrase, java.util.Set<String> vocab) {
         List<String> out = new ArrayList<String>();
         // one Arabic form before anything is counted: alif forms, diacritics and the Egyptian imperative
         // variants collapse here, so «افتحلي الواتس» and «افتح الواتساب» are the same features
         String n = NameSlot.norm(Normalize.of(phrase));
         if (n.length() == 0) return out;
-        String[] tok = n.split("\\s+");
+        // A repair needs an anchor: one word the model already knows in the same sentence. Without an
+        // anchor there is nothing to repair towards, and «كلام ملوش معنى خالص» must stay nonsense instead
+        // of having «خالص» quietly become «خالد» and the sentence become a phone call.
+        boolean anchored = false;
+        if (vocab != null) {
+            String[] raw = n.split("\\s+");
+            for (int i = 0; i < raw.length; i++) if (vocab.contains(raw[i])) { anchored = true; break; }
+        }
+        List<String> repaired = Repair.tokens(n, anchored ? vocab : null);
+        String[] tok = repaired.toArray(new String[repaired.size()]);
         for (int i = 0; i < tok.length; i++) {
             if (tok[i].length() == 0 || stop(tok[i])) continue;
             String w = isNumber(tok[i]) ? "#NUM" : tok[i];
@@ -274,7 +331,7 @@ public final class IntentModel {
     /** Every intent's score for a phrase, for diagnosis and for explaining a refusal to him. */
     public Map<String, Double> scores(String phrase, long now) {
         Map<String, Double> out = new LinkedHashMap<String, Double>();
-        List<String> feats = features(phrase);
+        List<String> feats = features(phrase, repairVocabulary());
         for (Map.Entry<String, Map<String, W>> e : weights.entrySet()) {
             double sum = 0; int matched = 0;
             for (int i = 0; i < feats.size(); i++) {
@@ -290,8 +347,11 @@ public final class IntentModel {
 
     public Guess classify(String phrase) { return classify(phrase, System.currentTimeMillis()); }
 
-    public Guess classify(String phrase, long now) {
-        List<String> feats = features(phrase);
+    public Guess classify(String phrase, long now) { return classify(phrase, now, true); }
+
+    /** The same, with the speech repair switched off, so its effect can be measured rather than assumed. */
+    public Guess classify(String phrase, long now, boolean repair) {
+        List<String> feats = features(phrase, repair ? repairVocabulary() : null);
         if (feats.isEmpty()) return new Guess("", 0, 0);
         String best = "", second = "";
         double bestScore = 0, secondScore = 0;
