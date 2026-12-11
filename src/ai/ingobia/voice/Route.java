@@ -1,0 +1,47 @@
+package ai.ingobia.voice;
+
+/**
+ * Which brain reads the transcript: his phone, or the online model.
+ *
+ * The local engine always turns the audio into text. After that this decides who understands the text.
+ * The cloud is used only when he switched it on, a key is saved, and there is internet. Anything else is
+ * local, and that is a normal answer, not a failure. A cloud call that fails or runs past the timeout
+ * falls back to the local parse of the same text, so a command is never dropped because a server was slow.
+ */
+public final class Route {
+
+    /** Long enough for a small model on a phone connection, short enough that the local answer still helps. */
+    public static final int CLOUD_TIMEOUT_MS = 6000;
+
+    public static final String LOCAL = "local";
+    public static final String CLOUD = "cloud";
+
+    private Route() { }
+
+    /** "cloud" or "local", from the three facts that decide it. No Android, so it can be tested. */
+    public static String pick(boolean switchedOn, boolean keySaved, boolean online) {
+        if (!switchedOn) return LOCAL;
+        if (!keySaved) return LOCAL;
+        if (!online) return LOCAL;
+        return CLOUD;
+    }
+
+    /** What the screen says about who understood him. Local is stated plainly, never as a shortfall. */
+    public static String line(String path, String providerName) {
+        if (CLOUD.equals(path)) {
+            return "فهمت بالموديل" + (providerName == null || providerName.length() == 0 ? "" : " (" + providerName + ")");
+        }
+        return "فهمت محلي";
+    }
+
+    /** Said only when the cloud was tried and did not answer in time or at all. */
+    public static String fellBack(int ms) {
+        return "الموديل اتأخر (" + ms + " مللي) — فهمت محلي";
+    }
+
+    /** The routing call's own record: which path, how long it took, and whether it fell back. */
+    public static void record(String path, int ms, boolean fellBack) {
+        Diagnostics.add("route", path, "", ms, fellBack ? "fallback" : "ok",
+                (fellBack ? "رجعت للمحلي" : "مشي على " + path) + " — " + ms + " مللي");
+    }
+}
