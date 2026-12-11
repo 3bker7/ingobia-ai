@@ -352,7 +352,7 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
             permKeys.add(key);
             permStates.add(state);
 
-            TextView open = label("افتح", 13, SOFT, true);
+            TextView open = label("google".equals(key) ? "شغّل/اقفل" : "افتح", 13, SOFT, true);
             open.setGravity(Gravity.CENTER);
             open.setBackground(box(INK, 10, 0));
             open.setPadding(dp(14), dp(9), dp(14), dp(9));

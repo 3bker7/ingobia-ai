@@ -30,6 +30,8 @@ public class Home extends Activity implements VoiceEngine.Listener {
     private TextView status;
     private TextView heard;
     private TextView action;
+    private TextView skip;
+    private TextView stop;
     private TextView micLabel;
     private MicView mic;
     private VoiceEngine voice;
@@ -129,6 +131,48 @@ public class Home extends Activity implements VoiceEngine.Listener {
         });
         action.setVisibility(View.GONE);
         root.addView(action, alp);
+
+        LinearLayout dlRow = new LinearLayout(this);
+        dlRow.setOrientation(LinearLayout.HORIZONTAL);
+        skip = new TextView(this);
+        skip.setText("لأ");
+        skip.setTextSize(26);
+        skip.setTextColor(INK);
+        skip.setGravity(Gravity.CENTER);
+        GradientDrawable sg = new GradientDrawable();
+        sg.setShape(GradientDrawable.RECTANGLE);
+        sg.setCornerRadius(dp(20));
+        sg.setColor(0xFFE7DFCF);
+        skip.setBackground(sg);
+        skip.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                setStatus("مش هنزّل");
+                Speak.say(Home.this, "مفيش تنزيل");
+                if (action != null) action.setVisibility(View.GONE);
+                if (skip != null) skip.setVisibility(View.GONE);
+            }
+        });
+        skip.setVisibility(View.GONE);
+        LinearLayout.LayoutParams skp = new LinearLayout.LayoutParams(0, dp(84), 1f);
+        skp.rightMargin = dp(10);
+        dlRow.addView(skip, skp);
+
+        stop = new TextView(this);
+        stop.setText("وقف");
+        stop.setTextSize(26);
+        stop.setTextColor(0xFFFFFFFF);
+        stop.setGravity(Gravity.CENTER);
+        GradientDrawable stg = new GradientDrawable();
+        stg.setShape(GradientDrawable.RECTANGLE);
+        stg.setCornerRadius(dp(20));
+        stg.setColor(0xFFB3261E);
+        stop.setBackground(stg);
+        stop.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { Pack.cancel(); }
+        });
+        stop.setVisibility(View.GONE);
+        dlRow.addView(stop, new LinearLayout.LayoutParams(0, dp(84), 1f));
+        root.addView(dlRow);
 
         TextView enter = new TextView(this);
         enter.setText("ادخل جوا");
@@ -278,9 +322,11 @@ public class Home extends Activity implements VoiceEngine.Listener {
     }
 
     private void showDownload() {
-        setStatus("محتاج ننزّل الحزمة");
+        setStatus("الحزمة 30.7 ميجا — مرة واحدة بس");
         if (action != null) action.setVisibility(View.VISIBLE);
-        Speak.say(this, "محتاج ننزل الحزمة");
+        if (skip != null) skip.setVisibility(View.VISIBLE);
+        if (stop != null) stop.setVisibility(View.GONE);
+        Speak.say(this, "الحزمة تلاتين ميجا، مرة واحدة بس");
     }
 
     /** One button, one job: fetch the pack, say the progress, then hand the microphone back. */
@@ -291,14 +337,22 @@ public class Home extends Activity implements VoiceEngine.Listener {
         }
         setStatus("بنزّل 0%");
         Speak.say(this, "بنزل");
+        if (stop != null) stop.setVisibility(View.VISIBLE);
+        if (skip != null) skip.setVisibility(View.GONE);
         new Thread(new Runnable() {
             public void run() {
+                final long started = System.currentTimeMillis();
                 Pack.download(Home.this, new Pack.Progress() {
                     private int lastSaid;
                     public void onProgress(final long done, final long total) {
                         final int pct = total > 0 ? (int) (done * 100 / total) : 0;
+                        final long secs = Math.max(1, (System.currentTimeMillis() - started) / 1000);
+                        final double speed = (done / 1048576.0) / secs;
                         runOnUiThread(new Runnable() {
-                            public void run() { setStatus("بنزّل " + pct + "%"); }
+                            public void run() {
+                                setStatus("بنزّل " + pct + "% — " + (done / 1048576) + " من 30.7 ميجا — "
+                                        + String.format("%.1f", speed) + " ميجا/ث");
+                            }
                         });
                         if (pct >= lastSaid + 25) {
                             lastSaid = pct;
@@ -309,10 +363,27 @@ public class Home extends Activity implements VoiceEngine.Listener {
                         runOnUiThread(new Runnable() {
                             public void run() {
                                 if (action != null) action.setEnabled(true);
+                                if (stop != null) stop.setVisibility(View.GONE);
                                 if (ok) {
-                                    setStatus("جاهز");
-                                    Speak.say(Home.this, "خلصت");
-                                    startListening();
+                                    setStatus("بيتحقق...");
+                                    new Thread(new Runnable() {
+                                        public void run() {
+                                            final int st = Pack.state(Home.this);
+                                            runOnUiThread(new Runnable() {
+                                                public void run() {
+                                                    if (st == Pack.OK) {
+                                                        setStatus("جاهز");
+                                                        Speak.say(Home.this, "خلصت");
+                                                        startListening();
+                                                    } else {
+                                                        setStatus("الملف ناقص — نزّله تاني");
+                                                        Speak.say(Home.this, "الملف ناقص");
+                                                        showDownload();
+                                                    }
+                                                }
+                                            });
+                                        }
+                                    }).start();
                                 } else {
                                     setStatus("محتاج نت");
                                     Speak.say(Home.this, "محتاج نت");

@@ -25,6 +25,10 @@ public final class Pack {
     public static final int CORRUPT = 2;
     public static final int OK = 3;
 
+    private static volatile boolean cancelled;
+
+    public static void cancel() { cancelled = true; }
+
     public interface Progress {
         void onProgress(long done, long total);
         void onDone(boolean ok, String message);
@@ -94,6 +98,7 @@ public final class Pack {
         }
         File part = new File(target.getAbsolutePath() + ".part");
         HttpURLConnection conn = null;
+        cancelled = false;
         try {
             long have = part.exists() ? part.length() : 0L;
             conn = (HttpURLConnection) new URL(URL).openConnection();
@@ -116,6 +121,13 @@ public final class Pack {
             long last = 0;
             int n;
             while ((n = in.read(buf)) > 0) {
+                if (cancelled) {
+                    out.flush();
+                    out.close();
+                    in.close();
+                    p.onDone(false, "وقفت — الملف محفوظ وهيكمل من نفس المكان");
+                    return;
+                }
                 out.write(buf, 0, n);
                 done += n;
                 if (done - last > 256 * 1024) {
