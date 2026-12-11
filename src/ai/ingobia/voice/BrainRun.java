@@ -54,6 +54,7 @@ public final class BrainRun {
         if (!Providers.canCall(key)) { fall(c, r, fallback, "مفيش مفتاح — الزقه في الخانة الأول"); return; }
         if (!Net.online(c)) { fall(c, r, fallback, "مفيش نت — دي حاجة محتاجة نت"); return; }
         String providerId = c.getSharedPreferences("ingobia", Context.MODE_PRIVATE).getString("cloud_provider", "groq");
+        String base = c.getSharedPreferences("ingobia", Context.MODE_PRIVATE).getString("cloud_base", "");
         String model = c.getSharedPreferences("ingobia", Context.MODE_PRIVATE).getString("cloud_model", "");
         if (model.length() == 0) { fall(c, r, fallback, "اختار موديل الأول من «هات الموديلات»"); return; }
 
@@ -66,7 +67,7 @@ public final class BrainRun {
         String prompt = Brain.planPrompt(apps, said);
         long t0 = System.currentTimeMillis();
         step(c, r, "بنسأل الموديل عن: «" + said + "»");
-        Cloud.Result reply = Cloud.chat(c, Providers.byId(providerId), model, key, prompt);
+        Cloud.Result reply = Cloud.chat(c, Providers.resolve(providerId, base), model, key, prompt);
         long ms = System.currentTimeMillis() - t0;
         if (!reply.ok) { fall(c, r, fallback, "الموديل مش راضي: " + reply.text); return; }
         step(c, r, "رد في " + ms + " مللي");

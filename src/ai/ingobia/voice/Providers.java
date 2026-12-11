@@ -43,6 +43,8 @@ public final class Providers {
         String b = raw == null ? "" : raw.trim();
         while (b.endsWith("/")) b = b.substring(0, b.length() - 1);
         if (b.length() == 0) return "";
+        int at = b.indexOf("/v1/");
+        if (at > 0) b = b.substring(0, at + 3);                          // a pasted full endpoint keeps only the base
         while (b.endsWith("/v1/v1")) b = b.substring(0, b.length() - 3);   // a pasted double /v1 collapses
         if (!b.endsWith("/v1")) b = b + "/v1";
         return b;
@@ -154,8 +156,24 @@ public final class Providers {
         String d = detail.trim();
         if (d.length() == 0 || d.length() > 120) return "";
         String low = d.toLowerCase();
-        if (low.contains("sk-") || low.contains("api key") || low.contains("api_key")) return "";
+        if (low.contains("api key") || low.contains("api_key")) return "";
+        // any long run of Latin letters or digits is treated as a possible key fragment and never shown
+        int run = 0;
+        for (int i = 0; i < d.length(); i++) {
+            char c = d.charAt(i);
+            boolean latin = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+            run = latin ? run + 1 : 0;
+            if (run >= 12) return "";
+        }
         return d;
+    }
+
+    /** One place that turns the saved provider id and base into the provider every caller uses. */
+    public static Provider resolve(String id, String base) {
+        if ("custom".equals(id) && base != null && base.trim().length() > 0) {
+            return new Provider("custom", "آخر", normalizeBase(base), "openai", true);
+        }
+        return byId(id);
     }
 
     public static List<String> modelIds(String json, String style) {

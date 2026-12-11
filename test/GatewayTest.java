@@ -21,11 +21,24 @@ public class GatewayTest {
         t((gw + "/models").equals(p.modelsUrl()), "url: models is base + /models -> " + p.modelsUrl());
         t((gw + "/chat/completions").equals(p.chatUrl()), "url: chat is base + /chat/completions");
 
+        // a pasted full endpoint comes back to its base
+        t(gw.equals(Providers.normalizeBase(gw + "/chat/completions")), "base: a pasted full endpoint keeps only /v1");
+        t(gw.equals(Providers.normalizeBase(gw + "/models")), "base: a pasted models endpoint keeps only /v1");
+
+        // the saved id and base resolve to a provider whose URLs are absolute, not "/models"
+        Providers.Provider saved = Providers.resolve("custom", gw);
+        t((gw + "/models").equals(saved.modelsUrl()), "resolve: a saved base gives an absolute models URL");
+        t((gw + "/chat/completions").equals(saved.chatUrl()), "resolve: a saved base gives an absolute chat URL");
+        t(Providers.resolve("custom", "").chatUrl().startsWith("http") == false,
+                "resolve: no base means no absolute URL, which is why the base must be saved");
+
         // his gateway's real 401 body, as it came back with no key
         String body = "{\"error\":{\"message\":\"محتاج مفتاح البوابة في الهيدر: Authorization: Bearer sk-gw-...\",\"type\":\"authentication_error\",\"code\":\"missing_api_key\"}}";
         String line = Providers.errorText(401, body);
         t(line.contains("المفتاح مرفوض"), "error: a 401 still says the key is refused -> " + line);
         t(!line.contains("sk-gw-"), "error: no key fragment reaches the screen -> " + line);
+        String aiKey = Providers.errorText(401, "{\"error\":{\"message\":\"Bad key AIzaSyD-1234567890abcdefg\"}}");
+        t(aiKey.contains("المفتاح مرفوض") && !aiKey.contains("AIza"), "error: a key with no sk- prefix is not shown either -> " + aiKey);
         String plain = Providers.errorText(401, "{\"error\":{\"message\":\"Unauthorized\"}}");
         t(plain.contains("المفتاح مرفوض"), "error: a short server message is shown with the Arabic line -> " + plain);
 

@@ -514,6 +514,7 @@ public class MainActivity extends Activity {
         getModels.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 press("هات الموديلات");
+                saveCloud(chosenProv[0], baseField.getText().toString().trim(), "");
                 getModels.setEnabled(false);
                 cloudMsg.setText("بيجيب الموديلات…");
                 feedback("هات الموديلات");
@@ -570,6 +571,7 @@ public class MainActivity extends Activity {
         tryBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 press("جرّب الموديل");
+                saveCloud(chosenProv[0], baseField.getText().toString(), modelField.getText().toString());
                 tryBtn.setEnabled(false);
                 cloudMsg.setText("بيبعت للموديل…");
                 feedback("جرّب الموديل");
@@ -1208,11 +1210,17 @@ public class MainActivity extends Activity {
 
     /** The provider the buttons and the base field describe right now. */
     private static Providers.Provider provider(String id, String base) {
-        if ("custom".equals(id) && base != null && base.trim().length() > 0) {
-            // one normalisation, shared with the tests: /v1 appears exactly once
-            return new Providers.Provider("custom", "آخر", Providers.normalizeBase(base), "openai", true);
-        }
-        return Providers.byId(id);
+        // one normalisation, shared with the tests and with every other caller
+        return Providers.resolve(id, base);
+    }
+
+    /** Saves what he typed so the rest of the app uses it, not only the screen that is open. */
+    private void saveCloud(String id, String base, String model) {
+        android.content.SharedPreferences.Editor e = getSharedPreferences("ingobia", MODE_PRIVATE).edit();
+        e.putString("cloud_provider", id);
+        if (base != null) e.putString("cloud_base", Providers.normalizeBase(base));
+        if (model != null && model.trim().length() > 0) e.putString("cloud_model", model.trim());
+        e.commit();
     }
 
     /** Deletes a folder and everything under it. Used only by the button that says it will. */
