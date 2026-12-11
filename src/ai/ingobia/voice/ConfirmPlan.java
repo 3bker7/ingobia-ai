@@ -36,7 +36,12 @@ public class ConfirmPlan extends Activity {
         setContentView(build(text));
         Speak.say(this, text);
         handler.postDelayed(new Runnable() {
-            public void run() { if (!ran) { Pending.cancel(); finish(); } }
+            public void run() {
+                if (ran) return;
+                ran = true;
+                Pending.cancel(getIntent() == null ? null : getIntent().getStringExtra(EXTRA_ID));
+                finish();
+            }
         }, AUTO_CLOSE_MS);
     }
 
@@ -91,8 +96,13 @@ public class ConfirmPlan extends Activity {
                 go.setEnabled(false);
                 go.setText("بينفذ…");
                 Intent in = getIntent();
-                Plan plan = Pending.take(in == null ? null : in.getStringExtra(EXTRA_ID),
-                        System.currentTimeMillis());
+                String id = in == null ? null : in.getStringExtra(EXTRA_ID);
+                Plan plan = Pending.take(id, System.currentTimeMillis());
+                String shown = in == null ? "" : in.getStringExtra(EXTRA_PLAN);
+                if (plan != null && shown != null && shown.length() > 0 && !shown.equals(plan.encode())) {
+                    // the plan that runs must be the plan on the screen, word for word
+                    plan = null;
+                }
                 if (plan == null) {
                     // expired, already used, or a different plan than the one on screen
                     go.setText("خلص وقتها — قولها تاني");
@@ -116,7 +126,7 @@ public class ConfirmPlan extends Activity {
         no.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 ran = true;
-                Pending.cancel();
+                Pending.cancel(getIntent() == null ? null : getIntent().getStringExtra(EXTRA_ID));
                 finish();
             }
         });

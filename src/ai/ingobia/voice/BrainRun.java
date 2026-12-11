@@ -76,15 +76,27 @@ public final class BrainRun {
         }
         if (p.note.length() > 0) step(c, r, p.note);
 
-        Plan plan = PlanRun.prepare(c, p);
-        if (plan == null || plan.empty()) {
-            done(c, r, "خطوة من الخطة مش لاقيها في تليفونك — مفيش حاجة اتنفذت");
+        PlanRun.Out out = PlanRun.prepare(c, p);
+        if (out.plan == null || out.plan.empty()) {
+            // a name that fits several people is a question for him, not a missing contact
+            if (out.several != null && out.several.options.size() > 1 && p.steps.size() == 1) {
+                try {
+                    PlanRun.askWhich(c, out.several, out.asked);
+                    done(c, r, out.why);
+                    return;
+                } catch (Throwable t) {
+                    // falls through to the plain message
+                }
+            }
+            done(c, r, out.why + " — مفيش حاجة اتنفذت");
             return;
         }
+        Plan plan = out.plan;
         if (!permissionsOk(c, plan, r)) return;
 
         if (plan.steps.size() == 1 && !Brain.needsConfirm(plan.steps.get(0).action.verb)) {
-            // opening an app or searching in one has nothing to confirm: nothing leaves the phone
+            // opening an app has nothing to confirm because nothing leaves the phone; a search in an app
+            // does go through the screen, and needsConfirm is what decides, not this comment
             step(c, r, "بينفذ: " + plan.steps.get(0).line);
             PlanRun.run(c, plan);
             return;

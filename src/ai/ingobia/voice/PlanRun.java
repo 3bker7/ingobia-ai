@@ -25,8 +25,20 @@ public final class PlanRun {
         return sb.toString();
     }
 
-    /** Resolves every step against his phone. Returns null and says why when one step cannot be resolved. */
-    public static Plan prepare(Context c, Brain.Proposal p) {
+    /** What came back from reading the plan against his phone: a plan, or the reason there is none. */
+    public static final class Out {
+        public final Plan plan;
+        public final String why;
+        /** Set when the only problem is that more than one contact fits, so he can be asked which one. */
+        public final Contacts.Match several;
+        public final Action asked;
+        Out(Plan p, String why, Contacts.Match several, Action asked) {
+            this.plan = p; this.why = why; this.several = several; this.asked = asked;
+        }
+    }
+
+    /** Resolves every step against his phone, and says which kind of no it is when a step cannot be resolved. */
+    public static Out prepare(Context c, Brain.Proposal p) {
         List<Action> steps = p.steps.isEmpty()
                 ? java.util.Collections.singletonList(p.action) : p.steps;
         Plan plan = new Plan();
@@ -37,19 +49,46 @@ public final class PlanRun {
             String resolved = a.target;
             if (Action.CALL.equals(a.verb) || Action.SEND.equals(a.verb)) {
                 Contacts.Match m = Contacts.find2(c, a.target);
-                if (m == null || m.p == null) return null;
-                if (m.ambiguous) return null;      // never a guess: he picks the person, then confirms
+                if (m == null || m.p == null) {
+                    return new Out(null, "مش لاقي «" + a.target + "» في جهات اتصالك", null, a);
+                }
+                if (m.ambiguous) {
+                    // never a guess: several people fit, so he is asked which one, not told it is missing
+                    return new Out(null, "فيه أكتر من واحد اسمه «" + a.target + "» — لازم تختار مين", m, a);
+                }
                 name = m.p.name;
                 number = m.p.number;
             } else if (Action.OPEN.equals(a.verb) || Action.SEARCH.equals(a.verb)) {
                 AppDictionary.Answer an = Apps.resolve(c, a.target);
-                if (an == null || !an.opens()) return null;
+                if (an == null || !an.opens()) {
+                    return new Out(null, "مش لاقي برنامج «" + a.target + "»", null, a);
+                }
                 resolved = an.key;
                 name = an.label;
             }
             plan.add(new Plan.Step(a, name, number, Actions.describe(a, name, number)));
         }
-        return plan;
+        return new Out(plan, "", null, null);
+    }
+
+    /** The names on screen so he picks one himself, when more than one person fits what he said. */
+    public static void askWhich(Context c, Contacts.Match m, Action a) {
+        int n = Math.min(m.options.size(), Pick.MAX_OPTIONS);
+        String[] names = new String[n];
+        String[] numbers = new String[n];
+        for (int i = 0; i < n; i++) {
+            names[i] = m.options.get(i).p.name;
+            numbers[i] = m.options.get(i).p.number;
+        }
+        Intent i = new Intent(c, ChooseContact.class);
+        i.putExtra(ChooseContact.EXTRA_NAMES, names);
+        i.putExtra(ChooseContact.EXTRA_NUMBERS, numbers);
+        i.putExtra(ChooseContact.EXTRA_ASKED, a.target);
+        i.putExtra(ChooseContact.EXTRA_MODE, Action.CALL.equals(a.verb)
+                ? ChooseContact.MODE_CALL : ChooseContact.MODE_MESSAGE);
+        if (Action.SEND.equals(a.verb)) i.putExtra(ChooseContact.EXTRA_TEXT, a.arg(0));
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        c.startActivity(i);
     }
 
     /** Opens the one screen that lists every step, and stores the plan it is showing. */

@@ -59,8 +59,17 @@ public class PlanTest {
         ok(Pending.take(id2, now + Pending.LIFE_MS + 1) == null, "pending: an expired screen gets nothing");
 
         String id3 = Pending.put(p, now);
-        Pending.cancel();
-        ok(Pending.take(id3, now) == null, "pending: cancelling throws it away");
+        Pending.cancel(id3);
+        ok(Pending.take(id3, now) == null, "pending: cancelling throws that plan away");
+
+        // two screens at once: the second must not throw the first one's plan away
+        String first = Pending.put(p, now);
+        String second = Pending.put(three(), now);
+        ok(!first.equals(second), "pending: two screens get two ids");
+        Pending.cancel(second);
+        ok(Pending.take(first, now) != null, "pending: cancelling one screen leaves the other one's plan");
+        ok(Pending.take(second, now) == null, "pending: the cancelled screen has nothing");
+        Pending.sweep(now + Pending.LIFE_MS + 1);
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
     }
