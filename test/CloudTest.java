@@ -33,7 +33,7 @@ public class CloudTest {
                 "thinkingmachines/inkling-2-mini", "z-ai/glm-5.3-flash"};
         for (int i = 0; i < real.length; i++) nvidia.add(real[i]);
         String pick = Providers.smallest(nvidia);
-        ok(pick.contains("nano"), "smallest: Nvidia list picks the nano model -> " + pick);
+        ok(pick.contains("flash"), "smallest: Nvidia list picks a flash chat model -> " + pick);
         List<String> groq = new ArrayList<String>();
         groq.add("llama-3.3-70b-versatile");
         groq.add("llama-3.1-8b-instant");
@@ -43,7 +43,7 @@ public class CloudTest {
         gem.add("gemini-1.5-pro");
         gem.add("gemini-2.0-flash");
         gem.add("gemini-2.0-flash-lite");
-        ok("gemini-2.0-flash-lite".equals(Providers.smallest(gem)), "smallest: Gemini list picks the lite -> " + Providers.smallest(gem));
+        ok("gemini-2.0-flash".equals(Providers.smallest(gem)), "smallest: Gemini list picks the flash -> " + Providers.smallest(gem));
         List<String> emb = new ArrayList<String>();
         emb.add("text-embedding-3-small");
         emb.add("llama-3.1-8b-instant");

@@ -71,6 +71,20 @@ public class GatewayTest {
         t(Providers.clean(Providers.detailOf(errBody)).contains("does not exist"), "diag: a safe message is shown");
         String leak = "{\"error\":{\"code\":\"x\",\"message\":\"bad key AIzaSyD-1234567890abcdef\"}}";
         t(Providers.clean(Providers.detailOf(leak)).length() == 0, "diag: a message with a key is not shown");
+        // the default pick on the Gemini-shaped names he actually saw
+        java.util.List<String> gem = new java.util.ArrayList<String>();
+        String[] real = {"gemini-nano-banana-3", "gemini-embedding-001", "text-embedding-004",
+                "gemini-2.0-flash", "gemini-2.0-flash-lite", "imagen-3.0", "veo-2.0", "gemini-2.0-pro"};
+        for (int i = 0; i < real.length; i++) gem.add(real[i]);
+        t("gemini-2.0-flash".equals(Providers.smallest(gem)), "default: flash wins over banana, imagen and veo -> " + Providers.smallest(gem));
+        t(!Providers.isChat("gemini-nano-banana-3"), "default: an image model is not a chat model");
+        t(!Providers.isChat("gemini-embedding-001") && !Providers.isChat("text-embedding-004"), "default: embeddings are excluded");
+        t(Providers.isChat("gemini-2.0-flash"), "default: a flash model is a chat model");
+        java.util.List<String> onlyImages = new java.util.ArrayList<String>();
+        onlyImages.add("imagen-3.0"); onlyImages.add("veo-2.0"); onlyImages.add("gemini-nano-banana-3");
+        t(Providers.smallest(onlyImages).length() == 0, "default: nothing suitable means nothing picked");
+        t(Providers.pickReason("").contains("اختار"), "default: with nothing picked the card asks him to choose");
+        t(Providers.pickReason("gemini-2.0-flash").contains("أصغر موديل محادثة"), "default: the reason line says what it is");
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
     }

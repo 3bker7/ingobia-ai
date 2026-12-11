@@ -472,7 +472,19 @@ public class MainActivity extends Activity {
             b.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     chosenProv[0] = id;
-                    getSharedPreferences("ingobia", MODE_PRIVATE).edit().putString("cloud_provider", id).commit();
+                    android.content.SharedPreferences.Editor ed = getSharedPreferences("ingobia", MODE_PRIVATE).edit();
+                    ed.putString("cloud_provider", id);
+                    // a built-in provider must not keep a gateway base behind it, or the key goes to the wrong server
+                    if (!"custom".equals(id)) {
+                        ed.remove("cloud_base");
+                        if (baseRef[0] != null) {
+                            selfEdit = true;
+                            baseRef[0].setText("");
+                            selfEdit = false;
+                        }
+                    }
+                    ed.remove("key_ok_at");     // a different provider is a different question
+                    ed.commit();
                     for (int j = 0; j < provBtns.size(); j++) {
                         boolean on = provIds.get(j).equals(id);
                         provBtns.get(j).setBackground(box(on ? INK : 0x00000000, 10, on ? 0 : LINE));
@@ -496,6 +508,7 @@ public class MainActivity extends Activity {
         cloudCard.addView(keyField, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(8)));
 
         final android.widget.EditText baseField = new android.widget.EditText(this);
+        baseRef[0] = baseField;
         baseField.setHint("عنوان OpenAI-compatible (اختياري)");
         baseField.setTextSize(12);
         cloudCard.addView(baseField, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(6)));
@@ -585,7 +598,7 @@ public class MainActivity extends Activity {
                                 modelLine.setText("الموديل: " + models.get(modelAt[0]) + "  (من " + models.size() + ")");
                                 modelLine.setTextColor(INK);
                                 getSharedPreferences("ingobia", MODE_PRIVATE).edit().putString("cloud_model", models.get(modelAt[0])).commit();
-                                cloudMsg.setText("الافتراضي: " + models.get(modelAt[0]) + " — تقدر تغيّره من «اختار الموديل»");
+                                cloudMsg.setText(Providers.pickReason(smallest) + " — تقدر تغيّره من «اختار الموديل»");
                                 // the list is kept so the picker works after leaving and coming back
                                 StringBuilder all = new StringBuilder();
                                 for (int i = 0; i < models.size(); i++) { if (i > 0) all.append('\n'); all.append(models.get(i)); }
@@ -596,6 +609,8 @@ public class MainActivity extends Activity {
                                     keyField.setText("");
                                     selfEdit = false;
                                     cloudMsg.setText(cloudMsg.getText() + " · المفتاح اتخزن مشفر");
+                                    // a new key starts from zero: nothing it inherits may say it already works
+                                    getSharedPreferences("ingobia", MODE_PRIVATE).edit().remove("key_ok_at").commit();
                                     checkKeyDot(keyDot);
                                     boolean told = getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("key_notice_shown", false);
                                     if (!told) {
@@ -681,20 +696,24 @@ public class MainActivity extends Activity {
                 if (models.isEmpty()) { cloudMsg.setText("هات الموديلات الأول"); return; }
                 // every model the last fetch returned, with the one picked for him marked as the default
                 final String auto = Providers.smallest(models);
-                final String[] items = new String[models.size()];
-                int checked = 0;
-                for (int i = 0; i < models.size(); i++) {
-                    boolean isDefault = models.get(i).equals(auto);
-                    boolean isCurrent = models.get(i).equals(models.get(modelAt[0]));
-                    items[i] = models.get(i) + (isDefault ? "  — الافتراضي" : "") + (isCurrent ? "  ✓" : "");
-                    if (isCurrent) checked = i;
+                // the one he is on goes to the top, then everything the provider returned, in full
+                final java.util.List<String> ordered = new java.util.ArrayList<String>();
+                String current = models.get(modelAt[0]);
+                ordered.add(current);
+                for (int i = 0; i < models.size(); i++) if (!models.get(i).equals(current)) ordered.add(models.get(i));
+                final String[] items = new String[ordered.size()];
+                for (int i = 0; i < ordered.size(); i++) {
+                    String id = ordered.get(i);
+                    boolean isDefault = id.equals(auto);
+                    items[i] = id + (isDefault ? "  — الافتراضي" : "") + (i == 0 ? "  ✓ (المختار دلوقتي)" : "");
                 }
+                final int checked = 0;
                 new android.app.AlertDialog.Builder(MainActivity.this)
                         .setTitle("اختار الموديل")
                         .setSingleChoiceItems(items, checked, new android.content.DialogInterface.OnClickListener() {
                             public void onClick(android.content.DialogInterface d, int which) {
-                                modelAt[0] = which;
-                                String picked = models.get(which);
+                                String picked = ordered.get(which);
+                                modelAt[0] = models.indexOf(picked);
                                 getSharedPreferences("ingobia", MODE_PRIVATE).edit().putString("cloud_model", picked).commit();
                                 modelLine.setText("الموديل: " + picked + "  (من " + models.size() + ")");
                                 modelLine.setTextColor(INK);
@@ -710,6 +729,7 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 KeyVault.clear(MainActivity.this);
                 keyField.setText("");
+                getSharedPreferences("ingobia", MODE_PRIVATE).edit().remove("key_ok_at").commit();
                 cloudMsg.setText("المفتاح اتمسح");
                 Trail.add(MainActivity.this, "المستخدم مسح مفتاح الـAPI");
             }
@@ -1331,6 +1351,7 @@ public class MainActivity extends Activity {
         android.content.SharedPreferences.Editor e = getSharedPreferences("ingobia", MODE_PRIVATE).edit();
         e.putString("cloud_provider", base != null && base.trim().length() > 0 ? "custom" : id);
         if (base != null) e.putString("cloud_base", Providers.normalizeBase(base));
+        e.remove("key_ok_at");      // whatever was proven green was proven with the old settings
         if (model != null && model.trim().length() > 0) e.putString("cloud_model", model.trim());
         e.commit();
     }
@@ -1409,6 +1430,8 @@ public class MainActivity extends Activity {
 
     /** True while the app is the one changing a field, so its own edits do not look like his. */
     private boolean selfEdit;
+    /** The base field, reachable from the provider chips, which are built before it exists. */
+    private final android.widget.EditText[] baseRef = new android.widget.EditText[1];
 
     private long pressedAt;
     private void press(String what) {

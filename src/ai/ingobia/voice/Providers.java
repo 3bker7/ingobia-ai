@@ -78,30 +78,59 @@ public final class Providers {
      * The smallest model of the list, because that is what he asked for: a cheap default he can change.
      * Names carry the size hints; when nothing hints, the shortest id wins.
      */
+    /** Names that are not chat models at all: picking one of these is a wasted press and a 429. */
+    private static final String[] NOT_CHAT = {
+        "image", "imagen", "banana", "vision", "embed", "embedding", "tts", "audio", "speech",
+        "whisper", "video", "veo", "realtime", "live", "moderation", "rerank", "guard", "clip",
+        "transcribe", "translation", "ocr", "upscale", "avatar", "music", "voice"
+    };
+
+    /** True when the name is a chat model by its own name. Excluded first, then looked at. */
+    public static boolean isChat(String id) {
+        if (id == null) return false;
+        String low = id.toLowerCase();
+        if (low.trim().length() == 0) return false;
+        for (int i = 0; i < NOT_CHAT.length; i++) if (low.contains(NOT_CHAT[i])) return false;
+        if (low.endsWith("-embedding") || low.endsWith("_embedding")) return false;
+        return true;
+    }
+
+    /** 0 is the best chat name: flash, then lite, then mini, then a plain chat/general name. */
+    static int chatRank(String low) {
+        if (low.contains("flash")) return 0;
+        if (low.contains("lite")) return 1;
+        if (low.contains("mini") || low.contains("nano")) return 2;
+        if (low.contains("chat") || low.contains("general") || low.contains("instruct")
+                || low.contains("instant") || low.contains("turbo")) return 3;
+        return 4;
+    }
+
+    /**
+     * The default pick: a chat model by name, preferring flash, lite, mini, then the plain ones, and the
+     * shortest among equals. When nothing in the list is a chat model the answer is "" — the card then asks
+     * him to choose, rather than choosing something that will fail.
+     */
     public static String smallest(List<String> ids) {
-        List<String> usable = new ArrayList<String>();
+        String best = "";
+        int bestRank = Integer.MAX_VALUE;
         for (int i = 0; i < ids.size(); i++) {
             String id = ids.get(i);
-            if (id == null || id.trim().length() == 0) continue;
-            String low = id.toLowerCase();
-            if (low.contains("embed") || low.contains("rerank") || low.contains("guard")
-                    || low.contains("whisper") || low.contains("tts") || low.contains("moderation")) continue;
-            usable.add(id);
-        }
-        if (usable.isEmpty()) usable.addAll(ids);
-        String best = "";
-        int bestScore = Integer.MAX_VALUE;
-        for (int i = 0; i < usable.size(); i++) {
-            String id = usable.get(i);
-            int score = hintScore(id.toLowerCase());
-            if (score < bestScore
-                    || (score == bestScore && (best.length() == 0 || id.length() < best.length()))
-                    || (score == bestScore && id.length() == best.length() && id.compareTo(best) < 0)) {
-                bestScore = score;
+            if (!isChat(id)) continue;
+            int rank = chatRank(id.toLowerCase());
+            if (rank < bestRank
+                    || (rank == bestRank && (best.length() == 0 || id.length() < best.length()))
+                    || (rank == bestRank && id.length() == best.length() && id.compareTo(best) < 0)) {
+                bestRank = rank;
                 best = id;
             }
         }
         return best;
+    }
+
+    /** Why that model was picked, in one short line he can read. */
+    public static String pickReason(String id) {
+        if (id == null || id.length() == 0) return "مفيش موديل محادثة في القايمة — اختار بنفسك من «اختار الموديل»";
+        return "الافتراضي: " + id + " — أصغر موديل محادثة في القايمة";
     }
 
     /**
@@ -286,8 +315,8 @@ public final class Providers {
             return own.length() > 0 ? "المفتاح مرفوض: " + own : "المفتاح مرفوض — اتأكد إنه صح وإنه للحساب ده";
         }
         // the server's own words never reach the screen or the log: some providers echo part of the key
-        if (code == 404) return "الموديل أو العنوان مش موجود — جرّب موديل تاني";
-        if (code == 429) return "وصلت حد الاستخدام — استنى شوية";
+        if (code == 404) return "الموديل ده مش متاح للمفتاح ده — اختار موديل تاني من «اختار الموديل»";
+        if (code == 429) return "الموديل ده وصل حد الاستخدام أو مش متاح لحسابك — جرّب موديل تاني من «اختار الموديل»";
         if (code >= 500) return "السيرفر عنده مشكلة — جرّب بعد شوية";
         if (code == 0) return detail.length() > 0 ? detail : "مفيش نت";
         return "مش راضي (" + code + ")";
