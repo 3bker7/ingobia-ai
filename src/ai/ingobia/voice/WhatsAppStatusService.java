@@ -174,6 +174,18 @@ public class WhatsAppStatusService extends AccessibilityService {
         try {
             AccessibilityNodeInfo root = getRootInActiveWindow();
             if (root == null) { busy = false; handler.postDelayed(tick, 500); return; }
+            // per-step verification: the expected package, the expected screen, and a field that belongs to it
+            String pkg = root.getPackageName() == null ? "" : root.getPackageName().toString();
+            if (!pkg.startsWith("com.whatsapp")) {
+                if (!launched) {
+                    launched = true;
+                    if (chatNumber.length() > 0) Wa.openChat(this, chatNumber, "");
+                    note("فتحت واتساب");
+                }
+                busy = false;
+                handler.postDelayed(tick, 700);
+                return;
+            }
             if (!launched) {
                 launched = true;
                 if (chatNumber.length() > 0) Wa.openChat(this, chatNumber, "");
@@ -196,6 +208,20 @@ public class WhatsAppStatusService extends AccessibilityService {
                 return;
             }
             if (field != null && !typed) {
+                // a message is only ever typed into a chat box; any other box is the wrong screen
+                String hint = "";
+                try {
+                    if (field.getHintText() != null) hint = String.valueOf(field.getHintText());
+                    if (hint.length() == 0 && field.getContentDescription() != null) {
+                        hint = String.valueOf(field.getContentDescription());
+                    }
+                } catch (Throwable ignored) { }
+                String low = hint.toLowerCase();
+                boolean chatBox = hint.contains("رسالة") || low.contains("message") || low.contains("type a message");
+                if (!chatBox) {
+                    finish(false, "دي مش شاشة شات — مفيش حاجة اتبعتت");
+                    return;
+                }
                 if (setText(field, body)) { typed = true; note("كتبت الرسالة"); }
                 busy = false;
                 handler.postDelayed(tick, 600);
