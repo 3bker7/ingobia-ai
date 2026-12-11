@@ -1,0 +1,154 @@
+package ai.ingobia.voice;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/**
+ * The only door to a phone call. It shows who is about to be dialled and their number, and nothing
+ * is dialled unless the big «اتصل» button is pressed. If nobody answers it closes by itself.
+ */
+public class ConfirmCall extends Activity {
+
+    public static final String EXTRA_NAME = "name";
+    public static final String EXTRA_NUMBER = "number";
+    private static final int REQ_CALL = 91;
+    private static final long AUTO_CLOSE_MS = 15000L;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private String number = "";
+    private boolean dialled;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        String name = getIntent().getStringExtra(EXTRA_NAME);
+        number = getIntent().getStringExtra(EXTRA_NUMBER);
+        if (name == null) name = "";
+        if (number == null) number = "";
+        setContentView(build(name, number));
+        Speak.say(this, "هتتكلم مع " + name + "؟");
+        handler.postDelayed(new Runnable() {
+            public void run() {
+                if (!dialled) finish();
+            }
+        }, AUTO_CLOSE_MS);
+    }
+
+    @Override protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        super.onDestroy();
+    }
+
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+
+    private GradientDrawable box(int color, int radius) {
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.RECTANGLE);
+        g.setCornerRadius(dp(radius));
+        g.setColor(color);
+        return g;
+    }
+
+    private View build(String name, String number) {
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setGravity(Gravity.CENTER_HORIZONTAL);
+        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setBackgroundColor(0xFFF6F0E4);
+        root.setPadding(dp(22), dp(40), dp(22), dp(40));
+
+        TextView head = new TextView(this);
+        head.setText("هتتكلم مع");
+        head.setTextSize(26);
+        head.setTextColor(0xFF6B6455);
+        head.setGravity(Gravity.CENTER);
+        root.addView(head);
+
+        TextView who = new TextView(this);
+        who.setText(name);
+        who.setTextSize(40);
+        who.setTextColor(0xFF141414);
+        who.setGravity(Gravity.CENTER);
+        who.setPadding(0, dp(10), 0, dp(6));
+        root.addView(who);
+
+        TextView num = new TextView(this);
+        num.setText(number);
+        num.setTextSize(30);
+        num.setTextColor(0xFF6B6455);
+        num.setGravity(Gravity.CENTER);
+        num.setPadding(0, 0, 0, dp(34));
+        root.addView(num);
+
+        TextView call = new TextView(this);
+        call.setText("اتصل");
+        call.setTextSize(34);
+        call.setTextColor(0xFFFFFFFF);
+        call.setGravity(Gravity.CENTER);
+        call.setBackground(box(0xFF1B7F3B, 24));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(110));
+        clp.bottomMargin = dp(16);
+        call.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { dial(); }
+        });
+        root.addView(call, clp);
+
+        TextView cancel = new TextView(this);
+        cancel.setText("إلغاء");
+        cancel.setTextSize(32);
+        cancel.setTextColor(0xFF141414);
+        cancel.setGravity(Gravity.CENTER);
+        cancel.setBackground(box(0xFFE7DFCF, 24));
+        LinearLayout.LayoutParams xlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(96));
+        cancel.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { finish(); }
+        });
+        root.addView(cancel, xlp);
+
+        return root;
+    }
+
+    private void dial() {
+        if (dialled) return;
+        if (checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.CALL_PHONE}, REQ_CALL);
+            return;
+        }
+        doDial();
+    }
+
+    @Override public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        if (req == REQ_CALL) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) doDial();
+            else {
+                Speak.say(this, "من غير اذن الاتصال مش هعرف اتصل");
+                finish();
+            }
+        }
+    }
+
+    private void doDial() {
+        dialled = true;
+        handler.removeCallbacksAndMessages(null);
+        try {
+            Intent i = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(number)));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Throwable t) {
+            Speak.say(this, "مش قادر اعمل اتصال");
+        }
+        finish();
+    }
+}

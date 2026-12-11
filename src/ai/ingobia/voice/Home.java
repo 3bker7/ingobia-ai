@@ -147,7 +147,14 @@ public class Home extends Activity implements VoiceEngine.Listener {
     }
 
     private void startListening() {
-        Speak.stop();
+        if (SpeechGate.muted()) {
+            long wait = SpeechGate.remainingMs() + 200L;
+            setStatus("استنى...");
+            status.postDelayed(new Runnable() {
+                public void run() { if (!listening) startListening(); }
+            }, wait);
+            return;
+        }
         voice.setLanguage("ar-EG");
         setStatus("بسمعك...");
         voice.start();
@@ -183,20 +190,12 @@ public class Home extends Activity implements VoiceEngine.Listener {
             return;
         }
         String said = candidates.get(0);
-        heard.setText(said);
-
-        if (Runner.hasPending()) {
-            String n = ArabicText.normText(said);
-            if (n.contains("ايوه") || n.contains("تمام") || n.contains("ماشي")
-                    || n.contains("ينفع") || n.contains("اكيد") || n.contains("yes")) {
-                Runner.confirmPending(this);
-                return;
-            }
-            if (n.contains("لا") || n.contains("غلط") || n.contains("بلاش") || n.contains("no")) {
-                Runner.cancelPending(this);
-                return;
-            }
+        if (SpeechGate.muted() || Echo.reject(said)) {
+            setStatus("مش سامعك");
+            heard.setText("");
+            return;
         }
+        heard.setText(said);
 
         Command chosen = null;
         for (int i = 0; i < candidates.size(); i++) {

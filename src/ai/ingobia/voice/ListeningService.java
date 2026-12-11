@@ -110,6 +110,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     private void listen() {
         if (!running || busy) return;
+        if (SpeechGate.muted()) { scheduleRetry(SpeechGate.remainingMs() + 200L); return; }
         try {
             engine.start();
         } catch (Throwable t) {
@@ -153,21 +154,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         hardErrors = 0;
         backoffMs = 2000L;
         String heard = candidates.get(0);
-        if (Runner.hasPending()) {
-            String n = ArabicText.normText(heard);
-            if (n.contains("ايوه") || n.contains("تمام") || n.contains("ماشي") || n.contains("ينفع")
-                    || n.contains("اكيد") || n.contains("yes")) {
-                Runner.confirmPending(this);
-                scheduleRetry(400);
-                return;
-            }
-            if (n.contains("لا") || n.contains("غلط") || n.contains("بلاش") || n.contains("no")) {
-                Runner.cancelPending(this);
-                scheduleRetry(400);
-                return;
-            }
-        }
-        setNote("سمعت: " + heard);
+        if (SpeechGate.muted() || Echo.reject(heard)) { scheduleRetry(400); return; }
         boolean woke = awaiting || hasWake(heard);
         if (!woke) {
             scheduleRetry(300);

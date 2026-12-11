@@ -31,6 +31,11 @@ public final class Speak {
                             }
                         }
                         ready = true;
+                        tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+                            public void onStart(String id) { SpeechGate.beginSpeaking(); }
+                            public void onDone(String id) { SpeechGate.endSpeaking(1400); }
+                            public void onError(String id) { SpeechGate.endSpeaking(800); }
+                        });
                         if (pending != null) {
                             String p = pending;
                             pending = null;
@@ -49,11 +54,14 @@ public final class Speak {
     public static void say(Context c, String text) {
         if (text == null || text.trim().length() == 0) return;
         init(c);
-        if (broken) return;
+        if (broken) { SpeechGate.endSpeaking(1200); return; }
         try {
-            if (!ready) { pending = text; return; }
+            if (!ready) { pending = text; SpeechGate.beginSpeaking(); return; }
+            SpeechGate.beginSpeaking();
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "ingobia");
-        } catch (Throwable ignored) { }
+        } catch (Throwable t) {
+            SpeechGate.endSpeaking(800);
+        }
     }
 
     private static final String[] DIGITS = {"صفر", "واحد", "اتنين", "تلاتة", "أربعة", "خمسة", "ستة", "سبعة", "تمانية", "تسعة"};

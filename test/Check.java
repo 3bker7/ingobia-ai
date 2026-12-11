@@ -7,6 +7,12 @@ public class Check {
         if (!ok) bad++;
         System.out.println((ok ? "OK   " : "BAD  ") + want + " got " + c.typeName() + " | " + phrase);
     }
+    static void e(String text, boolean wantReject) {
+        boolean got = Echo.reject(text);
+        if (got != wantReject) bad++;
+        System.out.println((got == wantReject ? "OK   " : "BAD  ") + "reject(" + text + ")=" + got);
+    }
+
     static void s(String a, String b, boolean want) {
         boolean got = Translit.same(a, b);
         if (got != want) bad++;
@@ -30,6 +36,13 @@ public class Check {
         t("دور في يوتيوب على قرآن", Command.SEARCH_IN);
         t("ابحث في سبوتيفاي عن سورة البقرة", Command.SEARCH_IN);
         t("شغل قرآن", Command.OPEN_APP);
+        e("بتكلم محمود", true);
+        e("بسمعك", true);
+        e("تقصد محمود محمد، رقم صفر واحد صفر", true);
+        e("شكرا للمشاهده", true);
+        e("اتصل على محمود", false);
+        e("", true);
+        e("ا", true);
         System.out.println(bad == 0 ? "ALL PASS" : (bad + " FAILED"));
     }
 }

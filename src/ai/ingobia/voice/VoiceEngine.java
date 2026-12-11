@@ -166,10 +166,35 @@ public class VoiceEngine {
         }
     }
 
+    /** Google's recogniser is off unless the owner turns it on from the technical screen. */
+    public static boolean allowGoogle(Context c) {
+        try {
+            return c.getSharedPreferences("ingobia", Context.MODE_PRIVATE).getBoolean("allow_google", false);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    public static void setAllowGoogle(Context c, boolean on) {
+        try {
+            c.getSharedPreferences("ingobia", Context.MODE_PRIVATE).edit().putBoolean("allow_google", on).commit();
+        } catch (Throwable ignored) { }
+    }
+
     public void start() {
         if (busy) return;
+        if (SpeechGate.muted()) {
+            listener.onListening(false);
+            listener.onProblem("استنى لما أخلص كلام");
+            return;
+        }
         if (whisperFailures < 2 && whisperUsable(ctx)) {
             startWhisper();
+            return;
+        }
+        if (!allowGoogle(ctx)) {
+            listener.onListening(false);
+            listener.onProblem("محتاج ننزّل الحزمة الأول — من الإعدادات تقدر تشغّل سماع جوجل");
             return;
         }
         try {
@@ -213,7 +238,9 @@ public class VoiceEngine {
                     whisperProblem("الحزمة نازلة بس المحرك مارضيش يفتح — جرب تنزلها تاني");
                     return;
                 }
+                if (SpeechGate.muted()) { whisperProblem("استنى لما أخلص كلام"); return; }
                 final short[] pcm = Recorder.capture(7000);
+                if (SpeechGate.muted()) { whisperProblem("استنى لما أخلص كلام"); return; }
                 if (pcm == null) {
                     whisperProblem("مسمعتش حاجة، جرب تاني");
                     return;

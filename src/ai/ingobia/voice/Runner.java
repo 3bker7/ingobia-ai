@@ -22,41 +22,8 @@ public final class Runner {
 
     private static final ExecutorService POOL = Executors.newSingleThreadExecutor();
 
-    // ---- one rule: never ring someone who was not asked for ----
-    private static String pendingName;
-    private static String pendingNumber;
-    private static long pendingAt;
+    // ---- one rule: nothing is dialled without the confirmation screen ----
     static final int REQ_CONTACTS = 51;
-    static final int REQ_CALL = 52;
-
-    public static boolean hasPending() {
-        return pendingNumber != null && System.currentTimeMillis() - pendingAt < 25000L;
-    }
-
-    private static void setPending(String name, String number) {
-        pendingName = name;
-        pendingNumber = number;
-        pendingAt = System.currentTimeMillis();
-    }
-
-    private static void clearPending() {
-        pendingName = null;
-        pendingNumber = null;
-        pendingAt = 0;
-    }
-
-    public static void confirmPending(Context ctx) {
-        String number = pendingNumber;
-        String name = pendingName;
-        clearPending();
-        if (number == null) return;
-        dialNumber(ctx, name, number);
-    }
-
-    public static void cancelPending(Context ctx) {
-        clearPending();
-        Speak.say(ctx, "تمام، مش هتصل");
-    }
 
     public static void onPermissionAnswer(Context ctx, int req, int[] res) {
         boolean ok = res != null && res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
@@ -71,19 +38,6 @@ public final class Runner {
         }
     }
 
-    private static void dialNumber(Context ctx, String name, String number) {
-        if (ctx.checkSelfPermission(Manifest.permission.CALL_PHONE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            ask(ctx, Manifest.permission.CALL_PHONE, REQ_CALL, "محتاج اذن الاتصال");
-            return;
-        }
-        try {
-            Intent i = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(number)));
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            ctx.startActivity(i);
-        } catch (Throwable t) {
-            Speak.say(ctx, "مش قادر اعمل اتصال");
-        }
-    }
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private Runner() { }
@@ -146,17 +100,18 @@ public final class Runner {
             Speak.say(ctx, "مش لاقي حد اسمه " + name);
             return;
         }
-        if (m.ambiguous || m.score < 92) {
-            setPending(m.p.name, m.p.number);
-            String q = "تقصد " + m.p.name + "، رقم " + Speak.digits(m.p.number) + "؟ قول ايوه";
-            sink.say(q);
-            Speak.say(ctx, q);
-            return;
+        // nothing dials from here: the confirmation screen decides
+        try {
+            Intent i = new Intent(ctx, ConfirmCall.class);
+            i.putExtra(ConfirmCall.EXTRA_NAME, m.p.name);
+            i.putExtra(ConfirmCall.EXTRA_NUMBER, m.p.number);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(i);
+            sink.say("اتأكد من المكالمة");
+        } catch (Throwable t) {
+            sink.say("مش قادر أفتح شاشة التأكيد");
+            Speak.say(ctx, "مش قادر أفتح شاشة التأكيد");
         }
-        setPending(m.p.name, m.p.number);
-        sink.say("بتكلم " + m.p.name);
-        Speak.say(ctx, "بتكلم " + m.p.name);
-        confirmPending(ctx);
     }
 
     private static void dial(Context ctx, String number, Sink sink) {
