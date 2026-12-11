@@ -47,6 +47,23 @@ public final class AssistRun {
                 return "مقدرتش أظبط المؤقت — " + t.getClass().getSimpleName();
             }
         }
+        if (kind == Assist.REMIND) {
+            try {
+                android.app.AlarmManager am = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                if (am == null) return "مفيش خدمة منبه على التليفون";
+                Intent i = new Intent(c, RemindReceiver.class);
+                i.putExtra(RemindReceiver.EXTRA_WHAT, what == null ? "" : what);
+                int flags = android.os.Build.VERSION.SDK_INT >= 23
+                        ? android.app.PendingIntent.FLAG_IMMUTABLE : 0;
+                android.app.PendingIntent pi =
+                        android.app.PendingIntent.getBroadcast(c, (int) (at % 100000), i, flags);
+                if (android.os.Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, pi);
+                else am.setExact(android.app.AlarmManager.RTC_WAKEUP, at, pi);
+                return "هفكرك " + When.readBack(at, "") + (what != null && what.length() > 0 ? " بـ«" + what + "»" : "");
+            } catch (Throwable t) {
+                return "مقدرتش أظبط التذكير — " + t.getClass().getSimpleName();
+            }
+        }
         if (kind == Assist.CALENDAR) {
             return CalendarWrite.add(c, at, what);
         }
