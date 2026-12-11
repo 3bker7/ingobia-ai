@@ -252,12 +252,17 @@ public final class Runner {
         if (text == null || text.trim().length() == 0) { sink.say("مفيش نص"); return; }
         WhatsAppStatusService service = WhatsAppStatusService.instance();
         if (service == null) { sink.say("الحالة محتاجة إذن"); return; }
-        sink.log("بنشر حالة: " + text);
-        sink.say("بنشر الحالة...");
-        service.postStatus(text, new WhatsAppStatusService.Callback() {
-            public void onStep(String message) { sink.log("• " + message); sink.say(message); }
-            public void onDone(boolean ok, String message) { sink.done(ok, message); }
-        });
+        // nothing is published from here: the screen asks first, and only its «انشر» posts
+        try {
+            Intent confirm = new Intent(ctx, ConfirmStatus.class);
+            confirm.putExtra(ConfirmStatus.EXTRA_TEXT, text);
+            confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(confirm);
+            sink.log("فاتح تأكيد الحالة: " + text);
+            sink.done(true, "اتأكد من الحالة الأول");
+        } catch (Throwable t) {
+            sink.done(false, "مش قادر أفتح شاشة التأكيد");
+        }
     }
 
     private static void message(Context ctx, String name, String text, Sink sink) {

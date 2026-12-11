@@ -172,11 +172,12 @@ public final class Providers {
         boolean keyProblem = low.contains("api key") || low.contains("api_key") || low.contains("authoriz")
                 || low.contains("unauthorized") || low.contains("invalid key");
         if (code == 401 || code == 403 || keyProblem) return "المفتاح مرفوض — اتأكد إنه صح وإنه للحساب ده";
+        // the server's own words never reach the screen or the log: some providers echo part of the key
         if (code == 404) return "الموديل أو العنوان مش موجود — جرّب موديل تاني";
         if (code == 429) return "وصلت حد الاستخدام — استنى شوية";
         if (code >= 500) return "السيرفر عنده مشكلة — جرّب بعد شوية";
         if (code == 0) return detail.length() > 0 ? detail : "مفيش نت";
-        return detail.length() > 0 ? ("مش راضي: " + detail) : ("مش راضي (" + code + ")");
+        return "مش راضي (" + code + ")";
     }
 
     static String esc(String s) {

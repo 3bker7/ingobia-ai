@@ -77,6 +77,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private boolean running;
     private boolean awaiting;
     private boolean busy;
+    /** One local engine for the life of the service: the model is never reloaded per sentence. */
+    private VoskEngine local;
     private int hardErrors;
     private int sessionAtStart = -1;
     private long backoffMs = 2000L;
@@ -114,6 +116,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         runningFlag = false;
         handler.removeCallbacksAndMessages(null);
         if (engine != null) engine.destroy();
+        if (local != null) { local.close(); local = null; VoskEngine.closeModel(); }
         super.onDestroy();
     }
 
@@ -137,9 +140,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         busy = true;
         sessionAtStart = engine.session();     // nothing else moves the session while we capture
         final long t0 = System.currentTimeMillis();
+        if (local == null) local = new VoskEngine(VoskPack.dir(this), Apps.grammarPhrases(this));
         Thread t = new Thread(new Runnable() {
             public void run() {
-                VoskEngine e = new VoskEngine(VoskPack.dir(ListeningService.this), Apps.grammarPhrases(ListeningService.this));
+                VoskEngine e = local;
                 if (!e.open()) {
                     final String why = e.lastError();
                     busy = false;
@@ -148,7 +152,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     return;
                 }
                 StreamRecorder.Result r = StreamRecorder.capture(e, StreamRecorder.MAX_MS, null);
-                e.close();
+                e.cancel();                       // the recogniser ends with the sentence; the model stays
                 busy = false;
                 Diagnostics.add("service", "vosk", r.text, System.currentTimeMillis() - t0,
                         r.ok() ? "heard" : "none", r.why == null ? "" : r.why);

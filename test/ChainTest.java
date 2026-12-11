@@ -4,6 +4,7 @@ import ai.ingobia.voice.CommandParser;
 import ai.ingobia.voice.Diagnostics;
 import ai.ingobia.voice.Json;
 import ai.ingobia.voice.Pronounce;
+import ai.ingobia.voice.RuntimeDictionary;
 import ai.ingobia.voice.VoskEngine;
 
 import java.io.BufferedReader;
@@ -38,23 +39,32 @@ public class ChainTest {
         }
         r.close();
 
-        // the grammar is the app's own: his commands and the app dictionary names
-        Pronounce pronounce = Pronounce.load(read(dir + "/assets/words.json"));
-        AppDictionary dict = AppDictionary.load(read(dir + "/assets/apps.json"), pronounce);
-        List<String> phrases = new ArrayList<String>();
-        String[] fixed = {"اتصل", "كلم", "رن على", "افتح", "شغل", "قفل", "انشر حالة", "ابعت رسالة",
-                "ابعت واتس", "دور على", "ابحث عن", "مين كلمني", "المكالمات اللي مردتش عليها"};
-        for (int i = 0; i < fixed.length; i++) phrases.add(fixed[i]);
-        boolean bare = "bare".equals(System.getenv("GRAMMAR"));
-        for (int i = 0; i < dict.apps().size(); i++) {
-            String name = dict.apps().get(i).label();
-            phrases.add(name);
-            if (!bare) {
+        // the grammar the phone would build for itself: his contacts and his installed apps
+        List<String> contacts = new ArrayList<String>();
+        String[] people = {"محمود", "ماما", "سارة", "أحمد", "مصطفى"};
+        for (int i = 0; i < people.length; i++) contacts.add(people[i]);
+        List<String> installed = new ArrayList<String>();
+        String[] apps = {"واتساب", "يوتيوب", "انستجرام", "فيسبوك", "التليفون", "الكاميرا", "الرسايل", "الإعدادات"};
+        for (int i = 0; i < apps.length; i++) installed.add(apps[i]);
+        String mode = System.getenv("GRAMMAR");
+        List<String> phrases;
+        if ("old".equals(mode)) {
+            phrases = new ArrayList<String>();
+            String[] fixed = {"اتصل", "كلم", "رن على", "افتح", "شغل", "قفل", "انشر حالة", "ابعت رسالة",
+                    "ابعت واتس", "دور على", "ابحث عن", "مين كلمني", "المكالمات اللي مردتش عليها"};
+            for (int i = 0; i < fixed.length; i++) phrases.add(fixed[i]);
+            Pronounce pronounce = Pronounce.load(read(dir + "/assets/words.json"));
+            AppDictionary dict = AppDictionary.load(read(dir + "/assets/apps.json"), pronounce);
+            for (int i = 0; i < dict.apps().size(); i++) {
+                String name = dict.apps().get(i).label();
+                phrases.add(name);
                 phrases.add("افتح " + name);
                 phrases.add("ادخل " + name);
             }
+        } else {
+            phrases = RuntimeDictionary.phrases(contacts, installed);
         }
-        System.out.println("grammar: " + phrases.size() + " phrases" + (bare ? " (bare names)" : " (name + افتح + ادخل)"));
+        System.out.println("grammar: " + phrases.size() + " phrases (" + (mode == null ? "runtime" : mode) + ")");
 
         VoskEngine engine = new VoskEngine(new File(modelDir), phrases);
         if (!engine.open()) { System.out.println("BAD engine did not open: " + engine.lastError()); System.exit(1); }
@@ -100,6 +110,9 @@ public class ChainTest {
             case Command.WA_STATUS: return "WA_STATUS";
             case Command.WA_MESSAGE: return "WA_MESSAGE";
             case Command.LAST_CALL: return "LAST_CALL";
+            case Command.MISSED_CALLS: return "MISSED_CALLS";
+            case Command.SEARCH_IN: return "SEARCH_IN";
+            case Command.DIAL: return "DIAL";
             default: return "UNKNOWN(" + t + ")";
         }
     }

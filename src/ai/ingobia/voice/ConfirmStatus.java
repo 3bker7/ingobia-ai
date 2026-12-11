@@ -1,0 +1,120 @@
+package ai.ingobia.voice;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+/**
+ * The only door to a WhatsApp status. It shows the exact words that would be posted and nothing is
+ * published until «انشر» is pressed; «إلغاء» or silence closes it and publishes nothing. The old path
+ * posted straight away, which is exactly what the owner said must never happen.
+ */
+public class ConfirmStatus extends Activity {
+
+    public static final String EXTRA_TEXT = "text";
+    private static final long AUTO_CLOSE_MS = 20000L;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private boolean posted;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        String text = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_TEXT);
+        if (text == null || text.trim().length() == 0) { finish(); return; }
+        setContentView(build(text));
+        Speak.say(this, "هتنشر الحالة دي؟");
+        handler.postDelayed(new Runnable() {
+            public void run() { if (!posted) finish(); }
+        }, AUTO_CLOSE_MS);
+    }
+
+    @Override protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        super.onDestroy();
+    }
+
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+
+    private GradientDrawable box(int color, int radius) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radius));
+        return d;
+    }
+
+    private View build(final String text) {
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(0xFFF7F5F0);
+        root.setPadding(dp(20), dp(28), dp(20), dp(20));
+
+        TextView head = new TextView(this);
+        head.setText("هتنشر الحالة دي؟");
+        head.setTextSize(22);
+        head.setTextColor(0xFF1B1B1B);
+        root.addView(head);
+
+        TextView body = new TextView(this);
+        body.setText("«" + text + "»");
+        body.setTextSize(17);
+        body.setTextColor(0xFF3A3A3A);
+        body.setPadding(0, dp(14), 0, dp(22));
+        root.addView(body);
+
+        TextView yes = new TextView(this);
+        yes.setText("انشر");
+        yes.setTextSize(22);
+        yes.setGravity(Gravity.CENTER);
+        yes.setTextColor(0xFFFFFFFF);
+        yes.setBackground(box(0xFF1B1B1B, 18));
+        yes.setPadding(dp(16), dp(18), dp(16), dp(18));
+        yes.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                posted = true;
+                handler.removeCallbacksAndMessages(null);
+                WhatsAppStatusService service = WhatsAppStatusService.instance();
+                if (service == null) {
+                    Speak.say(ConfirmStatus.this, "الحالة محتاجة إذن");
+                    finish();
+                    return;
+                }
+                service.postStatus(text, new WhatsAppStatusService.Callback() {
+                    public void onStep(String message) { Trail.add(ConfirmStatus.this, "حالة: " + message); }
+                    public void onDone(boolean ok, String message) {
+                        Speak.say(ConfirmStatus.this, message);
+                        Trail.add(ConfirmStatus.this, "حالة: " + message);
+                        finish();
+                    }
+                });
+                Speak.say(ConfirmStatus.this, "بنشر");
+            }
+        });
+        root.addView(yes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView no = new TextView(this);
+        no.setText("إلغاء");
+        no.setTextSize(18);
+        no.setGravity(Gravity.CENTER);
+        no.setTextColor(0xFF6B6B6B);
+        no.setPadding(dp(16), dp(16), dp(16), dp(16));
+        no.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { finish(); }
+        });
+        LinearLayout.LayoutParams lpNo = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpNo.topMargin = dp(10);
+        root.addView(no, lpNo);
+
+        scroll.addView(root);
+        return scroll;
+    }
+}

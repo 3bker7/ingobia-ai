@@ -49,6 +49,9 @@
         </activity>
 
         <activity
+            android:name=".ConfirmStatus"
+            android:exported="false" />
+        <activity
             android:name=".ConfirmCall"
             android:exported="false"
             android:launchMode="singleTop"

@@ -405,7 +405,11 @@ public class MainActivity extends Activity {
         cloudCard.setBackground(box(SOFT, 20, LINE));
         cloudCard.setPadding(dp(16), dp(16), dp(16), dp(16));
         cloudCard.addView(label("موديل بمفتاحك", 14, INK, true));
-        final TextView cloudMsg = label(KeyVault.has(this) ? "فيه مفتاح متخزن مشفر" : "مفيش مفتاح", 12, MUTED, false);
+        TextView onlyTest = label("ده للتجربة بس — مش بيسمع ومش بينفذ أي أمر", 12, MUTED, false);
+        onlyTest.setPadding(0, dp(2), 0, dp(6));
+        cloudCard.addView(onlyTest);
+        final TextView cloudMsg = label(KeyVault.has(this) ? "فيه مفتاح متخزن مشفر"
+                : (KeyVault.invalidated(this) ? "المفتاح اتلغى على الجهاز — الزقه تاني" : "مفيش مفتاح"), 12, MUTED, false);
         cloudMsg.setPadding(0, dp(4), 0, dp(8));
         cloudCard.addView(cloudMsg);
 
@@ -518,7 +522,8 @@ public class MainActivity extends Activity {
                         runOnUiThread(new Runnable() {
                             public void run() {
                                 cloudMsg.setText(r.ok ? ("رد الموديل: " + r.text) : ("مش راضي: " + r.text));
-                                Trail.add(MainActivity.this, "تجربة الموديل (" + p.id + "/" + model + "): " + (r.ok ? r.text : r.text));
+                                // only the outcome goes to disk: a provider's own text can echo part of the key
+                                Trail.add(MainActivity.this, "تجربة الموديل (" + p.id + "): " + (r.ok ? "نجح" : "فشل — " + r.text));
                             }
                         });
                     }

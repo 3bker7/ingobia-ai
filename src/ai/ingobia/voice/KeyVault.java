@@ -69,8 +69,25 @@ public final class KeyVault {
         }
     }
 
+    /** Removes the ciphertext and the keystore entry itself, so nothing about the key is left behind. */
     public static void clear(Context c) {
         try { prefs(c).edit().remove(SLOT).commit(); } catch (Throwable ignored) { }
+        try {
+            java.security.KeyStore ks = java.security.KeyStore.getInstance(KEYSTORE);
+            ks.load(null);
+            if (ks.containsAlias(ALIAS)) ks.deleteEntry(ALIAS);
+        } catch (Throwable ignored) { }
+    }
+
+    /** True when something is stored but the keystore will not open it any more (key invalidated). */
+    public static boolean invalidated(Context c) {
+        try {
+            String stored = prefs(c).getString(SLOT, "");
+            if (stored == null || stored.length() == 0) return false;
+            return load(c).length() == 0;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private static SharedPreferences prefs(Context c) {

@@ -61,7 +61,7 @@ public final class Cloud {
             finally { out.close(); }
             int code = conn.getResponseCode();
             String body = read(code >= 400 ? conn.getErrorStream() : conn.getInputStream());
-            Diagnostics.add("cloud", p.id, model, System.currentTimeMillis() - t0, "http " + code, "");
+            Diagnostics.add("cloud", p.id, "chat", System.currentTimeMillis() - t0, "http " + code, "");
             if (code != 200) return new Result(false, Providers.errorText(code, body));
             String reply = Providers.replyText(body);
             if (reply.length() == 0) return new Result(false, "رد فاضي — جرّب موديل تاني");
