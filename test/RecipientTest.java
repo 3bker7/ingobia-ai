@@ -76,6 +76,23 @@ public class RecipientTest {
         ok("null resolves to nothing", !Recipient.split(null, b).found());
         ok("no contact list resolves to nothing", !Recipient.split("ابعت رسالة لمحمود", null).found());
 
+        // ---- a name that begins with the letters a preposition is made of keeps its letters ----
+        Book letters = new Book()
+                .add("كريم", "k1")
+                .add("باسم", "k2")
+                .add("لمياء", "k3")
+                .add("ريم", "k4")
+                .add("اسم", "k5")
+                .add("مياء", "k6");
+        eq("«كريم» is not «ريم»", Recipient.split("ابعت رسالة كريم اني جاي", letters).name, "كريم");
+        eq("«باسم» is not «اسم»", Recipient.split("ابعت رسالة باسم اني جاي", letters).name, "باسم");
+        eq("«لمياء» is not «مياء»", Recipient.split("ابعت رسالة لمياء اني جاي", letters).name, "لمياء");
+        // and the glued preposition still comes off when the word as said is nobody
+        eq("«للعبد» still finds «عبد»",
+                Recipient.split("ابعت رسالة لمحمود اني جاي", b).name, "محمود");
+        eq("a glued preposition on a two-word name still works",
+                Recipient.split("ابعت رسالة لعبد الرحمن اني جاي", b).name, "عبد الرحمن");
+
         System.out.println("RecipientTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

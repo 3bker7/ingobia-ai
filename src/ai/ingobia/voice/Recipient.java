@@ -51,25 +51,43 @@ public final class Recipient {
         String[] tok = said.trim().split("\\s+");
         int start = triggerEnd(tok);
         if (start < 0 || start >= tok.length) return new Result("", "", false, "");
-        // «لعبد الرحمن» is one word: the preposition is attached, so the first candidate drops it
-        tok[start] = stripPreposition(tok[start]);
+        // The word as he said it is tried first, and the preposition is only taken off when that word
+        // resolves to nobody. «لعبد الرحمن» is one word and the ل belongs to the preposition, but «كريم»
+        // and «باسم» and «لمياء» are names that happen to start with those letters, and stripping them
+        // first turned كريم into ريم and باسم into اسم and quietly lost the person.
+        Found found = find(tok, start, lookup);
+        if (found.keys.size() == 0) {
+            String[] stripped = tok.clone();
+            stripped[start] = stripPreposition(tok[start]);
+            if (!stripped[start].equals(tok[start])) found = find(stripped, start, lookup);
+        }
+        if (found.keys.size() > 1) return new Result("", "", true, AMBIGUOUS);
+        if (found.at < 0) return new Result("", "", false, "");
+        String name = join(found.tok, start, start + found.at);
+        String body = body(found.tok, start + found.at);
+        return new Result(name, body, false, "");
+    }
 
-        List<String> names = new ArrayList<String>();
-        List<String> keys = new ArrayList<String>();
-        int chosenAt = -1;
-        String chosenKey = "";
+    /** What one pass over the first three words found: the keys, the names, and how many words the best was. */
+    static final class Found {
+        final String[] tok;
+        final List<String> keys = new ArrayList<String>();
+        final List<String> names = new ArrayList<String>();
+        int at = -1;
+        Found(String[] tok) { this.tok = tok; }
+    }
+
+    /** One pass: try the first one, two and three words after the trigger and keep whoever resolves. */
+    static Found find(String[] tok, int start, Lookup lookup) {
+        Found f = new Found(tok);
         for (int n = 1; n <= 3 && start + n <= tok.length; n++) {
             String candidate = join(tok, start, start + n);
             String key = lookup.resolve(candidate);
             if (key == null || key.length() == 0) continue;
-            if (!keys.contains(key)) { keys.add(key); names.add(candidate); }
-            if (chosenAt < 0 || n > chosenAt) { chosenAt = n; chosenKey = key; }
+            if (!f.keys.contains(key)) { f.keys.add(key); f.names.add(candidate); }
+            if (f.at < 0 || n > f.at) f.at = n;
         }
-        if (keys.size() > 1) return new Result("", "", true, AMBIGUOUS);
-        if (chosenAt < 0) return new Result("", "", false, "");
-        String name = join(tok, start, start + chosenAt);
-        String body = body(tok, start + chosenAt);
-        return new Result(name, body, false, "");
+        return f;
     }
 
     /** Where the name starts: the first token after the trigger word. */
