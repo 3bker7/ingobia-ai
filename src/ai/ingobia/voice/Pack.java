@@ -49,9 +49,14 @@ public final class Pack {
         if (part.exists()) part.delete();
     }
 
-    /** Blocking download; call it from a worker thread. */
+    /** Blocking download; call it from a worker thread. Every failure says what layer failed. */
     public static void download(Context c, Progress p) {
         File target = modelFile(c);
+        File dir = target.getParentFile();
+        if (dir == null || (!dir.exists() && !dir.mkdirs()) || !dir.canWrite()) {
+            p.onDone(false, "مش قادر أكتب في مجلد البرنامج (" + (dir == null ? "مجلد غير معروف" : dir.getAbsolutePath()) + ")");
+            return;
+        }
         File part = new File(target.getAbsolutePath() + ".part");
         HttpURLConnection conn = null;
         try {
@@ -64,10 +69,10 @@ public final class Pack {
             conn.connect();
             int code = conn.getResponseCode();
             if (code != 200 && code != 206) {
-                p.onDone(false, "السيرفر رفض التنزيل (" + code + ")");
+                p.onDone(false, "السيرفر رد " + code + " على " + URL);
                 return;
             }
-            if (code == 200 && have > 0) have = 0; // host ignored the range: start over
+            if (code == 200 && have > 0) have = 0;
             long total = conn.getContentLength() + have;
             InputStream in = conn.getInputStream();
             FileOutputStream out = new FileOutputStream(part, have > 0);
@@ -78,7 +83,7 @@ public final class Pack {
             while ((n = in.read(buf)) > 0) {
                 out.write(buf, 0, n);
                 done += n;
-                if (done - last > 512 * 1024) {
+                if (done - last > 256 * 1024) {
                     last = done;
                     p.onProgress(done, total);
                 }
@@ -86,15 +91,29 @@ public final class Pack {
             out.flush();
             out.close();
             in.close();
+            long got = part.length();
+            if (got < EXPECTED_BYTES - 1024) {
+                p.onDone(false, "الملف نزل ناقص (" + (got / (1024 * 1024)) + " من 30.7 ميجا) — هيكمل من نفس المكان");
+                return;
+            }
+            if (target.exists()) target.delete();
             if (!part.renameTo(target)) {
-                p.onDone(false, "مش قادر أحفظ الحزمة");
+                p.onDone(false, "مش قادر أحفظ الحزمة في " + dir.getAbsolutePath());
                 return;
             }
             p.onProgress(target.length(), target.length());
             p.onDone(true, "الحزمة جاهزة (" + (target.length() / (1024 * 1024)) + " ميجا)");
+        } catch (SecurityException se) {
+            p.onDone(false, "أندرويد رافض الشبكة للبرنامج: " + se.getClass().getSimpleName());
+        } catch (java.net.UnknownHostException u) {
+            p.onDone(false, "مفيش نت أو الاسم مش بيتحل (UnknownHostException)");
+        } catch (java.net.SocketException se) {
+            p.onDone(false, "الشبكة اتقفلت في وش البرنامج: " + (se.getMessage() == null ? "SocketException" : se.getMessage()));
+        } catch (java.io.FileNotFoundException fnf) {
+            p.onDone(false, "الرابط مش موجود على السيرفر (404)");
         } catch (Throwable t) {
-            long kept = part.exists() ? part.length() : 0L;
-            p.onDone(false, "التنزيل وقف — هيكمل من " + (kept / (1024 * 1024)) + " ميجا لما تحاول تاني");
+            String m = t.getMessage();
+            p.onDone(false, "التنزيل وقف: " + t.getClass().getSimpleName() + (m == null ? "" : " — " + m));
         } finally {
             if (conn != null) conn.disconnect();
         }

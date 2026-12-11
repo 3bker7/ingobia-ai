@@ -742,6 +742,19 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
     }
 
     private void onPackButton() {
+        try {
+            onPackButtonInner();
+        } catch (Throwable t) {
+            String m = t.getClass().getSimpleName() + (t.getMessage() == null ? "" : ": " + t.getMessage());
+            if (packView != null) packView.setText("حصل خطأ قبل ما التنزيل يبدأ — " + m);
+            if (packBtn != null) packBtn.setEnabled(true);
+            appendLog("خطأ في زرار الحزمة: " + m);
+            setStatus("زرار الحزمة وقع — " + m);
+        }
+    }
+
+    private void onPackButtonInner() {
+        appendLog("دوست على تنزيل الحزمة");
         if (Pack.ready(this)) {
             Pack.delete(this);
             refreshPack();
@@ -755,7 +768,9 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
             return;
         }
         packBtn.setEnabled(false);
-        packView.setText("بيبدأ التنزيل...");
+        packBtn.setText("بينزّل...");
+        packView.setText("بيبدأ التنزيل... (لو النت قطع هيكمل من نفس المكان)");
+        appendLog("بدأ تنزيل الحزمة من " + Pack.URL);
         new Thread(new Runnable() {
             public void run() {
                 Pack.download(MainActivity.this, new Pack.Progress() {
@@ -772,10 +787,12 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
                         runOnUiThread(new Runnable() {
                             public void run() {
                                 packBtn.setEnabled(true);
-                                packView.setText(message);
                                 refreshPack();
+                                // the reason goes last, so refreshPack cannot wipe it off the screen
+                                packView.setText(message);
+                                appendLog("الحزمة: " + message);
                                 updateEngine();
-                                if (ok) setStatus("الحزمة جاهزة — هسمعك من غير نت");
+                                setStatus(ok ? "الحزمة جاهزة — هسمعك من غير نت" : message);
                             }
                         });
                     }
