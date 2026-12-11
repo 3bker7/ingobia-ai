@@ -171,11 +171,25 @@ public final class PlanRun {
      */
     private static boolean learnWayIn(Context c, String appName) {
         WhatsAppStatusService svc = WhatsAppStatusService.instance();
-        if (svc == null || !WhatsAppStatusService.selfExploreOn(c)) return false;
+        if (svc == null) return false;
         AppIndex.Hit h = AppIndex.hitFor(c, appName, appName);
         if (h == null || h.intent == null || h.intent.getComponent() == null) return false;
         final String pkg = h.intent.getComponent().getPackageName();
         if (pkg == null || pkg.length() == 0) return false;
+        // a route it already learned is walked first, and the confirmation screen he just pressed is the
+        // confirmation an OBSERVED route needs. Only when there is no route at all does it learn one.
+        if (hasRoute(c, pkg)) {
+            final java.util.concurrent.CountDownLatch wl = new java.util.concurrent.CountDownLatch(1);
+            final boolean[] walked = {false};
+            svc.walk(pkg, Dest.SEARCH, appName, true, new WhatsAppStatusService.Callback() {
+                public void onStep(String message) { }
+                public void onDone(boolean good, String message) { walked[0] = good; wl.countDown(); }
+            });
+            try { wl.await(20, java.util.concurrent.TimeUnit.SECONDS); }
+            catch (InterruptedException ignored) { }
+            if (walked[0]) return true;
+        }
+        if (!WhatsAppStatusService.selfExploreOn(c)) return false;
         final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
         final boolean[] ok = {false};
         svc.selfExplore(pkg, appName, Dest.SEARCH, new WhatsAppStatusService.Callback() {
@@ -185,6 +199,13 @@ public final class PlanRun {
         try { latch.await(20, java.util.concurrent.TimeUnit.SECONDS); }
         catch (InterruptedException e) { return false; }
         return ok[0];
+    }
+
+    /** True when this phone has already learned a screen for that app. */
+    private static boolean hasRoute(Context c, String pkg) {
+        java.util.List<AppMap.Screen> all = Maps.screens(c);
+        for (int i = 0; i < all.size(); i++) if (all.get(i).pkg.equals(pkg)) return true;
+        return false;
     }
 
     /** One step. Null when it happened, otherwise the Arabic reason it did not. */

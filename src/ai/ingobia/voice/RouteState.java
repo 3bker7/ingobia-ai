@@ -41,9 +41,27 @@ public final class RouteState {
         return state == SUSPENDED ? SUSPENDED : PROPOSED;
     }
 
-    /** Usable for a real request: an observed or confirmed route, never a proposal or a suspended one. */
+    /**
+     * Usable for a real request: an observed or confirmed route, never a proposal or a suspended one.
+     * Usable is not the same as free to act, and the difference is decided by mayAct below.
+     */
     public static boolean usable(int state) {
         return state == OBSERVED || state == CONFIRMED;
+    }
+
+    /**
+     * The execution boundary, in the one place it is read. A CONFIRMED route acts on its own; an OBSERVED
+     * route acts only when he has just pressed the confirmation screen, which is what userConfirmed means.
+     * PROPOSED and SUSPENDED never act. This is the rule, not a comment about the rule.
+     */
+    public static boolean mayAct(int state, boolean userConfirmed) {
+        if (state == CONFIRMED) return true;
+        return state == OBSERVED && userConfirmed;
+    }
+
+    /** True when this route cannot act without the confirmation screen in front of him right now. */
+    public static boolean needsConfirmation(int state) {
+        return state == OBSERVED;
     }
 
     /** What he is told when the route is not usable yet. */

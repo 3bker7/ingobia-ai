@@ -279,6 +279,7 @@ public class WhatsAppStatusService extends AccessibilityService {
     // ---- the walk loop: one decision at a time, on a timer, with a watchdog and real choices ----
 
     private boolean walking;
+    private boolean walkConfirmed;
     private long walkStartedAt;
     private long lastPressAt = -1;
     private int walkRetries;
@@ -452,8 +453,26 @@ public class WhatsAppStatusService extends AccessibilityService {
         return want.label.length() == 0 ? null : findOne(root, want.label);
     }
 
-    public void walk(final String pkg, final String goal, final String said, final Callback cb) {
+    /**
+     * @param userConfirmed true when he has just pressed the confirmation screen for this request. An
+     *                      OBSERVED route may act only then; a CONFIRMED route does not need it; a
+     *                      PROPOSED or SUSPENDED route never acts.
+     */
+    public void walk(final String pkg, final String goal, final String said, boolean userConfirmed, final Callback cb) {
         if (walking) { cb.onDone(false, "فيه مشية شغالة بالفعل"); return; }
+        int route = Routes.state(this, pkg, goal);
+        if (!RouteState.usable(route)) {
+            Trail.add(this, "المشي مرفوض: المسار " + RouteState.name(route));
+            cb.onDone(false, RouteState.say(route));
+            return;
+        }
+        if (!RouteState.mayAct(route, userConfirmed)) {
+            // the boundary, read here and only here: observed needs his press, confirmed does not
+            Trail.add(this, "المشي مرفوض: المسار " + RouteState.name(route) + " محتاج تأكيد");
+            cb.onDone(false, "المسار ده محتاج تأكيدك الأول");
+            return;
+        }
+        walkConfirmed = route == RouteState.CONFIRMED;
         walking = true;
         walkMap = loadMap();
         walkStartedAt = System.currentTimeMillis();
@@ -509,6 +528,8 @@ public class WhatsAppStatusService extends AccessibilityService {
         }
         if (d.code == Walk.DONE) {
             walking = false;
+            // one more observation of this route, in its own session, so it can become confirmed
+            Routes.observe(this, pkg, goal);
             cb.onDone(true, "وصلت");
             return;
         }
