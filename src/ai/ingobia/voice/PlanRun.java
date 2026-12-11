@@ -17,6 +17,13 @@ public final class PlanRun {
 
     private PlanRun() { }
 
+    /** The three outcomes of a message live in one place so a test can hold them apart. */
+    public static final String TYPED_NOT_SENT = SendWords.TYPED_NOT_SENT;
+    public static final String NO_SEND_BUTTON = SendWords.NO_SEND_BUTTON;
+
+    /** Set by the step that just ran, when it has a sentence of its own to say instead of «خلصت». */
+    private static String lastSent = "";
+
     /** The sentences the screen shows, with the note the parser wanted said, if any. */
     public static String screenText(Plan p, String note) {
         StringBuilder sb = new StringBuilder();
@@ -142,8 +149,11 @@ public final class PlanRun {
                         return;
                     }
                 }
-                String done = total == 1 ? "خلصت: " + plan.steps.get(0).line
-                        : "خلصت الـ" + total + " خطوات كلها";
+                String said = lastSent;
+                lastSent = "";
+                String done = said.length() > 0 ? said
+                        : (total == 1 ? "خلصت: " + plan.steps.get(0).line
+                        : "خلصت الـ" + total + " خطوات كلها");
                 Trail.add(c, "الخطة: " + done);
                 Speak.say(c, done);
             }
@@ -180,7 +190,22 @@ public final class PlanRun {
         }
         if (Action.SEND.equals(a.verb)) {
             if (!Wa.installed(c)) return "واتساب مش متسطب";
-            return Wa.openChat(c, s.number, a.arg(0)) ? null : "مش قادر أفتح واتساب";
+            WhatsAppStatusService svc = WhatsAppStatusService.instance();
+            if (svc == null) {
+                // without the accessibility service the app can only prefill the box, and it says exactly that
+                return Wa.openChat(c, s.number, a.arg(0)) ? TYPED_NOT_SENT : "مش قادر أفتح واتساب";
+            }
+            final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+            final String[] code = {"TYPED"};
+            svc.sendMessage(s.number, a.arg(0), new WhatsAppStatusService.Callback() {
+                public void onStep(String message) { Trail.add(c, "الرسالة: " + message); }
+                public void onDone(boolean good, String message) { code[0] = message; latch.countDown(); }
+            });
+            try { latch.await(35, java.util.concurrent.TimeUnit.SECONDS); }
+            catch (InterruptedException e) { return TYPED_NOT_SENT; }
+            if ("SENT".equals(code[0])) { lastSent = SendWords.sentTo(s.name); return null; }
+            if ("NOBUTTON".equals(code[0])) return NO_SEND_BUTTON;
+            return TYPED_NOT_SENT;
         }
         if (Action.STATUS.equals(a.verb)) {
             WhatsAppStatusService svc = WhatsAppStatusService.instance();

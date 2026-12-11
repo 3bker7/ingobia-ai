@@ -62,7 +62,36 @@ public class WhatsAppStatusService extends AccessibilityService {
 
     @Override public void onAccessibilityEvent(android.view.accessibility.AccessibilityEvent event) { }
 
+    /** True when the service is alive, so a send can be automated instead of only prefilled. */
+    public static boolean alive() { return live != null; }
+
+    private boolean messageMode;
+    private long typedAt;
+    private String chatNumber = "";
+
+    /**
+     * Opens the chat with one contact and presses send, then checks the box is empty as proof the message
+     * left. The confirmation screen already happened; nothing here decides who to message.
+     */
+    public void sendMessage(String number, String text, Callback cb) {
+        body = text == null ? "" : text;
+        chatNumber = number == null ? "" : number;
+        callback = cb;
+        messageMode = true;
+        running = true;
+        busy = false;
+        typed = false;
+        sent = false;
+        sentAt = 0;
+        typedAt = 0;
+        lastNote = "";
+        deadline = System.currentTimeMillis() + 30000L;
+        handler.removeCallbacks(tick);
+        handler.postDelayed(tick, 400);
+    }
+
     public void postStatus(String text, Callback cb) {
+        messageMode = false;
         body = text == null ? "" : text;
         callback = cb;
         running = true;
@@ -94,6 +123,7 @@ public class WhatsAppStatusService extends AccessibilityService {
         public void run() {
             if (!running || busy) return;
             busy = true;
+            if (messageMode) { stepMessage(); return; }
             worker.execute(new Runnable() {
                 public void run() {
                     boolean advanced;
@@ -139,6 +169,63 @@ public class WhatsAppStatusService extends AccessibilityService {
     }
 
     /** Reads the current screen and does the one useful thing on it. */
+    /** The message flow: open the chat, type into the chat box only, press send, then prove it left. */
+    private void stepMessage() {
+        try {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null) { busy = false; handler.postDelayed(tick, 500); return; }
+            if (!launched) {
+                launched = true;
+                if (chatNumber.length() > 0) Wa.openChat(this, chatNumber, "");
+                busy = false;
+                handler.postDelayed(tick, 900);
+                return;
+            }
+            AccessibilityNodeInfo field = findEditText(root);
+            if (sent) {
+                if (field == null || field.getText() == null || String.valueOf(field.getText()).trim().length() == 0) {
+                    finish(true, "SENT");
+                    return;
+                }
+                if (System.currentTimeMillis() - sentAt > 6000L) {
+                    finish(false, "TYPED");
+                    return;
+                }
+                busy = false;
+                handler.postDelayed(tick, 500);
+                return;
+            }
+            if (field != null && !typed) {
+                if (setText(field, body)) { typed = true; note("كتبت الرسالة"); }
+                busy = false;
+                handler.postDelayed(tick, 600);
+                return;
+            }
+            if (field != null && typed) {
+                if (typedAt == 0) typedAt = System.currentTimeMillis();
+                AccessibilityNodeInfo send = find(root,
+                        new String[]{"إرسال", "Send"}, new String[]{"إرسال", "Send"},
+                        new String[]{"send"}, null);
+                if (send != null && click(send)) {
+                    sent = true;
+                    sentAt = System.currentTimeMillis();
+                    note("دست إرسال");
+                } else if (System.currentTimeMillis() - typedAt > 6000L) {
+                    finish(false, "NOBUTTON");
+                    return;
+                }
+                busy = false;
+                handler.postDelayed(tick, 600);
+                return;
+            }
+            if (typed) { finish(false, "TYPED"); return; }
+            busy = false;
+            handler.postDelayed(tick, 500);
+        } catch (Throwable t) {
+            finish(false, "TYPED");
+        }
+    }
+
     private boolean step() {
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null) return false;
