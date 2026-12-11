@@ -260,6 +260,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (confident) {
             Route.record(Route.LOCAL, 0, false);
             setNote(Route.line(Route.LOCAL, ""));
+            if (PlanRun.fromParts(this, said)) { busy = false; scheduleRetry(300); return; }
             runCommand(local);
             return;
         }

@@ -22,6 +22,8 @@ public final class AppIndex {
         {"واتس", "com.whatsapp"}, {"واتساب", "com.whatsapp"}, {"وتساب", "com.whatsapp"},
         {"واتس اب", "com.whatsapp"}, {"whatsapp", "com.whatsapp"}, {"whats", "com.whatsapp"}, {"wa", "com.whatsapp"},
         {"فيسبوك", "com.facebook.katana"}, {"فيس", "com.facebook.katana"}, {"facebook", "com.facebook.katana"},
+        {"فيسبوك لايت", "com.facebook.lite"}, {"فيس لايت", "com.facebook.lite"},
+        {"facebook lite", "com.facebook.lite"},
         {"ماسنجر", "com.facebook.orca"}, {"مسنجر", "com.facebook.orca"}, {"messenger", "com.facebook.orca"},
         {"يوتيوب", "com.google.android.youtube"}, {"youtube", "com.google.android.youtube"},
         {"تليجرام", "org.telegram.messenger"}, {"تلجرام", "org.telegram.messenger"}, {"telegram", "org.telegram.messenger"},

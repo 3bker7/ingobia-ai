@@ -937,12 +937,8 @@ public class MainActivity extends Activity {
 
     private void runCommand(String raw) {
         appendLog("كتبت: " + raw);
-        java.util.List<String> parts = Split.parts(raw);
-        if (parts.size() > 1) {
-            appendLog("مقسمة لـ" + parts.size() + ": " + parts);
-            for (int i = 0; i < parts.size(); i++) runOne(parts.get(i));
-            return;
-        }
+        // a compound sentence is one plan with one confirmation, never two screens stacked on each other
+        if (PlanRun.fromParts(this, raw)) return;
         runOne(raw);
     }
 
@@ -1150,7 +1146,8 @@ public class MainActivity extends Activity {
     /** Two lines by default: the newest reason first. «كل اللوج» opens the rest. */
     private void renderLog() {
         if (logView == null) return;
-        String all = logBuf.toString();
+        // what he copies leaves the phone: the command shape stays, the dictated body becomes «…»
+        String all = LogMask.maskAll(logBuf.toString());
         if (logOpen) {
             logView.setText(all);
             return;

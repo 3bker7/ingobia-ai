@@ -69,7 +69,15 @@ public final class BrainRun {
         step(c, r, "بنسأل الموديل عن: «" + said + "»");
         Cloud.Result reply = Cloud.chat(c, Providers.resolve(providerId, base), model, key, prompt);
         long ms = System.currentTimeMillis() - t0;
-        if (!reply.ok) { fall(c, r, fallback, "الموديل مش راضي: " + reply.text); return; }
+        if (!reply.ok) {
+            if (reply.text != null && reply.text.startsWith("اتأخر")) {
+                step(c, r, "الموديل اتأخر — بنفذ محلي");
+                fall(c, r, fallback, "الموديل اتأخر — فهمت محلي");
+                return;
+            }
+            fall(c, r, fallback, "الموديل مش راضي: " + reply.text);
+            return;
+        }
         step(c, r, "رد في " + ms + " مللي");
 
         // his words went to the model once, and the model's answer is data from here on: it is never

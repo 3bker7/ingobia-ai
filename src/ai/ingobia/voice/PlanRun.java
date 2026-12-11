@@ -91,6 +91,28 @@ public final class PlanRun {
         c.startActivity(i);
     }
 
+    /**
+     * A compound sentence becomes one plan: the same screen, one press, steps in order, stopping at the
+     * first failure. Returns false when the sentence is not a clean split, so the caller keeps the old
+     * single-command behaviour.
+     */
+    public static boolean fromParts(Context c, String sentence) {
+        List<String> parts = Split.parts(sentence);
+        if (parts.size() < 2) return false;
+        Brain.Proposal p = SplitPlan.proposal(parts);
+        if (p == null) return false;
+        Out o = prepare(c, p);
+        if (o.plan == null) {
+            if (o.several != null) { askWhich(c, o.several, o.asked); return true; }
+            String why = o.why == null ? "مش قادر أجهز الخطوات" : o.why;
+            Trail.add(c, "الخطة: " + why);
+            Speak.say(c, why);
+            return true;
+        }
+        show(c, o.plan, "");
+        return true;
+    }
+
     /** Opens the one screen that lists every step, and stores the plan it is showing. */
     public static String show(Context c, Plan plan, String note) {
         String id = Pending.put(plan, System.currentTimeMillis());

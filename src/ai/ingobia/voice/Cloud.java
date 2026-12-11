@@ -99,6 +99,10 @@ public final class Cloud {
             String reply = Providers.replyText(body);
             if (reply.length() == 0) return new Result(false, "رد فاضي — جرّب موديل تاني");
             return new Result(true, reply);
+        } catch (java.net.SocketTimeoutException te) {
+            // the socket itself carries the six second budget, so a slow model cannot hold any path open
+            Diagnostics.add("cloud", p.id, model, System.currentTimeMillis() - t0, "timeout", "اتأخر");
+            return new Result(false, "اتأخر — عدّى " + (Route.CLOUD_TIMEOUT_MS / 1000) + " ثواني");
         } catch (Throwable t) {
             Diagnostics.add("cloud", p.id, model, System.currentTimeMillis() - t0, "failed", t.getClass().getSimpleName());
             return new Result(false, "مش قادر أوصل — اتأكد من النت");
@@ -108,8 +112,10 @@ public final class Cloud {
     private static HttpURLConnection open(String url, String method, String key, boolean keyInQuery) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setRequestMethod(method);
-        conn.setConnectTimeout(15000);
-        conn.setReadTimeout(45000);
+        // the six second budget is enforced here too, so no path can hang on a socket: the mic path
+        // has its own watchdog, but the text box and the key check call Cloud directly
+        conn.setConnectTimeout(4000);
+        conn.setReadTimeout(Route.CLOUD_TIMEOUT_MS);
         conn.setRequestProperty("Accept", "application/json");
         if (!keyInQuery) conn.setRequestProperty("Authorization", "Bearer " + key);
         return conn;
