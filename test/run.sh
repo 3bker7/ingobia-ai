@@ -5,14 +5,15 @@ cd "$(dirname "$0")/.."
 export JAVA_HOME="${JAVA_HOME:-$HOME/jdk}"
 export PATH="$JAVA_HOME/bin:$PATH"
 JAR="$HOME/android-sdk/platforms/android-34/android.jar"
-PURE="src/ai/ingobia/voice/ArabicText.java src/ai/ingobia/voice/Translit.java src/ai/ingobia/voice/Command.java src/ai/ingobia/voice/CommandParser.java src/ai/ingobia/voice/Echo.java src/ai/ingobia/voice/Gate.java src/ai/ingobia/voice/Pick.java src/ai/ingobia/voice/Ask.java src/ai/ingobia/voice/Resume.java src/ai/ingobia/voice/Wav.java src/ai/ingobia/voice/Labels.java"
+PURE="src/ai/ingobia/voice/ArabicText.java src/ai/ingobia/voice/Translit.java src/ai/ingobia/voice/Command.java src/ai/ingobia/voice/CommandParser.java src/ai/ingobia/voice/Echo.java src/ai/ingobia/voice/Gate.java src/ai/ingobia/voice/Pick.java src/ai/ingobia/voice/Ask.java src/ai/ingobia/voice/Resume.java src/ai/ingobia/voice/Wav.java src/ai/ingobia/voice/Labels.java src/ai/ingobia/voice/Diagnostics.java src/ai/ingobia/voice/VoiceSession.java"
 rm -rf out-test
 mkdir -p out-test
-javac -encoding UTF-8 -d out-test $PURE test/PipelineTest.java test/Check.java test/WavTest.java test/LabelsTest.java test/ParserTest.java test/ParserTest2.java test/ParserTest3.java
+javac -encoding UTF-8 -d out-test $PURE test/PipelineTest.java test/Check.java test/WavTest.java test/LabelsTest.java test/SessionTest.java test/ParserTest.java test/ParserTest2.java test/ParserTest3.java
 java -Dfile.encoding=UTF-8 -cp out-test PipelineTest | tail -3
 java -Dfile.encoding=UTF-8 -cp out-test Check | tail -2
 java -Dfile.encoding=UTF-8 -cp out-test WavTest | tail -8
 java -Dfile.encoding=UTF-8 -cp out-test LabelsTest | tail -3
+java -Dfile.encoding=UTF-8 -cp out-test SessionTest | tail -3
 if [ -d build/classes ]; then
   javac -encoding UTF-8 -cp "$JAR:build/classes" -d out-test test/AppMatch.java
   java -Dfile.encoding=UTF-8 -cp "out-test:$JAR:build/classes" AppMatch | tail -3
