@@ -56,6 +56,8 @@ public final class Runner {
             case Command.OPEN_APP: open(ctx, c.target, sink); break;
             case Command.WA_STATUS: status(ctx, c.text, sink); break;
             case Command.WA_MESSAGE: message(ctx, c.target, c.text, sink); break;
+            case Command.LAST_CALL: lastCall(ctx, sink); break;
+            case Command.MISSED_CALLS: missedCalls(ctx, sink); break;
             default: sink.say("مش فاهم الأمر");
         }
     }
@@ -66,14 +68,17 @@ public final class Runner {
 
     private static void call(Context ctx, String name, Sink sink) {
         if (name == null || name.trim().length() == 0) { sink.say("قول اسم مين أعمل له اتصال"); return; }
-        Contacts.P p = Contacts.find(ctx, name);
-        if (p == null) { sink.say("مش لاقي «" + name + "» في جهات الاتصال"); return; }
+        Contacts.Match m = Contacts.find2(ctx, name);
+        if (m == null) { sink.say("مش لاقي «" + name + "» في جهات الاتصال"); return; }
+        if (m.ambiguous) { sink.say("فيه أكتر من واحد قريب من «" + name + "» — قول الاسم بالكامل"); return; }
+        Contacts.P p = m.p;
         if (!allowed(ctx, Manifest.permission.CALL_PHONE)) { sink.say("محتاج إذن الاتصال من البرنامج"); return; }
         try {
             Intent i = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(p.number)));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.startActivity(i);
             sink.say("بتكلم " + p.name);
+            Speak.say(ctx, "بتكلم " + p.name);
             sink.log("اتصال: " + p.name + " — " + p.number);
         } catch (Throwable t) {
             sink.say("مش قادر أعمل اتصال");
@@ -118,8 +123,10 @@ public final class Runner {
 
     private static void message(Context ctx, String name, String text, Sink sink) {
         if (name == null || name.trim().length() == 0) { sink.say("قول لمين أبعت الرسالة"); return; }
-        Contacts.P p = Contacts.find(ctx, name);
-        if (p == null) { sink.say("مش لاقي «" + name + "» في جهات الاتصال"); return; }
+        Contacts.Match m2 = Contacts.find2(ctx, name);
+        if (m2 == null) { sink.say("مش لاقي «" + name + "» في جهات الاتصال"); return; }
+        if (m2.ambiguous) { sink.say("فيه أكتر من واحد قريب من «" + name + "» — قول الاسم بالكامل"); return; }
+        Contacts.P p = m2.p;
         if (!Wa.installed(ctx)) { sink.say("واتساب مش متسطب على التليفون"); return; }
         boolean ok = Wa.openChat(ctx, p.number, text == null ? "" : text);
         if (ok) {
@@ -127,6 +134,79 @@ public final class Runner {
             sink.log("واتساب: " + p.name + " — " + p.number);
         } else {
             sink.say("مش قادر أفتح واتساب");
+        }
+    }
+
+    private static void lastCall(Context ctx, Sink sink) {
+        if (!allowed(ctx, Manifest.permission.READ_CALL_LOG)) {
+            sink.say("محتاج إذن سجل المكالمات من البرنامج");
+            return;
+        }
+        android.database.Cursor cur = null;
+        try {
+            cur = ctx.getContentResolver().query(android.provider.CallLog.Calls.CONTENT_URI,
+                    new String[]{android.provider.CallLog.Calls.NUMBER,
+                                 android.provider.CallLog.Calls.CACHED_NAME,
+                                 android.provider.CallLog.Calls.TYPE,
+                                 android.provider.CallLog.Calls.DATE},
+                    null, null, android.provider.CallLog.Calls.DATE + " DESC LIMIT 1");
+            if (cur == null || !cur.moveToNext()) { sink.say("سجل المكالمات فاضي"); return; }
+            String number = cur.getString(0);
+            String name = cur.getString(1);
+            int type = cur.getInt(2);
+            long when = cur.getLong(3);
+            String who = name != null && name.trim().length() > 0 ? name
+                    : (number == null || number.trim().length() == 0 ? "رقم مجهول" : number);
+            String kind;
+            if (type == android.provider.CallLog.Calls.MISSED_TYPE) kind = "آخر مكالمة فايتة من ";
+            else if (type == android.provider.CallLog.Calls.INCOMING_TYPE) kind = "آخر حد كلمك ";
+            else kind = "آخر مكالمة كانت مع ";
+            String ago = (String) android.text.format.DateUtils.getRelativeTimeSpanString(when,
+                    System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS);
+            String line = kind + who + " — " + ago;
+            sink.say(line);
+            sink.log("سجل المكالمات: " + line);
+            Speak.say(ctx, line);
+        } catch (Throwable t) {
+            sink.say("مش قادر أقرا سجل المكالمات");
+        } finally {
+            if (cur != null) cur.close();
+        }
+    }
+
+    private static void missedCalls(Context ctx, Sink sink) {
+        if (!allowed(ctx, Manifest.permission.READ_CALL_LOG)) {
+            sink.say("محتاج إذن سجل المكالمات من البرنامج");
+            return;
+        }
+        android.database.Cursor cur = null;
+        try {
+            cur = ctx.getContentResolver().query(android.provider.CallLog.Calls.CONTENT_URI,
+                    new String[]{android.provider.CallLog.Calls.NUMBER,
+                                 android.provider.CallLog.Calls.CACHED_NAME,
+                                 android.provider.CallLog.Calls.DATE},
+                    android.provider.CallLog.Calls.TYPE + " = " + android.provider.CallLog.Calls.MISSED_TYPE,
+                    null, android.provider.CallLog.Calls.DATE + " DESC LIMIT 5");
+            if (cur == null || !cur.moveToNext()) { sink.say("مفيش مكالمات فايتة"); return; }
+            StringBuilder sb = new StringBuilder("مكالمات فايتة: ");
+            int n = 0;
+            do {
+                String number = cur.getString(0);
+                String name = cur.getString(1);
+                String who = name != null && name.trim().length() > 0 ? name
+                        : (number == null || number.trim().length() == 0 ? "رقم مجهول" : number);
+                if (n > 0) sb.append("، ");
+                sb.append(who);
+                n++;
+            } while (cur.moveToNext() && n < 5);
+            String line = sb.toString();
+            sink.say(line);
+            sink.log(line);
+            Speak.say(ctx, line);
+        } catch (Throwable t) {
+            sink.say("مش قادر أقرا سجل المكالمات");
+        } finally {
+            if (cur != null) cur.close();
         }
     }
 }

@@ -73,6 +73,19 @@ public final class CommandParser {
         List<T> ts = tokens(n.text);
         if (ts.isEmpty()) return c;
 
+        // call log questions first: «كلمني» would otherwise be read as the verb "call"
+        boolean missedWord = find(ts, 0, "مردتش", "مرديتش", "ماردتش", "فايتة", "فايته", "فايتين", "فاتتني", "missed") >= 0;
+        if (missedWord) {
+            c.type = Command.MISSED_CALLS;
+            return c;
+        }
+        boolean lastWord = find(ts, 0, "اخر", "آخر", "اخيره", "last") >= 0;
+        boolean callerWord = find(ts, 0, "متصل", "كلمني", "كلمنى", "اتصل", "اتصلوا", "caller", "called") >= 0;
+        if (lastWord && callerWord) {
+            c.type = Command.LAST_CALL;
+            return c;
+        }
+
         boolean hasWa = find(ts, 0, WA_WORDS) >= 0;
         boolean publish = find(ts, 0, PUBLISH_WORDS) >= 0;
         int statusIdx = find(ts, 0, STATUS_WORDS);

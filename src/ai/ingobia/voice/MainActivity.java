@@ -38,6 +38,7 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
     private TextView permView;
     private TextView langButton;
     private TextView engineView;
+    private TextView bgView;
     private TextView packView;
     private TextView packBtn;
     private long lastMicTap;
@@ -225,7 +226,9 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
             "انشر حالة صلي على النبي",
             "ابعت واتس لمحمود يقول أنا في الطريق",
             "open instagram",
-            "call Mahmoud"
+            "call Mahmoud",
+            "مين آخر حد كلمني",
+            "المكالمات اللي مردتش عليها"
         };
         for (int i = 0; i < examples.length; i++) {
             final String ex = examples[i];
@@ -293,6 +296,29 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
         permCard.addView(voiceSettings, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
 
         root.addView(permCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 16));
+
+        // background card
+        LinearLayout bgCard = new LinearLayout(this);
+        bgCard.setOrientation(LinearLayout.VERTICAL);
+        bgCard.setBackground(box(CARD, 20, 0));
+        bgCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+        bgCard.addView(label("الخلفية والتشغيل التلقائي", 14, INK, true));
+        bgView = label("", 12, MUTED, false);
+        bgView.setPadding(0, dp(6), 0, dp(10));
+        bgCard.addView(bgView);
+        TextView bgBtn = label("اسمح للبرنامج يشتغل في الخلفية", 15, SOFT, true);
+        bgBtn.setGravity(Gravity.CENTER);
+        bgBtn.setBackground(box(INK, 14, 0));
+        bgBtn.setPadding(dp(14), dp(12), dp(14), dp(12));
+        bgCard.addView(bgBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
+        bgBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { askBattery(); }
+        });
+        TextView bgHint = label("وفي إعدادات أوبو: التطبيقات › إنجوبيا AI › التشغيل التلقائي = شغال، والطاقة › اسمح بالتشغيل في الخلفية، وقفل البرنامج في شاشة التطبيقات الأخيرة.", 11, MUTED, false);
+        bgHint.setPadding(0, dp(10), 0, 0);
+        bgCard.addView(bgHint);
+        root.addView(bgCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
+        refreshBackground();
 
         // offline pack card
         LinearLayout packCard = new LinearLayout(this);
@@ -549,6 +575,8 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.RECORD_AUDIO);
         if (checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.CALL_PHONE);
         if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.READ_CONTACTS);
+        if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.READ_PHONE_STATE);
+        if (checkSelfPermission(Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.READ_CALL_LOG);
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) need.add("android.permission.POST_NOTIFICATIONS");
         if (!need.isEmpty()) requestPermissions(need.toArray(new String[0]), REQ_PERMS);
     }
@@ -752,5 +780,35 @@ public class MainActivity extends Activity implements VoiceEngine.Listener {
                 });
             }
         }).start();
+    }
+
+    // ---------- background ----------
+
+    private boolean batteryExempt() {
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            return pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private void refreshBackground() {
+        if (bgView == null) return;
+        String state = batteryExempt() ? "✓ مسموح يشتغل في الخلفية" : "✗ لسه محتاج إذن الطاقة";
+        String service = ListeningService.isRunning() ? "✓ السماع الدائم شغال" : "✗ السماع الدائم واقف";
+        bgView.setText(state + " · " + service);
+    }
+
+    private void askBattery() {
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+            i.setData(Uri.parse("package:" + getPackageName()));
+            startActivity(i);
+        } catch (Throwable t) {
+            try {
+                startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            } catch (Throwable t2) { }
+        }
     }
 }

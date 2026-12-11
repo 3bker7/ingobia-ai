@@ -29,6 +29,41 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private static final String[] WAKE = {"انجوبيا", "ingobia", "ingobiya"};
 
     private static volatile boolean runningFlag;
+    private static final String PREFS = "ingobia";
+    private static final String KEY_KEEP = "keep_listening";
+
+    public static boolean shouldKeep(Context c) {
+        try {
+            return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_KEEP, false);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static void setKeep(Context c, boolean v) {
+        try {
+            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_KEEP, v).commit();
+        } catch (Throwable ignored) { }
+    }
+
+    /** Comes back after the app is swiped out of recents, which is what the owner asked for. */
+    @Override public void onTaskRemoved(Intent rootIntent) {
+        if (shouldKeep(this)) {
+            try {
+                Intent again = new Intent(this, ListeningService.class);
+                again.setAction(ACTION_START);
+                android.app.PendingIntent pi = android.app.PendingIntent.getService(this, 7, again,
+                        android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+                android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                if (am != null) {
+                    if (Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP,
+                            System.currentTimeMillis() + 1000L, pi);
+                    else am.set(android.app.AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 1000L, pi);
+                }
+            } catch (Throwable ignored) { }
+        }
+        super.onTaskRemoved(rootIntent);
+    }
 
     private VoiceEngine engine;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -50,9 +85,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+            setKeep(this, false);
             stopSelf();
             return START_NOT_STICKY;
         }
+        setKeep(this, true);
         startForeground(NOTE_ID, notification(lastLine));
         running = true;
         runningFlag = true;

@@ -1,0 +1,25 @@
+package ai.ingobia.voice;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+
+/** Brings the listening service back after the phone restarts, if the owner left it on. */
+public class BootReceiver extends BroadcastReceiver {
+
+    @Override public void onReceive(Context c, Intent i) {
+        String a = i == null ? null : i.getAction();
+        if (a == null) return;
+        if (!a.equals(Intent.ACTION_BOOT_COMPLETED)
+                && !a.equals("android.intent.action.QUICKBOOT_POWERON")
+                && !a.equals("com.htc.intent.action.QUICKBOOT_POWERON")) return;
+        if (!ListeningService.shouldKeep(c)) return;
+        try {
+            Intent s = new Intent(c, ListeningService.class);
+            s.setAction(ListeningService.ACTION_START);
+            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(s);
+            else c.startService(s);
+        } catch (Throwable ignored) { }
+    }
+}

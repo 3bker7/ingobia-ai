@@ -45,12 +45,24 @@ public final class Contacts {
         return out;
     }
 
-    public static P find(Context c, String query) {
+    public static class Match {
+        public final P p;
+        public final boolean ambiguous;
+        public final String other;
+        public Match(P p, boolean ambiguous, String other) {
+            this.p = p; this.ambiguous = ambiguous; this.other = other;
+        }
+    }
+
+    /** Best contact for a spoken name, in Arabic or Latin spelling, refusing to guess between two people. */
+    public static Match find2(Context c, String query) {
         if (query == null) return null;
         String q = ArabicText.normText(query).trim();
         if (q.length() == 0) return null;
         P best = null;
         int bestScore = 0;
+        String bestName = null;
+        P second = null;
         for (P p : all(c)) {
             String name = ArabicText.normText(p.name);
             if (name.length() == 0) continue;
@@ -70,9 +82,30 @@ public final class Contacts {
                         if (ArabicText.near(words[i], q)) { score = 58; break; }
                     }
                 }
+                if (score == 0 && Translit.same(p.name, query)) score = 55;
+                if (score == 0) {
+                    String[] words2 = p.name.split(" ");
+                    for (int i = 0; i < words2.length; i++) {
+                        if (Translit.same(words2[i], query)) { score = 52; break; }
+                    }
+                }
             }
-            if (score > bestScore) { bestScore = score; best = p; }
+            if (score > bestScore) {
+                second = best;
+                bestScore = score;
+                best = p;
+                bestName = p.name;
+            } else if (score == bestScore && score >= 52 && best != null && !p.number.equals(best.number)) {
+                second = p;
+            }
         }
-        return bestScore >= 58 ? best : null;
+        if (bestScore < 52) return null;
+        boolean ambiguous = second != null && bestScore < 85;
+        return new Match(best, ambiguous, ambiguous ? second.name : null);
+    }
+
+    public static P find(Context c, String query) {
+        Match m = find2(c, query);
+        return m == null ? null : m.p;
     }
 }

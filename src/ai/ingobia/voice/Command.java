@@ -7,6 +7,8 @@ public class Command {
     public static final int WA_STATUS = 3;
     public static final int WA_MESSAGE = 4;
     public static final int DIAL = 5;
+    public static final int LAST_CALL = 6;
+    public static final int MISSED_CALLS = 7;
 
     public int type = UNKNOWN;
     public String target = "";
@@ -20,6 +22,8 @@ public class Command {
             case WA_STATUS: return "WA_STATUS";
             case WA_MESSAGE: return "WA_MESSAGE";
             case DIAL: return "DIAL";
+            case LAST_CALL: return "LAST_CALL";
+            case MISSED_CALLS: return "MISSED_CALLS";
             default: return "UNKNOWN";
         }
     }
