@@ -107,6 +107,13 @@ public final class IntentModel {
             {"CALL", "عايز أكلم ماما|انا عايز اكلم محمود"},
             {"OPEN", "عايز أشوف بروفايلي على الفيسبوك|عايز أفتح الكاميرا|عايزين نشوف الكاميرا"},
             {"SEARCH", "عايز أدور على أكل|عايز أعرف فين أقرب صيدلية"},
+            // The engine sometimes hands back the verb in English, in the middle of an Arabic sentence:
+            // it did exactly that on this phone, five and a half seconds of speech turned into mixed
+            // language nonsense. The verb is the one word that must survive being in the wrong language.
+            {"CALL", "call|phone|ring|dial"},
+            {"OPEN", "open|launch"},
+            {"SEND", "send|text"},
+            {"SEARCH", "search|find"},
             // «اتصال» as a noun, and «أشوف» where he means «وريني». Both are his words, not mine.
             {"CALL", "اعمل اتصال بمحمود|اتصال بسارة|اتصل على رقم محمود"},
             {"OPEN", "أشوف الانستجرام|عايز أشوف الفيسبوك|أشوف الرسايل"}

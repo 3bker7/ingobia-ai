@@ -73,6 +73,23 @@ public class MangledTest {
         return s;
     }
 
+    static final String[][] EN = {{"كلم", "call"}, {"اتصل", "call"}, {"ابعت", "send"}, {"قول", "tell"}, {"افتح", "open"},
+            {"وريني", "show"}, {"دور", "search"}, {"ابحث", "search"}, {"شغل", "open"}, {"اعمل", "make"}, {"رن", "call"}};
+
+    /** The same sentence with its verb handed back in English, the way the engine actually mixes languages. */
+    static String toEnglishVerb(String s) {
+        String[] w = s.split(" ");
+        for (int i = 0; i < w.length; i++) {
+            for (int k = 0; k < EN.length; k++) {
+                if (w[i].startsWith(EN[k][0])) {
+                    w[i] = EN[k][1];
+                    return String.join(" ", w);
+                }
+            }
+        }
+        return s;
+    }
+
     static List<String[]> load() throws Exception {
         List<String[]> out = new ArrayList<String[]>();
         for (String line : Files.readAllLines(Paths.get("assets/unseen5.tsv"), java.nio.charset.StandardCharsets.UTF_8)) {
@@ -135,6 +152,18 @@ public class MangledTest {
         // nonsense must not become a command through a repair
         ok("nonsense is still refused", !m.classify("كلام ملوش معنى خالص", 1000L).sure());
         ok("nonsense about a name is still refused", !m.classify("خالد خالص كلام", 1000L).sure());
+
+        // ---- the wrong language: the engine handed back the verb in English, which it did on this phone
+        List<String[]> eng = new ArrayList<String[]>();
+        for (int i = 0; i < clean.size(); i++) eng.add(new String[]{toEnglishVerb(clean.get(i)[0]), clean.get(i)[1]});
+        int[] e = score(m, eng, true);
+        System.out.println("     verb in English       " + e[0] + "/" + eng.size() + " right, " + e[1] + " refused, " + e[2] + " wrong");
+        ok("a verb in the wrong language is still understood", e[0] >= clean.size() - 2);
+        ok("and it never becomes a wrong action", e[2] == 0);
+        ok("a whole sentence in mixed language still works", "OPEN".equals(m.classify("افتح whatsapp", 1000L).intent));
+        ok("an English verb with an Arabic name works", "CALL".equals(m.classify("call محمود", 1000L).intent));
+        ok("an app name on its own is not a command", !m.classify("whatsapp", 1000L).sure());
+        ok("an app name on its own is not a command, again", !m.classify("messages", 1000L).sure());
 
         System.out.println("MangledTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
