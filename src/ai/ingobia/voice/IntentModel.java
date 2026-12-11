@@ -22,6 +22,14 @@ import java.util.Map;
  */
 public final class IntentModel {
 
+    /**
+     * The saved model's format. A model saved under a different number is thrown away and re-seeded,
+     * because its feature strings were written by different code: the normalisation added in 5.22 means
+     * an older model's features would never match again, and it would quietly refuse more instead of
+     * saying why. Failing back to the seed is visible; silently degrading is not.
+     */
+    public static final int FORMAT = 2;
+
     /** The starting threshold, replaced by calibrate() whenever a held-out set exists. */
     public static final double DEFAULT_THRESHOLD = 0.45;  // a word owned by one intent scores 0.50 and must pass
     /** How much better the winner must be than the runner-up before it is allowed to answer at all. */
@@ -344,6 +352,7 @@ public final class IntentModel {
         StringBuilder sb = new StringBuilder();
         // four fields like every other line, so the reader's shape check does not throw it away
         sb.append("TH").append('\t').append(trim(threshold)).append('\t').append(0).append('\t').append(0);
+        sb.append('\n').append("V").append('\t').append(FORMAT).append('\t').append(0).append('\t').append(0);
         for (Map.Entry<String, Map<String, W>> e : weights.entrySet()) {
             for (Map.Entry<String, W> f : e.getValue().entrySet()) {
                 if (sb.length() > 0) sb.append('\n');
@@ -369,6 +378,12 @@ public final class IntentModel {
             if (lines[i].length() == 0) continue;
             String[] f = lines[i].split("\t", -1);
             if (f.length < 4) continue;
+            if ("V".equals(f[0])) {
+                int format;
+                try { format = Integer.parseInt(f[1]); } catch (Throwable t) { return new IntentModel(); }
+                if (format != FORMAT) return new IntentModel();     // different shape: start from the seed
+                continue;
+            }
             if ("TH".equals(f[0])) {
                 try { m.threshold = Double.parseDouble(f[1]); } catch (Throwable ignored) { }
                 continue;
