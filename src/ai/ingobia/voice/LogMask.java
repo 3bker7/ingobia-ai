@@ -5,6 +5,11 @@ package ai.ingobia.voice;
  * keeps the full sentence for diagnosis, and the copied log shows its length and the command it produced
  * instead: «الصوت سمع: 34 حرفًا → WA_MESSAGE». The screen he reads always shows the whole sentence.
  * Nothing here tries to recognise the body by its words, so no phrasing can slip past it.
+ *
+ * The result lines get the other treatment: the person's name is replaced by «…» and everything else,
+ * including the reason a command failed, is kept, so the copy is diagnosable without saying who he
+ * spoke to. A name is only replaced where a marker introduces it and what follows looks like a name,
+ * so «مع موديل groq» and «— SocketTimeoutException» are left alone.
  */
 public final class LogMask {
 
@@ -35,8 +40,11 @@ public final class LogMask {
         return sb.toString();
     }
 
-    /** Every line of a log, masked where it must be, unchanged where it must not. */
-    public static String maskAll(String all) {
+    /**
+     * The same log for his own eyes on his own phone: the dictated sentence is still taken out, the
+     * person's name stays, because on his screen he is the one who needs to see which call failed.
+     */
+    public static String maskBodies(String all) {
         if (all == null || all.length() == 0) return all;
         String[] lines = all.split("\n", -1);
         StringBuilder sb = new StringBuilder();
@@ -45,5 +53,64 @@ public final class LogMask {
             sb.append(mask(lines[i]));
         }
         return sb.toString();
+    }
+
+    /** Every line of a log that is leaving the phone: sentences and names out, reasons kept. */
+    public static String maskAll(String all) {
+        if (all == null || all.length() == 0) return all;
+        String[] lines = all.split("\n", -1);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < lines.length; i++) {
+            if (i > 0) sb.append('\n');
+            sb.append(maskNames(mask(lines[i])));
+        }
+        return sb.toString();
+    }
+
+    /** What introduces a person in a result line: «بتتكلم مع محمود»، «ابعت لـسارة»، «اتصل على …». */
+    private static final String[] NAME_MARKERS = {" مع ", " لـ", " إلى ", " الى ", " على "};
+
+    /** Where a name stops: the reason after it, a comma, or the end of the line. */
+    private static final String[] NAME_STOPS = {" — ", " · ", "،", ".", "(", ")"};
+
+    /** The person's name out, everything else in, so a failure still explains itself. */
+    public static String maskNames(String line) {
+        if (line == null || line.length() == 0) return line;
+        String out = line;
+        for (int m = 0; m < NAME_MARKERS.length; m++) {
+            String marker = NAME_MARKERS[m];
+            int at = out.indexOf(marker);
+            int guard = 0;
+            while (at >= 0 && guard++ < 8) {
+                int start = at + marker.length();
+                int end = out.length();
+                for (int k = 0; k < NAME_STOPS.length; k++) {
+                    int stop = out.indexOf(NAME_STOPS[k], start);
+                    if (stop >= 0 && stop < end) end = stop;
+                }
+                String candidate = out.substring(start, end).trim();
+                if (!looksLikeName(candidate)) { at = out.indexOf(marker, start); continue; }
+                out = out.substring(0, start) + "…" + out.substring(end);
+                at = out.indexOf(marker, start + 1);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * A name, not a phrase: one to three Arabic words, short, and no Latin letters or digits in it. That
+     * is what keeps «مع موديل groq» and «على 01012345678» out of the masker.
+     */
+    static boolean looksLikeName(String s) {
+        if (s == null) return false;
+        String t = s.trim();
+        if (t.length() == 0 || t.length() > 24) return false;
+        int words = 0;
+        for (int i = 0; i < t.length(); i++) {
+            char ch = t.charAt(i);
+            if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')) return false;
+            if (ch == ' ') words++;
+        }
+        return words <= 2;
     }
 }

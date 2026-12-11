@@ -5,11 +5,10 @@ package ai.ingobia.voice;
  * shape of every command with his dictated sentence replaced by its length. The full copy carries what
  * he actually said, so it says so on the button and again under it before anyone presses.
  *
- * The safe copy removes the two lines that hold his dictated sentence. It deliberately does not touch
- * the result lines: that is where a failure names its own reason, which is the whole point of sending
- * the log. A consequence, stated plainly rather than hidden: a result line can still repeat the name
- * the command acted on («بتتكلم مع محمود»), so the safe copy is "no sentences he dictated", not "no
- * names at all".
+ * The safe copy removes the two lines that hold his dictated sentence, and replaces the person's name
+ * in the result lines with «…» while keeping the rest of the line, including the reason a command
+ * failed: «بتتكلم مع …»، «مقدرتش أبعت لـ… — المفتاح مرفوض». So it is diagnosable without saying who he
+ * spoke to, and the full copy is the only one that carries either.
  */
 public final class LogCopy {
 

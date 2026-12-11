@@ -29,9 +29,34 @@ public class LogCopyTest {
         ok("safe copy drops the sentence he spoke", !safe.contains("اتصل على محمود · CALL"));
         ok("safe copy drops the sentence he typed", !safe.contains("ابعت لسارة"));
         ok("safe copy keeps the heard line", safe.contains("الصوت سمع: 14 حرفًا → CALL"));
-        // the known limit, asserted so it cannot change by accident: a result line repeats the name it
-        // acted on, and it is kept whole because that line is where a failure names itself
-        ok("a result line still carries the name it acted on", safe.contains("بتتكلم مع محمود"));
+        // the name goes, the reason stays
+        ok("a result line loses the name", !safe.contains("محمود"));
+        ok("a result line keeps its shape", safe.contains("بتتكلم مع …"));
+
+        // the screen on his own phone keeps the name: it is the copy that goes out that must not
+        ok("the screen log keeps the name", ai.ingobia.voice.LogMask.maskBodies(
+                "الصوت: النتيجة بعد 640 مللي — بتتكلم مع محمود").contains("محمود"));
+
+        // ---- the person's name out of a result line, the reason kept ----
+        eq("call result", ai.ingobia.voice.LogMask.maskNames("الصوت: النتيجة بعد 640 مللي — بتتكلم مع محمود"),
+                "الصوت: النتيجة بعد 640 مللي — بتتكلم مع …");
+        eq("send failure keeps its reason",
+                ai.ingobia.voice.LogMask.maskNames("مقدرتش أبعت لـسارة — المفتاح مرفوض"),
+                "مقدرتش أبعت لـ… — المفتاح مرفوض");
+        eq("two-word name", ai.ingobia.voice.LogMask.maskNames("رسالة اتبعتت لـمحمود عبد الله"),
+                "رسالة اتبعتت لـ…");
+        eq("a reason with no name is untouched",
+                ai.ingobia.voice.LogMask.maskNames("مقدرتش أظبط المنبه — SocketTimeoutException"),
+                "مقدرتش أظبط المنبه — SocketTimeoutException");
+        eq("a latin word after «مع» is not a name",
+                ai.ingobia.voice.LogMask.maskNames("شغال مع موديل groq"),
+                "شغال مع موديل groq");
+        eq("a number is not a name",
+                ai.ingobia.voice.LogMask.maskNames("اتصل على 01012345678"),
+                "اتصل على 01012345678");
+        eq("a step line is untouched",
+                ai.ingobia.voice.LogMask.maskNames("وقفت عند الخطوة 1 من 2: فتح واتساب — مش لاقي البرنامج"),
+                "وقفت عند الخطوة 1 من 2: فتح واتساب — مش لاقي البرنامج");
         ok("safe copy keeps the typed line", safe.contains("كتبت: "));
         ok("safe copy keeps other lines untouched", safe.contains("المفتاح: شغال"));
         eq("safe copy keeps the same number of lines", "" + safe.split("\n", -1).length,

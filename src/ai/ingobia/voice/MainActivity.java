@@ -1198,7 +1198,8 @@ public class MainActivity extends Activity {
     private void renderLog() {
         if (logView == null) return;
         // what he copies leaves the phone: the command shape stays, the dictated body becomes «…»
-        String all = LogCopy.safe(LogBook.text());
+        // on his own screen the name stays; it is the copy that goes out that must not carry it
+        String all = LogMask.maskBodies(LogBook.text());
         if (logOpen) {
             logView.setText(all);
             return;
