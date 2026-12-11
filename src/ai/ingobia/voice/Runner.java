@@ -192,16 +192,25 @@ public final class Runner {
 
     private static void open(Context ctx, Command cmd, String name, Sink sink) {
         if (name == null || name.trim().length() == 0) { sink.say("مفيش اسم تطبيق"); return; }
-        // a name he picked before, or one clear match, opens straight away
-        AppIndex.Hit h = AppIndex.resolve(ctx, name);
-        if (h != null) { launch(ctx, h, name, sink); return; }
-        java.util.List<AppIndex.Hit> all = AppIndex.rank(ctx, name);
-        if (all.size() == 1) { launch(ctx, all.get(0), name, sink); return; }
-        if (all.size() > 1) {
-            // genuinely close: he picks once, and that pick is remembered for the same words
-            ChooseApp.show(ctx, name, all, sink);
-            return;
+        // the engine often hands over the rest of the sentence with the app name, so try the whole
+        // thing, then two words, then one: «افتح الواتساب ومن شرحالة…» must still find واتساب
+        String[] words = name.trim().split("\\s+");
+        AppIndex.Hit h = null;
+        for (int take = words.length; take >= 1 && h == null; take--) {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < take; i++) { if (i > 0) sb.append(' '); sb.append(words[i]); }
+            String candidate = sb.toString();
+            h = AppIndex.resolve(ctx, candidate);
+            if (h != null) break;
+            java.util.List<AppIndex.Hit> all = AppIndex.rank(ctx, candidate);
+            if (all.size() == 1) { h = all.get(0); break; }
+            if (all.size() > 1) {
+                // genuinely close: he picks once, and that pick is remembered for the same words
+                ChooseApp.show(ctx, candidate, all, sink);
+                return;
+            }
         }
+        if (h != null) { launch(ctx, h, name, sink); return; }
         if (playVerb(cmd)) {
             // «شغل قرآن» is not an app: it is something to play in whatever app he chose for that
             Media.Result r = Media.play(ctx, name);
