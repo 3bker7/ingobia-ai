@@ -14,6 +14,7 @@ import ai.ingobia.voice.IntentModel;
 import ai.ingobia.voice.MapBuild;
 import ai.ingobia.voice.Navigate;
 import ai.ingobia.voice.Paths;
+import ai.ingobia.voice.Walk;
 import ai.ingobia.voice.Registry;
 import ai.ingobia.voice.Signature;
 import ai.ingobia.voice.Notes;
@@ -373,6 +374,27 @@ public class PartsTest {
             t(paths.find("com.android.chrome", "search") != null, "paths: Chrome search exists as a placeholder");
             t(Paths.whyNot(null).length() > 0, "paths: an unknown path is refused, not attempted");
         }
+
+        // walking a path: settle, press, retry on a timeout, and never a silent stop
+        AppMap wm = new AppMap();
+        AppMap.Screen wh = new AppMap.Screen("com.facebook.katana", "sig-home", "الرئيسية");
+        wh.add(new AppMap.Node("الملف الشخصي", "id1", "CLICK", "sig-profile"));
+        wm.add(wh);
+        t(Walk.decide(wm, "profile", "بروفايلي", "com.facebook.katana", "sig-home", 200, 200, 0).code == Walk.WAIT,
+                "walk: a slow transition is a wait, not a wrong screen");
+        Walk.Decision press = Walk.decide(wm, "profile", "بروفايلي", "com.facebook.katana", "sig-home", 1000, 1000, 0);
+        t(press.code == Walk.PRESS && "الملف الشخصي".equals(press.node.label), "walk: the right button is pressed");
+        t(Walk.decide(wm, "profile", "بروفايلي", "com.facebook.katana", "sig-home", 1000, Walk.STEP_TIMEOUT_MS + 1, 0).code == Walk.RETRY,
+                "walk: a stuck step is retried, not abandoned");
+        Walk.Decision stuck = Walk.decide(wm, "profile", "بروفايلي", "com.facebook.katana", "sig-home",
+                1000, Walk.STEP_TIMEOUT_MS + 1, Walk.MAX_RETRIES);
+        t(stuck.code == Walk.ASK && stuck.say.contains(Walk.CHOICE_OPEN), "walk: after two retries he is offered the real choices");
+        Walk.Decision unknown = Walk.decide(wm, "profile", "بروفايلي", "com.facebook.katana", "sig-other", 1000, 1000, 0);
+        t(unknown.code == Walk.ASK && unknown.say.length() > 0, "walk: an unknown screen stops and speaks, never silently");
+        t(Walk.arrived(wm, "com.facebook.katana", "sig-profile", "sig-profile") == false,
+                "walk: arrival needs the destination screen to be a known one");
+        t(Walk.decide(wm, "status", "ستوري", "com.facebook.katana", "sig-home", 1000, 1000, 0).code == Walk.ASK,
+                "walk: a goal that is not on this screen asks instead of pressing something else");
 
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
