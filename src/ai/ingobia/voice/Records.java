@@ -1,0 +1,261 @@
+package ai.ingobia.voice;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Expenses, bills and installments as records, taken from one sentence he said.
+ *
+ * «انا دفعت 20 مواصلات 26 أكل 40 شحن» is three records, not one, and «ضيفها فاتورة كهربا دي» is a bill
+ * whose amount he has not said yet. The two rules that matter more than any parsing trick:
+ *
+ *  - an amount is never invented. A record without an amount is a record that is not sure, and the screen
+ *    asks for the number instead of saving a guess. Money is the one thing in this app that cannot be
+ *    quietly wrong.
+ *  - nothing is saved from here. This class produces the lines the confirmation screen shows and the
+ *    single plan he approves; each line can be edited before he presses, and one press saves all of them.
+ *    A plan with any line that is not sure is not savable at all, so the press can never save a half
+ *    sentence.
+ *
+ * Plain data and text, so it can travel through an Intent to the screen and back without a serialisable
+ * graph: encode() and decode() are the same shape as Plan's.
+ */
+public final class Records {
+
+    public static final String EXPENSE = "expense";
+    public static final String BILL = "bill";
+    public static final String INSTALLMENT = "installment";
+
+    /** One record, as the screen shows it and as it is saved. */
+    public static final class Line {
+        public final String kind;      // EXPENSE, BILL or INSTALLMENT
+        public final long piastres;    // 0 means he did not say an amount, which is not the same as zero
+        public final String category;  // his own word: «مواصلات», «أكل», «كهربا»
+        public final String when;      // «الشهر ده», «بكرة», or ""
+
+        public Line(String kind, long piastres, String category, String when) {
+            this.kind = kind;
+            this.piastres = piastres;
+            this.category = category == null ? "" : category;
+            this.when = when == null ? "" : when;
+        }
+
+        /** A line is sure when it has both things a record needs: an amount and a word for what it was. */
+        public boolean sure() { return piastres > 0 && category.length() > 0; }
+
+        public Line withAmount(long newPiastres) { return new Line(kind, newPiastres, category, when); }
+
+        public Line withCategory(String newCategory) { return new Line(kind, piastres, newCategory, when); }
+
+        /** «مصروف: ٢٠ جنيه — مواصلات»، and «فاتورة: كهربا — المبلغ لسه» when the amount is missing. */
+        public String text() {
+            StringBuilder sb = new StringBuilder();
+            sb.append(word(kind)).append(": ");
+            if (piastres > 0) sb.append(money(piastres)).append(" جنيه");
+            else sb.append("المبلغ لسه");
+            if (category.length() > 0) sb.append(" — ").append(category);
+            if (when.length() > 0) sb.append(" (").append(when).append(")");
+            return sb.toString();
+        }
+    }
+
+    /** What he will look at, and the one thing he presses. */
+    public static final class Plan {
+        public final List<Line> lines = new ArrayList<Line>();
+
+        public Plan add(Line l) { if (l != null) lines.add(l); return this; }
+
+        public boolean empty() { return lines.isEmpty(); }
+
+        /** Every line has an amount and a word: only then is there something to save. */
+        public boolean savable() {
+            if (lines.isEmpty()) return false;
+            for (int i = 0; i < lines.size(); i++) if (!lines.get(i).sure()) return false;
+            return true;
+        }
+
+        /** The sentence above the lines: what will be saved, in his words, before he presses. */
+        public String headline() {
+            if (lines.isEmpty()) return "مفيش حاجة تتسجل";
+            if (!savable()) return "في سطر ناقص — كمّل المبلغ أو اكتب المصروف إيه";
+            if (lines.size() == 1) return "هتتسجل حركة واحدة";
+            return "هيتسجلوا " + arabic(lines.size()) + " حركات";
+        }
+
+        /** Every line numbered, in order, exactly as the screen shows them. */
+        public String describe() {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < lines.size(); i++) {
+                if (i > 0) sb.append('\n');
+                if (lines.size() > 1) sb.append(i + 1).append(") ");
+                sb.append(lines.get(i).text());
+            }
+            return sb.toString();
+        }
+
+        /** Replace one line after he edited it. Out of range changes nothing. */
+        public Plan edit(int index, Line replacement) {
+            if (index < 0 || index >= lines.size() || replacement == null) return this;
+            lines.set(index, replacement);
+            return this;
+        }
+
+        /** kind \t piastres \t category \t when, one line per record. */
+        public String encode() {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < lines.size(); i++) {
+                Line l = lines.get(i);
+                if (i > 0) sb.append('\n');
+                sb.append(l.kind).append('\t').append(l.piastres).append('\t')
+                  .append(fix(l.category)).append('\t').append(fix(l.when));
+            }
+            return sb.toString();
+        }
+
+        public static Plan decode(String text) {
+            Plan p = new Plan();
+            if (text == null) return p;
+            String[] rows = text.split("\n");
+            for (int i = 0; i < rows.length; i++) {
+                if (rows[i].length() == 0) continue;
+                String[] f = rows[i].split("\t", -1);
+                if (f.length < 4) continue;
+                long amount;
+                try { amount = Long.parseLong(f[1]); } catch (Throwable t) { continue; }
+                p.add(new Line(f[0], amount, f[2], f[3]));
+            }
+            return p;
+        }
+    }
+
+    private Records() { }
+
+    /** The money verbs and nouns that make a sentence about money at all. */
+    private static final String[] MONEY = {"دفعت", "صرفت", "اشتريت", "دفعنا", "صرفنا", "حاسب",
+            "مصاريف", "مصروف", "فاتورة", "فواتير", "قسط", "اقساط", "حساب"};
+    private static final String[] BILL_WORDS = {"فاتورة", "فواتير"};
+    private static final String[] INSTALLMENT_WORDS = {"قسط", "اقساط"};
+    private static final String[] WHEN_WORDS = {"النهارده", "بكره", "الشهر", "ده", "الجاي", "الاسبوع"};
+    /** Words that join a category to the amount and are not part of the category itself. */
+    private static final String[] GLUE = {"و", "علي", "على", "في", "من", "بـ", "ب", "لـ", "ل", "عشان", "ال"};
+
+    /**
+     * The records in what he said, or null when the sentence is not about money at all.
+     *
+     * A sentence with two or more amount-and-word pairs is a list of records even without a verb, because
+     * that is how he says a list. A sentence with one amount needs a money word, or «اتصل على ٢٠» would
+     * become an expense.
+     */
+    public static Plan parse(String said) {
+        String n = Normalize.of(said);
+        if (n.length() == 0) return null;
+        String[] tok = n.split("\\s+");
+        String kind = EXPENSE;
+        boolean money = false;
+        for (int i = 0; i < tok.length; i++) {
+            if (in(BILL_WORDS, tok[i])) kind = BILL;
+            else if (in(INSTALLMENT_WORDS, tok[i])) kind = INSTALLMENT;
+            if (in(MONEY, tok[i])) money = true;
+        }
+        // the amounts, each followed by the words that name what it was
+        List<Line> out = new ArrayList<Line>();
+        int pairs = 0;
+        for (int i = 0; i < tok.length; i++) {
+            long amount = amount(tok[i]);
+            if (amount < 0) continue;
+            StringBuilder cat = new StringBuilder();
+            String when = "";
+            int j = i + 1;
+            for (; j < tok.length; j++) {
+                if (amount(tok[j]) >= 0) break;
+                if (in(GLUE, tok[j])) continue;
+                if (in(WHEN_WORDS, tok[j])) { when = when.length() == 0 ? tok[j] : when + " " + tok[j]; continue; }
+                if (cat.length() > 0) cat.append(' ');
+                cat.append(tok[j]);
+                if (cat.length() > 40) break;
+            }
+            if (cat.length() > 0) pairs++;
+            out.add(new Line(kind, amount, cat.toString(), when));
+            i = j - 1;
+        }
+        if (out.isEmpty()) {
+            // no amount at all: «ضيفها فاتورة كهربا دي» is a bill waiting for its number
+            if (money && (BILL.equals(kind) || INSTALLMENT.equals(kind))) {
+                StringBuilder cat = new StringBuilder();
+                for (int i = 0; i < tok.length; i++) {
+                    if (in(MONEY, tok[i]) || in(BILL_WORDS, tok[i]) || in(INSTALLMENT_WORDS, tok[i])
+                            || in(GLUE, tok[i]) || in(WHEN_WORDS, tok[i])) continue;
+                    if (cat.length() > 0) cat.append(' ');
+                    cat.append(tok[i]);
+                }
+                Plan p = new Plan();
+                p.add(new Line(kind, 0, cat.toString(), ""));
+                return p;
+            }
+            return null;
+        }
+        if (!money && pairs < 2) return null;
+        Plan p = new Plan();
+        for (int i = 0; i < out.size(); i++) p.add(out.get(i));
+        return p;
+    }
+
+    /** Pounds from what he said, as piastres. -1 when the token is not an amount. */
+    public static long amount(String token) {
+        if (token == null || token.length() == 0) return -1;
+        long whole = 0;
+        long frac = 0, scale = 1;
+        boolean dot = false, digit = false;
+        for (int i = 0; i < token.length(); i++) {
+            char c = token.charAt(i);
+            if (c >= '\u0660' && c <= '\u0669') c = (char) ('0' + (c - '\u0660'));
+            else if (c >= '\u06F0' && c <= '\u06F9') c = (char) ('0' + (c - '\u06F0'));
+            if (c >= '0' && c <= '9') {
+                digit = true;
+                if (dot) { scale *= 10; frac = frac * 10 + (c - '0'); }
+                else whole = whole * 10 + (c - '0');
+            } else if (c == '.' || c == 0x066B) {
+                if (dot) return -1;
+                dot = true;
+            } else {
+                return -1;
+            }
+        }
+        if (!digit) return -1;
+        long piastres = whole * 100 + (frac * 100) / scale;
+        return piastres > 0 ? piastres : -1;
+    }
+
+    static boolean in(String[] list, String w) {
+        for (int i = 0; i < list.length; i++) if (list[i].equals(w)) return true;
+        return false;
+    }
+
+    static String word(String kind) {
+        if (BILL.equals(kind)) return "فاتورة";
+        if (INSTALLMENT.equals(kind)) return "قسط";
+        return "مصروف";
+    }
+
+    /** «٢٠»، «٢٠٫٥٠»: his numerals, and a fraction only when there is one. */
+    static String money(long piastres) {
+        long pounds = piastres / 100;
+        long rest = piastres % 100;
+        if (rest == 0) return arabic(pounds);
+        StringBuilder sb = new StringBuilder(arabic(pounds)).append('\u066B');
+        if (rest < 10) sb.append('\u0660');
+        return sb.append(arabic(rest)).toString();
+    }
+
+    static String arabic(long n) {
+        String s = String.valueOf(n);
+        StringBuilder sb = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            sb.append(c >= '0' && c <= '9' ? (char) ('\u0660' + (c - '0')) : c);
+        }
+        return sb.toString();
+    }
+
+    static String fix(String s) { return s == null ? "" : s.replace('\t', ' ').replace('\n', ' '); }
+}
