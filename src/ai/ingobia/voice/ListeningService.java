@@ -648,6 +648,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 Command c = CommandParser.parse(part);
                 if (c != null && c.type != Command.UNKNOWN) return c;
                 if (part == null || part.trim().length() == 0) return null;
+                // the switch says the model decides nothing, and that has to hold at this second place the
+                // model is asked as well: with it off a half sentence must not become a model-derived step
+                if (!modelLive()) return null;
                 IntentModel.Guess g = model().classify(part);
                 if (!g.sure()) return null;
                 Command m = IntentRoute.from(g.intent, part);
