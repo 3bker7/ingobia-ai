@@ -1008,6 +1008,13 @@ public class MainActivity extends Activity {
         diagCard.setBackground(box(SOFT, 20, LINE));
         diagCard.setPadding(dp(16), dp(16), dp(16), dp(16));
         diagCard.addView(label("افحص التطبيق", 14, INK, true));
+        // first thing on the page: can this app's engine even load on this phone. It is the one fact only
+        // his phone can answer, and it decides whether offline hearing is possible there at all.
+        final boolean engineFits = Abi.engineSupported(android.os.Build.SUPPORTED_ABIS);
+        TextView diagAbi = label("الجهاز: " + Abi.code(android.os.Build.SUPPORTED_ABIS), 12,
+                engineFits ? MUTED : INK, true);
+        diagAbi.setPadding(0, dp(4), 0, 0);
+        diagCard.addView(diagAbi);
         TextView diagHint = label("تقرير واحد بحالة التطبيق — من غير أسامي ولا رسايل ولا كلامك", 12, MUTED, false);
         diagHint.setPadding(0, dp(2), 0, dp(10));
         diagCard.addView(diagHint);
@@ -1737,6 +1744,7 @@ public class MainActivity extends Activity {
         long have = Pack.sizeOnDisk(this);
         if (!engineFits) {
             packView.setText(Abi.CANNOT);
+            packView.setTextColor(INK);     // the reason a download is not offered is not small print
             return;
         }
         if (Pack.ready(this)) {
