@@ -354,7 +354,7 @@ caveat travels with every number: this is the decision stage on an x86 desktop, 
 | the model's guess | 36 µs | 800 µs | |
 | the ethics pass | 124 µs | — | |
 | the whole decision, including the act/ask/refuse gate | 36 µs | 1.2 ms | |
-| the corrector's lazy load, at the first misheard word | 189 ms | — | 16,215 words and 15,181 bigrams, loaded on whichever thread asks; on a Helio P22 that is the shape of a second or more |
+| the corrector's lazy load, at the first misheard word | 189 ms | — | 16,215 words and 15,181 bigrams, loaded on whichever thread asks; on his A1k that is the shape of a second or more |
 
 **The conclusion, stated as ours rather than as a hypothesis: the model is not the cost.** The 0.70 confidence floor
 stays exactly where it is, and no change to the model's work is worth a line of code. What he feels is **waiting, not

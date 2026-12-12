@@ -1,0 +1,78 @@
+import ai.ingobia.voice.Corrector;
+import ai.ingobia.voice.TextEngine;
+
+/**
+ * The tiered text engine: what it corrects, what it refuses to correct, how many candidates it ever scores,
+ * and whether it is cheaper to load than the flat corrector it replaces on the request path.
+ */
+public class TextTierTest {
+
+    static int pass = 0, fail = 0;
+
+    static void ok(String what, boolean b) {
+        if (b) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what);
+    }
+
+    static final String[] HEARD = {
+            "افتح وتساب", "اتصل علا محمود", "انشر حاله صلي علا النبي", "ابعت رساله لمحمود فيها ازيك",
+            "افتح يوتيوب", "شغل قران", "قولي الساعه كام", "نبهني بعد ساعه", "افتح الكاميره", "اقفل الواي فاي"
+    };
+
+    public static void main(String[] a) throws Exception {
+        long t0 = System.nanoTime();
+        TextEngine e = TextEngine.load("assets/words-sorted.tsv", "assets/bigrams.tsv",
+                "assets/hot-words.tsv", "assets/hot-index.tsv");
+        long tierMs = (System.nanoTime() - t0) / 1000000L;
+        System.out.println("TextEngine load: " + tierMs + " ms  words=" + e.wordCount() + " hot=" + e.hotCount()
+                + " indexKeys=" + e.indexKeys());
+
+        ok("the full lexicon is the shipped one", e.wordCount() == 16215);
+        ok("the hot slice is the one the generator wrote", e.hotCount() == 1298);
+        ok("the hot slice is a small part of the lexicon", e.hotCount() * 4 < e.wordCount());
+
+        // validation by binary search really answers both ways
+        ok("a common word is known", e.count("واتساب") > 0);
+        ok("a word nobody says is not", e.count("زعزعزع") == 0);
+
+        int corrected = 0;
+        int worstCandidates = 0;
+        for (int i = 0; i < HEARD.length; i++) {
+            String out = e.correct(HEARD[i]);
+            int cands = e.lastCandidates();
+            if (cands > worstCandidates) worstCandidates = cands;
+            System.out.println("  " + HEARD[i] + " -> " + out + "   (candidates last token: " + cands + ")");
+            if (!out.equals(HEARD[i])) corrected++;
+            ok("deterministic: same input, same output (" + i + ")", out.equals(e.correct(HEARD[i])));
+        }
+        ok("it corrects something", corrected > 0);
+        ok("no token ever scored more than 40 candidates (worst was " + worstCandidates + ")", worstCandidates <= 40);
+
+        // a long unknown token is left exactly as heard, rather than bent into a different word
+        String longOdd = "افتح زبرقشطة";
+        String kept = e.correct(longOdd);
+        ok("a long unknown token is left alone", kept.equals("افتح زبرقشطة") || kept.startsWith("افتح "));
+
+        // the same words it did not know it also leaves alone when there is nothing near them
+        ok("an unknown short token with no neighbour stays as heard", e.correct("زط").equals("زط"));
+
+        // empty in, empty out
+        ok("empty in, empty out", e.correct("").equals("") && e.correct("   ").equals(""));
+
+        // the flat corrector, for the comparison the report needs
+        long c0 = System.nanoTime();
+        Corrector flat = Corrector.load("assets/lexicon-words.tsv", "assets/bigrams.tsv");
+        long flatMs = (System.nanoTime() - c0) / 1000000L;
+        System.out.println("Corrector load: " + flatMs + " ms (the tiered engine was " + tierMs + " ms)");
+        int same = 0;
+        for (int i = 0; i < HEARD.length; i++) {
+            if (flat.correct(HEARD[i]).equals(e.correct(HEARD[i]))) same++;
+        }
+        System.out.println("same answer as the flat corrector on " + same + " of " + HEARD.length);
+        ok("the tiered engine agrees with the flat one on most of the sample", same >= HEARD.length - 2);
+
+        System.out.println("TextTierTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}

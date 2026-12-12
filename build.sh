@@ -44,6 +44,7 @@ open('kb/decisions.jsonl', 'w', encoding='utf-8').write(
     ''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in rows))
 print('decision line: ' + line['id'] + ' ' + name)
 PYEOF
+python3 tools/text_index.py || { echo 'the text engine assets could not be generated'; exit 1; }
 python3 tools/kb_audit.py --selftest || { echo 'the knowledge-base gate failed its own selftest'; exit 1; }
 python3 tools/kb_audit.py --base kb/entries.jsonl --log kb/decisions.jsonl
 rm -rf build

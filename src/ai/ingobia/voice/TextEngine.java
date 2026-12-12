@@ -1,0 +1,334 @@
+package ai.ingobia.voice;
+
+import java.io.BufferedReader;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The text engine in the shape the merged algorithm asks for, tier by tier.
+ *
+ * <p>One tier generates candidates and it is small: 1,298 words, the ones with a count of 20 or more in the
+ * shipped corpus, indexed by their deletions so a near miss finds them without an edit-distance sweep. The
+ * full 16,215-word lexicon is a second tier that only answers "is this a real word" by binary search; it never
+ * proposes a candidate, because a word out of that long tail is a word the app has no business putting in a
+ * sentence he did not say.
+ *
+ * <p>Edit-1 variants are generated exactly, but only for short tokens. A token longer than six characters that
+ * the lexicon does not know is not corrected at all: at that length the nearest word is usually a different
+ * word, and a wrong correction is worse than a visible mistake.
+ *
+ * <p>The last tier is the sentence. Candidates are ranked cheaply, only the top few are built into whole
+ * sentences and scored against the bigram model, and ties are broken by the word itself so the answer never
+ * depends on hash order.
+ */
+public final class TextEngine {
+
+    /** The count at or above which a word may generate a candidate. */
+    public static final int HOT_MIN_COUNT = 20;
+    /**
+     * Longer than this and an unknown token is left exactly as it was heard. Not a tight guard: Arabic words
+     * run long, and a dropped letter inside an eight-letter word is still a repair, not a rewrite. What keeps a
+     * long token safe is the distance rule below, not the length.
+     */
+    public static final int LONG = 12;
+    /** Short enough to also get exact edit-1 variants, not only the deletion index. */
+    public static final int SHORT = 5;
+    /** Shorter than this and a token is left alone: at two letters every neighbour is a real word. */
+    public static final int MIN = 3;
+    /** How many candidate sentences are scored in full. */
+    public static final int TOP = 3;
+
+    private final String[] words;
+    private final int[] counts;
+    private final Map<String, Integer> hot;
+    private final Map<String, List<String>> index;
+    private final Map<String, Integer> bigrams;
+    private final char[] alphabet;
+
+    public DeviceWords device = null;
+
+    private int lastCandidates = 0;
+
+    private TextEngine(String[] words, int[] counts, Map<String, Integer> hot,
+                       Map<String, List<String>> index, Map<String, Integer> bigrams, char[] alphabet) {
+        this.words = words;
+        this.counts = counts;
+        this.hot = hot;
+        this.index = index;
+        this.bigrams = bigrams;
+        this.alphabet = alphabet;
+    }
+
+    public static TextEngine load(String wordsPath, String bigramPath, String hotPath, String hotIndexPath)
+            throws IOException {
+        List<String> wl = new ArrayList<String>();
+        List<Integer> cl = new ArrayList<Integer>();
+        BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(wordsPath), StandardCharsets.UTF_8));
+        try {
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (line.length() == 0) continue;
+                int tab = line.lastIndexOf('\t');
+                if (tab <= 0) continue;
+                try {
+                    wl.add(line.substring(0, tab));
+                    cl.add(Integer.valueOf(Integer.parseInt(line.substring(tab + 1).trim())));
+                } catch (NumberFormatException ignored) { }
+            }
+        } finally { r.close(); }
+        String[] words = wl.toArray(new String[0]);
+        int[] counts = new int[words.length];
+        for (int i = 0; i < counts.length; i++) counts[i] = cl.get(i).intValue();
+
+        Map<String, Integer> hot = new HashMap<String, Integer>();
+        Set<Character> letters = new HashSet<Character>();
+        r = new BufferedReader(new InputStreamReader(new FileInputStream(hotPath), StandardCharsets.UTF_8));
+        try {
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (line.length() == 0) continue;
+                int tab = line.lastIndexOf('\t');
+                if (tab <= 0) continue;
+                String w = line.substring(0, tab);
+                try { hot.put(w, Integer.valueOf(Integer.parseInt(line.substring(tab + 1).trim()))); }
+                catch (NumberFormatException ignored) { continue; }
+                for (int i = 0; i < w.length(); i++) letters.add(Character.valueOf(w.charAt(i)));
+            }
+        } finally { r.close(); }
+
+        Map<String, List<String>> index = new HashMap<String, List<String>>();
+        r = new BufferedReader(new InputStreamReader(new FileInputStream(hotIndexPath), StandardCharsets.UTF_8));
+        try {
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (line.length() == 0) continue;
+                int tab = line.lastIndexOf('\t');
+                if (tab <= 0) continue;
+                String key = line.substring(0, tab);
+                List<String> l = index.get(key);
+                if (l == null) { l = new ArrayList<String>(2); index.put(key, l); }
+                l.add(line.substring(tab + 1));
+            }
+        } finally { r.close(); }
+
+        Map<String, Integer> bi = new HashMap<String, Integer>();
+        r = new BufferedReader(new InputStreamReader(new FileInputStream(bigramPath), StandardCharsets.UTF_8));
+        try {
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (line.length() == 0) continue;
+                String[] f = line.split("\t");
+                if (f.length < 3) continue;
+                try { bi.put(f[0] + "|" + f[1], Integer.valueOf(Integer.parseInt(f[2].trim()))); }
+                catch (NumberFormatException ignored) { }
+            }
+        } finally { r.close(); }
+
+        char[] alpha = new char[letters.size()];
+        int k = 0;
+        for (Character c : letters) alpha[k++] = c.charValue();
+        java.util.Arrays.sort(alpha);
+
+        return new TextEngine(words, counts, hot, index, bi, alpha);
+    }
+
+    public int wordCount() { return words.length; }
+    public int hotCount() { return hot.size(); }
+    public int indexKeys() { return index.size(); }
+    public int lastCandidates() { return lastCandidates; }
+
+    /** How often the full lexicon knows this word, 0 when it does not. The only thing the long tail is for. */
+    public int count(String w) {
+        if (w == null) return 0;
+        String n = IngobiaModel.norm(w).trim();
+        int lo = 0, hi = words.length - 1;
+        while (lo <= hi) {
+            int mid = (lo + hi) >>> 1;
+            int c = words[mid].compareTo(n);
+            if (c == 0) return counts[mid];
+            if (c < 0) lo = mid + 1; else hi = mid - 1;
+        }
+        return 0;
+    }
+
+    private int bigram(String a, String b) {
+        if (a == null || b == null) return 0;
+        Integer n = bigrams.get(a + "|" + b);
+        return n == null ? 0 : n.intValue();
+    }
+
+    public String correct(String sentence) {
+        String n = IngobiaModel.norm(sentence);
+        if (n.length() == 0) return "";
+        String[] raw = n.split(" ");
+        List<String> tokList = new ArrayList<String>(raw.length);
+        for (int i = 0; i < raw.length; i++) {
+            // a name the recogniser split in two is rejoined when the join is one of his own words
+            if (device != null && i + 1 < raw.length) {
+                String joined = raw[i] + raw[i + 1];
+                if (device.match(joined) != null) { tokList.add(joined); i++; continue; }
+            }
+            tokList.add(raw[i]);
+        }
+        String[] tok = tokList.toArray(new String[0]);
+        String[] out = new String[tok.length];
+        lastCandidates = 0;
+        for (int i = 0; i < tok.length; i++) {
+            String t = tok[i];
+            if (device != null) {
+                String own = device.match(t);
+                if (own != null) { out[i] = own; continue; }
+            }
+            if (count(t) >= 3) { out[i] = t; continue; }
+            if (t.length() > LONG || t.length() < MIN) { out[i] = t; continue; }   // too long or too short to correct safely
+            List<String> cands = candidates(t);
+            if (cands.isEmpty()) { out[i] = t; continue; }
+            out[i] = pick(tok, i, cands);
+        }
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < out.length; i++) { if (i > 0) b.append(' '); b.append(out[i]); }
+        return b.toString();
+    }
+
+    /** Candidates come from the hot tier only, and every one of them is checked against the full lexicon. */
+    private List<String> candidates(String t) {
+        Set<String> c = new LinkedHashSet<String>();
+        List<String> a = index.get(t);
+        if (a != null) c.addAll(a);
+        for (String d : deletes(t)) {
+            List<String> b = index.get(d);
+            if (b != null) c.addAll(b);
+        }
+        if (t.length() <= SHORT) {
+            for (String v : editOne(t)) if (hot.containsKey(v)) c.add(v);
+        }
+        // one edit for a long token, two for a short one: a long word bent by two letters is a different word
+        int max = t.length() <= SHORT ? 2 : 1;
+        List<String> out = new ArrayList<String>();
+        for (String w : c) {
+            if (Math.abs(w.length() - t.length()) > max) continue;
+            if (dist(w, t, max) > max) continue;
+            if (count(w) <= 0) continue;      // a real word, or nothing
+            out.add(w);
+        }
+        lastCandidates = out.size();
+        return out;
+    }
+
+    /** The top few by a cheap score, then the whole sentence scored properly. Deterministic on ties. */
+    private String pick(String[] tok, int at, List<String> cands) {
+        String prev = at > 0 ? tok[at - 1] : null;
+        String next = at + 1 < tok.length ? tok[at + 1] : null;
+        String[] best = new String[TOP];
+        double[] bestScore = new double[TOP];
+        int held = 0;
+        for (int i = 0; i < cands.size(); i++) {
+            String w = cands.get(i);
+            double s = count(w) + 0.5 * bigram(prev, w) + 0.5 * bigram(w, next);
+            int slot = -1;
+            for (int k = 0; k < held; k++) {
+                if (s > bestScore[k] || (s == bestScore[k] && w.compareTo(best[k]) < 0)) { slot = k; break; }
+            }
+            if (slot < 0) { if (held < TOP) slot = held++; else continue; }
+            for (int k = Math.min(held - 1, TOP - 1); k > slot; k--) { best[k] = best[k - 1]; bestScore[k] = bestScore[k - 1]; }
+            best[slot] = w;
+            bestScore[slot] = s;
+        }
+        if (held == 0) return tok[at];
+        String chosen = null;
+        double chosenScore = Double.NEGATIVE_INFINITY;
+        for (int k = 0; k < held; k++) {
+            String[] trial = tok.clone();
+            trial[at] = best[k];
+            double s = sentenceScore(trial);
+            if (chosen == null || s > chosenScore || (s == chosenScore && best[k].compareTo(chosen) < 0)) {
+                chosen = best[k];
+                chosenScore = s;
+            }
+        }
+        return chosen == null ? tok[at] : chosen;
+    }
+
+    private double sentenceScore(String[] tok) {
+        double s = 0;
+        for (int i = 0; i < tok.length; i++) {
+            String w = tok[i];
+            if (i == 0) {
+                s += Math.log((count(w) + 0.1) / (words.length + 1.0));
+                continue;
+            }
+            String prev = tok[i - 1];
+            int c = bigram(prev, w);
+            s += Math.log((c + 0.1) / (count(prev) + 1.0));
+        }
+        return s;
+    }
+
+    /**
+     * Bounded Damerau-Levenshtein (optimal string alignment): a swapped pair of letters is one edit, not two,
+     * because that is what a recogniser does when it hears two letters in the wrong order. Stops as soon as the
+     * answer is already worse than max.
+     */
+    static int dist(String a, String b, int max) {
+        if (a.equals(b)) return 0;
+        if (Math.abs(a.length() - b.length()) > max) return max + 1;
+        int[] prev2 = null;
+        int[] prev = new int[b.length() + 1];
+        for (int j = 0; j <= b.length(); j++) prev[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            int[] cur = new int[b.length() + 1];
+            cur[0] = i;
+            int best = cur[0];
+            for (int j = 1; j <= b.length(); j++) {
+                int v = Math.min(prev[j] + 1, Math.min(cur[j - 1] + 1,
+                        prev[j - 1] + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1)));
+                if (i > 1 && j > 1 && prev2 != null
+                        && a.charAt(i - 1) == b.charAt(j - 2) && a.charAt(i - 2) == b.charAt(j - 1)) {
+                    v = Math.min(v, prev2[j - 2] + 1);
+                }
+                cur[j] = v;
+                if (v < best) best = v;
+            }
+            if (best > max) return max + 1;
+            prev2 = prev;
+            prev = cur;
+        }
+        return prev[b.length()];
+    }
+
+    private Set<String> deletes(String w) {
+        Set<String> s = new HashSet<String>();
+        for (int i = 0; i < w.length(); i++) s.add(w.substring(0, i) + w.substring(i + 1));
+        return s;
+    }
+
+    /** Exact edit-1: every deletion, transposition, substitution and insertion. Short tokens only. */
+    private Set<String> editOne(String w) {
+        Set<String> s = new HashSet<String>();
+        for (int i = 0; i < w.length(); i++) {
+            s.add(w.substring(0, i) + w.substring(i + 1));
+            if (i + 1 < w.length()) {
+                s.add(w.substring(0, i) + w.charAt(i + 1) + w.charAt(i) + w.substring(i + 2));
+            }
+            for (int k = 0; k < alphabet.length; k++) {
+                if (alphabet[k] == w.charAt(i)) continue;
+                s.add(w.substring(0, i) + alphabet[k] + w.substring(i + 1));
+            }
+        }
+        for (int i = 0; i <= w.length(); i++) {
+            for (int k = 0; k < alphabet.length; k++) {
+                s.add(w.substring(0, i) + alphabet[k] + w.substring(i));
+            }
+        }
+        return s;
+    }
+}

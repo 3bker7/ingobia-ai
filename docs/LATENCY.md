@@ -111,3 +111,40 @@ What the rings cost, in the JVM on the build machine (same 360-sentence run as a
 - apps, contacts and the route map go through `PackageManager`, `ContactsContract` and file IO under Android,
   so their per-slice cost is not measurable in this harness. Step 6 measures them on his phone; until then the
   ring table above is structure, not a promise about milliseconds.
+
+## The tiered text engine, measured 12 December 2026 (step 5)
+
+`TextEngine` generates candidates only from the hot slice (1,298 words, count 20 or more), validates every
+candidate against the full 16,215-word lexicon by binary search and never generates from it, adds exact edit-1
+variants only for tokens of five letters or fewer, leaves tokens shorter than three letters alone, and scores
+only the top three whole sentences against the bigram model. Load 170 ms on this machine against 295 ms for the
+flat `Corrector` on the same machine, and it is preloaded off the caller's thread either way.
+
+Accuracy on 91 labelled sentences (assets/unseen8.tsv + assets/heldout.tsv), intent as the model reads it:
+
+| | raw | flat corrector | tiered |
+|---|---|---|---|
+| intent right on clean text | 77/91 | 76/91 | 77/91 |
+| clean sentences rewritten | — | 44 | 41 |
+
+Then three kinds of damage I inflict on the same 91 sentences myself: one letter dropped inside the longest
+word, two adjacent letters swapped, a letter doubled. **These are generated faults, not recordings of a
+recogniser mishearing him**, so they compare the two engines on identical input and say nothing about his audio.
+
+| damage | restored, flat | restored, tiered | intent right, flat | intent right, tiered |
+|---|---|---|---|---|
+| dropped letter | 6/91 | 6/91 | 66 | 65 |
+| swapped letters | 9/91 | 8/91 | 63 | 63 |
+| doubled letter | 0/91 | 5/91 | 78 | 77 |
+
+Before the length guard was fixed, the tiered engine restored 1 of 91 dropped-letter cases, 6 of the swapped
+ones and 5 of the doubled ones: a guard at six letters refused most Arabic words, which is a real regression and
+was reported as one. What it cost to fix: the guard is now twelve letters, the distance rule is what keeps a long
+token safe (one edit for a long token, two for a short one), and a swapped pair of letters counts as one edit
+rather than two.
+
+What is still true and not flattering: the flat corrector restores one more swapped-letter case, because it can
+generate a candidate from any of the 16,215 words while the tiered engine only generates from 1,298. That is the
+design, not a bug, and it is the price of a candidate space 12 times smaller. The tiered engine also rewrites 41
+of 91 clean sentences, which is a lot of churn for no gain in intent, and the honest next step if that matters is
+a higher bar before a rewrite is applied, not a bigger dictionary.
