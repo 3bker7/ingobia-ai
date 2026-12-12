@@ -1079,7 +1079,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             java.io.File words = asset("words-sorted.tsv", 216097L);
             java.io.File hot = asset("hot-words.tsv", 16631L);
             java.io.File idx = asset("hot-index.tsv", 107693L);
-            java.io.File big = asset("bigrams.tsv", 311795L);
+            java.io.File big = asset("bigrams-sorted.tsv", 311795L);
             if (words == null || hot == null || idx == null || big == null) return null;
             textEngine = TextEngine.load(words.getAbsolutePath(), big.getAbsolutePath(),
                     hot.getAbsolutePath(), idx.getAbsolutePath());

@@ -7,7 +7,7 @@ import java.util.List;
 
 public class Churn {
     public static void main(String[] a) throws Exception {
-        TextEngine e = TextEngine.load("assets/words-sorted.tsv", "assets/bigrams.tsv",
+        TextEngine e = TextEngine.load("assets/words-sorted.tsv", "assets/bigrams-sorted.tsv",
                 "assets/hot-words.tsv", "assets/hot-index.tsv");
         List<String> lines = new ArrayList<String>();
         for (String p : new String[]{"assets/unseen8.tsv", "assets/heldout.tsv"}) {

@@ -22,7 +22,7 @@ public class TextTierTest {
 
     public static void main(String[] a) throws Exception {
         long t0 = System.nanoTime();
-        TextEngine e = TextEngine.load("assets/words-sorted.tsv", "assets/bigrams.tsv",
+        TextEngine e = TextEngine.load("assets/words-sorted.tsv", "assets/bigrams-sorted.tsv",
                 "assets/hot-words.tsv", "assets/hot-index.tsv");
         long tierMs = (System.nanoTime() - t0) / 1000000L;
         System.out.println("TextEngine load: " + tierMs + " ms  words=" + e.wordCount() + " hot=" + e.hotCount()

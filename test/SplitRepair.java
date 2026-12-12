@@ -12,7 +12,7 @@ public class SplitRepair {
     }
 
     public static void main(String[] a) throws Exception {
-        TextEngine e = TextEngine.load("assets/words-sorted.tsv", "assets/bigrams.tsv",
+        TextEngine e = TextEngine.load("assets/words-sorted.tsv", "assets/bigrams-sorted.tsv",
                 "assets/hot-words.tsv", "assets/hot-index.tsv");
 
         // the urgent one: a joined word, which no 1-to-1 replacement can ever repair

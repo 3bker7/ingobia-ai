@@ -53,7 +53,27 @@ def main():
         for k, w in pairs:
             f.write('%s\t%s\n' % (k, w))
 
-    print('words=%d hot=%d index_pairs=%d hot_min=%d' % (len(words), len(hot), len(pairs), HOT_MIN_COUNT))
+    # the bigrams as a sorted key/count table, so the engine can binary search them instead of building a hash map
+    bis = []
+    with open('assets/bigrams.tsv', encoding='utf-8') as f:
+        for line in f:
+            line = line.rstrip('\n')
+            if not line:
+                continue
+            parts = line.split('\t')
+            if len(parts) < 3:
+                continue
+            try:
+                n = int(parts[2].strip())
+            except ValueError:
+                continue
+            bis.append((parts[0] + ' ' + parts[1], n))
+    bis.sort()
+    with open('assets/bigrams-sorted.tsv', 'w', encoding='utf-8') as f:
+        for k, n in bis:
+            f.write('%s\t%d\n' % (k, n))
+
+    print('words=%d hot=%d index_pairs=%d bigrams=%d hot_min=%d' % (len(words), len(hot), len(pairs), len(bis), HOT_MIN_COUNT))
     if len(words) < 1000 or len(hot) < 100 or len(pairs) < 1000:
         print('the generated assets look wrong: refusing')
         return 1

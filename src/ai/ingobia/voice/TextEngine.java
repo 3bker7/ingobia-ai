@@ -61,7 +61,8 @@ public final class TextEngine {
     private final int[] counts;
     private final Map<String, Integer> hot;
     private final Map<String, List<String>> index;
-    private final Map<String, Integer> bigrams;
+    private final String[] bigramKeys;
+    private final int[] bigramCounts;
     private final char[] alphabet;
 
     public DeviceWords device = null;
@@ -77,12 +78,13 @@ public final class TextEngine {
     public String lastProtected() { return protectedNow; }
 
     private TextEngine(String[] words, int[] counts, Map<String, Integer> hot,
-                       Map<String, List<String>> index, Map<String, Integer> bigrams, char[] alphabet) {
+                       Map<String, List<String>> index, String[] bigramKeys, int[] bigramCounts, char[] alphabet) {
         this.words = words;
         this.counts = counts;
         this.hot = hot;
         this.index = index;
-        this.bigrams = bigrams;
+        this.bigramKeys = bigramKeys;
+        this.bigramCounts = bigramCounts;
         this.alphabet = alphabet;
     }
 
@@ -138,25 +140,32 @@ public final class TextEngine {
             }
         } finally { r.close(); }
 
-        Map<String, Integer> bi = new HashMap<String, Integer>();
+        // the bigrams as a sorted key table: binary search instead of a hash map, which is less memory and a
+        // shorter load on a phone with 3 GB of it
+        List<String> bk = new ArrayList<String>();
+        List<Integer> bc = new ArrayList<Integer>();
         r = new BufferedReader(new InputStreamReader(new FileInputStream(bigramPath), StandardCharsets.UTF_8));
         try {
             String line;
             while ((line = r.readLine()) != null) {
-                if (line.length() == 0) continue;
-                String[] f = line.split("\t");
-                if (f.length < 3) continue;
-                try { bi.put(f[0] + "|" + f[1], Integer.valueOf(Integer.parseInt(f[2].trim()))); }
+                if (line.length() == 0 || line.charAt(0) == '#') continue;
+                int tab = line.lastIndexOf('\t');
+                if (tab <= 0) continue;
+                String k = line.substring(0, tab);
+                try { bk.add(k); bc.add(Integer.valueOf(Integer.parseInt(line.substring(tab + 1).trim()))); }
                 catch (NumberFormatException ignored) { }
             }
         } finally { r.close(); }
+        String[] bigramKeys = bk.toArray(new String[0]);
+        int[] bigramCounts = new int[bigramKeys.length];
+        for (int i = 0; i < bigramCounts.length; i++) bigramCounts[i] = bc.get(i).intValue();
 
         char[] alpha = new char[letters.size()];
         int k = 0;
         for (Character c : letters) alpha[k++] = c.charValue();
         java.util.Arrays.sort(alpha);
 
-        return new TextEngine(words, counts, hot, index, bi, alpha);
+        return new TextEngine(words, counts, hot, index, bigramKeys, bigramCounts, alpha);
     }
 
     public int wordCount() { return words.length; }
@@ -180,8 +189,15 @@ public final class TextEngine {
 
     private int bigram(String a, String b) {
         if (a == null || b == null) return 0;
-        Integer n = bigrams.get(a + "|" + b);
-        return n == null ? 0 : n.intValue();
+        String key = a + " " + b;
+        int lo = 0, hi = bigramKeys.length - 1;
+        while (lo <= hi) {
+            int mid = (lo + hi) >>> 1;
+            int c = bigramKeys[mid].compareTo(key);
+            if (c == 0) return bigramCounts[mid];
+            if (c < 0) lo = mid + 1; else hi = mid - 1;
+        }
+        return 0;
     }
 
     public String correct(String sentence) {

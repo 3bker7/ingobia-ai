@@ -74,7 +74,7 @@ public class TextAccuracy {
     public static void main(String[] a) throws Exception {
         IngobiaModel model = IngobiaModel.load("assets/model.bin");
         Corrector flat = Corrector.load("assets/lexicon-words.tsv", "assets/bigrams.tsv");
-        TextEngine tier = TextEngine.load("assets/words-sorted.tsv", "assets/bigrams.tsv",
+        TextEngine tier = TextEngine.load("assets/words-sorted.tsv", "assets/bigrams-sorted.tsv",
                 "assets/hot-words.tsv", "assets/hot-index.tsv");
 
         List<String[]> set = new ArrayList<String[]>();
