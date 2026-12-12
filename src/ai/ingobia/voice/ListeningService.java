@@ -396,6 +396,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             String heardText = said;
             // kept before any correction: the sentence the recogniser delivered is the only one that may be learned
             heardAsHeard = said;
+            // one command, one declared budget: what it may spend on reads, on gestures and in total, before it
+            // starts acting. Running out is a refusal with a sentence, not another attempt.
+            Budget.beginCommand(System.currentTimeMillis(), 4, 6, 8000L);
             // this block is already the narrow slice: it runs only when the local parse was NOT confident, so a
             // sentence the parser read completely never pays for the corrector at all (189 ms to build here)
             Corrector cor = corrector();

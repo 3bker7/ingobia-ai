@@ -330,6 +330,15 @@ public class WhatsAppStatusService extends AccessibilityService {
      * and never chooses anything.
      */
     public boolean tapIn(String expectedPkg, String id, String role, String cell) {
+        // the declared budget, in the path: a command may spend a fixed number of gestures, and when it is spent
+        // the answer is a sentence rather than another attempt
+        long nowMs = System.currentTimeMillis();
+        if (!Budget.live().allows(Touch.TAP, false, nowMs)) {
+            SafeLog.add("ROUTE", "TAP_BUDGET");
+            Trail.add(this, Budget.live().refusal(Touch.TAP));
+            return false;
+        }
+        Budget.live().attempt(Budget.TAP, false);
         try {
             AccessibilityNodeInfo root = getRootInActiveWindow();
             if (root == null) { SafeLog.add("ROUTE", "TAP_NO_SCREEN"); return false; }

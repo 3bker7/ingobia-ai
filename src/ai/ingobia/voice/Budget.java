@@ -48,6 +48,23 @@ public final class Budget {
     public static final String SAME_STEP = "same_step";
     public static final String SCREEN_SIGNATURE = "screen_signature";
 
+    /**
+     * The budget the running command is using. One command, one budget: the flow declares it when the command
+     * arrives, and every action asks this one before it acts. A static because the app has one command in flight
+     * at a time, and because the tap site is several classes away from the flow that started it.
+     */
+    private static final Budget LIVE = new Budget();
+
+    public static Budget live() { return LIVE; }
+
+    /** Declare the budget for a command that just arrived: the defaults are a ceiling, not a target. */
+    public static void beginCommand(long now, int reads, int gestures, long totalMs) {
+        synchronized (LIVE) {
+            LIVE.reset(now);
+            LIVE.declare(new Declared(reads, gestures, totalMs, SAID_TOO_LONG));
+        }
+    }
+
     private final Map<String, Integer> counts = new HashMap<String, Integer>();
     private long startedAt = 0L;
     private boolean started = false;
