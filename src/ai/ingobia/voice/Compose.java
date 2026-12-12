@@ -50,30 +50,6 @@ public final class Compose {
         }
     }
 
-    /**
-     * The app's own store, kept beside the other small stores the app writes. A composition that is not saved is
-     * forgotten on the next restart, and one that is saved has to survive a restart to be worth keeping.
-     */
-    private static final String FILE = "compose.tsv";
-
-    public static synchronized Compose skills(android.content.Context c) {
-        try {
-            java.io.File f = new java.io.File(c.getFilesDir(), FILE);
-            if (!f.exists()) return new Compose();
-            return load(new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8"));
-        } catch (Throwable t) {
-            return new Compose();
-        }
-    }
-
-    public static synchronized void save(android.content.Context c, Compose skills) {
-        try {
-            java.io.File f = new java.io.File(c.getFilesDir(), FILE);
-            java.io.FileOutputStream out = new java.io.FileOutputStream(f);
-            try { out.write(skills.save().getBytes("UTF-8")); } finally { out.close(); }
-        } catch (Throwable ignored) { }
-    }
-
     private final List<Skill> skills = new ArrayList<Skill>();
 
     /**

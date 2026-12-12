@@ -824,9 +824,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             try {
                 String goal = "status";
                 boolean routeConfirmed = Routes.state(c, "com.whatsapp", goal) == RouteState.CONFIRMED;
-                Compose.skills(c).record(new String[]{"OPEN com.whatsapp", "TAP status", "TYPE text", "TAP send"},
+                Compose skills = composeSkills(c);
+                skills.record(new String[]{"OPEN com.whatsapp", "TAP status", "TYPE text", "TAP send"},
                         routeConfirmed, false, false, System.currentTimeMillis(), "نشر حالة");
-                Compose.save(c, Compose.skills(c));
+                saveComposeSkills(c, skills);
             } catch (Throwable ignored) { }
             String intent = IntentRoute.intentFor(cmd);
             if (intent.length() > 0) {
@@ -1102,6 +1103,24 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             textEngine = null;
         }
         return textEngine;
+    }
+
+    /** The kept compositions, read from the app's own files. Compose itself stays pure; the file lives here. */
+    private static Compose composeSkills(android.content.Context c) {
+        try {
+            java.io.File f = new java.io.File(c.getFilesDir(), "compose.tsv");
+            if (!f.exists()) return new Compose();
+            return Compose.load(Io.readText(f));
+        } catch (Throwable t) {
+            return new Compose();
+        }
+    }
+
+    private static void saveComposeSkills(android.content.Context c, Compose skills) {
+        try {
+            java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(c.getFilesDir(), "compose.tsv"));
+            try { out.write(skills.save().getBytes("UTF-8")); } finally { out.close(); }
+        } catch (Throwable ignored) { }
     }
 
     /** His app labels and contact names, read on the phone: what the corrector must never touch. */
