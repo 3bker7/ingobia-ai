@@ -202,6 +202,40 @@ public class CorpusTest {
         floor(byKind, "mangled_double", 47);
         floor(byKind, "mangled_insert", 48);
 
+        // ---- the third family: written after the engine was measured, so a fix is judged on sentences
+        // that existed before the fix. No floor here yet: this is the baseline a fix is compared against,
+        // and pinning a number before the fix would turn a fix into a test failure.
+        List<Row> third = load("data/corpus/heldout2.tsv");
+        ok("third family loaded: " + third.size() + " rows", third.size() >= 300);
+        int leaked3 = 0;
+        for (Row r : third) if (trainSentences.contains(r.sentence)) leaked3++;
+        ok("no third-family sentence is a training sentence: " + leaked3, leaked3 == 0);
+        Map<String, Tally> thirdByKind = new LinkedHashMap<String, Tally>();
+        for (Row r : third) {
+            Tally t = thirdByKind.get(r.kind);
+            if (t == null) { t = new Tally(); thirdByKind.put(r.kind, t); }
+            t.n++;
+            String got = RULES.answer(r.sentence, rules);
+            if ("OTHER".equals(r.intent)) {
+                if (got.length() == 0) t.right++; else t.wrong++;
+                continue;
+            }
+            if (got.length() == 0) t.refused++;
+            else if (r.intent.equals(got)) t.right++;
+            else t.wrong++;
+        }
+        System.out.println("     the rules, on the third family (written before any fix):");
+        System.out.println("     " + pad("kind", 16) + pad("rows", 6) + pad("right", 7) + pad("refused", 9) + "wrong");
+        int t3right = 0, t3n = 0;
+        for (Map.Entry<String, Tally> e : thirdByKind.entrySet()) {
+            Tally t = e.getValue();
+            t3right += t.right;
+            t3n += t.n;
+            System.out.println("     " + pad(e.getKey(), 16) + pad("" + t.n, 6) + pad("" + t.right, 7)
+                    + pad("" + t.refused, 9) + t.wrong);
+        }
+        System.out.println("     third family: the rules answer " + t3right + " of " + t3n);
+
         // ---- the same rows through the shipped trained model, so the two paths are never confused
         IngobiaModel model = IngobiaModel.load("assets/model.bin");
         ok("the shipped model loads, for the second number", model != null);

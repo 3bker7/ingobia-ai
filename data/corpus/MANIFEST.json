@@ -22,72 +22,84 @@
     {
       "arabic": "أمر قصير: فعل واسم",
       "heldout": 166,
+      "heldout2": 165,
       "kind": "short",
       "train": 345
     },
     {
       "arabic": "اسم لوحده من غير فعل",
       "heldout": 52,
+      "heldout2": 0,
       "kind": "noun",
       "train": 86
     },
     {
       "arabic": "جملة طويلة فيها طلب وميعاد",
       "heldout": 216,
+      "heldout2": 0,
       "kind": "long",
       "train": 384
     },
     {
       "arabic": "كلمة ملزوقة: افتحلي، كلمها، ابعتلها",
       "heldout": 44,
+      "heldout2": 0,
       "kind": "glued",
       "train": 51
     },
     {
       "arabic": "جزء جوه التطبيق: الستوري، الشات، البوست",
       "heldout": 180,
+      "heldout2": 13,
       "kind": "section",
       "train": 420
     },
     {
       "arabic": "طلبين في نفس الجملة",
       "heldout": 18,
+      "heldout2": 0,
       "kind": "compound",
       "train": 18
     },
     {
       "arabic": "كلام بره المجال: أسئلة عامة وتقنية",
       "heldout": 16,
+      "heldout2": 6,
       "kind": "offdomain",
       "train": 20
     },
     {
       "arabic": "حرف ناقص",
       "heldout": 90,
+      "heldout2": 40,
       "kind": "mangled_drop",
       "train": 76
     },
     {
       "arabic": "حرفين مكان بعض",
       "heldout": 90,
+      "heldout2": 40,
       "kind": "mangled_swap",
       "train": 70
     },
     {
       "arabic": "حرف مكرر",
       "heldout": 90,
+      "heldout2": 40,
       "kind": "mangled_double",
       "train": 70
     },
     {
       "arabic": "حرف زيادة",
       "heldout": 90,
+      "heldout2": 40,
       "kind": "mangled_insert",
       "train": 70
     }
   ],
   "rows": {
     "heldout": 1052,
+    "heldout2": 344,
     "train": 1610
   },
   "rules": [
@@ -95,6 +107,7 @@
     "slot vocabularies (names, times, notes, queries, status bodies, questions) are disjoint",
     "an app's training spelling and its held-out spelling are different spellings of the same name",
     "a held-out row that matches a training row or a taught phrase is dropped, and counted",
+    "the third family was written after the engine was measured, so a fix is judged on sentences that existed before the fix",
     "every row carries the kind of sentence it is, and the number is reported per kind",
     "no closed model's output is in this corpus: the rows are generated from our own grammar"
   ],

@@ -199,6 +199,15 @@ QUERIES_H = ["فطار", "حلاق", "سباك", "كهربائي", "جيم قر�
 STATUS_T = ["صلي على النبي", "الحمد لله", "ربنا يكرم", "اللهم بلغنا", "صباح الخير", "على خير"]
 STATUS_H = ["يوم سعيد", "ربنا يحفظكم", "بالتوفيق للجميع", "صباح الفل", "تصبح على خير"]
 
+NAMES_C = ["سعيد", "أمينة", "حسين", "لولي", "بنت عمي", "أستاذ محسن", "الشيف", "ميمي"]
+TIMES_C = ["بعد بكرة", "الساعة ٤ الفجر", "نص الليل", "بعد أسبوع", "الجمعة الجاية"]
+NOTES_C = ["أروح البنك", "أكلم صاحب الشغل", "أدفع القسط", "أشتري دواء", "أروح الحلاق"]
+QUERIES_C = ["عربية", "تكييف", "شاشة موبايل", "دكتور أطفال", "بقالة"]
+STATUS_C = ["ربنا يوفق", "جمعة مباركة", "الحمد لله على كل حال"]
+NUMS_C = ["١٣", "٢٢", "٣٦", "٤٥", "٦٥", "٧٥"]
+OFF_C = ["امتى أجدد الباقة", "الموبايل بيبقي سخن ليه", "ازاي أقرا رسايل الشركة",
+         "التطبيق مش بيبعت إشعارات", "الواي فاي بيقطع كل شوية", "ازاي أمسح تطبيق مش محتاجه"]
+
 NUMS_T = ["١٠", "٢٠", "٢٥", "٧", "٣", "١٢", "١٥", "٤٠", "٩", "٦"]
 NUMS_H = ["٣٠", "١١", "٨", "٥٠", "١٠٠", "٤", "٢", "١٨"]
 
@@ -277,6 +286,26 @@ H = {
     "STATUS": ["حط ستوري {status}", "انزل حالة {status}"],
 }
 
+# A THIRD family. Written after the engine was measured on the first two, on purpose: the defects the
+# held-out slice found are going to be fixed, and a number measured on the sentences that found them is a
+# number on sentences the fix was written for. This family is the one a fix is judged on, because it
+# existed before the fix. Its slots are its own again, and none of its shapes is in either other family.
+C = {
+    "CALL": ["رن على {name} وقولي لما يرد", "محتاج اسمع صوت {name}", "كلم {name} من التليفون ده"],
+    "SEND": ["ابعت لـ{name} سلام وقولي بعت", "قول لـ{name} اني مش هقدر أجي", "ابعت لـ{name} كلمة اني وصلت"],
+    "OPEN": ["شغللي {app} من فضلك", "محتاج {app} دلوقتي", "افتح {app} وقفل الشاشة اللي قبلها"],
+    "SEARCH": ["دور على {q} وقولي فين", "محتاج أعرف {q} فين", "ابحث عن {q} وقولي أقرب واحد"],
+    "TORCH": ["شغل النور من فضلك", "الفلاش شغال ولا لأ", "اقفل الكشاف خالص"],
+    "VOLUME": ["الصوت عالي خالص", "نزل الصوت شوية من فضلك", "ارفع الصوت شوية بس"],
+    "ALARM": ["نبهني {time} ومتنساش", "محتاج أصحى {time} بالظبط", "صحيلي {time} لو نمت"],
+    "TIMER": ["حط لي مؤقت {n} دقايق", "عايز عداد {n} دقيقة", "مؤقت {n} دقايق من دلوقتي"],
+    "CALC": ["{n} في {n} يساوي كام", "احسب لي {n} ناقص {n}", "محتاج أعرف {n} على {n}"],
+    "NOTE": ["سجل عندك {note}", "اكتب في الملاحظات {note}", "خلي بالك من {note}"],
+    "REMIND": ["فكرني بعدين بـ{note}", "محتاج تذكير {time} بـ{note}", "ذكرني اني {note}"],
+    "CALENDAR": ["عندي موعد {time} ضيفه", "ضيف للتقويم موعد {time}", "حطلي موعد {time} في التقويم"],
+    "STATUS": ["انشر {status} في الحالة", "حط حالة {status} دلوقتي", "ستوري {status} على الواتس"],
+}
+
 # The long sentence: an opener, a clause, and when it should happen.
 LONG_T = ["ممكن {clause} {tail}", "ياريت {clause} {tail}", "لو سمحت {clause} {tail}"]
 LONG_H = ["تقدر {clause} {tail}", "أنا عايز {clause} {tail}", "محتاج {clause} {tail}"]
@@ -315,6 +344,7 @@ class Slots(object):
 
 TRAIN_SLOTS = Slots(NAMES_T, TIMES_T, NOTES_T, QUERIES_T, STATUS_T, NUMS_T)
 HELD_SLOTS = Slots(NAMES_H, TIMES_H, NOTES_H, QUERIES_H, STATUS_H, NUMS_H)
+THIRD_SLOTS = Slots(NAMES_C, TIMES_C, NOTES_C, QUERIES_C, STATUS_C, NUMS_C)
 
 
 def slot_values(kind, slots, apps):
@@ -411,7 +441,7 @@ def build():
     apps_all = app_table()
     spell = app_spellings()
     secs = sections()
-    train, held = [], []
+    train, held, third = [], [], []
 
     def add(bucket, kind, intent, sentence, source):
         s = " ".join(sentence.split())
@@ -529,6 +559,18 @@ def build():
         for sentence in fillings(tpl, HELD_SLOTS, apps_held, 6):
             add(held, "compound", "COMPOUND", sentence, "compound: held family")
 
+    # --- the third family: the sentences a fix will be judged on, because they existed before it
+    for intent, templates in C.items():
+        for tpl in templates:
+            for sentence in fillings(tpl, THIRD_SLOTS, apps_held, 5):
+                add(third, "short", intent, sentence, "third family: written before the fix")
+    for q in OFF_C:
+        add(third, "offdomain", "OTHER", q, "third family: outside the domain")
+    for key, names in secs:
+        for nm in names[2:3]:
+            add(third, "section", "OPEN", "افتح " + nm + " في " + apps_held[len(nm) % len(apps_held)],
+                "third family: a section word inside an app")
+
     # --- outside the domain
     for q in OFF_T:
         add(train, "offdomain", "OTHER", q, "offdomain: train")
@@ -555,10 +597,17 @@ def build():
             add(train, "mangled_" + op, intent, mangled(sentence, op, rng),
                 "damage: one " + op + " on a content word, training slots")
 
-    return train, held
+    third_bases = [r for r in third if r[0] == "short" and r[1] not in ("OTHER", "COMPOUND")]
+    rng.shuffle(third_bases)
+    for op in ("drop", "swap", "double", "insert"):
+        for kind, intent, sentence, _ in third_bases[:40]:
+            add(third, "mangled_" + op, intent, mangled(sentence, op, rng),
+                "third family: one " + op + " on a content word")
+
+    return train, held, third
 
 
-def clean(train, held, taught):
+def clean(train, held, taught, third=None):
     """Dedupe, then drop every held-out row that is not really held out."""
     def dedupe(bucket):
         seen, out = set(), []
@@ -572,15 +621,22 @@ def clean(train, held, taught):
 
     train = dedupe(train)
     held = dedupe(held)
-    train_sentences = set(s for _, _, s, _ in train)
+    third = dedupe(third or [])
+    seen = set(s for _, _, s, _ in train)
     kept, dropped = [], []
     for row in held:
-        sentence = row[2]
-        if sentence in train_sentences or sentence in taught:
+        if row[2] in seen or row[2] in taught:
             dropped.append(row)
             continue
         kept.append(row)
-    return train, kept, dropped
+    seen.update(s for _, _, s, _ in kept)
+    kept3, dropped3 = [], []
+    for row in third:
+        if row[2] in seen or row[2] in taught:
+            dropped3.append(row)
+            continue
+        kept3.append(row)
+    return train, kept, dropped, kept3, dropped3
 
 
 def write(path, bucket, header):
@@ -592,27 +648,30 @@ def write(path, bucket, header):
 
 
 def main(argv):
-    train, held = build()
+    train, held, third = build()
     taught = taught_phrases() | report_set_sentences()
-    train, held, dropped = clean(train, held, taught)
+    train, held, dropped, third, dropped3 = clean(train, held, taught, third)
     counts = {}
-    for kind, _, _, _ in train + held:
-        counts.setdefault(kind, [0, 0])
+    for kind, _, _, _ in train + held + third:
+        counts.setdefault(kind, [0, 0, 0])
     for kind, _, _, _ in train:
         counts[kind][0] += 1
     for kind, _, _, _ in held:
         counts[kind][1] += 1
+    for kind, _, _, _ in third:
+        counts[kind][2] += 1
     intents = {}
     for _, intent, _, _ in train:
         intents[intent] = intents.get(intent, 0) + 1
 
-    print("corpus: " + str(len(train)) + " training rows, " + str(len(held)) + " held-out rows")
+    print("corpus: " + str(len(train)) + " training rows, " + str(len(held)) + " held-out rows, "
+          + str(len(third)) + " third-family rows")
     print("held-out rows dropped as not held out: " + str(len(dropped))
           + " (they were already a training sentence or a phrase the app was taught)")
-    print("%-16s %8s %8s  %s" % ("kind", "train", "held", "what it is"))
+    print("%-16s %8s %8s %8s  %s" % ("kind", "train", "held", "third", "what it is"))
     for key, label in KINDS:
-        c = counts.get(key, [0, 0])
-        print("%-16s %8d %8d  %s" % (key, c[0], c[1], label))
+        c = counts.get(key, [0, 0, 0])
+        print("%-16s %8d %8d %8d  %s" % (key, c[0], c[1], c[2], label))
     print("intents in training: " + ", ".join(k + " " + str(v) for k, v in sorted(intents.items())))
 
     problems = []
@@ -641,13 +700,15 @@ def main(argv):
               "generator.\n# Columns: kind \\t intent \\t sentence \\t how this row was made\n")
     write(os.path.join(OUT, "train.tsv"), train, header)
     write(os.path.join(OUT, "heldout.tsv"), held, header)
+    write(os.path.join(OUT, "heldout2.tsv"), third, header)
     manifest = {
         "generator": "tools/corpus_gen.py",
         "seed": SEED,
-        "rows": {"train": len(train), "heldout": len(held)},
+        "rows": {"train": len(train), "heldout": len(held), "heldout2": len(third)},
         "dropped_from_heldout": len(dropped),
         "kinds": [{"kind": k, "arabic": label, "train": counts.get(k, [0, 0])[0],
-                   "heldout": counts.get(k, [0, 0])[1]} for k, label in KINDS],
+                   "heldout": counts.get(k, [0, 0, 0])[1], "heldout2": counts.get(k, [0, 0, 0])[2]}
+                  for k, label in KINDS],
         "intents_train": dict(sorted(intents.items())),
         "sources": {
             "his_examples": "data/his-examples.tsv (his own misspellings, training only)",
@@ -660,6 +721,8 @@ def main(argv):
             "slot vocabularies (names, times, notes, queries, status bodies, questions) are disjoint",
             "an app's training spelling and its held-out spelling are different spellings of the same name",
             "a held-out row that matches a training row or a taught phrase is dropped, and counted",
+            "the third family was written after the engine was measured, so a fix is judged on "
+            "sentences that existed before the fix",
             "every row carries the kind of sentence it is, and the number is reported per kind",
             "no closed model's output is in this corpus: the rows are generated from our own grammar",
         ],
@@ -667,7 +730,8 @@ def main(argv):
     with open(os.path.join(OUT, "MANIFEST.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2, sort_keys=True)
         f.write("\n")
-    print("written: data/corpus/train.tsv, data/corpus/heldout.tsv, data/corpus/MANIFEST.json")
+    print("written: data/corpus/train.tsv, data/corpus/heldout.tsv, data/corpus/heldout2.tsv, "
+          "data/corpus/MANIFEST.json")
     return 0
 
 

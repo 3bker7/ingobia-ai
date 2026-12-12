@@ -111,6 +111,28 @@ def main():
         ok("the two template families share no shape (" + str(len(train_shapes)) + " / "
            + str(len(held_shapes)) + ")")
 
+    # 1b. the third family's slots are its own, and none of its shapes is in either other family
+    third_slots = [("third names", corpus_gen.NAMES_C, corpus_gen.NAMES_T + corpus_gen.NAMES_H),
+                   ("third times", corpus_gen.TIMES_C, corpus_gen.TIMES_T + corpus_gen.TIMES_H),
+                   ("third notes", corpus_gen.NOTES_C, corpus_gen.NOTES_T + corpus_gen.NOTES_H),
+                   ("third queries", corpus_gen.QUERIES_C, corpus_gen.QUERIES_T + corpus_gen.QUERIES_H),
+                   ("third status", corpus_gen.STATUS_C, corpus_gen.STATUS_T + corpus_gen.STATUS_H)]
+    for name, mine, others in third_slots:
+        shared = set(mine) & set(others)
+        if shared:
+            fail("the " + name + " overlap the other families: " + ", ".join(sorted(shared)[:5]))
+        else:
+            ok("the " + name + " are its own (" + str(len(mine)) + ")")
+    third_shapes = set()
+    for tpls in corpus_gen.C.values():
+        for t in tpls:
+            third_shapes.add(shape(t))
+    clash = third_shapes & (train_shapes | held_shapes)
+    if clash:
+        fail("a third-family shape is in another family: " + ", ".join(sorted(clash)[:5]))
+    else:
+        ok("no third-family shape is in either other family (" + str(len(third_shapes)) + " shapes)")
+
     # 2. nothing held out is a training sentence
     train_set = set(train)
     leaked = [s for s in held if s in train_set]
@@ -144,10 +166,20 @@ def main():
     else:
         ok("no held-out sentence is already in one of the app's own report sets")
 
+    # 4b. the third family is held out from everything, including the first held-out file
+    third = sentences("data/corpus/heldout2.tsv")
+    both3 = [s for s in third if s in train_set or s in set(held) or s in taught or s in already]
+    if both3:
+        fail(str(len(both3)) + " third-family sentences are not held out, first: " + both3[0])
+    else:
+        ok("the third family (" + str(len(third)) + " rows) is held out from training, the other slice, "
+           "the taught phrases and the report sets")
+
     # 5. the manifest agrees with the files
     manifest_path = os.path.join(ROOT, "data/corpus/MANIFEST.json")
     manifest = json.load(open(manifest_path, encoding="utf-8"))
-    if manifest["rows"]["train"] != len(train) or manifest["rows"]["heldout"] != len(held):
+    if (manifest["rows"]["train"] != len(train) or manifest["rows"]["heldout"] != len(held)
+            or manifest["rows"].get("heldout2", -1) != len(third)):
         fail("the manifest says " + str(manifest["rows"]) + " and the files hold " + str(len(train))
              + " / " + str(len(held)))
     else:
