@@ -139,8 +139,9 @@ public final class Runner {
         // nothing dials from here: the confirmation screen decides
         try {
             Intent i = new Intent(ctx, ConfirmCall.class);
-            i.putExtra(ConfirmCall.EXTRA_NAME, m.p.name);
-            i.putExtra(ConfirmCall.EXTRA_NUMBER, m.p.number);
+            i.putExtra(ConfirmCall.EXTRA_TOKEN, Token.put("call",
+                    (m.p.name == null ? "" : m.p.name) + "\u0001" + (m.p.number == null ? "" : m.p.number),
+                    System.currentTimeMillis()));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.startActivity(i);
             sink.say("اتأكد من المكالمة");
@@ -263,7 +264,8 @@ public final class Runner {
         // nothing is published from here: the screen asks first, and only its «انشر» posts
         try {
             Intent confirm = new Intent(ctx, ConfirmStatus.class);
-            confirm.putExtra(ConfirmStatus.EXTRA_TEXT, text);
+            confirm.putExtra(ConfirmStatus.EXTRA_TOKEN,
+                    Token.put("status", text, System.currentTimeMillis()));
             confirm.putExtra(ConfirmStatus.EXTRA_RAW, raw == null ? "" : raw);
             confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.startActivity(confirm);

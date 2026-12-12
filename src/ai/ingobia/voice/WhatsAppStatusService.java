@@ -444,7 +444,23 @@ public class WhatsAppStatusService extends AccessibilityService {
         public void run() {
             if (!running || busy) return;
             busy = true;
-            if (messageMode) { stepMessage(); return; }
+            // the message flow reads the tree, walks nodes and can scan contacts. On the main thread that is
+            // the ANR candidate on a Helios P22, and an ANR is what a freeze looks like from his side
+            // (RESPONSIVENESS 2): so it runs on the same worker as the status flow, and only the reporting
+            // comes back to the main thread.
+            if (messageMode) {
+                worker.execute(new Runnable() {
+                    public void run() {
+                        try {
+                            stepMessage();
+                        } catch (Throwable t) {
+                            SafeLog.add("WA", "MESSAGE", "STEP_FAILED");
+                            finish(false, "حصلت مشكلة وأنا بجرّب أبعت");
+                        }
+                    }
+                });
+                return;
+            }
             worker.execute(new Runnable() {
                 public void run() {
                     boolean advanced;

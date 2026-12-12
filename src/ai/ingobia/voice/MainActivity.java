@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
     private TextView logAll;
     private boolean logOpen;
     private TextView permView;
+    private LinearLayout permRows;
     private TextView langButton;
     private TextView engineView;
     private TextView settingsView;
@@ -318,6 +319,11 @@ public class MainActivity extends Activity {
         permView = label("", 13, MUTED, false);
         permView.setPadding(0, dp(8), 0, dp(10));
         permCard.addView(permView);
+        // the rows, each with the one press that fixes it: a list that says "press this" without a press is
+        // worse than a list that only tells him
+        permRows = new LinearLayout(this);
+        permRows.setOrientation(LinearLayout.VERTICAL);
+        permCard.addView(permRows);
 
         TextView acc = label("تشغيل صلاحية نشر الحالة", 14, SOFT, true);
         acc.setGravity(Gravity.CENTER);
@@ -1368,16 +1374,34 @@ public class MainActivity extends Activity {
         updateEngine();
         String[] kinds = {Perms.MIC, Perms.CONTACTS, Perms.CALL, Perms.PHONE_STATE, Perms.CALL_LOG,
                 Perms.NOTIFICATIONS, Perms.OVERLAY, Perms.ACCESSIBILITY, Perms.BATTERY, Perms.INSTALL};
-        StringBuilder sb = new StringBuilder();
         boolean allGood = true;
+        if (permRows != null) permRows.removeAllViews();
+        StringBuilder summary = new StringBuilder();
         for (int i = 0; i < kinds.length; i++) {
-            int st = PermsCheck.state(this, kinds[i]);
+            final String kind = kinds[i];
+            final int st = PermsCheck.state(this, kind);
             if (st != Perms.GRANTED) allGood = false;
-            sb.append(Perms.line(kinds[i], st, PermsCheck.lastVerified(this, kinds[i])));
-            if (st != Perms.GRANTED) sb.append("  ·  ").append(Perms.fixLabel(kinds[i]));
-            sb.append('\n');
+            summary.append(Perms.line(kind, st, PermsCheck.lastVerified(this, kind))).append('\n');
+            if (permRows == null) continue;
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, dp(4), 0, dp(4));
+            TextView name = label(Perms.line(kind, st, PermsCheck.lastVerified(this, kind)), 12,
+                    st == Perms.GRANTED ? MUTED : INK, false);
+            row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            if (st != Perms.GRANTED) {
+                TextView fix = label("افتح", 12, SOFT, true);
+                fix.setPadding(dp(10), dp(6), dp(10), dp(6));
+                fix.setBackground(box(INK, 10, 0));
+                fix.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) { fixPermission(kind); }
+                });
+                row.addView(fix);
+            }
+            permRows.addView(row);
         }
-        permView.setText(sb.toString().trim());
+        permView.setText(allGood ? "كل حاجة مفتوحة" : "في حاجات مقفولة — دوس «افتح» جنبها");
         permView.setTextColor(allGood ? GOOD : BAD);
     }
 

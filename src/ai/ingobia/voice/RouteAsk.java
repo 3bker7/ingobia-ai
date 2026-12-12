@@ -101,7 +101,8 @@ public final class RouteAsk {
         try {
             android.content.Intent i = new android.content.Intent(c, ConfirmRoute.class);
             i.putExtra(ConfirmRoute.EXTRA_PKG, plan.pkg);
-            i.putExtra(ConfirmRoute.EXTRA_PLAN, plan.encode());
+            i.putExtra(ConfirmRoute.EXTRA_TOKEN,
+                    Token.put("route", plan.encode(), System.currentTimeMillis()));
             i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             c.startActivity(i);
         } catch (Throwable t) {

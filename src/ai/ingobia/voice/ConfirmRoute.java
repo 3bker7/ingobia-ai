@@ -27,7 +27,7 @@ import android.widget.TextView;
 public class ConfirmRoute extends Activity {
 
     public static final String EXTRA_PKG = "pkg";
-    public static final String EXTRA_PLAN = "plan";
+    public static final String EXTRA_TOKEN = "token";
     private static final long AUTO_CLOSE_MS = 45000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -37,10 +37,13 @@ public class ConfirmRoute extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        // one press, one run: the plan comes from a token taken exactly once, so a recreated screen cannot
+        // tap the route a second time
         Intent in = getIntent();
-        String encoded = in == null ? "" : in.getStringExtra(EXTRA_PLAN);
-        final RoutePlan plan = RoutePlan.decode(encoded);
-        if (plan == null) { finish(); return; }
+        String id = in == null ? null : in.getStringExtra(EXTRA_TOKEN);
+        String encoded = Token.take("route", id, System.currentTimeMillis());
+        final RoutePlan plan = encoded == null ? null : RoutePlan.decode(encoded);
+        if (plan == null) { Notice.failed(Token.said(id)); finish(); return; }
         setContentView(build(plan));
         Notice.waiting();
         Speak.say(this, plan.describe());

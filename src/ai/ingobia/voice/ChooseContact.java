@@ -161,8 +161,9 @@ public class ChooseContact extends Activity {
             return;
         }
         Intent i = new Intent(this, ConfirmCall.class);
-        i.putExtra(ConfirmCall.EXTRA_NAME, name);
-        i.putExtra(ConfirmCall.EXTRA_NUMBER, number);
+        i.putExtra(ConfirmCall.EXTRA_TOKEN, Token.put("call",
+                (name == null ? "" : name) + "\u0001" + (number == null ? "" : number),
+                System.currentTimeMillis()));
         startActivity(i);
         finish();
     }

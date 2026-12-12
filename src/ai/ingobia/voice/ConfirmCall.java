@@ -21,8 +21,7 @@ import android.widget.TextView;
  */
 public class ConfirmCall extends Activity {
 
-    public static final String EXTRA_NAME = "name";
-    public static final String EXTRA_NUMBER = "number";
+    public static final String EXTRA_TOKEN = "token";
     private static final int REQ_CALL = 91;
     private static final long AUTO_CLOSE_MS = 15000L;
 
@@ -33,9 +32,18 @@ public class ConfirmCall extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        String name = getIntent().getStringExtra(EXTRA_NAME);
-        number = getIntent().getStringExtra(EXTRA_NUMBER);
-        if (name == null) name = "";
+        // one press, one dial: the name and the number come out of a token that can be taken exactly once
+        String id = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_TOKEN);
+        String payload = Token.take("call", id, System.currentTimeMillis());
+        String name = "";
+        number = "";
+        if (payload == null) {
+            Notice.failed(Token.said(id));
+            finish();
+            return;
+        }
+        int bar = payload.indexOf('\u0001');
+        if (bar >= 0) { name = payload.substring(0, bar); number = payload.substring(bar + 1); }
         who = name;
         if (number == null) number = "";
         if (number.replaceAll("[^0-9+]", "").length() < 4) {

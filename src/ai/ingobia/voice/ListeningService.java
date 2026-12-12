@@ -227,6 +227,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         scheduleRetry(wait);
     }
 
+    /** The acknowledgement that runs while a request is being decided. */
+    private Ack ack;
+
     public void onResults(List<String> candidates) {
         if (!running) return;
         if (candidates == null || candidates.isEmpty()) {
@@ -236,6 +239,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         hardErrors = 0;
         backoffMs = 2000L;
         String heard = candidates.get(0);
+        // acknowledgement before any work: the first line lands now, and the line keeps changing while the
+        // decision is made, because a still screen reads as a freeze (RESPONSIVENESS 4)
+        if (ack != null) ack.stop();
+        ack = new Ack(new Ack.Listener() {
+            public void onLine(String line) { setNote(line); }
+        });
+        ack.start();
         long tText = System.currentTimeMillis();
         if (endOfSpeechAt > 0) {
             long took = tText - endOfSpeechAt;
@@ -540,6 +550,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         Trail.add(this, "الصوت: نص → فهم " + (System.currentTimeMillis() - tParse) + " مللي");
         if (confident) {
+            if (ack != null) ack.stop();
             Route.record(Route.LOCAL, 0, false);
             setNote(Route.line(Route.LOCAL, ""));
             if (PlanRun.fromParts(this, said, reader())) { busy = false; scheduleRetry(300); return; }
@@ -560,6 +571,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         String path = Route.pick(cloudOn(), KeyRing.key(this).length() > 0, Net.online(this));
         if (Route.CLOUD.equals(path)) {
+            if (ack != null) ack.stop();
             setNote("بيسأل الموديل…");
             busy = true;
             final long t0 = System.currentTimeMillis();

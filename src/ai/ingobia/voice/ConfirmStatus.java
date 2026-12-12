@@ -20,7 +20,7 @@ import android.widget.TextView;
  */
 public class ConfirmStatus extends Activity {
 
-    public static final String EXTRA_TEXT = "text";
+    public static final String EXTRA_TOKEN = "token";
     private static final long AUTO_CLOSE_MS = 20000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -29,8 +29,15 @@ public class ConfirmStatus extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        String text = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_TEXT);
-        if (text == null || text.trim().length() == 0) { finish(); return; }
+        // one press, one post: the payload comes out of a token that can be taken exactly once, so a rotation
+        // or a process death does not hand the same screen a live button again (Token, not a field)
+        String id = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_TOKEN);
+        String text = Token.take("status", id, System.currentTimeMillis());
+        if (text == null || text.trim().length() == 0) {
+            Notice.failed(Token.said(id));
+            finish();
+            return;
+        }
         setContentView(build(text));
         Notice.waiting();
         Speak.say(this, "هتنشر الحالة دي؟");
