@@ -383,10 +383,10 @@
 **التقرير:** `src/ai/ingobia/voice/Wide.java` · `src/ai/ingobia/voice/WhatsAppStatusService.java` · `test/WideTest.java` — والحالة بتتقفل بالكوميت اللي جاي معاه البند ده · كوميت `933ea78` (الدليل: `test/WideTest.java`)
 
 ### ٥٧) سجل «مرة واحدة» مفتاحه المحتوى مش التأكيد
-**الحالة:** شغال
+**الحالة:** خلص
 **السبب:** السجل مفتاحه رقم+اسم+نص، فبعت «تمام» لنفس الشخص مرتين بيترفض للأبد، والسطر اللي بيقوله بيقول «كتبت الرسالة» والشات ما اتفتحش أصلًا.
 **النتيجة:** المفتاح بقى التأكيد نفسه (id الشاشة)، فضغطة تانية على نفس الشاشة بتترفض، ونفس الكلام بعد كده ضغطة جديدة وبيمشي. والسجل بقى مسقوف بـ٦٤ عشان ما يبقاش تسريب. والجملة الكدابة اتصلحت: «TYPED» بس هي اللي بتقول «كتبت»، وأي حاجة تانية الخدمة بتقولها بتترجع زي ما هي. SendOnceTest ٤٣ فحص، منها نفس الكلام بتأكيدين مختلفين.
-**التقرير:** `src/ai/ingobia/voice/SendOnce.java` · `src/ai/ingobia/voice/PlanRun.java` · `src/ai/ingobia/voice/ConfirmPlan.java` · `test/SendOnceTest.java` — والحالة بتتقفل بالكوميت اللي جاي معاه البند ده
+**التقرير:** `src/ai/ingobia/voice/SendOnce.java` · `src/ai/ingobia/voice/PlanRun.java` · `src/ai/ingobia/voice/ConfirmPlan.java` · `test/SendOnceTest.java` — والحالة بتتقفل بالكوميت اللي جاي معاه البند ده · كوميت `a3d3e99` (الدليل: `test/SendOnceTest.java`)
 
 ### ٥٨) الإصدار لسه بيقول ٧٦ / 5.44
 **الحالة:** الجاي
