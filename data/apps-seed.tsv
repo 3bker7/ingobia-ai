@@ -1,0 +1,69 @@
+# The apps he is likely to say, chosen Egypt first, then the Arab world, then the global apps Egyptians use.
+# Columns: package (empty when no device has confirmed it) | Arabic name as a person says it | English name | tier | verified
+# verified=1 means the package was read off his own phone (assets/launcher.tsv, built from his home screens).
+# An empty package is not a guess: the app keeps its names and variants and gets an id when a device confirms one.
+com.whatsapp	واتساب	WhatsApp	eg	1
+com.whatsapp.w4b	واتساب بزنس	WhatsApp Business	eg	1
+com.facebook.katana	فيسبوك	Facebook	eg	1
+com.facebook.lite	فيسبوك لايت	Facebook Lite	eg	1
+com.facebook.orca	ماسنجر	Messenger	eg	1
+com.instagram.lite	انستجرام	Instagram	eg	1
+com.snapchat.android	سناب شات	Snapchat	eg	1
+com.linkedin.android	لينكد ان	LinkedIn	eg	1
+com.discord	ديسكورد	Discord	eg	1
+com.pinterest	بنترست	Pinterest	eg	1
+com.reddit.frontpage	ريديت	Reddit	eg	1
+com.trendyol	ترينديول	Trendyol	eg	1
+com.canva.editor	كانفا	Canva	eg	1
+notion.id	نوشن	Notion	eg	1
+com.ticktick.task	تيك تيك	TickTick	eg	1
+com.google.android.googlequicksearchbox	جوجل	Google	eg	1
+com.google.android.gm	جيميل	Gmail	eg	1
+com.android.chrome	كروم	Chrome	eg	1
+com.google.android.apps.maps	خرايط	Maps	eg	1
+com.google.android.apps.youtube.music	يوتيوب ميوزك	YouTube Music	eg	1
+com.google.android.apps.docs	درايف	Drive	eg	1
+com.google.android.apps.photos	صور	Photos	eg	1
+com.google.android.contacts	جهات الاتصال	Contacts	eg	1
+com.google.android.dialer	الهاتف	Phone	eg	1
+com.google.android.deskclock	الساعة	Clock	eg	1
+com.google.android.calculator	الالة الحاسبة	Calculator	eg	1
+com.google.android.apps.translate	ترجمة	Translate	eg	1
+com.android.vending	المتجر	Play Store	eg	1
+com.google.android.apps.wellbeing	السلامة الشخصية	Digital Wellbeing	eg	1
+	تيك توك	TikTok	eg	0
+	تليجرام	Telegram	eg	0
+	يوتيوب	YouTube	eg	0
+	اكس	X	eg	0
+	انستجرام بلس	Instagram	eg	0
+	فودافون كاش	Vodafone Cash	eg	0
+	اتصالات كاش	Etisalat Cash	eg	0
+	اورنج كاش	Orange Cash	eg	0
+	انستاباي	InstaPay	eg	0
+	فوري	Fawry	eg	0
+	فاليو	valU	eg	0
+	تالabat	Talabat	eg	0
+	اوبر	Uber	eg	0
+	كريم	Careem	eg	0
+	سويفل	Swvl	eg	0
+	المنيوز	Elmenus	eg	0
+	بريد فاست	Breadfast	eg	0
+	ربيت	Rabbit	eg	0
+	هالان	Halan	eg	0
+	اوليكس	OLX	eg	0
+	دوبيزل	Dubizzle	eg	0
+	امازون	Amazon	eg	0
+	جوميا	Jumia	eg	0
+	نون	Noon	eg	0
+	ماي فودافون	My Vodafone	eg	0
+	نتفليكس	Netflix	global	0
+	سبوتيفاي	Spotify	global	0
+	زوم	Zoom	global	0
+	تيمز	Teams	global	0
+	سيجنال	Signal	global	0
+	فايبر	Viber	global	0
+	ايمو	IMO	global	0
+	كاب كات	CapCut	global	0
+	علي اكسبريس	AliExpress	global	0
+	شي ان	Shein	global	0
+	تيمو	Temu	global	0

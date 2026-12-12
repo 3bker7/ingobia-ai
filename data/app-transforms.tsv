@@ -1,0 +1,31 @@
+# The transforms that generate the variants of an app name, as data rather than code, so a variant Ahmed actually
+# says can be added as a row and a rebuild rather than a code change.
+# Columns: transform | kind | from | to   (direction is carried by the kind: prefix glues to the front, suffix to
+# the back, so the generator cannot produce واتسابال by gluing an article onto the end of a word)
+collapse	letter	ق	ء
+collapse	letter	ق	ك
+collapse	letter	ث	س
+collapse	letter	ذ	ز
+collapse	letter	ة	ه
+collapse	letter	أ	ا
+collapse	letter	إ	ا
+collapse	letter	آ	ا
+collapse	letter	ى	ي
+collapse	letter	ئ	ي
+collapse	letter	ؤ	و
+collapse	letter	ض	ظ
+collapse	letter	ط	ت
+collapse	letter	ظ	ز
+prefix	prefix	ال	
+prefix	prefix	و	
+prefix	prefix	ب	
+prefix	prefix	ل	
+suffix	suffix	ه	
+suffix	suffix	ها	
+suffix	suffix	ات	
+double	double		
+swap	swap		
+drop	drop		
+insert	insert	ا	
+space	space		
+latin	latin		
