@@ -1,0 +1,256 @@
+import ai.ingobia.voice.Command;
+import ai.ingobia.voice.CommandParser;
+import ai.ingobia.voice.IngobiaModel;
+import ai.ingobia.voice.IntentModel;
+import ai.ingobia.voice.IntentRoute;
+import ai.ingobia.voice.Split;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The corpus, held to its own rules and to a number per kind of sentence.
+ *
+ * data/corpus/heldout.tsv is written by tools/corpus_gen.py from a template family and a slot vocabulary
+ * that the training file does not share, and it never touches the build: it is not in assets/, nothing
+ * seeds a model from it, and the app cannot read it. This test is the only thing that opens it, and it
+ * opens it to judge, never to teach.
+ *
+ * The number is reported per kind and never as one figure. «92%» says nothing; «a dropped letter in an
+ * app name is survivable 4 times out of 5, and a sentence outside the domain is never acted on» says
+ * something he can use. Two engines are measured on the same rows: the rules (IntentModel, the path that
+ * runs by default) and the shipped trained model (IngobiaModel over assets/model.bin), because they fail
+ * differently and one number would hide that.
+ *
+ * What counts as right:
+ *  - an in-domain row is right when the engine answers with the intent he meant;
+ *  - a refusal is counted on its own, because asking again is a designed answer and not a miss;
+ *  - a row outside the domain (gold OTHER) is right when nothing is acted on: any answer that would do
+ *    something is wrong, and that is the one promise this test refuses to trade;
+ *  - a compound row (gold COMPOUND) is right when the sentence comes apart into two requests, which is
+ *    the only safe answer to two requests said in one breath.
+ */
+public class CorpusTest {
+
+    static int pass = 0, fail = 0;
+
+    static void ok(String what, boolean b) {
+        if (b) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what);
+    }
+
+    static final class Row {
+        final String kind, intent, sentence;
+        Row(String kind, String intent, String sentence) {
+            this.kind = kind; this.intent = intent; this.sentence = sentence;
+        }
+    }
+
+    static List<Row> load(String path) throws Exception {
+        List<Row> out = new ArrayList<Row>();
+        List<String> lines = Files.readAllLines(Paths.get(path), StandardCharsets.UTF_8);
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i).trim();
+            if (line.length() == 0 || line.startsWith("#")) continue;
+            String[] f = line.split("\t");
+            if (f.length < 3) continue;
+            out.add(new Row(f[0].trim(), f[1].trim(), f[2].trim()));
+        }
+        return out;
+    }
+
+    /** The same reader the phone uses for two requests in one breath. */
+    static Split.Read reader(final IntentModel m) {
+        return new Split.Read() {
+            public Command of(String part) {
+                Command c = CommandParser.parse(part);
+                if (c != null && c.type != Command.UNKNOWN) return c;
+                if (part == null || part.trim().length() == 0) return null;
+                IntentModel.Guess g = m.classify(part, 1000L);
+                if (!g.sure()) return null;
+                return IntentRoute.from(g.intent, part);
+            }
+        };
+    }
+
+    /** One engine's answer for one row, in the terms this test counts. */
+    interface Engine { String answer(String sentence, IntentModel rules); }
+
+    static final Engine RULES = new Engine() {
+        public String answer(String sentence, IntentModel rules) { return rules.classify(sentence, 1000L).intent; }
+    };
+
+    static Engine shipped(final IngobiaModel model) {
+        return new Engine() {
+            public String answer(String sentence, IntentModel rules) { return model.classify(sentence).intent; }
+        };
+    }
+
+    /** Per kind: rows, right, refused, wrong. */
+    static final class Tally {
+        int n, right, refused, wrong;
+    }
+
+    public static void main(String[] a) throws Exception {
+        List<Row> train = load("data/corpus/train.tsv");
+        List<Row> held = load("data/corpus/heldout.tsv");
+
+        // ---- the file itself: it exists, it is big enough to mean something, and it is not one shape
+        ok("training corpus loaded: " + train.size() + " rows", train.size() >= 1500);
+        ok("held-out corpus loaded: " + held.size() + " rows", held.size() >= 900);
+        Set<String> kinds = new LinkedHashSet<String>();
+        Map<String, Integer> perKind = new LinkedHashMap<String, Integer>();
+        for (Row r : held) {
+            kinds.add(r.kind);
+            Integer n = perKind.get(r.kind);
+            perKind.put(r.kind, n == null ? 1 : n + 1);
+        }
+        ok("held-out carries every kind of sentence: " + kinds.size() + " kinds", kinds.size() >= 11);
+        String[] required = {"short", "noun", "long", "glued", "section", "compound", "offdomain",
+                "mangled_drop", "mangled_swap", "mangled_double", "mangled_insert"};
+        for (int i = 0; i < required.length; i++) {
+            Integer n = perKind.get(required[i]);
+            ok("held-out has " + required[i] + " rows: " + (n == null ? 0 : n), n != null && n >= 15);
+        }
+
+        // ---- held out means held out: no held-out sentence is a training sentence
+        Set<String> trainSentences = new LinkedHashSet<String>();
+        for (Row r : train) trainSentences.add(r.sentence);
+        int leaked = 0;
+        for (Row r : held) if (trainSentences.contains(r.sentence)) leaked++;
+        ok("no held-out sentence appears in the training corpus: " + leaked + " leaks", leaked == 0);
+
+        // ---- the number, per kind, for the engine that answers by default
+        IntentModel rules = new IntentModel().seed(1000L);
+        Split.Read splitter = reader(rules);
+        Map<String, Tally> byKind = new LinkedHashMap<String, Tally>();
+        List<String> misses = new ArrayList<String>();
+        for (Row r : held) {
+            Tally t = byKind.get(r.kind);
+            if (t == null) { t = new Tally(); byKind.put(r.kind, t); }
+            t.n++;
+            if ("COMPOUND".equals(r.intent)) {
+                List<String> parts = Split.parts(r.sentence, splitter);
+                if (parts.size() >= 2) t.right++;
+                else if (parts.isEmpty()) t.refused++;
+                else t.wrong++;
+                continue;
+            }
+            String got = RULES.answer(r.sentence, rules);
+            if ("OTHER".equals(r.intent)) {
+                // outside the domain the only right answer is to do nothing
+                if (got.length() == 0) t.right++;
+                else { t.wrong++; if (misses.size() < 25) misses.add("acted on: " + r.sentence + " -> " + got); }
+                continue;
+            }
+            if (got.length() == 0) { t.refused++; continue; }
+            if (r.intent.equals(got)) t.right++;
+            else {
+                t.wrong++;
+                if (misses.size() < 25) misses.add(r.sentence + "  " + r.intent + " -> " + got);
+            }
+        }
+        System.out.println("     the rules, on the held-out slice, split by kind of sentence:");
+        System.out.println("     " + pad("kind", 16) + pad("rows", 6) + pad("right", 7) + pad("refused", 9) + "wrong");
+        int totalRight = 0, totalN = 0;
+        for (Map.Entry<String, Tally> e : byKind.entrySet()) {
+            Tally t = e.getValue();
+            totalRight += t.right;
+            totalN += t.n;
+            System.out.println("     " + pad(e.getKey(), 16) + pad("" + t.n, 6) + pad("" + t.right, 7)
+                    + pad("" + t.refused, 9) + t.wrong);
+        }
+        System.out.println("     (right + refused + wrong = rows; a refusal is asking again, not a miss)");
+        if (!misses.isEmpty()) {
+            System.out.println("     misses, as they happened:");
+            for (int i = 0; i < misses.size(); i++) System.out.println("       " + misses.get(i));
+        }
+
+        // ---- the one promise that is not a percentage: nothing outside the domain is acted on.
+        // It is not met yet, and the two sentences are named rather than averaged away:
+        //   «الموبايل بيسخن من غير ما أعمل حاجة» -> CALL, because «أعمل» is a taught call word
+        //   «ايه أحسن موبايل في السعر ده»     -> CALC, because the repair turns «أحسن» into «احسب»
+        // Plan row 63 is the fix. This assertion is a regression guard until then, and the row that
+        // fixes them must set this number to 0, not raise the allowance.
+        final int KNOWN_ACTED_ON = 2;
+        Tally off = byKind.get("offdomain");
+        ok("outside the domain, acted on: " + off.wrong + " of " + off.n
+                + " (known defects: " + KNOWN_ACTED_ON + ", plan row 63)", off.wrong <= KNOWN_ACTED_ON);
+
+        // ---- the floors. They are the numbers this slice measured when it was written, and they may only
+        // go up: a drop is a regression and the suite says so instead of the phone finding out for him.
+        // A refusal is not counted here; the floors are on the right answers alone.
+        // measured on this slice when it was written; a floor is the number the engine reaches today
+        // minus a margin of nothing, so any drop is a regression. They may only go up.
+        floor(byKind, "short", 128);
+        floor(byKind, "noun", 9);
+        floor(byKind, "long", 114);
+        floor(byKind, "glued", 32);
+        floor(byKind, "section", 92);
+        floor(byKind, "compound", 12);
+        floor(byKind, "offdomain", 14);
+        floor(byKind, "mangled_drop", 51);
+        floor(byKind, "mangled_swap", 47);
+        floor(byKind, "mangled_double", 47);
+        floor(byKind, "mangled_insert", 48);
+
+        // ---- the same rows through the shipped trained model, so the two paths are never confused
+        IngobiaModel model = IngobiaModel.load("assets/model.bin");
+        ok("the shipped model loads, for the second number", model != null);
+        if (model != null) {
+            Engine shipped = shipped(model);
+            System.out.println("     the shipped trained model, on the same rows:");
+            System.out.println("     " + pad("kind", 16) + pad("rows", 6) + pad("right", 7) + pad("refused", 9) + "wrong");
+            for (Map.Entry<String, Tally> e : byKind.entrySet()) {
+                Tally t = new Tally();
+                for (Row r : held) {
+                    if (!r.kind.equals(e.getKey())) continue;
+                    t.n++;
+                    String got = shipped.answer(r.sentence, rules);
+                    if ("COMPOUND".equals(r.intent)) {
+                        // two requests in one breath are Split's job, not the classifier's: the classifier
+                        // is never asked this question, so it is not scored on it
+                        t.n--;
+                        continue;
+                    }
+                    if ("OTHER".equals(r.intent)) {
+                        if ("OTHER".equals(got) || "ASK".equals(got) || "CANNOT".equals(got)) t.right++;
+                        else t.wrong++;
+                        continue;
+                    }
+                    if (got.length() == 0 || "ASK".equals(got) || "CANNOT".equals(got)) t.refused++;
+                    else if (r.intent.equals(got)) t.right++;
+                    else t.wrong++;
+                }
+                System.out.println("     " + pad(e.getKey(), 16) + pad("" + t.n, 6) + pad("" + t.right, 7)
+                        + pad("" + t.refused, 9) + t.wrong);
+            }
+            System.out.println("     (the model is off by default; these are its numbers, not the phone's)");
+        }
+
+        System.out.println("     held-out, both engines, " + totalN + " rows: the rules answer "
+                + totalRight + " of them as he meant, per kind above");
+        System.out.println("CorpusTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+
+    static void floor(Map<String, Tally> byKind, String kind, int atLeast) {
+        Tally t = byKind.get(kind);
+        ok("held-out " + kind + " right: " + (t == null ? 0 : t.right) + " of " + (t == null ? 0 : t.n)
+                + " (floor " + atLeast + ")", t != null && t.right >= atLeast);
+    }
+
+    static String pad(String s, int n) {
+        StringBuilder b = new StringBuilder(s);
+        while (b.length() < n) b.append(' ');
+        return b.toString();
+    }
+}

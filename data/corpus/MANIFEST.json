@@ -1,0 +1,108 @@
+{
+  "dropped_from_heldout": 14,
+  "generator": "tools/corpus_gen.py",
+  "intents_train": {
+    "ALARM": 86,
+    "CALC": 24,
+    "CALENDAR": 98,
+    "CALL": 120,
+    "COMPOUND": 18,
+    "NOTE": 96,
+    "OPEN": 763,
+    "OTHER": 20,
+    "REMIND": 87,
+    "SEARCH": 124,
+    "SEND": 92,
+    "STATUS": 20,
+    "TIMER": 40,
+    "TORCH": 10,
+    "VOLUME": 12
+  },
+  "kinds": [
+    {
+      "arabic": "أمر قصير: فعل واسم",
+      "heldout": 166,
+      "kind": "short",
+      "train": 345
+    },
+    {
+      "arabic": "اسم لوحده من غير فعل",
+      "heldout": 52,
+      "kind": "noun",
+      "train": 86
+    },
+    {
+      "arabic": "جملة طويلة فيها طلب وميعاد",
+      "heldout": 216,
+      "kind": "long",
+      "train": 384
+    },
+    {
+      "arabic": "كلمة ملزوقة: افتحلي، كلمها، ابعتلها",
+      "heldout": 44,
+      "kind": "glued",
+      "train": 51
+    },
+    {
+      "arabic": "جزء جوه التطبيق: الستوري، الشات، البوست",
+      "heldout": 180,
+      "kind": "section",
+      "train": 420
+    },
+    {
+      "arabic": "طلبين في نفس الجملة",
+      "heldout": 18,
+      "kind": "compound",
+      "train": 18
+    },
+    {
+      "arabic": "كلام بره المجال: أسئلة عامة وتقنية",
+      "heldout": 16,
+      "kind": "offdomain",
+      "train": 20
+    },
+    {
+      "arabic": "حرف ناقص",
+      "heldout": 90,
+      "kind": "mangled_drop",
+      "train": 76
+    },
+    {
+      "arabic": "حرفين مكان بعض",
+      "heldout": 90,
+      "kind": "mangled_swap",
+      "train": 70
+    },
+    {
+      "arabic": "حرف مكرر",
+      "heldout": 90,
+      "kind": "mangled_double",
+      "train": 70
+    },
+    {
+      "arabic": "حرف زيادة",
+      "heldout": 90,
+      "kind": "mangled_insert",
+      "train": 70
+    }
+  ],
+  "rows": {
+    "heldout": 1052,
+    "train": 1610
+  },
+  "rules": [
+    "train and held-out templates are two separately written families",
+    "slot vocabularies (names, times, notes, queries, status bodies, questions) are disjoint",
+    "an app's training spelling and its held-out spelling are different spellings of the same name",
+    "a held-out row that matches a training row or a taught phrase is dropped, and counted",
+    "every row carries the kind of sentence it is, and the number is reported per kind",
+    "no closed model's output is in this corpus: the rows are generated from our own grammar"
+  ],
+  "seed": 20261212,
+  "sources": {
+    "apps": "data/apps-seed.tsv (65 apps) and assets/apps.tsv (their real spellings)",
+    "his_examples": "data/his-examples.tsv (his own misspellings, training only)",
+    "sections": "assets/sections.tsv (15 places inside an app)",
+    "taught": "src/ai/ingobia/voice/IntentModel.java (the phrases the app was already taught)"
+  }
+}

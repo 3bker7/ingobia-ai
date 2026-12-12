@@ -4,3 +4,5 @@ out-test/
 *.log
 *.idsig
 out-test4/
+__pycache__/
+*.pyc

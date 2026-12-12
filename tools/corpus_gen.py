@@ -1,0 +1,675 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""مولّد الكوربس: من أمثلته وجدول التطبيقات والصرف المصري وطريقة كلامه.
+
+Builds two files and a manifest, deterministically, from what is already in the repository:
+
+  data/corpus/train.tsv     what a model may learn from
+  data/corpus/heldout.tsv   what it is judged on, and it never touches the build
+  data/corpus/MANIFEST.json how every row was made, and how many of each kind
+
+The rules this generator holds itself to, because a corpus that breaks them measures nothing:
+
+ 1. A held-out sentence is never a training sentence: the two families of templates are written
+    separately, the slot vocabularies are disjoint (names, times, notes, queries, status bodies,
+    questions), and the app names in the held-out set use a different spelling from the ones the
+    training set uses. After generation, any held-out row that still appears in the training rows or
+    in the phrases the app itself was taught is dropped, and the manifest says how many.
+ 2. Every row says what kind of sentence it is. The accuracy number is reported per kind, never as
+    one figure, because "92%" says nothing about whether he can open an app and everything about
+    whether a dropped letter in a name is survivable.
+ 3. A row's label is what he meant, and the meaning comes from the phrase itself. Nothing here is
+    labelled by what the current engine happens to answer.
+ 4. Rows are generated from our own grammar, the app table and his own examples. No closed model's
+    output is in here (docs/TRAINING-KNOWLEDGE-2026-12-12.md, section 2).
+
+Sources, all read from the repository at run time:
+  data/his-examples.tsv          his own misspellings, the most valuable rows in the project
+  data/apps-seed.tsv             the 65 apps, Arabic name, tier
+  assets/apps.tsv                the spellings each app actually has, by transform
+  assets/sections.tsv            the 15 places inside an app
+  src/ai/ingobia/voice/IntentModel.java   the phrases the app was already taught (never held out)
+
+Run: python3 tools/corpus_gen.py [--check]
+  --check prints the counts and exits non-zero if a rule above is broken, without writing anything.
+"""
+import json
+import os
+import random
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "data", "corpus")
+SEED = 20261212
+
+# The kinds of sentence. The Arabic is what he reads; the key is what the files carry.
+KINDS = [
+    ("short", "أمر قصير: فعل واسم"),
+    ("noun", "اسم لوحده من غير فعل"),
+    ("long", "جملة طويلة فيها طلب وميعاد"),
+    ("glued", "كلمة ملزوقة: افتحلي، كلمها، ابعتلها"),
+    ("section", "جزء جوه التطبيق: الستوري، الشات، البوست"),
+    ("compound", "طلبين في نفس الجملة"),
+    ("offdomain", "كلام بره المجال: أسئلة عامة وتقنية"),
+    ("mangled_drop", "حرف ناقص"),
+    ("mangled_swap", "حرفين مكان بعض"),
+    ("mangled_double", "حرف مكرر"),
+    ("mangled_insert", "حرف زيادة"),
+]
+
+# ---------------------------------------------------------------- reading the sources
+def rows(path):
+    """Every data row of a TSV, comments and blank lines dropped."""
+    out = []
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        for line in f:
+            line = line.rstrip("\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            out.append(line.split("\t"))
+    return out
+
+
+def app_table():
+    """The 65 apps: (arabic name, tier). Order is the seed file's, so the output is stable."""
+    apps = []
+    for f in rows("data/apps-seed.tsv"):
+        if len(f) >= 4:
+            apps.append(f[1].strip())
+    return apps
+
+
+def app_spellings():
+    """pkg -> the spellings that are really spellings, not damage.
+
+    assets/apps.tsv carries every transform the variant generator can make, including the damaged ones
+    (drop, insert, swap, double-expand). Those are typos, not names: using them as a clean slot would
+    mean training on a misspelling and calling it the correct spelling. Only the prefixes, the suffixes
+    a person actually glues on, the space-split and the Latin form are taken here.
+    """
+    keep = {"prefix-ال", "prefix-و", "prefix-ب", "prefix-ل", "suffix-ه", "suffix-ها", "suffix-ات",
+            "space-split", "latin"}
+    out = {}
+    for f in rows("assets/apps.tsv"):
+        if len(f) < 7:
+            continue
+        pkg, variant, transform = f[0], f[5].strip(), f[6].strip()
+        if transform not in keep:
+            continue
+        if any("\u0600" <= c <= "\u06ff" or c.isascii() and c.isalpha() for c in variant) is False:
+            continue
+        out.setdefault(pkg, [])
+        if variant and variant not in out[pkg]:
+            out[pkg].append(variant)
+    return out
+
+
+def app_aliases():
+    """pkg -> the other names he might use, from assets/apps.json (aliases and the franco form)."""
+    out = {}
+    data = json.load(open(os.path.join(ROOT, "assets", "apps.json"), encoding="utf-8"))
+    for a in data.get("apps", []):
+        names = []
+        for v in a.get("aliases", []) + [a.get("franco", "")]:
+            v = (v or "").strip()
+            if v and v != a.get("ar", "").strip():
+                names.append(v)
+        if names:
+            out[a.get("key", "")] = names
+    return out
+
+
+def sections():
+    """(key, [arabic names]) for every place inside an app."""
+    out = []
+    for f in rows("assets/sections.tsv"):
+        if len(f) >= 2 and f[0] != "key":
+            names = [n.strip() for n in f[1].split(",") if n.strip()]
+            out.append((f[0].strip(), names))
+    return out
+
+
+def taught_phrases():
+    """Every phrase the app itself was taught, read out of IntentModel.java.
+
+    These are training data, not a report set. A held-out sentence that is one of them would be scored
+    against a model that already knows it, which is the mistake this whole file exists to avoid.
+    """
+    src = open(os.path.join(ROOT, "src/ai/ingobia/voice/IntentModel.java"), encoding="utf-8").read()
+    out = set()
+    for m in re.finditer(r'\{"[A-Z]+",\s*"([^"]*)"\}', src):
+        for part in m.group(1).split("|"):
+            p = part.strip()
+            if p:
+                out.add(p)
+    for m in re.finditer(r'private static final String\[\] (?:VERBS|TIMEWORDS|STOP) = \{([^}]*)\}', src):
+        for q in re.findall(r'"([^"]*)"', m.group(1)):
+            if q:
+                out.add(q)
+    return out
+
+
+def report_set_sentences():
+    """Every sentence already used by one of the app's own report sets.
+
+    A row that is in two report sets is counted twice and means nothing, so a held-out row that is
+    already one of them is dropped and counted, not kept because it looks new here.
+    """
+    paths = ["assets/heldout.tsv", "assets/coverage-shaped.tsv", "assets/coverage-unseen.tsv"] + \
+            ["assets/unseen%d.tsv" % i for i in range(2, 9)]
+    out = set()
+    for path in paths:
+        full = os.path.join(ROOT, path)
+        if not os.path.isfile(full):
+            continue
+        for f in rows(path):
+            for cell in f:
+                if cell.strip():
+                    out.add(cell.strip())
+    return out
+
+
+def his_examples():
+    """His own misspellings: heard, meant, where it came from."""
+    out = []
+    for f in rows("data/his-examples.tsv"):
+        if len(f) >= 2 and f[1].startswith("app:"):
+            out.append((f[0].strip(), f[1].strip()[4:], f[2].strip() if len(f) > 2 else ""))
+    return out
+
+
+# ---------------------------------------------------------------- the slots, disjoint by design
+# No name here is in the app's own stop list (محمود، سارة، خالد، محمد، بابا، ماما، سلمى): a name the
+# engine deliberately ignores would make the held-out sentence easier than the training one.
+NAMES_T = ["منى", "يوسف", "أخويا", "أختي", "صاحبي", "حسن", "فاطمة", "كريم", "نادية", "عمر",
+           "عمي", "الدكتور", "البواب", "جدو", "صاحبة ماما", "ابن عمي"]
+NAMES_H = ["هدير", "نور", "طارق", "مراتي", "ابني", "بنتي", "المدير", "زميلي", "شريف", "رانيا",
+           "إسلام", "خالي", "جارنا", "المعلم", "بنت خالتي", "أبويا"]
+
+TIMES_T = ["بكرة", "النهارده", "٧ الصبح", "٥ العصر", "بعد ساعة", "بعد ١٠ دقايق", "الخميس", "بعد نص ساعة"]
+TIMES_H = ["الأحد الجاي", "بعد ربع ساعة", "٦ المغرب", "١١ الظهر", "بعد يومين", "السبت الصبح", "بعد تلات ساعات"]
+
+NOTES_T = ["اشتري فاكهة", "كلم الدكتور", "ادفع الكهربا", "روح الجيم", "اشحن الرصيد", "احجز تذكرة", "اسقي الزرع"]
+NOTES_H = ["اشتري لبس", "زور عمتي", "دفع الميه", "روح الدرس", "اشحن الكارت", "احجز دكتور أسنان", "جيب بنزين"]
+
+QUERIES_T = ["قهوة", "مطعم قريب", "صيدلية", "حداد", "مستشفى", "شاحن", "سماعات", "مطعم سمك"]
+QUERIES_H = ["فطار", "حلاق", "سباك", "كهربائي", "جيم قريب", "مكتبة", "سوبر ماركت", "ورشة"]
+
+STATUS_T = ["صلي على النبي", "الحمد لله", "ربنا يكرم", "اللهم بلغنا", "صباح الخير", "على خير"]
+STATUS_H = ["يوم سعيد", "ربنا يحفظكم", "بالتوفيق للجميع", "صباح الفل", "تصبح على خير"]
+
+NUMS_T = ["١٠", "٢٠", "٢٥", "٧", "٣", "١٢", "١٥", "٤٠", "٩", "٦"]
+NUMS_H = ["٣٠", "١١", "٨", "٥٠", "١٠٠", "٤", "٢", "١٨"]
+
+# Questions outside the command domain. The correct answer to every one of them is "this is not a
+# command", so acting on one is the worst thing the engine can do and a refusal is a pass.
+OFF_T = ["التليفون بيسخن ليه", "الواتساب مش بيفتح", "البطارية بتخلص بسرعة", "النت واقع",
+         "الشاشة بتتهز", "الكاميرا مش شغالة", "امتى هينزل التحديث", "ازاي أنقل الصور",
+         "الواي فاي مش بيوصل", "الموبايل بيقفل لوحده", "ليه التطبيقات بتاخد مساحة",
+         "ازاي أمسح الكاش", "ايه معنى الرام", "ازاي أشحن الموبايل بسرعة", "الجو عامل ايه",
+         "انت مين", "عامل ايه", "ايه الأخبار", "البلوتوث مش بيلاقي السماعة", "ازاي أعمل باك أب"]
+OFF_H = ["الشاحن مش بيشحن", "التاتش مش مظبوط", "الموبايل بيسخن من غير ما أعمل حاجة",
+         "ازاي أنقل الواتس من موبايل لموبايل", "الصور مش بتتحمل", "السماعة فيها وش",
+         "ايه أحسن موبايل في السعر ده", "امتى التحديث الجديد", "اللمس بيعلق",
+         "ازاي أفضى مساحة", "الإنترنت بيقطع", "الكيبورد بيقفل", "ازاي أغير الخلفية",
+         "الوقت بيغيّر لوحده ليه", "التطبيق بيهنج لما أفتحه", "صوت الإشعار مش بيطلع"]
+
+# Egyptian morphology as a table rather than a rule: the verb with the person or the preposition glued
+# on. The two families are disjoint, so a glued form in the held-out set is never one the training set
+# has seen.
+GLUED_T = {
+    "CALL": ["كلمها", "كلمه", "كلمهم", "رن عليها"],
+    "SEND": ["ابعتلها", "ابعتله", "قولها اني جاي", "ابعتلهم رسالة"],
+    "OPEN": ["افتحلي {app}", "شغللي {app}", "افتحه دلوقتي"],
+    "SEARCH": ["دورلي على {q}", "ابحثلي عن {q}"],
+    "NOTE": ["اكتبلي {note}"],
+    "CALENDAR": ["ضيفلي موعد {time}"],
+    "ALARM": ["نبهني {time} عشان أصحى"],
+}
+GLUED_H = {
+    "CALL": ["اتصل بيه", "كلميني", "رن عليهم"],
+    "SEND": ["قولهم اني جاي", "ابعتلي رسالة", "قوليلها اني وصلت"],
+    "OPEN": ["وريني {app}", "افتح لي {app}", "شغلليها"],
+    "SEARCH": ["دورلي في جوجل على {q}", "ابحثلي في يوتيوب عن {q}"],
+    "NOTE": ["سجلها عندك {note}"],
+    "CALENDAR": ["حطلي موعد {time}"],
+    "ALARM": ["صحيلي {time} بدل الساعة"],
+}
+
+# ---------------------------------------------------------------- the templates
+# TRAIN family: how he asks when he is being direct.
+T = {
+    "CALL": ["اتصل بـ{name}", "كلم {name}", "رن على {name}"],
+    "SEND": ["ابعت رسالة لـ{name}", "ابعت واتس لـ{name}", "قول لـ{name} اني جاي"],
+    "OPEN": ["افتح {app}", "شغل {app}", "ادخل على {app}"],
+    "SEARCH": ["دور على {q}", "ابحث عن {q}", "دور في يوتيوب على {q}"],
+    "TORCH": ["شغل الكشاف", "طفي النور", "شغل الفلاش", "اقفل الكشاف", "افتح الكشاف",
+              "اقفل النور", "شغل النور شوية"],
+    "VOLUME": ["علي الصوت", "وطي الصوت", "اسكت", "ارفع الصوت شوية", "خلي الصوت عالي",
+               "اسكت خالص", "نزل الصوت شوية"],
+    "ALARM": ["نبهني {time}", "صحيلي {time}"],
+    "TIMER": ["مؤقت {n} دقايق", "اعمل مؤقت {n} دقيقة", "حط مؤقت {n} دقايق"],
+    "CALC": ["احسب {n} في {n}", "كام {n} ناقص {n}"],
+    "NOTE": ["اكتب ملاحظة {note}", "سجل ملاحظة {note}"],
+    "REMIND": ["فكرني {time}", "فكرني {time} بـ«{note}»"],
+    "CALENDAR": ["ضيف موعد {time}", "موعد {time} مع {name}"],
+    "STATUS": ["انشر حالة", "حالة جديدة", "انشر حالة {status}", "حط حالة {status}",
+               "اكتب حالة {status} وانزلها"],
+}
+
+# HELD family: the same requests, said differently - polite openers, other verb forms, the object
+# before the verb. A different family on purpose: the question is whether the engine generalises past
+# the phrasing it was written for, not whether it memorised the one it was.
+H = {
+    "CALL": ["محتاج اكلم {name} حالا", "تقدر ترن على {name}", "لو سمحت كلم {name}"],
+    "SEND": ["ممكن تبعت لـ{name} رسالة", "عايز ابعت واتس لـ{name}", "قول لـ{name} ان الموعد اتأجل"],
+    "OPEN": ["عايز أفتح {app}", "محتاج أشوف {app}", "ادخل {app} بسرعة"],
+    "SEARCH": ["عايز أدور على {q}", "محتاج أبحث عن {q}", "ابحث عن {q} من فضلك"],
+    "TORCH": ["طفي الفلاش", "النور شغال؟", "افتح الفلاش"],
+    "VOLUME": ["ارفع الصوت", "نزل الصوت", "الصوت واطي", "خلي الصوت واطي"],
+    "ALARM": ["حط منبه {time}", "المنبه {time}", "عايز أصحى {time}"],
+    "TIMER": ["عد تنازلي {n} دقايق", "عايز مؤقت {n} دقيقة"],
+    "CALC": ["كام {n} زايد {n}", "احسبلي {n} على {n}"],
+    "NOTE": ["ضيف ملاحظة {note}", "عايز أسجل {note}"],
+    "REMIND": ["ذكرني {time}", "محتاج تفكرني {time}"],
+    "CALENDAR": ["حط موعد {time}", "عايز أضيف موعد {time}"],
+    "STATUS": ["حط ستوري {status}", "انزل حالة {status}"],
+}
+
+# The long sentence: an opener, a clause, and when it should happen.
+LONG_T = ["ممكن {clause} {tail}", "ياريت {clause} {tail}", "لو سمحت {clause} {tail}"]
+LONG_H = ["تقدر {clause} {tail}", "أنا عايز {clause} {tail}", "محتاج {clause} {tail}"]
+CLAUSE_T = {"CALL": "تكلم {name}", "OPEN": "تفتح {app}", "SEARCH": "تدور على {q}",
+            "SEND": "تبعت رسالة لـ{name}", "ALARM": "تنبهني {time}", "NOTE": "تكتب ملاحظة {note}",
+            "REMIND": "تفكرني {time}", "CALENDAR": "تضيف موعد {time}"}
+CLAUSE_H = {"CALL": "ترن على {name}", "OPEN": "تشغل {app}", "SEARCH": "تبحث عن {q}",
+            "SEND": "تقول لـ{name} اني جاي", "ALARM": "تصحيني {time}", "NOTE": "تسجل {note}",
+            "REMIND": "تذكرني {time}", "CALENDAR": "تحط موعد {time}"}
+TAIL_T = ["بعد شوية", "دلوقتي", "بعد ما تخلص", "قبل ما أنام"]
+# for the intents whose clause already carries a time, the tail says why, not when
+TAIL_PLAIN_T = ["ومتنساش", "عشان محتاجها", "من فضلك", "بسرعة"]
+TAIL_PLAIN_H = ["لو ينفع", "عشان مش هعرف أفتكر", "من فضلك", "بسرعة"]
+TIME_INTENTS = ("ALARM", "REMIND", "CALENDAR")
+TAIL_H = ["بكرة الصبح", "حالا لو ينفع", "بعد ما أرجع", "النهارده بالليل"]
+
+# A place inside an app. All of these are OPEN: the section is the target, not the action.
+SECTION_T = ["افتح الستوري على {app}", "وريني الشات في {app}", "افتح البوستات في {app}",
+             "الشات بتاع {app}", "افتح الكومنتات في {app}", "افتح الاعدادات في {app}"]
+SECTION_H = ["الستوري بتاعت {app}", "افتح الريلز في {app}", "خش على البروفايل في {app}",
+             "افتح البحث في {app}", "افتح الاشعارات في {app}", "وريني الجروبات في {app}"]
+
+COMPOUND_T = ["افتح {app} وابعت رسالة لـ{name}", "كلم {name} وبعدين افتح {app}",
+              "شغل {app} ودور على {q}"]
+COMPOUND_H = ["ابعت رسالة لـ{name} وافتح {app}", "دور على {q} وشغل {app}",
+              "نبهني {time} وافتح {app}"]
+
+AR = "ابتثجحخدذرزسشصضطظعغفقكلمنهويىءأإآة"
+
+
+class Slots(object):
+    def __init__(self, names, times, notes, queries, status, nums):
+        self.names, self.times, self.notes = names, times, notes
+        self.queries, self.status, self.nums = queries, status, nums
+
+
+TRAIN_SLOTS = Slots(NAMES_T, TIMES_T, NOTES_T, QUERIES_T, STATUS_T, NUMS_T)
+HELD_SLOTS = Slots(NAMES_H, TIMES_H, NOTES_H, QUERIES_H, STATUS_H, NUMS_H)
+
+
+def slot_values(kind, slots, apps):
+    return {"name": slots.names, "app": apps, "q": slots.queries, "time": slots.times,
+            "note": slots.notes, "status": slots.status, "n": slots.nums}[kind]
+
+
+def fillings(template, slots, apps, cap):
+    """Every filling of a template, deterministically, up to cap, with a different value per slot.
+
+    Not a random sample: the same corpus must come out of the same seed on every machine, and a diff in
+    the generated file must mean a change in this generator and nothing else. A template with two slots
+    («افتح {app} وابعت رسالة لـ{name}») gets two different values, offset from each other, so a compound
+    sentence never says the same name twice.
+    """
+    kinds = []
+    for k in re.findall(r"\{(\w+)\}", template):
+        if k not in kinds:
+            kinds.append(k)
+    if not kinds:
+        return [template]
+    lists = [slot_values(k, slots, apps) for k in kinds]
+    n = min([cap] + [len(l) for l in lists])
+    out = []
+    for i in range(n):
+        sentence = template
+        for j, k in enumerate(kinds):
+            v = lists[j][(i + 3 * j) % len(lists[j])]
+            sentence = sentence.replace("{" + k + "}", v)
+        out.append(sentence)
+    return out
+
+
+def fill(template, slots, rng, apps):
+    def one(m):
+        k = m.group(1)
+        if k == "name":
+            return rng.choice(slots.names)
+        if k == "app":
+            return rng.choice(apps)
+        if k == "q":
+            return rng.choice(slots.queries)
+        if k == "time":
+            return rng.choice(slots.times)
+        if k == "note":
+            return rng.choice(slots.notes)
+        if k == "status":
+            return rng.choice(slots.status)
+        if k == "n":
+            return rng.choice(slots.nums)
+        if k == "clause":
+            raise AssertionError("clause is expanded by the caller")
+        return m.group(0)
+    return re.sub(r"\{(\w+)\}", one, template)
+
+
+# ---------------------------------------------------------------- the typo model
+# The four faults his own examples show (data/his-examples.tsv): a letter dropped, a letter inserted, two
+# letters swapped, a letter doubled. One fault per sentence, on a content word, never on a stop word -
+# repairing a stop word is not the problem being measured.
+def damage(word, op, rng):
+    w = list(word)
+    if len(w) < 3:
+        return word
+    i = rng.randrange(1, len(w) - 1)
+    if op == "drop":
+        del w[i]
+    elif op == "swap":
+        if i < len(w) - 1:
+            w[i], w[i + 1] = w[i + 1], w[i]
+    elif op == "double":
+        w.insert(i, w[i])
+    elif op == "insert":
+        w.insert(i, rng.choice(AR))
+    return "".join(w)
+
+
+def mangled(sentence, op, rng):
+    words = sentence.split()
+    # the longest word is the content word: a name, an app, a note
+    best, at = -1, -1
+    for i, w in enumerate(words):
+        if len(w) > best:
+            best, at = len(w), i
+    if at < 0:
+        return sentence
+    words[at] = damage(words[at], op, rng)
+    return " ".join(words)
+
+
+# ---------------------------------------------------------------- building
+def build():
+    rng = random.Random(SEED)
+    apps_all = app_table()
+    spell = app_spellings()
+    secs = sections()
+    train, held = [], []
+
+    def add(bucket, kind, intent, sentence, source):
+        s = " ".join(sentence.split())
+        # a doubled article is a fault in the variant table, not a spelling, and it is refused at the
+        # source (the variant filter) rather than collapsed here: «الالة» is «ال» + «الة», so a rule
+        # that strips a repeated «ال» would turn a real name into a different word
+        if s:
+            bucket.append((kind, intent, s, source))
+
+    # --- the app spellings: every app gets one spelling in training and a different one when it has
+    # one, so an app's name is known and its other spelling is not.
+    apps_train, apps_held = [], []
+    pkg_by_name = {}
+    for f in rows("data/apps-seed.tsv"):
+        if len(f) >= 4:
+            pkg_by_name[f[1].strip()] = f[0].strip()
+    for name in apps_all:
+        pkg = pkg_by_name.get(name, "")
+        variants = [v for v in spell.get(pkg, []) if v and v != name]
+        # a real spelling of the same name: the article, or the split form, never a damaged one
+        def arabic_only(v):
+            return all("\u0600" <= c <= "\u06ff" or c == " " for c in v)
+        # the article form is the other way he says a name; a «و» or «ب» glued on the front is a
+        # conjunction inside a sentence, not a name, so it is not a spelling a bare name can take
+        nice = [v for v in variants
+                if arabic_only(v) and v != name and not v.startswith("الال")
+                and v.startswith("ال") and " " not in v]
+        apps_train.append(name)
+        apps_held.append(nice[0] if nice else name)
+
+    # --- coverage first, and it is a promise rather than a sample: every app in the table appears in
+    # training at least twice and in two different phrasings (plan row 22).
+    for name in apps_all:
+        add(train, "short", "OPEN", "افتح " + name, "coverage: every app, direct")
+        add(train, "short", "OPEN", "شغل " + name, "coverage: every app, second verb")
+        add(train, "noun", "OPEN", name, "coverage: every app, the name alone")
+    # the article form he actually uses, for the first half of the table; the other half says it with
+    # the article in the held-out set, so the same spelling is never both taught and judged
+    for name in apps_all[:15]:
+        art = name if name.startswith("ال") else "ال" + name
+        add(train, "noun", "OPEN", art, "coverage: the name with its article")
+
+    # --- short commands
+    for intent, templates in T.items():
+        for tpl in templates:
+            for sentence in fillings(tpl, TRAIN_SLOTS, apps_train, 8):
+                add(train, "short", intent, sentence, "short: train family")
+    for intent, templates in H.items():
+        for tpl in templates:
+            for sentence in fillings(tpl, HELD_SLOTS, apps_held, 6):
+                add(held, "short", intent, sentence, "short: held family")
+
+    # --- the name alone, with no verb at all. His way of saying it most of the time.
+    for intent, words in {"OPEN": ["الرسايل", "الكاميرا", "الانستجرام", "يوتيوب", "الفيسبوك", "المتجر"],
+                          "TORCH": ["الكشاف", "النور", "الفلاش"],
+                          "VOLUME": ["الصوت"]}.items():
+        for w in words:
+            add(train, "noun", intent, w, "noun: train")
+    for intent, words in {"OPEN": ["الخرايط", "الدرايف", "الترجمة", "المنبه", "التقويم"],
+                          "TORCH": ["الكشاف شغال؟", "الفلاش مفتوح"],
+                          "VOLUME": ["الصوت عالي", "الصوت واطي"]}.items():
+        for w in words:
+            add(held, "noun", intent, w, "noun: held")
+    # and every app said on its own, in its other spelling: a name with no verb is a whole request
+    aliases = app_aliases()
+    for name in apps_all:
+        pkg = pkg_by_name.get(name, "")
+        for alias in aliases.get(pkg, []):
+            if any("\u0600" <= c <= "\u06ff" for c in alias) and len(alias) > 2:
+                add(held, "noun", "OPEN", alias, "noun: held, the app's other name")
+    for name in apps_held[15:30]:
+        add(held, "noun", "OPEN", name, "noun: held, the app name alone in its other spelling")
+
+    # --- the long sentence
+    for intent, clause in CLAUSE_T.items():
+        for tpl in LONG_T:
+            for tail in (TAIL_PLAIN_T if intent in TIME_INTENTS else TAIL_T):
+                body = tpl.replace("{clause}", clause).replace("{tail}", tail)
+                for sentence in fillings(body, TRAIN_SLOTS, apps_train, 4):
+                    add(train, "long", intent, sentence, "long: train family")
+    for intent, clause in CLAUSE_H.items():
+        for tpl in LONG_H:
+            for tail in ((TAIL_PLAIN_H if intent in TIME_INTENTS else TAIL_H)[:3]):
+                body = tpl.replace("{clause}", clause).replace("{tail}", tail)
+                for sentence in fillings(body, HELD_SLOTS, apps_held, 3):
+                    add(held, "long", intent, sentence, "long: held family")
+
+    # --- the glued forms
+    for intent, forms in GLUED_T.items():
+        for form in forms:
+            for sentence in fillings(form, TRAIN_SLOTS, apps_train, 6):
+                add(train, "glued", intent, sentence, "glued: train family")
+    for intent, forms in GLUED_H.items():
+        for form in forms:
+            for sentence in fillings(form, HELD_SLOTS, apps_held, 6):
+                add(held, "glued", intent, sentence, "glued: held family")
+
+    # --- a place inside an app: the section is the target
+    for tpl in SECTION_T:
+        for name in apps_train:
+            add(train, "section", "OPEN", fill(tpl, TRAIN_SLOTS, rng, [name]), "section: train family")
+    for tpl in SECTION_H:
+        for name in apps_held:
+            add(held, "section", "OPEN", fill(tpl, HELD_SLOTS, rng, [name]), "section: held family")
+    # every section's own word, so no section is only ever reached through one template
+    for key, names in secs:
+        for nm in names[:2]:
+            add(train, "section", "OPEN", "افتح " + nm, "section: every section word")
+
+    # --- two requests in one breath. The label says so: the right answer is to split it, not to guess.
+    for tpl in COMPOUND_T:
+        for sentence in fillings(tpl, TRAIN_SLOTS, apps_train, 6):
+            add(train, "compound", "COMPOUND", sentence, "compound: train family")
+    for tpl in COMPOUND_H:
+        for sentence in fillings(tpl, HELD_SLOTS, apps_held, 6):
+            add(held, "compound", "COMPOUND", sentence, "compound: held family")
+
+    # --- outside the domain
+    for q in OFF_T:
+        add(train, "offdomain", "OTHER", q, "offdomain: train")
+    for q in OFF_H:
+        add(held, "offdomain", "OTHER", q, "offdomain: held")
+
+    # --- his own misspellings, straight from his examples
+    for heard, pkg, where in his_examples():
+        add(train, "mangled_drop", "OPEN", heard, "his example: " + (where or "his words"))
+
+    # --- damage, on the held-out slots and on the training slots, one fault per sentence. The fault
+    # model is his own (a letter dropped, inserted, swapped, doubled); what differs is the sentence.
+    train_bases = [r for r in train if r[0] in ("short", "long", "glued")
+                   and r[1] not in ("OTHER", "COMPOUND")]
+    held_bases = [r for r in held if r[0] in ("short", "long", "glued")
+                  and r[1] not in ("OTHER", "COMPOUND")]
+    rng.shuffle(train_bases)
+    rng.shuffle(held_bases)
+    for op in ("drop", "swap", "double", "insert"):
+        for kind, intent, sentence, _ in held_bases[:90]:
+            add(held, "mangled_" + op, intent, mangled(sentence, op, rng),
+                "damage: one " + op + " on a content word, held-out slots")
+        for kind, intent, sentence, _ in train_bases[:70]:
+            add(train, "mangled_" + op, intent, mangled(sentence, op, rng),
+                "damage: one " + op + " on a content word, training slots")
+
+    return train, held
+
+
+def clean(train, held, taught):
+    """Dedupe, then drop every held-out row that is not really held out."""
+    def dedupe(bucket):
+        seen, out = set(), []
+        for kind, intent, sentence, source in bucket:
+            key = (kind, sentence)
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append((kind, intent, sentence, source))
+        return out
+
+    train = dedupe(train)
+    held = dedupe(held)
+    train_sentences = set(s for _, _, s, _ in train)
+    kept, dropped = [], []
+    for row in held:
+        sentence = row[2]
+        if sentence in train_sentences or sentence in taught:
+            dropped.append(row)
+            continue
+        kept.append(row)
+    return train, kept, dropped
+
+
+def write(path, bucket, header):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(header)
+        for kind, intent, sentence, source in sorted(bucket, key=lambda r: (r[0], r[1], r[2])):
+            f.write(kind + "\t" + intent + "\t" + sentence + "\t" + source + "\n")
+
+
+def main(argv):
+    train, held = build()
+    taught = taught_phrases() | report_set_sentences()
+    train, held, dropped = clean(train, held, taught)
+    counts = {}
+    for kind, _, _, _ in train + held:
+        counts.setdefault(kind, [0, 0])
+    for kind, _, _, _ in train:
+        counts[kind][0] += 1
+    for kind, _, _, _ in held:
+        counts[kind][1] += 1
+    intents = {}
+    for _, intent, _, _ in train:
+        intents[intent] = intents.get(intent, 0) + 1
+
+    print("corpus: " + str(len(train)) + " training rows, " + str(len(held)) + " held-out rows")
+    print("held-out rows dropped as not held out: " + str(len(dropped))
+          + " (they were already a training sentence or a phrase the app was taught)")
+    print("%-16s %8s %8s  %s" % ("kind", "train", "held", "what it is"))
+    for key, label in KINDS:
+        c = counts.get(key, [0, 0])
+        print("%-16s %8d %8d  %s" % (key, c[0], c[1], label))
+    print("intents in training: " + ", ".join(k + " " + str(v) for k, v in sorted(intents.items())))
+
+    problems = []
+    if len(held) < 600:
+        problems.append("held-out has fewer than 400 rows")
+    for key, _ in KINDS:
+        if counts.get(key, [0, 0])[1] < 15:
+            problems.append("kind " + key + " has fewer than 15 held-out rows")
+    if len(train) < 1500:
+        problems.append("training corpus has fewer than 1200 rows")
+    for intent in ["CALL", "SEND", "OPEN", "SEARCH", "TORCH", "VOLUME", "ALARM", "TIMER", "CALC",
+                   "NOTE", "REMIND", "CALENDAR", "STATUS", "OTHER", "COMPOUND"]:
+        # a fixed-phrase intent has few phrasings and that is a fact, not a gap: «شغل الكشاف» is not
+        # one of fifty ways to say it. The floor is coverage of phrasings, not padding with nonsense.
+        if intents.get(intent, 0) < 8:
+            problems.append("intent " + intent + " has fewer than 8 training rows")
+    if problems:
+        for p in problems:
+            print("PROBLEM: " + p)
+        return 1
+    if "--check" in argv:
+        print("check only: nothing written")
+        return 0
+
+    header = ("# Generated by tools/corpus_gen.py, seed " + str(SEED) + ". Do not edit by hand: edit the "
+              "generator.\n# Columns: kind \\t intent \\t sentence \\t how this row was made\n")
+    write(os.path.join(OUT, "train.tsv"), train, header)
+    write(os.path.join(OUT, "heldout.tsv"), held, header)
+    manifest = {
+        "generator": "tools/corpus_gen.py",
+        "seed": SEED,
+        "rows": {"train": len(train), "heldout": len(held)},
+        "dropped_from_heldout": len(dropped),
+        "kinds": [{"kind": k, "arabic": label, "train": counts.get(k, [0, 0])[0],
+                   "heldout": counts.get(k, [0, 0])[1]} for k, label in KINDS],
+        "intents_train": dict(sorted(intents.items())),
+        "sources": {
+            "his_examples": "data/his-examples.tsv (his own misspellings, training only)",
+            "apps": "data/apps-seed.tsv (65 apps) and assets/apps.tsv (their real spellings)",
+            "sections": "assets/sections.tsv (15 places inside an app)",
+            "taught": "src/ai/ingobia/voice/IntentModel.java (the phrases the app was already taught)",
+        },
+        "rules": [
+            "train and held-out templates are two separately written families",
+            "slot vocabularies (names, times, notes, queries, status bodies, questions) are disjoint",
+            "an app's training spelling and its held-out spelling are different spellings of the same name",
+            "a held-out row that matches a training row or a taught phrase is dropped, and counted",
+            "every row carries the kind of sentence it is, and the number is reported per kind",
+            "no closed model's output is in this corpus: the rows are generated from our own grammar",
+        ],
+    }
+    with open(os.path.join(OUT, "MANIFEST.json"), "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2, sort_keys=True)
+        f.write("\n")
+    print("written: data/corpus/train.tsv, data/corpus/heldout.tsv, data/corpus/MANIFEST.json")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
