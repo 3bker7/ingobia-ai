@@ -1,0 +1,60 @@
+# Two brains, one set of hands
+
+The owner's rule, 12 December 2026, in his words:
+
+> الاولوية بيستخدم موديل الي احنا مدربية لو عايز بقا يستخدم api زي Gemini بيتحول العقل الى جميني بعيد ال
+> موديل انجوبيا بتاعنا بس بياخد نفس القدرات الحركية ف تليفون
+
+Read as four checkable sentences:
+
+1. The default brain is our own trained model, on the phone, with no network.
+2. A cloud brain (Gemini or another API) is an option, and our model stays installed when it is on.
+3. Whichever brain answers, the phone's hands are the same: the same commands, the same actions, the same
+   code path. A cloud brain may not reach an action the local one cannot, and may not skip a confirmation.
+4. Turning it back, or losing the network, returns to the local brain with nothing to set up again.
+5. The app says which brain answered.
+
+This file records what the code does today against each of those, so the gap cannot be lost between rows.
+
+## Where the brain is chosen
+
+`Route.pick(switchedOn, keySaved, online)` returns `Route.LOCAL` or `Route.CLOUD`. It is the only place the
+choice is made, and it needs all three facts: his switch, a saved key, and a live network. Any one of them
+missing means local. `test/CloudOffTest` holds the truth table.
+
+## Where each brain's answer goes
+
+Local brain: `BrainRun.ask` → `Brain` (our model through `TrainedPath`) → `Plan` of `Action`s →
+`PlanRun`. One step that `Brain.needsConfirm(verb)` says is harmless runs directly; anything else goes to the
+`PlanRun.show` confirmation screen, and `ConfirmPlan` is what calls `PlanRun.run`.
+
+Cloud brain: `RouteAsk` → `RoutePlan` (a list of `RoutePlan.Step`: a view id, a role, a cell, and what the
+screen is expected to show) → the `ConfirmRoute` screen → `svc.tapIn(...)` → `RouteTap` / `RouteGate`.
+
+Shared, and this is the part that already satisfies sentence 3 for commands:
+
+- The confirmation is decided by the verb alone. `Brain.needsConfirm` takes one argument, a verb, and cannot
+  see which brain produced it.
+- There is one executor per kind of action. `PlanRun.run` is called from exactly two places, `ConfirmPlan`
+  (his press) and `BrainRun` (a single step that needs no confirmation). `tapIn` is called from exactly one
+  place, `ConfirmRoute`, after his press.
+- `Route.line(path, provider)` puts «فهمت محلي» or «فهمت بالموديل (اسم المزوّد)» on the screen, so sentence 5
+  is already true, in his language, on both paths.
+
+## The gap, stated plainly
+
+The two brains do not produce the same *kind* of action. The local brain produces commands (`Action`:
+CALL, OPEN, STATUS, SEND, PUBLISH_POST, SEARCH, ASK, SAY). Only the cloud brain produces a tap route, so
+with no model and no key the app cannot plan taps inside an app at all: `RouteAsk` answers «مفيش موديل متظبط»
+or «مفيش مفتاح».
+
+So today a cloud brain does reach a hand the local brain cannot: tapping through a screen it has not walked
+before. That is what sentence 3 forbids, and it is the defect to fix.
+
+The pieces of the local answer are already in the tree and wired to nothing: `Navigate.next(AppMap, pkg,
+signature, wanted, said)` decides the next tap from the map the app built (`MapBuild`, `Walk` are in use;
+`Navigate`, `Paths`, `Registry` have no caller). Wiring them means the phone can plan a route it has walked
+before with no model, and a model is needed only for a screen it has never seen.
+
+Until that lands, the honest description of the app is: one set of hands for commands under either brain, and
+tapping only with a model. The plan row says the same thing in his words.
