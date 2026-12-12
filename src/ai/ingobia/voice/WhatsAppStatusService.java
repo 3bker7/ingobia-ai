@@ -166,6 +166,23 @@ public class WhatsAppStatusService extends AccessibilityService {
 
     private volatile boolean moneyFront = false;
 
+    /** The one send for this confirmation. See SendOnce: a second press finds this, not a second send. */
+    private SendOnce sendOnce;
+
+    private static final String PREF_SEND_KEY = "send_once_key";
+    private static final String PREF_SEND_STATE = "send_once_state";
+
+    private void saveSendOnce() {
+        try {
+            getSharedPreferences("ingobia", MODE_PRIVATE).edit()
+                    .putString(PREF_SEND_KEY, sendOnce == null ? "" : sendOnce.id())
+                    .putInt(PREF_SEND_STATE, sendOnce == null ? -1 : sendOnce.state())
+                    .commit();
+        } catch (Throwable t) {
+            SafeLog.add("SEND", "PERSIST_FAILED", t.getClass().getSimpleName());
+        }
+    }
+
     /** True while the explorer is running: the watch list is wide only for that long (SEC-2). */
     private static boolean watchWide = false;
 
@@ -359,6 +376,24 @@ public class WhatsAppStatusService extends AccessibilityService {
         body = text == null ? "" : text;
         chatNumber = number == null ? "" : number;
         chatName = name == null ? "" : name;
+        // exactly once: the record for this confirmation is looked up, and a record that already left READY
+        // refuses here rather than racing a second send. A record written before the process died comes back
+        // as UNKNOWN, which asks him instead of sending again.
+        String sendKey = chatNumber + "|" + chatName + "|" + body;
+        android.content.SharedPreferences sp = getSharedPreferences("ingobia", MODE_PRIVATE);
+        String savedKey = sp.getString(PREF_SEND_KEY, "");
+        int savedState = sp.getInt(PREF_SEND_STATE, -1);
+        sendOnce = SendOnce.forConfirmation(sendKey);
+        if (savedKey.length() > 0 && savedKey.equals(sendKey) && savedState >= 0) {
+            sendOnce = SendOnce.restore(sendKey, sendKey + "|" + savedState, System.currentTimeMillis());
+        }
+        if (sendOnce.begin(System.currentTimeMillis()) == SendOnce.REFUSED) {
+            int st = sendOnce.state();
+            SafeLog.add("SEND", "REFUSED", sendOnce.code());
+            if (cb != null) cb.onDone(false, SendOnce.said(st));
+            return;
+        }
+        saveSendOnce();
         callback = cb;
         messageMode = true;
         running = true;
@@ -486,11 +521,15 @@ public class WhatsAppStatusService extends AccessibilityService {
             AccessibilityNodeInfo field = findEditText(root);
             if (sent) {
                 if (field == null || field.getText() == null || String.valueOf(field.getText()).trim().length() == 0) {
+                    if (sendOnce != null) { sendOnce.sent(); saveSendOnce(); }
                     finish(true, "SENT");
                     return;
                 }
                 if (System.currentTimeMillis() - sentAt > 6000L) {
-                    finish(false, "TYPED");
+                    // pressed, and the box still holds the text after six seconds: it may or may not have gone.
+                    // That is UNKNOWN, never FAILED, and it is never retried on its own (the duplicate rule)
+                    if (sendOnce != null) { sendOnce.timedOut(); saveSendOnce(); }
+                    finish(false, SendOnce.SAID_UNKNOWN);
                     return;
                 }
                 busy = false;
@@ -545,8 +584,11 @@ public class WhatsAppStatusService extends AccessibilityService {
                 if (send != null && click(send)) {
                     sent = true;
                     sentAt = System.currentTimeMillis();
+                    saveSendOnce();
                     note("دست إرسال");
                 } else if (System.currentTimeMillis() - typedAt > 6000L) {
+                    // nothing was pressed, so this one provably never left the phone
+                    if (sendOnce != null) { sendOnce.failedBeforePress(); saveSendOnce(); }
                     finish(false, "NOBUTTON");
                     return;
                 }
@@ -554,7 +596,11 @@ public class WhatsAppStatusService extends AccessibilityService {
                 handler.postDelayed(tick, 600);
                 return;
             }
-            if (typed) { finish(false, "TYPED"); return; }
+            if (typed) {
+                if (sendOnce != null) { sendOnce.failedBeforePress(); saveSendOnce(); }
+                finish(false, "TYPED");
+                return;
+            }
             busy = false;
             handler.postDelayed(tick, 500);
         } catch (Throwable t) {
