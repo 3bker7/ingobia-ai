@@ -1,3 +1,4 @@
+// not a suite test: a measurement: it prints accuracy on a set by hand, asserts nothing
 import ai.ingobia.voice.Corrector;
 import ai.ingobia.voice.IngobiaModel;
 import ai.ingobia.voice.TextEngine;

@@ -1,3 +1,4 @@
+// not a suite test: a probe: it measures memory by hand
 import org.vosk.LibVosk;
 import org.vosk.LogLevel;
 import org.vosk.Model;

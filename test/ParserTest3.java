@@ -1,3 +1,4 @@
+// not a suite test: prints the parse of names to read, asserts nothing
 import ai.ingobia.voice.Command;
 import ai.ingobia.voice.CommandParser;
 public class ParserTest3 {

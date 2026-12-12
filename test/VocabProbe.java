@@ -1,3 +1,4 @@
+// not a suite test: a probe: it prints what the vocabulary does, asserts nothing
 import org.vosk.LibVosk;
 import org.vosk.LogLevel;
 import org.vosk.Model;

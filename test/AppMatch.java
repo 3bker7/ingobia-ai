@@ -1,3 +1,4 @@
+// not a suite test: a helper the other tests call; it needs the compiled app and prints, it asserts nothing
 import ai.ingobia.voice.AppIndex;
 public class AppMatch {
     static int bad = 0;

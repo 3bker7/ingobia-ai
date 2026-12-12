@@ -1,3 +1,4 @@
+// not a suite test: a probe: it talks to a live endpoint and is run by hand
 import ai.ingobia.voice.Providers;
 
 import java.io.ByteArrayOutputStream;

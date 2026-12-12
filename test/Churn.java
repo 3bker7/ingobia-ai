@@ -1,3 +1,4 @@
+// not a suite test: a probe: it measures a churn number by hand, not in the suite
 import ai.ingobia.voice.TextEngine;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

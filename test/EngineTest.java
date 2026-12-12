@@ -1,3 +1,4 @@
+// not a suite test: a probe: it prints engine answers to read, asserts nothing
 import ai.ingobia.voice.Action;
 import ai.ingobia.voice.Diagnostics;
 import ai.ingobia.voice.Engine;

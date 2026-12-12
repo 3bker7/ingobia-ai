@@ -1,3 +1,4 @@
+// not a suite test: prints the parse of English sentences to read, asserts nothing
 import ai.ingobia.voice.Command;
 import ai.ingobia.voice.CommandParser;
 

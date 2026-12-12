@@ -62,7 +62,9 @@ public class WhatsAppStatusService extends AccessibilityService {
         live = this;
         // how long it has been up is a fact the report carries, and a stop is never silent
         Alive.start(System.currentTimeMillis());
-        // SEC-2: the service reads the two route apps and nothing else, unless the explorer is running
+        // SEC-2: a service that has just connected has no walk running, so it comes back narrow whatever the
+        // process before it left behind. The wide list used to survive a restart because the flag was static.
+        if (Wide.onConnected()) SafeLog.add("WATCH", "RESTART", "narrowed");
         applyWatchList();
         Trail.add(this, "خدمة الوصول اشتغلت — الساعة " + Alive.clock(System.currentTimeMillis()));
     }
@@ -75,6 +77,8 @@ public class WhatsAppStatusService extends AccessibilityService {
         // the one thing the app can do about it: say it, and leave one press to come back
         noticeStopped(now);
         if (live == this) live = null;
+        // a service that is going away is not walking anything, and the flag must not outlive it
+        Wide.narrow(Wide.GONE);
         running = false;
         handler.removeCallbacksAndMessages(null);
         try { worker.shutdownNow(); } catch (Throwable ignored) { }
@@ -210,12 +214,10 @@ public class WhatsAppStatusService extends AccessibilityService {
         }
     }
 
-    /** True while the explorer is running: the watch list is wide only for that long (SEC-2). */
-    private static boolean watchWide = false;
-
     /** Widens the service to every window while the explorer runs, and narrows it again when it stops. */
     public static void setExploring(boolean on) {
-        watchWide = on;
+        if (on) Wide.begin();
+        else Wide.narrow(Wide.STOPPED);
         WhatsAppStatusService s = instance();
         if (s == null) return;
         s.exploring = on;
@@ -227,9 +229,9 @@ public class WhatsAppStatusService extends AccessibilityService {
         try {
             android.accessibilityservice.AccessibilityServiceInfo info = getServiceInfo();
             if (info == null) return;
-            info.packageNames = WatchList.names(watchWide);
+            info.packageNames = WatchList.names(Wide.isWide());
             setServiceInfo(info);
-            Trail.add(this, WatchList.line(watchWide));
+            Trail.add(this, WatchList.line(Wide.isWide()));
         } catch (Throwable t) {
             SafeLog.add("WATCH", "FAILED", t.getClass().getSimpleName());
         }
@@ -870,10 +872,21 @@ public class WhatsAppStatusService extends AccessibilityService {
     public static void stopExplore() {
         WhatsAppStatusService s = live;
         if (s == null || !s.exploring) return;
-        s.exploring = false;
+        s.endExplore(Wide.STOPPED, "التعلم الذاتي اتوقف بأمر من المستخدم", "وقفت التعلم");
         s.handler.removeCallbacksAndMessages(null);
-        Notice.result("وقفت التعلم");
-        Trail.add(s, "التعلم الذاتي اتوقف بأمر من المستخدم");
+    }
+
+    /**
+     * The end of a walk, in one place. It narrows the service every time it is called, so no exit can leave the
+     * service reading every window: the list is the enforcement, and it goes back before anything else happens.
+     */
+    private void endExplore(String why, String trail, String said) {
+        exploring = false;
+        Wide.narrow(why);
+        applyWatchList();
+        SafeLog.add("WATCH", "NARROWED", why == null || why.length() == 0 ? "unknown" : why);
+        if (trail != null && trail.length() > 0) Trail.add(this, trail);
+        if (said != null && said.length() > 0) Notice.result(said);
     }
 
     /**
@@ -909,6 +922,20 @@ public class WhatsAppStatusService extends AccessibilityService {
 
     private void exploreTick(final String appName, final Callback cb) {
         if (!exploring) return;
+        try {
+            exploreTickBody(appName, cb);
+        } finally {
+            // the narrowing cannot be skipped: whatever ended the walk, the list goes back here, so a path that
+            // forgets to call endExplore still leaves the service inside WhatsApp
+            if (!exploring && Wide.isWide()) {
+                Wide.narrow(Wide.GONE);
+                applyWatchList();
+                SafeLog.add("WATCH", "NARROWED", "finally");
+            }
+        }
+    }
+
+    private void exploreTickBody(final String appName, final Callback cb) {
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null) {
             handler.postDelayed(new Runnable() { public void run() { exploreTick(appName, cb); } }, 400);
@@ -929,10 +956,9 @@ public class WhatsAppStatusService extends AccessibilityService {
         Explorer.Decision d = Explorer.next(exploreState, new Explorer.Frame(pkg, sig, gateNodes(root)),
                 exploreDest, explorePkg, false, System.currentTimeMillis());
         if (d.code == Explorer.STOP) {
-            exploring = false;
-            Notice.result(Explorer.finishLine(exploreState.taps, false) + " — " + d.say);
+            endExplore(Wide.STOP_DECISION, "التعلم الذاتي وقف: " + d.code_en + " — " + d.say,
+                    Explorer.finishLine(exploreState.taps, false) + " — " + d.say);
             Speak.say(this, Explorer.finishLine(exploreState.taps, false));
-            Trail.add(this, "التعلم الذاتي وقف: " + d.code_en + " — " + d.say);
             cb.onDone(false, d.say);
             return;
         }
@@ -942,9 +968,8 @@ public class WhatsAppStatusService extends AccessibilityService {
         }
         AccessibilityNodeInfo target = findForPress(root, d.node);
         if (target == null) {
-            exploring = false;
-            Notice.result("وقفت التعلم: الزرار مش موجود دلوقتي");
-            Trail.add(this, "التعلم الذاتي: الزرار مش موجود — " + d.node.id);
+            endExplore(Wide.BUTTON_GONE, "التعلم الذاتي: الزرار مش موجود دلوقتي — " + d.node.id,
+                    "وقفت التعلم: الزرار مش موجود دلوقتي");
             cb.onDone(false, "مش لاقي الزرار");
             return;
         }
@@ -957,12 +982,9 @@ public class WhatsAppStatusService extends AccessibilityService {
                 + (pressed ? "" : " — التنفيذ رجع فشل"));
         boolean found = "PRESS_DESTINATION".equals(d.code_en);
         if (found || exploreState.taps >= Explore.MAX_TAPS) {
-            exploring = false;
-            setExploring(false);
-            Notice.result(Explorer.finishLine(exploreState.taps, found));
+            endExplore(Wide.FINISHED, "التعلم الذاتي خلص: " + exploreState.taps + " ضغطة، "
+                    + (found ? "وصل" : "مش لاقي"), Explorer.finishLine(exploreState.taps, found));
             Speak.say(this, Explorer.finishLine(exploreState.taps, found));
-            Trail.add(this, "التعلم الذاتي خلص: " + exploreState.taps + " ضغطة، "
-                    + (found ? "وصل" : "مش لاقي"));
             cb.onDone(found, Explorer.finishLine(exploreState.taps, found));
             return;
         }

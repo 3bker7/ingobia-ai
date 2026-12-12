@@ -1,3 +1,4 @@
+// not a suite test: a probe: it prints what the model says, asserts nothing
 import ai.ingobia.voice.AppNames;
 import ai.ingobia.voice.TextEngine;
 

@@ -25,8 +25,11 @@ import java.util.Map;
  *   2. there is exactly one record per confirmation, so a second tap finds the same record in a non-READY
  *      state and is absorbed. It is not a race between two handlers; it is one state machine.
  *
- * The record is persisted as a token line, so a process killed mid-send comes back as UNKNOWN, and an expired
- * record stays UNKNOWN: time passing does not make a resend safe.
+ * What the record covers, and what it does not: it is keyed on the confirmation he pressed, so it absorbs a second
+ * press on the same live screen and lets the same words through as a new press later. The confirmation id lives in
+ * memory, so after a process death a new press cannot be matched to the old record at all - the persisted line is
+ * kept for the log and for a screen that is still alive, not as cross-death protection. The cross-death guard is
+ * the token: a screen that Android rebuilt finds nothing to run, so nothing is sent twice from there either.
  */
 public final class SendOnce {
 

@@ -159,7 +159,9 @@ public final class PlanRun {
                 int total = plan.steps.size();
                 for (int i = 0; i < total; i++) {
                     Plan.Step s = plan.steps.get(i);
-                    String why = one(c, s, confirmationId);
+                    // one record per step: a plan may carry two sends, and the second must not be refused by
+                    // the record of the first. One press is still one send per step.
+                    String why = one(c, s, confirmationId + "#" + i);
                     if (why != null) {
                         int left = total - i - 1;
                         String line = "وقفت عند الخطوة " + (i + 1) + " من " + total + ": " + s.line

@@ -1,3 +1,4 @@
+// not a suite test: needs a model bundle that is not in the repo; it skips itself and asserts nothing
 import java.nio.file.Files;
 import java.nio.file.Paths;
 
