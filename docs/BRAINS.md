@@ -84,3 +84,23 @@ the step came from the model.
 The test for slice 1, and the reason it is worth writing: with no model and no key, a CONFIRMED goal reaches
 the confirmation screen, and a goal that was never walked still refuses in plain words. Today the first half
 of that is false, which is the defect.
+
+## What the first sitting at slice 1 found
+
+Three blockers, each in a file, each small enough to fix on purpose rather than by widening something else.
+
+1. A plan cannot yet carry a step the phone resolves itself. `RoutePlan.decode` refuses any step whose
+   expectation is not "this id is there" or "this id is gone" (`RoutePlan.checkable`, RoutePlan.java:203), and
+   `RoutePlan.parse` holds the same rule. A local step's promise is "the screen changed", which is not an id.
+2. That promise cannot be checked as the code stands, because `Expect.check(Skel after)` (Expect.java:72) is
+   given the screen after the tap and nothing else. `RouteRun.walk(plan, afterScreens)` has the same shape. So
+   "the screen changed" needs `Expect` and `walk` to see the screen before the tap too.
+3. The local planner has to run while it walks, not before. `Navigate.next(map, pkg, signature, wanted, said)`
+   (Navigate.java:27) needs the signature of the screen in front, and that only exists at run time. So the
+   local slice is not "build a RoutePlan, then run it": it is a walk loop that asks Navigate for one move at a
+   time, taps through the same `tapIn` gate, and stops on the same refusal sentences.
+
+What that changes about the plan: slice 1 is three pieces, in this order - teach `Expect` a "the screen changed"
+promise and give `check` and `walk` the screen before the tap; let `RoutePlan` carry such a step; then the walk
+loop over `Navigate.next`, wired where `RouteAsk` refuses today (ListeningService.java:1021), so the refusal
+path consults the phone before it tells him there is no model.
