@@ -137,6 +137,68 @@ public final class LogPage extends Activity {
         row.addView(full, flp);
         root.addView(row);
 
+        // ---- the user-experience log: off by default, the consent sentence, the fields, one press to delete
+        LinearLayout ux = new LinearLayout(this);
+        ux.setOrientation(LinearLayout.VERTICAL);
+        ux.setBackground(box(0xFFF4F1EA, 14));
+        ux.setPadding(dp(12), dp(12), dp(12), dp(12));
+
+        TextView uxHead = new TextView(this);
+        uxHead.setTextSize(15);
+        uxHead.setTextColor(INK);
+        uxHead.setText("تسجيل تجربتك");
+        ux.addView(uxHead);
+
+        final TextView uxState = new TextView(this);
+        uxState.setTextSize(13);
+        uxState.setTextColor(MUTED);
+        uxState.setPadding(0, dp(6), 0, dp(8));
+        uxState.setText(UxStore.stateLine(this));
+        ux.addView(uxState);
+
+        TextView uxConsent = new TextView(this);
+        uxConsent.setTextSize(13);
+        uxConsent.setTextColor(INK);
+        uxConsent.setText(UxLog.CONSENT);
+        ux.addView(uxConsent);
+
+        TextView uxFields = new TextView(this);
+        uxFields.setTextSize(12);
+        uxFields.setTextColor(MUTED);
+        StringBuilder fl = new StringBuilder("اللي بيتكتب:\n");
+        for (int i = 0; i < UxLog.FIELDS.length; i++) fl.append("• ").append(UxLog.FIELDS[i]).append('\n');
+        uxFields.setText(fl.toString());
+        uxFields.setPadding(0, dp(8), 0, dp(8));
+        ux.addView(uxFields);
+
+        LinearLayout uxRow = new LinearLayout(this);
+        uxRow.setOrientation(LinearLayout.HORIZONTAL);
+        final TextView uxSwitch = button(UxStore.on(this) ? "اقفل التسجيل" : "شغّل التسجيل", 14);
+        uxSwitch.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean now = !UxStore.on(LogPage.this);
+                UxStore.set(LogPage.this, now);
+                uxSwitch.setText(now ? "اقفل التسجيل" : "شغّل التسجيل");
+                uxState.setText(UxStore.stateLine(LogPage.this));
+                setStatus(now ? "التسجيل شغال" : "التسجيل اتقفل — مفيش حاجة بتتكتب من دلوقتي");
+            }
+        });
+        uxRow.addView(uxSwitch, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView uxDelete = button("امسح الملف", 14);
+        uxDelete.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean had = UxStore.clear(LogPage.this);
+                setStatus(had ? "الملف اتمسح" : "مفيش ملف يتمسح");
+                uxState.setText(UxStore.stateLine(LogPage.this));
+            }
+        });
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        dlp.leftMargin = dp(8);
+        uxRow.addView(uxDelete, dlp);
+        ux.addView(uxRow);
+        root.addView(ux);
+
         // the warning stays on the page, not only in a toast that disappears
         TextView warn = new TextView(this);
         warn.setText(LogCopy.FULL_WARNING);

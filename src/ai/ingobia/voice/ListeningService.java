@@ -444,6 +444,23 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     scheduleRetry(300);
                     return;
                 }
+                // the user-experience line, written only when he turned it on, masked by UxLog, never uploaded.
+                // The switch is asked at the moment of writing, so turning it off stops collection at once.
+                try {
+                    if (UxStore.on(ListeningService.this)) {
+                        long nowMs = System.currentTimeMillis();
+                        boolean again = lastHeardAt > 0 && nowMs - lastHeardAt < 10000L
+                                && lastHeardText.length() > 0 && lastHeardText.equals(heardText);
+                        lastHeardAt = nowMs;
+                        lastHeardText = heardText;
+                        String[] names = uxNames();
+                        String line = UxLog.line(engine != null && engine.usingOnDevice() ? "ondevice" : "google", trainedOn() ? "model" : "rules", heardText, names,
+                                tg == null ? "" : tg.intent, tg == null ? 0 : tg.score,
+                                g.intent == null ? "" : g.intent, g.score, false, "",
+                                "decided", took, hot() ? "hot" : "cool", uxVersion(), again);
+                        UxStore.append(ListeningService.this, line, UxLog.header(uxVersion(), "model_reg", "lex-12"));
+                    }
+                } catch (Throwable ignored) { }
                 Understanding.Decision ud = Understanding.decide(trainedOn(), trReady, tg, took, hot());
                 Trail.add(this, ud.line() + " — الواجهة كلها " + (System.currentTimeMillis() - tText) + " مللي");
                 SafeLog.add("PATH", ud.model() ? "MODEL" : ud.code, took + "MS");
@@ -912,6 +929,32 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
      */
     private Understanding.Trained trainedModel;
     private boolean trainedLoaded;
+    /** The previous utterance, so "he said it again within ten seconds" is recorded without asking him. */
+    private long lastHeardAt;
+    private String lastHeardText = "";
+
+    /** The contact names, for the masker: they become [اسم] in the exported line. */
+    private String[] uxNames() {
+        try {
+            java.util.List<Contacts.P> all = Contacts.all(this);
+            java.util.List<String> out = new java.util.ArrayList<String>();
+            for (int i = 0; i < all.size() && out.size() < 400; i++) {
+                if (all.get(i).name != null && all.get(i).name.trim().length() > 1) out.add(all.get(i).name);
+            }
+            return out.toArray(new String[0]);
+        } catch (Throwable t) {
+            return new String[0];
+        }
+    }
+
+    /** The version the log says produced the line. */
+    private String uxVersion() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Throwable t) {
+            return "?";
+        }
+    }
 
     /**
      * The trained classifier, loaded once from the copy in the app's own files. The model agent's own class
