@@ -178,6 +178,7 @@ run ComposeTest 4
 run HisExamplesTest 4
 run CorpusTest 40
 run RecordsTest 8
+run OfflineTest 8
 
 if [ "$FAILS" -eq 0 ]; then
   echo "SUITE: PASS"
