@@ -30,11 +30,20 @@ public final class RouteRun {
      *                     a step with no screen at all is a miss, because the app cannot claim it landed
      */
     public static Out walk(RoutePlan plan, List<Skel> afterScreens) {
+        return walk(plan, null, afterScreens);
+    }
+
+    /**
+     * The same walk with the screen it started on. A step the phone planned itself promises that the tap moved
+     * the phone, and that promise is checked against the screen before the tap as well as after it.
+     */
+    public static Out walk(RoutePlan plan, Skel start, List<Skel> afterScreens) {
         if (plan == null || !plan.usable()) return new Out(false, 0, "الخطة ناقصة — مش هشغلها", false);
         List<Skel> screens = afterScreens == null ? new ArrayList<Skel>() : afterScreens;
         for (int i = 0; i < plan.steps.size(); i++) {
             Skel after = i < screens.size() ? screens.get(i) : null;
-            Expect.Result r = plan.steps.get(i).expect.check(after);
+            Skel before = i == 0 ? start : (i - 1 < screens.size() ? screens.get(i - 1) : null);
+            Expect.Result r = plan.steps.get(i).expect.check(before, after);
             if (!r.ok) return new Out(false, i + 1, r.said(i + 1), false);
         }
         return new Out(true, 0, "", true);

@@ -25,7 +25,20 @@ public final class RoutePlan {
         public final String tapCell;   // and where it sits, "3,4"
         public final Expect expect;
         public final String why;       // his sentence: why this step exists
+        /**
+         * The control named the way the screen names it, for a step the phone plans itself: there is no view
+         * id to carry, because the id is only known once the screen in front is read. A step has either a
+         * target or a label, never both.
+         */
+        public final String label;
         Step(String tapId, String tapRole, String tapCell, Expect expect, String why) {
+            this(tapId, tapRole, tapCell, expect, why, "");
+        }
+        Step(String label, Expect expect, String why) {
+            this("", "", "", expect, why, label);
+        }
+        Step(String tapId, String tapRole, String tapCell, Expect expect, String why, String label) {
+            this.label = label == null ? "" : label;
             this.tapId = tapId == null ? "" : tapId;
             this.tapRole = tapRole == null ? "" : tapRole;
             this.tapCell = tapCell == null ? "" : tapCell;
@@ -34,6 +47,7 @@ public final class RoutePlan {
         }
         /** What to tap, in one line for the confirmation screen and the log. */
         public String target() {
+            if (label.length() > 0) return label;
             if (tapId.length() > 0) return tapId;
             return tapRole + "@" + tapCell;
         }
@@ -159,7 +173,8 @@ public final class RoutePlan {
         for (int i = 0; i < steps.size(); i++) {
             Step s = steps.get(i);
             sb.append('\n').append(i + 1).append('\t').append(s.tapId).append('\t').append(s.tapRole)
-              .append('\t').append(s.tapCell).append('\t').append(s.expect.encode()).append('\t').append(s.why);
+              .append('\t').append(s.tapCell).append('\t').append(s.expect.encode()).append('\t').append(s.why)
+              .append('\t').append(s.label);
         }
         return sb.toString();
     }
@@ -190,19 +205,32 @@ public final class RoutePlan {
             String[] f = lines[i].split("\t", -1);
             if (f.length < 6) return null;
             String id = f[1].trim(), role = f[2].trim(), cell = f[3].trim(), exp = f[4].trim(), why = f[5].trim();
-            if (id.length() == 0 && (role.length() == 0 || !isCell(cell))) return null;
+            String label = f.length > 6 ? f[6].trim() : "";
             Expect e = decodeExpect(exp);
             if (e == null || !e.usable() || !checkable(e)) return null;
             if (why.length() == 0 || why.length() > 120) return null;
+            if (label.length() > 0) {
+                // a step the phone resolves itself: no id to carry, and the only promise it can make is that
+                // the tap moved the phone somewhere. A label with an id promise would be two answers to one
+                // question, so it is refused whole.
+                if (id.length() > 0 || role.length() > 0 || cell.length() > 0) return null;
+                if (!e.changed || label.length() > 60) return null;
+                p.steps.add(new Step(label, e, why));
+                continue;
+            }
+            if (id.length() == 0 && (role.length() == 0 || !isCell(cell))) return null;
             p.steps.add(new Step(id, role, cell, e, why));
         }
         if (askEnd > p.steps.size()) return null;
         return p.usable() ? p : null;
     }
 
-    /** An expectation that can actually be missed: an id that must be there, or one that must be gone. */
+    /**
+     * An expectation that can actually be missed: an id that must be there, one that must be gone, or - for a
+     * step the phone plans itself - a screen that must not be the one the tap started on.
+     */
     static boolean checkable(Expect e) {
-        return e != null && (!e.ids.isEmpty() || e.absent.length() > 0);
+        return e != null && (!e.ids.isEmpty() || e.absent.length() > 0 || e.changed);
     }
 
     /** "id=a,role=b,gone=c" back into an expectation, or null when a part is not one. */
@@ -211,6 +239,7 @@ public final class RoutePlan {
         java.util.List<String> ids = new java.util.ArrayList<String>();
         java.util.List<String> roles = new java.util.ArrayList<String>();
         String gone = "";
+        boolean was = false;
         String[] parts = enc.split(",");
         for (int i = 0; i < parts.length; i++) {
             String part = parts[i].trim();
@@ -218,9 +247,10 @@ public final class RoutePlan {
             if (part.startsWith("id=")) ids.add(part.substring(3));
             else if (part.startsWith("role=")) roles.add(part.substring(5));
             else if (part.startsWith("gone=")) gone = part.substring(5);
+            else if (part.equals("changed")) was = true;
             else return null;
         }
-        return new Expect(ids, roles, gone);
+        return new Expect(ids, roles, gone, was);
     }
 
     /**
