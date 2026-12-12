@@ -118,3 +118,29 @@ This is the part that matters most, because every one of these is a place where 
 **Dead code and names that lie**, smaller but real: `RouteState.usable` is called only from `walk` while `mayAct` is the real boundary; `CallerAnnouncer.sameNumber` has no caller; `Dest.className` has no caller outside tests; `PlanRun.learnWayIn`'s name says it learns, and it also walks; `ConfirmPlan.AUTO_CLOSE_MS` is 30 s while `Pending.LIFE_MS` is 120 s, so the screen closes long before the token expires — harmless today, and exactly the kind of pair that drifts.
 
 **The one-line summary of installment 4**: the app's safety is written once per screen instead of once per rule. `Pending` is the right pattern and only one of five screens uses it; `SafetyGate` is the right pattern and only the explorer uses it.
+
+## Change made after this audit, 12 December 2026: the service scope widened
+
+This section is ours, added after the audit above was written. Nothing in the audit itself has been edited.
+
+**What changed.** `res/xml/accessibility_service_config.xml` no longer names `android:packageNames`, so the
+accessibility service can read the screen and act in any application, not only WhatsApp and WhatsApp Business.
+It also now declares `android:canPerformGestures="true"`, which the general tap needs and which the earlier
+configuration omitted, silently disabling every dispatched gesture.
+
+**Why.** Full control of the phone, tap, type, swipe and open any app, is the requirement the owner stated. A
+service scoped to one application cannot deliver it, and the gesture capability is a precondition for the taps.
+
+**What the permission text now promises.** `res/values/strings.xml` no longer says the service only posts a
+WhatsApp status. It says the service reads what is on screen and acts by itself in any app, opening, tapping,
+typing and posting a status when he says so, and that nothing happens without his confirmation. Text that
+promised less than the permission granted would have been the more serious problem.
+
+**What did not change.** The confirmation gate: every action still passes `Touch.decide` before it happens, and an
+irreversible action still needs his press on a screen that shows exactly what will be done. Widening what the
+service can see is not a licence to act anywhere silently.
+
+**What pins this now.** `test/SecScanTest.java` used to assert the config named its packages; that assertion is
+gone because it no longer describes the product. It now asserts the honest properties instead: the config declares
+screen reading and gesture performance, and the permission text says both that it can act in any app and that
+nothing happens without his confirmation.
