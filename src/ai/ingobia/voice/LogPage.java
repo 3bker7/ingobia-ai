@@ -224,7 +224,7 @@ public final class LogPage extends Activity {
         devTitle.setTextColor(MUTED);
         devTitle.setPadding(0, dp(14), 0, dp(6));
         root.addView(devTitle);
-        root.addView(devSwitch(Understanding.PREF, "الموديل المتدرب",
+        root.addView(devSwitch(Understanding.PREF, "الموديل المتدرب (شغال افتراضيًا)",
                 "يفهم الجملة بموديل متدرب بدل القواعد، ولو مش متأكد أو بطيء أو التليفون سخن بيرجع للقواعد"));
         root.addView(devSwitch("correct_on", "المصحح",
                 "يصلّح الكلمة اللي المايك سمعها غلط، وبس لو التصحيح أوضح من اللي قلته"));

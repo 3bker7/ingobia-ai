@@ -1053,8 +1053,15 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
     }
 
+    /**
+     * On by default since 12 Dec. On merged and split input the rules score 66.0% where the trained model scores
+     * 88.8%, so shipping the rules as the default was a configuration mistake, not a tuning question. The switch
+     * stays: off now means "answer with the rules", which is a real path and a real choice, not "answer with
+     * nothing". A phone that already stored false keeps it: this only changes the value a phone that never chose
+     * gets.
+     */
     private boolean trainedOn() {
-        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean(Understanding.PREF, false);
+        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean(Understanding.PREF, true);
     }
 
     /** True when the phone reports a severe thermal state: a trained path stays out of the way then. */

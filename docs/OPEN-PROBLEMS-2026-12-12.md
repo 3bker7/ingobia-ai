@@ -3,6 +3,19 @@
 Nothing here is fixed. Each row says what is wrong, what it costs, and what would settle it. A row leaves
 this file only when a test holds the fix.
 
+## The model file: three numbers in three places, and the real one
+
+| where | what it says | true? |
+| --- | --- | --- |
+| `docs/MODEL-2026-12-12.md`, written against the first 14-class export | 14 classes, 596 KB | **out of date**: that was model16 before it was replaced |
+| the model agent's pruning table | 16 classes at 98 KB reachable at no measurable cost | **a claim, not a measurement**: no 98 KB export exists in this tree and none was scored |
+| what ships | `assets/model.bin`, **630,961 bytes**, **16 classes** | **this is the real answer**, checked with `IngobiaModel.load` and `LABELS.length` in `ModelPortTest` |
+
+So: the shipped model is 16 classes and 630,961 bytes. The 596 KB figure belonged to the intermediate 16-class
+export (617,971 bytes) that model_reg replaced. The 98 KB figure is a pruning result the model agent reported
+but did not ship, and until an export of that size is built and scored on the pinned sets it stays a claim.
+No document should cite 596 KB or 98 KB as the shipped size; `SIZE-2026-12-12.md` carries the real one.
+
 ## Corrected on 12 December
 
 The phone is an Oppo A1k on Android 9 (API 28), ColorOS, 3 GB (CPH1923, ColorOS V6.0.1, build CPH1923EX_11_A.42, 15.4 GB free, security patch 5 May 2021) - not a Redmi 13 on MIUI. Every speed and thermal
