@@ -164,6 +164,49 @@ public final class Records {
         }
     }
 
+    /** Where a saved plan goes. The screen does not know where the rows land; the store does. */
+    public interface Store {
+        /** Write one row. False when it could not be written. */
+        boolean write(String row);
+    }
+
+    /**
+     * One press, and what it did.
+     *
+     * The same discipline as SendOnce, for the same reason: money written twice is worse than money not
+     * written, because a doubled record looks like a real second expense. Every row carries the screen's id
+     * and its own number, a row that was already written is not written again, and a plan with a line that
+     * is not sure is not written at all.
+     */
+    public static final class Press {
+        private final java.util.Set<String> written = new java.util.HashSet<String>();
+
+        /** What the press did, in his words, for the notice on the screen. */
+        public String run(Plan plan, String screenId, Store store) {
+            if (plan == null || plan.empty()) return "مفيش حاجة تتسجل";
+            if (!plan.savable()) return "في سطر ناقص — كمّل المبلغ أو اكتب المصروف إيه";
+            String id = screenId == null ? "" : screenId;
+            int saved = 0;
+            for (int i = 0; i < plan.lines.size(); i++) {
+                String key = id + "#" + i;
+                if (written.contains(key)) continue;
+                if (store == null || !store.write(plan.row(i))) return failed(saved);
+                written.add(key);
+                saved++;
+            }
+            if (saved == 0) return "مفيش حاجة اتسجلت — الضغطة دي اتاخدت قبل كده";
+            return saved == 1 ? "اتسجلت حركة واحدة" : "اتسجلت " + arabic(saved) + " حركات";
+        }
+
+        private String failed(int saved) {
+            return saved == 0 ? "مفيش حاجة اتسجلت — جرّب تاني"
+                    : "اتسجل " + arabic(saved) + " وواحد فشل — راجعه قبل ما تكمّل";
+        }
+
+        /** How many rows this press has written, for the log line and for the test. */
+        public int count() { return written.size(); }
+    }
+
     private Records() { }
 
     /** The money verbs and nouns that make a sentence about money at all. */

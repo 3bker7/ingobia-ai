@@ -122,6 +122,66 @@ public class RecordsTest {
             ok("an index that is not there produces no row", said.row(7).length() == 0);
         }
 
+        // ---- one press: every line once, nothing twice, nothing at all while a line is missing
+        final java.util.List<String> written = new java.util.ArrayList<String>();
+        Records.Store store = new Records.Store() {
+            public boolean write(String row) { written.add(row); return true; }
+        };
+        Records.Plan p3 = Records.parse("انا دفعت 20 مواصلات 26 أكل 40 شحن");
+        Records.Press press = new Records.Press();
+        String first = press.run(p3, "screen-1", store);
+        ok("one press writes all three rows: " + first + " / " + written.size(),
+                written.size() == 3 && first.contains("٣"));
+        String second = press.run(p3, "screen-1", store);
+        ok("a second press on the same screen writes nothing: " + second,
+                written.size() == 3 && second.contains("قبل كده"));
+        press.run(p3, "screen-2", store);
+        ok("another screen is a new press, and writes three more: " + written.size(), written.size() == 6);
+
+        final java.util.List<String> none = new java.util.ArrayList<String>();
+        Records.Store other = new Records.Store() {
+            public boolean write(String row) { none.add(row); return true; }
+        };
+        Records.Plan waiting = Records.parse("ضيفها فاتورة كهربا دي");
+        String blocked = new Records.Press().run(waiting, "screen-3", other);
+        ok("a line with no amount is never written: " + blocked,
+                none.isEmpty() && blocked.contains("سطر ناقص"));
+
+        Records.Plan broken = Records.parse("دفعت 15 مواصلات");
+        Records.Store fails = new Records.Store() {
+            public boolean write(String row) { return false; }
+        };
+        String bad = new Records.Press().run(broken, "screen-4", fails);
+        ok("a store that cannot write says so and claims nothing: " + bad,
+                bad.contains("مفيش حاجة اتسجلت"));
+
+        // what lands in the store is the row he approved, with his edit marked
+        final java.util.List<String> landed = new java.util.ArrayList<String>();
+        Records.Store keep = new Records.Store() {
+            public boolean write(String row) { landed.add(row); return true; }
+        };
+        Records.Plan edited2 = Records.parse("انا دفعت 20 مواصلات");
+        edited2.edit(0, edited2.lines.get(0).withAmount(2500));
+        new Records.Press().run(edited2, "screen-5", keep);
+        ok("the stored row carries the edited amount, the flag and the sentence: "
+                + (landed.isEmpty() ? "" : landed.get(0)),
+                landed.size() == 1 && landed.get(0).contains("2500") && landed.get(0).contains("\t1\t")
+                        && landed.get(0).contains("انا دفعت"));
+
+        // ---- the screen as text, so the lines and the edit flag can be read here and not only on a phone
+        // (the activity itself is compiled by ./build.sh; this is what it puts on the screen)
+        Records.Plan screen = Records.parse("انا دفعت 20 مواصلات 26 أكل");
+        screen.edit(1, screen.lines.get(1).withAmount(3000));
+        System.out.println("     the screen, as he will read it:");
+        System.out.println("       " + screen.headline());
+        String[] shown = screen.describe().split("\n");
+        for (int i = 0; i < shown.length; i++) {
+            System.out.println("       " + shown[i] + (screen.lines.get(i).edited ? "  (اتعدّل)" : ""));
+        }
+        System.out.println("       [" + (screen.savable() ? "احفظ" : "كمّل السطور الأول") + "]");
+        ok("the screen marks the line he edited and not the one he did not",
+                screen.describe().contains("٣٠") && screen.lines.get(1).edited && !screen.lines.get(0).edited);
+
         System.out.println("RecordsTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

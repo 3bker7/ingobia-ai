@@ -51,6 +51,11 @@
         </activity>
 
         <activity
+            android:name=".ConfirmRecords"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity
             android:name=".ConfirmPlan"
             android:exported="false"
             android:excludeFromRecents="true"
