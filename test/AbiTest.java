@@ -15,14 +15,18 @@ public class AbiTest {
         ok("a 64-bit phone can run the engine", Abi.engineSupported(new String[]{"arm64-v8a"}));
         ok("a 64-bit phone that also lists 32-bit can run it",
                 Abi.engineSupported(new String[]{"arm64-v8a", "armeabi-v7a", "armeabi"}));
-        ok("a 32-bit phone cannot", !Abi.engineSupported(new String[]{"armeabi-v7a", "armeabi"}));
+        ok("a 32-bit phone can now", Abi.engineSupported(new String[]{"armeabi-v7a", "armeabi"}));
+        ok("a 32-bit phone is told the engine works",
+                Abi.code(new String[]{"armeabi-v7a", "armeabi"}).indexOf("ينفع") > 0);
+        ok("and it is not told it cannot", Abi.code(new String[]{"armeabi-v7a"}).indexOf("مش هينفع") < 0);
         ok("an x86 emulator cannot, because no library is built for it",
                 !Abi.engineSupported(new String[]{"x86_64"}));
         ok("an empty list is not a yes", !Abi.engineSupported(new String[0]));
         ok("a null list is not a yes", !Abi.engineSupported(null));
 
         ok("the report line names the ABI", Abi.code(new String[]{"armeabi-v7a"}).indexOf("armeabi-v7a") == 0);
-        ok("and says the engine cannot load there", Abi.code(new String[]{"armeabi-v7a"}).indexOf("مش هينفع") > 0);
+        ok("an x86 phone is told the engine cannot load",
+                Abi.code(new String[]{"x86_64"}).indexOf("مش هينفع") > 0);
         ok("and says it can where it can", Abi.code(new String[]{"arm64-v8a"}).indexOf("ينفع") > 0);
         ok("with nothing known it still answers", Abi.code(null).length() > 0);
         ok("the sentence for the phone it cannot work on is not empty", Abi.CANNOT.length() > 20);

@@ -65,9 +65,9 @@ public class ReportTest {
         // the one fact only his phone can answer: can this app's engine even load there
         ok("the report does not claim an ABI it was not given", !has(r, "الجهاز:"));
         Report.Facts withAbi = sample();
-        withAbi.abi = ai.ingobia.voice.Abi.code(new String[]{"armeabi-v7a"});
+        withAbi.abi = ai.ingobia.voice.Abi.code(new String[]{"x86_64"});
         String ra = Report.build(withAbi);
-        ok("and it carries the ABI when it is known", has(ra, "المحرك: armeabi-v7a"));
+        ok("and it carries the ABI when it is known", has(ra, "المحرك: x86_64"));
         Report.Facts withPhone = sample();
         withPhone.device = ai.ingobia.voice.Device.of("CPH1923", "OPPO", "OPPO", 28, "9").line();
         String rp = Report.build(withPhone);

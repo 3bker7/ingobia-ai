@@ -50,7 +50,7 @@ rm -rf build
 mkdir -p build/gen build/classes build/dex
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml -A assets build/res.zip \
-  --java build/gen --min-sdk-version 28 --target-sdk-version 34 --version-code 73 --version-name 5.41
+  --java build/gen --min-sdk-version 28 --target-sdk-version 34 --version-code 74 --version-name 5.42
 javac --release 11 -encoding UTF-8 -classpath "$JAR:app-libs/vosk-classes.jar:app-libs/jna-classes.jar" -d build/classes $(find src build/gen -name '*.java')
 "$BT/d8" --release --min-api 24 --lib "$JAR" --output build/dex $(find build/classes -name '*.class') app-libs/vosk-classes.jar app-libs/jna-classes.jar
 cp build/base.apk build/app-unsigned.apk
@@ -58,9 +58,14 @@ cp build/base.apk build/app-unsigned.apk
 if [ "$NONATIVE" = "1" ]; then
   echo "no-native flavour: no lib/ in this archive, the phone's own recogniser does the hearing"
 else
-  mkdir -p build/lib/arm64-v8a
-  cp app-libs/arm64-v8a/*.so build/lib/arm64-v8a/
-  ( cd build && zip -q app-unsigned.apk lib/arm64-v8a/*.so )
+  # a native library must exist for every ABI we ship, or the build stops: a one-ABI library set is how a
+  # phone that cannot load the engine gets a build that installs and then fails at the first word
+  python3 tools/abi_parity.py app-libs/arm64-v8a app-libs/armeabi-v7a
+  for abi in arm64-v8a armeabi-v7a; do
+    mkdir -p "build/lib/$abi"
+    cp app-libs/$abi/*.so "build/lib/$abi/"
+    ( cd build && zip -q app-unsigned.apk lib/$abi/*.so )
+  done
 fi
 "$BT/zipalign" -f -p 4 build/app-unsigned.apk build/app-aligned.apk
 if [ ! -f keystore.jks ]; then
@@ -76,5 +81,6 @@ if [ "$NONATIVE" = "1" ]; then
   if unzip -l "$OUT" | grep -q "lib/"; then echo 'the no-native build carries native libraries' >&2; exit 1; fi
 else
   if ! unzip -l "$OUT" | grep -q "lib/arm64-v8a/"; then echo 'the real build lost its native libraries' >&2; exit 1; fi
+  if ! unzip -l "$OUT" | grep -q "lib/armeabi-v7a/"; then echo 'the real build lost its 32-bit native libraries' >&2; exit 1; fi
 fi
 ls -lh "$OUT"

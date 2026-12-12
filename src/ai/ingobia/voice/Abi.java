@@ -3,20 +3,25 @@ package ai.ingobia.voice;
 /**
  * Whether the engines in this app can load on this phone at all.
  *
- * The native libraries are built for arm64 only. On a phone whose Android is 32-bit, the app installs,
- * the pack downloads 30.7 MB, and then the engine cannot open: nothing loads. The honest thing is to
- * know that before offering the download, say it in one sentence, and let the report carry the answer.
+ * The native libraries are built for both ARM ABIs that Android phones of this age use: arm64-v8a and
+ * armeabi-v7a. A phone that matches either one can run the offline engine, and a phone that matches neither
+ * (an x86 emulator, for instance) cannot, which is worth knowing before offering a 30.7 MB download.
  */
 public final class Abi {
 
-    public static final String NEEDED = "arm64-v8a";
+    /** Both are shipped. Android picks the right directory at install time. */
+    public static final String[] NEEDED = {"arm64-v8a", "armeabi-v7a"};
 
     private Abi() { }
 
-    /** True when one of the phone's ABIs is the one the native libraries are built for. */
+    /** True when one of the phone's ABIs is one the native libraries are built for. */
     public static boolean engineSupported(String[] abis) {
         if (abis == null) return false;
-        for (int i = 0; i < abis.length; i++) if (NEEDED.equals(abis[i])) return true;
+        for (int i = 0; i < abis.length; i++) {
+            String have = abis[i];
+            if (have == null) continue;
+            for (int k = 0; k < NEEDED.length; k++) if (NEEDED[k].equals(have)) return true;
+        }
         return false;
     }
 
@@ -38,6 +43,6 @@ public final class Abi {
     }
 
     /** What he is told when the pack cannot help on this phone, instead of a download that cannot work. */
-    public static final String CANNOT = "التليفون ده مش 64 بيت، ومحرك الحزمة محتاج 64 — تنزيلها مش هيفيده، "
-            + "والسماع هيبقى من محرك التليفون نفسه";
+    public static final String CANNOT = "التليفون ده معماريته مش من الاتنين اللي المحرك مبني لهم — تنزيل الحزمة "
+            + "مش هيفيده، والسماع هيبقى من محرك التليفون نفسه";
 }
