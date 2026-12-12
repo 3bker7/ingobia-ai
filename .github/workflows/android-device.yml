@@ -72,11 +72,10 @@ jobs:
             sleep 15
             adb shell settings get global window_animation_scale
             sleep 20
-            # three attempts, one line each: the emulator-runner hands this block to /bin/sh and a multi-line
-            # loop was cut off ("Syntax error: end of file unexpected (expecting done)") on the first try
-            adb install -r app.apk \
-              || (sleep 30 && adb install -r app.apk) \
-              || (sleep 30 && adb install -r app.apk)
+            # one physical line: the runner hands each line to /bin/sh separately, so a continuation makes the
+            # next line a command of its own ("adb: filename doesn't end .apk or .apex: \\"), which is what
+            # killed attempt five after the emulator had finally come up clean
+            adb install -r app.apk || adb install -r app.apk || adb install -r app.apk
             adb shell pm path ai.ingobia.voice || { echo 'FAILED: the app is not installed'; exit 1; }
             adb shell settings put secure enabled_accessibility_services ai.ingobia.voice/ai.ingobia.voice.WhatsAppStatusService
             adb shell settings put secure accessibility_enabled 1
