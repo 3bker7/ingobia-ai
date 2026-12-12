@@ -949,10 +949,29 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
      * its answer with its source; when it finds nothing it hands the sentence back so the route path can
      * still try. Nothing here acts on the phone, so nothing here asks him to approve anything.
      */
+    /** On by default: he asked for «دور على …», and the switch exists so he can stop it, not to hide it. */
+    private boolean lookupOn() {
+        try {
+            return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("lookup_on", true);
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
     private boolean tryLookup(final String said) {
         if (!SearchAsk.isLookup(said)) return false;
+        // the owner's rule: a question may go to the internet, but never silently and never without a way to
+        // stop it. The switch is read here, the sentence he hears says the question is leaving the phone,
+        // and the answer that comes back names where it came from.
+        if (!Route.lookupAllowed(lookupOn())) {
+            setNote(Route.LOOKUP_OFF_SAID);
+            Notice.result(Route.LOOKUP_OFF_SAID);
+            Speak.say(this, Route.LOOKUP_OFF_SAID);
+            Trail.add(this, "بحث: مقفول من الإعدادات");
+            return false;
+        }
         if (!Net.online(this)) { setNote("مفيش نت — البحث محتاج نت"); Speak.say(this, "مفيش نت"); scheduleRetry(600); return true; }
-        setNote("بدور…");
+        setNote(Route.LOOKUP_GOING);
         busy = true;
         new Thread(new Runnable() {
             public void run() {

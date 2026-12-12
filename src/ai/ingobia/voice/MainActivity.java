@@ -184,6 +184,25 @@ public class MainActivity extends Activity {
             }
         });
         header.addView(routeSwitch);
+        // the lookup's own switch, next to the route's: a question may go to the internet, and the moment he
+        // wants it to stop, this is the switch that stops it. It is not hidden in a submenu.
+        final TextView lookupSwitch = label(lookupOn() ? "البحث على النت: مفتوح" : "البحث على النت: مقفول",
+                13, SOFT, true);
+        lookupSwitch.setPadding(dp(10), dp(6), dp(10), dp(6));
+        lookupSwitch.setBackground(box(INK, 10, 0));
+        LinearLayout.LayoutParams lkp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lkp.leftMargin = dp(8);
+        lookupSwitch.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean now = !lookupOn();
+                getSharedPreferences("ingobia", MODE_PRIVATE).edit().putBoolean("lookup_on", now).commit();
+                lookupSwitch.setText(now ? "البحث على النت: مفتوح" : "البحث على النت: مقفول");
+                setStatus(now ? "البحث على النت مفتوح — السؤال بيطلع من التليفون وبيقولك جوابه منين"
+                        : "البحث على النت مقفول — مفيش سؤال بيطلع من التليفون");
+            }
+        });
+        header.addView(lookupSwitch, lkp);
         TextView logBtn = label("اللوج", 13, SOFT, true);
         logBtn.setPadding(dp(10), dp(6), dp(10), dp(6));
         logBtn.setBackground(box(INK, 10, 0));
@@ -1303,6 +1322,11 @@ public class MainActivity extends Activity {
 
     private boolean cloudRouteOn() {
         return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("cloud_route_on", false);
+    }
+
+    /** On unless he turned it off: the lookup has its own switch so nothing leaves the phone unseen. */
+    private boolean lookupOn() {
+        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("lookup_on", true);
     }
 
     /**

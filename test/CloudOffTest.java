@@ -65,6 +65,22 @@ public class CloudOffTest {
         ok("the off sentence says everything is on the phone",
                 Route.OFF_SAID.indexOf("على التليفون") >= 0);
 
+        // --- the lookup: allowed when he says so, stopped when he says so, and never silent either way
+        ok("the lookup runs when the switch is on", Route.lookupAllowed(true));
+        ok("and stops the moment he turns it off", !Route.lookupAllowed(false));
+        ok("the sentence before it leaves says it is going to the internet",
+                Route.LOOKUP_GOING.indexOf("النت") >= 0);
+        ok("the sentence when it is off says so instead of going quiet",
+                Route.LOOKUP_OFF_SAID.indexOf("مقفول") >= 0);
+        ok("the service reads its own switch, on by default",
+                listen.indexOf("getBoolean(\"lookup_on\", true)") >= 0);
+        ok("the screen has the same switch next to the route one",
+                main.indexOf("getBoolean(\"lookup_on\", true)") >= 0
+                        && main.indexOf("البحث على النت: مقفول") >= 0);
+        ok("the switch is asked before anything leaves the phone",
+                listen.indexOf("Route.lookupAllowed") > 0
+                        && listen.indexOf("Route.lookupAllowed") < listen.indexOf("Search.lookup"));
+
         System.out.println("CloudOffTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

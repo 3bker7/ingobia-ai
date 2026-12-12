@@ -5,6 +5,18 @@ as a remote-access tool. That reading is worth answering with evidence rather th
 permission below names the file and line that uses it, and the ones that would be dangerous are the ones
 with the most explanation.
 
+## His own rule, 12 December 2026
+
+«هو اوفلاين واونلاين فعادي لو مفيش ضرر» — offline and online are both fine, on one condition: nothing
+harms him. That is the standard this file is written against, and it is a different standard from "nothing
+leaves the phone". Three consequences, and they are the three sections below:
+
+1. **A permission that nothing uses comes out**, and a permission that stays has to say what it is for and
+   why another app cannot turn it against him.
+2. **Nothing leaves the phone without the app saying so**, and everything that leaves has a switch that
+   stops it. The route to a cloud model already had one; the lookup now has its own, next to it.
+3. **An app that will not install on his phone is harm too**, which is why both ABIs ship.
+
 ## The one-line summary
 
 The app has no server that can command it, no inbound socket, no shell and no way to be driven from
@@ -48,6 +60,33 @@ started, and `Wide.narrow(...)` puts it back on every exit path, including a ser
 disagree. The XML is not the restriction because the explorer has to be able to widen it at run time, and a
 value set in code overrides the XML anyway; a second list in the XML would be a second source of truth that
 could silently disagree with the first.
+
+**Why another app cannot abuse these.** The permission is held by this app; no other app can borrow it, and
+nothing in this app exposes a way to ask for it. The three exported components are the two receivers and the
+accessibility service: `BootReceiver` listens for `BOOT_COMPLETED` and `MY_PACKAGE_REPLACED`, and
+`CallerAnnouncer` for `PHONE_STATE`, both of which are protected broadcasts that only the system may send, so
+`exported="true"` is what receiving them requires and is not an invitation; the accessibility service is
+guarded by `android.permission.BIND_ACCESSIBILITY_SERVICE`, which only the system holds. There is no service
+that accepts a command over a socket, no `ContentProvider`, and no exported activity that does work on
+launch: every activity that acts is `exported="false"` and reached only from inside the app.
+
+**The two that read as remote control.**
+
+*`REQUEST_INSTALL_PACKAGES`.* He asked for an update button inside the app instead of re-downloading from the
+site, and this is the permission that makes it possible. What it can do: open Android's own install dialog
+for one file this app has already verified (signer equal to the running app's, SHA-256 equal to the hash the
+site published, higher version code). What it cannot do: install anything without the system's own dialog,
+install anything that fails verification, or install another app. It is not a remote-control channel because
+nothing outside the app can ask for an install: there is no exported entry point that starts one, and the
+file has to be on the phone and match a published hash.
+
+*`SYSTEM_ALERT_WINDOW`.* It draws one button, 58dp, on the right edge: the capture button he turns on
+himself. What it cannot do: it is `FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL`, so it takes a touch only
+inside its own 58dp and everything else passes through to the app underneath; it is hidden on a screen that
+looks like money and a tap that arrives anyway is refused (`CaptureService.java:160-166`); a long press
+removes it, so it can never trap him; and it reads nothing, because reading a screen is the accessibility
+permission's job, not this one. The alternative was to remove it and lose the one control that makes a screen
+capture visible while it happens, which is worse for him than a 58dp button that says «علّم».
 
 **The update path.** `Updater.verifyApk` refuses a file unless the archive parses, its signer equals the
 running app's signer, its SHA-256 equals the hash published in `version.json`, and its version code is

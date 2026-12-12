@@ -34,6 +34,23 @@ public final class Route {
         return CLOUD;
     }
 
+    /**
+     * Whether a question he asked may go to the internet.
+     *
+     * The owner's rule, 12 December: online is fine when nothing harms him, and nothing leaves the phone
+     * without the app saying so and a way to stop it. So the lookup has its own switch, on by default
+     * because he asked for «دور على …», and off the moment he turns it off.
+     */
+    public static boolean lookupAllowed(boolean switchedOn) {
+        return switchedOn;
+    }
+
+    /** Said when a question arrives and the internet lookup is switched off, so silence is never the answer. */
+    public static final String LOOKUP_OFF_SAID = "البحث على النت مقفول — افتحه من الإعدادات لو عايزني أدور";
+
+    /** Said before a question leaves the phone, so he always sees that it did. */
+    public static final String LOOKUP_GOING = "بدور على النت…";
+
     /** What the screen says about who understood him. Local is stated plainly, never as a shortfall. */
     public static String line(String path, String providerName) {
         if (CLOUD.equals(path)) {
