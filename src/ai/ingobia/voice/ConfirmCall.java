@@ -40,7 +40,8 @@ public class ConfirmCall extends Activity {
         String name = "";
         number = "";
         if (payload == null) {
-            Notice.failed(Token.said(id));
+            // a rebuilt screen is not a used one: the payload went to the instance before it, and nothing ran
+            Notice.failed(b != null ? Token.SAID_RECREATED : Token.said(id));
             finish();
             return;
         }

@@ -34,7 +34,8 @@ public class ConfirmStatus extends Activity {
         String id = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_TOKEN);
         String text = Token.take("status", id, System.currentTimeMillis());
         if (text == null || text.trim().length() == 0) {
-            Notice.failed(Token.said(id));
+            // a rebuilt screen is not a used one: the payload went to the instance before it, and nothing ran
+            Notice.failed(b != null ? Token.SAID_RECREATED : Token.said(id));
             finish();
             return;
         }

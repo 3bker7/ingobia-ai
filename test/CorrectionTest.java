@@ -45,6 +45,10 @@ public class CorrectionTest {
         ok("a correction phrase that is not a negation still carries its request",
                 Correction.parse("غلط وريني بروفايلي").correction);
         ok("an ordinary command is never a refusal", !Correction.parse("افتح الفيسبوك").refusal);
+        // the residual, decided and written down in docs/CORRECTION-RESIDUALS.md
+        ok("«لأ مش ده» is a refusal, not a dead correction phrase",
+                Correction.parse("لأ مش ده").refusal && !Correction.parse("لأ مش ده").correction);
+        ok("«مش ده» alone still corrects", Correction.parse("مش ده").correction);
 
         // ---- an ordinary command is not a correction ----
         ok("«افتح الفيسبوك» is not a correction", !Correction.parse("افتح الفيسبوك").correction);

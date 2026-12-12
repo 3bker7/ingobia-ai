@@ -18,7 +18,9 @@ public final class Correction {
 
     /** The words that mean "that was wrong", as he would actually say them. */
     private static final String[] WORDS = {
-            "لأ", "لا", "لأ مش ده", "مش ده", "مش كده", "مش صح", "غلط", "مش قصدي", "قصدي"
+            // «لأ مش ده» is not listed: «لأ» matches first and a negation with words running on is a refusal, so
+            // the longer phrase could never fire. «مش ده» alone still corrects. See CORRECTION-RESIDUALS.md.
+            "لأ", "لا", "مش ده", "مش كده", "مش صح", "غلط", "مش قصدي", "قصدي"
     };
 
     /** The two words that are also how he says "don't". A negation is never a correction when words follow. */

@@ -374,7 +374,8 @@ public class WhatsAppStatusService extends AccessibilityService {
             String why = RouteTap.decide(expectedPkg, fg, Skel.role(g.cls), g);
             if (why.length() > 0) {
                 SafeLog.add("ROUTE", "TAP_REFUSED", why);
-                Trail.add(this, "ضغطة مرفوضة: " + why + " — " + g.id + " " + g.label);
+                // the id, never the label: a label is screen text, and screen text does not go in a log
+                Trail.add(this, "ضغطة مرفوضة: " + why + " — " + g.id);
                 return false;
             }
             boolean done = click(target);
@@ -943,7 +944,7 @@ public class WhatsAppStatusService extends AccessibilityService {
         if (target == null) {
             exploring = false;
             Notice.result("وقفت التعلم: الزرار مش موجود دلوقتي");
-            Trail.add(this, "التعلم الذاتي: الزرار «" + d.node.label + "» مش موجود");
+            Trail.add(this, "التعلم الذاتي: الزرار مش موجود — " + d.node.id);
             cb.onDone(false, "مش لاقي الزرار");
             return;
         }
@@ -952,7 +953,7 @@ public class WhatsAppStatusService extends AccessibilityService {
         exploreState.depth++;
         exploreState.visited.add(sig);
         // every tap is on the record, with the label it pressed, so a wrong step is visible afterwards
-        Trail.add(this, "التعلم: ضغطة " + exploreState.taps + " على «" + d.node.label + "» (" + d.node.id + ")"
+        Trail.add(this, "التعلم: ضغطة " + exploreState.taps + " على " + d.node.id
                 + (pressed ? "" : " — التنفيذ رجع فشل"));
         boolean found = "PRESS_DESTINATION".equals(d.code_en);
         if (found || exploreState.taps >= Explore.MAX_TAPS) {

@@ -23,6 +23,8 @@ public final class Token {
 
     public static final String SAID_USED = "الشاشة دي اتعملت خلاص — مش هعملها تاني";
     public static final String SAID_EXPIRED = "الشاشة دي قديمة — قول الطلب تاني";
+    /** A screen that Android rebuilt: the payload was taken by the instance before it, and nothing ran. */
+    public static final String SAID_RECREATED = "الشاشة اتفتحت تاني — اقفلها واطلبها من الأول، مفيش حاجة اتعملت";
 
     private static final class Slot {
         final String kind;

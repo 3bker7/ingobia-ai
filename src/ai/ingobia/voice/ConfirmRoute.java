@@ -43,7 +43,7 @@ public class ConfirmRoute extends Activity {
         String id = in == null ? null : in.getStringExtra(EXTRA_TOKEN);
         String encoded = Token.take("route", id, System.currentTimeMillis());
         final RoutePlan plan = encoded == null ? null : RoutePlan.decode(encoded);
-        if (plan == null) { Notice.failed(Token.said(id)); finish(); return; }
+        if (plan == null) { Notice.failed(b != null ? Token.SAID_RECREATED : Token.said(id)); finish(); return; }
         setContentView(build(plan));
         Notice.waiting();
         Speak.say(this, plan.describe());
@@ -84,43 +84,18 @@ public class ConfirmRoute extends Activity {
         body.setLineSpacing(dp(6), 1f);
         body.setPadding(dp(4), 0, dp(4), dp(18));
         col.addView(body);
-        new Thread(new Runnable() {
-            public void run() {
-                final WhatsAppStatusService svc = WhatsAppStatusService.instance();
-                final String[] labels = labelsFor(svc, plan);
-                runOnUiThread(new Runnable() {
-                    public void run() {
-                        try {
-                            body.setText(android.text.Html.fromHtml(plan.describeForScreenHtml(labels),
-                                    android.text.Html.FROM_HTML_MODE_LEGACY));
-                        } catch (Throwable ignored) { }
-                        // the sentence is the model's and the label is his screen's: when the two share no
-                        // word, the step is refused rather than run, and the button goes away with it
-                        int bad = plan.disagreement(labels);
-                        if (bad >= 0) {
-                            String said = RoutePlan.mismatchSaid(bad);
-                            if (status != null) status.setText(said);
-                            if (goButton != null) {
-                                goButton.setText("مش هينفع");
-                                goButton.setEnabled(false);
-                                goButton.setBackgroundColor(Color.parseColor("#8A8271"));
-                            }
-                            Notice.failed(said);
-                            Speak.say(ConfirmRoute.this, said);
-                        }
-                    }
-                });
-            }
-        }).start();
 
         final TextView go = new TextView(this);
         goButton = go;
-        go.setText("نفّذ");
+        // disabled until the label pass finishes: the button must not be pressable while the screen is still
+        // showing the model's sentence alone, or a fast press runs a plan nobody compared with the control
+        go.setText("بيفحص الشاشة…");
+        go.setEnabled(false);
         go.setTextColor(Color.WHITE);
         go.setTextSize(26);
         go.setGravity(Gravity.CENTER);
         go.setPadding(0, dp(18), 0, dp(18));
-        go.setBackground(box(Color.parseColor("#1E7B3C"), 16));
+        go.setBackground(box(Color.parseColor("#8A8271"), 16));
         go.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 // the token stopped a recreated screen; this stops a screen that is on its way out
@@ -136,6 +111,50 @@ public class ConfirmRoute extends Activity {
             }
         });
         col.addView(go);
+
+        // started after the button exists: the pass has to be able to wake it, and a pass that finishes before
+        // the button is on screen would leave a screen that can never run anything
+        new Thread(new Runnable() {
+            public void run() {
+                final WhatsAppStatusService svc = WhatsAppStatusService.instance();
+                String[] got;
+                try {
+                    got = labelsFor(svc, plan);
+                } catch (Throwable t) {
+                    got = new String[0];
+                }
+                final String[] labels = got;
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        try {
+                            body.setText(android.text.Html.fromHtml(plan.describeForScreenHtml(labels),
+                                    android.text.Html.FROM_HTML_MODE_LEGACY));
+                        } catch (Throwable ignored) { }
+                        // the sentence is the model's and the label is his screen's: when the two share no
+                        // word, the step is refused rather than run, and the button goes away with it
+                        int bad = plan.disagreement(labels);
+                        if (bad < 0 && goButton != null) {
+                            // the sentence and the control agree: now the button may run it
+                            goButton.setText("نفّذ");
+                            goButton.setEnabled(true);
+                            goButton.setBackground(box(Color.parseColor("#1E7B3C"), 16));
+                            SafeLog.add("ROUTE", "READY", "labels");
+                        }
+                        if (bad >= 0) {
+                            String said = RoutePlan.mismatchSaid(bad);
+                            if (status != null) status.setText(said);
+                            if (goButton != null) {
+                                goButton.setText("مش هينفع");
+                                goButton.setEnabled(false);
+                                goButton.setBackgroundColor(Color.parseColor("#8A8271"));
+                            }
+                            Notice.failed(said);
+                            Speak.say(ConfirmRoute.this, said);
+                        }
+                    }
+                });
+            }
+        }).start();
 
         TextView no = new TextView(this);
         no.setText("إلغاء");
