@@ -1,8 +1,9 @@
 {
- "versionCode": 64,
- "versionName": "5.32",
+ "versionCode": 65,
+ "versionName": "5.33",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.32.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.31.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.30.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.29.apk",
@@ -14,5 +15,5 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.23.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.22.apk"
  ],
- "notes": "الجديد: لو البرنامج مش عارف يعمل طلبك جوّه برنامج، بقى يقدر يخطط الطريق بنفسه — بتشوف الخطوات مرة واحدة وتوافق، وبعد كل خطوة بيتأكد إن الشاشة بقت زي ما قال قبل ما يعمل اللي بعدها، ولو حاجة مش مظبوطة بيقف ويقولك إيه اللي مش لاقيه. الحكاية دي محتاجة مفتاح API: من غيره بيقولك كده ويفتحلك خانة المفتاح."
+ "notes": "الجديد: بقى يجاوب على الأسئلة. اسأله «مين رئيس مصر» أو «ابحث عن أسعار الذهب» وهيسمعك الجواب ومعاه مصدره — من غير مفتاح بيدور على ويكيبيديا، وبمفتاح Tavily بيجيب نص أول نتيجتين. السؤال بيتقال جوابه على طول من غير أي تأكيد، لأن ده كلام مش فعل؛ وأي حاجة بتتعمل على التليفون لسه بتتأكد زي ما كانت. المفتاح في الإعدادات في كارت «البحث»."
 }
