@@ -30,6 +30,16 @@ public final class Contacts {
     private static List<P> cache;
     private static long cacheAt;
 
+    /**
+     * The contacts as they are right now, ignoring the two-minute cache. Used only where the number is about
+     * to be dialled or messaged: the cache is fine for a suggestion, never for the act.
+     */
+    public static List<P> fresh(Context c) {
+        cache = null;
+        cacheAt = 0;
+        return all(c);
+    }
+
     public static List<P> all(Context c) {
         long now = System.currentTimeMillis();
         if (cache != null && now - cacheAt < 120000L) return cache;

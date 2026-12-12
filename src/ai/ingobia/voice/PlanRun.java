@@ -252,6 +252,18 @@ public final class PlanRun {
         return false;
     }
 
+    /** The number he approved, checked against the contacts as they are now. "" when it may go ahead. */
+    private static String revalidated(Context c, String name, String number) {
+        java.util.List<String[]> live = new java.util.ArrayList<String[]>();
+        try {
+            java.util.List<Contacts.P> now = Contacts.fresh(c);
+            for (int i = 0; i < now.size(); i++) live.add(new String[]{now.get(i).name, now.get(i).number});
+        } catch (Throwable t) {
+            live = null;
+        }
+        return Revalidate.said(Revalidate.check(name, number, live), name);
+    }
+
     /** One step. Null when it happened, otherwise the Arabic reason it did not. */
     private static String one(Context c, Plan.Step s) {
         Action a = s.action;
@@ -266,6 +278,10 @@ public final class PlanRun {
             }
         }
         if (Action.CALL.equals(a.verb)) {
+            // the number he approved, checked once more against the contacts as they are now: the list he was
+            // resolved from can be two minutes old, and a number that changed is not the one he approved
+            String moved = revalidated(c, s.name, s.number);
+            if (moved.length() > 0) { Trail.add(c, "الرقم: " + moved); return moved; }
             // three different reasons, three different sentences: a missing number is his to fix, a refused
             // permission is a settings trip, and a refused dial is neither
             String why = Dial.whyNot(s.name, s.number);
@@ -284,6 +300,9 @@ public final class PlanRun {
         }
         if (Action.SEND.equals(a.verb)) {
             if (!Wa.installed(c)) return "واتساب مش متسطب";
+            // the same live check before a message: a number that moved is not the one he approved
+            String moved = revalidated(c, s.name, s.number);
+            if (moved.length() > 0) { Trail.add(c, "الرقم: " + moved); return moved; }
             WhatsAppStatusService svc = WhatsAppStatusService.instance();
             if (svc == null) {
                 // without the accessibility service the app can only prefill the box, and it says exactly that
@@ -291,7 +310,7 @@ public final class PlanRun {
             }
             final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
             final String[] code = {"TYPED"};
-            svc.sendMessage(s.number, a.arg(0), new WhatsAppStatusService.Callback() {
+            svc.sendMessage(s.number, s.name, a.arg(0), new WhatsAppStatusService.Callback() {
                 public void onStep(String message) { Trail.add(c, "الرسالة: " + message); }
                 public void onDone(boolean good, String message) { code[0] = message; latch.countDown(); }
             });

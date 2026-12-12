@@ -289,17 +289,28 @@ public class WhatsAppStatusService extends AccessibilityService {
     private boolean messageMode;
     private long typedAt;
     private String chatNumber = "";
+    private String chatName = "";
 
     /**
      * Opens the chat with one contact and presses send, then checks the box is empty as proof the message
      * left. The confirmation screen already happened; nothing here decides who to message.
      */
     public void sendMessage(String number, String text, Callback cb) {
+        sendMessage(number, "", text, cb);
+    }
+
+    /**
+     * The same send, with the name the confirmation showed him. The name and the number are both used to
+     * decide whose chat is open before a character is typed: the confirmation named a recipient, and the
+     * phone has to agree with it.
+     */
+    public void sendMessage(String number, String name, String text, Callback cb) {
         // one operation at a time: the body, the mode and the callback are one shared slot, and a second
         // request used to overwrite the first while it was still running
         if (running) { if (cb != null) cb.onDone(false, "فيه حاجة شغالة بالفعل — استنى تخلص"); return; }
         body = text == null ? "" : text;
         chatNumber = number == null ? "" : number;
+        chatName = name == null ? "" : name;
         callback = cb;
         messageMode = true;
         running = true;
@@ -439,6 +450,16 @@ public class WhatsAppStatusService extends AccessibilityService {
                 return;
             }
             if (field != null && !typed) {
+                // whose chat is open, before anything is typed into it: if the screen does not say it is the
+                // recipient the confirmation named, nothing is typed and he is told why
+                if (chatNumber.length() > 0 || chatName.length() > 0) {
+                    int id = identity(root);
+                    if (id != ChatIdentity.OK) {
+                        note("الشات مش متأكد منه");
+                        finish(false, ChatIdentity.said(id));
+                        return;
+                    }
+                }
                 // a message is only ever typed into a chat box; any other box is the wrong screen
                 String hint = "";
                 try {
@@ -460,6 +481,16 @@ public class WhatsAppStatusService extends AccessibilityService {
             }
             if (field != null && typed) {
                 if (typedAt == 0) typedAt = System.currentTimeMillis();
+                // the same question once more, at the moment of the press: a screen can change between typing
+                // and sending, and a wrong send cannot be undone
+                if (chatNumber.length() > 0 || chatName.length() > 0) {
+                    int id = identity(root);
+                    if (id != ChatIdentity.OK) {
+                        note("الشات اتغيّر قبل الإرسال");
+                        finish(false, ChatIdentity.said(id));
+                        return;
+                    }
+                }
                 AccessibilityNodeInfo send = find(root,
                         new String[]{"إرسال", "Send"}, new String[]{"إرسال", "Send"},
                         new String[]{"send"}, null);
@@ -481,6 +512,35 @@ public class WhatsAppStatusService extends AccessibilityService {
         } catch (Throwable t) {
             finish(false, "TYPED");
         }
+    }
+
+    /**
+     * Whose chat is open, from the top of the screen: the header carries the contact's name or number, and a
+     * message further down carries neither.
+     */
+    private int identity(AccessibilityNodeInfo root) {
+        java.util.List<String> top = new java.util.ArrayList<String>();
+        try {
+            java.util.ArrayList<AccessibilityNodeInfo> queue = new java.util.ArrayList<AccessibilityNodeInfo>();
+            queue.add(root);
+            int guard = 0;
+            while (!queue.isEmpty() && guard++ < 400 && top.size() < 16) {
+                AccessibilityNodeInfo n = queue.remove(0);
+                if (n == null) continue;
+                String t = "";
+                try { if (n.getText() != null) t = String.valueOf(n.getText()); } catch (Throwable ignored) { }
+                if (t.length() == 0) {
+                    try { if (n.getContentDescription() != null) t = String.valueOf(n.getContentDescription()); } catch (Throwable ignored) { }
+                }
+                if (t.trim().length() > 0 && t.length() < 60) top.add(t.trim());
+                int count = n.getChildCount();
+                for (int i = 0; i < count; i++) {
+                    AccessibilityNodeInfo ch = n.getChild(i);
+                    if (ch != null) queue.add(ch);
+                }
+            }
+        } catch (Throwable ignored) { }
+        return ChatIdentity.check(top, chatNumber, chatName);
     }
 
     /** Reads the screen in front once and stores it as a map entry. Nothing is pressed here. */
