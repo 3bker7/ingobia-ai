@@ -409,7 +409,8 @@ public class WhatsAppStatusService extends AccessibilityService {
         // one operation at a time: the body, the mode and the callback are one shared slot, and a second
         // request used to overwrite the first while it was still running
         if (running) { if (cb != null) cb.onDone(false, "فيه حاجة شغالة بالفعل — استنى تخلص"); return; }
-        body = text == null ? "" : text;
+        // an ordinary message goes out exactly as he said it: Format.forMessage adds nothing, by rule
+        body = Format.forMessage(text);
         chatNumber = number == null ? "" : number;
         chatName = name == null ? "" : name;
         // exactly once: the record for this confirmation is looked up, and a record that already left READY
@@ -448,7 +449,8 @@ public class WhatsAppStatusService extends AccessibilityService {
     public void postStatus(String text, Callback cb) {
         if (running) { if (cb != null) cb.onDone(false, "فيه حاجة شغالة بالفعل — استنى تخلص"); return; }
         messageMode = false;
-        body = text == null ? "" : text;
+        // the status is bold, and that is the one thing added: Format owns it, and it is markup, not lookalikes
+        body = Format.forStatus(text);
         callback = cb;
         running = true;
         lastStrategy = "";
