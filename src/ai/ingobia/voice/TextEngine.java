@@ -190,22 +190,34 @@ public final class TextEngine {
             tokList.add(raw[i]);
         }
         String[] tok = tokList.toArray(new String[0]);
-        String[] out = new String[tok.length];
+        List<String> out = new ArrayList<String>(tok.length);
         lastCandidates = 0;
         for (int i = 0; i < tok.length; i++) {
             String t = tok[i];
             if (device != null) {
                 String own = device.match(t);
-                if (own != null) { out[i] = own; continue; }
+                if (own != null) { out.add(own); continue; }
             }
-            if (count(t) >= 3) { out[i] = t; continue; }
-            if (t.length() > LONG || t.length() < MIN) { out[i] = t; continue; }   // too long or too short to correct safely
-            List<String> cands = candidates(t);
-            if (cands.isEmpty()) { out[i] = t; continue; }
-            out[i] = pick(tok, i, cands);
+            if (count(t) >= 3) { out.add(t); continue; }
+            // a word the hot tier can repair is repaired first: that is the common mishearing, and it must not be
+            // displaced by a join or a split that happens to be legal
+            if (t.length() <= LONG && t.length() >= MIN) {
+                List<String> cands = candidates(t);
+                if (!cands.isEmpty()) {
+                    String fixed = pick(tok, i, cands);
+                    if (fixed != null && !fixed.equals(t)) { out.add(fixed); continue; }
+                }
+            }
+            // then the shapes no 1-to-1 replacement can ever repair: a recogniser drops and adds spaces, and the
+            // joined form of "open WhatsApp" is exactly what his speech arrives as
+            String joined = joinWithNext(tok, i);
+            if (joined != null) { out.add(joined); i++; continue; }
+            String[] split = splitToken(t);
+            if (split != null) { out.add(split[0]); out.add(split[1]); continue; }
+            out.add(t);
         }
         StringBuilder b = new StringBuilder();
-        for (int i = 0; i < out.length; i++) { if (i > 0) b.append(' '); b.append(out[i]); }
+        for (int i = 0; i < out.size(); i++) { if (i > 0) b.append(' '); b.append(out.get(i)); }
         String res = b.toString();
         // if the engine changed nothing, he gets his sentence back exactly as it arrived: the normalised spelling
         // is for looking words up, not for editing what he said
@@ -339,6 +351,41 @@ public final class TextEngine {
             prev = cur;
         }
         return prev[b.length()];
+    }
+
+    /** Two tokens that are one word when run together: ال + صوت, وا + تس. Only when the join is a real word. */
+    private String joinWithNext(String[] tok, int i) {
+        if (i + 1 >= tok.length) return null;
+        String a = tok[i], b = tok[i + 1];
+        if (a.length() < 2 || b.length() < 2) return null;
+        String both = a + b;
+        if (count(both) >= 3) return both;
+        return null;
+    }
+
+    /**
+     * One token that is two words: افتحالواتساب. The boundary is chosen by what makes two real words, with the
+     * Egyptian proclitics preferred when more than one split works, because ال and و are what get glued on.
+     */
+    private String[] splitToken(String t) {
+        if (t.length() < 5) return null;
+        String bestLeft = null, bestRight = null;
+        long best = -1;
+        for (int i = 2; i <= t.length() - 2; i++) {
+            String l = t.substring(0, i), r = t.substring(i);
+            int cl = count(l), cr = count(r);
+            if (cl < 3 || cr < 3) continue;
+            long score = (long) cl * (long) cr;
+            if (isProclitic(l)) score *= 4;      // ال، و، ف، ب، ل، ك، وال، بال are the ones that get glued on
+            if (score > best) { best = score; bestLeft = l; bestRight = r; }
+        }
+        return bestLeft == null ? null : new String[]{bestLeft, bestRight};
+    }
+
+    static boolean isProclitic(String w) {
+        return w.equals("ال") || w.equals("و") || w.equals("ف") || w.equals("ب") || w.equals("ل")
+                || w.equals("ك") || w.equals("وال") || w.equals("بال") || w.equals("فال")
+                || w.equals("لل") || w.equals("ول");
     }
 
     private Set<String> deletes(String w) {
