@@ -16,9 +16,14 @@ public final class Say {
     public static boolean looksLikeCommand(String text) {
         if (text == null) return false;
         String n = ArabicText.normText(text);
+        String[] tok = n.split("\\s+");
         for (int i = 0; i < COMMAND_WORDS.length; i++) {
             String w = ArabicText.normText(COMMAND_WORDS[i]);
-            if (n.contains(w)) return true;
+            for (int j = 0; j < tok.length; j++) {
+                // a whole word, never a piece of one: «بتتكلم» contains «كلم» and is a state, not an order,
+                // and replacing it with «مفيش مكالمة» took away the one thing he needed to hear
+                if (tok[j].equals(w)) return true;
+            }
         }
         return false;
     }

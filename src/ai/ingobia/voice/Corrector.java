@@ -66,6 +66,8 @@ public final class Corrector {
     /**
      * How often this word appears in the shipped corpus, 0 when it is not a word of it. Read-only, additive:
      * it is how the caller decides whether a correction is an improvement or just a different sentence.
+     * Kept from the previous port on purpose: the caller depends on it, and the model agent's newer file did
+     * not carry it.
      */
     public int count(String word) {
         if (word == null) return 0;
@@ -76,7 +78,17 @@ public final class Corrector {
     public String correct(String sentence) {
         String n = IngobiaModel.norm(sentence);
         if (n.length() == 0) return "";
-        String[] tok = n.split(" ");
+        String[] raw = n.split(" ");
+        List<String> tokList = new ArrayList<String>(raw.length);
+        for (int i = 0; i < raw.length; i++) {
+            // a name the recogniser split in two («هدي ر») is rejoined when the join is one of his own words
+            if (device != null && i + 1 < raw.length) {
+                String joined = raw[i] + raw[i + 1];
+                if (device.match(joined) != null) { tokList.add(joined); i++; continue; }
+            }
+            tokList.add(raw[i]);
+        }
+        String[] tok = tokList.toArray(new String[0]);
         List<String> out = new ArrayList<String>(tok.length);
         for (int i = 0; i < tok.length; i++) {
             String t = tok[i];

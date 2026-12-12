@@ -25,6 +25,12 @@ public final class Understanding {
     /** The one question he hears then: short, and answered by saying the sentence again. */
     public static final String ASK = "مش متأكد إني سمعتك صح — قولها تاني";
 
+    /**
+     * The model's second new answer, CANNOT: it knows this is a request and knows this phone cannot do it.
+     * It is said plainly, as a state, never as an instruction and never as a guess at something else.
+     */
+    public static final String CANNOT = "الحاجة دي مش بعرف أعملها لسه";
+
     /** How long the trained path may take before the rules answer instead. */
     public static final long BUDGET_MS = 120L;
 

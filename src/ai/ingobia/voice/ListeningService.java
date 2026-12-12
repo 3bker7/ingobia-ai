@@ -396,15 +396,41 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             // the local model is asked here and only here: the parser has already said it does not understand
             Command fromModel = null;
             Assist.Reply answer = null;
+            // one pass in front of both classifiers, and it needs no model: an old man's request is the tail
+            // of the sentence from the last request verb, not the whole of it (see Hybrid). The switch on the
+            // model does not govern this: it is on the default path either way, and what he hears back is
+            // still the whole sentence he said.
+            String target = Hybrid.of(heardText);
+            if (!target.equals(heardText)) {
+                Trail.add(this, "الاختيار: من آخر فعل طلب — «" + target + "»");
+                SafeLog.add("HYBRID", "USED");
+            }
             try {
                 long tClass = System.currentTimeMillis();
-                IntentModel.Guess g = model().classify(heardText);
+                IntentModel.Guess g = model().classify(target);
                 long took = System.currentTimeMillis() - tClass;
                 // which path read this sentence, how long it took and what the trained model would have
                 // said: the one line that turns his own sentences into a threshold
                 Understanding.Trained tr = trained();
                 boolean trReady = tr != null && tr.ready();
-                Understanding.Guess tg = trReady ? tr.guess(heardText) : null;
+                Understanding.Guess tg = trReady ? tr.guess(target) : null;
+                // the two answers that are not failures: ASK is "I did not hear that, say it again", CANNOT
+                // is "I know this command and this phone cannot do it". Neither may fall through to a guess,
+                // and neither is refused as if he had said nothing at all.
+                if (trainedOn() && tg != null && !hot() && tg.score >= Understanding.ASK_MIN
+                        && ("ASK".equals(tg.intent) || "CANNOT".equals(tg.intent))) {
+                    boolean cannot = "CANNOT".equals(tg.intent);
+                    String line = cannot ? Understanding.CANNOT : Understanding.ASK;
+                    Trail.add(this, "الموديل: " + (cannot ? "أعرفها ومش بعرف أعملها" : "مش متأكد — هسأله تاني")
+                            + " (" + Math.round(tg.score * 100) + "%)");
+                    SafeLog.add("MODEL", cannot ? "CANNOT" : "ASK", Math.round(tg.score * 100) + "PCT");
+                    setNote(line);
+                    Notice.result(line);
+                    Speak.say(this, line);
+                    busy = false;
+                    scheduleRetry(300);
+                    return;
+                }
                 // a low score that is not empty is not a refusal: it is a question, and he answers it by
                 // saying the sentence again
                 if (trainedOn() && tg != null && tg.score >= Understanding.ASK_MIN
@@ -895,7 +921,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (trainedLoaded) return trainedModel == null ? Understanding.NONE : trainedModel;
         trainedLoaded = true;
         try {
-            java.io.File f = asset("model.bin", 596095L);
+            java.io.File f = asset("model.bin", 630961L);
             trainedModel = f == null ? null : new TrainedPath(IngobiaModel.load(f.getAbsolutePath()));
         } catch (Throwable t) {
             Trail.add(this, "الموديل مش متحمّل: " + t.getClass().getSimpleName());

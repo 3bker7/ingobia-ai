@@ -52,6 +52,13 @@ public final class DeviceWords {
             String w = words.get(i);
             if (Math.abs(w.length() - token.length()) > 1) continue;
             if (glued(token, w)) return null;
+            // «لهضير» is «لـ» + a mangled «هدير»: keep the preposition, repair the name, and do it before the
+            // plain one-edit rule, which would otherwise swallow the preposition as part of the distance
+            char c = token.charAt(0);
+            if ((c == '\u0644' || c == '\u0628' || c == '\u0648' || c == '\u0641' || c == '\u0643')
+                    && Corrector.within2(token.substring(1), w)) {
+                return c + w;
+            }
             if (Corrector.within2(token, w)) return w;
         }
         return null;

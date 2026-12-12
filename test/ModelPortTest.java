@@ -29,12 +29,14 @@ public class ModelPortTest {
     public static void main(String[] a) throws Exception {
         IngobiaModel m = IngobiaModel.load("assets/model.bin");
         ok("the model file loads", m != null);
-        ok("it knows fourteen intents", IngobiaModel.LABELS.length == 14);
+        ok("it knows sixteen classes, ASK and CANNOT among them", IngobiaModel.LABELS.length == 16);
+        ok("ASK is one of them", known("ASK"));
+        ok("CANNOT is one of them", known("CANNOT"));
         ok("a call is a call", "CALL".equals(m.classify("اتصل على محمود").intent));
         ok("an app is an app", "OPEN".equals(m.classify("افتح واتساب").intent));
         ok("a status is a status", "STATUS".equals(m.classify("انشر حالة صلي على النبي").intent));
         ok("a message is a message", "SEND".equals(m.classify("ابعت رسالة لمحمود").intent));
-        ok("nothing said scores nothing", m.scores("").length == 14);
+        ok("nothing said scores nothing", m.scores("").length == 16);
 
         int right = 0, n = 0, refused = 0;
         List<String> misses = new ArrayList<String>();

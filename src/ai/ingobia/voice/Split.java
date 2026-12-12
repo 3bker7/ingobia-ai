@@ -49,6 +49,9 @@ public final class Split {
             if (s.charAt(i - 1) != ' ') continue;
             String left = s.substring(0, i).trim();
             String right = s.substring(i + 1).trim();
+            // «واتساب» is a word, not «و» + «اتساب»: a waw that begins a word is a conjunction only when a
+            // request verb follows it, which is how «واتساب واتصل على محمود» splits and «واتساب» stays whole
+            if (!startsWithVerb(right)) continue;
             if (known(left, read) && known(right, read)) {
                 out.addAll(parts(left, read, depth + 1));
                 out.addAll(parts(right, read, depth + 1));
@@ -138,6 +141,18 @@ public final class Split {
 
     /** What he hears when a compound sentence could not be split: the whole thing, refused, in one line. */
     public static final String ONE_AT_A_TIME = "الجملة دي فيها أكتر من طلب، ومقدرتش أفصلها — قولهالي واحدة واحدة";
+
+    /** The verbs that can open the second half of a compound request, used only at a word-initial «و». */
+    private static final String[] REQUEST_VERBS = {"افتح", "ابعت", "كلم", "اتصل", "قول", "شغل", "دور", "انشر",
+            "وريني", "ابحث", "رن", "فكرني", "نبهني", "اقول", "اكلم", "اعمل", "ضيف", "اكتب", "سجل", "احسب",
+            "علي", "وطي", "مؤقت", "هات", "نادي", "افتحلي", "شغللي", "ابعتلي", "قولي", "دورلي", "طفي"};
+
+    static boolean startsWithVerb(String text) {
+        if (text == null) return false;
+        String t = text.trim();
+        for (int i = 0; i < REQUEST_VERBS.length; i++) if (t.startsWith(REQUEST_VERBS[i])) return true;
+        return false;
+    }
 
     private static boolean known(String text, Read read) {
         if (text.length() == 0) return false;

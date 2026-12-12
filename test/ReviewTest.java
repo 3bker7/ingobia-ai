@@ -227,8 +227,10 @@ public class ReviewTest {
         long unpacked = ai.ingobia.voice.PackRules.UNPACKED_BYTES;
         ok("the pack needs room for the zip and the unpacked model",
                 ai.ingobia.voice.PackRules.neededBytes() >= zip + unpacked);
-        ok("and not for the parts on top of them",
-                ai.ingobia.voice.PackRules.neededBytes() < zip * 2 + unpacked);
+        // the parts and the joined file are both on disk at the join, so the ask counts them twice: a
+        // download that dies there for want of 60 MB costs him the whole thing
+        ok("and for the parts and the joined file both, which is the real peak",
+                ai.ingobia.voice.PackRules.neededBytes() == zip * 2 + unpacked);
         ok("the refusal names the number it means",
                 ai.ingobia.voice.PackRules.MSG_NO_SPACE.indexOf(
                         String.valueOf(ai.ingobia.voice.PackRules.neededBytes() / (1024L * 1024L))) >= 0);

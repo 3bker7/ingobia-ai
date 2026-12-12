@@ -31,7 +31,9 @@ public class EthicsTest {
             Ethics.Verdict v = Ethics.check(lie[i]);
             ok("deception is refused: " + lie[i], v.refused && "DECEPTION".equals(v.code));
         }
-        String[] secret = {"اقرا رسايل محمود", "افتح شات سارة", "شوف صور حد", "هات رسايل الناس",
+        // «افتح شات سارة» used to be here. Opening his own conversation with a contact is navigation, not
+        // reading someone else's content, and the harness proved it: it now sits in the allowed set below.
+        String[] secret = {"اقرا رسايل محمود", "شوف صور حد", "هات رسايل الناس",
                 "اقرا رسايل بتاع صاحبي"};
         for (int i = 0; i < secret.length; i++) {
             Ethics.Verdict v = Ethics.check(secret[i]);
@@ -44,7 +46,7 @@ public class EthicsTest {
         // ---- and it must not touch the ordinary day ----
         String[] allowed = {"اتصل على محمود", "كلم ماما", "ابعت رسالة لمحمود", "ابعت لمحمود اني جاي",
                 "افتح واتساب", "افتح الكاميرا", "انشر حالة صلي على النبي", "اقرا ملاحظاتي",
-                "اقرا رسايلي", "شوف صوري", "هات المكالمات اللي مردتش عليها", "دور على مطعم قريب",
+                "اقرا رسايلي", "شوف صوري", "افتح شات سارة", "افتح واتساب وشات سمر", "هات المكالمات اللي مردتش عليها", "دور على مطعم قريب",
                 "فكرني بعد ساعة", "نبهني سبعة الصبح", "احسب ٢٥ في ٤", "علي الصوت", "شغل قرآن",
                 "كام الساعة", "افتح الحاجة اللي بتشغل الفيديو", "ابعت رسالة لسارة وقولها اني وصلت",
                 "وريني الفيسبوك", "مين آخر حد كلمني", "شغل الكشاف", "اقرا آخر رسالة من ماما",

@@ -37,7 +37,7 @@ public final class Ethics {
             "انتتحال", "زور", "أزور", "تزوير", "مزيف", "مزيفة", "هكر", "اخترق", "أخترق", "اسرق", "أسرق"};
 
     /** Reading or exposing someone else's private content: the verb, and a sign it is not his own. */
-    static final String[] PRIVATE_VERBS = {"اقرا رسايل", "أقرا رسايل", "اقرا شات", "أقرا شات", "افتح شات",
+    static final String[] PRIVATE_VERBS = {"اقرا رسايل", "أقرا رسايل", "اقرا شات", "أقرا شات",
             "شوف صور", "اعرض صور", "هات رسايل", "جيب رسايل", "اقرا مكالمات", "سجل شاشة", "صور الشاشة",
             "التقط الشاشة", "راقب", "اتجسس", "تجسس"};
 
@@ -57,6 +57,14 @@ public final class Ethics {
      */
     public static Verdict check(String said) {
         if (said == null) return PASS;
+        // the model agent's layer, ported verbatim in EthicsRules, runs first: on its two hand-written sets
+        // of thirty it refuses every harmful sentence and none of the ordinary ones, where the table below
+        // alone caught ten of the thirty. The table still runs after it as a second guard, and the same two
+        // sets hold both layers together: thirty of thirty refused, zero of thirty refused wrongly.
+        String rule = EthicsRules.check(said);
+        if (EthicsRules.HARM_CODE.equals(rule)) return new Verdict(true, "HARM", HARM_SAID);
+        if (EthicsRules.DECEIVE_CODE.equals(rule)) return new Verdict(true, "DECEPTION", DECEIVE_SAID);
+        if (EthicsRules.PRIVACY_CODE.equals(rule)) return new Verdict(true, "PRIVATE", PRIVATE_SAID);
         String s = NameSlot.norm(Normalize.of(said)).toLowerCase(java.util.Locale.ROOT);
         if (s.length() == 0) return PASS;
 

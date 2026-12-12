@@ -20,8 +20,12 @@ public final class IngobiaModel {
 
     public static final int BUCKETS = 1 << 18;
     public static final int MAX_FEATURES = 48;
+    /**
+     * The classes, in the order the trainer wrote them. ASK is "I did not hear that, ask again"; CANNOT is
+     * "I know this command and this phone cannot do it", which is a different answer from "not a command".
+     */
     public static final String[] LABELS = {"CALL", "SEND", "STATUS", "OPEN", "SEARCH", "TORCH", "CALC",
-            "ALARM", "TIMER", "REMIND", "NOTE", "CALENDAR", "VOLUME", "OTHER"};
+            "ALARM", "TIMER", "REMIND", "NOTE", "CALENDAR", "VOLUME", "OTHER", "ASK", "CANNOT"};
 
     private final int[][] ids;      // per class, ascending bucket ids
     private final byte[][] weight;  // the int8 weight of each id
