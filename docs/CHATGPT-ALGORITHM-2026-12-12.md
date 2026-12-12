@@ -1,3 +1,13 @@
+---
+
+**Editor's note, added 12 December 2026. This note is ours; it is not part of the model's answer, and the answer below it is left exactly as it was written.**
+
+The lexicon figures in this answer (216,097 words and 311,795 bigrams, sometimes written 216k / 311k) are wrong. They are the byte sizes of the two lexicon files, not the number of entries. The real counts are 16,215 words and 15,181 bigrams. The figure was handed to the model in our input, so the error is ours and not the model's.
+
+The prose is left untouched on purpose: a record that quietly changes is worth less than one that shows its correction. Any argument in this answer that rests on the larger figure is weaker than it reads at that size, and wherever a count of entries drives a cost estimate (hundreds of thousands of Java objects, candidate generation over 216k words), the work described is smaller than stated.
+
+---
+
 # ChatGPT: the complete algorithm, verbatim
 
 12 December 2026. Model: the current ChatGPT on the free tier. Everything below the line is its output, unedited, kept

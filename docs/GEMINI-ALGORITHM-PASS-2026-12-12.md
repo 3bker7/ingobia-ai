@@ -1,3 +1,15 @@
+---
+
+**Editor's note, added 12 December 2026. This note is ours; it is not part of the model's answer, and the answer below it is left exactly as it was written.**
+
+The lexicon figures in this answer (216,097 words and 311,795 bigrams, sometimes written 216k / 311k) are wrong. They are the byte sizes of the two lexicon files, not the number of entries. The real counts are 16,215 words and 15,181 bigrams. The figure was handed to the model in our input, so the error is ours and not the model's.
+
+The prose is left untouched on purpose: a record that quietly changes is worth less than one that shows its correction. Any argument in this answer that rests on the larger figure is weaker than it reads at that size, and wherever a count of entries drives a cost estimate (hundreds of thousands of Java objects, candidate generation over 216k words), the work described is smaller than stated.
+
+One argument here is affected the other way. The point that the lexicon contradicts both the Honesty Rule and the device budget still holds, and holds more strongly at the real size, because 16,215 words taking 189 to 341 ms to load is a worse ratio than the figure it was given. Its conclusion, do not load the corpus on the request path, stands.
+
+---
+
 # Gemini Pass — Ingobia Voice Algorithm
 
 Second-opinion pass on the Ingobia voice algorithm, produced by Google Gemini.

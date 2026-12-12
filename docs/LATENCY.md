@@ -27,7 +27,9 @@ Two conclusions follow, and the second one matters more than the first:
 
 | what | cost here | when it happens |
 | --- | --- | --- |
-| the corrector: 216,097 words + 311,795 bigrams | **189 ms** | lazily, at the first misheard word, on the thread that asks for it |
+| the corrector: 16,215 words + 15,181 bigrams (216,097 and 311,795 bytes) | **189 ms** | lazily, at the first misheard word, on the thread that asks for it |
+
+**Correction, 12 December 2026:** this line used to say 216,097 words and 311,795 bigrams. Those are the byte sizes of the two files, not their contents. The shipped lexicon is 16,215 words and 15,181 bigrams (`wc -l assets/lexicon-words.tsv assets/bigrams.tsv`). The load times below were measured on the real files, so they stand; only the counts were wrong.
 | the app index (`AppIndex.warm`) | disk read | was on the drawing thread at launch; moved off it today |
 | the dictionary (`Dicts.get`) | large file parse | was on the drawing thread at launch; moved off it today |
 
@@ -103,7 +105,7 @@ What the rings cost, in the JVM on the build machine (same 360-sentence run as a
 - model load 9 ms, one time.
 - whole decision p50 53 us, p95 316 us. Ring 0 answers most of the simple set from this alone.
 - **the corrector is ring 2 of SEND and of nothing else.** Loading it costs 189 to 341 ms depending on machine
-  load (216,097 words and 311,795 bigrams), one time, lazily. A pass over a misspelt sentence after that is
+  load (16,215 words and 15,181 bigrams; the 216,097 and 311,795 figures are bytes), one time, lazily. A pass over a misspelt sentence after that is
   p50 1 us, p95 2 us. So the expensive part of the old design is paid only when a SEND slice came back below
   the floor, never on a call, an app open, a clock question or a status.
 - apps, contacts and the route map go through `PackageManager`, `ContactsContract` and file IO under Android,

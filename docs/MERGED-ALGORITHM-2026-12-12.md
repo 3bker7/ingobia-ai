@@ -466,7 +466,9 @@ The full lexicon remains available as a validity check. It is not loaded or scor
 
 The index must be memory-mapped rather than rebuilt at process startup.
 
-The previously measured 189 ms desktop initialization over 216,097 words and 311,795 bigrams is not a suitable request-path operation on this device.
+The previously measured 189 ms desktop initialization over the 16,215-word and 15,181-bigram lexicon is not a suitable request-path operation on this device.
+
+Correction, 12 December 2026: this sentence first read 216,097 words and 311,795 bigrams. Those were the byte sizes of the two lexicon files, not their contents; the real counts are 16,215 words and 15,181 bigrams. The wrong figure came from our own documents and travelled into both outside passes, whose files now carry a note saying so. The argument here is stronger at the real size, not weaker: 16,215 words taking 189 to 341 ms to load is a worse ratio than the larger figure suggested.
 
 2.5 Correction decision
 

@@ -257,7 +257,7 @@ parser, so everything downstream sees repaired text, and the repaired text is wh
 **Stage 1, candidate generation from what actually arrived, never a rewrite.** Per token: character edits within one or
 two (deletion, transposition, substitution, insertion); the Egyptian phonetic collapses the app already normalises
 (ء/ا/ى, ه/ة, ي/ى, ث/س, ذ/ز, ق/ء); and word-level candidates from the three vocabularies the app already holds: the
-216,097-word lexicon, the 311,795 bigrams, and his own device words — app labels, contact names, and phrases he has used
+16,215-word lexicon, the 15,181 bigrams, and his own device words — app labels, contact names, and phrases he has used
 before. Candidates are offered, never applied.
 
 **Stage 2, scoring by context, not edit distance.** A weighted sum of: the intent model's own score for the candidate
@@ -354,7 +354,7 @@ caveat travels with every number: this is the decision stage on an x86 desktop, 
 | the model's guess | 36 µs | 800 µs | |
 | the ethics pass | 124 µs | — | |
 | the whole decision, including the act/ask/refuse gate | 36 µs | 1.2 ms | |
-| the corrector's lazy load, at the first misheard word | 189 ms | — | 216,097 words and 311,795 bigrams, loaded on whichever thread asks; on a Helio P22 that is the shape of a second or more |
+| the corrector's lazy load, at the first misheard word | 189 ms | — | 16,215 words and 15,181 bigrams, loaded on whichever thread asks; on a Helio P22 that is the shape of a second or more |
 
 **The conclusion, stated as ours rather than as a hypothesis: the model is not the cost.** The 0.70 confidence floor
 stays exactly where it is, and no change to the model's work is worth a line of code. What he feels is **waiting, not
