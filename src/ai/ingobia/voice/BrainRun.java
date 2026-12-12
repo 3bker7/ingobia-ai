@@ -58,13 +58,20 @@ public final class BrainRun {
         String model = c.getSharedPreferences("ingobia", Context.MODE_PRIVATE).getString("cloud_model", "");
         if (model.length() == 0) { fall(c, r, fallback, "اختار موديل الأول من «هات الموديلات»"); return; }
 
-        List<String> apps = new ArrayList<String>();
+        // what may leave the phone about his apps is decided per call, not taken for granted: nothing when
+        // his sentence names an app, a few fitting names when it names none, a count when none fit
+        List<String> labels = new ArrayList<String>();
         try {
             List<AppDictionary.App> all = Apps.dictionary(c).apps();
-            for (int i = 0; i < all.size() && i < 40; i++) apps.add(all.get(i).label());
+            for (int i = 0; i < all.size(); i++) labels.add(all.get(i).label());
         } catch (Throwable ignored) { }
-
-        String prompt = Brain.planPrompt(apps, said);
+        CloudApps.Out apps = CloudApps.choose(said, labels);
+        String prompt = apps.kind == CloudApps.COUNT
+                ? Brain.planPromptCount(apps.total, said)
+                : Brain.planPrompt(apps.labels, said);
+        // one line in his own log for every cloud call: what went out, in categories
+        Trail.add(c, CloudApps.line(apps.kind));
+        SafeLog.add("CLOUD", CloudApps.code(apps.kind));
         long t0 = System.currentTimeMillis();
         step(c, r, "بنسأل الموديل عن: «" + said + "»");
         Cloud.Result reply = Cloud.chat(c, Providers.resolve(providerId, base), model, key, prompt);

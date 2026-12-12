@@ -200,6 +200,37 @@ public final class Brain {
 
     /** The wider prompt: the real capability list, one or more steps, words-only answers allowed. */
     public static String planPrompt(List<String> appNames, String said) {
+        return planPrompt0(appNames, -1, said);
+    }
+
+    /** The same prompt when no app name may go: at most how many apps there are. */
+    public static String planPromptCount(int appCount, String said) {
+        return planPrompt0(null, appCount, said);
+    }
+
+    /**
+     * The apps clause: a few names, or a count, or nothing. Never the list - what he has installed is his,
+     * and CloudApps decides per call how much of it a question actually needs.
+     */
+    static String appsClause(List<String> appNames, int appCount) {
+        if (appNames != null && !appNames.isEmpty()) {
+            StringBuilder sb = new StringBuilder("البرامج على التليفون: ");
+            int n = 0;
+            for (int i = 0; i < appNames.size() && n < CloudApps.MAX; i++) {
+                String l = appNames.get(i);
+                if (l == null || l.trim().length() == 0) continue;
+                if (n > 0) sb.append("، ");
+                sb.append(l.trim());
+                n++;
+            }
+            if (n == 0) return "";
+            return sb.append(". ").toString();
+        }
+        if (appCount > 0) return "عدد البرامج على التليفون: " + appCount + ". ";
+        return "";
+    }
+
+    private static String planPrompt0(List<String> appNames, int appCount, String said) {
         StringBuilder sb = new StringBuilder();
         sb.append("أنت عقل تطبيق على تليفون. تقدر تعمل الحاجات دي بس (الأفعال المسموحة: ")
           .append(verbs()).append("): ");
@@ -212,14 +243,7 @@ public final class Brain {
           .append("أكتر من خطوة: [{...},{...}] بالترتيب. لو مش محتاج تنفيذ رد {\"verb\":\"SAY\",\"text\":\"...\"}. ")
           .append("لو مش فاهم رد {\"verb\":\"ASK\",\"question\":\"...\"}. ")
           .append("ممنوع تخترع أسماء أو أرقام: الهدف اسم زي ما المستخدم قاله. ");
-        if (appNames != null && !appNames.isEmpty()) {
-            sb.append("البرامج على التليفون: ");
-            for (int i = 0; i < appNames.size() && i < 40; i++) {
-                if (i > 0) sb.append("، ");
-                sb.append(appNames.get(i));
-            }
-            sb.append(". ");
-        }
+        sb.append(appsClause(appNames, appCount));
         sb.append("كلام المستخدم: «").append(said == null ? "" : said).append("»");
         return sb.toString();
     }
@@ -231,12 +255,16 @@ public final class Brain {
           .append("{\"verb\":\"").append(verbs()).append("\",\"target\":\"...\",\"args\":[\"...\"]}. ")
           .append("لو مش واضح رد {\"verb\":\"ASK\"}. ");
         if (appNames != null && !appNames.isEmpty()) {
-            sb.append("البرامج المتاحة: ");
-            for (int i = 0; i < appNames.size() && i < 40; i++) {
-                if (i > 0) sb.append("، ");
-                sb.append(appNames.get(i));
+            StringBuilder ap = new StringBuilder("البرامج المتاحة: ");
+            int n = 0;
+            for (int i = 0; i < appNames.size() && n < CloudApps.MAX; i++) {
+                String l = appNames.get(i);
+                if (l == null || l.trim().length() == 0) continue;
+                if (n > 0) ap.append("، ");
+                ap.append(l.trim());
+                n++;
             }
-            sb.append(". ");
+            if (n > 0) sb.append(ap.append(". "));
         }
         sb.append("كلام المستخدم: «").append(said == null ? "" : said).append("»");
         return sb.toString();
