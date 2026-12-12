@@ -447,6 +447,50 @@ public class MainActivity extends Activity {
         root.addView(packCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
         refreshPack();
 
+        // ---- the search card: one card, the backend state, the Tavily key, and what works without one
+        LinearLayout searchCard = new LinearLayout(this);
+        searchCard.setOrientation(LinearLayout.VERTICAL);
+        searchCard.setBackground(box(SOFT, 20, LINE));
+        searchCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+        searchCard.addView(label("البحث", 14, INK, true));
+        final boolean hasTavily = Search.tavilyKey(this).length() > 0;
+        final TextView searchState = label(hasTavily
+                ? "بيدور دلوقتي بـ Tavily — أول نتيجتين بنصهم"
+                : "بيدور دلوقتي على ويكيبيديا — من غير مفتاح", 12, INK, false);
+        searchState.setPadding(0, dp(4), 0, dp(6));
+        searchCard.addView(searchState);
+        TextView searchWhat = label("من غير مفتاح: سؤال زي «مين رئيس مصر» بيتقال جوابه ومعاه مصدره. بمفتاح Tavily: بيجيب نص أول نتيجتين", 11, MUTED, false);
+        searchWhat.setPadding(0, 0, 0, dp(8));
+        searchCard.addView(searchWhat);
+        final android.widget.EditText tavilyField = new android.widget.EditText(this);
+        tavilyField.setHint("مفتاح Tavily (اختياري)");
+        tavilyField.setTextSize(12);
+        tavilyField.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        tavilyField.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
+        searchCard.addView(tavilyField, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(6)));
+        TextView tavilySave = label("احفظ مفتاح البحث", 14, SOFT, true);
+        tavilySave.setGravity(Gravity.CENTER);
+        tavilySave.setBackground(box(INK, 12, 0));
+        tavilySave.setPadding(dp(12), dp(10), dp(12), dp(10));
+        tavilySave.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                String typed = tavilyField.getText().toString().trim();
+                boolean ok = Search.saveTavilyKey(MainActivity.this, typed);
+                if (!ok) {
+                    setStatus("المفتاح ماتخزنش — جرّب تاني");
+                    return;
+                }
+                boolean now = Search.tavilyKey(MainActivity.this).length() > 0;
+                searchState.setText(now ? "بيدور دلوقتي بـ Tavily — أول نتيجتين بنصهم"
+                        : "بيدور دلوقتي على ويكيبيديا — من غير مفتاح");
+                tavilyField.setText("");
+                setStatus(now ? "مفتاح البحث اتخزن" : "مفتاح البحث اتشال — هيدور على ويكيبيديا");
+            }
+        });
+        searchCard.addView(tavilySave, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
+        root.addView(searchCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 0));
+
         // does the downloaded model actually work on this phone? one press, real engine, real audio
         LinearLayout modelCard = new LinearLayout(this);
         modelCard.setOrientation(LinearLayout.VERTICAL);

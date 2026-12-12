@@ -61,13 +61,14 @@ public class CloudTextTest {
             }
         }
         for (int i = 0; i < contentTypes.size(); i++) System.out.println("   CONTENT TYPE — " + contentTypes.get(i));
-        ok("the only place a request body is written is Cloud.java",
-                writers.size() == 1 && writers.get(0).equals("Cloud.java"));
-        // and the only content type any request claims is the JSON one, set in the guarded method
-        ok("exactly one place sets a content type", contentTypes.size() == 1);
-        ok("it is Cloud.java", contentTypes.size() == 1 && contentTypes.get(0).startsWith("Cloud.java"));
-        ok("and it uses the JSON constant", contentTypes.size() == 1
-                && contentTypes.get(0).indexOf("Providers.CONTENT_TYPE") > 0);
+        // two writers are allowed and only two: the cloud call and the search, and both write JSON text
+        ok("request bodies are written in exactly two files", writers.size() == 2
+                && writers.contains("Cloud.java") && writers.contains("Search.java"));
+        ok("both content types are the JSON constant", contentTypes.size() == 2);
+        for (int i = 0; i < contentTypes.size(); i++) {
+            ok("content type " + i + " uses the JSON constant",
+                    contentTypes.get(i).indexOf("Providers.CONTENT_TYPE") > 0);
+        }
 
         String cloud = new String(Files.readAllBytes(new File(dir, "Cloud.java").toPath()), StandardCharsets.UTF_8);
         ok("Cloud writes through one guarded method", cloud.indexOf("writeText(") > 0);

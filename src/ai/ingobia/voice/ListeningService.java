@@ -668,7 +668,43 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
      * When there is nothing to plan on - no service, no app in front, no readable screen - the same sentence
      * he would have heard is said, and nothing else happens.
      */
+    /**
+     * A question is answered, not planned. It runs before the route path, needs no confirmation, and says
+     * its answer with its source; when it finds nothing it hands the sentence back so the route path can
+     * still try. Nothing here acts on the phone, so nothing here asks him to approve anything.
+     */
+    private boolean tryLookup(final String said) {
+        if (!SearchAsk.isLookup(said)) return false;
+        if (!Net.online(this)) { setNote("مفيش نت — البحث محتاج نت"); Speak.say(this, "مفيش نت"); scheduleRetry(600); return true; }
+        setNote("بدور…");
+        busy = true;
+        new Thread(new Runnable() {
+            public void run() {
+                final Search.Result r = Search.lookup(ListeningService.this, said);
+                handler.post(new Runnable() {
+                    public void run() {
+                        if (r.ok) {
+                            setNote(r.said);
+                            Notice.result(r.said);
+                            Speak.say(ListeningService.this, r.said);
+                            Trail.add(ListeningService.this, "بحث (" + r.backend + "): " + r.said);
+                        } else {
+                            setNote(r.said);
+                            Notice.failed(r.said);
+                            Speak.say(ListeningService.this, r.said);
+                            Trail.add(ListeningService.this, "بحث (" + r.backend + "): " + r.said);
+                        }
+                        busy = false;
+                        scheduleRetry(400);
+                    }
+                });
+            }
+        }).start();
+        return true;
+    }
+
     private void tryRoute(final String said, final String fallback) {
+        if (tryLookup(said)) return;
         final WhatsAppStatusService svc = WhatsAppStatusService.instance();
         if (svc == null) { setNote(fallback); scheduleRetry(600); return; }
         String pkg = WhatsAppStatusService.lastFrontPkg();
