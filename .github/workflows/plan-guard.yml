@@ -1,0 +1,44 @@
+name: plan
+
+# The plan is part of the build, not a habit: a push that changes code without changing PLAN.md is refused,
+# and the state of each row is regenerated from the commits that carry a row and a proof.
+on:
+  push:
+    branches: [main, review-5.22]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  guard:
+    name: the plan moves with the code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: refuse a code push that does not touch PLAN.md
+        run: python3 tools/plan_state.py --check "${{ github.event.before }}" "${{ github.sha }}"
+
+  derive:
+    name: the state comes from the commits
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: close the rows the commits close
+        run: python3 tools/plan_state.py --derive
+      - name: commit the regenerated state, if it moved
+        run: |
+          if git diff --quiet -- PLAN.md; then
+            echo "plan state already matches the commits"
+            exit 0
+          fi
+          git config user.name "ingobia-plan"
+          git config user.email "plan@ingobia.invalid"
+          git add PLAN.md
+          git commit -m "plan: state regenerated from the commits [skip ci]"
+          git push
