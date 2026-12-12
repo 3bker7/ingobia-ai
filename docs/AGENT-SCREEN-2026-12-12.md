@@ -221,6 +221,215 @@ the step and asks before acting. Nothing was silently reset, and nothing was sil
 * **Does not buy:** silent action on an unseen screen, the meaning of an unlabelled icon, or a phone number that
   still works. Those stay questions.
 
+## Part 6 — A brand-new app, end to end, with no prior knowledge
+
+The design does not depend on a catalogue. The installed app list is the catalogue, read at run time; everything
+else is earned by running. This is the whole path for an app nobody has ever seen, in order.
+
+1. **Resolve the app.** The sentence names it, or describes it; resolution is against the installed list, never
+   against a fixed set of names. If two installed apps match, ask which. If none matches, say it is not on the
+   phone — that is a fact we hold, not a guess.
+2. **Get there.** Launch by package when we have it. When we do not, the launcher's own app drawer and its
+   search field are the universal path, because every Android phone has one and it is itself an app we can read.
+3. **Describe the unseen screen.** From the tree, and OCR only where the tree is silent: the package, the roles
+   present, the affordances ("you can type here", "this goes back", "this one sends"), and an explicit list of
+   what could not be classified. It says, in one short sentence, that it has not seen this screen before.
+4. **Propose exactly one action.** Chosen by role first (is this a control that navigates, a field, a
+   destructive control) and then by label overlap with his sentence. If two candidates are equally plausible, it
+   does not pick: it asks the one question that separates them.
+5. **Act only on his press**, then verify the typed postcondition. If nothing checkable is available, it says
+   "unverified" and stops. It does not continue to a second step on an unseen screen.
+6. **Store a note, not knowledge.** Package, screen signature, the roles and labels it used, the postcondition
+   that was met, and the app version. Confidence 0.20, state NOTE. The second successful run takes it to 0.45
+   (candidate), the third to 0.70 (knowledge). Any failure takes 0.40 off.
+
+What it can do on an unseen screen, stated as the claim we can defend: **describe the screen, name the controls
+it recognises, and propose one action for his confirmation, with the fact that the screen is new said out loud.**
+
+What it cannot do, stated just as plainly: complete a multi-step task silently; know what an unlabelled icon
+does; choose between two identical-looking controls; or tell him the app's purpose. Those are questions, not
+failures.
+
+The cost of this path is zero new machinery: the explorer, the gate, the typed postconditions and the note/plan/
+route separation already carry it. The cost in experience is real and worth saying: the first run in a new app is
+slow and asks a lot, and it gets fast only after two or three confirmed runs.
+
+## Part 7 — The OCR measurement, with the pass mark fixed in advance
+
+A threshold chosen after seeing the result is not a threshold. So the numbers below are fixed now, before any
+crop exists, and the run either clears them or it does not.
+
+### What is measured, and on what
+
+* **The sample:** 200 crops taken from his own recordings — 100 Arabic labels and buttons, 50 mixed Arabic and
+  Latin, 50 names and digits. Whoever crops also types the ground truth by hand; that typing is the only source
+  of truth in the measurement and it is done blind to the engine's output.
+* **The engines:** Tesseract with the standard Arabic model (2.4 MB) as the candidate, the fast model (1.4 MB) as
+  a latency comparison, and PaddleOCR or RapidOCR only if either can be built for this machine — if it cannot be
+  built, that is recorded as not measured rather than assumed.
+* **The metrics:** exact string match after normalisation (strip tatweel and diacritics, unify the alef forms,
+  collapse whitespace — and report the raw match beside the normalised one), character error rate by edit
+  distance, and milliseconds per crop.
+* **The unit that matters for the budget:** per crop for scoring, **per screen** for the budget, because a screen
+  is what the app actually pays for.
+
+### The pass marks, fixed now
+
+| verdict | condition | what it licenses |
+| --- | --- | --- |
+| **Usable** | normalised exact match **≥ 85%** and **CER ≤ 5%** on the Arabic labels, with the lower bound of the 95% interval at or above **80%** | the label may be shown in the confirmation and used as a match key |
+| **Marginal** | exact match **70-85%** or CER **5-15%** | the label may be used only as a hint; the confirmation must say it was read from the picture, and the match may not depend on it |
+| **Useless** | exact match **< 70%** or CER **> 15%** | do not ship it: a wrong label makes the overlap test refuse correct steps and shows him a wrong name |
+| **Latency** | **≤ 800 ms per screen** at p95 on his phone, and ≤ 120 ms per crop | OCR is out regardless of accuracy if it breaks the per-screen budget, because the two seconds belong to the whole request |
+
+The interval bound is not pedantry: with 100 crops, a measured 85% has a 95% interval of roughly 78-92%, so the
+sample must produce about 88 hits to clear the bar. That is the difference between a result and a hope.
+
+Why 85% and 5%: the label is used for two things, naming the target to him and checking the overlap with his
+sentence. At 85% exact, roughly one label in seven is wrong, and a wrong label mostly produces a refusal (cheap)
+or a confirmation with the wrong name on it (bad, but visible). Below that, refusals on correct steps become the
+normal experience, which is the one thing an elderly user will not tolerate. CER is the diagnostic rather than the
+gate because Arabic is morphology-dense: one wrong character in a six-letter word can change the word entirely,
+so exact match is the honest gate.
+
+### The scoring script
+
+Run on the machine that builds the APK, with the crops and the Arabic traineddata installed. Standard library
+plus the tesseract command line; no Python packages.
+
+```python
+# crops.tsv: one row per crop -> <path>\t<ground truth>
+import subprocess, time, sys, unicodedata
+
+def norm(s):
+    s = unicodedata.normalize('NFKC', s)
+    for a in '\u0623\u0625\u0622\u0671': s = s.replace(a, '\u0627')
+    s = s.replace('\u0640', '').replace('\u064B\u064C\u064D\u064E\u064F\u0650\u0651\u0652', '')
+    return ' '.join(s.split())
+
+def cer(a, b):
+    if not a: return 1.0 if b else 0.0
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (ca != cb)))
+        prev = cur
+    return prev[-1] / max(len(a), len(b))
+
+exact = cer_sum = 0; times = []; n = 0
+for line in open('crops.tsv', encoding='utf-8'):
+    path, truth = line.rstrip('\n').split('\t', 1)
+    t0 = time.time()
+    out = subprocess.run(['tesseract', path, 'stdout', '-l', 'ara', '--psm', '7'],
+                         capture_output=True, text=True).stdout
+    times.append((time.time() - t0) * 1000)
+    got, want = norm(out), norm(truth)
+    exact += (got == want); cer_sum += cer(got, want); n += 1
+
+times.sort()
+print(f'n={n} exact={exact/n:.1%} cer={cer_sum/n:.1%} '
+      f'p50={times[len(times)//2]:.0f}ms p95={times[int(len(times)*0.95)]:.0f}ms')
+```
+
+### If neither engine passes
+
+Then the honest answer is the one already built: **read the tree only, and ask him when a screen is
+picture-only.** Concretely, on a screen with no accessible text the app says it cannot read that screen, offers to
+open the app so he can do it himself, and — where he wants — takes one demonstrated run and turns it into a route
+through the explorer. What that costs: nothing in APK size, no OCR dependency, no new failure mode; and on canvas
+screens the experience is a refusal instead of an action. That is a worse experience and a better product than a
+label that is wrong one time in five.
+
+Today's status of the measurement: **not run.** Tesseract 4.1.1 is present on the machine class I used, but with
+English data only, and no crops exist until his recordings arrive. Nothing here is a result yet; the protocol and
+the pass marks are the deliverable.
+
+## Part 8 — Dynamic routes: a route built at the moment, from what the screen allows
+
+The goal he named: not a stored script, but a route assembled at the moment of the request from what the screen
+offers, with the stored ones reserved for what is proven and repeated. This part designs that, and then argues
+about when it should run.
+
+### 8.1 The loop, one step at a time, with what each turn costs
+
+| turn | what happens | what it needs | machine time |
+| --- | --- | --- | --- |
+| **read** | the tree of the front window, plus OCR only where the tree is silent | nothing but the accessibility API; OCR if that engine passed its measurement | 10-40 ms; +300-800 ms when OCR is needed |
+| **describe** | the screen descriptor: package, signature, roles, affordances, unknowns | rules only — no model | under 5 ms |
+| **choose one action** | score the candidates by role, then by label overlap with his sentence | rules; the 98 KB classifier only once per request, to understand the sentence, never per step | under 10 ms per step |
+| **show it** | the confirmation: consequence, target label, what should change next | his attention | seconds — the real cost |
+| **act** | one accessibility action, on the node that is in front | the gate and the package check | 50-200 ms including the app's own response |
+| **verify by type** | the typed postcondition for that action class | one more tree read | 20-50 ms |
+| **decide the next step** | from the new screen, not from the old plan | rules | under 5 ms |
+
+**The number that matters: a dynamic step costs about 100-300 ms of machine time and one press of his.** One model
+call per request, not per step. If a step ever needs a model call to decide, the design has failed at that step:
+on a phone-sized model a mid-route call costs more than the step is worth, and it puts the decision somewhere
+nobody can inspect afterwards.
+
+### 8.2 The boundary between generated and stored
+
+**A generated sequence becomes a stored route only when all four hold:**
+
+1. one complete run in which every step's expectation was met;
+2. the same shape repeated — same package, same screen signature, same sequence of roles and labels — on at least
+   two separate occasions;
+3. every step carries a checkable postcondition (a step that cannot be checked keeps the whole route out of the
+   store, which is rule 3 of the digest applied to generation);
+4. no step was resolved by a question he answered. If he chose between two candidates, that choice is a parameter
+   of the route, not a fixed step, or the route encodes his answer rather than his task.
+
+**A stored route gives way to generation when any of these hold:** the signature no longer matches; the app
+version changed and the first step failed; the store has no entry for the screen we are actually on; or two
+consecutive failures on the same route. And never silently: the route goes STALE, the app says one sentence, and
+only then does the loop generate.
+
+### 8.3 Where it stops, structurally
+
+A dynamic route is the most likely thing in this design to run away, so the stop cannot be a judgement the loop
+makes about itself. Three mechanisms, all structural:
+
+1. **`ask_end` is fixed when the sentence is understood, before any step is generated.** A step past it cannot be
+   generated at all — not generated-then-hidden, not generated and refused. The generator is not allowed to
+   produce it.
+2. **A hard budget:** at most eight steps, one question per request, and one confirmation per irreversible
+   action. When the budget is spent the loop stops and asks, whatever state it is in.
+3. **The licensing rule:** every proposed step must quote the words in his sentence that license it. A step with
+   no licensing words cannot be proposed, even if it is the obvious next step on that screen. This is what stops
+   "while I am here I may as well…".
+
+### 8.4 What can go wrong here that a fixed route cannot, and the guard for each
+
+| failure | how it shows up | the guard |
+| --- | --- | --- |
+| **Plausible at every step, wrong overall** | each action is reasonable and the task is never reached | the goal check after each step (did the postcondition move toward the goal?), the step cap, and the licensing rule |
+| **A loop between two screens** | the same two signatures alternate | a visited-signature set; on a repeat, stop and say so |
+| **A screen that keeps changing** | a loading state, an animation, a list still filling | two identical reads a short interval apart before acting; if it never settles, stop |
+| **A goal that was never achievable** | the app has no such function; the candidate set is empty | say "this app cannot do that" — an empty candidate set is an answer, not an invitation to improvise |
+| **Compounding error** | step two is built on a wrong step one | stop at the first unverified step; never continue on an assumption |
+| **His patience** | too many presses, too many questions | one question per request, and navigation confirmations batched into the plan confirmation rather than one per tap |
+| **Scope creep through politeness** | it offers helpful extras | `ask_end` plus the licensing rule; the next step is always a question, never an action |
+
+### 8.5 The honest comparison, and the recommendation
+
+**What dynamic generation buys:** any app on the phone, on day one, with no mapping and no catalogue. That is not a
+small thing — it is the difference between an assistant that works on the four apps we prepared and one that
+works on the phone he actually has.
+
+**What it costs:** it is slower (more reads, more presses), it has more chances to be wrong (every step is a fresh
+judgement on a screen we have not verified before), it spends his patience rather than our preparation time, and
+it cannot be regression-tested the same way, because the path varies between runs. A fixed route is one press;
+a generated walk is four or five.
+
+**The recommendation, plainly: stored routes are the default; dynamic generation is the fallback that runs when
+no route exists, and its main job is to produce the first route.** Dynamic to learn, stored to act. For this
+user specifically, predictability is worth more than coverage: a four-confirmation walk through an app he does not
+know is a worse experience than a single refusal that offers to learn the app once, with him watching.
+
+The one exception worth stating: **read-only questions can be dynamic freely.** "What can I do on this screen?"
+acts on nothing, costs one read and one sentence, and is exactly where generation is better than any store.
+
 ## Caveats
 
 Licences were read today from each repository; ML Kit's script list was read today from Google's documentation.
