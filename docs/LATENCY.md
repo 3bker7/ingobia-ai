@@ -163,3 +163,29 @@ candidate from any of the 16,215 words while the tiered engine only generates fr
 better intent, which is the thing that matters: the tiered engine reads intent right more often after the damage
 than the flat one on two of the three kinds. The honest gap is the third: on a doubled letter the flat corrector
 is one case ahead (78 against 77), and none of this has been measured on his audio.
+
+## The device numbers, as they actually came back (12 December 2026)
+
+Measured by the app itself on the CI emulator (API 28, x86_64, software-emulated CPU), not on his phone:
+
+```
+tree runs=15 nodes=15 p50=14ms p95=37ms max=37ms      (first pass, cold)
+tree runs=15 nodes=15 p50=7ms  p95=13ms max=14ms      (second pass, warm)
+gesture runs=5 cancelled=0 answered=0 unanswered=0     (no latency: nothing answered)
+```
+
+**What the tree number is worth, and what it is not.** 7 to 14 ms for a 15-node screen says the walk is cheap at
+that size. It says nothing about a real application's tree, which is hundreds of nodes deep and wide, so **no
+decision changes on the strength of it**: the 250 ms walk target, the eight-step ceiling and the per-action budget
+all stand as they were. Anyone quoting "7 ms" later is quoting a 15-node emulator screen.
+
+**The gesture number does not exist.** Five gestures were dispatched and nothing answered: no completion, no
+cancellation, and no refusal. Two attempts at measuring it have now failed for two different reasons, both of them
+in the instrument rather than the app: the first tapped the corner of the screen, which is the status bar, and the
+second printed a contradictory line because the unanswered counter only ran when something had answered. Both are
+fixed, and the third attempt rides the capability flag on the same line so a service that is not allowed to perform
+gestures says so instead of going quiet.
+
+If the third attempt is also silent, the emulator route is exhausted for this measurement and the honest next step
+is a diagnostic build on his phone: one tap, one log line, ten minutes, clearly labelled as a diagnostic and not
+the product.
