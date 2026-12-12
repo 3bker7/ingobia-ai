@@ -1171,6 +1171,28 @@ public class WhatsAppStatusService extends AccessibilityService {
         for (int i = 0; i < n.getChildCount(); i++) findLabel(n.getChild(i), label, out, depth + 1);
     }
 
+    /** The text of everything on the screen, for the status proof. Never logged, only matched. */
+    private int proveStatus(AccessibilityNodeInfo root) {
+        if (root == null) return StatusProof.prove(null);
+        java.util.List<String> labels = new java.util.ArrayList<String>();
+        java.util.ArrayList<AccessibilityNodeInfo> queue = new java.util.ArrayList<AccessibilityNodeInfo>();
+        queue.add(root);
+        int guard = 0;
+        while (!queue.isEmpty() && guard++ < 400) {
+            AccessibilityNodeInfo n = queue.remove(0);
+            if (n == null) continue;
+            try {
+                if (n.getText() != null) labels.add(String.valueOf(n.getText()));
+                else if (n.getContentDescription() != null) labels.add(String.valueOf(n.getContentDescription()));
+            } catch (Throwable ignored) { }
+            for (int i = 0; i < n.getChildCount(); i++) {
+                AccessibilityNodeInfo ch = n.getChild(i);
+                if (ch != null) queue.add(ch);
+            }
+        }
+        return StatusProof.prove(labels);
+    }
+
     private boolean step() {
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null) return false;
@@ -1187,8 +1209,25 @@ public class WhatsAppStatusService extends AccessibilityService {
         if (sent) {
             AccessibilityNodeInfo still = findEditText(root);
             if (still == null) {
-                finish(true, "الحالة اتنشرت على واتساب");
-                return true;
+                // the composer closed, and that is all it proves. A posted status leaves a "just now" mark
+                // beside it, so that mark is the success, a bounded few looks find it, and no mark at all is
+                // reported as unknown rather than as a publish that may never have happened.
+                int v = proveStatus(root);
+                if (StatusProof.isSuccess(v)) {
+                    finish(true, StatusProof.said(v));
+                    return true;
+                }
+                if (v == StatusProof.UNREADABLE) {
+                    SafeLog.add("WA", "STATUS", "UNKNOWN");
+                    finish(false, StatusProof.SAID_UNKNOWN);
+                    return true;
+                }
+                if (System.currentTimeMillis() - sentAt > 4000L) {
+                    SafeLog.add("WA", "STATUS", "ABSENT");
+                    finish(false, StatusProof.said(StatusProof.ABSENT));
+                    return true;
+                }
+                return false;
             }
             if (System.currentTimeMillis() - sentAt > 6000L) {
                 finish(false, "كتبت النص بس مش لاقي زر الإرسال — دوس إرسال بنفسك");
