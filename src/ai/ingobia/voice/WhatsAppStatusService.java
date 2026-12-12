@@ -948,16 +948,19 @@ public class WhatsAppStatusService extends AccessibilityService {
         // the screen is left exactly where it is, so the last step is his and it is one tap
         base = base + "\nسايب الشاشة زي ما هي — كمّل بإيدك من غير ما تخرج";
         String buttons = clickables();
-        if (buttons.length() > 0) base = base + "\nالأزرار اللي شفتها: " + buttons;
+        if (buttons.length() > 0 && !buttons.equals(seen)) base = base + "\nالأزرار اللي شفتها: " + buttons;
         if (seen.length() == 0) return base;
         return base + "\nاللي شفته على الشاشة: " + seen;
     }
+
+    /** What the failure sentence says when the screen could not be read at all, instead of a silent gap. */
+    static final String SCREEN_UNREADABLE = "(مش قادر أقرا الشاشة)";
 
     /** The labels actually on screen, so a screenshot of the error tells us what to match next. */
     private String visibleLabels() {
         try {
             AccessibilityNodeInfo root = getRootInActiveWindow();
-            if (root == null) return "";
+            if (root == null) return SCREEN_UNREADABLE;
             ArrayList<String> labels = new ArrayList<String>();
             ArrayList<AccessibilityNodeInfo> queue = new ArrayList<AccessibilityNodeInfo>();
             queue.add(root);
@@ -983,7 +986,7 @@ public class WhatsAppStatusService extends AccessibilityService {
             }
             return sb.toString();
         } catch (Throwable t) {
-            return "";
+            return SCREEN_UNREADABLE;
         }
     }
 
@@ -1075,7 +1078,7 @@ public class WhatsAppStatusService extends AccessibilityService {
     private String clickables() {
         try {
             AccessibilityNodeInfo root = getRootInActiveWindow();
-            if (root == null) return "";
+            if (root == null) return SCREEN_UNREADABLE;
             ArrayList<AccessibilityNodeInfo> queue = new ArrayList<AccessibilityNodeInfo>();
             queue.add(root);
             ArrayList<String> out = new ArrayList<String>();
@@ -1104,7 +1107,7 @@ public class WhatsAppStatusService extends AccessibilityService {
             }
             return sb.toString();
         } catch (Throwable t) {
-            return "";
+            return SCREEN_UNREADABLE;
         }
     }
 
