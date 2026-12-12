@@ -63,7 +63,8 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         live = this;
-        AppIndex.warm(this);
+        // off the drawing thread: the index is a disk read (RESPONSIVENESS 2)
+        new Thread(new Runnable() { public void run() { try { AppIndex.warm(MainActivity.this); } catch (Throwable ignored) { } } }).start();
         Apps.cleanOldLearnedNames(this);
         setContentView(buildUi());
         // what happened while no screen was open (a restart, an install) is waiting here, not lost

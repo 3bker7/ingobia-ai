@@ -80,10 +80,18 @@ public class Home extends Activity implements VoiceEngine.Listener {
         voice = new VoiceEngine(this, this);
         setContentView(build());
         Notice.attach(noticeScreen);
-        AppIndex.warm(this);
-        Apps.cleanOldLearnedNames(this);
-        // what the bundled dictionary contributes, said once in the log instead of being assumed
-        try { Trail.add(this, Dicts.get(this) == null ? "القاموس مش متحمّل" : Dicts.state()); } catch (Throwable ignored) { }
+        // the index and the dictionary are disk reads that parse a large file, and both used to happen here, on
+        // the drawing thread, before the first screen could be shown: that is the freeze he described, in the
+        // one place every launch passes through. They go to a worker, and the screen is not held for them.
+        new Thread(new Runnable() {
+            public void run() {
+                try { AppIndex.warm(Home.this); } catch (Throwable ignored) { }
+                try { Apps.cleanOldLearnedNames(Home.this); } catch (Throwable ignored) { }
+                // what the bundled dictionary contributes, said once in the log instead of being assumed
+                try { Trail.add(Home.this, Dicts.get(Home.this) == null ? "القاموس مش متحمّل" : Dicts.state()); }
+                catch (Throwable ignored) { }
+            }
+        }).start();
         // the self-review: only when the phone is charging, only marks what went stale, never acts
         try { Lessons.review(this, true, null); } catch (Throwable ignored) { }
         if (Pack.ready(this)) {
