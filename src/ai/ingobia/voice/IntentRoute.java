@@ -11,6 +11,44 @@ public final class IntentRoute {
     private IntentRoute() { }
 
     /** The command the model's intent implies for this sentence, or null when it implies nothing safe. */
+    /** The words that are the verb itself: a target made of one of these is the model talking to itself. */
+    static final String[] VERB_WORDS = {"ابعت", "ابعث", "اتصل", "كلم", "رن", "قول", "افتح", "شغل", "دور",
+            "انشر", "ارسل", "ابعتلى", "كلمنى", "اتصل ب"};
+
+    /** A pronoun is not a person: «كلمها» has nobody in it the app can look up. */
+    static final String[] PRONOUNS = {"ها", "ه", "هم", "هما", "ك", "كي", "ني", "نا", "له", "لها", "لهم", "لى"};
+
+    /** The words that only point at a person: «اتصل على» names nobody, and «على» is not the person. */
+    static final String[] PREPOSITIONS = {"على", "علي", "الى", "ب", "مع", "من", "في", "عن", "ل", "عشان"};
+
+    /** True when the sentence stops on a preposition: what is left is the verb and nothing to act on. */
+    static boolean endsOnPreposition(String said) {
+        String s = NameSlot.norm(Normalize.of(said == null ? "" : said)).trim();
+        for (int i = 0; i < PREPOSITIONS.length; i++) {
+            String p = NameSlot.norm(Normalize.of(PREPOSITIONS[i])).trim();
+            if (p.length() == 0) continue;
+            if (s.equals(p) || s.endsWith(" " + p)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * A call or a message needs a person, not the verb he said. Without this, «ابعت» alone becomes a
+     * message to a contact called «ابعت» - the model being confident about its own grammar.
+     */
+    static boolean usableTarget(Command c) {
+        if (c == null || c.target == null) return false;
+        String t = NameSlot.norm(Normalize.of(c.target)).trim();
+        if (t.length() < 2) return false;
+        for (int i = 0; i < VERB_WORDS.length; i++) {
+            if (t.equals(NameSlot.norm(Normalize.of(VERB_WORDS[i])))) return false;
+        }
+        for (int i = 0; i < PRONOUNS.length; i++) {
+            if (t.equals(NameSlot.norm(Normalize.of(PRONOUNS[i])))) return false;
+        }
+        return true;
+    }
+
     public static Command from(String intent, String said) {
         if (intent == null || said == null) return null;
         Command c = new Command();
@@ -31,8 +69,14 @@ public final class IntentRoute {
         }
         if ("STATUS".equals(intent)) { c.type = Command.WA_STATUS; c.text = said.trim(); return c; }
         // the resolver wants the name, not the whole sentence: the parser already knows how to pull it out
-        if ("CALL".equals(intent)) { c.type = Command.CALL; c.target = name(said); return c; }
-        if ("SEND".equals(intent)) { c.type = Command.WA_MESSAGE; c.target = name(said); c.text = ""; return c; }
+        if ("CALL".equals(intent)) {
+            if (endsOnPreposition(said)) return null;
+            c.type = Command.CALL; c.target = name(said); return usableTarget(c) ? c : null;
+        }
+        if ("SEND".equals(intent)) {
+            if (endsOnPreposition(said)) return null;
+            c.type = Command.WA_MESSAGE; c.target = name(said); c.text = ""; return usableTarget(c) ? c : null;
+        }
         if ("SEARCH".equals(intent)) { c.type = Command.SEARCH_IN; c.target = said.trim(); c.text = ""; return c; }
         // CALC, ALARM, TIMER, REMIND, NOTE and CALENDAR are answered by Assist, not by a Command type.
         return null;

@@ -18,8 +18,24 @@ public final class Echo {
             "مفيش مكالمات فايته", "مفيش اسم", "سجل المكالمات فاضي",
             "من غير الاذن مش هينفع", "الحزمه تلاتين ميجا", "الملف بايظ", "الملف ناقص",
             "بنشر الحاله", "خلصت التنزيل", "وقفت التنزيل", "قول امرك", "استنى شويه",
-            "واتساب مش متسطب", "في الميه"
+            "واتساب مش متسطب", "في الميه",
+            // the shapes the app says out loud when it confirms or reports: if the microphone ever hears
+            // the app itself, these are the sentences that would otherwise come back as his commands
+            "هتتصل ب", "هتنشر حاله", "هتفتح واتساب", "هتدور على", "في البحث",
+            "دوس بحث", "وقفت عند الخطوه", "خلصت الخطوات", "مش هكمل", "مش هتعلم الطريق",
+            "خطه جاهزه", "عملت خطه", "الشاشه دي الموديل", "المصدر: ويكيبيديا", "المصدر: ",
+            "مش قادر اتاكد من الاسم", "هفتحلك الاعدادات", "المزوّد رفض المفتاح", "المزود رفض المفتاح",
+            "مالقيتش اجابه", "مالقيتش إجابة", "مفيش مفتاح", "مفيش موديل متظبط"
     };
+
+    /**
+     * The app's sentences that open with a verb about the future and then name whatever it is about:
+     * «هيفتح «واتساب»», «هتفتح الكاميرا». The list above needs two words because a single word is never
+     * proof of our own voice; these are anchored at the start of the sentence instead, so the word after
+     * the prefix is the app's own object and never a name he said.
+     */
+    private static final String[] OWN_PREFIXES = {"هيفتح", "هتفتح", "هتتصل", "هتنشر", "هتدور", "هتبعت",
+            "هتقول", "هتشغل", "هتكتب"};
 
     /** Whisper invents these on silence or noise; none of them is ever a command. */
     private static final String[] HALLUCINATIONS = {
@@ -31,12 +47,19 @@ public final class Echo {
     private Echo() { }
 
     public static boolean isOwnVoice(String text) {
-        String n = ArabicText.normText(text);
+        String n = ArabicText.normText(text).trim();
         for (int i = 0; i < OWN_SENTENCES.length; i++) {
             String cand = ArabicText.normText(OWN_SENTENCES[i]).trim();
             if (cand.length() == 0) continue;
             if (cand.indexOf(' ') < 0) continue;   // a single word is never proof of our own voice
             if (n.contains(cand)) return true;
+        }
+        for (int i = 0; i < OWN_PREFIXES.length; i++) {
+            String p = ArabicText.normText(OWN_PREFIXES[i]).trim();
+            if (p.length() < 4) continue;
+            if (!n.startsWith(p)) continue;
+            // the prefix must be the whole word: «هيفتحه» is not «هيفتح»
+            if (n.length() == p.length() || !Character.isLetter(n.charAt(p.length()))) return true;
         }
         return false;
     }

@@ -71,6 +71,14 @@ public final class RoutePlan {
         for (int i = 0; i < arr.size(); i++) {
             Object raw = arr.get(i);
             if (raw == null) return null;
+            // a step carries exactly these keys and nothing else: anything extra is an instruction the
+            // format does not have, and a plan is not the place for a model to invent one
+            String[] allowed = {"tap_id", "tap_role", "tap_cell", "expect_id", "expect_role", "expect_gone", "why"};
+            for (String k : Json.obj(raw).keySet()) {
+                boolean known = false;
+                for (int a = 0; a < allowed.length; a++) if (allowed[a].equals(k)) { known = true; break; }
+                if (!known) return null;
+            }
             String id = Json.str(raw, "tap_id", "").trim();
             String role = Json.str(raw, "tap_role", "").trim();
             String cell = Json.str(raw, "tap_cell", "").trim();

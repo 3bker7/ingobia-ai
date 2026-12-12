@@ -40,6 +40,17 @@ public final class RouteRun {
         return new Out(true, 0, "", true);
     }
 
+    /**
+     * Whether the screen actually changed after the tap. A tap that left everything exactly as it was did
+     * not land anywhere, and a plan that carries on from there is walking on its own guess. When there is
+     * nothing to compare against, the expectation check alone decides.
+     */
+    public static boolean landed(Skel before, Skel after) {
+        if (after == null || after.empty()) return false;
+        if (before == null || before.empty()) return true;
+        return !before.digest().equals(after.digest());
+    }
+
     /** The same, for one step, which is how the app uses it live: tap, read, check, then continue or stop. */
     public static Expect.Result afterTap(RoutePlan.Step step, Skel after) {
         if (step == null) return Expect.of("", "", "").check(null);   // nothing to check is a miss

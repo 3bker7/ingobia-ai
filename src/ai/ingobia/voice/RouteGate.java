@@ -33,6 +33,19 @@ public final class RouteGate {
             return new Verdict(false, "TARGET_ABSENT",
                     "الخطة عايزة تدوس على «" + first.target() + "» وهي مش على الشاشة — مش هنفذ حاجة");
         }
+        // a field is a thing you type into, never the first thing a route presses: that is the typing
+        // boundary, and it is checked before the first tap rather than trusted to the executor
+        if ("field".equals(first.tapRole)) {
+            return new Verdict(false, "TARGET_IS_FIELD",
+                    "الخطة عايزة تدوس على خانة كتابة الأول — مش هنفذ حاجة");
+        }
+        for (int i = 0; i < now.nodes.size(); i++) {
+            Skel.Node n = now.nodes.get(i);
+            if (n.id.equals(first.tapId) && "field".equals(n.role)) {
+                return new Verdict(false, "TARGET_IS_FIELD",
+                        "الخطة عايزة تدوس على خانة كتابة الأول — مش هنفذ حاجة");
+            }
+        }
         // two steps in a row on the same target is a loop wearing a plan's clothes
         for (int i = 1; i < plan.steps.size(); i++) {
             if (plan.steps.get(i).target().equals(plan.steps.get(i - 1).target())) {

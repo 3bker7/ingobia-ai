@@ -172,7 +172,8 @@ public final class Providers {
         String t = body.trim();
         if (t.length() < 2 || t.charAt(0) != '{' || t.charAt(t.length() - 1) != '}') return false;
         String[] refused = {"data:", "base64", "/9j/", "iVBORw0KGgo", "RIFF", "OggS", "ID3", "#!AMR",
-                "multipart", "boundary=", "audio/", "image/", "video/", "application/octet-stream"};
+                "multipart", "boundary", "content-disposition", "content-type:", "audio/", "image/",
+                "video/", "application/octet-stream"};
         String low = t.toLowerCase();
         for (int i = 0; i < refused.length; i++) if (low.indexOf(refused[i].toLowerCase()) >= 0) return false;
         return true;

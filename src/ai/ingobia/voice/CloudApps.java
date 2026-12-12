@@ -60,11 +60,26 @@ public final class CloudApps {
             String[] words = Labels.fold(label).split(" ");
             for (int k = 0; k < words.length; k++) {
                 if (words[k].length() < 3) continue;
-                if (Labels.hit(said, new String[]{words[k]})) { matched.add(label.trim()); break; }
+                // exact, not near: «الحاجة» must not pull «الحاسبة» into a request about his apps. A name
+                // that only nearly matches sends nothing, and a count goes instead.
+                if (saidHasWord(said, words[k])) { matched.add(label.trim()); break; }
             }
         }
         if (matched.isEmpty()) return new Out(COUNT, none, total);
         return new Out(MATCHED, matched, total);
+    }
+
+    /** True when he said this word exactly, once the article and the spelling are folded. */
+    static boolean saidHasWord(String said, String word) {
+        String w = Labels.fold(word);
+        String b = w.startsWith("ال") && w.length() > 3 ? w.substring(2) : w;
+        String[] mine = Labels.fold(said).split(" ");
+        for (int i = 0; i < mine.length; i++) {
+            String m = mine[i];
+            String mb = m.startsWith("ال") && m.length() > 3 ? m.substring(2) : m;
+            if (mb.equals(b)) return true;
+        }
+        return false;
     }
 
     /** The line his own log carries, so what left the phone can be checked. */

@@ -36,6 +36,7 @@ public final class RouteExec {
         if (plan == null || !plan.usable()) return new RouteRun.Out(false, 0, "الخطة ناقصة — مش هشغلها", false);
         if (ui == null) return new RouteRun.Out(false, 0, "مش قادر أوصل للشاشة", false);
         List<Skel> screens = new ArrayList<Skel>();
+        Skel before = SkelBuild.of(ui.root(), ui.width(), ui.height());
         for (int i = 0; i < plan.steps.size(); i++) {
             RoutePlan.Step s = plan.steps.get(i);
             boolean tapped;
@@ -54,9 +55,19 @@ public final class RouteExec {
             }
             ui.settle();
             Skel after = SkelBuild.of(ui.root(), ui.width(), ui.height());
+            // a tap that left the screen exactly as it was landed nowhere: the expectation may still
+            // read as met because the thing it looked for was already there, and carrying on from a
+            // screen that never moved is walking on a guess
+            if (!RouteRun.landed(before, after)) {
+                return new RouteRun.Out(false, i + 1,
+                        "وقفت عند الخطوة " + Calc.toArabicDigits(String.valueOf(i + 1))
+                                + ": الشاشة ماغيرتش بعد الضغطة — ومش هكمل ومش هتعلم الطريق ده",
+                        false);
+            }
             Expect.Result r = s.expect.check(after);
             if (!r.ok) return new RouteRun.Out(false, i + 1, r.said(i + 1), false);
             screens.add(after);
+            before = after;
         }
         return new RouteRun.Out(true, 0, "", true);
     }

@@ -31,9 +31,13 @@ public final class RouteState {
     /** The state after one successful observation, in a session that had not already counted. */
     public static int afterObservation(int state, int sessions, boolean newSession) {
         if (state == SUSPENDED) return SUSPENDED;          // a suspended route needs a person, not a counter
+        if (state == CONFIRMED) return CONFIRMED;          // nothing demotes a route that works
         int seen = sessions + (newSession ? 1 : 0);
-        if (seen >= CONFIRM_SESSIONS) return CONFIRMED;
-        return OBSERVED;
+        if (seen < 1) return state;                        // an observation that did not count is not one
+        // a proposal only ever becomes an observation: no counter, however corrupted, can confirm a route
+        // that was never seen working
+        if (state == PROPOSED) return OBSERVED;
+        return seen >= CONFIRM_SESSIONS ? CONFIRMED : OBSERVED;
     }
 
     /** An app update invalidates what was learned about its screens. */

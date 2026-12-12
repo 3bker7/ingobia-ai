@@ -97,6 +97,29 @@ public final class Split {
     }
 
     /**
+     * True when a «و» after a space is followed by two or more words: a second clause, whether or not the
+     * app can read it. «دور على قهوة وشاي» is one request; «كلم محمود وكلام ملوش معنى» is two, and answering
+     * only the first would be doing half of what he asked. Only ever used to refuse, never to split.
+     */
+    public static boolean secondClause(String said) {
+        String s = said == null ? "" : said.trim();
+        for (int i = 1; i < s.length(); i++) {
+            if (s.charAt(i) != 'و') continue;
+            if (!Character.isWhitespace(s.charAt(i - 1))) continue;
+            String rest = s.substring(i + 1).trim();
+            if (rest.length() == 0) continue;
+            int words = 0;
+            boolean inWord = false;
+            for (int j = 0; j < rest.length(); j++) {
+                if (Character.isWhitespace(rest.charAt(j))) { inWord = false; continue; }
+                if (!inWord) { words++; inWord = true; }
+            }
+            if (words >= 2) return true;
+        }
+        return false;
+    }
+
+    /**
      * True when the joiner stands on its own: «ثم» is a joiner, «ثمن» is a price, and a sentence that
      * merely contains «ثمن» must not be refused as two requests.
      */

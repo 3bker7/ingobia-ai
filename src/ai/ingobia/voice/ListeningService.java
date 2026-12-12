@@ -334,6 +334,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 run(repeat);
                 return;
             }
+            // two requests in one breath that could not be split: asking the model about the whole sentence
+            // is how half of what he asked gets done and the other half silently dropped
+            if (Split.compound(said)) {
+                Trail.add(this, "الجملة مركبة ومش اتقسمت — مش هعمل نصها (قبل الموديل)");
+                SafeLog.add("SPLIT", "REFUSED_EARLY");
+                setNote(Split.ONE_AT_A_TIME);
+                Notice.result(Split.ONE_AT_A_TIME);
+                Speak.say(this, Split.ONE_AT_A_TIME);
+                busy = false;
+                scheduleRetry(300);
+                return;
+            }
             // the local model is asked here and only here: the parser has already said it does not understand
             Command fromModel = null;
             Assist.Reply answer = null;
@@ -357,7 +369,21 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Trail.add(ListeningService.this, shadow);
                 }
             } catch (Throwable ignored) { }
-            if (fromModel != null) { setNote("فهمت محلي: " + fromModel.typeName()); run(fromModel); return; }
+            if (fromModel != null) {
+                // the model read the sentence as one request, but a second clause is sitting there
+                // unread: running this would do half of what he asked, so the whole sentence is refused
+                if (Split.secondClause(said)) {
+                    Trail.add(this, "جملة فيها شق تاني مش مفهوم — مش هعمل نصها");
+                    SafeLog.add("SPLIT", "REFUSED_SECOND_CLAUSE");
+                    setNote(Split.ONE_AT_A_TIME);
+                    Notice.result(Split.ONE_AT_A_TIME);
+                    Speak.say(this, Split.ONE_AT_A_TIME);
+                    busy = false;
+                    scheduleRetry(300);
+                    return;
+                }
+                setNote("فهمت محلي: " + fromModel.typeName()); run(fromModel); return;
+            }
             if (answer != null) {
                 if (!answer.needsConfirm()) {
                     // the calculator and the notes change nothing outside the app: answered here, no gate
