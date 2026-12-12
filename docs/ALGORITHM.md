@@ -116,12 +116,14 @@ A failing step stops the plan and says which step it was and what did not run (`
 1. `SafetyGate.refuse(expectedPkg, foregroundPkg, systemWindow, node)` — the app in front must be the expected one, the node visible, enabled, clickable, not editable, not checkable, not dismissable, not inside a form or a confirmation, not in a destructive context, and its navigation score must reach 85 (`SafetyGate.java:112-129`, `NAV_MIN` at `:64`).
 2. `Walk.decide`: settle 800 ms after a press, one step gets 8 s, two retries, then he is offered the two real choices (`Walk.java:167-236`). An EDIT node is never pressed (`:222-224`).
 3. `Dest.find`: evidence classes in order — exact id, exact description, exact label, partial; a partial must reach 80 to count; a tie is broken by evidence, then parent text, then clickability, then group membership, and otherwise it is AMBIGUOUS (`Dest.java:135-200`).
-4. Learning: `RouteState.PROPOSED → OBSERVED` on one clean observation, `CONFIRMED` after three. **Gaps:** `Routes.observe` always passes `newSession=true` (audit S3), and `noteSuccess` is called with a null screen (S12).
+4. Learning: `RouteState.PROPOSED → OBSERVED` on one clean observation, `CONFIRMED` after three. **Gaps:** `noteSuccess` is called with a null screen (S12).
+
+   > **Correction, 12 December 2026.** This line used to read "`Routes.observe` always passes `newSession=true` (audit S3)". That is not what the code does: `Routes.observe` computes `boolean fresh = RouteState.newSession(stored, SESSION)` at `Routes.java:49` from a per-process token built at `Routes.java:19`, so repeats in one run do not advance the count (`Routes.java:51`), and `RouteState.mayAct` (`RouteState.java:62`) requires his press for `CONFIRMED` as well. S3 as originally worded was wrong; the property it asked for already holds and `test/RouteStateTest.java` now pins it. `docs/AUDIT-2026-12-12.md` row S3 was right all along. See `docs/MERGED-ALGORITHM-2026-12-12.md`.
 
 ## E. Learning — what the app remembers
 
 - Only a `done(ok=true)` teaches: `Habits`, `IntentModel.learn(intent, phrase)`, and `Lessons.success` (`ListeningService.java:827-845`).
-- **Gap, audit S4:** the status path reports `done(true)` when the confirmation screen *opens* (`Runner.java:262`), so a cancelled or failed post is learned as a success.
+- **Closed, audit S4, 12 December 2026 (`ac748d9`):** the status path used to report `done(true)` when the confirmation screen *opens* (`Runner.java:262`). It now looks for the mark a posted status leaves (a "just now" stamp) and only that counts as success; an unreadable screen is `UNKNOWN` and never `OK` (`StatusProofTest`, 12 checks).
 - A failed expectation teaches nothing and is recorded with its reason (`Lessons.failure`).
 
 ---

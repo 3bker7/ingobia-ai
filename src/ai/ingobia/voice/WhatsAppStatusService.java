@@ -500,7 +500,9 @@ public class WhatsAppStatusService extends AccessibilityService {
                                 finish(false, failReason());
                                 return;
                             }
-                            handler.postDelayed(tick, 800);
+                            // paced like the message flow: a step that advanced is looked at again at once,
+                            // and the old 800 ms is kept only for a screen that has not moved
+                            handler.postDelayed(tick, pace("status:" + adv + ":" + navigated));
                         }
                     });
                 }

@@ -394,6 +394,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             // the corrector, when it is on, may only make a sentence better: a change that does not add a
             // word the corpus knows is logged and thrown away, so both readings are measurable
             String heardText = said;
+            // this block is already the narrow slice: it runs only when the local parse was NOT confident, so a
+            // sentence the parser read completely never pays for the corrector at all (189 ms to build here)
             Corrector cor = corrector();
             if (cor != null) {
                 try {

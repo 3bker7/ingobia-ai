@@ -1596,7 +1596,7 @@ LearningRecord {
     String screenSignature;
 }
 
-Fix the existing S3 defect: observation must use the original session identity rather than creating a new session.
+The S3 rule is already implemented and must be held: route observation carries the real session token rather than claiming a new session for every success, so the three-success rule counts three genuinely separate successes (the corrected entry in Part 3 carries the code lines).
 
 Fix S4: opening the status confirmation screen must never be recorded as a successful publication.
 
@@ -1807,11 +1807,13 @@ Prevents cancelled or unfinished posts from becoming learned successes.
 
 3
 
-S3 — Session corruption
+S3 — Route observation claims a new session (already implemented; raised by our own audit)
 
-Preserve the original session ID during observation; remove new-session creation from observation.
+Not work to do. Routes.observe computes `boolean fresh = RouteState.newSession(stored, SESSION)` at Routes.java:49, where SESSION is a per-process token built once at Routes.java:19 from the start time plus a random and written back with the row at :53 and :62. RouteState.newSession at RouteState.java:77 is the comparison, so three successes in one sitting carry the same token, fresh is false and the counter does not advance (Routes.java:51). The press half is in as well: RouteState.mayAct at :62 returns userConfirmed for both OBSERVED and CONFIRMED, needsConfirmation at :68 says the same, the three-sessions rule is in the header comment at :5-9, and CONFIRM_SESSIONS is 3 at :18. A pinning test is going in so a later refactor cannot reintroduce the gap.
 
-Prevents cross-session attribution and incorrect learning.
+A route cannot reach CONFIRMED without three genuinely separate successes.
+
+Correction, 12 December 2026: this entry first read "S3 — Session corruption: Preserve the original session ID during observation; remove new-session creation from observation", which was ambiguous and pointed at a voice session, and that was wrong. S3 is the route-learning rule above, and read against the code on 12 December 2026 it is already implemented. It was raised by our own audit (docs/AUDIT-2026-12-12.md row S3; docs/ALGORITHM.md line 122, which is stale and being corrected), carried into the merge by ALGORITHM-REPORT-2026-12-12.md line 392, restated by ChatGPT at CHATGPT-ALGORITHM-2026-12-12.md line 703, and the mechanism came from GEMINI-ALGORITHM-PASS line 267. Separate fix, not S3: commit 9e87529 makes the voice session counter process-wide, because the counter was per engine and both the always-on service and the home screen could each call themselves session 1.
 
 4
 
@@ -2071,7 +2073,7 @@ Only verified publication can produce VERIFIED_SUCCESS.
 
 S3
 
-Observation retains the original session ID.
+Route observation carries the real session token, and a route counts once per distinct session.
 
 Mutex
 
@@ -2125,4 +2127,4 @@ The decisive result of this merge is that understanding, retrieval, authorizatio
 
 وكمان حل خلاف السرعة والأمان: اشتغل على أضيق حاجة الأول، ولو الثقة نزلت تحت 0.70 وسّع حلقة واحدة وقرر تاني، ولو لسه تحت العتبة اسأله، وما تنزّلش العتبة أبداً وما تخترعش دليل. الوقت اللي هيتوفر جاي من إننا نبطّل شغل مش محتاجينه، مش من إننا نتسرع ونخمّن.
 
-الترتيب: نظّف الأخطاء الأول (التصنيف المكرر، S4 اللي بيسجل نجاح وهمي لما شاشة التأكيد تفتح، S3 اللي بيلخبط الجلسة) وبعدين تحسينات السرعة. والأرقام اللي في الملف كلها من الكود، ومفيش أي رقم سرعة متقاس على الموبايل بتاعك. ومفيش أي تغيير في التطبيق في الپاس ده، البيلدر هو اللي ينفّذ.
+الترتيب: نظّف الأخطاء الأول (التصنيف المكرر، S4 اللي بيسجل نجاح وهمي لما شاشة التأكيد تفتح، وS3 اللي طلع أصلاً متعمول: الجلسة الواحدة ما تتحسبش تلات جلسات) وبعدين تحسينات السرعة. والأرقام اللي في الملف كلها من الكود، ومفيش أي رقم سرعة متقاس على الموبايل بتاعك. ومفيش أي تغيير في التطبيق في الپاس ده، البيلدر هو اللي ينفّذ.
