@@ -6,6 +6,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -155,6 +156,14 @@ public final class LogPage extends Activity {
         uxState.setPadding(0, dp(6), 0, dp(8));
         uxState.setText(UxStore.stateLine(this));
         ux.addView(uxState);
+
+        TextView uxDevice = new TextView(this);
+        uxDevice.setTextSize(12);
+        uxDevice.setTextColor(MUTED);
+        uxDevice.setPadding(0, 0, 0, dp(6));
+        uxDevice.setText("التليفون: " + UxLog.deviceFacts(Build.VERSION.RELEASE, Build.VERSION.SDK_INT,
+                Build.MANUFACTURER, Build.MODEL, Build.VERSION.SDK_INT >= 30));
+        ux.addView(uxDevice);
 
         TextView uxConsent = new TextView(this);
         uxConsent.setTextSize(13);

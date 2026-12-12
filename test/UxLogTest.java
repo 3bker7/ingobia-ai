@@ -50,6 +50,14 @@ public class UxLogTest {
         ok("the name itself is gone", u.indexOf("محمود") < 0);
         ok("a digit run becomes a placeholder", u.indexOf("[رقم]") >= 0);
 
+        String dev = UxLog.deviceFacts("9", 28, "OPPO", "A1k", false);
+        ok("the device line names the Android version and API level", dev.indexOf("Android 9") >= 0
+                && dev.indexOf("API 28") >= 0);
+        ok("the device line names the maker and the model", dev.indexOf("OPPO") >= 0 && dev.indexOf("A1k") >= 0);
+        ok("the device line says whether takeScreenshot exists", dev.indexOf("takeScreenshot: no") >= 0);
+        String hd = UxLog.header("5.40", "model_reg", "lex-12", dev);
+        ok("the header carries the device line", hd.indexOf("OPPO A1k") >= 0);
+
         System.out.println("UxLogTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

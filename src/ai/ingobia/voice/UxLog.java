@@ -32,13 +32,29 @@ public final class UxLog {
             "قالها تاني في أقل من عشر ثواني",
     };
 
+    /**
+     * The device, in the words that decide the capture path: Android version and API level, the maker and the
+     * model, and whether this API level has AccessibilityService.takeScreenshot at all. The capture route is a
+     * consent dialog below API 30 and nothing above it, so the file has to say which side of that line the
+     * phone is on rather than us assuming it.
+     */
+    public static String deviceFacts(String release, int sdk, String maker, String model, boolean screenshot) {
+        return "Android " + safe(release) + " (API " + sdk + ") · " + safe(maker) + " " + safe(model)
+                + " · takeScreenshot: " + (screenshot ? "yes" : "no");
+    }
+
     /** The first line of every file: what it is, what it does not contain, and what produced it. */
     public static String header(String appVersion, String modelVersion, String lexiconVersion) {
+        return header(appVersion, modelVersion, lexiconVersion, "");
+    }
+
+    public static String header(String appVersion, String modelVersion, String lexiconVersion, String device) {
         return "# Ingobia AI user-experience log"
                 + " | what: one masked line per spoken command"
                 + " | not in it: names, phone numbers, message bodies, screen text"
                 + " | fields that could not be masked are dropped and named in the line"
                 + " | app " + safe(appVersion) + " model " + safe(modelVersion) + " lexicon " + safe(lexiconVersion)
+                + (device == null || device.trim().length() == 0 ? "" : " | device " + device.trim())
                 + " | made on the phone, never uploaded by the app";
     }
 

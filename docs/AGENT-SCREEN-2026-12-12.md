@@ -345,6 +345,59 @@ Today's status of the measurement: **not run.** Tesseract 4.1.1 is present on th
 English data only, and no crops exist until his recordings arrive. Nothing here is a result yet; the protocol and
 the pass marks are the deliverable.
 
+### What Google's own engines are, what two model services said, and what the documentation confirms
+
+He asked the question the right way round: before paying for our own engine, find out whether Google already ships an
+Arabic text reader on the phone and whether an app like ours can call it. Two model services were asked the same
+question with the constraints stated up front (Android 9, no network at run time, Arabic UI labels, no paid service,
+sideloaded, avoid Play Services). Every claim either of them made was then checked against the vendor's own page. The
+verdict column says which claims survived.
+
+**What ChatGPT said** (asked 12 December 2026, conversation `chatgpt.com/c/6b1d09a9-8518-83e9-a263-cf88429d1d8d`):
+
+- ML Kit Text Recognition v2 supports Latin, Chinese, Devanagari, Japanese and Korean scripts. Arabic is not among
+  them, and there is no Arabic recognizer to select. Passing an Arabic locale to the Latin recognizer does not add it.
+- ML Kit can run offline with a bundled model and needs no Play Services that way; the unbundled variant downloads
+  through Play Services. Bundled costs about 4 MB per script per architecture, unbundled about 260 KB.
+- Google Lens is a user-facing feature. There is no documented public OCR interface an app can hand a screenshot to.
+- "Select text" in the recents screen is a system feature whose behaviour depends on the device. No public API returns
+  its results.
+- Gemini Nano runs on-device through AICore, needs a supported device and a recent Android, and Google's own guidance
+  puts text recognition before it rather than inside it. Arabic image-text accuracy is not documented.
+- On the fallback: accessibility tree first, ask him when a screen is picture-only, and treat our own OCR engine as an
+  optional module rather than a first-release component, because it adds native binaries, model management and another
+  source of wrong answers.
+- Two points we had not written down ourselves: `AccessibilityService.takeScreenshot` is API 30, so on Android 9 the
+  only capture route is MediaProjection with its consent dialog; and Arabic right-to-left ordering and punctuation in
+  OCR output need validating before the text is used.
+
+**What Gemini said:** nothing yet. The account's free tier was at its limit when the question was sent ("limit reached,
+resets at 15:09"), so the question is queued for after the reset and this section will carry Gemini's answer and its
+verification when it arrives. Nothing from Gemini is in the table below.
+
+**What the vendor documentation actually says** (all pages fetched 12 December 2026):
+
+| Claim | Checked against | Verdict |
+| --- | --- | --- |
+| ML Kit text recognition covers five scripts and not Arabic | Google, ML Kit Text Recognition v2 overview, `developers.google.com/ml-kit/vision/text-recognition/v2` | Confirmed. The page names Chinese, Devanagari, Japanese, Korean and Latin, and Arabic appears nowhere in it. This one fact closes the ML Kit route for us. |
+| Bundled model works offline, unbundled needs Play Services, ~4 MB against ~260 KB, minimum API 23 | same site, the Android guide page `.../v2/android` | Confirmed, with a wrinkle: the same page says "API level 21 or higher" in its opening line and "API level 23 or above" in the installation section. Both sit below Android 9, so the contradiction costs nothing here, but it is the vendor disagreeing with itself on one page. |
+| Google Lens has no public OCR API for apps | Google developer documentation, searched | No such interface found. A negative cannot be proved by searching; the honest form is "not documented", which is enough for a design that must not depend on it. |
+| Recents "select text" is a device feature with no public API | Android documentation and press coverage of the feature | Confirmed as a user-facing feature (Pixel, from Android 11; a US-English-only first-generation Pixel version existed on Android 9) and no public API for its results was found. |
+| Gemini Nano needs Android 14 and a supported device, and Arabic OCR is not documented | `developer.android.com/ai/gemini-nano` and `developers.google.com/ml-kit/genai` | Device lists confirmed, naming Pixel 9, 10 and 11 families plus OEM partners, and nothing from the Android 9 era. Availability depends on RAM, OS version and AICore update state. The GenAI page also states a per-app inference quota and that background use can be blocked, which matters for a voice agent answering while the screen is elsewhere. Arabic image-text recognition is nowhere promised. |
+| Google recommends text recognition before passing a document to Nano | the two pages above | Confirmed in substance: text extraction is presented as the step before the model. |
+| `AccessibilityService.takeScreenshot` is API 30, not 28 | the API 30 difference report for `AccessibilityService` | Confirmed: it appears in the API 30 added-methods list. On Android 9 the only capture route is MediaProjection, which shows a consent dialog. |
+
+**What this changes in the design.** Nothing about the default path, and three things at the edges.
+
+1. The tree stays the default, and for a stronger reason than before: no Google engine gives an app offline Arabic
+   text off a screen, so the tree is not the cheap option, it is the only offline option that carries no model at all.
+2. OCR stays our own engine and stays a fallback, because the capture step costs a consent dialog on Android 9 and
+   nothing on Android 11 and later. His own phone is a Redmi 13, which should sit well above that line, but the
+   Android version on his unit has not been read off the device, so the capture path is a device check and not an
+   assumption.
+3. None of this is permission to add an engine. The pass marks above were fixed before any crop existed and they
+   still decide; a vendor page saying "offline" is not a measurement of Arabic accuracy on small labels.
+
 ## Part 8 — Dynamic routes: a route built at the moment, from what the screen allows
 
 The goal he named: not a stored script, but a route assembled at the moment of the request from what the screen

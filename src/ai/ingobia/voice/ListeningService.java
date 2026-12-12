@@ -458,7 +458,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                                 tg == null ? "" : tg.intent, tg == null ? 0 : tg.score,
                                 g.intent == null ? "" : g.intent, g.score, false, "",
                                 "decided", took, hot() ? "hot" : "cool", uxVersion(), again);
-                        UxStore.append(ListeningService.this, line, UxLog.header(uxVersion(), "model_reg", "lex-12"));
+                        UxStore.append(ListeningService.this, line,
+                                UxLog.header(uxVersion(), "model_reg", "lex-12", UxLog.deviceFacts(
+                                        android.os.Build.VERSION.RELEASE, android.os.Build.VERSION.SDK_INT,
+                                        android.os.Build.MANUFACTURER, android.os.Build.MODEL,
+                                        android.os.Build.VERSION.SDK_INT >= 30)));
                     }
                 } catch (Throwable ignored) { }
                 Understanding.Decision ud = Understanding.decide(trainedOn(), trReady, tg, took, hot());
