@@ -98,6 +98,49 @@ public final class RoutePlan {
         return sb.toString();
     }
 
+    /**
+     * The plan back from its own encoding, for the Intent that carries it to the confirmation screen. Null
+     * when anything in the text is missing: the same rule as parse(), a plan with a hole does not exist.
+     */
+    public static RoutePlan decode(String encoded) {
+        if (encoded == null || encoded.length() == 0) return null;
+        String[] lines = encoded.split("\n");
+        if (lines.length < 2) return null;
+        if (!lines[0].startsWith("pkg=")) return null;
+        String pkg = lines[0].substring(4).trim();
+        if (!isPackage(pkg)) return null;
+        RoutePlan p = new RoutePlan(pkg);
+        for (int i = 1; i < lines.length && i <= MAX_STEPS; i++) {
+            String[] f = lines[i].split("\t", -1);
+            if (f.length < 6) return null;
+            String id = f[1].trim(), role = f[2].trim(), cell = f[3].trim(), exp = f[4].trim(), why = f[5].trim();
+            if (id.length() == 0 && (role.length() == 0 || !isCell(cell))) return null;
+            Expect e = decodeExpect(exp);
+            if (e == null || !e.usable()) return null;
+            if (why.length() == 0 || why.length() > 120) return null;
+            p.steps.add(new Step(id, role, cell, e, why));
+        }
+        return p.usable() ? p : null;
+    }
+
+    /** "id=a,role=b,gone=c" back into an expectation, or null when a part is not one. */
+    static Expect decodeExpect(String enc) {
+        if (enc == null) return null;
+        java.util.List<String> ids = new java.util.ArrayList<String>();
+        java.util.List<String> roles = new java.util.ArrayList<String>();
+        String gone = "";
+        String[] parts = enc.split(",");
+        for (int i = 0; i < parts.length; i++) {
+            String part = parts[i].trim();
+            if (part.length() == 0) continue;
+            if (part.startsWith("id=")) ids.add(part.substring(3));
+            else if (part.startsWith("role=")) roles.add(part.substring(5));
+            else if (part.startsWith("gone=")) gone = part.substring(5);
+            else return null;
+        }
+        return new Expect(ids, roles, gone);
+    }
+
     /** The lines he reads before anything runs: what will be tapped, and what must appear after it. */
     public String describe() {
         StringBuilder sb = new StringBuilder();

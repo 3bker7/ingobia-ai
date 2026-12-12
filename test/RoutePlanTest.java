@@ -53,6 +53,16 @@ public class RoutePlanTest {
         ok("it describes itself in his words", p != null && has(p.describe(), "هفتح البحث"));
         ok("the encoding keeps the expectation", p != null && has(p.encode(), "id=search_field"));
 
+        // ---- the encoded form comes back whole, so a confirmation screen can carry it ----
+        RoutePlan back = RoutePlan.decode(p == null ? "" : p.encode());
+        ok("a plan survives its own encoding", back != null && back.steps.size() == 2);
+        ok("with its package", back != null && back.pkg.equals("com.example.chat"));
+        ok("and its expectations", back != null && back.steps.get(0).expect.encode().equals("id=search_field"));
+        ok("and his sentence", back != null && back.steps.get(1).why.equals("هكتب الاسم في خانة البحث"));
+        ok("a broken encoding is not a plan", RoutePlan.decode("pkg=com.example.chat") == null);
+        ok("an encoding with a hole is not a plan", RoutePlan.decode("pkg=com.example.chat\n1\ta\t\t\t\tخطوة") == null);
+        ok("and an empty encoding is not a plan", RoutePlan.decode("") == null);
+
         // ---- a malformed plan does not exist ----
         ok("no expectation is not a plan", RoutePlan.parse(
                 "{\"pkg\":\"com.example.chat\",\"steps\":[{\"tap_id\":\"a\",\"why\":\"خطوة\"}]}") == null);

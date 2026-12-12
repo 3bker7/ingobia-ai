@@ -72,6 +72,13 @@
             android:name=".ConfirmStatus"
             android:exported="false" />
         <activity
+            android:name=".ConfirmRoute"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+
+        <activity
             android:name=".ConfirmCall"
             android:exported="false"
             android:launchMode="singleTop"

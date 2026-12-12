@@ -143,6 +143,47 @@ public class WhatsAppStatusService extends AccessibilityService {
 
     @Override public void onAccessibilityEvent(android.view.accessibility.AccessibilityEvent event) { }
 
+    /** The window in front, for a route step to be checked against after its tap. */
+    public AccessibilityNodeInfo root() {
+        try { return getRootInActiveWindow(); } catch (Throwable t) { return null; }
+    }
+
+    public int screenWidth() { return getResources().getDisplayMetrics().widthPixels; }
+    public int screenHeight() { return getResources().getDisplayMetrics().heightPixels; }
+
+    /**
+     * Taps the node a plan's step names: by view id first, then by role sitting in its grid cell. It only
+     * taps - it never types, never sends, and never chooses anything: what to tap was confirmed by him.
+     */
+    public boolean tap(String id, String role, String cell) {
+        try {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null) return false;
+            if (id != null && id.length() > 0) {
+                AccessibilityNodeInfo n = find(root, null, null, new String[]{id.toLowerCase()}, null);
+                if (n != null && click(n)) return true;
+            }
+            if (role == null || role.length() == 0 || cell == null) return false;
+            int w = screenWidth(), h = screenHeight();
+            ArrayList<AccessibilityNodeInfo> queue = new ArrayList<AccessibilityNodeInfo>();
+            queue.add(root);
+            int guard = 0;
+            while (!queue.isEmpty() && guard++ < 4000) {
+                AccessibilityNodeInfo n = queue.remove(0);
+                if (n == null) continue;
+                android.graphics.Rect r = new android.graphics.Rect();
+                n.getBoundsInScreen(r);
+                String cls = n.getClassName() == null ? "" : n.getClassName().toString();
+                if (Skel.role(cls).equals(role) && Skel.cell(r.left, r.top, w, h).equals(cell) && click(n)) return true;
+                for (int i = 0; i < n.getChildCount(); i++) {
+                    AccessibilityNodeInfo ch = n.getChild(i);
+                    if (ch != null) queue.add(ch);
+                }
+            }
+        } catch (Throwable ignored) { }
+        return false;
+    }
+
     /** True when the service is alive, so a send can be automated instead of only prefilled. */
     public static boolean alive() { return live != null; }
 
