@@ -208,6 +208,8 @@ public final class TextEngine {
                 if (own != null) { out.add(own); continue; }
             }
             if (count(t) >= 3) { out.add(t); continue; }
+            // an affixed form of a word it knows is a word he said, not a mishearing: recognition, no rewrite
+            if (affixed(t)) { out.add(t); continue; }
             // critical tokens are never touched: the name is who gets called, the number is who gets dialled, the
             // negation is whether it happens, the recipient is where it goes
             String why = Protect.why(tok, i, device);
@@ -399,6 +401,28 @@ public final class TextEngine {
         return w.equals("ال") || w.equals("و") || w.equals("ف") || w.equals("ب") || w.equals("ل")
                 || w.equals("ك") || w.equals("وال") || w.equals("بال") || w.equals("فال")
                 || w.equals("لل") || w.equals("ول");
+    }
+
+    /** The clitics and pronouns that get glued onto an Egyptian word, so an affixed form is still recognisable. */
+    static final String[] PREFIX = {"وال", "بال", "كال", "فال", "ال", "لل", "و", "ف", "ب", "ل", "ك"};
+    static final String[] SUFFIX = {"هم", "هن", "ها", "كم", "كن", "نا", "ه", "ك", "ي"};
+
+    /**
+     * A token the corpus does not have as written but does have as a stem: بالواتساب is واتساب with two clitics
+     * on it, and the engine has no business treating it as a mishearing. Recognition only; nothing is rewritten.
+     */
+    boolean affixed(String t) {
+        if (t == null || t.length() < 4) return false;
+        for (int p = 0; p < PREFIX.length; p++) {
+            if (!t.startsWith(PREFIX[p]) || t.length() - PREFIX[p].length() < 3) continue;
+            String rest = t.substring(PREFIX[p].length());
+            if (count(rest) >= 50) return true;
+            for (int s = 0; s < SUFFIX.length; s++) {
+                if (!rest.endsWith(SUFFIX[s]) || rest.length() - SUFFIX[s].length() < 3) continue;
+                if (count(rest.substring(0, rest.length() - SUFFIX[s].length())) >= 50) return true;
+            }
+        }
+        return false;
     }
 
     private Set<String> deletes(String w) {

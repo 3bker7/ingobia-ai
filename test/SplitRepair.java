@@ -28,6 +28,11 @@ public class SplitRepair {
             System.out.println("  known gap -> " + e.correct(gaps[i]));
         }
 
+        // an affixed form of a word the engine knows is a word he said, not a mishearing: recognised, not rewritten
+        String affixed = e.correct("بالواتساب");
+        System.out.println("  affixed -> " + affixed);
+        ok("an affixed form is left alone", affixed.equals("بالواتساب"));
+
         // and the bar still holds: a clean sentence is untouched
         ok("a clean sentence is still untouched", e.correct("افتح واتساب").equals("افتح واتساب"));
         ok("and the trap word is still untouched", e.correct("زود الصوت").equals("زود الصوت"));
