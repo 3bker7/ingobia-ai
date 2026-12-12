@@ -82,6 +82,7 @@ public final class RouteAsk {
                     // one line per cloud plan: what was asked, what came back, what the phone accepted
                     SafeLog.add("ROUTE", "OK", key + " " + plan.steps.size() + "S");
                     Trail.add(c, "خطة من السحابة: " + plan.steps.size() + " خطوة، وعدت الفحص");
+                    plan.skelDigest = key;
                     if (back != null) back.planned(plan);
                 } catch (Throwable e) {
                     note(pkg, now, "THREW");

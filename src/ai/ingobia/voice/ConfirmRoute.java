@@ -181,11 +181,17 @@ public class ConfirmRoute extends Activity {
                             return;
                         }
                         if (out.ok) {
-                            // the key is the screen that succeeded: a null screen wrote a key nothing ever
-                            // reads, so the failure counter of the real screen was never cleared
-                            Skel last = lastRoot[0] == null ? null
-                                    : SkelBuild.of(lastRoot[0], svc.screenWidth(), svc.screenHeight());
-                            RouteSession.noteSuccess(plan.pkg, last);
+                            // the counter to clear belongs to the screen the plan was made for, and that
+                            // screen is gone by now: the phone has moved on. Clearing the screen in front
+                            // wrote a key nothing ever read, so the real screen stayed refused. The plan
+                            // carries its own screen's digest for exactly this.
+                            if (plan.skelDigest != null && plan.skelDigest.length() > 0) {
+                                RouteSession.noteSuccessDigest(plan.pkg, plan.skelDigest);
+                            } else {
+                                Skel last = lastRoot[0] == null ? null
+                                        : SkelBuild.of(lastRoot[0], svc.screenWidth(), svc.screenHeight());
+                                RouteSession.noteSuccess(plan.pkg, last);
+                            }
                             if (status != null) status.setText("خلصت الخطوات كلها");
                             Notice.result("خلصت الخطوات كلها");
                             Speak.say(ConfirmRoute.this, "خلصت الخطوات كلها");

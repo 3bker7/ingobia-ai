@@ -65,6 +65,11 @@ public final class RoutePlan {
     }
 
     public final String pkg;
+    /**
+     * The digest of the screen this plan was made for. It is how a success clears the failure counter of the
+     * screen that actually failed, which is not the screen in front after the plan has run.
+     */
+    public String skelDigest = "";
     public final List<Step> steps = new ArrayList<Step>();
     /**
      * Where his ask ends, as a count of steps from one. Everything up to here is what he asked for;
