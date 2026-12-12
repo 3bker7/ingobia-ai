@@ -52,9 +52,18 @@ public class SecScanTest {
         // --- the config on disk must agree with the code
         String cfg = read("res/xml/accessibility_service_config.xml");
         ok("the accessibility config exists", cfg.length() > 0);
-        ok("the accessibility config names its packages", cfg.indexOf("android:packageNames=") >= 0);
-        ok("and the names are the watch list's own",
-                cfg.indexOf(WatchList.xml()) >= 0);
+        // the service is deliberately not scoped to one app any more: Ahmed asked for full control of the phone,
+        // and a service limited to WhatsApp cannot deliver it. What is pinned instead is that it declares what it
+        // can do and that the text he reads in Android settings says the same thing.
+        ok("the accessibility config declares it can read the screen",
+                cfg.indexOf("canRetrieveWindowContent=\"true\"") >= 0);
+        ok("and that it can perform gestures, which a general tap needs",
+                cfg.indexOf("canPerformGestures=\"true\"") >= 0);
+        String desc = read("res/values/strings.xml");
+        ok("the permission text says it can act in any app",
+                desc.indexOf("\u0623\u064a \u062a\u0637\u0628\u064a\u0642") >= 0);
+        ok("and that nothing happens without his confirmation",
+                desc.indexOf("\u0644\u0645\u0627 \u062a\u0623\u0643\u062f\u0647") >= 0);
         ok("window content is still readable, which the routes need",
                 cfg.indexOf("canRetrieveWindowContent=\"true\"") >= 0);
 

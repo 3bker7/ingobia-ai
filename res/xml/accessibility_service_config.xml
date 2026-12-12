@@ -5,6 +5,5 @@
     android:accessibilityFlags="flagReportViewIds|flagIncludeNotImportantViews|flagRetrieveInteractiveWindows"
     android:canRetrieveWindowContent="true"
     android:canPerformGestures="true"
-    android:packageNames="com.whatsapp,com.whatsapp.w4b"
     android:notificationTimeout="100"
     android:description="@string/accessibility_desc" />

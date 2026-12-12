@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">إنجوبيا AI</string>
     <string name="accessibility_label">إنجوبيا AI — نشر حالة واتساب</string>
-    <string name="accessibility_desc">بيسمح لإنجوبيا AI إنه يكتب حالة واتساب وينشرها بدالك.</string>
+    <string name="accessibility_desc">إنجوبيا AI محتاج الإذن ده عشان يقرا اللي على الشاشة ويعمل بنفسه في أي تطبيق: يفتح، يضغط، يكتب، وينشر الحالة لما تقوله. مافيش أي إجراء بيتنفذ غير لما تأكده.</string>
 </resources>
