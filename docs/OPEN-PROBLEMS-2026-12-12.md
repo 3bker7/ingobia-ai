@@ -3,6 +3,14 @@
 Nothing here is fixed. Each row says what is wrong, what it costs, and what would settle it. A row leaves
 this file only when a test holds the fix.
 
+## Corrected on 12 December
+
+The phone is an Oppo A1k on Android 9 (API 28), ColorOS, 3 GB - not a Redmi 13 on MIUI. Every speed and thermal
+claim written before today was reasoned against the faster phone and is optimistic: DEVICE-2026-12-12.md has the
+device and the list of numbers that must be re-measured. The capture path is settled by the same fact: no
+takeScreenshot on API 28, so a screenshot costs him a MediaProjection consent dialog, and the tree stays the only
+capture path that costs him nothing.
+
 ## Waiting on a phone
 
 | problem | cost | what settles it |
