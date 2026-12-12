@@ -128,7 +128,9 @@ public final class IntentModel {
             {"TORCH", "النور|الكشاف|الفلاش|شغل النور|طفي النور"},
             {"NOTE", "ملاحظة|ملاحظاتي|اكتب"},
             {"REMIND", "فكرني|ذكرني|فكرني بكرة|فكرني بعدين"},
-            {"ALARM", "نبهني|صحيلي"},
+            // the polite imperative he actually says: «تقدر تصحيني ٧ الصبح» was refused because only
+            // «صحيلي» was taught (plan row 64). The form after normalisation is its own word.
+            {"ALARM", "نبهني|صحيلي|صحيني|تصحيني"},
             {"TIMER", "مؤقت|العداد"},
             {"CALC", "الحاسبة|كام"},
             {"STATUS", "حالة|ستوري|انشر"},
@@ -233,6 +235,14 @@ public final class IntentModel {
             // «فكرني بعد ساعة», so «نبهني الساعة سبعة» came out a reminder instead of an alarm. A clock time
             // belongs to whichever verb he used, and to no verb on its own.
             "الساعه", "الساعة", "ساعه", "ساعة", "بكره", "بكرة", "الصبح", "العصر", "بالليل", "النهارده", "بعد",
+            // Three words the held-out slice caught carrying an intent they do not carry, each one a
+            // question acted on as a command (plan row 63):
+            //  «اعمل» made every sentence with it a phone call, because «اعمل اتصال بمحمود» taught it;
+            //  «هعرف» was repaired into «اعرف», so a reason clause («مش هعرف أفتكر») scored as a search;
+            //  «احسن» was repaired into «احسب», so «ايه أحسن موبايل» became a calculation.
+            // A stop word is a word the app knows perfectly well and that decides nothing: keeping them
+            // here also keeps the repair from touching them, because the repair vocabulary includes STOP.
+            "اعمل", "هعرف", "احسن",
             // «حاجة» is the filler he will use most («عايز أقولها حاجة»)، and leaving it unknown let the repair
             // step turn it into «حاله» — a word the model happens to know. A filler is not a typo.
             "حاجه", "حاجة", "حاجات", "حوالين"};

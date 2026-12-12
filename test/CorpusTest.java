@@ -175,15 +175,12 @@ public class CorpusTest {
         }
 
         // ---- the one promise that is not a percentage: nothing outside the domain is acted on.
-        // It is not met yet, and the two sentences are named rather than averaged away:
-        //   «الموبايل بيسخن من غير ما أعمل حاجة» -> CALL, because «أعمل» is a taught call word
-        //   «ايه أحسن موبايل في السعر ده»     -> CALC, because the repair turns «أحسن» into «احسب»
-        // Plan row 63 is the fix. This assertion is a regression guard until then, and the row that
-        // fixes them must set this number to 0, not raise the allowance.
-        final int KNOWN_ACTED_ON = 2;
+        // It was 2 of 16 until plan row 63 was fixed («أعمل» and «هعرف» and «أحسن» stopped being
+        // evidence, and the repair can no longer turn a real word into a command), and it is 0 now.
+        // It stays 0: any sentence outside the domain that gets an action is a defect, not an allowance.
         Tally off = byKind.get("offdomain");
-        ok("outside the domain, acted on: " + off.wrong + " of " + off.n
-                + " (known defects: " + KNOWN_ACTED_ON + ", plan row 63)", off.wrong <= KNOWN_ACTED_ON);
+        ok("outside the domain, nothing is acted on: " + off.wrong + " of " + off.n + " acted on",
+                off.wrong == 0);
 
         // ---- the floors. They are the numbers this slice measured when it was written, and they may only
         // go up: a drop is a regression and the suite says so instead of the phone finding out for him.
@@ -192,15 +189,15 @@ public class CorpusTest {
         // minus a margin of nothing, so any drop is a regression. They may only go up.
         floor(byKind, "short", 128);
         floor(byKind, "noun", 9);
-        floor(byKind, "long", 114);
+        floor(byKind, "long", 147);
         floor(byKind, "glued", 32);
         floor(byKind, "section", 92);
         floor(byKind, "compound", 12);
-        floor(byKind, "offdomain", 14);
-        floor(byKind, "mangled_drop", 51);
-        floor(byKind, "mangled_swap", 47);
-        floor(byKind, "mangled_double", 47);
-        floor(byKind, "mangled_insert", 48);
+        floor(byKind, "offdomain", 16);
+        floor(byKind, "mangled_drop", 58);
+        floor(byKind, "mangled_swap", 55);
+        floor(byKind, "mangled_double", 55);
+        floor(byKind, "mangled_insert", 56);
 
         // ---- the third family: written after the engine was measured, so a fix is judged on sentences
         // that existed before the fix. No floor here yet: this is the baseline a fix is compared against,
