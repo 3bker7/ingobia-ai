@@ -120,13 +120,101 @@ key:         what it is (package; package+signature; package+goal; step ordinal;
 payload:     the facts we hold (labels, roles, ids, versions, action, expected postcondition)
 confidence:  0.00-1.00
 state:       note | candidate | knowledge | stale | conflict
-evidence:    list of {what happened, when, which run, what it changed}
 versions:    app version and screen signature it was learned under
 seen/used/ok/failed: counters
+evidence:    one or more records, and an entry with none cannot exist. Each record is:
+             source       vendor page | his recording | a run on the phone | model (never alone)
+             observed_at  ISO date the evidence was seen, not the date the entry was written
+             app_version  the version the evidence came from
+             signature    the screen signature it was seen under
+             what         one line: what was observed
+             result       what happened when it was used, or "observed only"
+             run_id       the log line id, when it came from a run
+references:  the ids of the decisions that used or considered this entry, appended by the agent
 ```
 
 The payload never contains message text, contact names or anything personal beyond a handle; those live in the
 private layer, and the boundary from the digest's rule 6 applies unchanged.
+
+### Evidence, or the entry does not exist
+
+He asked for knowledge bound to its evidence, and the shape above is how it is enforced rather than promised:
+
+1. **An entry with an empty evidence list cannot be created.** The writer refuses it and says which field is missing.
+   There is no path in the code that produces an entry from an observation without writing the observation down.
+2. **A model's answer is never evidence on its own.** `source: model` may exist as a record only inside a NOTE whose
+   confidence is below 0.40, and a NOTE can be offered as a question and never acted on. That is the whole difference
+   between the terminology dictionary's verified rows and its unverified ones, expressed as a schema.
+3. **Every decision records the evidence it used, by id, in the same log line.** The line has the shape
+   `decision=<id> used=<entry ids> considered=<entry ids> rejected=<entry ids with reason code> outcome=<act|ask|refuse>`.
+   A decision that cannot name its evidence is refused at build time, not excused at run time: the log writer throws
+   when the used list is empty and the outcome is `act`.
+4. **`observed_at` is the date the evidence was seen, not the date the entry was written.** Copying an entry forward
+   does not refresh its evidence, which is the quiet way a stale fact starts looking new.
+
+### Retirement, and where it is recorded
+
+Knowledge that is not used, or whose evidence has gone stale, is removed rather than left to rot in the base. Three
+retirement triggers, each detectable by arithmetic rather than judgement:
+
+| trigger | detected by | what happens |
+| --- | --- | --- |
+| unreferenced | no `references` appended in 90 days, and state below KNOWLEDGE | deleted, with a tombstone line so it is not re-learned from scratch |
+| evidence expired by version | `versions.app_version` behind the installed version | confidence −0.30 and state STALE, then retired after 30 more days without a confirming run |
+| evidence expired by signature | `versions.signature` no longer matches the screen | confidence −0.50 and state STALE, then retired after 30 days without a confirming run |
+| contradicted | a decision recorded it in `rejected` with a contradiction code three times | split into two CONFLICT entries at half confidence, or retired if the split cannot be made |
+
+Retirement is recorded in two places and nowhere else: a `tombstones.jsonl` line with the key, the reason, and the date,
+and the run log line that caused it. A tombstone is not a cache: it carries no payload, so a retired route cannot be
+silently resurrected with its old confidence.
+
+### The connection record, which is the difference between connecting and recalling
+
+Given a problem, the pipeline must show its work in one line per entry, not in prose:
+
+```
+problem:  «ابعت الصورة دي لسمر»
+used:     control:com.whatsapp/attach  (knowledge, 0.95, 4 confirmations)
+          name:samer                   (knowledge, 0.85, 2 confirmations)
+          screen:com.whatsapp/gallery  (candidate, 0.55, unproven label)
+rejected: control:com.whatsapp/camera  (wrong object: his sentence said the photo in the gallery)
+          step:com.whatsapp/status      (wrong audience: a status is not a message to one person)
+          term:ارفع                      (ambiguous across three apps, unverified)
+```
+
+A rejection line without a reason code is not a rejection, it is a shrug. The reason codes are a closed set:
+`wrong_object`, `wrong_target`, `wrong_audience`, `destructive`, `unverified_label`, `stale`, `conflict`,
+`not_licensed_by_sentence`.
+
+This is the part that answers his principle directly. A system that recalls does not have rejected candidates, because
+it never enumerated any. A system that connects can show what it considered and why it did not use it, and the
+rejection is the proof that the choice was a choice.
+
+### The audit that runs
+
+"No dead knowledge" is a test, not an intention. One check, at build time and in the suite, never shipped to the phone:
+
+```
+for every entry in the base:
+    if the evidence list is empty                     -> delete, count it, fail the build
+    if any evidence record lacks source/date/version/signature/what -> fail the build
+    if source == model and state is not NOTE          -> fail the build
+    if a decision in the log has outcome=act and an empty used list -> fail the build
+    if a decision names an entry id that does not exist -> fail the build
+    if an entry is unreferenced past its trigger       -> retire it, count it, do not fail
+```
+
+`tools/kb_audit.py` in the repo implements exactly that over the JSONL base and the JSONL decision log, and exits
+non-zero on the first three conditions. It runs on the JVM test box, so it costs the app nothing: not a byte in the APK,
+which is the other half of what he asked for.
+
+It has been run, not just written. Against a fixture with five planted faults it reported all five and exited 1: an
+entry with no evidence, a model-sourced entry sitting at KNOWLEDGE, a decision that acted with an empty evidence list,
+a decision naming an entry that does not exist, and a rejection with no reason code. Against a clean base it exited 0.
+Against an entry that was considered and never used it retired it, and with `--fix` it removed the entry and wrote a
+tombstone with the reason and the date. One rule came out of that test and is now in the code: only a decision that
+**used** an entry keeps it alive. Being considered or rejected is not use, because an entry that is always considered
+and never used is dead knowledge that still costs bytes.
 
 ### The lifecycle, with the exact numbers
 
@@ -392,10 +480,10 @@ verification when it arrives. Nothing from Gemini is in the table below.
 1. The tree stays the default, and for a stronger reason than before: no Google engine gives an app offline Arabic
    text off a screen, so the tree is not the cheap option, it is the only offline option that carries no model at all.
 2. OCR stays our own engine and stays a fallback, because the capture step costs a consent dialog on Android 9 and
-   nothing on Android 11 and later. Corrected 12 Dec: his phone is an Oppo A1k on Android 9, so it sits **below**
-   the line, not above it. AccessibilityService.takeScreenshot does not exist on API 28, which means every
-   screenshot on his phone costs him a MediaProjection consent dialog. That strengthens the case for the tree:
-   the tree is the only capture path that costs him nothing.
+   nothing on Android 11 and later. The device this is built for is an Oppo A1k, CPH1923, Android 9 (API 28), 3 GB
+   of RAM, read off his own About screen on 12 December, so the consent dialog is the path we actually get and not a
+   hypothetical. Correction to an earlier draft of this paragraph: it named a Redmi 13, which is a different phone
+   and the wrong baseline. Every speed and size claim in this document is measured against the A1k.
 3. None of this is permission to add an engine. The pass marks above were fixed before any crop existed and they
    still decide; a vendor page saying "offline" is not a measurement of Arabic accuracy on small labels.
 

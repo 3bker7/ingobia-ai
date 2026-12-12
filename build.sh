@@ -6,6 +6,9 @@ export PATH="$JAVA_HOME/bin:$PATH"
 SDK="$HOME/android-sdk"
 BT="$SDK/build-tools/34.0.0"
 JAR="$SDK/platforms/android-34/android.jar"
+# the knowledge base audit: a build that ships a knowledge entry with no evidence, or a decision that
+# acted on nothing, does not build. It adds no bytes to the APK because it runs here.
+python3 tools/kb_audit.py --base kb/entries.jsonl --log kb/decisions.jsonl
 rm -rf build
 mkdir -p build/gen build/classes build/dex
 "$BT/aapt2" compile --dir res -o build/res.zip

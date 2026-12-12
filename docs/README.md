@@ -32,6 +32,8 @@ change, not later.
 | [DEVICE-CHECKS.md](DEVICE-CHECKS.md) | The working list: 32 checks in four groups, with what each asserts, what to feed it, and what passing and failing look like. S1-S9 run today with no device. |
 | [ROUTES-UNVERIFIED-2026-12-12.md](ROUTES-UNVERIFIED-2026-12-12.md) | Candidate routes from the model agent, all marked unverified: a candidate becomes a stored route only after a run whose every expectation was met. |
 | [UI-GRAMMAR-2026-12-12.md](UI-GRAMMAR-2026-12-12.md) | The screen design: fifteen elements with what each affords and never does, the composition rules, the eight-step reasoning from a screen to one action, and the act/ask/refuse conditions. |
+| [REASONING-FORMAT-2026-12-12.md](REASONING-FORMAT-2026-12-12.md) | Ten ordered steps with stop conditions and budgets, and the budget split: the first three inside the 120 ms language layer, everything after his press may take seconds. |
+| [TERMINOLOGY-2026-12-12.md](TERMINOLOGY-2026-12-12.md) | What a word on a screen means: a term is never mapped by itself, a term that differs between two apps is flagged rather than resolved, and Back is the example that proves it. |
 | [AGENT-REPORT-AR.md](AGENT-REPORT-AR.md) | The build history in Arabic, written for the owner. |
 | [FAILURE-MODES-AR.md](FAILURE-MODES-AR.md) | How each part of the app can fail, in Arabic. |
 | [GRAMMAR-MEASUREMENT-AR.md](GRAMMAR-MEASUREMENT-AR.md) | What the grammar parser was measured on, in Arabic. |
