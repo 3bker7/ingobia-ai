@@ -64,6 +64,19 @@ public class Home extends Activity implements VoiceEngine.Listener {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         live = this;
+        // evidence first: an uncaught exception is written down, and the previous run's end is classified
+        // (crash, system kill, or clean) before anything else happens
+        // the UI-thread rule, mechanically: in debug every disk read, disk write and slow call on this thread is
+        // reported with a stack trace instead of quietly costing him a second of freeze (RESPONSIVENESS §2)
+        try {
+            if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+                android.os.StrictMode.setThreadPolicy(new android.os.StrictMode.ThreadPolicy.Builder()
+                        .detectDiskReads().detectDiskWrites().detectCustomSlowCalls()
+                        .penaltyLog().build());
+            }
+        } catch (Throwable ignored) { }
+        try { Crash.install(this); } catch (Throwable ignored) { }
+        try { Crash.onStart(this); } catch (Throwable ignored) { }
         voice = new VoiceEngine(this, this);
         setContentView(build());
         Notice.attach(noticeScreen);
@@ -480,6 +493,12 @@ public class Home extends Activity implements VoiceEngine.Listener {
     }
 
     private void verifyPackQuietly() {
+        // a build with no native engine cannot load the pack: the download would spend his data and change
+        // nothing, so the card says what this build is instead of offering it
+        if (!Flavour.hasEngine(this)) {
+            setStatus(Flavour.NO_ENGINE_SAID);
+            return;
+        }
         new Thread(new Runnable() {
             public void run() {
                 final int st = Pack.state(Home.this);
