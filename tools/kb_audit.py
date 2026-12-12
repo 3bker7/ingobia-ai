@@ -123,16 +123,84 @@ def check_decisions(decisions, entry_ids):
                 HARD.append(f'decision {did}: rejects entry {r["id"]} that does not exist')
 
 
+def selftest():
+    """Prove the gate bites: every known-bad shape must be caught, and a good shape must pass.
+
+    A gate nobody has watched fail is not a gate. These cases run in the build before the real audit, so a
+    regression that turns a hard failure into a silent pass stops the build instead of shipping.
+    """
+    good_entry = {
+        'id': 'kb-selftest-1', 'state': 'knowledge', 'confidence': 0.9,
+        'payload': {'package': 'com.whatsapp'},
+        'evidence': [{'source': 'recording', 'observed_at': '2026-12-01', 'app_version': '5.41',
+                      'signature': 'tap:send', 'what': 'the send button sits bottom right'}],
+    }
+    good_decision = {'id': 'd-selftest-1', 'outcome': 'act', 'used': ['kb-selftest-1'], 'reason': 'route'}
+
+    cases = []
+
+    def case(name, entries, decisions, want_hard):
+        cases.append((name, entries, decisions, want_hard))
+
+    case('a good entry with its evidence and a decision that uses it', [good_entry], [good_decision], 0)
+
+    e = json.loads(json.dumps(good_entry)); e['evidence'] = []
+    case('an entry with no evidence at all', [e], [], 1)
+
+    e = json.loads(json.dumps(good_entry)); e['evidence'][0]['source'] = ''
+    case('evidence with no source', [e], [], 1)
+
+    e = json.loads(json.dumps(good_entry)); del e['evidence'][0]['what']
+    case('evidence that does not say what it saw', [e], [], 1)
+
+    e = json.loads(json.dumps(good_entry))
+    e['evidence'] = [{'source': 'model', 'observed_at': '2026-12-01', 'app_version': '5.41',
+                      'signature': 'model', 'what': 'the model guessed it'}]
+    case('an entry that rests on the model alone', [e], [], 1)
+
+    e = json.loads(json.dumps(good_entry)); e['evidence'][0]['observed_at'] = '2099-01-01'
+    case('evidence dated in the future', [e], [], 1)
+
+    case('a decision that acts with nothing behind it', [good_entry],
+         [{'id': 'd-selftest-2', 'outcome': 'act', 'used': [], 'reason': 'route'}], 1)
+
+    case('a decision naming an entry that does not exist', [good_entry],
+         [{'id': 'd-selftest-3', 'outcome': 'act', 'used': ['kb-nope'], 'reason': 'route'}], 1)
+
+    bad = 0
+    for name, entries, decisions, want in cases:
+        del HARD[:]
+        entry_ids = {(x.get('id') or x.get('key')) for x in entries}
+        for entry in entries:
+            check_evidence(entry)
+        check_decisions(decisions, entry_ids)
+        got = 1 if HARD else 0
+        if got != want:
+            bad += 1
+            print(f'SELFTEST FAIL {name}: wanted hard={want}, got {got} {HARD}')
+        else:
+            print(f'selftest ok: {name} -> {"stopped" if want else "passed"}')
+    del HARD[:]
+    print(f'kb_audit selftest: {len(cases) - bad}/{len(cases)} as expected')
+    return 1 if bad else 0
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--base', required=True, help='entries JSONL')
-    ap.add_argument('--log', required=True, help='decisions JSONL')
+    ap.add_argument('--selftest', action='store_true',
+                    help='run the known-bad fixtures against the checks and exit; no files read')
+    ap.add_argument('--base', help='entries JSONL')
+    ap.add_argument('--log', help='decisions JSONL')
     ap.add_argument('--retire-days', type=int, default=90)
     ap.add_argument('--now', default=None, help='YYYY-MM-DD, defaults to today')
     ap.add_argument('--versions', default=None, help='JSON file {package: installed version}')
     ap.add_argument('--fix', action='store_true', help='rewrite the base without retired entries')
     ap.add_argument('--tombstones', default='tombstones.jsonl')
     args = ap.parse_args()
+    if args.selftest:
+        return selftest()
+    if not args.base or not args.log:
+        ap.error('--base and --log are required unless --selftest is given')
 
     now = parse_date(args.now) or date.today()
     entries = load(args.base)

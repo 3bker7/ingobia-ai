@@ -8,6 +8,30 @@ BT="$SDK/build-tools/34.0.0"
 JAR="$SDK/platforms/android-34/android.jar"
 # the knowledge base audit: a build that ships a knowledge entry with no evidence, or a decision that
 # acted on nothing, does not build. It adds no bytes to the APK because it runs here.
+# the decision log line: every build records what it is and which gates ran, so a shipped version is traceable
+python3 - <<'PYEOF'
+import json, re
+src = open('build.sh', encoding='utf-8').read()
+m = re.search(r'--version-code (\d+) --version-name (\S+)', src)
+code, name = m.group(1), m.group(2)
+line = {'id': 'build-' + code, 'outcome': 'note', 'reason': 'build', 'version': name,
+        'note': 'gates: kb selftest, kb audit, test suite'}
+rows = []
+try:
+    for raw in open('kb/decisions.jsonl', encoding='utf-8'):
+        raw = raw.strip()
+        if raw:
+            d = json.loads(raw)
+            if d.get('id') != line['id']:
+                rows.append(d)
+except FileNotFoundError:
+    pass
+rows.append(line)
+open('kb/decisions.jsonl', 'w', encoding='utf-8').write(
+    ''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in rows))
+print('decision line: ' + line['id'] + ' ' + name)
+PYEOF
+python3 tools/kb_audit.py --selftest || { echo 'the knowledge-base gate failed its own selftest'; exit 1; }
 python3 tools/kb_audit.py --base kb/entries.jsonl --log kb/decisions.jsonl
 rm -rf build
 mkdir -p build/gen build/classes build/dex
