@@ -33,10 +33,16 @@ public final class Split {
     /** The parts of the sentence that are each a known command, or just the whole sentence. */
     public static List<String> parts(String said) { return parts(said, PARSER); }
 
-    public static List<String> parts(String said, Read read) {
+    /** How deep the splitter may nest before it stops looking: a guard, not a feature. */
+    private static final int MAX_DEPTH = 4;
+
+    public static List<String> parts(String said, Read read) { return parts(said, read, 0); }
+
+    private static List<String> parts(String said, Read read, int depth) {
         List<String> out = new ArrayList<String>();
         String s = said == null ? "" : said.trim();
         if (s.length() == 0) return out;
+        if (depth >= MAX_DEPTH) { out.add(s); return out; }
         // «و» sticks to the next word («وانشر»), so it is tried on the letter itself
         for (int i = 1; i < s.length() - 1; i++) {
             if (s.charAt(i) != 'و') continue;
@@ -44,8 +50,8 @@ public final class Split {
             String left = s.substring(0, i).trim();
             String right = s.substring(i + 1).trim();
             if (known(left, read) && known(right, read)) {
-                out.addAll(parts(left, read));
-                out.addAll(parts(right, read));
+                out.addAll(parts(left, read, depth + 1));
+                out.addAll(parts(right, read, depth + 1));
                 return out;
             }
         }
@@ -56,8 +62,8 @@ public final class Split {
                 String left = s.substring(0, at).trim();
                 String right = s.substring(at + joiner.length() + 2).trim();
                 if (known(left, read) && known(right, read)) {
-                    out.addAll(parts(left, read));
-                    out.addAll(parts(right, read));
+                    out.addAll(parts(left, read, depth + 1));
+                    out.addAll(parts(right, read, depth + 1));
                     return out;
                 }
                 at = s.indexOf(" " + joiner + " ", at + 1);
@@ -82,10 +88,27 @@ public final class Split {
     public static boolean compound(String said) {
         String s = said == null ? "" : said.trim();
         if (s.length() == 0) return false;
-        for (int i = 0; i < STRONG.length; i++) if (s.indexOf(STRONG[i]) >= 0) return true;
+        for (int i = 0; i < STRONG.length; i++) if (hasWord(s, STRONG[i])) return true;
         for (int i = 0; i < VERBS.length; i++) {
             if (s.indexOf("و" + VERBS[i]) >= 0) return true;
             if (s.indexOf(" و" + VERBS[i]) >= 0) return true;
+        }
+        return false;
+    }
+
+    /**
+     * True when the joiner stands on its own: «ثم» is a joiner, «ثمن» is a price, and a sentence that
+     * merely contains «ثمن» must not be refused as two requests.
+     */
+    private static boolean hasWord(String s, String word) {
+        int at = s.indexOf(word);
+        while (at >= 0) {
+            int before = at - 1;
+            int after = at + word.length();
+            boolean left = before < 0 || !Character.isLetter(s.charAt(before));
+            boolean right = after >= s.length() || !Character.isLetter(s.charAt(after));
+            if (left && right) return true;
+            at = s.indexOf(word, at + 1);
         }
         return false;
     }

@@ -71,6 +71,11 @@ public class CompoundTest {
         ok("a «و» glued to a verb makes it compound", Split.compound("كلمها وابعت رسالة"));
         ok("a «و» inside what he wants to say does not", !Split.compound("ابعت لمحمود اني جاي وانا في الطريق"));
         ok("a plain sentence is not called compound", !Split.compound("اتصل على محمود"));
+        ok("«ثم» on its own still makes a sentence compound", Split.compound("كلمها ثم ابعت رسالة"));
+        ok("«ثمن» is a price, not a joiner", !Split.compound("بكام ثمن الشاحن ده"));
+        // a long chain of «و» must end, not recurse until the stack is gone
+        List<String> chain = Split.parts("افتح واتساب واتصل بمحمود وكلم سارة وابعت لمحمود رسالة وشغل يوتيوب وانشر حالة", r);
+        ok("a long chain of «و» terminates with parts", chain.size() >= 1 && chain.size() <= 16);
 
         // ---- the order is his order, never sorted ----
         List<String> order = Split.parts("ابعت لمحمود رسالة وكلم سارة", r);
