@@ -417,7 +417,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 // the two answers that are not failures: ASK is "I did not hear that, say it again", CANNOT
                 // is "I know this command and this phone cannot do it". Neither may fall through to a guess,
                 // and neither is refused as if he had said nothing at all.
-                if (trainedOn() && tg != null && !hot() && tg.score >= Understanding.ASK_MIN
+                if (trainedOn() && tg != null && !hot() && tg.score >= Understanding.ASK_FLOOR
                         && ("ASK".equals(tg.intent) || "CANNOT".equals(tg.intent))) {
                     boolean cannot = "CANNOT".equals(tg.intent);
                     String line = cannot ? Understanding.CANNOT : Understanding.ASK;

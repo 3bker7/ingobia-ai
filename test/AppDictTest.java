@@ -56,6 +56,10 @@ public class AppDictTest {
         in.add(new AppDictionary.Installed("InstaPay", "com.instapay.app"));
         in.add(new AppDictionary.Installed("Noon", "com.noon.buyer"));
         in.add(new AppDictionary.Installed("Shahid", "com.shahid.mbc"));
+        // the two the name test asks for and this fixture was missing: the dictionary refuses to open an app
+        // that is not installed, so without these two rows the test was asking for something impossible
+        in.add(new AppDictionary.Installed("WhatsApp Business", "com.whatsapp.w4b"));
+        in.add(new AppDictionary.Installed("ZOOM Cloud Meetings", "us.zoom.videomeetings"));
         return in;
     }
 

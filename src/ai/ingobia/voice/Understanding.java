@@ -22,6 +22,14 @@ public final class Understanding {
      */
     public static final double ASK_MIN = 0.25;
 
+    /**
+     * The floor under the model's own ASK answer: below this, its "say it again" is not worth a question.
+     * A starting value, not a measured one: it is to be set from his log lines, which record the model's
+     * score for every sentence he says. On the app's own 194 sentences exactly one is answered ASK and it
+     * scores 0.642, so that set cannot set this number.
+     */
+    public static final double ASK_FLOOR = 0.40;
+
     /** The one question he hears then: short, and answered by saying the sentence again. */
     public static final String ASK = "مش متأكد إني سمعتك صح — قولها تاني";
 
