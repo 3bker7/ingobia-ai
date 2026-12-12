@@ -513,6 +513,34 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                                         android.os.Build.VERSION.SDK_INT >= 30)));
                     }
                 } catch (Throwable ignored) { }
+                // money is read before any intent, because a sentence about money is a list of records and
+                // not a command: «انا دفعت 20 مواصلات 26 أكل 40 شحن» must never become a calculation, and
+                // nothing about it is saved until he presses on the screen that shows every line.
+                if (Records.reads(heardText)) {
+                    String told = Records.Ledger.of(RecordStore.read(ListeningService.this)).say();
+                    setNote(told);
+                    Notice.result(told);
+                    Speak.say(ListeningService.this, told);
+                    Trail.add(ListeningService.this, "المصاريف: " + told);
+                    busy = false;
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                    return;
+                }
+                Records.Plan money = Records.parse(heardText);
+                if (money != null && !money.empty()) {
+                    try {
+                        startActivity(ConfirmRecords.intent(ListeningService.this, money,
+                                java.util.UUID.randomUUID().toString()));
+                    } catch (Throwable ignored) { }
+                    setNote(money.headline());
+                    Notice.waiting();
+                    Speak.say(ListeningService.this, money.headline());
+                    Trail.add(ListeningService.this, "حركات: " + money.lines.size() + " سطر مستني تأكيده");
+                    SafeLog.add("RECORDS", "CONFIRM", money.lines.size() + "LINES");
+                    busy = false;
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                    return;
+                }
                 Understanding.Decision ud = Understanding.decide(trainedOn(), trReady, tg, took, hot());
                 Trail.add(this, ud.line() + " — الواجهة كلها " + (System.currentTimeMillis() - tText) + " مللي");
                 SafeLog.add("PATH", ud.model() ? "MODEL" : ud.code, took + "MS");

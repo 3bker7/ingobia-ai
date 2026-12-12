@@ -182,6 +182,44 @@ public class RecordsTest {
         ok("the screen marks the line he edited and not the one he did not",
                 screen.describe().contains("٣٠") && screen.lines.get(1).edited && !screen.lines.get(0).edited);
 
+        // ---- the gate sits in front of every intent, so it must not swallow the other commands
+        ok("a calculation is not a record", Records.parse("احسب ٢٠ في ٤") == null);
+        ok("an alarm is not a record", Records.parse("نبهني ٧ الصبح") == null);
+        ok("a timer is not a record", Records.parse("مؤقت ١٠ دقايق") == null);
+        ok("a message is not a record", Records.parse("ابعت رسالة لمحمود") == null);
+        ok("a reminder is not a record", Records.parse("فكرني بكرة بـ«اشتري فاكهة»") == null);
+        ok("an app is not a record", Records.parse("افتح واتساب") == null);
+
+        // ---- reading back what was saved: a record nobody can read is not a record
+        java.util.List<String> stored = new java.util.ArrayList<String>();
+        Records.Plan day = Records.parse("انا دفعت 20 مواصلات 26 أكل 40 شحن");
+        new Records.Press().run(day, "screen-9", new Records.Store() {
+            public boolean write(String row) { stored.add(row); return true; }
+        });
+        Records.Ledger ledger = Records.Ledger.of(stored);
+        ok("the ledger reads back every saved row: " + ledger.lines.size(), ledger.lines.size() == 3);
+        ok("the total is added in piastres, not floats: " + ledger.total(), ledger.total() == 8600);
+        ok("the totals are per category in his words: " + ledger.byCategory(),
+                ledger.byCategory().get("مواصلات").longValue() == 2000
+                        && ledger.byCategory().get("اكل").longValue() == 2600
+                        && ledger.byCategory().get("شحن").longValue() == 4000);
+        ok("and he hears one sentence: " + ledger.say(),
+                ledger.say().contains("٨٦") && ledger.say().contains("مواصلات") && ledger.say().contains("٣"));
+        ok("an empty ledger says so instead of zero", Records.Ledger.of(new java.util.ArrayList<String>())
+                .say().contains("مفيش"));
+        java.util.List<String> junk = new java.util.ArrayList<String>();
+        junk.add("not a row");
+        junk.add("expense\tابو\tاكل\t\t0\tsaid");
+        ok("a row that does not parse is skipped, not guessed at", Records.Ledger.of(junk).lines.isEmpty());
+
+        // ---- asking to hear it, which must not be read as a new record
+        ok("«اقرا مصاريفي» is a question, not a record",
+                Records.reads("اقرا مصاريفي") && Records.parse("اقرا مصاريفي") == null);
+        ok("«مصاريفي كام» is a question", Records.reads("مصاريفي كام"));
+        ok("«كشف حسابي» is a question", Records.reads("كشف حسابي"));
+        ok("«انا صرفت كام» is a question", Records.reads("انا صرفت كام"));
+        ok("«دفعت ٢٠ مواصلات» is a record, not a question", !Records.reads("دفعت ٢٠ مواصلات"));
+
         System.out.println("RecordsTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

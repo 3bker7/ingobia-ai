@@ -32,6 +32,15 @@ public class ConfirmRecords extends Activity {
     public static final String EXTRA_ID = "id";
     public static final String EXTRA_PLAN = "plan";
 
+    /** The caller's way in, the same shape as ConfirmAssist's: a service starts an activity with extras. */
+    public static Intent intent(android.content.Context c, Records.Plan plan, String id) {
+        Intent i = new Intent(c, ConfirmRecords.class);
+        i.putExtra(EXTRA_ID, id);
+        i.putExtra(EXTRA_PLAN, plan == null ? "" : plan.encode());
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return i;
+    }
+
     private Records.Plan plan;
     private final Records.Press press = new Records.Press();
     private final java.util.List<TextView> lineViews = new java.util.ArrayList<TextView>();

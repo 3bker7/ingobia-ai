@@ -30,6 +30,27 @@ public final class RecordStore {
         };
     }
 
+    /** Every row the store holds, oldest first. An empty list when there is nothing yet. */
+    public static java.util.List<String> read(Context c) {
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        if (c == null) return out;
+        try {
+            java.io.File f = new File(c.getFilesDir(), FILE);
+            if (!f.isFile()) return out;
+            java.io.BufferedReader r = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(new java.io.FileInputStream(f), StandardCharsets.UTF_8));
+            try {
+                String line;
+                while ((line = r.readLine()) != null) {
+                    if (line.trim().length() > 0) out.add(line);
+                }
+            } finally {
+                r.close();
+            }
+        } catch (Throwable ignored) { }
+        return out;
+    }
+
     /** One row, appended and flushed. False when it could not be written, and then nothing was written. */
     static boolean append(Context c, String row) {
         if (c == null || row == null || row.length() == 0) return false;

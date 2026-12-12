@@ -1,7 +1,9 @@
 package ai.ingobia.voice;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Expenses, bills and installments as records, taken from one sentence he said.
@@ -164,6 +166,67 @@ public final class Records {
         }
     }
 
+    /**
+     * What was already saved, read back: the rows the store holds, added up by his own words.
+     *
+     * He asked to record; a record nobody can read is not a record. This is the other half: the rows come
+     * back as lines, the totals are per category in his words, and the sentence is what he hears when he
+     * asks «اقرا مصاريفي». Money is added as whole piastres, never as a float.
+     */
+    public static final class Ledger {
+        public final List<Line> lines = new ArrayList<Line>();
+
+        /** Every row the store wrote, one line each. A row that does not parse is skipped, not guessed at. */
+        public static Ledger of(List<String> rows) {
+            Ledger l = new Ledger();
+            if (rows == null) return l;
+            for (int i = 0; i < rows.size(); i++) {
+                String[] f = rows.get(i).split("\t", -1);
+                if (f.length < 5) continue;
+                long amount;
+                try { amount = Long.parseLong(f[1]); } catch (Throwable t) { continue; }
+                l.lines.add(new Line(f[0], amount, f[2], f[3], "1".equals(f[4])));
+            }
+            return l;
+        }
+
+        public long total() {
+            long sum = 0;
+            for (int i = 0; i < lines.size(); i++) sum += lines.get(i).piastres;
+            return sum;
+        }
+
+        /** The categories in the order they first appear, each with its own total. His words, not ours. */
+        public Map<String, Long> byCategory() {
+            Map<String, Long> out = new LinkedHashMap<String, Long>();
+            for (int i = 0; i < lines.size(); i++) {
+                Line l = lines.get(i);
+                String key = l.category.length() == 0 ? "من غير اسم" : l.category;
+                Long was = out.get(key);
+                out.put(key, Long.valueOf((was == null ? 0 : was.longValue()) + l.piastres));
+            }
+            return out;
+        }
+
+        /** «٤ حركات، ٨٦ جنيه: مواصلات ٢٠، أكل ٤٦، شحن ٢٠» or «مفيش حاجة متسجلة». */
+        public String say() {
+            if (lines.isEmpty()) return "مفيش حاجة متسجلة";
+            StringBuilder sb = new StringBuilder();
+            sb.append(lines.size() == 1 ? "حركة واحدة" : arabic(lines.size()) + " حركات");
+            sb.append("، ").append(money(total())).append(" جنيه");
+            Map<String, Long> cats = byCategory();
+            if (cats.size() > 0) {
+                sb.append(": ");
+                int i = 0;
+                for (Map.Entry<String, Long> e : cats.entrySet()) {
+                    if (i++ > 0) sb.append("، ");
+                    sb.append(e.getKey()).append(' ').append(money(e.getValue().longValue()));
+                }
+            }
+            return sb.toString();
+        }
+    }
+
     /** Where a saved plan goes. The screen does not know where the rows land; the store does. */
     public interface Store {
         /** Write one row. False when it could not be written. */
@@ -277,6 +340,22 @@ public final class Records {
         Plan p = new Plan(said);
         for (int i = 0; i < out.size(); i++) p.add(out.get(i));
         return p;
+    }
+
+    /**
+     * Whether he is asking to hear what is already recorded rather than saying something new:
+     * «اقرا مصاريفي», «مصاريفي كام», «كشف حسابي», «انا صرفت كام».
+     *
+     * Asked before parse(), because «مصاريفي كام» has no amount and would otherwise be nothing at all.
+     */
+    public static boolean reads(String said) {
+        String n = Normalize.of(said);
+        if (n.length() == 0) return false;
+        boolean ask = n.contains("اقرا") || n.contains("اعرض") || n.contains("قوللي")
+                || n.contains("كام") || n.contains("مجموع") || n.contains("كشف");
+        boolean money = n.contains("مصاريف") || n.contains("مصروف") || n.contains("حساب")
+                || n.contains("صرفت") || n.contains("دفعت") || n.contains("فواتير");
+        return ask && money;
     }
 
     /** Pounds from what he said, as piastres. -1 when the token is not an amount. */
