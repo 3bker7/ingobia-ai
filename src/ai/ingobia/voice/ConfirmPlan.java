@@ -112,7 +112,8 @@ public class ConfirmPlan extends Activity {
                     Speak.say(ConfirmPlan.this, "الشاشة دي خلص وقتها — قولها تاني");
                     return;
                 }
-                PlanRun.run(ConfirmPlan.this, plan);
+                // the send record is keyed on this screen's own id: one press, one send
+                PlanRun.run(ConfirmPlan.this, plan, id);
                 finish();
             }
         });

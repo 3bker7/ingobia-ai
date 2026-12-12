@@ -145,13 +145,21 @@ public final class PlanRun {
 
     /** Walks the confirmed plan. Runs off the main thread; the last thing it does is speak the outcome. */
     public static void run(final Context c, final Plan plan) {
+        run(c, plan, SendOnce.freshId(System.currentTimeMillis()));
+    }
+
+    /**
+     * The same, with the confirmation this run belongs to. The send record is keyed on it, so one press is one
+     * send and a second press on the same screen is absorbed, while an identical message later is a new press.
+     */
+    public static void run(final Context c, final Plan plan, final String confirmationId) {
         Notice.begin(plan.steps.size() == 1 ? plan.steps.get(0).line : plan.steps.size() + " خطوات");
         Thread t = new Thread(new Runnable() {
             public void run() {
                 int total = plan.steps.size();
                 for (int i = 0; i < total; i++) {
                     Plan.Step s = plan.steps.get(i);
-                    String why = one(c, s);
+                    String why = one(c, s, confirmationId);
                     if (why != null) {
                         int left = total - i - 1;
                         String line = "وقفت عند الخطوة " + (i + 1) + " من " + total + ": " + s.line
@@ -265,7 +273,7 @@ public final class PlanRun {
     }
 
     /** One step. Null when it happened, otherwise the Arabic reason it did not. */
-    private static String one(Context c, Plan.Step s) {
+    private static String one(Context c, Plan.Step s, String confirmationId) {
         Action a = s.action;
         if (Action.OPEN.equals(a.verb)) {
             AppIndex.Hit h = AppIndex.hitFor(c, a.target, s.name);
@@ -310,7 +318,7 @@ public final class PlanRun {
             }
             final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
             final String[] code = {"TYPED"};
-            svc.sendMessage(s.number, s.name, a.arg(0), new WhatsAppStatusService.Callback() {
+            svc.sendMessage(s.number, s.name, a.arg(0), confirmationId, new WhatsAppStatusService.Callback() {
                 public void onStep(String message) { Trail.add(c, "الرسالة: " + message); }
                 public void onDone(boolean good, String message) { code[0] = message; latch.countDown(); }
             });
@@ -318,7 +326,11 @@ public final class PlanRun {
             catch (InterruptedException e) { return TYPED_NOT_SENT; }
             if ("SENT".equals(code[0])) { lastSent = SendWords.sentTo(s.name); return null; }
             if ("NOBUTTON".equals(code[0])) return NO_SEND_BUTTON;
-            return TYPED_NOT_SENT;
+            // "TYPED" is the only case where something really was typed. Anything else the service says is its
+            // own sentence about what happened - already sent, unknown, the wrong chat - and it is the truth, so
+            // it is returned as it is instead of being replaced by "I typed it and could not press send".
+            if ("TYPED".equals(code[0])) return TYPED_NOT_SENT;
+            return code[0] == null || code[0].length() == 0 ? "مفيش حاجة اتبعتت" : code[0];
         }
         if (Action.STATUS.equals(a.verb)) {
             WhatsAppStatusService svc = WhatsAppStatusService.instance();

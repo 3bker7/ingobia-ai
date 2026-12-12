@@ -1,6 +1,6 @@
 package ai.ingobia.voice;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -46,8 +46,26 @@ public final class SendOnce {
     private final String confirmationId;
     private int state = READY;
 
-    /** One record per confirmation id: this is what absorbs a second tap. */
-    private static final Map<String, SendOnce> records = new HashMap<String, SendOnce>();
+    /**
+     * One record per confirmation id: this is what absorbs a second tap. The key is the confirmation, never the
+     * content: an identical message sent again later is a new press and must go, and keying on the words made
+     * that impossible. The map is bounded, because a record per confirmation for ever is a leak.
+     */
+    private static final int KEEP = 64;
+    private static final Map<String, SendOnce> records =
+            new LinkedHashMap<String, SendOnce>(16, 0.75f, false) {
+                protected boolean removeEldestEntry(Map.Entry<String, SendOnce> eldest) {
+                    return size() > KEEP;
+                }
+            };
+
+    private static int counter = 0;
+
+    /** A new confirmation id, for a path that has no screen behind it. */
+    public static synchronized String freshId(long now) {
+        counter++;
+        return "c" + now + "-" + counter;
+    }
 
     private SendOnce(String id) {
         this.confirmationId = id == null ? "" : id;
@@ -65,6 +83,9 @@ public final class SendOnce {
     }
 
     public synchronized int state() { return state; }
+
+    /** How many records are held. Bounded on purpose: one per confirmation for ever would be a leak. */
+    public static synchronized int held() { return records.size(); }
 
     public synchronized String id() { return confirmationId; }
 

@@ -1,5 +1,9 @@
 import ai.ingobia.voice.SendOnce;
 
+import java.io.File;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+
 /**
  * «ابعت رسالة لفاروق فيها ازيك» must send exactly once. Four scenarios, one assertion.
  *
@@ -14,6 +18,23 @@ public class SendOnceTest {
         if (b) { pass++; return; }
         fail++;
         System.out.println("FAIL " + what);
+    }
+
+    static File root() {
+        File d = new File(".").getAbsoluteFile();
+        for (int i = 0; i < 3 && d != null; i++) {
+            if (new File(d, "AndroidManifest.xml").exists()) return d;
+            d = d.getParentFile();
+        }
+        return new File(".");
+    }
+
+    static String read(String rel) {
+        try {
+            return new String(Files.readAllBytes(new File(root(), rel).toPath()), Charset.forName("UTF-8"));
+        } catch (Throwable t) {
+            return "";
+        }
     }
 
     public static void main(String[] a) {
@@ -98,6 +119,36 @@ public class SendOnceTest {
         ok("two taps at the same instant: one allowed, one refused",
                 first == SendOnce.ALLOWED && second == SendOnce.REFUSED);
         ok("and the record is in one state", r.state() == SendOnce.SENDING);
+
+        // ---- the reviewer's second blocking finding: the key is the confirmation, not the content
+        String press1 = "pending-p1";
+        SendOnce pressA = SendOnce.forConfirmation(press1);
+        ok("the first press of a confirmation is allowed", pressA.begin(t) == SendOnce.ALLOWED);
+        pressA.sent();
+        SendOnce again = SendOnce.forConfirmation(press1);
+        ok("a second press on the same confirmation is refused", again.begin(t + 10) == SendOnce.REFUSED);
+        ok("and it says the message went, not that it was typed",
+                SendOnce.said(again.state()).indexOf("اتبعتت") >= 0);
+
+        String press2 = "pending-p2";
+        SendOnce sameWords = SendOnce.forConfirmation(press2);
+        ok("the same words in a new confirmation are a new press and must go",
+                sameWords.begin(t + 20) == SendOnce.ALLOWED);
+
+        ok("the records are bounded", SendOnce.held() <= 64);
+
+        // ---- and the wiring: the content is not the key any more
+        String svc = read("src/ai/ingobia/voice/WhatsAppStatusService.java");
+        ok("the service no longer keys the record on the content",
+                svc.indexOf("chatNumber + \"|\" + chatName") < 0);
+        ok("the key is the confirmation", svc.indexOf("String sendKey = confirmationId") > 0);
+        String run = read("src/ai/ingobia/voice/PlanRun.java");
+        ok("the plan run carries the confirmation", run.indexOf("String confirmationId") > 0
+                && run.indexOf("svc.sendMessage(s.number, s.name, a.arg(0), confirmationId") > 0);
+        ok("the confirmation screen passes its own id",
+                read("src/ai/ingobia/voice/ConfirmPlan.java").indexOf("PlanRun.run(ConfirmPlan.this, plan, id)") > 0);
+        ok("a send that typed nothing no longer claims it typed",
+                run.indexOf("if (\"TYPED\".equals(code[0])) return TYPED_NOT_SENT;") > 0);
 
         System.out.println("SendOnceTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

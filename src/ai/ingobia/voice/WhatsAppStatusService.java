@@ -400,12 +400,17 @@ public class WhatsAppStatusService extends AccessibilityService {
         sendMessage(number, "", text, cb);
     }
 
+    /** The same, for a caller that holds no confirmation: the record is keyed on a fresh id of its own. */
+    public void sendMessage(String number, String name, String text, Callback cb) {
+        sendMessage(number, name, text, SendOnce.freshId(System.currentTimeMillis()), cb);
+    }
+
     /**
      * The same send, with the name the confirmation showed him. The name and the number are both used to
      * decide whose chat is open before a character is typed: the confirmation named a recipient, and the
      * phone has to agree with it.
      */
-    public void sendMessage(String number, String name, String text, Callback cb) {
+    public void sendMessage(String number, String name, String text, String confirmationId, Callback cb) {
         // one operation at a time: the body, the mode and the callback are one shared slot, and a second
         // request used to overwrite the first while it was still running
         if (running) { if (cb != null) cb.onDone(false, "فيه حاجة شغالة بالفعل — استنى تخلص"); return; }
@@ -413,10 +418,11 @@ public class WhatsAppStatusService extends AccessibilityService {
         body = Format.forMessage(text);
         chatNumber = number == null ? "" : number;
         chatName = name == null ? "" : name;
-        // exactly once: the record for this confirmation is looked up, and a record that already left READY
-        // refuses here rather than racing a second send. A record written before the process died comes back
-        // as UNKNOWN, which asks him instead of sending again.
-        String sendKey = chatNumber + "|" + chatName + "|" + body;
+        // exactly once, per confirmation: the record is keyed on the confirmation he pressed, so a second tap on
+        // the same screen is absorbed while the same words sent later are a new press and go. Keying on the
+        // content made «تمام» to the same person impossible to send twice, for ever.
+        String sendKey = confirmationId == null || confirmationId.length() == 0
+                ? SendOnce.freshId(System.currentTimeMillis()) : confirmationId;
         android.content.SharedPreferences sp = getSharedPreferences("ingobia", MODE_PRIVATE);
         String savedKey = sp.getString(PREF_SEND_KEY, "");
         int savedState = sp.getInt(PREF_SEND_STATE, -1);
