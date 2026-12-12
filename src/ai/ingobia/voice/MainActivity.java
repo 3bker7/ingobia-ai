@@ -541,6 +541,10 @@ public class MainActivity extends Activity {
         keyField.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
         keyField.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
         cloudCard.addView(keyField, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(8)));
+        // the trade, said plainly and next to the key: no PIN, no unlock, and therefore no lock on the key
+        TextView keyLock = label("المفتاح بيشتغل والتليفون مقفول، عشان تقدر تكلمه من غير ما تفتحه", 11, MUTED, false);
+        keyLock.setPadding(0, 0, 0, dp(8));
+        cloudCard.addView(keyLock);
 
         final android.widget.EditText labelField = new android.widget.EditText(this);
         labelField.setHint("اسم قصير للمفتاح (اختياري) — مثلاً: جروق شخصي");
