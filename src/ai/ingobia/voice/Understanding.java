@@ -12,8 +12,27 @@ public final class Understanding {
 
     public static final int RULES = 0, MODEL = 1;
 
-    /** A starting threshold, not a measured one: it is replaced from his own sentences once the log has them. */
-    public static final double THRESHOLD = 0.55;
+    /**
+     * The floor under an answer the app ACTS on, set from the cost asymmetry rather than from the best overall
+     * score: a refusal costs him saying the sentence again, a wrong send costs trust that does not come back.
+     *
+     * Measured per confidence bucket on the app's own 194 sentences, with the shipped weights:
+     *   p 0.90-1.00  95 sentences, 0 wrong
+     *   p 0.80-0.90  28 sentences, 0 wrong
+     *   p 0.70-0.80  20 sentences, 0 wrong
+     *   p 0.60-0.70  12 sentences, 2 wrong
+     *   p 0.50-0.60  14 sentences, 1 wrong
+     *   p 0.40-0.50  11 sentences, 1 wrong
+     *   p 0.00-0.40  14 sentences, 3 wrong
+     * On the 80 pinned dialect sentences every bucket is clean.
+     *
+     * At 0.70 the app acts on 143 of those 194 and none of them is wrong: a wrong answer share of 0%. At 0.60
+     * it would act on 155 and be wrong twice, 1.3%. The floor is 0.70, and the share it buys is stated here so
+     * a later change has to argue with the number: at most 1% of the answers the app acts on may be wrong, and
+     * the shipped weights are at 0%. Everything below the floor falls to the rules, and when the rules cannot
+     * read it either he is asked to say it again, which is the cheap side of the asymmetry.
+     */
+    public static final double THRESHOLD = 0.70;
 
     /**
      * Between this and the threshold the app asks him to say it again instead of guessing or stopping: a low

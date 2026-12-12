@@ -1,6 +1,7 @@
 # The research document: what the literature actually established, and what survives our constraints
 
-Dated 2026-12-12. Companion to AGENT-DIGEST-2026-12-12.md and AGENT-METHODS-2026-12-12.md.
+Dated 2026-12-12. Revised the same day: Part 5 (the principles of inference) was added at the owner's
+request. Companion to AGENT-DIGEST-2026-12-12.md and AGENT-METHODS-2026-12-12.md.
 
 The digest read the open projects; the methods document described how agents think; this one goes to the
 papers behind both, in our own words, and filters them against what we actually have: a phone, no network, a
@@ -242,10 +243,186 @@ visibly broken — which would mean the checker is checking the wrong thing. Rev
 Order matters: X3 first (it is the floor the other two are measured on), then X2 (it protects the user while X1
 adds speed), then X1.
 
+## Part 5 — The principles of inference: deduction, abduction, induction, and when to ask
+
+How a system gets from an incomplete sentence and a partial screen to a decision, and which of those moves are
+safe when the person receiving the answer cannot check it.
+
+Start with our own finding, from today's log: the sentences the model should be least sure about came back with
+the highest confidence. That is not a quirk of our classifier. It is the calibration problem, and it is the
+reason this part exists: the question is never "how accurate is the model" but "does the model know when it
+does not know, and does the rest of the system act on that knowledge".
+
+### 5.1 Deduction from constraints — what must be true
+
+**The principle.** Given the plan, the front package and the node tree, most of the answer is already fixed. A
+tap target must be a node that exists, is visible, sits inside the front app, and can receive a tap. A request
+must carry a verb the target app can perform. Deriving those is deduction, and its conclusion is certain given
+its premises — which means when the premises are complete, no probability is needed at all.
+
+**What it needs, and what it costs.** A complete, checkable model of the constraints. The cost is in writing
+the constraint set once; at run time it is arithmetic over a tree we already hold.
+
+**Literature.** Plan recognition as planning (Ramírez & Geffner, 2016, arXiv:1605.05807) shows that recognising
+a goal from partial actions is equivalent to planning, and that recognising from a grammar is *parsing with
+missing tokens* — which is precisely our problem, a sentence with words missing. Constrained decoding (Willard
+& Louf, 2023, arXiv:2307.09702) is deduction inside generation: a grammar makes the impossible outputs
+unreachable. LLM+P (Liu et al., 2023, arXiv:2304.11477) delegates the deduction to a classical planner and keeps
+the model for translation only. Affordance filtering (SayCan, 2022) is the same move applied to what the body can
+do.
+
+**Failure mode for a user who cannot check.** A wrong premise. Deduction never returns "probably": if the
+constraint model says a node is tappable and it is not, the answer is confidently wrong and there is no
+uncertainty left to catch it. Audit findings S2 and S8 were wrong premises, not wrong reasoning.
+
+**Verdict: we already do this, and it is our strongest layer.** Add: write the premises down as an explicit
+list (front package, node kind, visibility, screen signature) so that a missing premise is visible in the code
+rather than implicit in it.
+
+### 5.2 Abduction — the best explanation for a partial observation
+
+**The principle.** Infer the most plausible cause for what we see: "this looks like the share sheet, so the
+story icon is the one I want". It is the only one of these inferences that *adds* facts the evidence does not
+contain, which is exactly why it is the one that invents things.
+
+**What it needs, and what it costs.** A prior over explanations, which in practice means world knowledge about
+apps and screens. A 98 KB classifier has no such priors; it has frequencies. That is the honest cost: abduction
+is where a small offline model is weakest, and where a large hosted model is strongest.
+
+**Literature.** AbductionBench (2026, arXiv:2611.10705) separates abduction into generating an explanation,
+discriminating between competing hypotheses, revising as evidence arrives, and deciding what evidence to seek
+next — and notes that being good at one of those says little about the others.
+
+**Failure mode for a user who cannot check.** Plausible-but-wrong. He cannot tell a plausible explanation from
+a true one, and the confirmation screen makes it worse, because a confident sentence next to a real button
+looks like verification. Abduction is the single most dangerous principle to expose to him unconfirmed.
+
+**Verdict: we do it in one narrow, safe place** — resolving which app he meant when the name is partial — and
+there its conclusion is checked against a fact we hold (the installed app list, his contacts). Add: allow
+abduction only where its output can be checked against something we know. **Would hurt him:** abduction about
+what a screen *means* when the tree has no labels. That is the vision-model gap, and a wrong guess there cannot
+be undone by any check we have.
+
+### 5.3 Induction and case-based reasoning — generalising from his past runs
+
+**The principle.** Reuse the solution to a similar past problem. The classical frame is retrieve, reuse, revise,
+retain (Aamodt & Plaza, 1994, AI Communications). In agents it is ExpeL, Agent Workflow Memory and AutoDroid,
+already cited above.
+
+**What it needs, and what it costs.** A similarity measure, a store, and — the part everyone forgets — a
+validity check. Retrieval is nearly free; the risk is free too, which is the problem.
+
+**Literature.** Concept drift (Gama et al., 2014, ACM Computing Surveys) is the systematic treatment of the
+failure: the world changes, the stored solution does not, and performance decays without any error being
+raised.
+
+**Failure mode for a user who cannot check.** Invalidation. Labels survive app updates while their meaning
+changes, so a route stays syntactically valid and becomes semantically wrong. Induction is the principle that
+turns one mistake into a policy.
+
+**Verdict: we already do it, crudely** — habits, routes and the screen map. Add: the invalidation preconditions
+of rules 3 and 5 in the digest, confidence that *decays* rather than being silently overwritten, and a
+correction as a first-class event. Unguarded, this one would hurt him more than abduction, because it repeats.
+
+### 5.4 Probabilistic weighting and decision thresholds
+
+**The principle.** Rank the hypotheses by probability, then decide with a threshold chosen from the *costs* of
+being wrong, not from the model's default.
+
+**Literature.** Modern neural networks are systematically overconfident, and their scores are not
+probabilities (Guo et al., 2017, arXiv:1706.04599). Selective classification turns this into a decision: choose
+a risk level and reject whatever falls below it, with the risk met with high probability (Geifman & El-Yaniv,
+2017, arXiv:1705.08500). Conformal prediction gives a distribution-free guarantee: from finitely many examples
+you can build a set that contains the truth with a chosen probability, and the set gets larger on inputs the
+model finds hard (Angelopoulos & Bates, 2021, arXiv:2107.07511).
+
+**Our finding, read through this.** The unclear sentences came back the most confident, so overall accuracy is
+the wrong number to report. The number that matters is **accuracy per confidence bucket**, and the threshold
+must be set so that the wrong answers fall into the refuse bucket. That is a table and a sorted list of scores,
+not a model: kilobytes.
+
+**What it needs, and what it costs.** Labelled data per bucket (we have the 185 sentences and the pinned 77/80),
+and a cost model. A refusal costs him one repeat. A wrong send costs him trust he does not get back. Those are
+not equal, so the threshold must not be set as if they were.
+
+**Failure mode for a user who cannot check.** A threshold tuned on a test set that does not look like his
+speech, and a threshold tuned to maximise coverage, which quietly raises the number of wrong actions while the
+reported accuracy improves.
+
+**Verdict: we do a fixed version (0.55).** Add three cheap things: report accuracy per confidence decile, set
+the threshold from the cost asymmetry rather than from the best overall score, and use a conformal-style rule —
+pick the threshold so that at most a chosen small share of *accepted* answers is wrong on the pinned set, and
+re-measure whenever the model changes. This is the most concrete improvement in this whole part, and it answers
+today's finding directly.
+
+### 5.5 Ambiguity and the value of asking
+
+**The principle.** A question is worth asking when its expected value exceeds its cost. The formal version is
+the expected value of perfect information: the expected gain in decision quality from knowing the answer
+(Howard, 1966, IEEE Systems Science and Cybernetics; used to rank clarification questions by Rao & Daumé, 2018,
+arXiv:1805.04655). Two rules follow. Ask only when the answer can change the decision. Among the questions that
+can, ask the cheapest one that separates the top hypotheses.
+
+**Literature.** CLAM (Kuhn et al., 2023, arXiv:2212.07769) shows that language models rarely ask for
+clarification and answer wrongly instead, and that making the asking selective fixes much of it.
+
+**Our case.** The choice set is tiny: two contacts, two apps, two candidate targets. So the best question is the
+one that splits the top two, in his words: «قصدك أحمد محمد ولا أحمد علي؟». That is the same disambiguation
+recorded in the digest as E-C, now with a reason rather than a preference.
+
+**What it costs.** One turn of his attention, which for an elderly user is the most expensive resource in the
+system. So: never ask a question whose answer cannot change the action, and never ask two questions in a row
+when one would do.
+
+**Failure mode for a user who cannot check.** Question fatigue. An assistant that asks constantly is as useless
+as one that guesses, and a question phrased in technical words is worse than a refusal, because he cannot tell
+it apart from a malfunction.
+
+**Verdict: we do it partially** (refusals, and the tie handling from S7). Add: pick the question by expected
+value among the top two, cap it at one question per request, and phrase it with the distinguishing part first.
+
+### 5.6 The failure modes, for a user who cannot check the answer
+
+Automation research is unambiguous and uncomfortable here. People use automation they should not (Parasuraman
+& Riley, 1997, Human Factors), and adding explanations does not fix it: explanations produced complementary
+performance only when the AI alone was already better than the human (Bansal et al., 2021, arXiv:2006.14779),
+and some studies found explanations *increased* overreliance. What did reduce overreliance was forcing the
+person to engage before accepting the suggestion — a cognitive forcing function (Buçinca et al., 2021,
+arXiv:2102.09692).
+
+Read that against our design: a long explanation on the confirmation screen does not make him safer. A distinct
+press, with the consequence in one short line, is the forcing function. That is an argument for the
+confirmation we already have, and an argument against making it wordier.
+
+One line each, because they are easy to confuse:
+
+* **Deduction** fails on a wrong premise and looks certain.
+* **Abduction** invents and looks plausible.
+* **Induction** repeats and looks experienced.
+* **A threshold** fails silently and looks confident.
+* **Asking** fails by exhaustion and looks careful.
+
+### 5.7 The verdict on the six, in one table
+
+| principle | do we do it? | add | would it hurt him here? |
+| --- | --- | --- | --- |
+| Deduction from constraints | Yes, and it is our strongest layer | Write the premises down as an explicit list | No |
+| Abduction | Only where the answer is checked against a fact we hold | Nothing more | **Yes**, for anything about what a screen means with no labels |
+| Induction and case-based reuse | Yes, crudely | Invalidation, decaying confidence, corrections as events | **Yes**, if unguarded: it repeats mistakes |
+| Probabilistic thresholds | A fixed 0.55 | Accuracy per confidence bucket, cost-set threshold, conformal rule | No, and it is the cheapest real gain |
+| Asking | Partially | Pick the top-two question by expected value, one question maximum | **Yes**, if it becomes chatty |
+| Failure mode of each of the five (item 6 of the brief) | Not documented | The five lines above belong in the threat model | — |
+
+In one sentence: **we are strongest exactly where the inference is checkable (deduction), weakest where it is
+not (abduction), and blind where the uncertainty is unmeasured (calibration).** The fixes are a premises list,
+a bucket table with a cost-set threshold, and one well-chosen question — none of which needs a bigger model.
+
 ## Caveats
 
 Numbers here are the papers' own reported figures, read from their abstracts and, where the abstract was
-silent, described without a figure rather than guessed. None of it was reproduced by us. Two claims are ours
+silent, described without a figure rather than guessed. In Part 5 every citation was checked the same way:
+title, year and arXiv identifier confirmed on the abstract page before it was used, and the calibration and
+selective-classification figures are the papers' claims, not measurements of ours. None of it was reproduced by us. Two claims are ours
 and not the literature's: that our actions are irreversible (so search is out), and that a refusal is
 preferable to a guess for this user (so autonomy is out). Where a paper's conditions include a benchmark with
 human-collected demonstrations, that condition is named, because it is the part we would have to pay for.
@@ -258,3 +435,11 @@ human-collected demonstrations, that condition is named, because it is the part 
 
 فاللي هنعمله تلات تجارب صغيرة: مسار بيتحفظ بعد ما ينجح تلات مرات، وفحص قبل أي ضغطة إن العنصر فعلًا هو الصح،
 واختبارات على التليفون بتتأكد من آخر الشاشة. كل واحدة ليها رقم لازم تتحسنه، ولو الرقم ما اتحسنش بنرجع زي ما كنا.
+
+وفيه جزء جديد عن إزاي النظام يستنتج. فيه حاجات بتتعرّف بالعقل من غير تخمين، زي: العنصر ده موجود جوه البرنامج
+اللي قدامنا ولا لأ. وفيه حاجات بتخمين، زي: الشاشة دي معناها إيه، ودي أخطر واحدة، وعشان كده مش بنستخدمها إلا
+لو التخمين بيتأكد من حاجة إحنا عارفينها. وفيه حاجات بتتعلم من اللي عملناه قبل كده، ودي محتاجة نتأكد إنها لسه
+صح، لأن البرامج بتتغير والكلام بيفضل زي ما هو.
+
+وأهم حاجة طلعت من الجزء ده: إن الموديل بيكون واثق في نفسه أكتر ما هو صح. فمش هنقيس «نسبة الدقة» وبس، هنقيس
+الدقة في كل درجة ثقة، ونخلي الحد يختار «مش متأكد» بدل ما يخمّن، ونسأل سؤال واحد بس وقت الحاجة.

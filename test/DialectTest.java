@@ -12,6 +12,21 @@ import ai.ingobia.voice.IngobiaModel;
  */
 public class DialectTest {
 
+    /** All five sets in one list, for measurement scripts. */
+    static String[][] all() {
+        String[][][] sets = {CAIRENE, RURAL, SAIDI, HARD_RURAL, HARD_SAIDI};
+        java.util.List<String[]> all = new java.util.ArrayList<String[]>();
+        for (int i = 0; i < sets.length; i++) for (int j = 0; j < sets[i].length; j++) all.add(sets[i][j]);
+        return all.toArray(new String[0][]);
+    }
+
+    static String[][] unusedConcat() {
+        java.util.List<String[]> all = new java.util.ArrayList<String[]>();
+        String[][][] sets = {CAIRENE, RURAL, SAIDI, HARD_RURAL, HARD_SAIDI};
+        for (int i = 0; i < sets.length; i++) for (int j = 0; j < sets[i].length; j++) all.add(sets[i][j]);
+        return all.toArray(new String[0][]);
+    }
+
     static int pass = 0, fail = 0;
 
     static void ok(String what, boolean b) {
