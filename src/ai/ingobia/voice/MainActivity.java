@@ -1067,6 +1067,30 @@ public class MainActivity extends Activity {
                 12, engineFits ? MUTED : INK, true);
         diagAbi.setPadding(0, dp(4), 0, 0);
         diagCard.addView(diagAbi);
+        // The ABI list says what the phone is; these two say what this build managed to do with it: the
+        // voice pack on disk, and whether the native engine actually loads here. «ينفع» is a capability
+        // check, and a capability check is not the same as a library that loaded.
+        final TextView diagEngine = label("الحزمة والمحرك: بيتأكد…", 12, MUTED, false);
+        diagEngine.setPadding(0, dp(2), 0, 0);
+        diagCard.addView(diagEngine);
+        new Thread(new Runnable() {
+            public void run() {
+                final long bytes = Pack.sizeOnDisk(MainActivity.this);
+                final boolean loaded = Whisper.available();
+                final String why = Whisper.lastError();
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        String pack = bytes > 0
+                                ? "الحزمة: نازلة (" + (bytes / (1024 * 1024)) + " ميجا)"
+                                : "الحزمة: مش نازلة";
+                        String engine = loaded ? "المحرك: اشتغل"
+                                : "المحرك: مش شغال" + (why.length() == 0 ? "" : " — " + why);
+                        diagEngine.setText(pack + " · " + engine);
+                        diagEngine.setTextColor(loaded ? MUTED : INK);
+                    }
+                });
+            }
+        }).start();
         TextView diagHint = label("تقرير واحد بحالة التطبيق — من غير أسامي ولا رسايل ولا كلامك", 12, MUTED, false);
         diagHint.setPadding(0, dp(2), 0, dp(10));
         diagCard.addView(diagHint);

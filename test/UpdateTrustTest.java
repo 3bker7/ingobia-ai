@@ -16,6 +16,17 @@ public class UpdateTrustTest {
 
     static final String SHA = "df606e7ad631fb7efa9165132c2afc15bf61f0ef6f4dabb2542d276cb2044ec7";
 
+    /** SHA-256 of some bytes, lower case: the same thing Updater.sha256(File) computes on the phone. */
+    static String sha(byte[] bytes) throws Exception {
+        java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+        byte[] d = md.digest(bytes);
+        StringBuilder b = new StringBuilder(d.length * 2);
+        for (int i = 0; i < d.length; i++) {
+            b.append(Character.forDigit((d[i] >> 4) & 0xF, 16)).append(Character.forDigit(d[i] & 0xF, 16));
+        }
+        return b.toString();
+    }
+
     public static void main(String[] a) {
         // the good case
         ok("a newer build, same signer, matching hash is allowed",
@@ -68,6 +79,48 @@ public class UpdateTrustTest {
         ok("each verdict has its own code",
                 !UpdateTrust.code(UpdateTrust.OK).equals(UpdateTrust.code(UpdateTrust.HASH_MISMATCH))
                         && !UpdateTrust.code(UpdateTrust.SIGNER_DIFFERS).equals(UpdateTrust.code(UpdateTrust.NO_HASH_PUBLISHED)));
+
+        // ---- a real file, tampered with: the two steps the app takes on the downloaded APK are hashing the
+        // file and judging it against the published hash. Both are exercised on bytes, not on a claim.
+        try {
+            java.io.File real = new java.io.File("assets/model.bin");
+            byte[] good = java.nio.file.Files.readAllBytes(real.toPath());
+            String published = sha(good);
+            java.io.File copy = java.io.File.createTempFile("update", ".bin");
+            java.nio.file.Files.write(copy.toPath(), good);
+            ok("an untouched copy matches its own published hash",
+                    UpdateTrust.judge(78, 77, published, sha(java.nio.file.Files.readAllBytes(copy.toPath())),
+                            Boolean.TRUE) == UpdateTrust.OK);
+
+            byte[] flipped = good.clone();
+            flipped[flipped.length / 2] ^= 0x01;                 // one bit, in one byte
+            java.nio.file.Files.write(copy.toPath(), flipped);
+            int verdict = UpdateTrust.judge(78, 77, published,
+                    sha(java.nio.file.Files.readAllBytes(copy.toPath())), Boolean.TRUE);
+            ok("one flipped bit is refused as different bytes", verdict == UpdateTrust.HASH_MISMATCH);
+            ok("and that refusal never reaches the installer", !UpdateTrust.allowed(verdict));
+            ok("and he is told it will not be installed",
+                    UpdateTrust.sentence(verdict).indexOf("مش هثبّت") >= 0);
+
+            byte[] longer = new byte[good.length + 1];
+            System.arraycopy(good, 0, longer, 0, good.length);
+            java.nio.file.Files.write(copy.toPath(), longer);
+            ok("a byte appended is refused too",
+                    UpdateTrust.judge(78, 77, published,
+                            sha(java.nio.file.Files.readAllBytes(copy.toPath())), Boolean.TRUE)
+                            == UpdateTrust.HASH_MISMATCH);
+
+            byte[] shorter = new byte[100];
+            System.arraycopy(good, 0, shorter, 0, 100);
+            java.nio.file.Files.write(copy.toPath(), shorter);
+            ok("a truncated file is refused too",
+                    UpdateTrust.judge(78, 77, published,
+                            sha(java.nio.file.Files.readAllBytes(copy.toPath())), Boolean.TRUE)
+                            == UpdateTrust.HASH_MISMATCH);
+            copy.delete();
+        } catch (Throwable t) {
+            ok("the tampered-file checks could run: " + t, false);
+        }
 
         System.out.println("UpdateTrustTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
