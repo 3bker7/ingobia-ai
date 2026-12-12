@@ -76,9 +76,36 @@ That table is the design. It is not implemented yet, and this file says so rathe
 ## What is still unmeasured, and cannot be measured here
 
 - **Recognition**: end of speech to text, which needs the phone's recogniser or the offline pack on real audio.
-- **The screen read**: `getRootInActiveWindow` plus the walk, which on a Helios P22 with a full accessibility
+- **The screen read**: `getRootInActiveWindow` plus the walk, which on his A1k with a full accessibility
   tree is the other candidate for a second of silence.
 - **Execution and verification**: the taps and the postcondition check, which need a real phone.
 
 The app already records all three on his phone (`Timing`, `Trail`, `Resp`), so the first run he does produces
 the numbers this file cannot.
+
+## Widening, measured 12 December 2026 (step 4)
+
+Retrieval is intent-first now: the intent picks a slice, and the slice grows one ring at a time only when the
+confidence came back below the floor (`Retrieve`). The floor is passed in as an argument, so widening cannot
+move it. The structure, as the code reports it:
+
+| intent | ring 0 | ring 2 (last) |
+|---|---|---|
+| CALL | contacts | contacts + habits + app_index |
+| OPEN | apps | apps + habits + app_index |
+| STATUS | status_route + accessibility | status_route + accessibility + routes + apps |
+| SEND | contacts + routes | contacts + routes + habits + corrector |
+| CLOCK / REMINDER | time | time + notes + habits |
+| anything unreadable | nothing at all, no rings | nothing at all, no rings |
+
+What the rings cost, in the JVM on the build machine (same 360-sentence run as above):
+
+- model load 9 ms, one time.
+- whole decision p50 53 us, p95 316 us. Ring 0 answers most of the simple set from this alone.
+- **the corrector is ring 2 of SEND and of nothing else.** Loading it costs 189 to 341 ms depending on machine
+  load (216,097 words and 311,795 bigrams), one time, lazily. A pass over a misspelt sentence after that is
+  p50 1 us, p95 2 us. So the expensive part of the old design is paid only when a SEND slice came back below
+  the floor, never on a call, an app open, a clock question or a status.
+- apps, contacts and the route map go through `PackageManager`, `ContactsContract` and file IO under Android,
+  so their per-slice cost is not measurable in this harness. Step 6 measures them on his phone; until then the
+  ring table above is structure, not a promise about milliseconds.

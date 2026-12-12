@@ -1,6 +1,7 @@
 import ai.ingobia.voice.Corrector;
 import ai.ingobia.voice.Ethics;
 import ai.ingobia.voice.IngobiaModel;
+import ai.ingobia.voice.Retrieve;
 import ai.ingobia.voice.Understanding;
 
 import java.util.ArrayList;
@@ -74,5 +75,30 @@ public class Latency {
         Corrector c = Corrector.load("assets/lexicon-words.tsv", "assets/bigrams.tsv");
         System.out.println("corrector load (216k words + 311k bigrams): " + ((System.nanoTime() - g1) / 1000000L)
                 + " ms, one time, lazily; loaded=" + (c != null));
+
+        System.out.println();
+        System.out.println("== what widening adds, per intent ==");
+        String[] intents = {"CALL", "OPEN", "STATUS", "SEND", "CLOCK", "REMINDER", "NONSENSE"};
+        for (int i = 0; i < intents.length; i++) {
+            System.out.println(intents[i] + ": ring0 " + Retrieve.line(intents[i], 0));
+            System.out.println("    ring1 " + Retrieve.line(intents[i], 1));
+            System.out.println("    ring2 " + Retrieve.line(intents[i], 2)
+                    + "  rings=" + Retrieve.ringsFor(intents[i]));
+        }
+
+        // the only slice item that can be timed here: the corrector, which is ring 2 of SEND and nothing else
+        String[] misspelt = {"افتح وتساب", "اتصل علا محمود", "انشر حاله صلي علا النبي", "ابعت رساله لمحمود"};
+        List<Long> fix = new ArrayList<Long>();
+        for (int r = 0; r < reps; r++) {
+            for (int k = 0; k < misspelt.length; k++) {
+                long s1 = System.nanoTime();
+                c.correct(misspelt[k]);
+                fix.add(Long.valueOf((System.nanoTime() - s1) / 1000L));
+            }
+        }
+        System.out.println("corrector pass on a misspelt sentence: p50 " + pct(fix, 50) + " us  p95 "
+                + pct(fix, 95) + " us  (ring 2 of SEND only)");
+        System.out.println("NOTE: apps, contacts and the route map need the device (PackageManager, ContactsContract,"
+                + " file IO under Android), so their slice cost is not measurable here; step 6 measures them on his phone.");
     }
 }
