@@ -32,20 +32,33 @@ public final class Records {
         public final long piastres;    // 0 means he did not say an amount, which is not the same as zero
         public final String category;  // his own word: «مواصلات», «أكل», «كهربا»
         public final String when;      // «الشهر ده», «بكرة», or ""
+        /**
+         * Whether he changed this line on the confirmation screen before saving it.
+         *
+         * It is part of the record, not a detail of the screen: three weeks later the question is «what did
+         * he actually say, and what did we change», and a record that cannot answer it is a record nobody
+         * can correct. An edit is what he chose, so it is kept as his, and marked.
+         */
+        public final boolean edited;
 
         public Line(String kind, long piastres, String category, String when) {
+            this(kind, piastres, category, when, false);
+        }
+
+        public Line(String kind, long piastres, String category, String when, boolean edited) {
             this.kind = kind;
             this.piastres = piastres;
             this.category = category == null ? "" : category;
             this.when = when == null ? "" : when;
+            this.edited = edited;
         }
 
         /** A line is sure when it has both things a record needs: an amount and a word for what it was. */
         public boolean sure() { return piastres > 0 && category.length() > 0; }
 
-        public Line withAmount(long newPiastres) { return new Line(kind, newPiastres, category, when); }
+        public Line withAmount(long newPiastres) { return new Line(kind, newPiastres, category, when, true); }
 
-        public Line withCategory(String newCategory) { return new Line(kind, piastres, newCategory, when); }
+        public Line withCategory(String newCategory) { return new Line(kind, piastres, newCategory, when, true); }
 
         /** «مصروف: ٢٠ جنيه — مواصلات»، and «فاتورة: كهربا — المبلغ لسه» when the amount is missing. */
         public String text() {
@@ -62,6 +75,16 @@ public final class Records {
     /** What he will look at, and the one thing he presses. */
     public static final class Plan {
         public final List<Line> lines = new ArrayList<Line>();
+        /**
+         * The sentence he actually said, kept with the plan and saved with every record it produces.
+         * When a record looks wrong later, this is the only evidence of what the phone heard, and it is
+         * the difference between correcting a record and guessing at it.
+         */
+        public final String source;
+
+        public Plan() { this(""); }
+
+        public Plan(String source) { this.source = source == null ? "" : source; }
 
         public Plan add(Line l) { if (l != null) lines.add(l); return this; }
 
@@ -100,29 +123,42 @@ public final class Records {
             return this;
         }
 
-        /** kind \t piastres \t category \t when, one line per record. */
+        /**
+         * The row the store writes for one record: what it is, how much, what he called it, when, whether he
+         * edited it, and the sentence it came from. One record, one row, written once.
+         */
+        public String row(int index) {
+            if (index < 0 || index >= lines.size()) return "";
+            Line l = lines.get(index);
+            return l.kind + "\t" + l.piastres + "\t" + fix(l.category) + "\t" + fix(l.when) + "\t"
+                    + (l.edited ? "1" : "0") + "\t" + fix(source);
+        }
+
+        /** S \t the sentence, then kind \t piastres \t category \t when \t edited, one line per record. */
         public String encode() {
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new StringBuilder("S\t").append(fix(source));
             for (int i = 0; i < lines.size(); i++) {
                 Line l = lines.get(i);
-                if (i > 0) sb.append('\n');
-                sb.append(l.kind).append('\t').append(l.piastres).append('\t')
-                  .append(fix(l.category)).append('\t').append(fix(l.when));
+                sb.append('\n').append(l.kind).append('\t').append(l.piastres).append('\t')
+                  .append(fix(l.category)).append('\t').append(fix(l.when)).append('\t')
+                  .append(l.edited ? "1" : "0");
             }
             return sb.toString();
         }
 
         public static Plan decode(String text) {
-            Plan p = new Plan();
-            if (text == null) return p;
+            if (text == null) return new Plan();
             String[] rows = text.split("\n");
-            for (int i = 0; i < rows.length; i++) {
+            String source = "";
+            if (rows.length > 0 && rows[0].startsWith("S\t")) source = rows[0].substring(2);
+            Plan p = new Plan(source);
+            for (int i = 1; i < rows.length; i++) {
                 if (rows[i].length() == 0) continue;
                 String[] f = rows[i].split("\t", -1);
                 if (f.length < 4) continue;
                 long amount;
                 try { amount = Long.parseLong(f[1]); } catch (Throwable t) { continue; }
-                p.add(new Line(f[0], amount, f[2], f[3]));
+                p.add(new Line(f[0], amount, f[2], f[3], f.length > 4 && "1".equals(f[4])));
             }
             return p;
         }
@@ -188,14 +224,14 @@ public final class Records {
                     if (cat.length() > 0) cat.append(' ');
                     cat.append(tok[i]);
                 }
-                Plan p = new Plan();
+                Plan p = new Plan(said);
                 p.add(new Line(kind, 0, cat.toString(), ""));
                 return p;
             }
             return null;
         }
         if (!money && pairs < 2) return null;
-        Plan p = new Plan();
+        Plan p = new Plan(said);
         for (int i = 0; i < out.size(); i++) p.add(out.get(i));
         return p;
     }

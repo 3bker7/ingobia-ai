@@ -101,6 +101,27 @@ public class RecordsTest {
                     edited.edit(9, edited.lines.get(0)) == edited && edited.lines.size() == 3);
         }
 
+        // ---- where a record came from, because money that is wrong later has to be traceable
+        Records.Plan said = Records.parse("انا دفعت 20 مواصلات 26 أكل");
+        ok("the plan keeps the sentence he said: " + (said == null ? "" : said.source),
+                said != null && "انا دفعت 20 مواصلات 26 أكل".equals(said.source));
+        if (said != null) {
+            ok("a line he did not touch is not marked as edited", !said.lines.get(0).edited);
+            said.edit(0, said.lines.get(0).withAmount(2500));
+            ok("a line he changed is marked as edited", said.lines.get(0).edited);
+            ok("the other line is still his, untouched", !said.lines.get(1).edited);
+            String row = said.row(0);
+            ok("the stored row carries the sentence and the edit: " + row,
+                    row.contains("2500") && row.contains("\t1\t") && row.contains("انا دفعت"));
+            String row1 = said.row(1);
+            ok("and the untouched row says so: " + row1, row1.contains("\t0\t") && row1.contains("اكل"));
+            Records.Plan back2 = Records.Plan.decode(said.encode());
+            ok("both survive the trip: " + back2.source, back2.source.equals(said.source)
+                    && back2.lines.get(0).edited && !back2.lines.get(1).edited
+                    && back2.lines.get(0).piastres == 2500);
+            ok("an index that is not there produces no row", said.row(7).length() == 0);
+        }
+
         System.out.println("RecordsTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
