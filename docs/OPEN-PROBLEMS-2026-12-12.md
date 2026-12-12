@@ -5,7 +5,7 @@ this file only when a test holds the fix.
 
 ## Corrected on 12 December
 
-The phone is an Oppo A1k on Android 9 (API 28), ColorOS, 3 GB - not a Redmi 13 on MIUI. Every speed and thermal
+The phone is an Oppo A1k on Android 9 (API 28), ColorOS, 3 GB (CPH1923, ColorOS V6.0.1, build CPH1923EX_11_A.42, 15.4 GB free, security patch 5 May 2021) - not a Redmi 13 on MIUI. Every speed and thermal
 claim written before today was reasoned against the faster phone and is optimistic: DEVICE-2026-12-12.md has the
 device and the list of numbers that must be re-measured. The capture path is settled by the same fact: no
 takeScreenshot on API 28, so a screenshot costs him a MediaProjection consent dialog, and the tree stays the only
