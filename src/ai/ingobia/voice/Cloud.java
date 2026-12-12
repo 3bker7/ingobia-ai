@@ -70,11 +70,13 @@ public final class Cloud {
     public static Result listModels(Context c, Providers.Provider p, String key) {
         if (!Providers.canCall(key)) return new Result(false, "مفيش مفتاح — الزق مفتاح الأول");
         if (!Net.online(c)) return new Result(false, "مفيش نت — دي حاجة محتاجة نت");
+        // the key travels in a header, never in the URL: a query string is written into every proxy and
+        // server log on the way, and a key that leaks through a log is worse than a missing feature
         String url = p.modelsUrl();
-        if ("gemini".equals(p.modelsStyle)) url = url + "?key=" + key;
+        final boolean geminiHeader = "gemini".equals(p.modelsStyle);
         long t0 = System.currentTimeMillis();
         try {
-            HttpURLConnection conn = open(url, "GET", key, "gemini".equals(p.modelsStyle), MODELS_TIMEOUT_MS);
+            HttpURLConnection conn = open(url, "GET", key, geminiHeader, MODELS_TIMEOUT_MS);
             int code = conn.getResponseCode();
             String body = read(code >= 400 ? conn.getErrorStream() : conn.getInputStream());
             Diagnostics.add("cloud", p.id, "models", System.currentTimeMillis() - t0, "http " + code, "");
@@ -121,14 +123,14 @@ public final class Cloud {
         }
     }
 
-    private static HttpURLConnection open(String url, String method, String key, boolean keyInQuery) throws Exception {
-        return open(url, method, key, keyInQuery, Route.CLOUD_TIMEOUT_MS);
+    private static HttpURLConnection open(String url, String method, String key, boolean geminiHeader) throws Exception {
+        return open(url, method, key, geminiHeader, Route.CLOUD_TIMEOUT_MS);
     }
 
     /** Listing models is a small request; a congested link deserves a little longer than a chat round trip. */
     public static final int MODELS_TIMEOUT_MS = 8000;
 
-    private static HttpURLConnection open(String url, String method, String key, boolean keyInQuery, int readMs) throws Exception {
+    private static HttpURLConnection open(String url, String method, String key, boolean geminiHeader, int readMs) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setRequestMethod(method);
         // the six second budget is enforced here too, so no path can hang on a socket: the mic path
@@ -136,7 +138,10 @@ public final class Cloud {
         conn.setConnectTimeout(4000);
         conn.setReadTimeout(readMs);
         conn.setRequestProperty("Accept", "application/json");
-        if (!keyInQuery) conn.setRequestProperty("Authorization", "Bearer " + key);
+        // Gemini's own API reads the key from its own header; every OpenAI-shaped endpoint reads a bearer
+        // token. Either way it is a header, and nothing about the key ever becomes part of a URL.
+        if (geminiHeader) conn.setRequestProperty("x-goog-api-key", key);
+        else conn.setRequestProperty("Authorization", "Bearer " + key);
         return conn;
     }
 

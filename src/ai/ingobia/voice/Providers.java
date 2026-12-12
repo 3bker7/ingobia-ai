@@ -10,7 +10,7 @@ import java.util.List;
  */
 public final class Providers {
 
-    /** "openai" = GET /models with a Bearer key; "gemini" = GET /v1beta/models?key=… on Google's own API. */
+    /** "openai" = GET /models with a Bearer key; "gemini" = GET /v1beta/models with the key in a header. */
     public static final class Provider {
         public final String id;
         public final String label;
