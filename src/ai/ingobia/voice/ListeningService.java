@@ -518,6 +518,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 // nothing about it is saved until he presses on the screen that shows every line.
                 if (Records.reads(heardText)) {
                     String told = Records.Ledger.of(RecordStore.read(ListeningService.this)).say();
+                    try {
+                        startActivity(RecordList.intent(ListeningService.this));
+                    } catch (Throwable ignored) { }
                     setNote(told);
                     Notice.result(told);
                     Speak.say(ListeningService.this, told);

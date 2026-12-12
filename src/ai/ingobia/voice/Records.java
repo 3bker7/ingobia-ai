@@ -43,24 +43,36 @@ public final class Records {
          */
         public final boolean edited;
 
+        /** When it was saved, in millis, or 0 when that is not known (a row written before this column). */
+        public final long at;
+
         public Line(String kind, long piastres, String category, String when) {
-            this(kind, piastres, category, when, false);
+            this(kind, piastres, category, when, false, 0);
         }
 
         public Line(String kind, long piastres, String category, String when, boolean edited) {
+            this(kind, piastres, category, when, edited, 0);
+        }
+
+        public Line(String kind, long piastres, String category, String when, boolean edited, long at) {
             this.kind = kind;
             this.piastres = piastres;
             this.category = category == null ? "" : category;
             this.when = when == null ? "" : when;
             this.edited = edited;
+            this.at = at;
         }
 
         /** A line is sure when it has both things a record needs: an amount and a word for what it was. */
         public boolean sure() { return piastres > 0 && category.length() > 0; }
 
-        public Line withAmount(long newPiastres) { return new Line(kind, newPiastres, category, when, true); }
+        public Line withAmount(long newPiastres) {
+            return new Line(kind, newPiastres, category, when, true, at);
+        }
 
-        public Line withCategory(String newCategory) { return new Line(kind, piastres, newCategory, when, true); }
+        public Line withCategory(String newCategory) {
+            return new Line(kind, piastres, newCategory, when, true, at);
+        }
 
         /** «مصروف: ٢٠ جنيه — مواصلات»، and «فاتورة: كهربا — المبلغ لسه» when the amount is missing. */
         public String text() {
@@ -185,7 +197,11 @@ public final class Records {
                 if (f.length < 5) continue;
                 long amount;
                 try { amount = Long.parseLong(f[1]); } catch (Throwable t) { continue; }
-                l.lines.add(new Line(f[0], amount, f[2], f[3], "1".equals(f[4])));
+                long at = 0;
+                if (f.length > 6) {
+                    try { at = Long.parseLong(f[6]); } catch (Throwable ignored) { }
+                }
+                l.lines.add(new Line(f[0], amount, f[2], f[3], "1".equals(f[4]), at));
             }
             return l;
         }
@@ -205,6 +221,13 @@ public final class Records {
                 Long was = out.get(key);
                 out.put(key, Long.valueOf((was == null ? 0 : was.longValue()) + l.piastres));
             }
+            return out;
+        }
+
+        /** The last n records, newest first, each with its day: what the list screen shows. */
+        public List<Line> recent(int n) {
+            List<Line> out = new ArrayList<Line>();
+            for (int i = lines.size() - 1; i >= 0 && out.size() < n; i--) out.add(lines.get(i));
             return out;
         }
 
@@ -246,6 +269,11 @@ public final class Records {
 
         /** What the press did, in his words, for the notice on the screen. */
         public String run(Plan plan, String screenId, Store store) {
+            return run(plan, screenId, store, System.currentTimeMillis());
+        }
+
+        /** The same, with the moment of the save written into the row: a record with no date is not a ledger. */
+        public String run(Plan plan, String screenId, Store store, long now) {
             if (plan == null || plan.empty()) return "مفيش حاجة تتسجل";
             if (!plan.savable()) return "في سطر ناقص — كمّل المبلغ أو اكتب المصروف إيه";
             String id = screenId == null ? "" : screenId;
@@ -253,7 +281,7 @@ public final class Records {
             for (int i = 0; i < plan.lines.size(); i++) {
                 String key = id + "#" + i;
                 if (written.contains(key)) continue;
-                if (store == null || !store.write(plan.row(i))) return failed(saved);
+                if (store == null || !store.write(plan.row(i) + "\t" + now)) return failed(saved);
                 written.add(key);
                 saved++;
             }

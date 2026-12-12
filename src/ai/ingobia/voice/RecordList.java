@@ -1,0 +1,112 @@
+package ai.ingobia.voice;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.util.Calendar;
+import java.util.List;
+
+/**
+ * What was recorded, newest first, with the day it was saved.
+ *
+ * Read-only on purpose: a wrong tap on a list of money must not delete anything. Editing and deleting get
+ * their own screen with their own confirmation, because losing a record he paid is worse than the tap it
+ * would save him.
+ *
+ * The line above the list is the same sentence he hears when he asks «اقرا مصاريفي», so what he reads and
+ * what he hears are never two different answers.
+ */
+public class RecordList extends Activity {
+
+    /** The caller's way in, the same shape as the other confirmation screens. */
+    public static Intent intent(android.content.Context c) {
+        Intent i = new Intent(c, RecordList.class);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return i;
+    }
+
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+
+    private GradientDrawable box(int color, int radius) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radius));
+        return d;
+    }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        Records.Ledger ledger = Records.Ledger.of(RecordStore.read(this));
+        setContentView(build(ledger));
+        Notice.waiting();
+        Speak.say(this, ledger.say());
+    }
+
+    private View build(Records.Ledger ledger) {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Color.parseColor("#101418"));
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(dp(20), dp(28), dp(20), dp(24));
+        scroll.addView(col, new ViewGroup.LayoutParams(-1, -2));
+
+        TextView title = new TextView(this);
+        title.setText(ledger.say());
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(21);
+        title.setGravity(Gravity.CENTER);
+        col.addView(title);
+
+        List<Records.Line> recent = ledger.recent(50);
+        if (recent.isEmpty()) {
+            TextView none = new TextView(this);
+            none.setText("لسه مفيش حاجة متسجلة");
+            none.setTextColor(Color.parseColor("#B8BEC6"));
+            none.setTextSize(19);
+            none.setGravity(Gravity.CENTER);
+            none.setPadding(0, dp(24), 0, 0);
+            col.addView(none);
+        }
+        for (int i = 0; i < recent.size(); i++) {
+            Records.Line l = recent.get(i);
+            TextView row = new TextView(this);
+            row.setText(day(l.at) + "  " + l.text() + (l.edited ? "  (اتعدّل)" : ""));
+            row.setTextColor(Color.parseColor("#E8EAED"));
+            row.setTextSize(19);
+            row.setPadding(0, dp(9), 0, dp(9));
+            col.addView(row);
+        }
+
+        TextView close = new TextView(this);
+        close.setText("اقفل");
+        close.setTextColor(Color.WHITE);
+        close.setTextSize(22);
+        close.setGravity(Gravity.CENTER);
+        close.setPadding(0, dp(16), 0, dp(16));
+        close.setBackground(box(Color.parseColor("#3A4148"), 16));
+        close.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { finish(); }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = dp(18);
+        col.addView(close, lp);
+        return scroll;
+    }
+
+    /** «١٥/١٢» in his numerals, or «—» for a row written before the date column existed. */
+    static String day(long at) {
+        if (at <= 0) return "—";
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(at);
+        return Records.arabic(c.get(Calendar.DAY_OF_MONTH)) + "/" + Records.arabic(c.get(Calendar.MONTH) + 1);
+    }
+}

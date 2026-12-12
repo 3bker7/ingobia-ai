@@ -220,6 +220,19 @@ public class RecordsTest {
         ok("«انا صرفت كام» is a question", Records.reads("انا صرفت كام"));
         ok("«دفعت ٢٠ مواصلات» is a record, not a question", !Records.reads("دفعت ٢٠ مواصلات"));
 
+        // ---- every saved row carries the moment it was saved, so the list can show a day
+        final java.util.List<String> dated = new java.util.ArrayList<String>();
+        Records.Plan one2 = Records.parse("دفعت 20 مواصلات");
+        new Records.Press().run(one2, "screen-10", new Records.Store() {
+            public boolean write(String row) { dated.add(row); return true; }
+        }, 1765570000000L);
+        ok("the stored row carries the time: " + (dated.isEmpty() ? "" : dated.get(0)),
+                dated.size() == 1 && dated.get(0).endsWith("\t1765570000000"));
+        Records.Ledger withDay = Records.Ledger.of(dated);
+        ok("the ledger reads the time back: " + withDay.lines.get(0).at,
+                withDay.lines.get(0).at == 1765570000000L);
+        ok("the newest is first in the list", withDay.recent(1).get(0).piastres == 2000);
+
         System.out.println("RecordsTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
