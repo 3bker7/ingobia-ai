@@ -52,9 +52,25 @@ public final class AppNames {
 
     private AppNames() { }
 
+    /** A table with nothing in it, so a failed load is a quiet empty answer rather than a null everywhere. */
+    public static AppNames empty() { return new AppNames(); }
+
     public static AppNames load(String variantsPath, String ambiguousPath) throws IOException {
+        java.io.InputStream v = new FileInputStream(variantsPath);
+        java.io.InputStream m = null;
+        try { m = new FileInputStream(ambiguousPath); } catch (IOException ignored) { }
+        try {
+            return load(v, m);
+        } finally {
+            try { v.close(); } catch (IOException ignored) { }
+            if (m != null) try { m.close(); } catch (IOException ignored) { }
+        }
+    }
+
+    /** The same table from the APK's own assets, which is how the app reads it. */
+    public static AppNames load(java.io.InputStream variants, java.io.InputStream ambiguous) throws IOException {
         AppNames a = new AppNames();
-        BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(variantsPath), StandardCharsets.UTF_8));
+        BufferedReader r = new BufferedReader(new InputStreamReader(variants, StandardCharsets.UTF_8));
         try {
             String line;
             while ((line = r.readLine()) != null) {
@@ -68,7 +84,8 @@ public final class AppNames {
             }
         } finally { r.close(); }
         try {
-            BufferedReader b = new BufferedReader(new InputStreamReader(new FileInputStream(ambiguousPath), StandardCharsets.UTF_8));
+            if (ambiguous == null) throw new IOException("no ambiguity table");
+            BufferedReader b = new BufferedReader(new InputStreamReader(ambiguous, StandardCharsets.UTF_8));
             try {
                 String line;
                 while ((line = b.readLine()) != null) {

@@ -117,6 +117,31 @@ public final class Apps {
         }
     }
 
+    /**
+     * The generated app-name table, loaded from the APK's own assets once and kept. It is a second opinion, not a
+     * replacement: the dictionary decides first, and the catalogue only answers when the dictionary could not,
+     * because a name he says may be one the dictionary never learned.
+     */
+    private static AppNames catalogue;
+
+    private static synchronized AppNames catalogue(Context c) {
+        if (catalogue != null) return catalogue;
+        java.io.InputStream v = null, m = null;
+        try {
+            v = c.getAssets().open("apps.tsv");
+            try { m = c.getAssets().open("app-ambiguous.tsv"); } catch (Throwable ignored) { }
+            catalogue = AppNames.load(v, m);
+            if (catalogue.size() == 0) Trail.add(c, "جدول أسماء البرامج فاضي — اتأكد من assets/apps.tsv");
+        } catch (Throwable t) {
+            Trail.add(c, "جدول أسماء البرامج مش قادر يتقرا: " + t.getClass().getSimpleName());
+            catalogue = AppNames.empty();
+        } finally {
+            if (v != null) try { v.close(); } catch (Throwable ignored) { }
+            if (m != null) try { m.close(); } catch (Throwable ignored) { }
+        }
+        return catalogue;
+    }
+
     private static String asset(Context c, String name) {
         InputStream in = null;
         try {
@@ -145,12 +170,45 @@ public final class Apps {
             Trail.add(c, "قاموس البرامج وقع: " + t.getClass().getSimpleName());
             return null;
         }
+        if (an == null || an.kind != AppDictionary.OPEN) {
+            AppDictionary.Answer viaCatalogue = fromCatalogue(c, said);
+            if (viaCatalogue != null) an = viaCatalogue;
+        }
         long ms = System.currentTimeMillis() - t0;
         String decision = an.kind == AppDictionary.OPEN ? "open"
                 : an.kind == AppDictionary.CHOOSE ? "choose" : "none";
         Diagnostics.add("apps", "dictionary", said == null ? "" : said, ms, decision, an.line);
         Trail.add(c, an.line);
         return an;
+    }
+
+    /**
+     * What the generated name table says, when the dictionary could not. Two rules: the app has to be installed,
+     * and identity is the package name, never the label, because an installed app can call itself anything.
+     */
+    private static AppDictionary.Answer fromCatalogue(Context c, String said) {
+        try {
+            AppNames.Answer a = catalogue(c).find(said);
+            if (a == null || !a.found() || a.app.pkg.length() == 0) return null;
+            if (!isInstalled(c, a.app.pkg)) {
+                Trail.add(c, "الجدول قال " + a.app.pkg + " بس مش متثبت على الجهاز");
+                return null;
+            }
+            return new AppDictionary.Answer(AppDictionary.OPEN, a.app.pkg, a.app.name(),
+                    new ArrayList<AppDictionary.Installed>(),
+                    "الجدول: «" + said + "» → " + a.app.name() + " (" + a.app.pkg + ")");
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static boolean isInstalled(Context c, String pkg) {
+        try {
+            c.getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /** Every app that can actually be launched, with the label the owner sees on the phone. */
