@@ -208,21 +208,6 @@ public class VoiceEngine {
         }
     }
 
-    /** Google's recogniser is off unless the owner turns it on from the technical screen. */
-    public static boolean allowGoogle(Context c) {
-        try {
-            return c.getSharedPreferences("ingobia", Context.MODE_PRIVATE).getBoolean("allow_google", false);
-        } catch (Throwable t) {
-            return false;
-        }
-    }
-
-    public static void setAllowGoogle(Context c, boolean on) {
-        try {
-            c.getSharedPreferences("ingobia", Context.MODE_PRIVATE).edit().putBoolean("allow_google", on).commit();
-        } catch (Throwable ignored) { }
-    }
-
     public void start() {
         if (busy) return;
         session++;
@@ -240,44 +225,17 @@ public class VoiceEngine {
             startWhisper();
             return;
         }
-        if (!allowGoogle(ctx)) {
-            listener.onListening(false);
-            if (!haveLib) {
-                Trail.add(ctx, "المكتبة مش موجودة — " + Whisper.lastError());
-                listener.onProblem("الموديل مش قادر يشتغل");
-            } else if (!havePack) {
-                listener.onProblem("محتاج ننزّل الحزمة");
-            } else {
-                Trail.add(ctx, "الموديل فشل " + whisperFailures + " مرات — مش هجرب تاني في الجلسة دي");
-                listener.onProblem("الحزمة فيها مشكلة");
-            }
-            return;
-        }
-        try {
-            buildRecogniser();
-        } catch (Throwable t) {
-            listener.onProblem("محرك الصوت مش متاح على الجهاز");
-            return;
-        }
-        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, language);
-        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, language);
-        i.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false);
-        i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-        // only offline does it prefer the on-device engine, and the note says which one ran
-        i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !Net.online(ctx));
-        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
-        i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, ctx.getPackageName());
-        i.putExtra("android.speech.extra.LANGUAGE_SWITCH_ALLOWED", true);
-        try {
-            rec.startListening(i);
-            busy = true;
-            ui.removeCallbacks(watchdog);
-            ui.postDelayed(watchdog, 12000L);
-            listener.onListening(true);
-        } catch (Throwable t) {
-            listener.onProblem("محرك الصوت مش متاح على الجهاز");
+        // his rule, in code: no audio leaves the phone, so there is no network recogniser here at all.
+        // Without the pack there is nothing to hear him with, and the app says exactly that instead.
+        listener.onListening(false);
+        if (!haveLib) {
+            Trail.add(ctx, "المكتبة مش موجودة — " + Whisper.lastError());
+            listener.onProblem("الموديل مش قادر يشتغل");
+        } else if (!havePack) {
+            listener.onProblem("محتاج ننزّل الحزمة");
+        } else {
+            Trail.add(ctx, "الموديل فشل " + whisperFailures + " مرات — مش هجرب تاني في الجلسة دي");
+            listener.onProblem("الحزمة فيها مشكلة");
         }
     }
 

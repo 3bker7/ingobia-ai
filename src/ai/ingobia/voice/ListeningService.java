@@ -101,7 +101,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             return START_NOT_STICKY;
         }
         setKeep(this, true);
-        if (!VoiceEngine.whisperUsable(this) && !VoiceEngine.allowGoogle(this) && !Apps.localEngineActive(this)) {
+        if (!VoiceEngine.whisperUsable(this) && !Apps.localEngineActive(this)) {
             lastLine = "محتاج الحزمة";
         }
         startForeground(NOTE_ID, notification(lastLine));

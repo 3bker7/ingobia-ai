@@ -385,8 +385,7 @@ public class MainActivity extends Activity {
                 {"notif", "الإشعارات — يفضل شغال"},
                 {"a11y", "إمكانية الوصول — ينشر الحالة"},
                 {"battery", "إعفاء البطارية — مايتقفلش"},
-                {"auto", "التشغيل التلقائي — بيرجّع البرنامج لوحده لو النظام قفله، مش بيعمل حاجة من نفسه"},
-                {"google", "سماع جوجل — بيستخدم نت ومش خصوصي"}
+                {"auto", "التشغيل التلقائي — بيرجّع البرنامج لوحده لو النظام قفله، مش بيعمل حاجة من نفسه"}
         };
         permKeys.clear();
         permStates.clear();
@@ -830,9 +829,7 @@ public class MainActivity extends Activity {
         engCard.addView(label("المحرك", 14, INK, true));
         // the line follows the engine that will really listen, not the one we wish for
         String engineLine;
-        if (VoiceEngine.allowGoogle(this)) {
-            engineLine = "بيسمع دلوقتي: جوجل — بيستخدم نت ومش خصوصي";
-        } else if (Apps.localEngineActive(this)) {
+        if (Apps.localEngineActive(this)) {
             engineLine = "بيسمع دلوقتي: محلي (Vosk) — من غير نت";
         } else if (Pack.ready(this) && EnginePick.WHISPER.equals(Apps.chosenEngine(this))) {
             engineLine = "بيسمع دلوقتي: محلي (ويسبر)";
@@ -2187,7 +2184,6 @@ public class MainActivity extends Activity {
         if ("a11y".equals(key)) return accessibilityOn();
         if ("battery".equals(key)) return batteryExempt();
         if ("auto".equals(key)) return ListeningService.shouldKeep(this);
-        if ("google".equals(key)) return VoiceEngine.allowGoogle(this);
         return false;
     }
 
@@ -2420,13 +2416,6 @@ public class MainActivity extends Activity {
                     return;
                 }
                 st = Shortcuts.appDetails(this);
-            } else if ("google".equals(key)) {
-                boolean on = !VoiceEngine.allowGoogle(this);
-                VoiceEngine.setAllowGoogle(this, on);
-                settingsMsg.setText(on ? "سماع جوجل اشتغل — بيستخدم نت ومش خصوصي" : "سماع جوجل مقفول — البرنامج بيسمع بالحزمة بس");
-                appendLog("سماع جوجل: " + on);
-                refreshSettings();
-                return;
             } else if ("notif".equals(key)) {
                 st = Shortcuts.notifications(this);
             } else if ("a11y".equals(key)) {
