@@ -180,6 +180,7 @@ run CorpusTest 40
 run RecordsTest 8
 run OfflineTest 8
 run BrainsTest 4
+run DiagLineTest 3
 
 if [ "$FAILS" -eq 0 ]; then
   echo "SUITE: PASS"

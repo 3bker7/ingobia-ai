@@ -7,7 +7,9 @@ Two jobs, both about the same rule: the plan is not a habit, it is part of the b
   --derive            close the rows the commits close. A commit closes a row only when its message carries
                       `Plan-Row: <n>` and `Plan-Test: <path>`, and only when that path exists in the repo at
                       HEAD. A pushed commit alone closes nothing: the proof has to be a real file, so nothing
-                      can be marked done just by being pushed.
+                      can be marked done just by being pushed. `Plan-Reopen: <n>` in a later commit takes a
+                      row back to شغال, for a row that was closed while its own text said the proof was
+                      still missing.
 """
 import os
 import re
@@ -92,7 +94,8 @@ def check(base, head):
     print("")
     print("Update the row this work belongs to in PLAN.md in the same push: its الحالة, its النتيجة")
     print("(what it produced, the test that proves it, what is still unverified), and its التقرير.")
-    print("A commit can also close a row by carrying `Plan-Row: <n>` and `Plan-Test: <path>`.")
+    print("A commit can also close a row by carrying `Plan-Row: <n>` and `Plan-Test: <path>`, and a later")
+    print("commit takes one back with `Plan-Reopen: <n>` when its proof turns out to be missing.")
     print("")
     print("Rows still open:")
     for r in open_rows(rows):
@@ -105,35 +108,45 @@ def derive():
     lines, rows = parse(text)
     by_num = {r["num"]: r for r in rows}
     log = git("log", "--format=%h%x1f%B%x1e")
-    closed = []
+    entries = []
     for entry in log.split("\x1e"):
         if "\x1f" not in entry:
             continue
         sha, msg = entry.split("\x1f", 1)
-        sha = sha.strip()
+        entries.append((sha.strip(), msg))
+    entries.reverse()          # oldest first, so the newest instruction for a row is the one that stands
+    # the last instruction a row received wins: a close is a commit with a proof that exists, and a reopen is
+    # `Plan-Reopen: <n>`, for a row that was closed while its own text said the proof was still missing
+    last = {}
+    for sha, msg in entries:
+        for n in [int(x) for x in re.findall(r"^Plan-Reopen:\s*([0-9]+)\s*$", msg, re.M)]:
+            if n in by_num:
+                last[n] = ("reopen", sha, None)
         nums = [int(n) for n in re.findall(r"^Plan-Row:\s*([0-9]+)\s*$", msg, re.M)]
         proofs = [p for p in re.findall(r"^Plan-Test:\s*(\S+)\s*$", msg, re.M)
                   if os.path.exists(os.path.join(ROOT, p))]
         if not nums or not proofs:
             continue
         for n in nums:
-            r = by_num.get(n)
-            if r is None:
-                continue
-            closed.append((n, sha, proofs[0], r["state"]))
-    if not closed:
+            if n in by_num:
+                last[n] = ("close", sha, proofs[0])
+    if not last:
         print("no commit carries a plan row with a proof that exists: nothing to derive")
         return 0
-    for n, sha, proof, was in sorted(closed, key=lambda c: by_num[c[0]]["start"], reverse=True):
+    for n in sorted(last, key=lambda n: by_num[n]["start"], reverse=True):
+        how, sha, proof = last[n]
         r = by_num[n]
+        was = r["state"]
+        want = DONE if how == "close" else "شغال"
         for k in range(r["start"], r["end"]):
             if STATE.match(lines[k].rstrip("\n")):
-                lines[k] = "**الحالة:** " + DONE + "\n"
-            if REPORT.match(lines[k]):
+                lines[k] = "**الحالة:** " + want + "\n"
+            if REPORT.match(lines[k]) and how == "close":
                 body = lines[k].rstrip("\n")
                 if sha not in body:
                     lines[k] = body + " · كوميت `" + sha + "` (الدليل: `" + proof + "`)" + "\n"
-        print("row " + str(n) + ": " + (was or "بلا حالة") + " -> " + DONE + " (" + sha + ", " + proof + ")")
+        print("row " + str(n) + ": " + (was or "بلا حالة") + " -> " + want +
+              (" (" + sha + ", " + proof + ")" if how == "close" else " (اتفتح تاني في " + sha + ")"))
     new = "".join(lines)
     if new != text:
         open(PLAN, "w", encoding="utf-8").write(new)
