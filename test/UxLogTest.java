@@ -31,7 +31,7 @@ public class UxLogTest {
                 && h.indexOf("lex-12") >= 0);
 
         // a line with a name in it is masked, and the name does not survive
-        String l = UxLog.line("vosk", "model", "CALL", "CALL", 0.92, "OTHER", 0.02,
+        String l = UxLog.line("vosk", "model", "CALL", null, "CALL", 0.92, "OTHER", 0.02,
                 false, "", "SENT", 340, "cool", "5.40/model_reg", true);
         ok("the line is one JSON object", l.startsWith("{") && l.endsWith("}"));
         ok("the label is there", l.indexOf("CALL") >= 0);
@@ -39,10 +39,16 @@ public class UxLogTest {
         ok("said_again is there", l.indexOf("\"said_again\":true") >= 0);
 
         // a value that cannot be masked with confidence is dropped and named
-        String bad = UxLog.line("vosk", "model", "اتصل على 01012345678", "CALL", 0.9, "", 0.0,
+        String bad = UxLog.line("vosk", "model", "اتصل على 01012345678", new String[]{"محمود"}, "CALL", 0.9, "", 0.0,
                 true, "", "مفيش مكالمة", 10, "cool", "v", false);
-        ok("a sentence is never exported", bad.indexOf("01012345678") < 0 && bad.indexOf("اتصل") < 0);
-        ok("the dropped field is named", bad.indexOf("\"dropped\":") >= 0 && bad.indexOf("\"intent\"") >= 0);
+        ok("the number is replaced", bad.indexOf("01012345678") < 0 && bad.indexOf("[رقم]") >= 0);
+        ok("the sentence itself is kept", bad.indexOf("اتصل على") >= 0);
+        ok("the utterance is not dropped", bad.indexOf("\"dropped\":[\"intent\"]") < 0);
+
+        String u = UxLog.maskUtterance("ابعت رسالة لمحمود بكرة الساعة 730", new String[]{"محمود"});
+        ok("a name becomes a placeholder and the shape stays", u.indexOf("[اسم]") >= 0 && u.indexOf("ابعت رسالة") >= 0 && u.indexOf("بكرة") >= 0);
+        ok("the name itself is gone", u.indexOf("محمود") < 0);
+        ok("a digit run becomes a placeholder", u.indexOf("[رقم]") >= 0);
 
         System.out.println("UxLogTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

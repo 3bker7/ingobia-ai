@@ -46,11 +46,11 @@ public final class UxLog {
      * One line. Every free-text value goes through LogMask; a value that still looks like it carries a name or
      * a number is dropped and named. The booleans and numbers are what the decision needed, and nothing else.
      */
-    public static String line(String engine, String path, String intent, String top1, double p1,
+    public static String line(String engine, String path, String intent, String[] names, String top1, double p1,
                               String top2, double p2, boolean askedAgain, String askedWhy,
                               String outcome, long ms, String thermal, String versions, boolean saidAgain) {
         StringBuilder dropped = new StringBuilder();
-        String in = keep(intent, "intent", dropped);
+        String in = maskUtterance(intent, names);
         String why = keep(askedWhy, "asked_why", dropped);
         String out = keep(outcome, "outcome", dropped);
         StringBuilder b = new StringBuilder("{");
@@ -71,6 +71,56 @@ public final class UxLog {
         if (dropped.length() > 0) b.append(",\"dropped\":[").append(dropped).append("]");
         b.append("}");
         return b.toString();
+    }
+
+    /**
+     * The utterance, kept, with the names and the numbers replaced and the shape left intact:
+     * «ابعت رسالة لمحمود بكرة الساعة ٧» becomes «ابعت رسالة لـ[اسم] بكرة الساعة [رقم]».
+     *
+     * This is the field that makes his real speech a test set, so it is never dropped. What is removed is the
+     * identity, not the sentence: a contact or app name becomes [اسم] or [برنامج], any run of three or more
+     * digits becomes [رقم], and a token that is neither is kept as it is. Message bodies and screen text never
+     * reach this method at all.
+     */
+    public static String maskUtterance(String said, String[] names) {
+        if (said == null) return "";
+        String[] tok = said.trim().split("\\s+");
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < tok.length; i++) {
+            String t = tok[i];
+            String out;
+            if (digitsIn(t) >= 3) out = "[رقم]";
+            else if (isName(t, names)) out = "[اسم]";
+            else out = t;
+            if (b.length() > 0) b.append(' ');
+            b.append(out);
+        }
+        return b.toString();
+    }
+
+    /** True when the token is one of the known names, with or without a glued preposition. */
+    static boolean isName(String token, String[] names) {
+        if (names == null || names.length == 0) return false;
+        String t = NameSlot.norm(Normalize.of(token)).trim();
+        if (t.length() == 0) return false;
+        String bare = t;
+        char c = t.charAt(0);
+        if (t.length() > 1 && (c == '\u0644' || c == '\u0628' || c == '\u0648' || c == '\u0641' || c == '\u0643')) bare = t.substring(1);
+        for (int i = 0; i < names.length; i++) {
+            String n = NameSlot.norm(Normalize.of(names[i] == null ? "" : names[i])).trim();
+            if (n.length() < 2) continue;
+            if (t.equals(n) || bare.equals(n)) return true;
+        }
+        return false;
+    }
+
+    static int digitsIn(String s) {
+        int d = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if ((c >= '0' && c <= '9') || (c >= '\u0660' && c <= '\u0669')) d++;
+        }
+        return d;
     }
 
     /** A free-text value, masked; "" and named as dropped when masking cannot make it safe. */
