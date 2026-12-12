@@ -56,6 +56,8 @@ public class WhatsAppStatusService extends AccessibilityService {
         live = this;
         // how long it has been up is a fact the report carries, and a stop is never silent
         Alive.start(System.currentTimeMillis());
+        // SEC-2: the service reads the two route apps and nothing else, unless the explorer is running
+        applyWatchList();
         Trail.add(this, "خدمة الوصول اشتغلت — الساعة " + Alive.clock(System.currentTimeMillis()));
     }
 
@@ -141,7 +143,53 @@ public class WhatsAppStatusService extends AccessibilityService {
         } catch (Throwable ignored) { }
     }
 
-    @Override public void onAccessibilityEvent(android.view.accessibility.AccessibilityEvent event) { }
+    /**
+     * The one thing this service does with every event: read the package name and nothing else.
+     *
+     * SEC-2 keeps the service pointed at the two route apps, and the explorer widens it only while it runs.
+     * SEC-4 uses the package name to keep the floating button off screens that hold money, where an overlay
+     * could take the tap meant for it. No node is walked here and no text is read.
+     */
+    @Override public void onAccessibilityEvent(android.view.accessibility.AccessibilityEvent event) {
+        try {
+            CharSequence p = event == null ? null : event.getPackageName();
+            String pkg = p == null ? "" : p.toString();
+            if (pkg.length() == 0) return;
+            boolean money = Sensitive.is(pkg);
+            if (money != moneyFront) {
+                moneyFront = money;
+                SafeLog.add("BUBBLE", money ? "HIDDEN" : "SHOWN", Sensitive.mark(pkg));
+            }
+            CaptureService.setMoneyFront(money);
+        } catch (Throwable ignored) { }
+    }
+
+    private volatile boolean moneyFront = false;
+
+    /** True while the explorer is running: the watch list is wide only for that long (SEC-2). */
+    private static boolean watchWide = false;
+
+    /** Widens the service to every window while the explorer runs, and narrows it again when it stops. */
+    public static void setExploring(boolean on) {
+        watchWide = on;
+        WhatsAppStatusService s = instance();
+        if (s == null) return;
+        s.exploring = on;
+        s.applyWatchList();
+    }
+
+    /** Push the current list to the system. The package names are the whole point: they are the enforcement. */
+    private void applyWatchList() {
+        try {
+            android.accessibilityservice.AccessibilityServiceInfo info = getServiceInfo();
+            if (info == null) return;
+            info.packageNames = WatchList.names(watchWide);
+            setServiceInfo(info);
+            Trail.add(this, WatchList.line(watchWide));
+        } catch (Throwable t) {
+            SafeLog.add("WATCH", "FAILED", t.getClass().getSimpleName());
+        }
+    }
 
     /** The window in front, for a route step to be checked against after its tap. */
     public AccessibilityNodeInfo root() {
@@ -732,6 +780,8 @@ public class WhatsAppStatusService extends AccessibilityService {
         exploreDest = dest == null ? "" : dest;
         exploreState = new Explorer.State();
         exploreState.startedAt = System.currentTimeMillis();
+        // the explorer walks an app nobody has taught, so it needs every window while it runs (SEC-2)
+        setExploring(true);
         Notice.plain(Explorer.startLine(appName), 0);
         // said out loud as well as shown, because the first walk on his phone is the first walk ever
         Speak.say(this, "بتعلم " + (appName == null ? "البرنامج ده" : appName) + " — أول مرة بس");
@@ -790,6 +840,7 @@ public class WhatsAppStatusService extends AccessibilityService {
         boolean found = "PRESS_DESTINATION".equals(d.code_en);
         if (found || exploreState.taps >= Explore.MAX_TAPS) {
             exploring = false;
+            setExploring(false);
             Notice.result(Explorer.finishLine(exploreState.taps, found));
             Speak.say(this, Explorer.finishLine(exploreState.taps, found));
             Trail.add(this, "التعلم الذاتي خلص: " + exploreState.taps + " ضغطة، "

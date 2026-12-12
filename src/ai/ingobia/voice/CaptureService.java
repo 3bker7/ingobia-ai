@@ -43,6 +43,21 @@ public class CaptureService extends Service {
 
     public static boolean running() { return live != null; }
 
+    /** True while an app that handles money is in front: the button hides, and a tap there is not his. */
+    private static volatile boolean moneyFront = false;
+
+    public static void setMoneyFront(boolean on) {
+        moneyFront = on;
+        final CaptureService s = live;
+        if (s == null) return;
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
+            public void run() {
+                if (moneyFront) s.hideBubble();
+                else s.showBubble();
+            }
+        });
+    }
+
     @Override public IBinder onBind(Intent i) { return null; }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
@@ -141,7 +156,16 @@ public class CaptureService extends Service {
             b.setBackground(d);
             b.setAlpha(0.85f);
             b.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) { capture(); }
+                public void onClick(View v) {
+                    // SEC-4: on a money screen the bubble is hidden, and a tap that still arrives is not his:
+                    // a hostile overlay can take a tap meant for this button, so it is refused rather than run
+                    if (moneyFront) {
+                        SafeLog.add("BUBBLE", "TAP_REFUSED", "money screen");
+                        say(CaptureService.this, "الزرار مش شغال على شاشة فيها فلوس");
+                        return;
+                    }
+                    capture();
+                }
             });
             b.setOnLongClickListener(new View.OnLongClickListener() {
                 public boolean onLongClick(View v) {

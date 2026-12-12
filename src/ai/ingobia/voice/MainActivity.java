@@ -1056,7 +1056,8 @@ public class MainActivity extends Activity {
         // his phone can answer, and it decides whether offline hearing is possible there at all.
         final boolean engineFits = Abi.engineSupported(android.os.Build.SUPPORTED_ABIS);
         TextView diagAbi = label("الجهاز: " + Profile.current(this).line() + " · "
-                + Abi.code(android.os.Build.SUPPORTED_ABIS), 12, engineFits ? MUTED : INK, true);
+                + Abi.code(android.os.Build.SUPPORTED_ABIS) + " · " + Abi.list(android.os.Build.SUPPORTED_ABIS),
+                12, engineFits ? MUTED : INK, true);
         diagAbi.setPadding(0, dp(4), 0, 0);
         diagCard.addView(diagAbi);
         TextView diagHint = label("تقرير واحد بحالة التطبيق — من غير أسامي ولا رسايل ولا كلامك", 12, MUTED, false);
@@ -1677,7 +1678,7 @@ public class MainActivity extends Activity {
         btn.setEnabled(false);
         info.setText("بيسأل على أحدث نسخة...");
         Updater.check(new Updater.Check() {
-            public void onResult(final int code, final String name, final String url, final String notes) {
+            public void onResult(final int code, final String name, final String url, final String notes, final String sha) {
                 runOnUiThread(new Runnable() {
                     public void run() {
                         int mine = Updater.versionCode(MainActivity.this);
@@ -1688,7 +1689,7 @@ public class MainActivity extends Activity {
                         }
                         info.setText("عندك " + Updater.versionName(MainActivity.this) + " (" + mine + ")، فيه " + name + " (" + code + ")");
                         btn.setEnabled(true);
-                        downloadAndInstall(btn, info, url);
+                        downloadAndInstall(btn, info, url, sha);
                     }
                 });
             }
@@ -1703,7 +1704,7 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void downloadAndInstall(final TextView btn, final TextView info, final String url) {
+    private void downloadAndInstall(final TextView btn, final TextView info, final String url, final String sha) {
         if (!Updater.canInstall(this)) {
             Updater.openInstallPermission(this);
             info.setText("اسمح للبرنامج إنه يثبّت نفسه، وبعدين دوس «حاول تاني»");
@@ -1738,7 +1739,7 @@ public class MainActivity extends Activity {
                                 final java.io.File apk = Updater.apkFile(MainActivity.this);
                                 new Thread(new Runnable() {
                                     public void run() {
-                                        final String bad = Updater.verifyApk(MainActivity.this, apk);
+                                        final String bad = Updater.verifyApk(MainActivity.this, apk, sha);
                                         runOnUiThread(new Runnable() {
                                             public void run() {
                                                 if (bad != null) {
@@ -2385,7 +2386,7 @@ public class MainActivity extends Activity {
             f.versionCode = Updater.versionCode(this);
             f.skin = OemPath.skin(android.os.Build.MANUFACTURER, android.os.Build.BRAND);
             f.android = android.os.Build.VERSION.RELEASE == null ? "?" : android.os.Build.VERSION.RELEASE;
-            f.abi = Abi.code(android.os.Build.SUPPORTED_ABIS);
+            f.abi = Abi.code(android.os.Build.SUPPORTED_ABIS) + " · " + Abi.list(android.os.Build.SUPPORTED_ABIS);
             f.device = Profile.current(this).line();
             WhatsAppStatusService svc = WhatsAppStatusService.instance();
             f.serviceOn = svc != null;

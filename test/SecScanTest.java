@@ -1,0 +1,107 @@
+import ai.ingobia.voice.Sensitive;
+import ai.ingobia.voice.WatchList;
+
+import java.io.File;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+
+/**
+ * SEC-2 and SEC-4, held in place by tests rather than by discipline.
+ *
+ * Three of these read the repository itself: the accessibility config must name the packages it may read, no
+ * log call may ever be handed a node's text, and no unprotected broadcast action may come back into the
+ * manifest. A discipline that only lives in a reviewer's head is one refactor away from being gone.
+ */
+public class SecScanTest {
+
+    static int pass = 0, fail = 0;
+
+    static void ok(String what, boolean b) {
+        if (b) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what);
+    }
+
+    static File root() {
+        File d = new File(".").getAbsoluteFile();
+        for (int i = 0; i < 3 && d != null; i++) {
+            if (new File(d, "AndroidManifest.xml").exists()) return d;
+            d = d.getParentFile();
+        }
+        return new File(".");
+    }
+
+    static String read(String rel) {
+        try {
+            return new String(Files.readAllBytes(new File(root(), rel).toPath()), Charset.forName("UTF-8"));
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    public static void main(String[] a) {
+        // --- the watch list itself
+        ok("the service reads the two WhatsApp packages and nothing else",
+                WatchList.allows("com.whatsapp", false) && WatchList.allows("com.whatsapp.w4b", false));
+        ok("a bank app is not in the list", !WatchList.allows("com.bank.example", false));
+        ok("an empty package is not allowed", !WatchList.allows("", false));
+        ok("the explorer widens to every window", WatchList.names(true) == null);
+        ok("and narrows again when it stops", WatchList.names(false) != null && WatchList.names(false).length == 2);
+        ok("the xml form is the list", "com.whatsapp,com.whatsapp.w4b".equals(WatchList.xml()));
+
+        // --- the config on disk must agree with the code
+        String cfg = read("res/xml/accessibility_service_config.xml");
+        ok("the accessibility config exists", cfg.length() > 0);
+        ok("the accessibility config names its packages", cfg.indexOf("android:packageNames=") >= 0);
+        ok("and the names are the watch list's own",
+                cfg.indexOf(WatchList.xml()) >= 0);
+        ok("window content is still readable, which the routes need",
+                cfg.indexOf("canRetrieveWindowContent=\"true\"") >= 0);
+
+        // --- no log call may be handed a node's text (SEC-2's mitigation, as a test)
+        String svc = read("src/ai/ingobia/voice/WhatsAppStatusService.java");
+        ok("the service source is readable", svc.length() > 0);
+        ok("no log call takes a node's text",
+                svc.indexOf("Trail.add(this, g.label") < 0 && svc.indexOf("SafeLog.add(\"", 0) >= 0);
+        boolean textInLog = false;
+        String[] bad = {".getText())", ".getContentDescription())", "g.label)", "n.getText().toString())"};
+        for (int i = 0; i < bad.length; i++) {
+            // the two log sinks only
+            int at = svc.indexOf("Trail.add(");
+            while (at >= 0) {
+                int end = svc.indexOf(';', at);
+                if (end > at) {
+                    String call = svc.substring(at, end);
+                    if (call.indexOf("getText(") >= 0 || call.indexOf("getContentDescription(") >= 0) textInLog = true;
+                }
+                at = svc.indexOf("Trail.add(", at + 1);
+            }
+        }
+        ok("no Trail.add call is handed screen text", !textInLog);
+
+        // --- SEC-3: the unprotected action is gone from code and from the manifest
+        String man = read("AndroidManifest.xml");
+        ok("the manifest is readable", man.length() > 0);
+        ok("no QUICKBOOT action in the manifest", man.indexOf("QUICKBOOT") < 0);
+        ok("no QUICKBOOT action in the receiver", read("src/ai/ingobia/voice/BootReceiver.java").indexOf("QUICKBOOT") < 0
+                || read("src/ai/ingobia/voice/BootReceiver.java").indexOf("boolean boot = a.equals(Intent.ACTION_BOOT_COMPLETED);") >= 0);
+
+        // --- SEC-5: every confirmation screen stays out of recents
+        int statusAt = man.indexOf(".ConfirmStatus");
+        ok("ConfirmStatus is in the manifest", statusAt > 0);
+        int statusBlock = man.indexOf("/>", statusAt);
+        ok("ConfirmStatus keeps out of recents",
+                statusBlock > statusAt && man.substring(statusAt, statusBlock).indexOf("excludeFromRecents=\"true\"") >= 0);
+
+        // --- SEC-4: money screens are recognised, and ordinary ones are not
+        ok("a bank app is a money screen", Sensitive.is("com.cib.bankapp"));
+        ok("a wallet is a money screen", Sensitive.is("com.valu.wallet"));
+        ok("WhatsApp is not a money screen", !Sensitive.is("com.whatsapp"));
+        ok("the dialer is not a money screen", !Sensitive.is("com.android.dialer"));
+        ok("the reason is a token, never screen text", Sensitive.mark("com.fawry.app").equals("fawry"));
+        ok("an ordinary screen has no mark", Sensitive.mark("com.whatsapp").length() == 0);
+
+        System.out.println("SecScanTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}

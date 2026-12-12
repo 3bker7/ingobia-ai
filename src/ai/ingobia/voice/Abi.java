@@ -20,6 +20,17 @@ public final class Abi {
         return false;
     }
 
+    /** The phone's ABI list as one comma-separated line, which is what the log page and the export carry. */
+    public static String list(String[] abis) {
+        if (abis == null || abis.length == 0) return "?";
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < abis.length; i++) {
+            if (i > 0) b.append(',');
+            b.append(abis[i] == null ? "?" : abis[i]);
+        }
+        return b.toString();
+    }
+
     /** What the report carries: the phone's first ABI and whether the engine can load, in one line. */
     public static String code(String[] abis) {
         String first = abis == null || abis.length == 0 ? "?" : abis[0];

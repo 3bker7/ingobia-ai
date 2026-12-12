@@ -11,9 +11,9 @@ public class BootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent i) {
         String a = i == null ? null : i.getAction();
         if (a == null) return;
-        boolean boot = a.equals(Intent.ACTION_BOOT_COMPLETED)
-                || a.equals("android.intent.action.QUICKBOOT_POWERON")
-                || a.equals("com.htc.intent.action.QUICKBOOT_POWERON");
+        // only the two actions the system alone can send: QUICKBOOT_POWERON is not a protected broadcast, so
+        // any installed app could send it and start the microphone service (SEC-3). The phone is not an HTC.
+        boolean boot = a.equals(Intent.ACTION_BOOT_COMPLETED);
         boolean replaced = a.equals(Intent.ACTION_MY_PACKAGE_REPLACED);
         if (!boot && !replaced) return;
         // the phone may be a different phone, or the same one after an Android upgrade: ask again

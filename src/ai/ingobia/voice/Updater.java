@@ -4,6 +4,8 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -26,7 +28,7 @@ public final class Updater {
     public static final String ACTION_STATUS = "ai.ingobia.voice.INSTALL_STATUS";
 
     public interface Check {
-        void onResult(int code, String name, String apkUrl, String notes);
+        void onResult(int code, String name, String apkUrl, String notes, String sha256);
         void onError(String message);
     }
 
@@ -98,7 +100,7 @@ public final class Updater {
                     in.close();
                     JSONObject o = new JSONObject(new String(bo.toByteArray(), "UTF-8"));
                     cb.onResult(o.optInt("versionCode", 0), o.optString("versionName", ""),
-                            o.optString("apk", ""), o.optString("notes", ""));
+                            o.optString("apk", ""), o.optString("notes", ""), o.optString("sha256", ""));
                 } catch (Throwable t) {
                     cb.onError("النت قطع أو السيرفر مش رادّ");
                 } finally {
@@ -165,8 +167,13 @@ public final class Updater {
         }
     }
 
-    /** True when the file really is an installable APK newer than what is running. */
-    public static String verifyApk(Context c, File apk) {
+    /**
+     * True when the file really is his next build. Shape is not enough: the archive must be signed by the same
+     * key as the app running here, and its bytes must match the hash the site published for that version. Both
+     * refusals say so in a sentence he can read, and the machine log records which check refused it.
+     */
+    public static String verifyApk(Context c, File apk, String declaredSha) {
+        int verdict = UpdateTrust.UNREADABLE;
         try {
             if (!apk.exists() || apk.length() < 1024) return "الملف ناقص";
             java.io.FileInputStream in = new java.io.FileInputStream(apk);
@@ -174,13 +181,54 @@ public final class Updater {
             int n = in.read(head);
             in.close();
             if (n < 2 || head[0] != 'P' || head[1] != 'K') return "الملف مش برنامج صالح";
-            android.content.pm.PackageInfo pi = c.getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), 0);
+            PackageManager pm = c.getPackageManager();
+            PackageInfo pi = pm.getPackageArchiveInfo(apk.getAbsolutePath(), PackageManager.GET_SIGNATURES);
             if (pi == null) return "مش قادر أقرا الملف";
             int code = Build.VERSION.SDK_INT >= 28 ? (int) pi.getLongVersionCode() : pi.versionCode;
-            if (code <= versionCode(c)) return "الملف مش أحدث من اللي عندك";
-            return null;
+            Boolean same = sameSigner(c, pi);
+            verdict = UpdateTrust.judge(code, versionCode(c), declaredSha, sha256(apk), same);
         } catch (Throwable t) {
-            return "مش قادر أتحقق من الملف";
+            verdict = UpdateTrust.UNREADABLE;
+        }
+        Trail.add(c, "تحديث: " + UpdateTrust.code(verdict));
+        return UpdateTrust.allowed(verdict) ? null : UpdateTrust.sentence(verdict);
+    }
+
+    /** True, false, or null when either side cannot be read: null is never treated as a match. */
+    static Boolean sameSigner(Context c, PackageInfo archive) {
+        try {
+            PackageInfo mine = c.getPackageManager().getPackageInfo(c.getPackageName(), PackageManager.GET_SIGNATURES);
+            Signature[] a = archive == null ? null : archive.signatures;
+            Signature[] b = mine == null ? null : mine.signatures;
+            if (a == null || b == null || a.length == 0 || b.length == 0) return null;
+            java.util.HashSet<String> theirs = new java.util.HashSet<String>();
+            for (Signature sg : a) if (sg != null) theirs.add(sg.toCharsString());
+            for (Signature sg : b) {
+                if (sg != null && theirs.contains(sg.toCharsString())) return Boolean.TRUE;
+            }
+            return Boolean.FALSE;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** The file's SHA-256, lower case, or null when it cannot be read. */
+    public static String sha256(File f) {
+        java.io.FileInputStream in = null;
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            in = new java.io.FileInputStream(f);
+            byte[] buf = new byte[64 * 1024];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            byte[] d = md.digest();
+            StringBuilder sb = new StringBuilder(d.length * 2);
+            for (byte x : d) sb.append(Character.forDigit((x >> 4) & 0xF, 16)).append(Character.forDigit(x & 0xF, 16));
+            return sb.toString();
+        } catch (Throwable t) {
+            return null;
+        } finally {
+            if (in != null) try { in.close(); } catch (Throwable ignored) { }
         }
     }
 
