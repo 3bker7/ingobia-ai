@@ -10,7 +10,7 @@ rm -rf build
 mkdir -p build/gen build/classes build/dex
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml -A assets build/res.zip \
-  --java build/gen --min-sdk-version 24 --target-sdk-version 34 --version-code 61 --version-name 5.29
+  --java build/gen --min-sdk-version 24 --target-sdk-version 34 --version-code 62 --version-name 5.30
 javac --release 11 -encoding UTF-8 -classpath "$JAR:app-libs/vosk-classes.jar:app-libs/jna-classes.jar" -d build/classes $(find src build/gen -name '*.java')
 "$BT/d8" --release --min-api 24 --lib "$JAR" --output build/dex $(find build/classes -name '*.class') app-libs/vosk-classes.jar app-libs/jna-classes.jar
 cp build/base.apk build/app-unsigned.apk

@@ -1,8 +1,9 @@
 {
- "versionCode": 61,
- "versionName": "5.29",
+ "versionCode": 62,
+ "versionName": "5.30",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.29.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.28.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.27.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.26.apk",
@@ -11,5 +12,5 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.23.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.22.apk"
  ],
- "notes": "الجديد: البرنامج بقى بيتأكد من حاجتين قبل ما يعملهم — مش بينزّل الحزمة لو محركها مش هيشتغل على تليفونك، ومش بيبعت رسالة لو معرفش يتأكد من الاسم، وبيقوله السبب في الحالتين. واتصلح كمان تصوير الشاشة اللي كان بيقف على النسخ الجديدة من أندرويد."
+ "notes": "الجديد: كلامك للموديل بقى أقل — البرنامج مابيبعتش قايمة برامجك مع كل سؤال، وبعد كده بيقولك في اللوج إيه اللي طلع من التليفون: الجملة بس، أو الجملة مع أسماء برامج، أو الجملة مع عددها. والمفتاح مابقاش بيتكتب في اللينك. وفي الإعدادات سطر جديد جنب المفتاح بيقولك إنه بيشتغل والتليفون مقفول."
 }
