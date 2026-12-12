@@ -111,6 +111,10 @@ public final class AppNames {
         if (could != null) return new Answer(null, could);
         Hit h = byVariant.get(key);
         if (h != null) return new Answer(h, null);
+        // a name the recogniser cut short: واتس is واتساب with the end missing. Only when exactly one app's name
+        // starts with what he said, so this narrows a search rather than guessing between apps.
+        Hit cut = prefix(key);
+        if (cut != null) return new Answer(cut, null);
         // «افتح الواتساب» said as one word: try the proclitics off the front before giving up
         String[] prefix = {"وال", "بال", "ال", "و", "ب", "ل"};
         for (int i = 0; i < prefix.length; i++) {
@@ -120,6 +124,25 @@ public final class AppNames {
             }
         }
         return new Answer(null, null);
+    }
+
+    /**
+     * The one app whose name starts with what he said, or null when none does or more than one does. A prefix is
+     * only accepted when it is unique and at least three letters, because a two-letter prefix matches everything.
+     */
+    private Hit prefix(String key) {
+        if (key.length() < 3) return null;
+        Hit found = null;
+        String foundApp = null;
+        for (Map.Entry<String, Hit> e : byVariant.entrySet()) {
+            if (!e.getKey().startsWith(key) || e.getKey().equals(key)) continue;
+            if (e.getKey().length() - key.length() > 3) continue;
+            Hit h = e.getValue();
+            String id = h.pkg.length() > 0 ? h.pkg : h.arabic;
+            if (foundApp == null) { foundApp = id; found = h; continue; }
+            if (!foundApp.equals(id)) return null;      // two apps, so it is a question, not a guess
+        }
+        return found;
     }
 
     /** The same folding the rest of the engine uses, so a name matches however it was written. */

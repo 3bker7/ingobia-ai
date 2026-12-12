@@ -271,10 +271,19 @@ public final class TextEngine {
         int max = t.length() <= 3 ? 1 : (t.length() <= SHORT ? 2 : 1);
         List<String> out = new ArrayList<String>();
         for (String w : c) {
+            if (w.length() < MIN) continue;    // never repair into a two-letter word: واص must not become وا
             if (Math.abs(w.length() - t.length()) > max) continue;
             if (dist(w, t, max) > max) continue;
             if (count(w) <= 0) continue;      // a real word, or nothing
             out.add(w);
+        }
+        // a token that is a strict prefix of a common word is far more often a word the recogniser cut short than
+        // a different word: واتص is واتساب with the end missing, not واتس. Those go first, so they win the tie.
+        for (String w : hot.keySet()) {
+            if (w.length() <= t.length() + 1 || !w.startsWith(t)) continue;
+            if (w.length() - t.length() > 2) continue;
+            if (count(w) < 100) continue;
+            if (!out.contains(w)) out.add(w);
         }
         lastCandidates = out.size();
         return out;
@@ -290,6 +299,8 @@ public final class TextEngine {
         for (int i = 0; i < cands.size(); i++) {
             String w = cands.get(i);
             double s = count(w) + 0.5 * bigram(prev, w) + 0.5 * bigram(w, next);
+            // a word the token is a prefix of outranks the rest: it is the same word cut short, not a neighbour
+            if (w.length() > tok[at].length() && w.startsWith(tok[at])) s += 1000000;
             int slot = -1;
             for (int k = 0; k < held; k++) {
                 if (s > bestScore[k] || (s == bestScore[k] && w.compareTo(best[k]) < 0)) { slot = k; break; }

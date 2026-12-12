@@ -2,5 +2,12 @@
 # This set is the most valuable data the project has and costs nothing to grow: every time he gives an example,
 # it becomes a row here with his words on one side and his meaning on the other.
 # Columns: heard | meant | where it came from
+# A meant that starts with app: is a package the sentence must resolve to, not a sentence to reproduce.
 صباح الخر	صباح الخير	Ahmed, 14:28, said «صباح الخر» and expected «صباح الخير»
 صباح الخير	صباح الخير	Ahmed, 14:26, a status body he would say, which must come through untouched
+افتح واتص	app:com.whatsapp	Ahmed, 14:37, his own misspelling
+اتح واتساب	app:com.whatsapp	Ahmed, 14:37, his own misspelling
+افتح واتصاب	app:com.whatsapp	Ahmed, 14:37, his own misspelling
+واس اب	app:com.whatsapp	Ahmed, 14:37, his own misspelling
+واتص اب	app:com.whatsapp	Ahmed, 14:37, his own misspelling
+واص ب	app:com.whatsapp	Ahmed, 14:37, his own misspelling, known gap: needs a phonetic key index
