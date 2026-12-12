@@ -1,0 +1,124 @@
+package ai.ingobia.voice;
+
+import java.io.BufferedReader;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * A name he said, turned into the app he meant, or into a question when it could be two.
+ *
+ * <p>The table behind this is generated (tools/app_variants.py) and every row says which transform made it, so a
+ * variant that is wrong can be traced to a transform rather than hunted line by line. Two rules keep it honest:
+ * a variant that maps to more than one app is an ambiguity and is answered by asking, never by picking the
+ * likelier one; and an app whose package was never confirmed on a device still resolves by name, it just cannot
+ * be opened by package.
+ */
+public final class AppNames {
+
+    public static final class Hit {
+        public final String pkg, arabic, english, variant;
+        public final boolean verified;
+
+        Hit(String pkg, String arabic, String english, boolean verified, String variant) {
+            this.pkg = pkg == null ? "" : pkg;
+            this.arabic = arabic == null ? "" : arabic;
+            this.english = english == null ? "" : english;
+            this.verified = verified;
+            this.variant = variant == null ? "" : variant;
+        }
+
+        /** The name to say back to him: Arabic first, because that is what he would say. */
+        public String name() { return arabic.length() > 0 ? arabic : english; }
+    }
+
+    public static final class Answer {
+        public final Hit app;
+        public final String[] ambiguous;   // the names it could have been, when it could be more than one
+
+        Answer(Hit app, String[] ambiguous) { this.app = app; this.ambiguous = ambiguous == null ? new String[0] : ambiguous; }
+
+        public boolean found() { return app != null; }
+        public boolean asking() { return ambiguous.length > 0; }
+    }
+
+    private final Map<String, Hit> byVariant = new HashMap<String, Hit>();
+    private final Map<String, String[]> ambiguous = new HashMap<String, String[]>();
+
+    private AppNames() { }
+
+    public static AppNames load(String variantsPath, String ambiguousPath) throws IOException {
+        AppNames a = new AppNames();
+        BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(variantsPath), StandardCharsets.UTF_8));
+        try {
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (line.length() == 0 || line.charAt(0) == '#') continue;
+                String[] f = line.split("\t", -1);
+                if (f.length < 7) continue;
+                Hit h = new Hit(f[0], f[1], f[2], "1".equals(f[4]), f[5]);
+                a.byVariant.put(fold(f[5]), h);
+                a.byVariant.put(fold(f[1]), h);
+                a.byVariant.put(fold(f[2]), h);
+            }
+        } finally { r.close(); }
+        try {
+            BufferedReader b = new BufferedReader(new InputStreamReader(new FileInputStream(ambiguousPath), StandardCharsets.UTF_8));
+            try {
+                String line;
+                while ((line = b.readLine()) != null) {
+                    if (line.length() == 0 || line.charAt(0) == '#') continue;
+                    String[] f = line.split("\t", -1);
+                    if (f.length < 2) continue;
+                    a.ambiguous.put(fold(f[0]), f[1].split(","));
+                }
+            } finally { b.close(); }
+        } catch (IOException ignored) {
+            // no ambiguity file is not a failure: it means the generator found none
+        }
+        return a;
+    }
+
+    public int size() { return byVariant.size(); }
+
+    /** The app he meant, or an answer that asks, or nothing found at all. */
+    public Answer find(String said) {
+        if (said == null) return new Answer(null, null);
+        String key = fold(said.trim());
+        String[] could = ambiguous.get(key);
+        if (could != null) return new Answer(null, could);
+        Hit h = byVariant.get(key);
+        if (h != null) return new Answer(h, null);
+        // «افتح الواتساب» said as one word: try the proclitics off the front before giving up
+        String[] prefix = {"وال", "بال", "ال", "و", "ب", "ل"};
+        for (int i = 0; i < prefix.length; i++) {
+            if (key.startsWith(prefix[i]) && key.length() > prefix[i].length() + 2) {
+                Hit stripped = byVariant.get(key.substring(prefix[i].length()));
+                if (stripped != null) return new Answer(stripped, null);
+            }
+        }
+        return new Answer(null, null);
+    }
+
+    /** The same folding the rest of the engine uses, so a name matches however it was written. */
+    static String fold(String s) {
+        if (s == null) return "";
+        StringBuilder b = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '\u0640' || c == ' ') continue;
+            if (c == '\u0629') c = '\u0647';
+            else if (c == '\u0623' || c == '\u0625' || c == '\u0622' || c == '\u0671') c = '\u0627';
+            else if (c == '\u0649') c = '\u064A';
+            else if (c == '\u0624') c = '\u0648';
+            else if (c == '\u0626') c = '\u064A';
+            b.append(c);
+        }
+        return b.toString().toLowerCase();
+    }
+}
