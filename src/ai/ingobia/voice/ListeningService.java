@@ -340,6 +340,17 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // «لأ» straight after a command: the last thing it learned from that command loses, and if he said
         // the right request in the same breath, that request is handled as an ordinary one below
         Correction.Said corr = Correction.parse(work);
+        if (corr.refusal) {
+            // he said no. Nothing unlearns, nothing runs, and no confirmation appears for the thing he just
+            // refused: «لا تكلم محمود» used to unlearn the last lesson and then offer to call the man.
+            Trail.add(this, "رفض: مفيش حاجة اتعملت");
+            SafeLog.add("CMD", "REFUSED");
+            Notice.result(Correction.refusedLine());
+            Speak.say(this, Correction.refusedLine());
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         if (corr.correction) {
             String last = Lessons.lastPhrase(this);
             if (last.length() > 0) {
