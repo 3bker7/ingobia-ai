@@ -94,8 +94,15 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         live = this;
         engine = new VoiceEngine(this, this);
         engine.setLanguage("ar-EG");
-        AppIndex.warm(this);
         createChannel();
+        // the index and the corrector are disk reads and a large parse: neither belongs on the service's main
+        // thread, and the corrector's 189 ms was being paid at the first misheard word (docs/LATENCY.md)
+        new Thread(new Runnable() {
+            public void run() {
+                try { AppIndex.warm(ListeningService.this); } catch (Throwable ignored) { }
+                try { corrector(); } catch (Throwable ignored) { }
+            }
+        }, "ingobia-warm").start();
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
@@ -177,7 +184,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                             one.add(out.text);
                             onResults(one);
                         } else {
-                            scheduleRetry(300);
+                            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                         }
                     }
                 });
@@ -290,7 +297,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         boolean woke = awaiting || hasWake(heard);
         long tParse = System.currentTimeMillis();
         if (!woke) {
-            scheduleRetry(300);
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
         awaiting = false;
@@ -312,7 +319,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             Notice.result(Ambiguity.SAY);
             Speak.say(this, Ambiguity.SAY);
             busy = false;
-            scheduleRetry(300);
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
         // the trail keeps the sentence for diagnosis; the copied log replaces it with its length and the
@@ -350,7 +357,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 if (corr.rest.length() == 0) {
                     Speak.say(this, Correction.learnedLine());
                     busy = false;
-                    scheduleRetry(300);
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
                 work = corr.rest;
@@ -360,7 +367,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (said.length() == 0) {
             awaiting = true;
             setNote("قول أمرك...");
-            scheduleRetry(300);
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
         // local first: a command the local grammar understood completely runs now, with no network at all
@@ -381,7 +388,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 Notice.result(Split.ONE_AT_A_TIME);
                 Speak.say(this, Split.ONE_AT_A_TIME);
                 busy = false;
-                scheduleRetry(300);
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                 return;
             }
             // the corrector, when it is on, may only make a sentence better: a change that does not add a
@@ -438,7 +445,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Notice.result(line);
                     Speak.say(this, line);
                     busy = false;
-                    scheduleRetry(300);
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
                 // a low score that is not empty is not a refusal: it is a question, and he answers it by
@@ -451,7 +458,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Notice.result(Understanding.ASK);
                     Speak.say(this, Understanding.ASK);
                     busy = false;
-                    scheduleRetry(300);
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
                 // the user-experience line, written only when he turned it on, masked by UxLog, never uploaded.
@@ -506,7 +513,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Notice.result(Split.ONE_AT_A_TIME);
                     Speak.say(this, Split.ONE_AT_A_TIME);
                     busy = false;
-                    scheduleRetry(300);
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
                 setNote("فهمت محلي: " + fromModel.typeName()); run(fromModel); return;
@@ -524,7 +531,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Speak.say(this, answer.say);
                     Trail.add(this, "المساعد: " + answer.say);
                     busy = false;
-                    scheduleRetry(300);
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
                 // the four that create something: one screen with the resolved time, then it completes
@@ -536,7 +543,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 Speak.say(this, answer.confirm);
                 Trail.add(this, "المساعد محتاج تأكيد: " + answer.confirm);
                 busy = false;
-                scheduleRetry(300);
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                 return;
             }
             Command remembered = fromHabits(said);
@@ -553,7 +560,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             if (ack != null) ack.stop();
             Route.record(Route.LOCAL, 0, false);
             setNote(Route.line(Route.LOCAL, ""));
-            if (PlanRun.fromParts(this, said, reader())) { busy = false; scheduleRetry(300); return; }
+            if (PlanRun.fromParts(this, said, reader())) { busy = false; scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt())); return; }
             // two requests in one breath that could not be split: the whole thing is refused rather than
             // running the half we happened to understand
             if (Split.compound(said)) {
@@ -563,7 +570,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 Notice.result(Split.ONE_AT_A_TIME);
                 Speak.say(this, Split.ONE_AT_A_TIME);
                 busy = false;
-                scheduleRetry(300);
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                 return;
             }
             runCommand(local);
@@ -597,7 +604,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Route.record(Route.CLOUD, ms, false);
                     setNote(Route.line(Route.CLOUD, providerName()) + " · " + message);
                     busy = false;
-                    scheduleRetry(300);
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                 }
             }, new BrainRun.Fallback() {
                 public void run(String why) {
@@ -908,7 +915,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         Speak.say(ListeningService.this, "عملت خطة، راجعها الأول");
                         RouteAsk.show(ListeningService.this, plan);
                         busy = false;
-                        scheduleRetry(300);
+                        scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     }
                 });
             }
@@ -1119,7 +1126,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Notice.result(who.say);
                     Speak.say(this, who.say);
                     busy = false;
-                    scheduleRetry(300);
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
                 if (who.found()) {
@@ -1140,7 +1147,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 Notice.result(line);
                 Speak.say(this, line);
                 busy = false;
-                scheduleRetry(300);
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                 return;
             }
         }
@@ -1206,7 +1213,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 if (ok) Notice.result(message);
                 else Notice.failed(message);
                 busy = false;
-                scheduleRetry(300);
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             }
         });
         if (c.type != Command.WA_STATUS) {

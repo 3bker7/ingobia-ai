@@ -51,7 +51,13 @@ public final class Speak {
         }
     }
 
+    /** When the app last spoke: a retry that would otherwise hear its own voice waits for this to clear. */
+    private static volatile long lastSaidAt = 0L;
+
+    public static long lastSaidAt() { return lastSaidAt; }
+
     public static void say(Context c, String rawText) {
+        lastSaidAt = System.currentTimeMillis();
         if (rawText == null || rawText.trim().length() == 0) return;
         String text = Say.safe(rawText);
         init(c);

@@ -44,6 +44,19 @@ public final class Pace {
         return MOVED;
     }
 
+    /** How long the app must keep its own mouth shut before it listens again. */
+    public static final long OWN_VOICE_MS = 900L;
+
+    /**
+     * The gap before listening again. It is 300 ms only while the app's own speech may still be playing, because
+     * listening sooner means transcribing itself; when it has been quiet, the gap is short. The fixed 300 ms was
+     * paid on every single command, spoken or not.
+     */
+    public static long retryGap(long now, long lastSaidAt) {
+        if (lastSaidAt > 0 && now - lastSaidAt < OWN_VOICE_MS) return 300L;
+        return 80L;
+    }
+
     /** One line for the log, so a slow flow can be read back as the waits it actually took. */
     public static String line(long delay, int stillTicks) {
         return "انتظار " + delay + " مللي (" + stillTicks + " نظرة من غير جديد)";

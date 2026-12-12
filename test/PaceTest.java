@@ -34,6 +34,16 @@ public class PaceTest {
         ok("the log line names the wait and the reason",
                 Pace.line(Pace.STILL_TWO, 2).indexOf("500") >= 0 && Pace.line(Pace.STILL_TWO, 2).indexOf("2") >= 0);
 
+        // the retry gap: wait for the app's own voice, not for a fixed 300 ms
+        long now = 50000000L;
+        ok("a retry right after the app spoke waits for the voice",
+                Pace.retryGap(now, now - 100) == 300);
+        ok("and keeps waiting while it may still be talking",
+                Pace.retryGap(now, now - Pace.OWN_VOICE_MS + 50) == 300);
+        ok("once it has been quiet, the gap is short", Pace.retryGap(now, now - Pace.OWN_VOICE_MS - 1) == 80);
+        ok("a command where the app never spoke pays the short gap", Pace.retryGap(now, 0) == 80);
+        ok("the short gap is not zero, so it does not hear itself", Pace.retryGap(now, 0) > 0);
+
         System.out.println("PaceTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
