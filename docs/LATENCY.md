@@ -137,6 +137,8 @@ Accuracy on 91 labelled sentences (assets/unseen8.tsv + assets/heldout.tsv):
 | intent right on clean text | 77/91 | 76/91 | 77/91 |
 | clean sentences rewritten | — | 44 | **0** |
 
+**Do not treat the flat corrector as the safe fallback.** It rewrites 44 of 91 clean sentences, almost all of them his spelling rather than a mishearing, so if the tiered engine ever fails to load and the flat path takes over, the app is back to editing sentences he said correctly. The fallback exists so a bad asset cannot leave him with no corrector at all, not because it is gentle.
+
 The 44 is the number that mattered: the flat corrector rewrites almost half of the clean sentences it sees,
 mostly normalising his spelling, and the tiered engine rewrites none of them. One case drove the last rule:
 «زود الصوت» came back as «وعد الصوت», a two-letter swap inside a three-letter word that the corpus happened to
