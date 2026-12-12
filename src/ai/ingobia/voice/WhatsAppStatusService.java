@@ -198,7 +198,40 @@ public class WhatsAppStatusService extends AccessibilityService {
         try { g.enabled = n.isEnabled(); } catch (Throwable ignored) { }
         try { g.visible = n.isVisibleToUser(); } catch (Throwable ignored) { }
         g.navScore = Explore.mayPress("CLICK", g.label) ? 100 : 0;
+        String[] near = around(n);
+        SafetyGate.context(g, near[0], near[1], near[2]);
         return g;
+    }
+
+    /**
+     * The text and classes around a node: its ancestors' text and classes, and its siblings' text. Four of
+     * the gate's rules need this and a node cannot answer it about itself. Bounded at four levels up and one
+     * level of siblings, so it stays cheap on a big screen.
+     */
+    private String[] around(AccessibilityNodeInfo n) {
+        StringBuilder text = new StringBuilder();
+        StringBuilder classes = new StringBuilder();
+        StringBuilder sib = new StringBuilder();
+        try {
+            AccessibilityNodeInfo p = n.getParent();
+            int up = 0;
+            while (p != null && up < 4) {
+                try { if (p.getText() != null) text.append(p.getText()).append(' '); } catch (Throwable ignored) { }
+                try { if (p.getContentDescription() != null) text.append(p.getContentDescription()).append(' '); } catch (Throwable ignored) { }
+                try { if (p.getClassName() != null) classes.append(p.getClassName()).append(' '); } catch (Throwable ignored) { }
+                if (up == 0) {
+                    for (int i = 0; i < p.getChildCount(); i++) {
+                        AccessibilityNodeInfo c = p.getChild(i);
+                        if (c == null || c.equals(n)) continue;
+                        try { if (c.getText() != null) sib.append(c.getText()).append(' '); } catch (Throwable ignored) { }
+                        try { if (c.getContentDescription() != null) sib.append(c.getContentDescription()).append(' '); } catch (Throwable ignored) { }
+                    }
+                }
+                p = p.getParent();
+                up++;
+            }
+        } catch (Throwable ignored) { }
+        return new String[]{text.toString(), sib.toString(), classes.toString()};
     }
 
     /**
@@ -748,6 +781,8 @@ public class WhatsAppStatusService extends AccessibilityService {
             // the navigation score for this first version is the closed vocabulary itself: a safe word is
             // a hundred, anything else zero, so the gate's threshold cannot be met by a word it does not know
             g.navScore = Explore.mayPress("CLICK", label) ? 100 : 0;
+            String[] near = around(n);
+            SafetyGate.context(g, near[0], near[1], near[2]);
             out.add(g);
         }
         for (int i = 0; i < n.getChildCount(); i++) collectForGate(n.getChild(i), out, depth + 1);

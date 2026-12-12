@@ -47,6 +47,74 @@ public final class SafetyGate {
         }
     }
 
+
+    // ---------------------------------------------------------------------------------------------------
+    // The context a single node cannot tell you about itself. Four rules in risk() depend on where the node
+    // sits: a dialog's own button answers something, a field in a form is not navigation, a confirmation is
+    // not a screen to walk through, and a row that deletes something is not a row to press. Until now these
+    // four flags were declared and never assigned, so those four rules never fired. They are filled here,
+    // from the text and the classes of the ancestors and the siblings, in plain Java that a test can drive.
+    // ---------------------------------------------------------------------------------------------------
+
+    /** Words that make the screen around a node a question rather than a place. */
+    public static final String[] CONFIRM_WORDS = {"تأكيد", "تاكيد", "متأكد", "متاكد", "هل انت", "أكيد"};
+
+    /** Words that say pressing this row would destroy something. Short on purpose: a false yes stops a walk. */
+    public static final String[] DESTRUCTIVE_WORDS = {"حذف", "امسح", "مسح", "إزالة", "ازالة", "حظر",
+            "delete", "remove", "block", "erase"};
+
+    /** The classes that make the screen around a node a form. */
+    public static final String[] FORM_CLASSES = {"EditText", "TextInputLayout", "AutoCompleteTextView",
+            "SearchView", "Form"};
+
+    /** The short answers a dialog's own button carries. */
+    public static final String[] DIALOG_ANSWERS = {"موافق", "إلغاء", "الغاء", "نعم", "لا", "تمام", "تم", "أوكي",
+            "اوكي", "ok", "cancel", "yes", "no", "done", "allow", "deny"};
+
+    /**
+     * Fill the four context flags from what the tree says around the node. Pure: strings in, flags out, so a
+     * test can hand it the text of a real screen and hold the gate to it.
+     *
+     * Conservative on purpose: every flag it sets stops a press, and a wrong flag costs a walk that stops
+     * with a sentence, so it only fires on a word it knows.
+     */
+    public static void context(Node n, String ancestorText, String siblingText, String ancestorClasses) {
+        if (n == null) return;
+        String around = NameSlot.norm(Normalize.of(((ancestorText == null ? "" : ancestorText) + " "
+                + (siblingText == null ? "" : siblingText)).toLowerCase(java.util.Locale.ROOT)));
+        String classes = ancestorClasses == null ? "" : ancestorClasses;
+        String own = NameSlot.norm(Normalize.of((n.label + " " + n.desc).toLowerCase(java.util.Locale.ROOT)));
+
+        boolean dialog = classes.indexOf("Dialog") >= 0 || classes.indexOf("Popup") >= 0;
+        boolean form = false;
+        for (int i = 0; i < FORM_CLASSES.length; i++) {
+            if (classes.indexOf(FORM_CLASSES[i]) >= 0) { form = true; break; }
+        }
+        n.inForm = form;
+        if (dialog) {
+            // inside a dialog, a clickable short answer is that dialog's own button, and a dialog that asks a
+            // question is a confirmation: neither is a step of a walk
+            n.dismissable = n.clickable && isOne(own, DIALOG_ANSWERS);
+            for (int i = 0; i < CONFIRM_WORDS.length; i++) {
+                if (around.indexOf(NameSlot.norm(Normalize.of(CONFIRM_WORDS[i]))) >= 0) { n.inConfirm = true; break; }
+            }
+        }
+        for (int i = 0; i < DESTRUCTIVE_WORDS.length; i++) {
+            String w = NameSlot.norm(Normalize.of(DESTRUCTIVE_WORDS[i]));
+            if (around.indexOf(w) >= 0 || own.indexOf(w) >= 0) { n.destructiveContext = true; break; }
+        }
+    }
+
+    /** True when the whole of the text is one of these words, not a piece of a longer one. */
+    static boolean isOne(String text, String[] words) {
+        if (text == null) return false;
+        String t = text.trim();
+        for (int i = 0; i < words.length; i++) {
+            if (t.equals(NameSlot.norm(Normalize.of(words[i].toLowerCase(java.util.Locale.ROOT))))) return true;
+        }
+        return false;
+    }
+
     /** The safety class of a node. R2 and R3 are never tapped, whatever any score says. */
     public static int risk(Node n) {
         if (n == null) return R3;

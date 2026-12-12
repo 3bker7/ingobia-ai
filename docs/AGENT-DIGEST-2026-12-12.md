@@ -1,6 +1,13 @@
 # The agent digest: what the open projects teach, and the nucleus we build ourselves
 
-Dated 2026-12-12. Read with ROUTES, AUDIT, OPEN-PROBLEMS and LICENCES.
+Dated 2026-12-12. Revised the same day after external review. Read with ROUTES, AUDIT, OPEN-PROBLEMS,
+LICENCES, and the two review files (external-review-chatgpt-2026-12-12.md,
+external-review-gemini-2026-12-12.md).
+
+**Revision note.** Rules 2 and 3 changed after ChatGPT and Gemini reviewed this document. Rule 3 as first
+written was wrong, and both reviewers found it independently. Part 5 records the four things neither they nor
+we had, and the two review proposals we accept or reject. Part 6 turns the three experiments into build specs.
+Anyone who read the first version should read rules 2 and 3 again before implementing anything.
 
 The open-source survey asked what we could take. This document is the part that survives the answer: the
 understanding and the method, in our words. It contains no code, no file paths from those projects, and no
@@ -174,7 +181,7 @@ Blunt, and in the order that hurts.
 | --- | --- |
 | Understand Egyptian colloquial Arabic, including mis-heard variants, with a 98 KB model and a 120 ms budget | Not one of them touches Arabic, let alone a dialect |
 | Refuse instead of guessing, and say the reason out loud | All of them prefer an action to a refusal |
-| Show the exact target before acting, and act only on his press | One has confirmation at all, and it is a callback, not the product |
+| Show the consequence and the exact target before acting, and act only on his press | One has confirmation at all, and it is a callback, not the product |
 | End the plan exactly where his sentence ends, and ask about the next step | They run to task completion and stop |
 | Keep every personal thing on the phone, with a shareable map layer that contains no person | All of them are cloud-first by construction |
 | Work with no network and no key | None of them do |
@@ -192,18 +199,33 @@ asserts that every action class is reachable only that way.
 *Gap closed:* S1 (a route's taps bypassed every safety class) and the missing hand-over path.
 *Idea from:* the one project that treats confirmation and hand-over as data rather than as a prompt line.
 
-**2. The confirmation names the target, not the sentence.** The label as his own screen spells it, the element
-handle underneath, the app it belongs to, and one line on what should appear afterwards. If the label could
-not be read, the confirmation says so rather than guessing.
-*Gap closed:* S1's second half (he approved a sentence, not a target) and the open problem where an undrawn
-node leaves the word-overlap test with nothing to compare.
-*Idea from:* the element-handle format.
+**2. The confirmation names the consequence, not the target.** Before anything leaves the phone he sees, in
+one short Arabic sentence: who receives it (a person, a group, or a status his contacts can see), the exact
+text, which app carries it, and one line on whether it can be taken back. The target is still named — the label
+his own screen uses, with the element handle small underneath — because a correct consequence attached to the
+wrong button is the same failure in the other direction. And the approval is bound to what he approved: if the
+target, the package, or any parameter of the action changes between his press and the execution, the approval
+is void, the action stops, and it asks again.
+*Gap closed:* S1's second half (he approved a sentence, not a target), and the deeper gap both external
+reviewers found — we were verifying that he approved an element, not that he approved what the element does.
+*Idea from:* the consequence-based consent proposal in the ChatGPT review, adopted as a rule rather than a
+suggestion.
 
-**3. A step that cannot be checked is refused.** Every step carries a predicate on the state after the tap. A
-step that promises only a kind of thing is refused. A tap that leaves the screen byte-identical is a failed
-step, never a quiet success.
-*Gap closed:* S5, and the whole "did it land?" class.
-*Idea from:* the graph-based agent recording an edge only when the resulting state matched.
+**3. A step is verified by the type of action it is, and nothing is called a success without its own evidence.**
+Navigation checks the destination screen. A toggle checks its own checked, selected or focused state. A message
+checks the app's own terminal result, not the composer opening. A call checks the phone's call state. A launch
+checks the foreground package. A step whose type has no verifier is refused when the plan is built, and an
+action that cannot be verified at run time is reported as **unverified** — never as success, and not
+automatically as failure either.
+
+**This replaces the first wording of this rule, which said a tap that leaves the screen byte-identical is a
+failed step. That wording was wrong, and both external reviewers found it independently.** A call can start, a
+toggle can flip and a field can take focus without changing the tree, so the old rule would have reported
+false failures on correct taps; and a screen that does change is not proof that the external effect happened,
+so it would also have reported false successes. Saying "the screen moved" is not verification.
+*Gap closed:* S5, S4, and the whole class of "we reported success because something moved".
+*Idea from:* ChatGPT's criticism 2 and Gemini's criticism 3, which landed on the same fix from different
+directions.
 
 **4. Act on the node in front of us, at the moment we act.** The target is resolved against the live tree in
 the front package, never against a stored coordinate. If the front package is not the one the plan was
@@ -268,6 +290,99 @@ make this product trustworthy (nothing leaves the phone, nothing acts without hi
 cases that are rare for him. The answer is the second wave: OCR first, a small on-device vision model only if
 it can be measured under the ceiling, and teaching by demonstration for the apps that matter.
 
+## Part 5 — What the two external reviews added, and what they got wrong
+
+Five things neither review found in our documents and neither did we. Each is written here as what it means for
+the build, not as a wish list.
+
+**5.1 A local consented trace buffer.** Today, when a walk fails on his phone we have nothing to read: nothing
+leaves the phone by design, and he cannot describe a failed tap. Build: an encrypted ring buffer on the phone
+holding the last N steps (sentence as heard, the class of each step, the verdict and the evidence used, the
+screen signature). No message text, no contact names — hashes and labels only. It never leaves the phone on its
+own. Export happens only when he presses one button, and he sees what is being sent first. Size-capped and
+rotated. The existing log page and the "check the app" report are its front end.
+
+**5.2 A written threat model.** Accessibility automation is a security surface. Enumerate at least: an app that
+draws misleading labels; a tree whose label and id disagree; a contact name that looks like another; another
+app taking focus between the press and the tap (S2 today); a notification or overlay over the confirmation; an
+accidental microphone activation; a hostile app asking to be the accessibility service. Each entry gets a rule
+and, where it can be tested, a test. We have two of these already (package check, word-overlap refusal) and no
+document that says what the rest are.
+
+**5.3 Failure severity by consequence.** Not every mistake costs the same. Attach a severity to every action
+class: read-only, reversible-local, external-irreversible. Verification strength, refusal thresholds and the
+wording of the confirmation scale with it. Only external-irreversible actions need the full consequence
+confirmation from rule 2; a read-only step does not, and pretending otherwise is how a confirmation becomes
+noise he learns to dismiss. Severity is written to the log line.
+
+**5.4 The Android lifecycle reality on MIUI.** The manufacturer kills background accessibility services and
+revokes permissions after reboots and battery optimisation. Build: an explicit spec for reboot (re-arm), service
+killed (foreground service with a visible notification, re-arm on resume), permission revoked (detect, then a
+guided one-screen re-enable with the exact menu path for his phone), battery optimisation (ask once, with the
+path), and a self-check screen that states the service state in plain Arabic. Test: kill the service and revoke
+the permission from a debugging shell, and confirm the app either recovers or tells him what to do.
+
+**5.5 Elderly comprehension as its own acceptance criterion.** Being understood is not understanding. He must be
+able to tell apart, without coaching: a proposed action from a completed one; confirmation from cancellation; a
+failure from a success; a clarification question from a request for permission. Build: four distinct words,
+four distinct sounds and four distinct screens for those four pairs, and one supervised session with him as the
+pass condition — 4 of 4, no coaching. This is the criterion nobody in either document had.
+
+**5.6 Two review proposals recorded, one accepted and one rejected.**
+
+* **Accepted: the two-option disambiguation question.** When the top two candidates are close, ask instead of
+  refusing flatly: «قصدك أحمد محمد ولا أحمد علي؟» and accept «الأول» or «التاني» as an answer as well as the
+  name. It still refuses to guess; it just refuses kindly. This is Gemini's proposal 2.
+* **Rejected: plan-level batch confirmation.** Gemini proposed one confirmation for a whole navigation plan,
+  with per-step stops only for send, pay, delete and call. That is right in general and wrong for this user: he
+  asked for a press before every action, and S3 was closed in the audit precisely because a confirmed route
+  acted without a button. The answer to confirmation fatigue is a cheaper, clearer confirmation — one short
+  Arabic sentence and one big button — not fewer of them. ChatGPT reached the same conclusion from the other
+  side: predictability beats fewer taps for an elderly user.
+
+## Part 6 — The three experiments, as build specs
+
+These are for the builder, not for a report. Each names what changes, the pass condition, and what to revert.
+Order matters: E-A first, then E-B, then E-C. The workflow-memory experiment from the research document waits
+until E-B holds, because both reviewers argued that memory without live validation makes mistakes repeatable
+and they are right.
+
+**E-A — Twelve device flows with end-state checkers.**
+*Goal:* every claim in the repo has a device run behind it.
+*Build:* twelve flows, each a sentence plus a machine check of the end state read from device state, not a
+screenshot a human looks at: the four commands (call, open app, post status, send message); three refusals
+(harmful, ambiguous name, app not installed); two hand-overs (an unexpected dialog, a login screen); one
+wrong-screen stop (package changed between press and tap); two learned walks (one that lands, one that stops on
+an unchanged screen). Each flow also asserts what the confirmation showed before it presses. Driver: a device
+UI-flow tool plus a state reader, on a computer; nothing of it ships in the APK.
+*Pass:* 12 of 12 green on his build, and each flow fails when its end-state assertion is removed. A flow that
+passes while the app is visibly broken means the checker is wrong, and that is a bug in the flow, not a pass.
+*Revert:* the flow.
+
+**E-B — Typed postconditions per action class.**
+*Goal:* stop reporting false failures on correct taps and false successes on wrong ones.
+*Build:* an action taxonomy with one verifier each — NAVIGATE, TYPE, TOGGLE, SEND_MESSAGE, POST_STATUS, CALL,
+LAUNCH, UNKNOWN. Every verifier returns VERIFIED, FAILED or UNVERIFIED, with the evidence it used. A plan is
+refused when it is built if a step's class has no verifier. Evidence sources, in order of preference: the front
+package, the screen signature, node attributes (checked, selected, focused, text), accessibility events (click,
+content changed, window state), and for message and status the app's own terminal result already used for S4.
+One log line per step: class, verdict, evidence.
+*Pass:* 100 executions across the classes; at least 98% correctly classified; zero false successes on
+SEND_MESSAGE, POST_STATUS and CALL; false failures on valid single taps under 2%; and no step may report
+VERIFIED with empty evidence.
+*Revert:* the class that misbehaves, never the taxonomy.
+
+**E-C — Consequence consent, and asking instead of refusing.**
+*Goal:* he approves what will happen, and ambiguity is asked, not refused.
+*Build:* the confirmation payload becomes {app, recipient (human name and how it was resolved), content
+verbatim, a reversibility line, target label and handle, and what should change next}. At the press, capture a
+hash of (package, target, recipient, content); if it differs at execution, stop and ask again. When the top two
+candidates are within a margin, ask the two-option question in Arabic, distinguishing part first.
+*Pass:* 30 deliberately ambiguous or adversarial cases with zero approved-versus-executed mismatches; the
+refusal and ask-again rate on lookalike names down by at least half; wrong-target executions still zero; and
+the four-pair comprehension check from 5.5 at 4 of 4 in a supervised session.
+*Revert:* the disambiguation margin. Never the consequence fields.
+
 ## Caveats on this document
 
 Everything here summarises how these projects work, read from their public code and documentation. No code, no
@@ -284,3 +399,7 @@ this document was executed.
 
 وإحنا أقوى منهم في حاجتين مفيش حد فيهم بيعملها: بنفهم مصري، وبنرفض بدل ما نخمّن. وناقصنا حاجة واحدة بجد:
 برنامج جديد أو شاشة مش بتوصف نفسها. ومفيش حد فيهم بيشتغل من غير نت وموديل كبير.
+
+وبعد ما راجعنا الملف مع شات جي بي تي وجيميني، اتصلحت حاجتين: الشاشة اللي بيوافق عليها بقت تقوله هو هيبعت
+إيه لمين وينفع يرجّعه ولا لأ، والتأكد بعد كل خطوة بقى على حسب نوع الحركة مش «الشاشة اتغيرت ولا لأ». وفيه
+تلات تجارب مكتوبة بشرط نجاح لكل واحدة، أولها اختبارات على التليفون نفسه.
