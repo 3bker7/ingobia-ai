@@ -400,6 +400,15 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             if (cor != null) {
                 try {
                     String fixed = cor.correct(said);
+                    // a token the engine refused to touch because it was critical: written down so a name that
+                    // came through untouched reads as protected rather than as missed
+                    String kept = cor.tier == null ? "" : cor.tier.lastProtected();
+                    if (kept.length() > 0) {
+                        Stage.begin(Stage.UNDERSTANDING, System.currentTimeMillis());
+                        Trail.add(this, "محمي: «" + kept + "» سيبته زي ما هو");
+                        SafeLog.add("PROTECT", kept);
+                        Stage.end(Stage.UNDERSTANDING, System.currentTimeMillis());
+                    }
                     if (fixed != null && fixed.length() > 0 && !fixed.equals(said)) {
                         if (better(cor, said, fixed)) {
                             heardText = fixed;

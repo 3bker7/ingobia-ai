@@ -68,6 +68,14 @@ public final class TextEngine {
 
     private int lastCandidates = 0;
 
+    /**
+     * The last token the engine refused to touch because it was critical, with the reason. The caller writes it
+     * into the stage record, so a name that came through untouched reads as protected rather than as missed.
+     */
+    private String protectedNow = "";
+
+    public String lastProtected() { return protectedNow; }
+
     private TextEngine(String[] words, int[] counts, Map<String, Integer> hot,
                        Map<String, List<String>> index, Map<String, Integer> bigrams, char[] alphabet) {
         this.words = words;
@@ -192,6 +200,7 @@ public final class TextEngine {
         String[] tok = tokList.toArray(new String[0]);
         List<String> out = new ArrayList<String>(tok.length);
         lastCandidates = 0;
+        protectedNow = "";
         for (int i = 0; i < tok.length; i++) {
             String t = tok[i];
             if (device != null) {
@@ -199,6 +208,10 @@ public final class TextEngine {
                 if (own != null) { out.add(own); continue; }
             }
             if (count(t) >= 3) { out.add(t); continue; }
+            // critical tokens are never touched: the name is who gets called, the number is who gets dialled, the
+            // negation is whether it happens, the recipient is where it goes
+            String why = Protect.why(tok, i, device);
+            if (why.length() > 0) { protectedNow = t + ":" + why; out.add(t); continue; }
             // a word the hot tier can repair is repaired first: that is the common mishearing, and it must not be
             // displaced by a join or a split that happens to be legal
             if (t.length() <= LONG && t.length() >= MIN) {
