@@ -19,6 +19,12 @@ public final class Touch {
             NOT_VISIBLE = 5, DISABLED = 6, MOVING = 7, PASSWORD_FIELD = 8, NOT_EDITABLE = 9,
             MONEY_SCREEN = 10, NEEDS_CONFIRM = 11, EMPTY_TEXT = 12;
 
+    /**
+     * What a dispatched gesture actually did. Separate from the gate codes above on purpose: the gate decides
+     * whether to act, these say whether the act happened, and conflating them is how "unverified" becomes "done".
+     */
+    public static final int RAN = 20, CANCELLED = 21, REFUSED = 22, TIMEOUT = 23, NO_SERVICE = 24;
+
     public static final long LONG_PRESS_MS = 700L;
     public static final long TAP_MS = 60L;
     public static final int SCROLL_FRACTION = 2;
