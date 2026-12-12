@@ -817,6 +817,17 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             cmd.raw = raw;
             cmd.text = raw;
             svc.learn(cmd, raw);
+            // the status flow is a sequence, so a clean one is a composition worth keeping: the steps only become a
+            // skill when the route itself is CONFIRMED, the post was proved by the mark, and nothing was asked or
+            // corrected along the way. A composition is a speed-up for a flow that already works, never a way to
+            // skip a confirmation.
+            try {
+                String goal = "status";
+                boolean routeConfirmed = Routes.state(c, "com.whatsapp", goal) == RouteState.CONFIRMED;
+                Compose.skills(c).record(new String[]{"OPEN com.whatsapp", "TAP status", "TYPE text", "TAP send"},
+                        routeConfirmed, false, false, System.currentTimeMillis(), "نشر حالة");
+                Compose.save(c, Compose.skills(c));
+            } catch (Throwable ignored) { }
             String intent = IntentRoute.intentFor(cmd);
             if (intent.length() > 0) {
                 svc.model().learn(intent, raw);
