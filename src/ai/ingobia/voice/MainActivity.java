@@ -963,7 +963,8 @@ public class MainActivity extends Activity {
         firstCard.setOrientation(LinearLayout.VERTICAL);
         firstCard.setBackground(box(SOFT, 20, LINE));
         firstCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        firstCard.addView(label("أول حاجة — التلاتة دول", 14, INK, true));
+        firstHead = label("أول حاجة — التلاتة دول", 14, INK, true);
+        firstCard.addView(firstHead);
         firstOut = new LinearLayout(this);
         firstOut.setOrientation(LinearLayout.VERTICAL);
         firstOut.setPadding(0, dp(6), 0, 0);
@@ -1729,6 +1730,7 @@ public class MainActivity extends Activity {
 
     private void refreshPack() {
         if (packView == null || packBtn == null) return;
+        packBtn.setVisibility(firstPackBtn != null ? View.GONE : View.VISIBLE);
         packBtn.setEnabled(true);
         long have = Pack.sizeOnDisk(this);
         if (Pack.ready(this)) {
@@ -1850,6 +1852,10 @@ public class MainActivity extends Activity {
         // the download needs no permission at all: the microphone is only needed to use the pack
         packBtn.setEnabled(false);
         packBtn.setText("بينزّل...");
+        if (firstPackBtn != null) {
+            firstPackBtn.setEnabled(false);
+            firstPackBtn.setText("بينزّل...");
+        }
         packView.setText("بيبدأ التنزيل... (لو النت قطع هيكمل من نفس المكان)");
         appendLog("بدأ تنزيل الحزمة من " + Pack.URL);
         new Thread(new Runnable() {
@@ -1861,6 +1867,7 @@ public class MainActivity extends Activity {
                                 int mb = (int) (done / (1024 * 1024));
                                 int pct = total > 0 ? (int) (done * 100 / total) : 0;
                                 packView.setText("بينزّل " + pct + "% — " + mb + " من 30.7 ميجا");
+                                if (firstPackBtn != null) firstPackBtn.setText("بينزّل " + pct + "%");
                             }
                         });
                     }
@@ -1869,6 +1876,7 @@ public class MainActivity extends Activity {
                             public void run() {
                                 packBtn.setEnabled(true);
                                 refreshPack();
+                                renderFirstRun();   // a finished download takes the block away by itself
                                 // the reason goes last, so refreshPack cannot wipe it off the screen
                                 packView.setText(message);
                                 appendLog("الحزمة: " + message);
@@ -2200,6 +2208,44 @@ public class MainActivity extends Activity {
     private void renderFirstRun() {
         if (firstOut == null) return;
         firstOut.removeAllViews();
+        // the pack first when this phone cannot say it hears Arabic offline: it is the only certain way
+        // there, so it says its size, that it is one time, and what changes after it
+        final Speech.State speech = Speech.of(VoskPack.ready(this), VoiceEngine.onDeviceAvailable(this),
+                android.os.Build.VERSION.SDK_INT);
+        final boolean packFirst = FirstRun.packFirst(speech.kind, Pack.ready(this));
+        firstPackBtn = null;
+        if (firstHead != null) {
+            firstHead.setText(packFirst ? "أول حاجة — الحزمة دي، وبعدها التلاتة دول"
+                    : "أول حاجة — التلاتة دول");
+        }
+        if (packFirst) {
+            final long have = Pack.sizeOnDisk(this);
+            LinearLayout block = new LinearLayout(this);
+            block.setOrientation(LinearLayout.VERTICAL);
+            block.setBackground(box(CREAM, 14, INK));
+            block.setPadding(dp(14), dp(14), dp(14), dp(14));
+            block.addView(label(FirstRun.PACK_TITLE, 16, INK, true));
+            TextView why = label(FirstRun.packLine(speech.kind, false), 12, INK, false);
+            why.setPadding(0, dp(6), 0, dp(10));
+            block.addView(why);
+            if (have > 0) {
+                TextView part = label("نزل " + (have / 1048576) + " من 30.7 ميجا — التنزيل بيكمّل من نفس المكان",
+                        12, INK, false);
+                part.setPadding(0, 0, 0, dp(8));
+                block.addView(part);
+            }
+            firstPackBtn = label(have > 0 ? "كمّل التنزيل" : "نزّل الحزمة دلوقتي", 16, SOFT, true);
+            firstPackBtn.setGravity(Gravity.CENTER);
+            firstPackBtn.setBackground(box(INK, 14, 0));
+            firstPackBtn.setPadding(dp(14), dp(14), dp(14), dp(14));
+            firstPackBtn.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { onPackButton(); }
+            });
+            block.addView(firstPackBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
+            firstOut.addView(block, lp(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 0, 6));
+        }
         final java.util.List<FirstRun.Item> items = firstItems();
         for (int i = 0; i < items.size(); i++) {
             final FirstRun.Item it = items.get(i);
@@ -2225,6 +2271,7 @@ public class MainActivity extends Activity {
             firstOut.addView(row);
         }
         if (firstBlocked != null) firstBlocked.setText(FirstRun.blockedLine(items));
+        refreshPack();   // one download button on screen, not two
     }
 
     /**
@@ -2248,6 +2295,8 @@ public class MainActivity extends Activity {
 
     private LinearLayout firstOut;
     private TextView firstBlocked;
+    private TextView firstHead;
+    private TextView firstPackBtn;
     private TextView diagOut;
     private TextView heardOut;
     private String lastReport = "";

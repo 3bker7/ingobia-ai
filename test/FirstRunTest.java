@@ -53,6 +53,25 @@ public class FirstRunTest {
         ok("the code says which of the three are on", FirstRun.code(none).equals("FIRST_0_0_0"));
         ok("and all three on is all ones", FirstRun.code(all).equals("FIRST_1_1_1"));
 
+        // ---- the pack comes first on exactly the phone that cannot say it hears Arabic offline ----
+        ok("a phone too old to report on-device Arabic gets the pack first",
+                FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_UNKNOWN, false));
+        ok("and it stops coming first once the pack is here",
+                !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_UNKNOWN, true));
+        ok("a phone that reports its own on-device Arabic does not get it first",
+                !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_DEVICE, false));
+        ok("a phone that reports no Arabic at all does not get it first",
+                !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_MISSING, false));
+        ok("nor does a phone where the pack is already there",
+                !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_OK, true));
+        String pack = FirstRun.packLine(ai.ingobia.voice.Speech.PACK_UNKNOWN, false);
+        ok("the block says how big it is", has(pack, "30.7"));
+        ok("that it is one time", has(pack, "مرة واحدة"));
+        ok("and what changes after it", has(pack, "من غير نت"));
+        ok("the block is empty when it must not show",
+                FirstRun.packLine(ai.ingobia.voice.Speech.PACK_MISSING, false).length() == 0);
+        ok("and the headline carries the size too", has(FirstRun.PACK_TITLE, "30.7"));
+
         System.out.println("FirstRunTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
