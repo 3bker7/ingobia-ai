@@ -82,8 +82,8 @@ public class ReviewTest {
         RoutePlan plan = RoutePlan.parse("{\"pkg\":\"com.app\",\"steps\":[{\"tap_id\":\"btn_search\","
                 + "\"expect_id\":\"composer\",\"why\":\"هفتح البحث\"}]}");
         ok("S1 a plan still parses", plan != null);
-        ok("S1 the confirmation shows the id it will press",
-                plan != null && plan.describeForScreen().indexOf("btn_search") >= 0);
+        ok("S1 the confirmation carries the id it will press",
+                plan != null && plan.describeForScreenHtml(null).indexOf("btn_search") >= 0);
         ok("S1 and it still shows his sentence", plan != null && plan.describeForScreen().indexOf("هفتح البحث") >= 0);
 
         // ---- S2: the app in front is the app the plan was confirmed for ----
@@ -132,6 +132,32 @@ public class ReviewTest {
         String walkBody = body(svc, "if (d.code == Walk.PRESS)", "if (d.code == Walk.RETRY)");
         ok("S1 the learned walk presses through the same gate", walkBody.indexOf("RouteTap.decide") >= 0);
         ok("S1 and does not press when it is refused", walkBody.indexOf("RouteTap.refused") >= 0);
+
+        // ---- the confirmation names the target in his words, with the id small underneath ----
+        RoutePlan labelled = RoutePlan.parse("{\"pkg\":\"com.app\",\"steps\":["
+                + "{\"tap_id\":\"search_button\",\"expect_id\":\"x\",\"why\":\"هفتح البحث\"},"
+                + "{\"tap_id\":\"attach\",\"expect_id\":\"y\",\"why\":\"هفتح المرفقات\"}]}");
+        ok("a two-step plan parses", labelled != null);
+        String[] labels = {"خانة البحث", ""};
+        String shown = labelled == null ? "" : labelled.describeForScreen(labels);
+        ok("the confirmation shows the label he can read", shown.indexOf("خانة البحث") >= 0);
+        ok("and never a bare view id as the target", shown.indexOf("search_button") < 0);
+        String html = labelled == null ? "" : labelled.describeForScreenHtml(labels);
+        ok("the id is there, small", html.indexOf("<small>(search_button)</small>") >= 0);
+        ok("the label is the bold line", html.indexOf("<b>خانة البحث</b>") >= 0);
+        // a control with no name is described by what it is, not by its id
+        ok("a nameless icon is named by kind", labelled != null
+                && labelled.describeForScreen(labels).indexOf("حاجة بدون اسم على الشاشة") >= 0);
+        RoutePlan byRole = RoutePlan.parse("{\"pkg\":\"com.app\",\"steps\":["
+                + "{\"tap_role\":\"image\",\"tap_cell\":\"1,2\",\"expect_id\":\"x\",\"why\":\"هفتح الحاجة\"}]}");
+        ok("a nameless icon by role says what it is", byRole != null
+                && byRole.describeForScreen(new String[]{""}).indexOf("أيقونة بدون اسم") >= 0);
+
+        // ---- the ring does not read every contact on the main thread ----
+        String announcer = read("src/ai/ingobia/voice/CallerAnnouncer.java");
+        ok("the ring answers off the main thread", announcer.indexOf("goAsync()") >= 0);
+        ok("and asks the phone's index for one number", announcer.indexOf("nameForNumber") >= 0);
+        ok("and never reads the whole contact list", announcer.indexOf("Contacts.all") < 0);
 
         // ---- S6: an id that merely contains a short word is not the destination ----
         List<Dest.Cand> menu = new ArrayList<Dest.Cand>();

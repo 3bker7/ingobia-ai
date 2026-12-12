@@ -37,6 +37,31 @@ public final class RoutePlan {
             if (tapId.length() > 0) return tapId;
             return tapRole + "@" + tapCell;
         }
+
+        /** What kind of control this is, in his words, when there is no label to read. */
+        public String kind() {
+            if ("button".equals(tapRole)) return "زر";
+            if ("field".equals(tapRole)) return "خانة كتابة";
+            if ("text".equals(tapRole)) return "نص";
+            if ("image".equals(tapRole)) return "أيقونة";
+            if ("list".equals(tapRole)) return "قائمة";
+            if ("switch".equals(tapRole)) return "مفتاح";
+            if ("scroll".equals(tapRole)) return "شاشة";
+            if ("group".equals(tapRole)) return "مساحة";
+            return "";
+        }
+
+        /**
+         * The target in words he can judge: the label the screen itself shows («خانة البحث»), or what it
+         * is by kind when the control has no name («أيقونة بدون اسم»). A raw view id is never the answer
+         * here: he cannot read it as meaning anything.
+         */
+        public String humanTarget(String label) {
+            String l = label == null ? "" : label.trim();
+            if (l.length() > 0) return l;
+            String k = kind();
+            return k.length() == 0 ? "حاجة بدون اسم على الشاشة" : k + " بدون اسم";
+        }
     }
 
     public final String pkg;
@@ -160,19 +185,48 @@ public final class RoutePlan {
     }
 
     /**
-     * The lines the confirmation screen prints: his sentence for the step, and under it the exact target
-     * the plan will press. The sentence is the model's words and is never the thing being approved on its
-     * own; this is the id he is approving.
+     * The lines the confirmation screen prints: his sentence for the step, and under it the target in words
+     * he can read. The sentence is the model's words and is never the thing being approved on its own.
      */
-    public String describeForScreen() {
+    public String describeForScreen() { return describeForScreen(null); }
+
+    /**
+     * The same, with the label each target shows on the screen in front (null or "" when it has none), so
+     * the target can be named in his words instead of by its view id.
+     */
+    public String describeForScreen(String[] labels) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < steps.size(); i++) {
             Step s = steps.get(i);
             if (i > 0) sb.append("\n");
+            String label = labels != null && i < labels.length ? labels[i] : "";
             sb.append(Calc.toArabicDigits(String.valueOf(i + 1))).append(") ").append(s.why);
-            sb.append("\n").append("هيدوس على: «").append(s.target()).append("»");
+            sb.append("\n").append("هيدوس على: «").append(s.humanTarget(label)).append("»");
         }
         return sb.toString();
+    }
+
+    /**
+     * The same for the screen itself: the label first and readable, the technical id under it and smaller,
+     * so it is there for anyone who wants it and out of the way of the man reading it.
+     */
+    public String describeForScreenHtml(String[] labels) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < steps.size(); i++) {
+            Step s = steps.get(i);
+            if (i > 0) sb.append("<br><br>");
+            String label = labels != null && i < labels.length ? labels[i] : "";
+            sb.append(Calc.toArabicDigits(String.valueOf(i + 1))).append(") ").append(escape(s.why));
+            sb.append("<br>").append("هيدوس على: «<b>").append(escape(s.humanTarget(label))).append("</b>»");
+            sb.append("<br><small>(").append(escape(s.target())).append(")</small>");
+        }
+        return sb.toString();
+    }
+
+    /** Enough for a sentence a model wrote: no markup of its own reaches the screen. */
+    static String escape(String s) {
+        if (s == null) return "";
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     /** The lines he reads before anything runs: what will be tapped, and what must appear after it. */

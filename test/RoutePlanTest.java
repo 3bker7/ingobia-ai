@@ -52,8 +52,11 @@ public class RoutePlanTest {
         ok("the second taps by role and cell", p != null && p.steps.get(1).target().equals("field@2,3"));
         ok("it describes itself in his words", p != null && has(p.describe(), "هفتح البحث"));
         // the sentence is the model's; the screen also prints the id he is actually approving
-        ok("the screen shows the id it will press", p != null && has(p.describeForScreen(), "search_button"));
-        ok("and the role and cell when there is no id", p != null && has(p.describeForScreen(), "field@2,3"));
+        // the target is named in words he can read; the id is under it and small, for anyone who wants it
+        ok("the screen names the target, not its id", p != null && !has(p.describeForScreen(), "search_button"));
+        ok("the id is there small", p != null && has(p.describeForScreenHtml(null), "<small>(search_button)</small>"));
+        ok("and the role and cell when there is no id",
+                p != null && has(p.describeForScreenHtml(null), "<small>(field@2,3)</small>"));
         // a role alone is on almost every screen, so it cannot be what a step promises
         ok("a role-only expectation is refused", RoutePlan.parse(
                 "{\"pkg\":\"com.example.chat\",\"steps\":[{\"tap_id\":\"a\",\"expect_role\":\"list\",\"why\":\"خطوة\"}]}") == null);

@@ -65,6 +65,18 @@ public final class OemPath {
         public int match = SKIN_ONLY;
         /** The phone this was written for, as the app read it, so the intro can name it. */
         public String device = "";
+        /**
+         * A second path the table has for the same need on the same skin, when two rows disagree. On this
+         * phone the ColorOS battery need has one row from a community report and one from a model, and
+         * only his screen can say which one is there: so both are shown, the chosen one first.
+         */
+        public String also = "";
+
+        /** The other path, when the table disagrees with itself about this screen. */
+        public String alternative() {
+            if (also.length() == 0) return "";
+            return "ولو المسار ده مش زي ما هو على شاشتك، في مسار تاني مكتوب لنفس الإعداد: " + also;
+        }
 
         Guide(String skin, String need, String app, String confidence, String source, boolean missing) {
             this.skin = skin; this.need = need; this.app = app;
@@ -100,8 +112,10 @@ public final class OemPath {
                 return base + "، ومفيش مسار مكتوب لتليفونك بالظبط، فده مسار " + skin
                         + " وممكن يختلف على تليفونك" + (unconfirmed ? "، ومش متأكد منه كمان" : "");
             }
-            if (unconfirmed) return base + "، والمسار ده مش متأكد منه على تليفونك";
-            return base + "، والمسار ده متأكد منه على تليفونك";
+            if (unconfirmed) return base + "، والمسار ده مش متأكد منه على تليفونك"
+                    + (alternative().length() > 0 ? " — " + alternative() : "");
+            return base + "، والمسار ده متأكد منه على تليفونك"
+                    + (alternative().length() > 0 ? " — " + alternative() : "");
         }
 
         /** One step, numbered, so a long path is not a wall of words. */
@@ -213,6 +227,8 @@ public final class OemPath {
     private static Guide pick(Dict dict, String skin, String need, String appName, String label, String model) {
         Dict.Row best = null;
         int bestRank = -1;
+        Dict.Row second = null;
+        int secondRank = -1;
         if (dict != null) {
             for (int i = 0; i < dict.rows.size(); i++) {
                 Dict.Row r = dict.rows.get(i);
@@ -221,7 +237,12 @@ public final class OemPath {
                 if (model != null && model.length() > 0 && !model.equalsIgnoreCase(rowModel(r))) continue;
                 int rank = rank(r);
                 if (rank < 0) continue;
-                if (rank > bestRank) { bestRank = rank; best = r; }
+                if (rank > bestRank) {
+                    second = best; secondRank = bestRank;
+                    bestRank = rank; best = r;
+                } else if (rank > secondRank) {
+                    secondRank = rank; second = r;
+                }
             }
         }
         if (best == null) return null;
@@ -234,6 +255,19 @@ public final class OemPath {
             g.steps.add(new Step(raw, ar, !ar.equals(raw)));
         }
         if (g.steps.isEmpty()) return null;
+        // a second row for the same need that says something different is a real disagreement, and the
+        // honest answer is to show both rather than to pick one and sound sure
+        if (second != null && second.hint != null && !second.hint.equals(best.hint)) {
+            String[] alt = second.hint.split(">");
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < alt.length; i++) {
+                String raw = cleanStep(alt[i], appName);
+                if (raw.length() == 0) continue;
+                if (sb.length() > 0) sb.append(" › ");
+                sb.append(translate(raw, appName));
+            }
+            g.also = sb.toString();
+        }
         return g;
     }
 

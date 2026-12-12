@@ -59,6 +59,10 @@ public class OemPathTest {
         ok("ColorOS battery comes from the community row, not the guess", !battery.unconfirmed);
         eq("the community battery row is the one used", battery.confidence, "community");
         ok("it keeps its source so a wrong path can be traced", battery.source.length() > 0);
+        // the table holds two rows for this need on this phone and they disagree. Only his screen can say
+        // which one is there, so both are shown instead of one of them sounding certain.
+        ok("the other ColorOS battery path is shown too", battery.also.length() > 0);
+        ok("and the intro says there is a second one", has(battery.intro(), "مسار تاني"));
 
         // ---- no path at all is said plainly, never shown as an empty walkthrough ----
         OemPath.Guide none = OemPath.forNeed(real, "One UI", OemPath.AUTOSTART, "إنجوبيا AI");

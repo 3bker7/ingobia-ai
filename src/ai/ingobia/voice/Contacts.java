@@ -55,6 +55,32 @@ public final class Contacts {
         return out;
     }
 
+    /**
+     * The name for one number, by the phone's own index. A ring is a broadcast with a deadline, and reading
+     * every contact in it is how the announcement arrives after the phone stopped ringing: one indexed
+     * query answers the same question without touching the rest of his contacts.
+     */
+    public static String nameForNumber(Context c, String number) {
+        if (number == null || number.trim().length() == 0) return "";
+        try {
+            android.net.Uri uri = android.net.Uri.withAppendedPath(
+                    ContactsContract.PhoneLookup.CONTENT_FILTER_URI, android.net.Uri.encode(number.trim()));
+            Cursor cur = c.getContentResolver().query(uri,
+                    new String[]{ContactsContract.PhoneLookup.DISPLAY_NAME}, null, null, null);
+            if (cur != null) {
+                try {
+                    if (cur.moveToFirst()) {
+                        String n = cur.getString(0);
+                        return n == null ? "" : n.trim();
+                    }
+                } finally {
+                    cur.close();
+                }
+            }
+        } catch (Throwable ignored) { }
+        return "";
+    }
+
     /** The answer for one spoken name: the best person, whether he is certain, and everyone close. */
     public static class Match {
         public final P p;

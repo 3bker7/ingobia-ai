@@ -9,22 +9,43 @@ import android.telephony.TelephonyManager;
 public class CallerAnnouncer extends BroadcastReceiver {
 
     @Override public void onReceive(Context c, Intent i) {
+        // a ring is a broadcast with a deadline of its own, and the answer is a contacts query. The query
+        // runs on a thread of its own with the broadcast kept open, so the phone's ringing screen never
+        // waits for it and the announcement is not cut off halfway.
+        final PendingResult pending = goAsync();
+        final Context app = c == null ? null : c.getApplicationContext();
+        final String number;
         try {
-            if (i == null || !TelephonyManager.ACTION_PHONE_STATE_CHANGED.equals(i.getAction())) return;
-            String state = i.getStringExtra(TelephonyManager.EXTRA_STATE);
-            if (!TelephonyManager.EXTRA_STATE_RINGING.equals(state)) return;
-            String number = i.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER);
-            if (number == null || number.trim().length() == 0) {
-                Speak.say(c, "مكالمة من رقم مجهول");
+            if (app == null || i == null || !TelephonyManager.ACTION_PHONE_STATE_CHANGED.equals(i.getAction())) {
+                pending.finish();
                 return;
             }
-            String name = null;
-            for (Contacts.P p : Contacts.all(c)) {
-                if (p.number != null && sameNumber(p.number, number)) { name = p.name; break; }
+            String state = i.getStringExtra(TelephonyManager.EXTRA_STATE);
+            if (!TelephonyManager.EXTRA_STATE_RINGING.equals(state)) {
+                pending.finish();
+                return;
             }
-            if (name == null) Speak.say(c, "مكالمة من رقم مجهول");
-            else Speak.say(c, "مكالمة من " + name);
-        } catch (Throwable ignored) { }
+            number = i.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER);
+        } catch (Throwable t) {
+            pending.finish();
+            return;
+        }
+        new Thread(new Runnable() {
+            public void run() {
+                try {
+                    if (number == null || number.trim().length() == 0) {
+                        Speak.say(app, "مكالمة من رقم مجهول");
+                        return;
+                    }
+                    String name = Contacts.nameForNumber(app, number);
+                    if (name.length() == 0) Speak.say(app, "مكالمة من رقم مجهول");
+                    else Speak.say(app, "مكالمة من " + name);
+                } catch (Throwable ignored) {
+                } finally {
+                    pending.finish();
+                }
+            }
+        }).start();
     }
 
     private static boolean sameNumber(String a, String b) {

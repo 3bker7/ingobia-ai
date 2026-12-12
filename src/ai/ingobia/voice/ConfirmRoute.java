@@ -71,14 +71,29 @@ public class ConfirmRoute extends Activity {
         hint.setPadding(0, dp(10), 0, dp(18));
         col.addView(hint);
 
-        TextView body = new TextView(this);
-        // the sentence is the model's; the id under it is what he is actually approving
+        final TextView body = new TextView(this);
+        // the sentence is the model's; under it, the target in the words his own screen uses, and under
+        // that the technical id, small. The screen is read in the background so the id can be named.
         body.setText(plan.describeForScreen());
         body.setTextColor(0xFF1A1A1A);
         body.setTextSize(20);
         body.setLineSpacing(dp(6), 1f);
         body.setPadding(dp(4), 0, dp(4), dp(18));
         col.addView(body);
+        new Thread(new Runnable() {
+            public void run() {
+                final WhatsAppStatusService svc = WhatsAppStatusService.instance();
+                final String[] labels = labelsFor(svc, plan);
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        try {
+                            body.setText(android.text.Html.fromHtml(plan.describeForScreenHtml(labels),
+                                    android.text.Html.FROM_HTML_MODE_LEGACY));
+                        } catch (Throwable ignored) { }
+                    }
+                });
+            }
+        }).start();
 
         final TextView go = new TextView(this);
         go.setText("نفّذ");
@@ -159,6 +174,64 @@ public class ConfirmRoute extends Activity {
                 });
             }
         }).start();
+    }
+
+    /**
+     * The label each step's target shows on the screen right now, so the confirmation can name it in his
+     * words. Read from the live nodes, never from the plan: a model's idea of a label is not a screen.
+     */
+    private String[] labelsFor(WhatsAppStatusService svc, RoutePlan plan) {
+        String[] out = new String[plan.steps.size()];
+        for (int i = 0; i < out.length; i++) out[i] = "";
+        if (svc == null) return out;
+        try {
+            AccessibilityNodeInfo root = svc.root();
+            if (root == null) return out;
+            int w = svc.screenWidth(), h = svc.screenHeight();
+            for (int i = 0; i < plan.steps.size(); i++) {
+                RoutePlan.Step s = plan.steps.get(i);
+                // the plan names the stable tail of a view id, so the live node is found by its tail, and by
+                // role and cell when it has no id: the same two ways the tap itself will look for it
+                AccessibilityNodeInfo hit = find(root, s, w, h);
+                if (hit == null) continue;
+                String text = "";
+                try { if (hit.getText() != null) text = String.valueOf(hit.getText()).trim(); } catch (Throwable ignored) { }
+                if (text.length() == 0) {
+                    try { if (hit.getContentDescription() != null) text = String.valueOf(hit.getContentDescription()).trim(); } catch (Throwable ignored) { }
+                }
+                out[i] = text;
+            }
+        } catch (Throwable ignored) { }
+        return out;
+    }
+
+    /** The live node a step names: by the tail of its view id, or by its role sitting in its cell. */
+    private AccessibilityNodeInfo find(AccessibilityNodeInfo root, RoutePlan.Step s, int w, int h) {
+        java.util.ArrayDeque<AccessibilityNodeInfo> queue = new java.util.ArrayDeque<AccessibilityNodeInfo>();
+        queue.add(root);
+        int guard = 0;
+        AccessibilityNodeInfo byCell = null;
+        while (!queue.isEmpty() && guard++ < 4000) {
+            AccessibilityNodeInfo n = queue.removeFirst();
+            if (n == null) continue;
+            if (s.tapId.length() > 0) {
+                String id = "";
+                try { id = n.getViewIdResourceName() == null ? "" : n.getViewIdResourceName(); } catch (Throwable ignored) { }
+                if (id.length() > 0 && Skel.idTail(id).equals(s.tapId)) return n;
+            } else if (s.tapRole.length() > 0 && byCell == null) {
+                try {
+                    android.graphics.Rect r = new android.graphics.Rect();
+                    n.getBoundsInScreen(r);
+                    String cls = n.getClassName() == null ? "" : n.getClassName().toString();
+                    if (Skel.role(cls).equals(s.tapRole) && Skel.cell(r.left, r.top, w, h).equals(s.tapCell)) byCell = n;
+                } catch (Throwable ignored) { }
+            }
+            for (int i = 0; i < n.getChildCount(); i++) {
+                AccessibilityNodeInfo ch = n.getChild(i);
+                if (ch != null) queue.addLast(ch);
+            }
+        }
+        return byCell;
     }
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
