@@ -423,14 +423,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 SafeLog.add("HYBRID", "USED");
             }
             try {
-                long tClass = System.currentTimeMillis();
-                IntentModel.Guess g = model().classify(target);
-                long took = System.currentTimeMillis() - tClass;
-                // which path read this sentence, how long it took and what the trained model would have
-                // said: the one line that turns his own sentences into a threshold
+                // ONE decision, not two. The trained model decides when it is on and can read the sentence;
+                // the older classifier is asked only when the trained one cannot decide. Before this, both
+                // ran on every utterance (the defect named in the merged algorithm, step 1).
                 Understanding.Trained tr = trained();
                 boolean trReady = tr != null && tr.ready();
-                Understanding.Guess tg = trReady ? tr.guess(target) : null;
+                boolean useTrained = trainedOn() && trReady && !hot();
+                long tClass = System.currentTimeMillis();
+                Understanding.Guess tg = useTrained ? tr.guess(target) : null;
+                boolean trainedDecides = useTrained && tg != null && tg.score >= Understanding.THRESHOLD
+                        && !"ASK".equals(tg.intent) && !"CANNOT".equals(tg.intent);
+                IntentModel.Guess g = trainedDecides ? null : model().classify(target);
+                long took = System.currentTimeMillis() - tClass;
                 // the two answers that are not failures: ASK is "I did not hear that, say it again", CANNOT
                 // is "I know this command and this phone cannot do it". Neither may fall through to a guess,
                 // and neither is refused as if he had said nothing at all.
@@ -473,7 +477,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         String[] names = uxNames();
                         String line = UxLog.line(engine != null && engine.usingOnDevice() ? "ondevice" : "google", trainedOn() ? "model" : "rules", heardText, names,
                                 tg == null ? "" : tg.intent, tg == null ? 0 : tg.score,
-                                g.intent == null ? "" : g.intent, g.score, false, "",
+                                g == null || g.intent == null ? "" : g.intent, g == null ? 0 : g.score, false, "",
                                 "decided", took, hot() ? "hot" : "cool", uxVersion(), again);
                         UxStore.append(ListeningService.this, line,
                                 UxLog.header(uxVersion(), "model_reg", "lex-12", UxLog.deviceFacts(
@@ -485,7 +489,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 Understanding.Decision ud = Understanding.decide(trainedOn(), trReady, tg, took, hot());
                 Trail.add(this, ud.line() + " — الواجهة كلها " + (System.currentTimeMillis() - tText) + " مللي");
                 SafeLog.add("PATH", ud.model() ? "MODEL" : ud.code, took + "MS");
-                if (modelLive()) {
+                if (trainedDecides) {
+                    // the trained model already decided this sentence above the floor: route on its reading
+                    // and do not ask the older classifier the same question again
+                    fromModel = IntentRoute.from(tg.intent, heardText);
+                    if (fromModel == null) answer = Assist.decide(tg.intent, heardText, System.currentTimeMillis());
+                    Trail.add(ListeningService.this, "الموديل: " + tg.intent + " (" + Math.round(tg.score * 100) + "%)");
+                    SafeLog.add("MODEL", tg.intent, Math.round(tg.score * 100) + "PCT");
+                } else if (modelLive() && g != null) {
                     if (g.sure()) {
                         fromModel = IntentRoute.from(g.intent, heardText);
                         if (fromModel == null) answer = Assist.decide(g.intent, heardText, System.currentTimeMillis());
@@ -495,7 +506,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         Trail.add(ListeningService.this, "الموديل المحلي: مش متأكد (" + Math.round(g.score * 100) + "%)");
                         SafeLog.add("MODEL", "REFUSED", Math.round(g.score * 100) + "PCT");
                     }
-                } else {
+                } else if (g != null) {
                     // shadow mode, off by default: the model predicts and says so, and changes nothing
                     shadow = "الظل: توقّع " + (g.intent.length() == 0 ? "ولا حاجة" : g.intent)
                             + " بثقة " + Math.round(g.score * 100) + "، والبارسر قال "
