@@ -1,0 +1,6 @@
+android.widget.FrameLayout	android:id/content	0	0	1080	2400	false	false		
+android.widget.TextView	com.whatsapp:id/conversation_contact_name	40	120	600	90	false	false	سمر	
+android.widget.TextView	com.whatsapp:id/message_text	60	500	700	120	false	false	انا في الطريق والسلام عليكم	
+android.widget.TextView	com.whatsapp:id/date	60	640	200	60	false	false	١٢/١٢/٢٠٢٦	
+android.widget.EditText	com.whatsapp:id/entry	60	2250	800	100	true	true		اكتب رسالة
+android.widget.ImageButton	com.whatsapp:id/send	900	2250	120	100	true	false		Send

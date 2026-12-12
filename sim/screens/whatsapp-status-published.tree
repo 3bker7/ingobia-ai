@@ -1,0 +1,6 @@
+android.widget.FrameLayout	android:id/content	0	0	1080	2400	false	false		
+android.widget.TextView	com.whatsapp:id/toolbar_title	40	120	600	90	false	false	التحديثات	
+android.widget.TextView	com.whatsapp:id/my_status_name	80	500	600	80	false	false	حالتي	
+android.widget.TextView	com.whatsapp:id/my_status_time	80	590	300	60	false	false	دلوقتي	
+android.widget.TextView	com.whatsapp:id/tab_status	40	2250	260	110	true	false	التحديثات	
+android.widget.TextView	com.whatsapp:id/updates	40	2250	260	110	true	false	التحديثات	

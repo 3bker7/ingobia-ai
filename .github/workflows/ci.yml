@@ -1,0 +1,47 @@
+name: ci
+
+# Every push, on every branch: build the APK and run the whole suite. A red suite means the build is not
+# live, and the live site only moves when this is green.
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK where build.sh and run.sh look for it
+        run: |
+          set -e
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "SDK=$SDK"
+          mkdir -p "$HOME/android-sdk"
+          ln -sfn "$SDK/platforms" "$HOME/android-sdk/platforms"
+          ln -sfn "$SDK/build-tools" "$HOME/android-sdk/build-tools"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -d "$HOME/android-sdk/platforms/android-34" ]; then yes | "$SM" "platforms;android-34" > /dev/null; fi
+          if [ ! -d "$HOME/android-sdk/build-tools/34.0.0" ]; then yes | "$SM" "build-tools;34.0.0" > /dev/null; fi
+          ls "$HOME/android-sdk/platforms" "$HOME/android-sdk/build-tools"
+
+      - name: Build
+        run: ./build.sh
+
+      - name: The whole suite
+        run: ./test/run.sh
+
+      - name: Keep the built APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: ingobia-ai.apk
+          if-no-files-found: warn

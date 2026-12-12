@@ -1,0 +1,1 @@
+{"pkg":"com.whatsapp","ask_end":1,"steps":[{"tap_id":"cancel","expect_id":"status_text","why":"الخطة الغلط: بتقول دوس إلغاء"}]}

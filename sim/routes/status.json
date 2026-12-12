@@ -1,0 +1,1 @@
+{"pkg":"com.whatsapp","ask_end":2,"steps":[{"tap_id":"status_fab","expect_id":"status_text","why":"هفتح حالة جديدة"},{"tap_id":"send","expect_gone":"status_text","why":"هدوس إرسال"}]}

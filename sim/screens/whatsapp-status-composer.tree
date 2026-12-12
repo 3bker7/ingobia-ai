@@ -1,0 +1,6 @@
+android.widget.FrameLayout	android:id/content	0	0	1080	2400	false	false		
+android.widget.ImageButton	com.whatsapp:id/back	20	120	100	90	true	false		رجوع
+android.widget.TextView	com.whatsapp:id/status_privacy	200	120	400	90	true	false	جهات الاتصال بتاعتي	
+android.widget.EditText	com.whatsapp:id/status_text	60	400	960	900	true	true		اكتب نص الحالة
+android.widget.Button	com.whatsapp:id/send	880	2250	160	120	true	false	إرسال	
+android.widget.Button	com.whatsapp:id/cancel	40	2250	160	120	true	false	إلغاء	
