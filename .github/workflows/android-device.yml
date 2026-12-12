@@ -41,10 +41,12 @@ jobs:
       - name: شغّل الجهاز وثبّت البرنامج
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: 28
           arch: x86_64
-          target: google_apis
-          disable-animations: true
+          target: default
+          ram-size: 1536M
+          cores: 2
+          disable-animations: false
           # the runner has no KVM, so the emulator refused to start at all:
           #   "Software CPU emulation (-accel off) is not supported. A hardware CPU accelerator is required
           #    (or set ANDROID_I_WANT_MY_TCG=yes to force TCG software emulation)."
@@ -52,11 +54,21 @@ jobs:
           # free public runners do not give us.
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            # the TCG emulator reports boot_completed long before its services can take an install: the first
-            # attempt died with "Failure calling service package: Broken pipe (32)" right after boot
+            # the TCG emulator reports boot_completed long before its services can answer: the first attempt
+            # died with "Failure calling service package: Broken pipe (32)" right after boot, and the runner's
+            # own settings write died the same way, which is why its setup step is now off
             adb wait-for-device
-            adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
-            sleep 45
+            # each service is probed until it answers, and nothing is assumed ready because the kernel is.
+            # No shell loops here: a loop is what /bin/sh cut off on an earlier attempt.
+            sleep 60
+            adb shell pm path android \
+              || (sleep 30 && adb shell pm path android) \
+              || (sleep 30 && adb shell pm path android) \
+              || { echo 'FAILED: the package service never answered'; exit 1; }
+            adb shell settings get global window_animation_scale \
+              || (sleep 20 && adb shell settings get global window_animation_scale) \
+              || { echo 'FAILED: the settings service never answered'; exit 1; }
+            sleep 20
             # three attempts, one line each: the emulator-runner hands this block to /bin/sh and a multi-line
             # loop was cut off ("Syntax error: end of file unexpected (expecting done)") on the first try
             adb install -r app.apk \
