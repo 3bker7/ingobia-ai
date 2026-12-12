@@ -814,7 +814,7 @@ CanonicalUtterance {
 
 Use integer token IDs or hashes after vocabulary lookup.
 
-Do not run the 216,097-word corrector at application startup.
+Do not run the 216,097-word [sic: figures are file byte sizes; real counts 16,215 words and 15,181 bigrams, see note above] corrector at application startup.
 
 More importantly, delete the lazy full dictionary initialization from the request path.
 
@@ -1296,9 +1296,9 @@ Build a lightweight, deterministic, offline hybrid correction engine. Do not int
 
 The existing corrector is a useful lexical foundation:
 
-216,097 words.
+216,097 words. [sic: figures are file byte sizes; real counts 16,215 words and 15,181 bigrams, see note above]
 
-311,795 bigrams.
+311,795 bigrams. [sic: figures are file byte sizes; real counts 16,215 words and 15,181 bigrams, see note above]
 
 189 ms lazy load.
 
@@ -1347,7 +1347,7 @@ Lexicon
 
 	
 
-Existing 216K-word dictionary
+Existing 216K-word dictionary [sic: figures are file byte sizes; real counts 16,215 words and 15,181 bigrams, see note above]
 
 
 

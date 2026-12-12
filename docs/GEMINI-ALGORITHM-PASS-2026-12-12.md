@@ -92,7 +92,7 @@ Everything below the line is Gemini's answer, verbatim. Nothing here is the Ingo
 
 - **Stops:** None (non-destructive; passes `repairedText` downstream, keeps `rawText` for message payloads).
 
-- **Keep vs. Replace:** **Keep** the exact normalization rules and raw-text preservation. **Replace** the 216k/311k eager dictionary load and 200-candidate sentence rescorer with Tier-1 hot-vocab repair + lazy Tier-2 `mmap` index. **Cost:** Rare MSA-only words outside the 20k Egyptian core are not auto-repaired—an advantage for an Egyptian dialect user, since MSA words are not forced onto dialect speech.
+- **Keep vs. Replace:** **Keep** the exact normalization rules and raw-text preservation. **Replace** the 216k/311k [sic: figures are file byte sizes; real counts 16,215 words and 15,181 bigrams, see note above] eager dictionary load and 200-candidate sentence rescorer with Tier-1 hot-vocab repair + lazy Tier-2 `mmap` index. **Cost:** Rare MSA-only words outside the 20k Egyptian core are not auto-repaired—an advantage for an Egyptian dialect user, since MSA words are not forced onto dialect speech.
 
 ### Stage 3 — Verified Habit Memory
 
@@ -328,7 +328,7 @@ boolean awaitNode(String expectedPkg, Predicate<AccessibilityNodeInfo> ready, lo
 
 - **Cuts `300–1,000+ ms` per turn at the mic:** Eliminating `12 × 300 ms` polling retries and finalizing deterministic commands `450 ms` after partial stability avoids Vosk's full trailing-silence wait.
 
-- **Cuts `1–2+ seconds` of cold-path stalls and GC pressure:** Replacing the lazy `189 ms` desktop (= `1+ s` on Helio P22) 216k/311k Java `HashMap` load and per-n-gram `ContactsContract` SQLite IPC with a preloaded `< 300 KB` `ContactIndex` and `< 2,000`-word `HotVocabIndex` keeps normal commands under `< 2 ms` end-to-end decision time.
+- **Cuts `1–2+ seconds` of cold-path stalls and GC pressure:** Replacing the lazy `189 ms` desktop (= `1+ s` on Helio P22) 216k/311k [sic: figures are file byte sizes; real counts 16,215 words and 15,181 bigrams, see note above] Java `HashMap` load and per-n-gram `ContactsContract` SQLite IPC with a preloaded `< 300 KB` `ContactIndex` and `< 2,000`-word `HotVocabIndex` keeps normal commands under `< 2 ms` end-to-end decision time.
 
 - **Eliminates 4-second network cliffs:** Removing the live cloud fallback removes the worst latency tail completely.
 
@@ -402,7 +402,7 @@ Parts of Section 2B's design are **right**, and parts are **wrong for this phone
 
 - **What is wrong:**
   
-  1. **The 216,097-word / 311,795-bigram lexicon contradicts both the Honesty Rule and the device budget.** Under the honesty rule, non-device dictionary words cannot legally introduce new actions or names anyway; meanwhile, loading 216k/311k Java objects costs `189 ms` on desktop (`1–2+ s` and `40–100 MB` RAM on Helio P22) and pulls colloquial Egyptian words toward irrelevant MSA spellings.
+  1. **The 216,097-word / 311,795-bigram [sic: figures are file byte sizes; real counts 16,215 words and 15,181 bigrams, see note above] lexicon contradicts both the Honesty Rule and the device budget.** Under the honesty rule, non-device dictionary words cannot legally introduce new actions or names anyway; meanwhile, loading 216k/311k [sic: figures are file byte sizes; real counts 16,215 words and 15,181 bigrams, see note above] Java objects costs `189 ms` on desktop (`1–2+ s` and `40–100 MB` RAM on Helio P22) and pulls colloquial Egyptian words toward irrelevant MSA spellings.
   
   2. **200 full-sentence classifier runs per utterance will miss `< 20 ms` on Helio P22.** `36 µs` on x86 JIT does not hold on an ARM Cortex-A53 under ART allocation pressure, and running 2B before the parser slows down the ~80% of clean commands the parser already handles in `< 0.2 ms`.
   
@@ -412,7 +412,7 @@ Parts of Section 2B's design are **right**, and parts are **wrong for this phone
   
   - **Move 2B out of the fast path:** Run **Tier 1** (phonetic fold + edit-distance `<= 1` against the `<= 2,000`-word Hot Device + Command vocabulary, `< 0.5 ms`) before the parser, strictly excluding tokens after `bodyStartToken`. Run **Tier 2** only when Stage 4 fails to reach `0.70`.
   
-  - **Candidate generator (Tier 2):** Replace runtime edit-1/2 generation over 216k words with a **memory-mapped (`mmap`) SymSpell-style delete-1 + phonetic-key binary index** built offline over **only `20,000` frequent Egyptian colloquial + device words** + top `50,000` quantized (`uint8`) bigrams (`< 3 MB` on disk, `< 5 ms` load, zero Java heap pressure). Cap at **4 candidates per OOV token** (1 for known tokens) and **16 sentence beams** via 1-pass Viterbi bigram decoding (never 200).
+  - **Candidate generator (Tier 2):** Replace runtime edit-1/2 generation over 216k words [sic: figures are file byte sizes; real counts 16,215 words and 15,181 bigrams, see note above] with a **memory-mapped (`mmap`) SymSpell-style delete-1 + phonetic-key binary index** built offline over **only `20,000` frequent Egyptian colloquial + device words** + top `50,000` quantized (`uint8`) bigrams (`< 3 MB` on disk, `< 5 ms` load, zero Java heap pressure). Cap at **4 candidates per OOV token** (1 for known tokens) and **16 sentence beams** via 1-pass Viterbi bigram decoding (never 200).
   
   - **Context scorer (Tier 2):** Viterbi combines quantized bigram log-prob + phonetic/edit penalty + device-vocab/front-app prior; pass only the **top 3 beams** to `IntentModel`.
   
