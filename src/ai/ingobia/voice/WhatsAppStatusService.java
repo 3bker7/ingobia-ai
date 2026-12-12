@@ -41,6 +41,12 @@ public class WhatsAppStatusService extends AccessibilityService {
     private boolean busy;
     private long sentAt;
     private volatile String lastNote = "";
+    /** Where the one sizing attempt has got to, and what the stage line will say about it. */
+    private int sizing = StatusSize.NOT_TRIED;
+    private int sizeLooks;
+    private String sizeLine = "";
+    /** The box tapped to open the sizes, so the sheet is never mistaken for it and tapped shut again. */
+    private final android.graphics.Rect sizeControlBounds = new android.graphics.Rect();
 
     public static boolean ready() { return live != null; }
 
@@ -454,6 +460,10 @@ public class WhatsAppStatusService extends AccessibilityService {
         sent = false;
         sentAt = 0;
         lastNote = "";
+        sizing = StatusSize.NOT_TRIED;
+        sizeLooks = 0;
+        sizeLine = "";
+        sizeControlBounds.setEmpty();
         deadline = System.currentTimeMillis() + 25000L;
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, 400);
@@ -532,7 +542,12 @@ public class WhatsAppStatusService extends AccessibilityService {
                 "STEP" + (navigated), lastStrategy.length() == 0 ? "NONE" : lastStrategy);
         Callback cb = callback;
         callback = null;
-        if (cb != null) cb.onDone(ok, msg);
+        // the size is part of what happened, so it is part of the line that says what happened
+        String line = msg;
+        if (ok && sizeLine.length() > 0 && (line == null || line.indexOf(sizeLine) < 0)) {
+            line = (line == null ? "" : line + "\n") + sizeLine;
+        }
+        if (cb != null) cb.onDone(ok, line);
     }
 
     private void note(String s) {
@@ -1247,6 +1262,10 @@ public class WhatsAppStatusService extends AccessibilityService {
             return false;
         }
 
+        // the sizes are checked before the composer is looked for: a sheet that comes up as its own window
+        // has no composer on it, and the post must not be lost to a screen the composer is not on
+        if (typed && sizing != StatusSize.DONE) return stepSize(root);
+
         AccessibilityNodeInfo field = findEditText(root);
         if (field != null) {
             // a status is only ever typed into the status composer. A chat that happened to be open is
@@ -1284,6 +1303,10 @@ public class WhatsAppStatusService extends AccessibilityService {
                 }
                 return false;
             }
+            // the text is in, so the size is the next thing: the composer opens small, and a small status
+            // is the wrong thing for the person this app is for. One attempt, bounded, and a sheet that does
+            // not give up a size costs two looks and not the post.
+            if (sizing != StatusSize.DONE) return stepSize(root);
             AccessibilityNodeInfo send = find(root,
                     new String[]{"إرسال", "Send", "نشر", "Post"},
                     new String[]{"إرسال", "Send", "نشر", "Post"},
@@ -1409,6 +1432,148 @@ public class WhatsAppStatusService extends AccessibilityService {
             }
         }
         return null;
+    }
+
+    /**
+     * One step of the one sizing attempt. True when it moved, false when the next look should be sooner.
+     * A size that cannot be found is not a failure: the status still goes, and the stage line says which of
+     * the two happened.
+     */
+    private boolean stepSize(AccessibilityNodeInfo root) {
+        if (sizing == StatusSize.NOT_TRIED) {
+            AccessibilityNodeInfo aa = findSizeControl(root);
+            if (aa != null && click(aa)) {
+                sizing = StatusSize.OPENED;
+                sizeLooks = 0;
+                note("فتحت حجم الخط");
+                return true;
+            }
+            sizing = StatusSize.DONE;
+            sizeLine = StatusSize.said(false);
+            SafeLog.add("WA", "STATUS_SIZE", StatusSize.code(false));
+            note(sizeLine);
+            return true;
+        }
+        if (sizing == StatusSize.OPENED) {
+            AccessibilityNodeInfo big = findLargestSize(root);
+            if (big != null && click(big)) {
+                sizing = StatusSize.PICKED;
+                sizeLine = StatusSize.said(true);
+                SafeLog.add("WA", "STATUS_SIZE", StatusSize.code(true));
+                note("كبرت الخط");
+                return true;
+            }
+            if (++sizeLooks > StatusSize.LOOKS) {
+                // the sheet is open over the composer, so it is closed before anything else is pressed
+                if (findLargestSize(root) != null) performGlobalAction(GLOBAL_ACTION_BACK);
+                sizing = StatusSize.DONE;
+                sizeLine = StatusSize.said(false);
+                SafeLog.add("WA", "STATUS_SIZE", StatusSize.code(false));
+                note(sizeLine);
+                return true;
+            }
+            return false;
+        }
+        // a size was picked and the sheet is usually still open: close it only when it is still there,
+        // because a back press on a composer that already closed would leave the status behind
+        if (findLargestSize(root) != null) performGlobalAction(GLOBAL_ACTION_BACK);
+        sizing = StatusSize.DONE;
+        return true;
+    }
+
+    /**
+     * The box that opens the status sizes, or null. The composer itself is never it, and a box that only
+     * carries the word inside a sentence is not it either: StatusSize matches whole labels and known ids.
+     */
+    private AccessibilityNodeInfo findSizeControl(AccessibilityNodeInfo root) {
+        ArrayList<AccessibilityNodeInfo> queue = new ArrayList<AccessibilityNodeInfo>();
+        queue.add(root);
+        int guard = 0;
+        while (!queue.isEmpty() && guard++ < 3000) {
+            AccessibilityNodeInfo n = queue.remove(0);
+            if (n == null) continue;
+            if (!isComposerField(n) && StatusSize.isControl(ownText(n), ownDesc(n), ownId(n))) {
+                AccessibilityNodeInfo target = clickableOrParent(n);
+                if (target != null) {
+                    try { target.getBoundsInScreen(sizeControlBounds); } catch (Throwable ignored) { }
+                    return target;
+                }
+            }
+            for (int i = 0; i < n.getChildCount(); i++) {
+                AccessibilityNodeInfo ch = n.getChild(i);
+                if (ch != null) queue.add(ch);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The largest of the sizes on screen, or null. Tallest wins, and on a tie the rightmost, because the sizes
+     * run small to large. The box that opened the sheet is excluded by its bounds, so the sheet is not tapped
+     * shut by a second press on the control.
+     */
+    private AccessibilityNodeInfo findLargestSize(AccessibilityNodeInfo root) {
+        ArrayList<AccessibilityNodeInfo> queue = new ArrayList<AccessibilityNodeInfo>();
+        queue.add(root);
+        ArrayList<StatusSize.Choice> choices = new ArrayList<StatusSize.Choice>();
+        ArrayList<AccessibilityNodeInfo> nodes = new ArrayList<AccessibilityNodeInfo>();
+        int guard = 0;
+        while (!queue.isEmpty() && guard++ < 3000) {
+            AccessibilityNodeInfo n = queue.remove(0);
+            if (n == null) continue;
+            if (!isComposerField(n)) {
+                AccessibilityNodeInfo target = clickableOrParent(n);
+                if (target != null) {
+                    android.graphics.Rect r = new android.graphics.Rect();
+                    try { target.getBoundsInScreen(r); } catch (Throwable ignored) { }
+                    boolean same = !sizeControlBounds.isEmpty() && sizeControlBounds.equals(r);
+                    choices.add(new StatusSize.Choice(ownText(n), ownDesc(n), ownId(n),
+                            r.height(), r.right, same));
+                    nodes.add(target);
+                }
+            }
+            for (int i = 0; i < n.getChildCount(); i++) {
+                AccessibilityNodeInfo ch = n.getChild(i);
+                if (ch != null) queue.add(ch);
+            }
+        }
+        int pick = StatusSize.largest(choices);
+        return pick < 0 ? null : nodes.get(pick);
+    }
+
+    /** A box he types into is the composer, never a size control and never a size. */
+    private boolean isComposerField(AccessibilityNodeInfo n) {
+        try {
+            CharSequence c = n.getClassName();
+            String cls = c == null ? "" : c.toString();
+            return cls.contains("EditText");
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private AccessibilityNodeInfo clickableOrParent(AccessibilityNodeInfo n) {
+        AccessibilityNodeInfo cur = n;
+        for (int i = 0; i < 5 && cur != null; i++) {
+            if (cur.isClickable()) return cur;
+            cur = cur.getParent();
+        }
+        return null;
+    }
+
+    private String ownText(AccessibilityNodeInfo n) {
+        try { return n.getText() == null ? "" : n.getText().toString(); } catch (Throwable t) { return ""; }
+    }
+
+    private String ownDesc(AccessibilityNodeInfo n) {
+        try {
+            return n.getContentDescription() == null ? "" : n.getContentDescription().toString();
+        } catch (Throwable t) { return ""; }
+    }
+
+    private String ownId(AccessibilityNodeInfo n) {
+        try { return n.getViewIdResourceName() == null ? "" : n.getViewIdResourceName(); }
+        catch (Throwable t) { return ""; }
     }
 
     private boolean setText(AccessibilityNodeInfo field, String text) {
