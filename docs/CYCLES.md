@@ -27,7 +27,7 @@ sixteen classes) and the suite as it stands.
 | --- | --- | --- | --- | --- | --- |
 | 1 | The device floor: an emulator that boots, installs the live APK and shows it in front | a device that exists at all | none | — | in flight |
 | 2 | Typed postconditions instead of "the screen changed" | false successes on message, status and call | the app had no check at all: a step counted as done if it did not crash | 23 typed checks in `PostconditionTest`, `SUITE: PASS`; every one of them returns verified, failed or unverified, and only verified is learnable | 2026-12-12 |
-| 3 | The honesty table: what the app claims when it has not verified | claims of success with no verification | unmeasured | — | queued |
+| 3 | The knowledge base with evidence binding, the audit proving itself in the build, a decision line per build | facts the app treats as true with nothing behind them | the audit existed but nobody had watched it fail, and an entry needed no evidence to be used | `kb_audit --selftest` 8/8 known-bad shapes stopped, `KnowledgeBaseTest` 13/13, every build writes `build-<n>` into `kb/decisions.jsonl`, `hard=0` | 2026-12-12 |
 
 ## Cycle 2, in full
 
@@ -59,3 +59,31 @@ all green in `PostconditionTest`, whole suite `SUITE: PASS`.
 against a real screen yet, so the *inputs* to each check (is the destination actually detectable, does the box
 read as empty) are unverified on the phone. That is the next device's job, and it is stated as unverified
 rather than counted as done.
+
+## Cycle 3, in full
+
+**The problem it had to move.** Two holes, both about truth. The build ran an audit over the knowledge base,
+but nobody had ever watched that audit fail, so a regression that turned a hard failure into a silent pass
+would have shipped quietly. And at runtime nothing stopped the app from acting on an entry that carried no
+evidence at all.
+
+**What changed.**
+
+1. `tools/kb_audit.py --selftest` runs in `build.sh` before the real audit and stops the build if the gate
+   stops biting. Eight fixtures, one per way an entry can be wrong: no evidence, no source, nothing said about
+   what was seen, the model as the only evidence, evidence dated in the future, a decision that acts with
+   nothing behind it, a decision naming an entry that does not exist, and one good case that must pass. Eight
+   of eight behave as expected.
+2. `src/ai/ingobia/voice/KnowledgeBase.java` binds evidence to the entry that uses it. A record must name
+   source, date, app version, the exact on-screen signature, and what was seen, all five, and the source must
+   be one of vendor, recording, run, model. A model-only entry is never usable: the model may propose, it may
+   not be the thing that makes a fact true. `value()` returns null for anything unbound, and callers must read
+   null as "I do not know", never as a default.
+3. `build.sh` writes a decision line per build into `kb/decisions.jsonl` (`build-73`, version 5.41, which gates
+   ran), and the audit validates that line like any other decision.
+
+**What moved.** Before: an unbound fact could be used, and the gate was untested. After: 13 runtime checks and
+8 gate fixtures green, `entries=0 decisions=1 hard=0 warn=0 retired=0`, whole suite `SUITE: PASS`.
+
+**What this does not prove.** The base is empty, so the binding is proven against fixtures and not against a
+real learned fact. The first real entry has to come from a device run, which is why the device comes first.
