@@ -621,8 +621,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     }
 
     /** The switch he can turn off: off means local only, whatever the network says. */
+    /**
+     * Off unless he turned it on. The brief is that nothing leaves the phone except in the moments he approves,
+     * and a switch that starts open is not approval: on a fresh install this used to send the sentence to a
+     * server the first time the local parse was not sure, which is the silent network fallback he ruled out.
+     */
     private boolean cloudOn() {
-        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("cloud_route_on", true);
+        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("cloud_route_on", false);
     }
 
     private String providerName() {

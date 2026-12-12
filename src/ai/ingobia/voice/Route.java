@@ -13,6 +13,14 @@ public final class Route {
     /** Long enough for a small model on a phone connection, short enough that the local answer still helps. */
     public static final int CLOUD_TIMEOUT_MS = 6000;
 
+    /**
+     * Said when he turns the online path on, and it has to be true: the words he speaks leave the phone. The
+     * switch is off on a fresh install, so this is the sentence that turns a silent network fallback into a
+     * choice he made on purpose.
+     */
+    public static final String ON_SAID = "الطريق الأونلاين مفتوح — جملتك هتطلع من التليفون للسيرفر. اقفله في أي وقت.";
+    public static final String OFF_SAID = "الطريق الأونلاين مقفول — كل حاجة على التليفون";
+
     public static final String LOCAL = "local";
     public static final String CLOUD = "cloud";
 

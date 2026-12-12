@@ -177,7 +177,7 @@ public class MainActivity extends Activity {
                 boolean now = !cloudRouteOn();
                 getSharedPreferences("ingobia", MODE_PRIVATE).edit().putBoolean("cloud_route_on", now).commit();
                 routeSwitch.setText(now ? "الطريق الأونلاين: مفتوح" : "الطريق الأونلاين: مقفول");
-                setStatus(now ? "الطريق الأونلاين مفتوح — كلامك بيروح للموديل لما يكون فيه نت" : "الطريق الأونلاين مقفول — بيسمع ويفهم محلي بس");
+                setStatus(now ? Route.ON_SAID : Route.OFF_SAID);
                 checkKeyDot(dot);
             }
         });
@@ -1271,7 +1271,7 @@ public class MainActivity extends Activity {
     private TextView keyDot;
 
     private boolean cloudRouteOn() {
-        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("cloud_route_on", true);
+        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("cloud_route_on", false);
     }
 
     /**
