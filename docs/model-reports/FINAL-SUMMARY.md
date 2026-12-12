@@ -1,5 +1,7 @@
 # Ingobia local model: what was built, what it scored, what is not proven
 
+> **Correction, 12 December 2026.** The owner's phone is an **Oppo A1k on Android 9 (API 28), ColorOS**, not a Redmi 13 on MIUI. The device fact is corrected wherever it decides a claim below; the rest of this report is its author's words, unchanged.
+
 Written 12 December 2026 for whoever picks this up next. It assumes you were not in the conversation. Every
 number here was produced on one CPU with no GPU, no paid service, and no network at inference time. Anything
 that was not measured is named as not measured, in section 6.
@@ -10,7 +12,7 @@ that was not measured is named as not measured, in section 6.
 
 Ahmed asked for a model that runs inside the phone, offline, understanding Egyptian Arabic commands and the
 language of apps and phone problems, correcting itself, learning posting routes, with no AI API except in
-critical moments, and with the fastest possible use of the device. The phone is a Redmi 13 class device. The
+critical moments, and with the fastest possible use of the device. The phone is an Oppo A1k class device (Android 9, API 28, 3 GB) — corrected 12 Dec; this report was written against a Redmi 13 assumption, so its speed and thermal figures are optimistic for the real device. The
 ceiling he set is 200 MB for the export, and he asked for three numbers for every candidate: size, speed,
 accuracy. Accuracy in Arabic comes first, then running on weak phones without heat, then speed, then size.
 

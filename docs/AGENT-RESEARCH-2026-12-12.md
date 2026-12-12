@@ -190,7 +190,7 @@ JVM tests and source guards.
 
 ## Part 2 — The honest filter
 
-| what the literature says works | needs | survives offline, 200 MB, a Redmi 13, Egyptian Arabic, confirmation? |
+| what the literature says works | needs | survives offline, 200 MB, an Oppo A1k (Android 9, 3 GB), Egyptian Arabic, confirmation? |
 | --- | --- | --- |
 | Interleaved reason-and-act loops (ReAct) | a model call per step | No. A network call per step contradicts the product. Its trace survives as data. |
 | Affordance-constrained proposals (SayCan) | a scorer per environment | Yes, in our form: a rule-based affordance check per candidate node. This is the highest-value survivor. |

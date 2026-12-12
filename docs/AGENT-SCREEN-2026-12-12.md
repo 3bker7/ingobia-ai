@@ -392,9 +392,10 @@ verification when it arrives. Nothing from Gemini is in the table below.
 1. The tree stays the default, and for a stronger reason than before: no Google engine gives an app offline Arabic
    text off a screen, so the tree is not the cheap option, it is the only offline option that carries no model at all.
 2. OCR stays our own engine and stays a fallback, because the capture step costs a consent dialog on Android 9 and
-   nothing on Android 11 and later. His own phone is a Redmi 13, which should sit well above that line, but the
-   Android version on his unit has not been read off the device, so the capture path is a device check and not an
-   assumption.
+   nothing on Android 11 and later. Corrected 12 Dec: his phone is an Oppo A1k on Android 9, so it sits **below**
+   the line, not above it. AccessibilityService.takeScreenshot does not exist on API 28, which means every
+   screenshot on his phone costs him a MediaProjection consent dialog. That strengthens the case for the tree:
+   the tree is the only capture path that costs him nothing.
 3. None of this is permission to add an engine. The pass marks above were fixed before any crop existed and they
    still decide; a vendor page saying "offline" is not a measurement of Arabic accuracy on small labels.
 

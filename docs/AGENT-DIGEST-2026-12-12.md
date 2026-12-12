@@ -315,8 +315,7 @@ wording of the confirmation scale with it. Only external-irreversible actions ne
 confirmation from rule 2; a read-only step does not, and pretending otherwise is how a confirmation becomes
 noise he learns to dismiss. Severity is written to the log line.
 
-**5.4 The Android lifecycle reality on MIUI.** The manufacturer kills background accessibility services and
-revokes permissions after reboots and battery optimisation. Build: an explicit spec for reboot (re-arm), service
+**5.4 The Android lifecycle reality on ColorOS.** Corrected 12 Dec: the phone is an Oppo A1k on ColorOS 6, Android 9 (API 28), not MIUI. ColorOS differs from MIUI in ways that matter here: it has its own "Battery optimisation" per-app list and a "Startup manager" that decides whether an app may run in the background at all, the accessibility service is turned off by the system after some updates, and the exact menu names are ColorOS's, not MIUI's. What is the same: the manufacturer kills background accessibility services and revokes permissions after reboots and battery optimisation. Build: an explicit spec for reboot (re-arm), service
 killed (foreground service with a visible notification, re-arm on resume), permission revoked (detect, then a
 guided one-screen re-enable with the exact menu path for his phone), battery optimisation (ask once, with the
 path), and a self-check screen that states the service state in plain Arabic. Test: kill the service and revoke

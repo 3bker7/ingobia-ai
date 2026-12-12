@@ -52,6 +52,6 @@ capacity. Arithmetic stays in the app's exact calculator; code and open question
 critical-moments API. Anything that genuinely needs a general model needs 400-800 MB, above the 200 MB ceiling.
 
 ## Not measured here, and only the phone can answer
-Tokens per second, time to first word, battery drain and thermal throttling on a Redmi 13 class device.
+Tokens per second, time to first word, battery drain and thermal throttling on an Oppo A1k class device (Android 9, API 28, 3 GB) — corrected 12 Dec; the figures measured against a Redmi 13 assumption do not transfer, and are optimistic for this phone.
 Recorded design: one classify per utterance, nothing resident, fallback to the rules path when the thermal
 state is severe or a classify exceeds its budget, logged so the fallback is visible.

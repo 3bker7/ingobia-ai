@@ -11,6 +11,7 @@ change, not later.
 | [AUDIT-2026-12-12.md](AUDIT-2026-12-12.md) | The external audit of 5.33: all seventeen findings, and how each one was closed, with the test that holds it. |
 | [MODEL-2026-12-12.md](MODEL-2026-12-12.md) | The trained command model: what it is, the port, the measured numbers, and the three switches that keep it off. |
 | [ROUTES-2026-12-12.md](ROUTES-2026-12-12.md) | What we know about routes inside apps, and the stopping rule: a plan ends where his sentence ends. |
+| [DEVICE-2026-12-12.md](DEVICE-2026-12-12.md) | The phone this is built for: Oppo A1k, Android 9, ColorOS, and which numbers elsewhere are optimistic because they were reasoned against a faster phone. |
 | [DECISIONS-2026-12-12.md](DECISIONS-2026-12-12.md) | The owner's decisions and the reason for each, in his words where they exist. |
 | [OPEN-PROBLEMS-2026-12-12.md](OPEN-PROBLEMS-2026-12-12.md) | What is still unsolved, wrong, or waiting on a phone. |
 | [LICENCES.md](LICENCES.md) | Every external thing we ship or call: name, URL, licence, and exactly what we took. |
