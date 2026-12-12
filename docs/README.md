@@ -16,6 +16,10 @@ change, not later.
 | [LICENCES.md](LICENCES.md) | Every external thing we ship or call: name, URL, licence, and exactly what we took. |
 | [model-reports/MODEL-REPORT.md](model-reports/MODEL-REPORT.md) | The model agent's own report, committed as it wrote it. |
 | [model-reports/ROUTE-KNOWLEDGE.md](model-reports/ROUTE-KNOWLEDGE.md) | The model agent's route knowledge, committed as it wrote it. |
+| [model-reports/FINAL-SUMMARY.md](model-reports/FINAL-SUMMARY.md) | The model agent's own account of everything it built: the numbers, the numbers it does not trust, the licence fail list, and how to reproduce it. |
+| [AGENT-DIGEST-2026-12-12.md](AGENT-DIGEST-2026-12-12.md) | The survey agent's digest: what the open Android agent projects teach, and the eight rules we build ourselves. |
+| [AGENT-METHODS-2026-12-12.md](AGENT-METHODS-2026-12-12.md) | The ten agent patterns, which we run, which we refuse and why, and the experiments a new one must pass first. |
+| [AGENT-RESEARCH-2026-12-12.md](AGENT-RESEARCH-2026-12-12.md) | Twenty-four papers: what each measured, what it needed, and what survives a phone, no network, 200 MB and Egyptian Arabic. |
 | [AGENT-REPORT-AR.md](AGENT-REPORT-AR.md) | The build history in Arabic, written for the owner. |
 | [FAILURE-MODES-AR.md](FAILURE-MODES-AR.md) | How each part of the app can fail, in Arabic. |
 | [GRAMMAR-MEASUREMENT-AR.md](GRAMMAR-MEASUREMENT-AR.md) | What the grammar parser was measured on, in Arabic. |

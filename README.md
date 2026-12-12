@@ -1,3 +1,19 @@
+# Ingobia AI
+
+An Android app that runs his phone by voice, in Egyptian Arabic, for an elderly owner who does not use
+technology: one big control, one flow, no settings on the main path.
+
+- **Build:** `./build.sh` (needs a JDK, Android build-tools 34 and `platforms/android-34/android.jar` under
+  `$HOME/android-sdk`). It produces `ingobia-ai.apk`.
+- **Test:** `./test/run.sh` runs every test that needs no phone and ends with one `SUITE: PASS` or
+  `SUITE: FAIL` line, exiting non-zero on failure.
+- **Where things are:** `src/ai/ingobia/voice/` is the whole app (plain Java, testable off the device);
+  `assets/` holds the trained model `model.bin`, the lexicons and the phrase sets the tests measure;
+  `test/` is the suite; `docs/` is the record and `docs/README.md` indexes it; `model/` is the trainer;
+  `app-libs/` holds the Vosk, whisper.cpp and JNA native libraries.
+- **Read first:** `docs/README.md`, then `docs/OPEN-PROBLEMS-2026-12-12.md` (what is not done and what only a
+  phone can prove), `docs/DECISIONS-2026-12-12.md` (why the app is shaped this way) and `docs/LICENCES.md`.
+
 # إنجوبيا AI — Ingobia AI
 
 برنامج أندرويد بيتحكم في التليفون بالصوت، شغال من غير نت.
@@ -18,8 +34,13 @@
 
 ## إزاي بيفهم الصوت
 
-البرنامج بيستخدم محرك الصوت اللي في التليفون نفسه (Google / on-device)، فمفيش موديل محمّل جوه البرنامج ومفيش تنزيل.
-لو التليفون فيه حزمة العربي أوفلاين، الشغل كله أوفلاين. لو مش موجودة، البرنامج بيقول كده على الشاشة، والأوامر المكتوبة بتشتغل أوفلاين في كل الأحوال.
+في البرنامج تلات حالات للسمع، ولازم تتقال بوضوح:
+
+1. **الافتراضي: محرك جوه البرنامج نفسه (فوسك).** مكتبة السمع نفسها متحمّلة جوه التطبيق، لكن **موديل العربي مش جوه التطبيق**: هو حزمة ٣٠٫٧ ميجا بتنزّل مرة واحدة من صفحتنا. **قبل التنزيل مفيش سماع بالصوت خالص** — الشاشة بتقول «محتاج ننزّل الحزمة»، والأوامر المكتوبة شغالة أوفلاين عادي. **بعد التنزيل** كل حاجة أوفلاين، مفيش نت خالص، ولا حتى أول مرة.
+2. **محرك التليفون (جوجل)** موجود كاختيار في الإعدادات الداخلية، ومقفول افتراضيًا. اتقاس على تليفونه: ٣٥٤٨٤ مللي لـ٥٫٥ ثانية صوت ورجّع كلام مخلوط. مفيش أي اعتماد على خدمات جوجل بلاي: التطبيق شغال على أندرويد ٩ من غيرها، لأن اللي بيسمع مكتبة متحمّلة جوه التطبيق مش خدمة من بره.
+3. **محرك تاني (ويسبر)** متحمّل كمان جوه التطبيق، ومحتاج حزمته هو، ومش افتراضي.
+
+يعني جملة «بيشتغل أوفلاين» صح بعد ما الحزمة تتنزّل مرة واحدة، ومش صح قبلها: قبلها مفيش سماع بالصوت، والتطبيق بيقول ده على الشاشة بدل ما يدوّر على نت.
 
 ## الصلاحيات
 
