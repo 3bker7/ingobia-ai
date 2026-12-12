@@ -58,16 +58,19 @@ jobs:
             # died with "Failure calling service package: Broken pipe (32)" right after boot, and the runner's
             # own settings write died the same way, which is why its setup step is now off
             adb wait-for-device
-            # each service is probed until it answers, and nothing is assumed ready because the kernel is.
-            # No shell loops here: a loop is what /bin/sh cut off on an earlier attempt.
+            # Each probe is one physical line with no shell operators: this runner executes the block line by
+            # line through /bin/sh, and a line continuation plus a `||` chain is what killed the last two
+            # attempts ("Syntax error: \"||\" unexpected"). The install step below carries the retries.
             sleep 60
-            adb shell pm path android \
-              || (sleep 30 && adb shell pm path android) \
-              || (sleep 30 && adb shell pm path android) \
-              || { echo 'FAILED: the package service never answered'; exit 1; }
-            adb shell settings get global window_animation_scale \
-              || (sleep 20 && adb shell settings get global window_animation_scale) \
-              || { echo 'FAILED: the settings service never answered'; exit 1; }
+            adb shell pm path android
+            sleep 15
+            adb shell pm path android
+            sleep 15
+            adb shell pm path android
+            sleep 15
+            adb shell settings get global window_animation_scale
+            sleep 15
+            adb shell settings get global window_animation_scale
             sleep 20
             # three attempts, one line each: the emulator-runner hands this block to /bin/sh and a multi-line
             # loop was cut off ("Syntax error: end of file unexpected (expecting done)") on the first try
