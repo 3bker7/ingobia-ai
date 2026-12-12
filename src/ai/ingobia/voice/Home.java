@@ -61,6 +61,28 @@ public class Home extends Activity implements VoiceEngine.Listener {
         }
     };
 
+    /**
+     * A measurement run, asked for from adb: {@code am start -n ai.ingobia.voice/.Home --es measure all}. It reads
+     * the screen and makes a gesture on a background thread so the home screen still draws, and it writes its
+     * numbers to the log with one tag, because that is what a workflow can grep and what a person can read.
+     */
+    private void measureIfAsked() {
+        String what = getIntent() == null ? null : getIntent().getStringExtra("measure");
+        if (what == null || what.length() == 0) return;
+        final String mode = what;
+        new Thread(new Runnable() {
+            public void run() {
+                try { Thread.sleep(3000); } catch (InterruptedException ignored) { }
+                android.accessibilityservice.AccessibilityService svc = WhatsAppStatusService.instance();
+                Measure.apps(Home.this);
+                Measure.tree(svc, 15);
+                Measure.gesture(svc, 5);
+                Measure.tree(svc, 15);
+                android.util.Log.i(Measure.TAG, "done mode=" + mode);
+            }
+        }, "ingobia-measure").start();
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         live = this;
@@ -77,6 +99,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
         } catch (Throwable ignored) { }
         try { Crash.install(this); } catch (Throwable ignored) { }
         try { Crash.onStart(this); } catch (Throwable ignored) { }
+        try { measureIfAsked(); } catch (Throwable ignored) { }
         voice = new VoiceEngine(this, this);
         setContentView(build());
         Notice.attach(noticeScreen);

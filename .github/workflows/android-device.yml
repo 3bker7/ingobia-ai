@@ -95,6 +95,12 @@ jobs:
             adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true
             adb shell dumpsys activity activities | grep -q 'ai.ingobia.voice/.Home'               || { echo 'FAILED: the app is not in front after launch'; adb logcat -d | tail -200; exit 1; }
             adb shell pidof ai.ingobia.voice || { echo 'FAILED: the app process is not running'; exit 1; }
+            adb shell am force-stop ai.ingobia.voice || true
+            adb shell am start -n ai.ingobia.voice/.Home --es measure all
+            sleep 60
+            adb logcat -d > logcat-measure.txt
+            echo '--- the device numbers ---'
+            grep 'INGOBIA-MEASURE' logcat-measure.txt || { echo 'FAILED: no timing lines came back from the device'; adb logcat -d | tail -100; exit 1; }
             adb shell dumpsys accessibility > a11y.txt
             adb shell dumpsys package ai.ingobia.voice > pkg.txt
             adb logcat -d > logcat.txt
