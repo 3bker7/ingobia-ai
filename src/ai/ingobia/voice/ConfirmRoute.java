@@ -129,8 +129,9 @@ public class ConfirmRoute extends Activity {
         }
         new Thread(new Runnable() {
             public void run() {
+                final AccessibilityNodeInfo[] lastRoot = new AccessibilityNodeInfo[1];
                 RouteExec.Ui ui = new RouteExec.Ui() {
-                    public AccessibilityNodeInfo root() { return svc.root(); }
+                    public AccessibilityNodeInfo root() { AccessibilityNodeInfo r = svc.root(); lastRoot[0] = r; return r; }
                     public int width() { return svc.screenWidth(); }
                     public int height() { return svc.screenHeight(); }
                     public boolean tap(RoutePlan.Step s) { return svc.tapIn(plan.pkg, s.tapId, s.tapRole, s.tapCell); }
@@ -140,7 +141,11 @@ public class ConfirmRoute extends Activity {
                 runOnUiThread(new Runnable() {
                     public void run() {
                         if (out.ok) {
-                            RouteSession.noteSuccess(plan.pkg, null);
+                            // the key is the screen that succeeded: a null screen wrote a key nothing ever
+                            // reads, so the failure counter of the real screen was never cleared
+                            Skel last = lastRoot[0] == null ? null
+                                    : SkelBuild.of(lastRoot[0], svc.screenWidth(), svc.screenHeight());
+                            RouteSession.noteSuccess(plan.pkg, last);
                             if (status != null) status.setText("خلصت الخطوات كلها");
                             Notice.result("خلصت الخطوات كلها");
                             Speak.say(ConfirmRoute.this, "خلصت الخطوات كلها");

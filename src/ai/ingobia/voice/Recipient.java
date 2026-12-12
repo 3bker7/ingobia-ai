@@ -23,7 +23,8 @@ public final class Recipient {
     }
 
     /** The words that introduce a message, as he says them. */
-    private static final String[] TRIGGERS = {"رسالة", "رساله", "مسج", "مسدج", "message", "text", "ابعت", "send"};
+    private static final String[] TRIGGERS = {"رسالة", "رساله", "مسج", "مسدج", "message", "text", "ابعت", "send",
+            "قول", "قوله", "قولي"};
 
     /** The words that separate the name from what he wants to say. */
     /**

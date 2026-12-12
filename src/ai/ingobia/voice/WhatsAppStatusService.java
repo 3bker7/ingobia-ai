@@ -151,6 +151,25 @@ public class WhatsAppStatusService extends AccessibilityService {
     public int screenWidth() { return getResources().getDisplayMetrics().widthPixels; }
     public int screenHeight() { return getResources().getDisplayMetrics().heightPixels; }
 
+    /** The signature of the screen in front right now, for a route to be checked against the one it learned. */
+    public String screenSignature() {
+        try {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null) return "";
+            java.util.List<MapBuild.Captured> captured = new java.util.ArrayList<MapBuild.Captured>();
+            collect(root, captured, 0);
+            java.util.List<AppMap.Node> nodes = new java.util.ArrayList<AppMap.Node>();
+            for (int i = 0; i < captured.size(); i++) {
+                MapBuild.Captured c = captured.get(i);
+                nodes.add(new AppMap.Node(c.label, c.id, c.kind, ""));
+            }
+            String pkg = root.getPackageName() == null ? "" : root.getPackageName().toString();
+            return Signature.of(pkg, Signature.anchors(nodes));
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
     /** The package of the window in front, or "" when it cannot be read. */
     public String pkgInFront() {
         try {
@@ -243,6 +262,9 @@ public class WhatsAppStatusService extends AccessibilityService {
      * left. The confirmation screen already happened; nothing here decides who to message.
      */
     public void sendMessage(String number, String text, Callback cb) {
+        // one operation at a time: the body, the mode and the callback are one shared slot, and a second
+        // request used to overwrite the first while it was still running
+        if (running) { if (cb != null) cb.onDone(false, "فيه حاجة شغالة بالفعل — استنى تخلص"); return; }
         body = text == null ? "" : text;
         chatNumber = number == null ? "" : number;
         callback = cb;
@@ -261,6 +283,7 @@ public class WhatsAppStatusService extends AccessibilityService {
     }
 
     public void postStatus(String text, Callback cb) {
+        if (running) { if (cb != null) cb.onDone(false, "فيه حاجة شغالة بالفعل — استنى تخلص"); return; }
         messageMode = false;
         body = text == null ? "" : text;
         callback = cb;

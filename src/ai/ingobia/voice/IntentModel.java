@@ -422,15 +422,20 @@ public final class IntentModel {
 
     public double calibrate(List<String[]> heldOut, long now) {
         double bestT = DEFAULT_THRESHOLD;
-        int bestHit = -1;
+        int bestNet = Integer.MIN_VALUE;
         for (double t = 0.30; t <= 0.95; t += 0.05) {
             threshold = t;
-            int hit = 0;
+            // a right answer earns one, a wrong one costs one, a refusal costs nothing. Counting a refusal
+            // as a wrong answer made the fit prefer the most permissive threshold, which is the one that
+            // guesses; and on a tie the higher threshold wins, because a refusal he can repeat beats a
+            // guess he cannot see coming.
+            int net = 0;
             for (int i = 0; i < heldOut.size(); i++) {
                 Guess g = classify(heldOut.get(i)[0], now);
-                if (heldOut.get(i)[1].equals(g.intent)) hit++;
+                if (g.intent.length() == 0) continue;
+                net += heldOut.get(i)[1].equals(g.intent) ? 1 : -1;
             }
-            if (hit > bestHit) { bestHit = hit; bestT = t; }
+            if (net > bestNet || (net == bestNet && t > bestT)) { bestNet = net; bestT = t; }
         }
         threshold = bestT;
         return bestT;

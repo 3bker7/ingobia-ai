@@ -1,3 +1,4 @@
+import ai.ingobia.voice.Dest;
 import ai.ingobia.voice.RoutePlan;
 import ai.ingobia.voice.RouteState;
 import ai.ingobia.voice.RouteTap;
@@ -6,6 +7,8 @@ import ai.ingobia.voice.SafetyGate;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The four findings of the external review (S1-S4), each one a test that would have failed before the fix.
@@ -129,6 +132,52 @@ public class ReviewTest {
         String walkBody = body(svc, "if (d.code == Walk.PRESS)", "if (d.code == Walk.RETRY)");
         ok("S1 the learned walk presses through the same gate", walkBody.indexOf("RouteTap.decide") >= 0);
         ok("S1 and does not press when it is refused", walkBody.indexOf("RouteTap.refused") >= 0);
+
+        // ---- S6: an id that merely contains a short word is not the destination ----
+        List<Dest.Cand> menu = new ArrayList<Dest.Cand>();
+        menu.add(new Dest.Cand("com.x:id/menu_item", "", "", "TextView", "", true, -1));
+        ok("S6 an id containing «me» inside «menu» is not the profile", !Dest.find(menu, Dest.PROFILE).found());
+        List<Dest.Cand> realMe = new ArrayList<Dest.Cand>();
+        realMe.add(new Dest.Cand("com.x:id/me", "", "", "ImageView", "", true, -1));
+        ok("S6 an id that ends in «/me» still is", Dest.find(realMe, Dest.PROFILE).found());
+        List<Dest.Cand> media = new ArrayList<Dest.Cand>();
+        media.add(new Dest.Cand("com.x:id/media_grid", "", "", "View", "", true, -1));
+        ok("S6 «media» is not «me»", !Dest.find(media, Dest.PROFILE).found());
+        List<Dest.Cand> word = new ArrayList<Dest.Cand>();
+        word.add(new Dest.Cand("com.x:id/search_history", "", "", "View", "", true, -1));
+        ok("S6 a whole segment still counts", Dest.find(word, Dest.SEARCH).found());
+
+        // ---- S7: a tie of three is a tie ----
+        List<Dest.Cand> three = new ArrayList<Dest.Cand>();
+        three.add(new Dest.Cand("", "", "بحث", "", "", true, -1));
+        three.add(new Dest.Cand("", "", "بحث", "", "", true, -1));
+        three.add(new Dest.Cand("", "", "بحث", "", "", true, -1));
+        Dest.Pick t3 = Dest.find(three, Dest.SEARCH);
+        ok("S7 three indistinguishable candidates are ambiguous", !t3.found() && t3.ambiguous);
+        List<Dest.Cand> twoPlusOne = new ArrayList<Dest.Cand>();
+        twoPlusOne.add(new Dest.Cand("com.x:id/search", "", "", "", "", true, -1));
+        twoPlusOne.add(new Dest.Cand("", "", "بحث", "", "", true, -1));
+        twoPlusOne.add(new Dest.Cand("", "", "بحث", "", "", true, -1));
+        ok("S7 an exact id still settles it", Dest.find(twoPlusOne, Dest.SEARCH).found());
+
+        // ---- S11: a decoded plan longer than the format allows is refused ----
+        StringBuilder longPlan = new StringBuilder("pkg=com.app");
+        for (int i = 0; i < 9; i++) longPlan.append("\n").append(i + 1).append("\ta").append(i).append("\t\t\tid=x\tخطوة");
+        ok("S11 nine steps do not decode", RoutePlan.decode(longPlan.toString()) == null);
+
+        // ---- S8, S14, S15, S16: the guards inside the Android code ----
+        String planRun = read("src/ai/ingobia/voice/PlanRun.java");
+        String typeBody = body(planRun, "private static String typeSearch(", "private static boolean hasRoute(");
+        ok("S8 typing is refused on a screen that is not the mapped one", typeBody.indexOf("screenSignature()") >= 0);
+        ok("S14 a refusal he can act on is spoken", listen.indexOf("Gate.reason(gateCode)") >= 0);
+        String postBody = body(svc, "public void postStatus(", "public void ");
+        ok("S15 a second operation is refused while one runs", postBody.indexOf("if (running)") >= 0);
+        String dict = read("src/ai/ingobia/voice/AppDictionary.java");
+        String keyBody = body(dict, "private String keyFor(App a, List<Installed> onPhone)", "private List<Installed> allFor(");
+        // the installed package still comes back by name; what is gone is the last-resort return of a key
+        // the phone does not have
+        ok("S16 an app the phone does not have is not named", keyBody.indexOf("return \"\";") >= 0
+                && keyBody.indexOf("onPhone.get(i).pkg)) return a.key;") >= 0);
 
         System.out.println("ReviewTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

@@ -226,6 +226,10 @@ public final class PlanRun {
         for (int i = 0; i < all.size(); i++) {
             AppMap.Screen sc = all.get(i);
             if (!sc.pkg.equals(pkg)) continue;
+            // the mapped screen has to be the screen in front: a field with the same id on a screen that is
+            // only similar is a field he never saw, and typing into it is typing into something unknown
+            String now = svc.screenSignature();
+            if (sc.signature.length() > 0 && now.length() > 0 && !sc.signature.equals(now)) continue;
             java.util.List<Typing.Field> fields = new java.util.ArrayList<Typing.Field>();
             for (int j = 0; j < sc.nodes.size(); j++) {
                 AppMap.Node n = sc.nodes.get(j);

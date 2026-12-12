@@ -246,7 +246,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             if (cmp.length() > 0) { Trail.add(this, cmp); SafeLog.add("ENGINE", Timing.code()); }
         }
         // the same gate the home screen uses: our own session, our silence, not our own words
-        if (!Gate.accepts(sessionAtStart, engine.session(), SpeechGate.muted(), heard)) { scheduleRetry(400); return; }
+        int gateCode = Gate.check(sessionAtStart, engine.session(), SpeechGate.muted(), heard);
+        if (gateCode != Gate.OK) {
+            // a dropped utterance is not silence when there is something he can do about it: "that was old"
+            // and "too short" are worth repeating. The app hearing itself, a muted mic and stray noise are
+            // not, and saying them would talk over him.
+            if (gateCode == Gate.STALE || gateCode == Gate.THIN) {
+                String why = Gate.reason(gateCode);
+                setNote(why);
+                Speak.say(this, why);
+            }
+            scheduleRetry(400); return;
+        }
         // what the engine heard goes on the screen and in the trail before anything is interpreted
         if (heard == null || heard.trim().length() == 0) {
             setNote("مسمعتش حاجة");

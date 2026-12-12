@@ -119,8 +119,11 @@ public final class RoutePlan {
         if (!lines[0].startsWith("pkg=")) return null;
         String pkg = lines[0].substring(4).trim();
         if (!isPackage(pkg)) return null;
+        // a plan that carries more steps than the format allows is refused whole: cutting it silently
+        // would run a plan he never saw the end of
+        if (lines.length - 1 > MAX_STEPS) return null;
         RoutePlan p = new RoutePlan(pkg);
-        for (int i = 1; i < lines.length && i <= MAX_STEPS; i++) {
+        for (int i = 1; i < lines.length; i++) {
             String[] f = lines[i].split("\t", -1);
             if (f.length < 6) return null;
             String id = f[1].trim(), role = f[2].trim(), cell = f[3].trim(), exp = f[4].trim(), why = f[5].trim();

@@ -1,5 +1,6 @@
 package ai.ingobia.voice;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -115,7 +116,9 @@ public final class Dest {
                 String term = NameSlot.norm(Normalize.of(WORDS[i][j]));
                 String latin = WORDS[i][j].toLowerCase(java.util.Locale.ROOT);
                 if (id.endsWith("/" + latin) || id.endsWith("_" + latin) || id.endsWith(":" + latin)) best = Math.max(best, 100);
-                else if (id.contains(latin)) best = Math.max(best, 80);
+                // a substring inside a longer word is not evidence: «me» inside «menu» made every menu item
+                // the profile. A term has to be a whole segment of the id, and at least four letters long.
+                else if (latin.length() >= 4 && segmentHit(id, latin)) best = Math.max(best, 80);
                 else if (term.length() > 0 && desc.equals(term)) best = Math.max(best, 90);
                 else if (term.length() > 0 && label.equals(term)) best = Math.max(best, 85);
                 else if (term.length() > 0 && (desc.contains(term) || label.contains(term))) best = Math.max(best, 60);
@@ -124,6 +127,14 @@ public final class Dest {
         if (best > 0 && c.groupIndex >= 0) best += 5;    // a bottom tab is where these usually live
         if (best > 0 && !c.clickable) best -= 30;        // it may be the label of the thing that is pressable
         return Math.max(0, best);
+    }
+
+    /** True when the latin term is a whole segment of the view id, never a piece of a longer word. */
+    static boolean segmentHit(String id, String latin) {
+        if (id == null || latin == null || latin.length() == 0) return false;
+        String[] parts = id.split("[^a-z0-9]+");
+        for (int i = 0; i < parts.length; i++) if (parts[i].equals(latin)) return true;
+        return false;
     }
 
     /**
@@ -145,22 +156,28 @@ public final class Dest {
             }
         }
         if (best == null) return new Pick(null, false, "مفيش حاجة على الشاشة دي تشبه " + name(dest));
-        // a tie at the top is not broken by order: it is broken by evidence, and if that fails it is asked
-        Cand tie = null;
+        // every candidate at the top class and score, not just the second one: a tie of three was being
+        // settled by comparing the first with the second while the third was still indistinguishable
+        List<Cand> top = new ArrayList<Cand>();
         for (int i = 0; i < nodes.size(); i++) {
             Cand c = nodes.get(i);
-            if (c == best) continue;
             if (evidence(c, dest) != bestClass || score(c, dest) != bestScore) continue;
             if (!qualifies(evidence(c, dest), score(c, dest))) continue;
-            tie = c;
-            break;
+            top.add(c);
         }
-        if (tie != null) {
-            Cand byEvidence = closer(best, tie, dest, 1);
-            if (byEvidence != null) return new Pick(byEvidence, false, "", evidence(byEvidence, dest));
-            return new Pick(null, true, AMBIGUOUS, bestClass);
+        if (top.size() == 1) return new Pick(top.get(0), false, "", bestClass);
+        Cand survivor = top.get(0);
+        for (int i = 1; i < top.size(); i++) {
+            Cand byEvidence = closer(survivor, top.get(i), dest, 1);
+            if (byEvidence == null) return new Pick(null, true, AMBIGUOUS, bestClass);
+            survivor = byEvidence;
         }
-        return new Pick(best, false, "", bestClass);
+        // and the survivor has to beat every other one: a tie that only looked resolved is still a tie
+        for (int i = 0; i < top.size(); i++) {
+            if (top.get(i) == survivor) continue;
+            if (closer(survivor, top.get(i), dest, 1) == null) return new Pick(null, true, AMBIGUOUS, bestClass);
+        }
+        return new Pick(survivor, false, "", bestClass);
     }
 
     /** An exact class always qualifies; a partial one has to clear the floor. */

@@ -257,11 +257,10 @@ public final class AppDictionary {
                 if (exactly(a.forms.get(j).split(" "), label.split(" "))) return onPhone.get(i).pkg;
             }
         }
-        // The package we know is not on this phone under a name we can match. The answer still names it,
-        // because the dictionary knows what «زوم» means; whether it may actually open is decided where the
-        // app is launched, against the packages really installed. That check is the one that matters: a
-        // dictionary that refuses to recognise an app because a test phone lacks it is a worse trade.
-        return a.key;
+        // The package we know is not on this phone under a name we can match. The external review's S16:
+        // naming it anyway put an app he does not have on a confirmation screen, which then failed at the
+        // launch check. An empty key says "not on this phone" here, and the caller says so in his words.
+        return "";
     }
 
     /**
