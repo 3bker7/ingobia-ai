@@ -171,6 +171,15 @@ public class ConfirmRoute extends Activity {
                 final RouteRun.Out out = RouteExec.run(plan, ui);
                 runOnUiThread(new Runnable() {
                     public void run() {
+                        if (out.ok && plan.nextOffer().length() > 0) {
+                            // what he asked for is done, and the next thing is offered as one question
+                            String next = "خلصت اللي طلبته. " + plan.nextOffer();
+                            if (status != null) status.setText(next);
+                            Notice.result(next);
+                            Speak.say(ConfirmRoute.this, next);
+                            finish();
+                            return;
+                        }
                         if (out.ok) {
                             // the key is the screen that succeeded: a null screen wrote a key nothing ever
                             // reads, so the failure counter of the real screen was never cleared

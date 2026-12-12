@@ -1,0 +1,53 @@
+import ai.ingobia.voice.Calc;
+
+/**
+ * The internal calculator, for money first.
+ *
+ * Money is the reason this exists: binary floating point makes «٠٫١ زايد ٠٫٢» not ٠٫٣, and a total that is
+ * off by a fils is the kind of wrong an old man cannot check. Every case here is either a money case or a
+ * percentage, and the answer is one short sentence in his digits.
+ */
+public class CalcTest {
+
+    static int pass = 0, fail = 0;
+
+    static void ok(String what, boolean b) {
+        if (b) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what);
+    }
+
+    static String said(String s) { return Calc.answer(s); }
+
+    public static void main(String[] a) {
+        // ---- money, exactly ----
+        ok("a tenth plus two tenths is three tenths", said("٠٫١ زايد ٠٫٢").indexOf("٠٫٣") >= 0);
+        ok("and not 0.30000000000000004", said("٠٫١ زايد ٠٫٢").indexOf("0000") < 0);
+        ok("nineteen ninety nine times three", said("١٩٫٩٩ في ٣").indexOf("٥٩٫٩٧") >= 0);
+        ok("a sum of prices", said("١٢٫٥٠ زايد ٧٫٢٥ زايد ٣").indexOf("٢٢٫٧٥") >= 0);
+        ok("a subtraction of money", said("١٠٠ ناقص ٣٧٫٧٥").indexOf("٦٢٫٢٥") >= 0);
+
+        // ---- percentages ----
+        ok("twenty percent of three hundred", said("٢٠ بالمية من ٣٠٠").indexOf("٦٠") >= 0);
+        ok("three hundred plus ten percent", said("٣٠٠ زايد ١٠ بالمية").indexOf("٣٣٠") >= 0);
+        ok("two hundred minus fifteen percent", said("٢٠٠ ناقص ١٥ بالمية").indexOf("١٧٠") >= 0);
+        ok("a percentage with the Latin sign", said("25% من 400").indexOf("١٠٠") >= 0);
+
+        // ---- the ordinary operations still work ----
+        ok("twenty five times four", said("احسب ٢٥ في ٤").indexOf("١٠٠") >= 0);
+        ok("parentheses are respected", said("(2 زائد 3) في 4").indexOf("٢٠") >= 0);
+        ok("a root", said("جذر ٨١").indexOf("٩") >= 0);
+        ok("a square", said("٧ تربيع").indexOf("٤٩") >= 0);
+        ok("a division keeps ten places", said("١٠٠ تقسيم ٣").indexOf("٣٣٫٣٣٣٣٣٣٣٣٣٣") >= 0);
+
+        // ---- and it refuses what it cannot do instead of guessing ----
+        ok("a sentence that is not arithmetic is refused", Calc.value("اتصل على محمود") == null);
+        ok("division by zero is refused", Calc.value("١٠ تقسيم ٠") == null);
+        ok("a bare percentage is not an answer", Calc.value("٢٠ بالمية") == null);
+        ok("it says it does not understand", Calc.UNSURE.equals(Calc.answer("كام الساعة")));
+        ok("an empty sentence is refused", Calc.value("") == null);
+
+        System.out.println("CalcTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}

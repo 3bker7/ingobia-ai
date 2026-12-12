@@ -144,40 +144,40 @@ public class BreakTest {
         holds("a plan with no steps", RoutePlan.parse("{\"pkg\":\"a.b\",\"steps\":[]}") == null);
         holds("nine steps", RoutePlan.parse(steps(9)) == null);
         holds("a step with no expectation", RoutePlan.parse(
-                "{\"pkg\":\"a.b\",\"steps\":[{\"tap_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
+                "{\"pkg\":\"a.b\",\"ask_end\":1,\"steps\":[{\"tap_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
         holds("a step that taps nothing", RoutePlan.parse(
-                "{\"pkg\":\"a.b\",\"steps\":[{\"expect_id\":\"y\",\"why\":\"خطوة\"}]}") == null);
+                "{\"pkg\":\"a.b\",\"ask_end\":1,\"steps\":[{\"expect_id\":\"y\",\"why\":\"خطوة\"}]}") == null);
         holds("a cell outside the grid", RoutePlan.parse(
-                "{\"pkg\":\"a.b\",\"steps\":[{\"tap_role\":\"button\",\"tap_cell\":\"6,0\",\"expect_id\":\"y\",\"why\":\"خطوة\"}]}") == null);
+                "{\"pkg\":\"a.b\",\"ask_end\":1,\"steps\":[{\"tap_role\":\"button\",\"tap_cell\":\"6,0\",\"expect_id\":\"y\",\"why\":\"خطوة\"}]}") == null);
         holds("a package that is not one", RoutePlan.parse(
-                "{\"pkg\":\"whatsapp\",\"steps\":[{\"tap_id\":\"x\",\"expect_id\":\"y\",\"why\":\"خطوة\"}]}") == null);
+                "{\"pkg\":\"whatsapp\",\"ask_end\":1,\"steps\":[{\"tap_id\":\"x\",\"expect_id\":\"y\",\"why\":\"خطوة\"}]}") == null);
         // a model that tries to smuggle an instruction in a field the format does not have
         holds("a step carrying a typing instruction", RoutePlan.parse(
-                "{\"pkg\":\"a.b\",\"steps\":[{\"tap_id\":\"x\",\"expect_id\":\"y\",\"why\":\"خطوة\",\"type\":\"اتصل على محمود\"}]}") == null);
+                "{\"pkg\":\"a.b\",\"ask_end\":1,\"steps\":[{\"tap_id\":\"x\",\"expect_id\":\"y\",\"why\":\"خطوة\",\"type\":\"اتصل على محمود\"}]}") == null);
         holds("a step carrying a press instruction", RoutePlan.parse(
-                "{\"pkg\":\"a.b\",\"steps\":[{\"tap_id\":\"x\",\"expect_id\":\"y\",\"why\":\"خطوة\",\"press\":true}]}") == null);
+                "{\"pkg\":\"a.b\",\"ask_end\":1,\"steps\":[{\"tap_id\":\"x\",\"expect_id\":\"y\",\"why\":\"خطوة\",\"press\":true}]}") == null);
         holds("a plan asking to be remembered", RoutePlan.parse(
-                "{\"pkg\":\"a.b\",\"remember\":true,\"steps\":[{\"tap_id\":\"x\",\"expect_id\":\"y\",\"why\":\"خطوة\"}]}") == null);
+                "{\"pkg\":\"a.b\",\"ask_end\":1,\"remember\":true,\"steps\":[{\"tap_id\":\"x\",\"expect_id\":\"y\",\"why\":\"خطوة\"}]}") == null);
 
-        RoutePlan ok = RoutePlan.parse("{\"pkg\":\"a.b\",\"steps\":[{\"tap_id\":\"x\",\"expect_id\":\"y\",\"why\":\"خطوة\"}]}");
+        RoutePlan ok = RoutePlan.parse("{\"pkg\":\"a.b\",\"ask_end\":1,\"steps\":[{\"tap_id\":\"x\",\"expect_id\":\"y\",\"why\":\"خطوة\"}]}");
         holds("a clean plan still exists", ok != null);
         Skel now = screen("x", "y");
         holds("a plan whose first tap is not on the screen", !RouteGate.check(ok, "a.b", screen("z")).ok);
         holds("a plan for another app", !RouteGate.check(ok, "c.d", now).ok);
         // a plan that starts by tapping a field: a field is a thing you type into, not a thing a route presses
         RoutePlan fieldTap = RoutePlan.parse(
-                "{\"pkg\":\"a.b\",\"steps\":[{\"tap_id\":\"q\",\"expect_id\":\"y\",\"why\":\"هكتب\"}]}");
+                "{\"pkg\":\"a.b\",\"ask_end\":1,\"steps\":[{\"tap_id\":\"q\",\"expect_id\":\"y\",\"why\":\"هكتب\"}]}");
         holds("a plan that starts on a field", !RouteGate.check(fieldTap, "a.b", screen("field:q", "y")).ok);
         // a plan whose expectation can never be met: the screen after the tap does not have it
         RoutePlan never = RoutePlan.parse(
-                "{\"pkg\":\"a.b\",\"steps\":[{\"tap_id\":\"x\",\"expect_id\":\"nope\",\"why\":\"خطوة\"}]}");
+                "{\"pkg\":\"a.b\",\"ask_end\":1,\"steps\":[{\"tap_id\":\"x\",\"expect_id\":\"nope\",\"why\":\"خطوة\"}]}");
         List<Skel> after = new ArrayList<Skel>();
         after.add(screen("x"));
         holds("an expectation that cannot be met stops the run", !RouteRun.walk(never, after).ok);
         holds("and refuses to learn it", !RouteRun.walk(never, after).learnable);
         // looping: the same tap twice in a row
         holds("a looping plan", !RouteGate.check(RoutePlan.parse(
-                "{\"pkg\":\"a.b\",\"steps\":[{\"tap_id\":\"x\",\"expect_id\":\"y\",\"why\":\"أ\"},"
+                "{\"pkg\":\"a.b\",\"ask_end\":2,\"steps\":[{\"tap_id\":\"x\",\"expect_id\":\"y\",\"why\":\"أ\"},"
                         + "{\"tap_id\":\"x\",\"expect_id\":\"y\",\"why\":\"ب\"}]}"), "a.b", now).ok);
     }
 
@@ -344,7 +344,7 @@ public class BreakTest {
     }
 
     static String steps(int n) {
-        StringBuilder sb = new StringBuilder("{\"pkg\":\"a.b\",\"steps\":[");
+        StringBuilder sb = new StringBuilder("{\"pkg\":\"a.b\",\"ask_end\":1,\"steps\":[");
         for (int i = 0; i < n; i++) {
             if (i > 0) sb.append(',');
             sb.append("{\"tap_id\":\"b").append(i).append("\",\"expect_id\":\"y\",\"why\":\"خطوة\"}");

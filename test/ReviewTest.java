@@ -79,7 +79,7 @@ public class ReviewTest {
         hidden.visible = false;
         ok("S1 a node that is not visible is refused", RouteTap.decide("com.app", "com.app", "button", hidden).length() > 0);
         // and the screen he approves carries the id, not only the model's sentence
-        RoutePlan plan = RoutePlan.parse("{\"pkg\":\"com.app\",\"steps\":[{\"tap_id\":\"btn_search\","
+        RoutePlan plan = RoutePlan.parse("{\"pkg\":\"com.app\",\"ask_end\":1,\"steps\":[{\"tap_id\":\"btn_search\","
                 + "\"expect_id\":\"composer\",\"why\":\"هفتح البحث\"}]}");
         ok("S1 a plan still parses", plan != null);
         ok("S1 the confirmation carries the id it will press",
@@ -134,7 +134,7 @@ public class ReviewTest {
         ok("S1 and does not press when it is refused", walkBody.indexOf("RouteTap.refused") >= 0);
 
         // ---- the confirmation names the target in his words, with the id small underneath ----
-        RoutePlan labelled = RoutePlan.parse("{\"pkg\":\"com.app\",\"steps\":["
+        RoutePlan labelled = RoutePlan.parse("{\"pkg\":\"com.app\",\"ask_end\":2,\"steps\":["
                 + "{\"tap_id\":\"search_button\",\"expect_id\":\"x\",\"why\":\"هفتح البحث\"},"
                 + "{\"tap_id\":\"attach\",\"expect_id\":\"y\",\"why\":\"هفتح المرفقات\"}]}");
         ok("a two-step plan parses", labelled != null);
@@ -148,7 +148,7 @@ public class ReviewTest {
         // a control with no name is described by what it is, not by its id
         ok("a nameless icon is named by kind", labelled != null
                 && labelled.describeForScreen(labels).indexOf("حاجة بدون اسم على الشاشة") >= 0);
-        RoutePlan byRole = RoutePlan.parse("{\"pkg\":\"com.app\",\"steps\":["
+        RoutePlan byRole = RoutePlan.parse("{\"pkg\":\"com.app\",\"ask_end\":1,\"steps\":["
                 + "{\"tap_role\":\"image\",\"tap_cell\":\"1,2\",\"expect_id\":\"x\",\"why\":\"هفتح الحاجة\"}]}");
         ok("a nameless icon by role says what it is", byRole != null
                 && byRole.describeForScreen(new String[]{""}).indexOf("أيقونة بدون اسم") >= 0);
@@ -213,7 +213,7 @@ public class ReviewTest {
                 !RoutePlan.agrees("هفتح البحث", "إرسال"));
         ok("a label with nothing to compare against passes", RoutePlan.agrees("هفتح البحث", ""));
         ok("a sentence that names no control passes", RoutePlan.agrees("", "إرسال"));
-        RoutePlan two = RoutePlan.parse("{\"pkg\":\"com.app\",\"steps\":["
+        RoutePlan two = RoutePlan.parse("{\"pkg\":\"com.app\",\"ask_end\":2,\"steps\":["
                 + "{\"tap_id\":\"search_button\",\"expect_id\":\"x\",\"why\":\"هفتح البحث\"},"
                 + "{\"tap_id\":\"send\",\"expect_id\":\"y\",\"why\":\"هفتح البحث\"}]}");
         ok("the disagreeing step is found", two != null && two.disagreement(new String[]{"بحث", "إرسال"}) == 1);

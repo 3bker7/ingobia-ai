@@ -32,7 +32,7 @@ public class RouteCloudTest {
     }
 
     static final String PLAN =
-            "{\"pkg\":\"com.example.chat\",\"steps\":["
+            "{\"pkg\":\"com.example.chat\",\"ask_end\":1,\"steps\":["
           + "{\"tap_id\":\"search_button\",\"expect_id\":\"title\",\"why\":\"هفتح البحث\"}]}";
 
     public static void main(String[] a) {
@@ -65,7 +65,7 @@ public class RouteCloudTest {
         ok("a plan for an unreadable screen is refused", !RouteGate.check(plan, "com.example.chat", null).ok);
         ok("a null plan is refused", !RouteGate.check(null, "com.example.chat", now).ok);
         ok("a plan that taps the same thing twice is refused", !RouteGate.check(
-                RoutePlan.parse("{\"pkg\":\"com.example.chat\",\"steps\":["
+                RoutePlan.parse("{\"pkg\":\"com.example.chat\",\"ask_end\":2,\"steps\":["
                         + "{\"tap_id\":\"search_button\",\"expect_id\":\"title\",\"why\":\"أ\"},"
                         + "{\"tap_id\":\"search_button\",\"expect_id\":\"title\",\"why\":\"ب\"}]}"),
                 "com.example.chat", now).ok);

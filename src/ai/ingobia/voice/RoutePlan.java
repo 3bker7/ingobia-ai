@@ -66,8 +66,26 @@ public final class RoutePlan {
 
     public final String pkg;
     public final List<Step> steps = new ArrayList<Step>();
+    /**
+     * Where his ask ends, as a count of steps from one. Everything up to here is what he asked for;
+     * anything after it is a prediction and is never run. A plan without this is refused: the boundary is
+     * structure, not something a model may leave out.
+     */
+    public final int askEnd;
 
-    private RoutePlan(String pkg) { this.pkg = pkg; }
+    private RoutePlan(String pkg, int askEnd) { this.pkg = pkg; this.askEnd = askEnd; }
+
+    /** True when this step is inside the ask, which is the only part of a plan that ever runs. */
+    public boolean withinAsk(int i) { return i >= 0 && i < askEnd; }
+
+    /**
+     * The one question after the ask is done: the next thing the model expects, offered and never done.
+     * Empty when the ask was the whole plan.
+     */
+    public String nextOffer() {
+        if (askEnd >= steps.size()) return "";
+        return "تحب كمان " + steps.get(askEnd).why + "؟";
+    }
 
     /** True when this is a real plan: a package, at least one step, and every step checkable. */
     public boolean usable() {
@@ -90,7 +108,14 @@ public final class RoutePlan {
         }
         String pkg = Json.str(o, "pkg", "").trim();
         if (!isPackage(pkg)) return null;
-        RoutePlan p = new RoutePlan(pkg);
+        // the boundary comes before the steps: a plan that does not say where the ask ends is not a plan
+        Object endObj = root.get("ask_end");
+        int askEnd = 0;
+        if (endObj instanceof Number) askEnd = ((Number) endObj).intValue();
+        else if (endObj instanceof String) {
+            try { askEnd = Integer.parseInt(((String) endObj).trim()); } catch (Throwable ignored) { return null; }
+        } else return null;
+        RoutePlan p = new RoutePlan(pkg, askEnd);
         List<Object> arr = Json.arr(root.get("steps"));
         if (arr.isEmpty() || arr.size() > MAX_STEPS) return null;
         for (int i = 0; i < arr.size(); i++) {
@@ -119,12 +144,13 @@ public final class RoutePlan {
             if (why.length() == 0 || why.length() > 120) return null;
             p.steps.add(new Step(id, role, cell, e, why));
         }
+        if (askEnd < 1 || askEnd > p.steps.size()) return null;
         return p.usable() ? p : null;
     }
 
     /** The same plan as text, so it can be shown, stored for one confirmation, or read in the log. */
     public String encode() {
-        StringBuilder sb = new StringBuilder("pkg=").append(pkg);
+        StringBuilder sb = new StringBuilder("pkg=").append(pkg).append("\task=").append(askEnd);
         for (int i = 0; i < steps.size(); i++) {
             Step s = steps.get(i);
             sb.append('\n').append(i + 1).append('\t').append(s.tapId).append('\t').append(s.tapRole)
@@ -142,12 +168,19 @@ public final class RoutePlan {
         String[] lines = encoded.split("\n");
         if (lines.length < 2) return null;
         if (!lines[0].startsWith("pkg=")) return null;
-        String pkg = lines[0].substring(4).trim();
-        if (!isPackage(pkg)) return null;
+        String head = lines[0].substring(4).trim();
+        String pkg = head;
+        int askEnd = 0;
+        int at = head.indexOf("\task=");
+        if (at >= 0) {
+            pkg = head.substring(0, at).trim();
+            try { askEnd = Integer.parseInt(head.substring(at + 5).trim()); } catch (Throwable ignored) { return null; }
+        }
+        if (!isPackage(pkg) || askEnd < 1) return null;
         // a plan that carries more steps than the format allows is refused whole: cutting it silently
         // would run a plan he never saw the end of
         if (lines.length - 1 > MAX_STEPS) return null;
-        RoutePlan p = new RoutePlan(pkg);
+        RoutePlan p = new RoutePlan(pkg, askEnd);
         for (int i = 1; i < lines.length; i++) {
             String[] f = lines[i].split("\t", -1);
             if (f.length < 6) return null;
@@ -158,6 +191,7 @@ public final class RoutePlan {
             if (why.length() == 0 || why.length() > 120) return null;
             p.steps.add(new Step(id, role, cell, e, why));
         }
+        if (askEnd > p.steps.size()) return null;
         return p.usable() ? p : null;
     }
 
@@ -190,13 +224,16 @@ public final class RoutePlan {
      */
     public String describeForScreen() { return describeForScreen(null); }
 
+    /** Only the steps inside his ask: the confirmation is for what he said, not for the model's guess. */
+    public int shown() { return Math.min(askEnd, steps.size()); }
+
     /**
      * The same, with the label each target shows on the screen in front (null or "" when it has none), so
      * the target can be named in his words instead of by its view id.
      */
     public String describeForScreen(String[] labels) {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < steps.size(); i++) {
+        for (int i = 0; i < shown(); i++) {
             Step s = steps.get(i);
             if (i > 0) sb.append("\n");
             String label = labels != null && i < labels.length ? labels[i] : "";
@@ -212,7 +249,7 @@ public final class RoutePlan {
      */
     public String describeForScreenHtml(String[] labels) {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < steps.size(); i++) {
+        for (int i = 0; i < shown(); i++) {
             Step s = steps.get(i);
             if (i > 0) sb.append("<br><br>");
             String label = labels != null && i < labels.length ? labels[i] : "";

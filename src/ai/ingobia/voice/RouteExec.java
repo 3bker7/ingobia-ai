@@ -37,7 +37,9 @@ public final class RouteExec {
         if (ui == null) return new RouteRun.Out(false, 0, "مش قادر أوصل للشاشة", false);
         List<Skel> screens = new ArrayList<Skel>();
         Skel before = SkelBuild.of(ui.root(), ui.width(), ui.height());
-        for (int i = 0; i < plan.steps.size(); i++) {
+        // the ask is the whole plan that runs: a step past its end is a prediction, and a prediction is a
+        // question, never a tap
+        for (int i = 0; i < plan.shown(); i++) {
             RoutePlan.Step s = plan.steps.get(i);
             boolean tapped;
             try {

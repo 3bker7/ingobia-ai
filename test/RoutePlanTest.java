@@ -24,7 +24,7 @@ public class RoutePlanTest {
     static boolean has(String hay, String needle) { return hay != null && hay.indexOf(needle) >= 0; }
 
     static final String GOOD =
-            "{\"pkg\":\"com.example.chat\",\"steps\":["
+            "{\"pkg\":\"com.example.chat\",\"ask_end\":2,\"steps\":["
           + "{\"tap_id\":\"search_button\",\"expect_id\":\"search_field\",\"why\":\"هفتح البحث\"},"
           + "{\"tap_role\":\"field\",\"tap_cell\":\"2,3\",\"expect_id\":\"name_field\",\"expect_role\":\"list\",\"why\":\"هكتب الاسم في خانة البحث\"}"
           + "]}";
@@ -59,8 +59,27 @@ public class RoutePlanTest {
                 p != null && has(p.describeForScreenHtml(null), "<small>(field@2,3)</small>"));
         // a role alone is on almost every screen, so it cannot be what a step promises
         ok("a role-only expectation is refused", RoutePlan.parse(
-                "{\"pkg\":\"com.example.chat\",\"steps\":[{\"tap_id\":\"a\",\"expect_role\":\"list\",\"why\":\"خطوة\"}]}") == null);
+                "{\"pkg\":\"com.example.chat\",\"ask_end\":1,\"steps\":[{\"tap_id\":\"a\",\"expect_role\":\"list\",\"why\":\"خطوة\"}]}") == null);
         ok("the encoding keeps the expectation", p != null && has(p.encode(), "id=search_field"));
+
+        // ---- the ask ends where his sentence ends: a step past it is a question, never a tap ----
+        RoutePlan three = RoutePlan.parse("{\"pkg\":\"com.example.chat\",\"ask_end\":2,\"steps\":["
+                + "{\"tap_id\":\"open\",\"expect_id\":\"chat\",\"why\":\"هفتح الشات\"},"
+                + "{\"tap_id\":\"samer\",\"expect_id\":\"thread\",\"why\":\"هفتح شات سمر\"},"
+                + "{\"tap_id\":\"send\",\"expect_id\":\"sent\",\"why\":\"هبعت رسالة\"}]}");
+        ok("a plan with a boundary parses", three != null);
+        ok("only the ask is shown", three != null && three.shown() == 2);
+        ok("and only the ask is inside it", three != null && three.withinAsk(1) && !three.withinAsk(2));
+        ok("the step past the end is offered as a question", three != null
+                && three.nextOffer().indexOf("هبعت رسالة") >= 0 && three.nextOffer().indexOf("؟") >= 0);
+        ok("a plan that does not say where the ask ends is refused", RoutePlan.parse(
+                "{\"pkg\":\"com.example.chat\",\"steps\":[{\"tap_id\":\"a\",\"expect_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
+        ok("a boundary of zero is refused", RoutePlan.parse(
+                "{\"pkg\":\"com.example.chat\",\"ask_end\":0,\"steps\":[{\"tap_id\":\"a\",\"expect_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
+        ok("a boundary past the last step is refused", RoutePlan.parse(
+                "{\"pkg\":\"com.example.chat\",\"ask_end\":2,\"steps\":[{\"tap_id\":\"a\",\"expect_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
+        ok("the boundary survives the encoding", three != null
+                && RoutePlan.decode(three.encode()) != null && RoutePlan.decode(three.encode()).askEnd == 2);
 
         // ---- the encoded form comes back whole, so a confirmation screen can carry it ----
         RoutePlan back = RoutePlan.decode(p == null ? "" : p.encode());
@@ -74,17 +93,17 @@ public class RoutePlanTest {
 
         // ---- a malformed plan does not exist ----
         ok("no expectation is not a plan", RoutePlan.parse(
-                "{\"pkg\":\"com.example.chat\",\"steps\":[{\"tap_id\":\"a\",\"why\":\"خطوة\"}]}") == null);
+                "{\"pkg\":\"com.example.chat\",\"ask_end\":1,\"steps\":[{\"tap_id\":\"a\",\"why\":\"خطوة\"}]}") == null);
         ok("no tap target is not a plan", RoutePlan.parse(
-                "{\"pkg\":\"com.example.chat\",\"steps\":[{\"expect_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
+                "{\"pkg\":\"com.example.chat\",\"ask_end\":1,\"steps\":[{\"expect_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
         ok("a tap by role without a cell is not a plan", RoutePlan.parse(
-                "{\"pkg\":\"com.example.chat\",\"steps\":[{\"tap_role\":\"field\",\"expect_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
+                "{\"pkg\":\"com.example.chat\",\"ask_end\":1,\"steps\":[{\"tap_role\":\"field\",\"expect_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
         ok("a cell outside the grid is not a plan", RoutePlan.parse(
-                "{\"pkg\":\"com.example.chat\",\"steps\":[{\"tap_role\":\"field\",\"tap_cell\":\"9,9\",\"expect_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
+                "{\"pkg\":\"com.example.chat\",\"ask_end\":1,\"steps\":[{\"tap_role\":\"field\",\"tap_cell\":\"9,9\",\"expect_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
         ok("a step with no why is not a plan", RoutePlan.parse(
                 "{\"pkg\":\"com.example.chat\",\"steps\":[{\"tap_id\":\"a\",\"expect_id\":\"x\"}]}") == null);
         ok("a package that is not one is not a plan", RoutePlan.parse(
-                "{\"pkg\":\"chat\",\"steps\":[{\"tap_id\":\"a\",\"expect_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
+                "{\"pkg\":\"chat\",\"ask_end\":1,\"steps\":[{\"tap_id\":\"a\",\"expect_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
         ok("an empty step list is not a plan", RoutePlan.parse("{\"pkg\":\"com.example.chat\",\"steps\":[]}") == null);
         ok("broken JSON is not a plan", RoutePlan.parse("{oops") == null);
         ok("null is not a plan", RoutePlan.parse(null) == null);
@@ -93,9 +112,9 @@ public class RoutePlanTest {
 
         // ---- and a model's answer can never ask the app to remember anything ----
         ok("a plan that asks to be learned is refused", RoutePlan.parse(
-                "{\"pkg\":\"com.example.chat\",\"learn\":true,\"steps\":[{\"tap_id\":\"a\",\"expect_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
+                "{\"pkg\":\"com.example.chat\",\"ask_end\":1,\"learn\":true,\"steps\":[{\"tap_id\":\"a\",\"expect_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
         ok("a plan that carries a route state is refused", RoutePlan.parse(
-                "{\"pkg\":\"com.example.chat\",\"state\":\"trusted\",\"steps\":[{\"tap_id\":\"a\",\"expect_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
+                "{\"pkg\":\"com.example.chat\",\"ask_end\":1,\"state\":\"trusted\",\"steps\":[{\"tap_id\":\"a\",\"expect_id\":\"x\",\"why\":\"خطوة\"}]}") == null);
 
         // ---- the expectation is checked against the screen that actually arrived ----
         Expect e = Expect.of("search_field", "", "");
@@ -137,7 +156,7 @@ public class RoutePlanTest {
     }
 
     static String manySteps(int n) {
-        StringBuilder sb = new StringBuilder("{\"pkg\":\"com.example.chat\",\"steps\":[");
+        StringBuilder sb = new StringBuilder("{\"pkg\":\"com.example.chat\",\"ask_end\":1,\"steps\":[");
         for (int i = 0; i < n; i++) {
             if (i > 0) sb.append(',');
             sb.append("{\"tap_id\":\"b").append(i).append("\",\"expect_id\":\"x\",\"why\":\"خطوة\"}");
