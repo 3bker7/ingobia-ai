@@ -58,3 +58,29 @@ before with no model, and a model is needed only for a screen it has never seen.
 
 Until that lands, the honest description of the app is: one set of hands for commands under either brain, and
 tapping only with a model. The plan row says the same thing in his words.
+
+## The fix, in pieces
+
+What is already on the phone, so the local brain has something to plan from:
+
+- `Compose` holds a flow the phone has run cleanly: a confirmed route, a proved result, nothing asked or
+  corrected along the way. `ListeningService.statusResult` (ListeningService.java:869) records one as
+  `{"OPEN com.whatsapp", "TAP status", "TYPE text", "TAP send"}`. It is written and never read back.
+- `RouteState` holds, per package and goal, whether the route is PROPOSED, OBSERVED or CONFIRMED (three
+  sessions, an app update drops it back), and `RouteState.mayAct(state, userConfirmed)` already says a route
+  may act only with his press.
+- `MapBuild` and `Walk` build and use a map of a screen's labels; `Navigate.next(map, pkg, signature, wanted,
+  said)` decides the next tap from it. `Navigate`, `Paths` and `Registry` have no caller.
+
+Slice 1, the one that closes the rule: when the brain is local (his switch off, no key, or no network) and the
+goal's route is CONFIRMED with a recorded `Compose` skill, turn that skill into a `RoutePlan` by resolving each
+label through `Navigate.next` over the map, and hand it to `ConfirmRoute`. Same confirmation screen, same
+`tapIn`, same gate; the only change is who produced the steps. A goal the phone has never walked keeps
+answering «مفيش موديل متظبط», which is honest: nothing has been learned to repeat.
+
+Slice 2: when a step's label is not in the map, ask the cloud brain for that step only, and say on screen that
+the step came from the model.
+
+The test for slice 1, and the reason it is worth writing: with no model and no key, a CONFIRMED goal reaches
+the confirmation screen, and a goal that was never walked still refuses in plain words. Today the first half
+of that is false, which is the defect.
