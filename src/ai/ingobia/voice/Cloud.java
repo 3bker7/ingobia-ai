@@ -45,11 +45,7 @@ public final class Cloud {
         long t0 = System.currentTimeMillis();
         try {
             HttpURLConnection conn = open(p.chatUrl(), "POST", key, false);
-            conn.setRequestProperty("Content-Type", "application/json");
-            conn.setDoOutput(true);
-            OutputStream out = conn.getOutputStream();
-            try { out.write(Providers.chatBody(model, "قل: تمام", p.custom).getBytes("UTF-8")); }
-            finally { out.close(); }
+            writeText(conn, Providers.chatBody(model, "قل: تمام", p.custom));
             int code = conn.getResponseCode();
             String body = read(code >= 400 ? conn.getErrorStream() : conn.getInputStream());
             long ms = System.currentTimeMillis() - t0;
@@ -101,11 +97,7 @@ public final class Cloud {
         long t0 = System.currentTimeMillis();
         try {
             HttpURLConnection conn = open(p.chatUrl(), "POST", key, false);
-            conn.setRequestProperty("Content-Type", "application/json");
-            conn.setDoOutput(true);
-            OutputStream out = conn.getOutputStream();
-            try { out.write(Providers.chatBody(model, prompt, p.custom).getBytes("UTF-8")); }
-            finally { out.close(); }
+            writeText(conn, Providers.chatBody(model, prompt, p.custom));
             int code = conn.getResponseCode();
             String body = read(code >= 400 ? conn.getErrorStream() : conn.getInputStream());
             Diagnostics.add("cloud", p.id, "chat", System.currentTimeMillis() - t0, "http " + code, "");
@@ -121,6 +113,19 @@ public final class Cloud {
             Diagnostics.add("cloud", p.id, model, System.currentTimeMillis() - t0, "failed", t.getClass().getSimpleName());
             return new Result(false, "مش قادر أوصل — اتأكد من النت");
         }
+    }
+
+    /**
+     * The one place a request body leaves this app. Text JSON or nothing: there is no path here that can
+     * carry audio, an image or a video, and a body that looks like one is refused before the socket opens.
+     */
+    private static void writeText(HttpURLConnection conn, String body) throws Exception {
+        if (!Providers.isTextJson(body)) throw new IllegalArgumentException("الجسم مش نص JSON — مش هيتبعت");
+        conn.setRequestProperty("Content-Type", Providers.CONTENT_TYPE);
+        conn.setDoOutput(true);
+        OutputStream out = conn.getOutputStream();
+        try { out.write(body.getBytes("UTF-8")); }
+        finally { out.close(); }
     }
 
     private static HttpURLConnection open(String url, String method, String key, boolean geminiHeader) throws Exception {

@@ -159,6 +159,25 @@ public final class Providers {
     }
 
     /** The body for one tiny chat call. One user message, no history, nothing hidden. */
+    /** The only body this app ever sends: JSON, and only text inside it. */
+    public static final String CONTENT_TYPE = "application/json";
+
+    /**
+     * True only for a JSON object of text. Audio, images and video never leave the phone, so the sender
+     * refuses anything that looks like a payload: a base64 blob, a data: URL, a media signature, or a
+     * multipart body. This is the rule in code, not an agreement between us.
+     */
+    public static boolean isTextJson(String body) {
+        if (body == null) return false;
+        String t = body.trim();
+        if (t.length() < 2 || t.charAt(0) != '{' || t.charAt(t.length() - 1) != '}') return false;
+        String[] refused = {"data:", "base64", "/9j/", "iVBORw0KGgo", "RIFF", "OggS", "ID3", "#!AMR",
+                "multipart", "boundary=", "audio/", "image/", "video/", "application/octet-stream"};
+        String low = t.toLowerCase();
+        for (int i = 0; i < refused.length; i++) if (low.indexOf(refused[i].toLowerCase()) >= 0) return false;
+        return true;
+    }
+
     public static String chatBody(String model, String prompt) {
         return chatBody(model, prompt, false);
     }
