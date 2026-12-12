@@ -29,6 +29,9 @@ change, not later.
 | [LEARNING-LOOP-2026-12-12.md](LEARNING-LOOP-2026-12-12.md) | The learning loop: what a change is allowed to move, and the three first changes in order. |
 | [CYCLES.md](CYCLES.md) | Every change with the number it had to move, before and after, starting from the measured baseline of 2026-12-12. |
 | [FLOW-NOTES-2026-12-12.md](FLOW-NOTES-2026-12-12.md) | The flow notes: how the app finds its way on a screen it has never seen, and the rules a note may not break. |
+| [DEVICE-CHECKS.md](DEVICE-CHECKS.md) | The working list: 32 checks in four groups, with what each asserts, what to feed it, and what passing and failing look like. S1-S9 run today with no device. |
+| [ROUTES-UNVERIFIED-2026-12-12.md](ROUTES-UNVERIFIED-2026-12-12.md) | Candidate routes from the model agent, all marked unverified: a candidate becomes a stored route only after a run whose every expectation was met. |
+| [UI-GRAMMAR-2026-12-12.md](UI-GRAMMAR-2026-12-12.md) | The screen design: fifteen elements with what each affords and never does, the composition rules, the eight-step reasoning from a screen to one action, and the act/ask/refuse conditions. |
 | [AGENT-REPORT-AR.md](AGENT-REPORT-AR.md) | The build history in Arabic, written for the owner. |
 | [FAILURE-MODES-AR.md](FAILURE-MODES-AR.md) | How each part of the app can fail, in Arabic. |
 | [GRAMMAR-MEASUREMENT-AR.md](GRAMMAR-MEASUREMENT-AR.md) | What the grammar parser was measured on, in Arabic. |
