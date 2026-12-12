@@ -81,10 +81,25 @@ public class WhatsAppStatusService extends AccessibilityService {
      * silent restart loop.
      */
     private void noticeStopped(long now) {
+        String text = Alive.stopSentence(now);
+        // when this phone's own battery management is the likely killer, say so and give the path
+        String skin = OemPath.skin(Build.MANUFACTURER, Build.BRAND);
+        if (skin.length() > 0) text = text + "\n" + Alive.batterySentence(Dicts.get(this), skin, "إنجوبيا AI", now);
+        // the notification is one way to say it, not the only one
+        if (!sayStopped(text)) toastStopped(text);
+    }
+
+    /**
+     * The notification and nothing else inside the catch: a phone that refuses to show it (a newer
+     * Android where the notification permission was never given) must not also lose the sentence.
+     * True only when the phone accepted it.
+     */
+    private boolean sayStopped(String text) {
         try {
             android.app.NotificationManager nm =
                     (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            if (nm == null) return;
+            if (nm == null) return false;
+            if (Build.VERSION.SDK_INT >= 24 && !nm.areNotificationsEnabled()) return false;
             String channel = "ingobia_alive";
             if (Build.VERSION.SDK_INT >= 26) {
                 android.app.NotificationChannel ch = new android.app.NotificationChannel(
@@ -95,10 +110,6 @@ public class WhatsAppStatusService extends AccessibilityService {
             open.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             android.app.PendingIntent pi = android.app.PendingIntent.getActivity(this, 71, open,
                     android.app.PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0));
-            String text = Alive.stopSentence(now);
-            // when this phone's own battery management is the likely killer, say so and give the path
-            String skin = OemPath.skin(Build.MANUFACTURER, Build.BRAND);
-            if (skin.length() > 0) text = text + "\n" + Alive.batterySentence(Dicts.get(this), skin, "إنجوبيا AI", now);
             android.app.Notification.Builder b = Build.VERSION.SDK_INT >= 26
                     ? new android.app.Notification.Builder(this, channel)
                     : new android.app.Notification.Builder(this);
@@ -110,6 +121,23 @@ public class WhatsAppStatusService extends AccessibilityService {
                     .setAutoCancel(true)
                     .setOngoing(false);
             nm.notify(4212, b.build());
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /** The fallback that needs no permission: the same sentence in front of his eyes. */
+    private void toastStopped(final String text) {
+        try {
+            new Handler(Looper.getMainLooper()).post(new Runnable() {
+                public void run() {
+                    try {
+                        android.widget.Toast.makeText(WhatsAppStatusService.this, text,
+                                android.widget.Toast.LENGTH_LONG).show();
+                    } catch (Throwable ignored) { }
+                }
+            });
         } catch (Throwable ignored) { }
     }
 
