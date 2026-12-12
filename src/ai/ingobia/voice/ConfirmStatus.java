@@ -100,7 +100,13 @@ public class ConfirmStatus extends Activity {
         yes.setPadding(dp(16), dp(18), dp(16), dp(18));
         yes.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                if (posted) return;              // a fast double tap must not publish twice
+                // a fast double tap must not publish twice, and neither must a screen that is closing: the
+                // token already stopped a recreated screen, this stops one on its way out
+                boolean gone = android.os.Build.VERSION.SDK_INT >= 17 && isDestroyed();
+                if (!Guards.mayAct(isFinishing(), gone, posted)) {
+                    SafeLog.add("WA", "STATUS", "NOT_ACTED");
+                    return;
+                }
                 posted = true;
                 handler.removeCallbacksAndMessages(null);
                 WhatsAppStatusService service = WhatsAppStatusService.instance();

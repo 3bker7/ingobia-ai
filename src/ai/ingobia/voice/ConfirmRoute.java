@@ -123,7 +123,12 @@ public class ConfirmRoute extends Activity {
         go.setBackground(box(Color.parseColor("#1E7B3C"), 16));
         go.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                if (ran) return;
+                // the token stopped a recreated screen; this stops a screen that is on its way out
+                boolean gone = android.os.Build.VERSION.SDK_INT >= 17 && isDestroyed();
+                if (!Guards.mayAct(isFinishing(), gone, ran)) {
+                    SafeLog.add("ROUTE", "NOT_RUN", Guards.whyNot(isFinishing(), gone, ran));
+                    return;
+                }
                 ran = true;
                 go.setEnabled(false);
                 go.setText("بينفذ…");

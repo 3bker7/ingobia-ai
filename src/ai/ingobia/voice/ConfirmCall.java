@@ -29,6 +29,8 @@ public class ConfirmCall extends Activity {
     private String number = "";
     private String who = "";
     private boolean dialled;
+    /** True while the dial permission dialog is up: the screen must not close itself under the dialog. */
+    private boolean asking;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -57,7 +59,7 @@ public class ConfirmCall extends Activity {
         Speak.say(this, "هتتكلم مع " + name + "؟");
         handler.postDelayed(new Runnable() {
             public void run() {
-                if (!dialled) finish();
+                if (!dialled && !asking) finish();
             }
         }, AUTO_CLOSE_MS);
     }
@@ -136,8 +138,14 @@ public class ConfirmCall extends Activity {
         return root;
     }
 
+    /** The one place that decides whether this screen may still act. */
+    private boolean mayAct() {
+        boolean gone = android.os.Build.VERSION.SDK_INT >= 17 && isDestroyed();
+        return Guards.mayAct(isFinishing(), gone, dialled);
+    }
+
     private void dial() {
-        if (dialled) return;
+        if (!mayAct()) { SafeLog.add("CALL", "NOT_ACTED", Guards.whyNot(isFinishing(), false, dialled)); return; }
         // pre-flight: the permissions a call needs are read from the system now, and a missing one is said
         // before the dial rather than reported afterwards as a generic failure
         java.util.List<String> missing = PermsCheck.missing(this, "call");
@@ -150,6 +158,7 @@ public class ConfirmCall extends Activity {
             return;
         }
         if (checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
+            asking = true;
             requestPermissions(new String[]{Manifest.permission.CALL_PHONE}, REQ_CALL);
             return;
         }
@@ -159,6 +168,9 @@ public class ConfirmCall extends Activity {
     @Override public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
         super.onRequestPermissionsResult(req, perms, res);
         if (req == REQ_CALL) {
+            asking = false;
+            // the answer can arrive after the screen has closed itself: it must not dial from there
+            if (!mayAct()) { SafeLog.add("CALL", "NOT_ACTED", "late"); finish(); return; }
             if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) doDial();
             else {
                 Notice.failed("من غير اذن الاتصال مش هعرف اتصل");
@@ -169,6 +181,7 @@ public class ConfirmCall extends Activity {
     }
 
     private void doDial() {
+        if (!mayAct()) { SafeLog.add("CALL", "NOT_ACTED", Guards.whyNot(isFinishing(), false, dialled)); return; }
         dialled = true;
         handler.removeCallbacksAndMessages(null);
         try {
