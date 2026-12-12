@@ -57,11 +57,20 @@ public class SecScanTest {
         // can do and that the text he reads in Android settings says the same thing.
         ok("the accessibility config declares it can read the screen",
                 cfg.indexOf("canRetrieveWindowContent=\"true\"") >= 0);
-        ok("and that it can perform gestures, which a general tap needs",
-                cfg.indexOf("canPerformGestures=\"true\"") >= 0);
+        // the gesture driver (Live) has no callers, so the permission behind it is gone until it is wired and
+        // its own two holes are fixed: no permission is declared for something nothing uses
+        ok("no gesture permission is declared while nothing uses it",
+                cfg.indexOf("canPerformGestures") < 0);
+        String live = read("src/ai/ingobia/voice/Live.java");
+        ok("the gesture code is still there, dormant", live.indexOf("static void tap(") > 0);
         String desc = read("res/values/strings.xml");
-        ok("the permission text says it can act in any app",
-                desc.indexOf("\u0623\u064a \u062a\u0637\u0628\u064a\u0642") >= 0);
+        // the text says what the code does, not more: it reads WhatsApp's screen and acts there, and it reads
+        // the screen in front only while it is learning a route
+        ok("the permission text names WhatsApp as where it acts",
+                desc.indexOf("\u0648\u0627\u062a\u0633\u0627\u0628") >= 0);
+        ok("and says the wider reading is the learning case",
+                desc.indexOf("\u0628\u064a\u062a\u0639\u0644\u0645") >= 0);
+        ok("it no longer claims to act in any app", desc.indexOf("\u0623\u064a \u062a\u0637\u0628\u064a\u0642") < 0);
         ok("and that nothing happens without his confirmation",
                 desc.indexOf("\u0644\u0645\u0627 \u062a\u0623\u0643\u062f\u0647") >= 0);
         ok("window content is still readable, which the routes need",

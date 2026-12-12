@@ -144,3 +144,28 @@ service can see is not a licence to act anywhere silently.
 gone because it no longer describes the product. It now asserts the honest properties instead: the config declares
 screen reading and gesture performance, and the permission text says both that it can act in any app and that
 nothing happens without his confirmation.
+
+## Second change made after this audit, 12 December 2026: the gesture permission removed, the text corrected
+
+This section is ours, added after the audit above and after the first post-audit section. Nothing in the audit
+itself has been edited.
+
+**What changed.** `res/xml/accessibility_service_config.xml` no longer declares `android:canPerformGestures`. The
+code that would use it, `Live.read`, `Live.tap` and `Live.click`, has no callers, and it is not ready to be wired:
+`Live.read` trusts the caller's expected package instead of reading the one in front, and `Live.tap` dispatches a
+gesture at raw coordinates with no package check at all. A permission declared for code nothing calls is a
+permission promised for nothing.
+
+**The permission text, corrected.** It said the service can act in any app. The code does not do that: the service
+reads and acts on WhatsApp's screen, and reads the screen in front only while it is learning a route. The text now
+says exactly that, and still says nothing happens without his confirmation. A permission screen that promises more
+than the code does is the same defect as an audit that stops matching the code.
+
+**What is pinned now.** `test/SecScanTest.java` asserts that no gesture permission is declared while nothing uses
+it, that the dormant gesture code is still present (so removing it is a decision, not an accident), that the
+permission text names WhatsApp, that the wider reading is described as the learning case, and that the old "any
+app" claim is gone.
+
+**What must happen before the gesture permission comes back.** Wire the driver to a real caller, make `Live.read`
+read the foreground package rather than trust the caller, give `Live.tap` a foreground-package check, and put both
+behind the same `RouteTap` gate the node taps already pass.
