@@ -169,6 +169,27 @@ public class WhatsAppStatusService extends AccessibilityService {
     /** The one send for this confirmation. See SendOnce: a second press finds this, not a second send. */
     private SendOnce sendOnce;
 
+    /** What the loop saw last, and for how many looks it has seen nothing new (Pace). */
+    private String paceSig = "";
+    private int paceStill = 0;
+
+    /**
+     * How long to wait before looking at the screen again: almost nothing when the step moved, the loop's old
+     * 800 ms only when nothing has changed for several looks. This is where the seconds were going.
+     */
+    private long pace(String sig) {
+        boolean changed = sig != null && !sig.equals(paceSig);
+        if (changed) {
+            paceSig = sig;
+            paceStill = 0;
+        } else {
+            paceStill++;
+        }
+        long d = Pace.next(changed, paceStill);
+        if (changed && paceStill == 0 && d == Pace.CHANGED) SafeLog.add("PACE", "MOVED", String.valueOf(d));
+        return d;
+    }
+
     private static final String PREF_SEND_KEY = "send_once_key";
     private static final String PREF_SEND_STATE = "send_once_state";
 
@@ -514,7 +535,7 @@ public class WhatsAppStatusService extends AccessibilityService {
     private void stepMessage() {
         try {
             AccessibilityNodeInfo root = getRootInActiveWindow();
-            if (root == null) { busy = false; handler.postDelayed(tick, 500); return; }
+            if (root == null) { busy = false; handler.postDelayed(tick, pace("noscreen")); return; }
             // per-step verification: the expected package, the expected screen, and a field that belongs to it
             String pkg = root.getPackageName() == null ? "" : root.getPackageName().toString();
             if (!pkg.startsWith("com.whatsapp")) {
@@ -524,14 +545,14 @@ public class WhatsAppStatusService extends AccessibilityService {
                     note("فتحت واتساب");
                 }
                 busy = false;
-                handler.postDelayed(tick, 700);
+                handler.postDelayed(tick, pace("launch:" + launched));
                 return;
             }
             if (!launched) {
                 launched = true;
                 if (chatNumber.length() > 0) Wa.openChat(this, chatNumber, "");
                 busy = false;
-                handler.postDelayed(tick, 900);
+                handler.postDelayed(tick, pace("launched:" + launched));
                 return;
             }
             AccessibilityNodeInfo field = findEditText(root);
@@ -549,7 +570,7 @@ public class WhatsAppStatusService extends AccessibilityService {
                     return;
                 }
                 busy = false;
-                handler.postDelayed(tick, 500);
+                handler.postDelayed(tick, pace("after:" + sent));
                 return;
             }
             if (field != null && !typed) {
@@ -579,7 +600,7 @@ public class WhatsAppStatusService extends AccessibilityService {
                 }
                 if (setText(field, body)) { typed = true; note("كتبت الرسالة"); }
                 busy = false;
-                handler.postDelayed(tick, 600);
+                handler.postDelayed(tick, pace("typed:" + typed));
                 return;
             }
             if (field != null && typed) {
@@ -609,7 +630,7 @@ public class WhatsAppStatusService extends AccessibilityService {
                     return;
                 }
                 busy = false;
-                handler.postDelayed(tick, 600);
+                handler.postDelayed(tick, pace("sendbtn:" + typed));
                 return;
             }
             if (typed) {
@@ -618,7 +639,7 @@ public class WhatsAppStatusService extends AccessibilityService {
                 return;
             }
             busy = false;
-            handler.postDelayed(tick, 500);
+            handler.postDelayed(tick, pace("idle:" + typed + sent));
         } catch (Throwable t) {
             finish(false, "TYPED");
         }
