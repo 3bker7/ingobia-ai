@@ -205,6 +205,34 @@ public class ReviewTest {
         ok("S16 an app the phone does not have is not named", keyBody.indexOf("return \"\";") >= 0
                 && keyBody.indexOf("onPhone.get(i).pkg)) return a.key;") >= 0);
 
+        // ---- the sentence and the target must share a word, or the step is refused ----
+        ok("a sentence and a label that share a word agree", RoutePlan.agrees("هفتح البحث", "بحث"));
+        ok("a longer label and a shorter sentence still agree",
+                RoutePlan.agrees("هكتب الاسم في خانة البحث", "خانة البحث"));
+        ok("a sentence that names the wrong control does not agree",
+                !RoutePlan.agrees("هفتح البحث", "إرسال"));
+        ok("a label with nothing to compare against passes", RoutePlan.agrees("هفتح البحث", ""));
+        ok("a sentence that names no control passes", RoutePlan.agrees("", "إرسال"));
+        RoutePlan two = RoutePlan.parse("{\"pkg\":\"com.app\",\"steps\":["
+                + "{\"tap_id\":\"search_button\",\"expect_id\":\"x\",\"why\":\"هفتح البحث\"},"
+                + "{\"tap_id\":\"send\",\"expect_id\":\"y\",\"why\":\"هفتح البحث\"}]}");
+        ok("the disagreeing step is found", two != null && two.disagreement(new String[]{"بحث", "إرسال"}) == 1);
+        ok("a matching pair passes", two != null && two.disagreement(new String[]{"بحث", "بحث"}) < 0);
+        ok("the refusal says which step and that nothing runs",
+                RoutePlan.mismatchSaid(1).indexOf("الخطوة ٢") >= 0
+                        && RoutePlan.mismatchSaid(1).indexOf("مش هنفذ") >= 0);
+
+        // ---- the pack must not demand space the phone never needs at once ----
+        long zip = ai.ingobia.voice.PackRules.ZIP_BYTES;
+        long unpacked = ai.ingobia.voice.PackRules.UNPACKED_BYTES;
+        ok("the pack needs room for the zip and the unpacked model",
+                ai.ingobia.voice.PackRules.neededBytes() >= zip + unpacked);
+        ok("and not for the parts on top of them",
+                ai.ingobia.voice.PackRules.neededBytes() < zip * 2 + unpacked);
+        ok("the refusal names the number it means",
+                ai.ingobia.voice.PackRules.MSG_NO_SPACE.indexOf(
+                        String.valueOf(ai.ingobia.voice.PackRules.neededBytes() / (1024L * 1024L))) >= 0);
+
         System.out.println("ReviewTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

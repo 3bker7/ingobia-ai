@@ -114,7 +114,9 @@ public final class VoskPack {
                 catch (Throwable e) {
                     String m = e.getMessage();
                     log(c, "الحزمة وقفت: " + e.getClass().getSimpleName() + (m == null ? "" : " — " + m));
-                    done(p, false, "الحزمة مش نزلت — جرّب تاني");
+                    // the download resumes from whatever is already on disk, so a stop in the middle costs
+                    // him the press, not the 30.7 MB
+                    done(p, false, "الحزمة وقفت في النص — جرّب تكمّل، التنزيل بيكمّل من نفس المكان");
                 }
             }
         });

@@ -223,6 +223,67 @@ public final class RoutePlan {
         return sb.toString();
     }
 
+    /** The words that carry no meaning of their own in a sentence about pressing something. */
+    static final String[] EMPTY_WORDS = {"هفتح", "هكتب", "هيدوس", "دوس", "اضغط", "هضغط", "على", "في", "من",
+            "الى", "عن", "ان", "هو", "هي", "اللي", "ال", "ثم", "بعد", "بعدين", "وبعد", "او", "و"};
+
+    /**
+     * Whether a step's own sentence and the label of the control it will press have a word in common.
+     *
+     * This is deliberately dumb: no meaning, no synonyms, no model. It is here because the sentence is the
+     * model's words and the label is his screen's, and nothing else compared them: a plan that says «هفتح
+     * البحث» while it presses «إرسال» reads as one thing and does another. A plain overlap can only ever
+     * refuse a step, never allow one it would have refused before, so a wrong refusal costs him a retry and
+     * a wrong press costs him his trust.
+     */
+    public static boolean agrees(String why, String label) {
+        String[] l = tokens(label);
+        if (l.length == 0) return true;                    // nothing to compare: the caller shows the kind
+        String[] w = tokens(why);
+        if (w.length == 0) return true;                    // his sentence named no control at all
+        for (int i = 0; i < w.length; i++) {
+            for (int j = 0; j < l.length; j++) {
+                if (w[i].equals(l[j])) return true;
+                // a label is often one word inside a longer sentence word, or the other way round
+                if (w[i].length() >= 4 && (l[j].indexOf(w[i]) >= 0 || w[i].indexOf(l[j]) >= 0)) return true;
+            }
+        }
+        return false;
+    }
+
+    /** The words of a line that could name something, normalised the way the rest of the app compares. */
+    static String[] tokens(String s) {
+        if (s == null) return new String[0];
+        String n = NameSlot.norm(Normalize.of(s)).toLowerCase(java.util.Locale.ROOT);
+        String[] parts = n.split("[^\\p{L}\\p{N}]+");
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        for (int i = 0; i < parts.length; i++) {
+            String p = parts[i].trim();
+            if (p.length() < 2) continue;
+            boolean empty = false;
+            for (int j = 0; j < EMPTY_WORDS.length; j++) {
+                if (p.equals(NameSlot.norm(Normalize.of(EMPTY_WORDS[j])).toLowerCase(java.util.Locale.ROOT))) empty = true;
+            }
+            if (!empty) out.add(p);
+        }
+        return out.toArray(new String[0]);
+    }
+
+    /** The first step whose sentence and target share no word, or -1. */
+    public int disagreement(String[] labels) {
+        for (int i = 0; i < steps.size(); i++) {
+            String label = labels != null && i < labels.length ? labels[i] : "";
+            if (!agrees(steps.get(i).why, label)) return i;
+        }
+        return -1;
+    }
+
+    /** What he is told when a step's sentence and its target do not match. */
+    public static String mismatchSaid(int step) {
+        return "الخطوة " + Calc.toArabicDigits(String.valueOf(step + 1))
+                + ": الجملة اللي فيها مش زي الزرار اللي هيدوس عليه — مش هنفذ حاجة";
+    }
+
     /** Enough for a sentence a model wrote: no markup of its own reaches the screen. */
     static String escape(String s) {
         if (s == null) return "";

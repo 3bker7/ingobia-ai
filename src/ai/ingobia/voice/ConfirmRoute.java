@@ -33,6 +33,7 @@ public class ConfirmRoute extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean ran;
     private TextView status;
+    private TextView goButton;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -90,12 +91,27 @@ public class ConfirmRoute extends Activity {
                             body.setText(android.text.Html.fromHtml(plan.describeForScreenHtml(labels),
                                     android.text.Html.FROM_HTML_MODE_LEGACY));
                         } catch (Throwable ignored) { }
+                        // the sentence is the model's and the label is his screen's: when the two share no
+                        // word, the step is refused rather than run, and the button goes away with it
+                        int bad = plan.disagreement(labels);
+                        if (bad >= 0) {
+                            String said = RoutePlan.mismatchSaid(bad);
+                            if (status != null) status.setText(said);
+                            if (goButton != null) {
+                                goButton.setText("مش هينفع");
+                                goButton.setEnabled(false);
+                                goButton.setBackgroundColor(Color.parseColor("#8A8271"));
+                            }
+                            Notice.failed(said);
+                            Speak.say(ConfirmRoute.this, said);
+                        }
                     }
                 });
             }
         }).start();
 
         final TextView go = new TextView(this);
+        goButton = go;
         go.setText("نفّذ");
         go.setTextColor(Color.WHITE);
         go.setTextSize(26);

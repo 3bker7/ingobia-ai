@@ -76,7 +76,12 @@ public final class FirstRun {
 
     /** How big, that it is one time, and what changes after it. Empty when the block must not show. */
     public static String packLine(int speechKind, boolean packReady) {
-        if (!packFirst(speechKind, packReady, true)) return "";
+        return packLine(speechKind, packReady, true);
+    }
+
+    /** The same, for a caller that knows whether this phone's engine can load the pack at all. */
+    public static String packLine(int speechKind, boolean packReady, boolean engineFits) {
+        if (!packFirst(speechKind, packReady, engineFits)) return "";
         return "30.7 ميجا، مرة واحدة بس، وبتفضل مع تحديثات البرنامج. بعدها البرنامج بيسمعك من غير نت،"
                 + " والفهم بيشتغل ونت مقفول — من غيرها السماع على تليفونك مش مضمون.";
     }

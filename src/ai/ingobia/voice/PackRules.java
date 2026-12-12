@@ -31,7 +31,14 @@ public final class PackRules {
     private PackRules() { }
 
     /** Parts, the joined file and the unpacked model all exist at the same time, so this is the peak. */
-    public static long neededBytes() { return ZIP_BYTES * 2L + UNPACKED_BYTES; }
+    /**
+     * The room the download needs at its worst moment. The parts and the joined file are never both whole:
+     * each part is deleted as it goes into the zip, so during the join the two together stay at one zip's
+     * worth, and the peak is the zip plus the unpacked model. Counting the parts twice demanded 104 MB more
+     * than the phone actually needs, and on a phone with a few hundred free that is the difference between
+     * downloading and being refused.
+     */
+    public static long neededBytes() { return ZIP_BYTES + UNPACKED_BYTES + 32L * 1024L * 1024L; }
 
     /** An unknown size (the phone would not say) is not treated as a failure. */
     public static boolean enoughSpace(long freeBytes) { return freeBytes < 0 || freeBytes >= neededBytes(); }
