@@ -245,6 +245,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             String cmp = Timing.line();
             if (cmp.length() > 0) { Trail.add(this, cmp); SafeLog.add("ENGINE", Timing.code()); }
         }
+        // the ethical layer is the first thing a sentence meets: before the gate, before any model, before
+        // anything is parsed. It is compiled in and nothing can move it.
+        Ethics.Verdict moral = Ethics.check(heard);
+        if (moral.refused) {
+            Trail.add(this, "الأخلاق: " + moral.code + " — مش هعملها");
+            SafeLog.add("ETHICS", moral.code);
+            setNote(moral.said);
+            Notice.result(moral.said);
+            Speak.say(this, moral.said);
+            scheduleRetry(400);
+            return;
+        }
         // the same gate the home screen uses: our own session, our silence, not our own words
         int gateCode = Gate.check(sessionAtStart, engine.session(), SpeechGate.muted(), heard);
         if (gateCode != Gate.OK) {
@@ -362,15 +374,57 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 scheduleRetry(300);
                 return;
             }
+            // the corrector, when it is on, may only make a sentence better: a change that does not add a
+            // word the corpus knows is logged and thrown away, so both readings are measurable
+            String heardText = said;
+            Corrector cor = corrector();
+            if (cor != null) {
+                try {
+                    String fixed = cor.correct(said);
+                    if (fixed != null && fixed.length() > 0 && !fixed.equals(said)) {
+                        if (better(cor, said, fixed)) {
+                            heardText = fixed;
+                            Trail.add(this, "المصحح: «" + said + "» → «" + fixed + "»");
+                            SafeLog.add("CORRECT", "USED");
+                        } else {
+                            Trail.add(this, "المصحح: سيبته زي ما هو («" + said + "» → «" + fixed + "»)");
+                            SafeLog.add("CORRECT", "KEPT");
+                        }
+                    }
+                } catch (Throwable ignored) { }
+            }
             // the local model is asked here and only here: the parser has already said it does not understand
             Command fromModel = null;
             Assist.Reply answer = null;
             try {
-                IntentModel.Guess g = model().classify(said);
+                long tClass = System.currentTimeMillis();
+                IntentModel.Guess g = model().classify(heardText);
+                long took = System.currentTimeMillis() - tClass;
+                // which path read this sentence, how long it took and what the trained model would have
+                // said: the one line that turns his own sentences into a threshold
+                Understanding.Trained tr = trained();
+                boolean trReady = tr != null && tr.ready();
+                Understanding.Guess tg = trReady ? tr.guess(heardText) : null;
+                // a low score that is not empty is not a refusal: it is a question, and he answers it by
+                // saying the sentence again
+                if (trainedOn() && tg != null && tg.score >= Understanding.ASK_MIN
+                        && tg.score < Understanding.THRESHOLD && !hot()) {
+                    Trail.add(this, "المسار: سؤال (" + Math.round(tg.score * 100) + "%)");
+                    SafeLog.add("PATH", "ASK", Math.round(tg.score * 100) + "PCT");
+                    setNote(Understanding.ASK);
+                    Notice.result(Understanding.ASK);
+                    Speak.say(this, Understanding.ASK);
+                    busy = false;
+                    scheduleRetry(300);
+                    return;
+                }
+                Understanding.Decision ud = Understanding.decide(trainedOn(), trReady, tg, took, hot());
+                Trail.add(this, ud.line() + " — الواجهة كلها " + (System.currentTimeMillis() - tText) + " مللي");
+                SafeLog.add("PATH", ud.model() ? "MODEL" : ud.code, took + "MS");
                 if (modelLive()) {
                     if (g.sure()) {
-                        fromModel = IntentRoute.from(g.intent, said);
-                        if (fromModel == null) answer = Assist.decide(g.intent, said, System.currentTimeMillis());
+                        fromModel = IntentRoute.from(g.intent, heardText);
+                        if (fromModel == null) answer = Assist.decide(g.intent, heardText, System.currentTimeMillis());
                         Trail.add(ListeningService.this, "الموديل المحلي: " + g.intent + " (" + Math.round(g.score * 100) + "%)");
                         SafeLog.add("MODEL", g.intent, Math.round(g.score * 100) + "PCT");
                     } else {
@@ -824,6 +878,122 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     /** Off by default: the model predicts, the parser decides, and the log carries both. */
     private boolean modelLive() {
         return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("model_live", false);
+    }
+
+    /**
+     * The trained path, off by default and empty until a model file is loaded. It is asked first when it is
+     * on, and the rules answer whenever it is off, not loaded, hot, slow or unsure - see Understanding.
+     */
+    private Understanding.Trained trainedModel;
+    private boolean trainedLoaded;
+
+    /**
+     * The trained classifier, loaded once from the copy in the app's own files. The model agent's own class
+     * does the work; this only hands it a path and turns its score into a probability.
+     */
+    private Understanding.Trained trained() {
+        if (trainedLoaded) return trainedModel == null ? Understanding.NONE : trainedModel;
+        trainedLoaded = true;
+        try {
+            java.io.File f = asset("model.bin", 596095L);
+            trainedModel = f == null ? null : new TrainedPath(IngobiaModel.load(f.getAbsolutePath()));
+        } catch (Throwable t) {
+            Trail.add(this, "الموديل مش متحمّل: " + t.getClass().getSimpleName());
+            trainedModel = null;
+        }
+        return trainedModel == null ? Understanding.NONE : trainedModel;
+    }
+
+    /** The corrector, behind its own switch and inert while its two files are missing. */
+    private Corrector corrector;
+    private boolean correctorLoaded;
+
+    private boolean correctOn() {
+        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("correct_on", false);
+    }
+
+    private Corrector corrector() {
+        if (correctorLoaded) return corrector;
+        correctorLoaded = true;
+        if (!correctOn()) return null;
+        try {
+            java.io.File lex = asset("lexicon-words.tsv", 216097L);
+            java.io.File big = asset("bigrams.tsv", 311795L);
+            if (lex == null || big == null) return null;
+            Corrector c = Corrector.load(lex.getAbsolutePath(), big.getAbsolutePath());
+            c.device = deviceWords();
+            corrector = c;
+        } catch (Throwable t) {
+            Trail.add(this, "المصحح مش متحمّل: " + t.getClass().getSimpleName());
+            corrector = null;
+        }
+        return corrector;
+    }
+
+    /** His app labels and contact names, read on the phone: what the corrector must never touch. */
+    private DeviceWords deviceWords() {
+        DeviceWords dw = new DeviceWords();
+        try {
+            java.util.List<String> names = new java.util.ArrayList<String>();
+            android.content.pm.PackageManager pm = getPackageManager();
+            java.util.List<android.content.pm.ApplicationInfo> apps = pm.getInstalledApplications(0);
+            for (int i = 0; i < apps.size() && i < 200; i++) {
+                CharSequence l = pm.getApplicationLabel(apps.get(i));
+                if (l != null) names.add(l.toString());
+            }
+            try {
+                java.util.List<Contacts.P> people = Contacts.all(this);
+                for (int i = 0; i < people.size() && i < 1000; i++) names.add(people.get(i).name);
+            } catch (Throwable ignored) { }
+            dw.addAll(names);
+        } catch (Throwable ignored) { }
+        return dw;
+    }
+
+    /** True when the corrected sentence knows more words of the corpus than what he said did. */
+    private static boolean better(Corrector cor, String before, String after) {
+        return known(cor, after) > known(cor, before);
+    }
+
+    private static int known(Corrector cor, String sentence) {
+        int n = 0;
+        String[] toks = IngobiaModel.norm(sentence).split(" ");
+        for (int i = 0; i < toks.length; i++) if (toks[i].length() > 0 && cor.count(toks[i]) >= 3) n++;
+        return n;
+    }
+
+    /** The asset, copied once into the app's own files so the classifier can open it by path. */
+    private java.io.File asset(String name, long bytes) {
+        try {
+            java.io.File f = new java.io.File(getFilesDir(), name);
+            if (f.isFile() && (bytes <= 0 || f.length() == bytes)) return f;
+            java.io.InputStream in = getAssets().open(name);
+            java.io.OutputStream out = new java.io.FileOutputStream(f);
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            in.close();
+            out.close();
+            return f;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private boolean trainedOn() {
+        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean(Understanding.PREF, false);
+    }
+
+    /** True when the phone reports a severe thermal state: a trained path stays out of the way then. */
+    private boolean hot() {
+        try {
+            if (android.os.Build.VERSION.SDK_INT < 29) return false;
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            if (pm == null) return false;
+            return pm.getCurrentThermalStatus() >= android.os.PowerManager.THERMAL_STATUS_SEVERE;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private void run(final Command c) {

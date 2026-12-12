@@ -1,0 +1,100 @@
+package ai.ingobia.voice;
+
+/**
+ * Which of the two understanding paths answered one utterance, and why the other one did not.
+ *
+ * The rules are the fast path and the fallback; a trained model is an optional second opinion that is off
+ * by default and only answers when it is sure, quick and cool enough. Nothing here decides what to do with
+ * the intent: the gate, the confirmations and the typing boundary are downstream of this and unchanged. This
+ * class only answers "who read the sentence", and writes it down so his own phone sets the threshold.
+ */
+public final class Understanding {
+
+    public static final int RULES = 0, MODEL = 1;
+
+    /** A starting threshold, not a measured one: it is replaced from his own sentences once the log has them. */
+    public static final double THRESHOLD = 0.55;
+
+    /**
+     * Between this and the threshold the app asks him to say it again instead of guessing or stopping: a low
+     * score that is not empty is a sign it heard something, and one short question is cheaper than a wrong
+     * action or a dead end.
+     */
+    public static final double ASK_MIN = 0.25;
+
+    /** The one question he hears then: short, and answered by saying the sentence again. */
+    public static final String ASK = "مش متأكد إني سمعتك صح — قولها تاني";
+
+    /** How long the trained path may take before the rules answer instead. */
+    public static final long BUDGET_MS = 120L;
+
+    /** One trained model, as the app can see it: whether it loaded, and what it says about a sentence. */
+    public interface Trained {
+        boolean ready();
+        /** The intent and its score in 0..1, or null when it has nothing to say. */
+        Guess guess(String text);
+    }
+
+    public static final class Guess {
+        public final String intent;
+        public final double score;
+        public Guess(String intent, double score) {
+            this.intent = intent == null ? "" : intent;
+            this.score = score;
+        }
+    }
+
+    /** No trained model at all: the shape a phone without the file has, so nothing is conditional on null. */
+    public static final Trained NONE = new Trained() {
+        public boolean ready() { return false; }
+        public Guess guess(String text) { return null; }
+    };
+
+    /** What was decided, and everything the log needs to set the threshold from real sentences later. */
+    public static final class Decision {
+        public final int path;
+        public final String code;      // why the rules answered, or "" when the model did
+        public final String intent;    // the model's answer, kept even when it was not used
+        public final double score;
+        public final long ms;
+        Decision(int path, String code, String intent, double score, long ms) {
+            this.path = path; this.code = code; this.intent = intent == null ? "" : intent;
+            this.score = score; this.ms = ms;
+        }
+        public boolean model() { return path == MODEL; }
+        /** One line for the trail: which path, how long, and the model's score either way. */
+        public String line() {
+            String pct = Math.round(score * 100) + "%";
+            if (model()) return "المسار: الموديل " + intent + " " + pct + " في " + ms + " مللي";
+            String why;
+            if ("OFF".equals(code)) why = "المفتاح مقفول";
+            else if ("NO_MODEL".equals(code)) why = "مفيش موديل";
+            else if ("HOT".equals(code)) why = "التليفون سخن";
+            else if ("SLOW".equals(code)) why = "بطيء";
+            else if ("EMPTY".equals(code)) why = "مفيش إجابة";
+            else why = "تحت الحد";
+            return "المسار: القواعد (" + why + (score > 0 ? " — الموديل " + pct : "") + " في " + ms + " مللي)";
+        }
+    }
+
+    private Understanding() { }
+
+    /**
+     * The one decision, in one place. Off, unloaded, hot, slow, empty or unsure all answer with the rules,
+     * and each says which of them it was, so a fallback is never silent.
+     */
+    public static Decision decide(boolean on, boolean ready, Guess g, long ms, boolean hot) {
+        String intent = g == null ? "" : g.intent;
+        double score = g == null ? 0 : g.score;
+        if (!on) return new Decision(RULES, "OFF", intent, score, ms);
+        if (!ready) return new Decision(RULES, "NO_MODEL", intent, score, ms);
+        if (hot) return new Decision(RULES, "HOT", intent, score, ms);
+        if (ms > BUDGET_MS) return new Decision(RULES, "SLOW", intent, score, ms);
+        if (intent.length() == 0) return new Decision(RULES, "EMPTY", intent, score, ms);
+        if (score < THRESHOLD) return new Decision(RULES, "LOW", intent, score, ms);
+        return new Decision(MODEL, "", intent, score, ms);
+    }
+
+    /** The settings key, one place, so the switch and its card cannot drift apart. */
+    public static final String PREF = "trained_on";
+}

@@ -36,6 +36,28 @@ public final class LogPage extends Activity {
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
 
+    private boolean on(String key) {
+        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean(key, false);
+    }
+
+    /** One developer switch: the state, what it does, and one press to change it. */
+    private TextView devSwitch(final String key, final String name, final String why) {
+        final TextView t = new TextView(this);
+        t.setTextSize(15);
+        t.setTextColor(INK);
+        t.setPadding(dp(10), dp(10), dp(10), dp(10));
+        t.setText(name + ": " + (on(key) ? "شغال" : "مقفول") + "\n" + why);
+        t.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean now = !on(key);
+                getSharedPreferences("ingobia", MODE_PRIVATE).edit().putBoolean(key, now).commit();
+                t.setText(name + ": " + (now ? "شغال" : "مقفول") + "\n" + why);
+                setStatus(now ? "اتفتح «" + name + "» — قول أمر وشوف" : "اتقفل «" + name + "»");
+            }
+        });
+        return t;
+    }
+
     private GradientDrawable box(int color, int radius) {
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.RECTANGLE);
@@ -122,6 +144,19 @@ public final class LogPage extends Activity {
         warn.setTextColor(0xFFB3261E);
         warn.setPadding(0, dp(6), 0, dp(12));
         root.addView(warn);
+
+        // Developer only: the two switches that change how a sentence is read. Both off by default, both
+        // reachable from this screen alone, and nothing on the main screen mentions them.
+        TextView devTitle = new TextView(this);
+        devTitle.setText("للمطوّر — مش محتاج تلمسهم");
+        devTitle.setTextSize(13);
+        devTitle.setTextColor(MUTED);
+        devTitle.setPadding(0, dp(14), 0, dp(6));
+        root.addView(devTitle);
+        root.addView(devSwitch(Understanding.PREF, "الموديل المتدرب",
+                "يفهم الجملة بموديل متدرب بدل القواعد، ولو مش متأكد أو بطيء أو التليفون سخن بيرجع للقواعد"));
+        root.addView(devSwitch("correct_on", "المصحح",
+                "يصلّح الكلمة اللي المايك سمعها غلط، وبس لو التصحيح أوضح من اللي قلته"));
 
         body = new TextView(this);
         body.setTextSize(11);
