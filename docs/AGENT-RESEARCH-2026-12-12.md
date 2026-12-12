@@ -1,7 +1,8 @@
 # The research document: what the literature actually established, and what survives our constraints
 
-Dated 2026-12-12. Revised the same day: Part 5 (the principles of inference) was added at the owner's
-request. Companion to AGENT-DIGEST-2026-12-12.md and AGENT-METHODS-2026-12-12.md.
+Dated 2026-12-12. Revised the same day: Part 5 (the principles of inference) and Part 6 (the confidence
+system) were added at the owner's request. Companion to AGENT-DIGEST-2026-12-12.md,
+AGENT-METHODS-2026-12-12.md and MODEL-PRINCIPLES-2026-12-12.md.
 
 The digest read the open projects; the methods document described how agents think; this one goes to the
 papers behind both, in our own words, and filters them against what we actually have: a phone, no network, a
@@ -417,6 +418,128 @@ In one sentence: **we are strongest exactly where the inference is checkable (de
 not (abduction), and blind where the uncertainty is unmeasured (calibration).** The fixes are a premises list,
 a bucket table with a cost-set threshold, and one well-chosen question — none of which needs a bigger model.
 
+## Part 6 — The confidence system: a number everywhere, and what it is allowed to decide
+
+Design section, written to be built. It answers the owner's rule — the number decides, not a feeling — for the
+whole pipeline rather than for the classifier alone.
+
+### 6.1 Why every decision needs a number
+
+Today one stage carries a number: the classifier's score, with a fixed threshold of 0.55. Everything else —
+which app, which contact, which node, whether the step landed, whether a stored route still applies — decides
+by rule and reports nothing. So when the app is unsure, it is usually unsure at a stage that cannot say so, and
+the score that does exist answers a different question.
+
+The principle: **every stage that can be wrong emits a number between 0 and 1, the evidence that produced it,
+and the way it was calibrated.** A stage that cannot produce one says "unknown", and unknown never counts as
+confidence. Two things follow, and both are cheap: the app can refuse at the right stage instead of the wrong
+one, and every refusal can name the stage that caused it.
+
+### 6.2 The nine decision points
+
+| # | the decision | what the number means | what raises it | what lowers it | how it is measured | how it is calibrated |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Did I hear the sentence right? | probability that the transcript is what he said | agreement between the recogniser's best and second-best hypotheses; a known command word at the end | noise, a long sentence, an unfamiliar name, a very short utterance | replay a fixed set of recordings through the recogniser and compare transcripts to what was said | compare predicted confidence to observed transcript accuracy in buckets; today we have no recordings in his voice, so this number is uncalibrated and must be treated as unknown |
+| 2 | Did I understand the intent? | probability that the chosen class is the one he meant | a grammar match, a known verb, a short sentence, agreement between the rule path and the model | two classes close together, a sentence with no verb, a sentence the model has never seen a shape of | accuracy per score bucket on the pinned sets, then on his own log lines | today's finding is exactly this number failing: the unclear sentences come back the most confident, so the score is a score and not a probability. Calibrate before trusting it (Guo et al., 2017) |
+| 3 | Is the recipient right? | probability that the resolved contact is the one he meant | the name is a whole segment, only one contact matches, he has used that contact before | two contacts with the same first name, a two-word name, a name that sounds like another, a contact added recently | margin between the top two candidates against a labelled set of names he actually says | count how often the top-two margin is small and he corrects it; that ratio is the calibration |
+| 4 | Is the app right? | probability that the resolved app is the one he meant | exact name match, one installed app matches, a popular app, he has opened it before | a name that matches two installed apps, an app not installed, a Lite and a full variant both installed | same margin method, against the installed list | resolve by what is installed, never by a list; measure the false-resolve rate on the app list we now hold |
+| 5 | Is this the right node? | probability that this screen element is the one the step means | the label matches the sentence, the node is a navigable control, its id tail matches the stored route, the node is the only candidate | several equal candidates, an unlabelled icon, a label that shares only a common word with the sentence | scored candidates against the confirmation he actually approves, plus every refusal the audit can force | the number is the gap between the best and second-best candidate, normalised; calibrate against outcomes (did the next screen become what the step promised) |
+| 6 | Did the step land? | not a probability: a verdict | the typed postcondition from rule 3 of the digest was met | nothing checkable, or a screen that changed for an unrelated reason | every step records verified / failed / unverified with the evidence used | it is not calibrated, it is falsified: a false "verified" is a bug, and the typed verifiers exist so that it cannot be reported |
+| 7 | Does the stored route still apply? | probability that the route's preconditions still hold | same package, same app version, same screen signature, same node properties, the last runs landed | an app update, a changed signature, a node id gone, a failed run, a long time since the last success | compare preconditions against the live screen before every use | decay on evidence, not on opinion: version change, signature change, and each failed run move this number down by a stated amount |
+| 8 | Is the contact's number current? | probability that calling this number reaches the person | a call or message succeeded recently, the number came from the phone's own contact store, it is the only number | several numbers for the same person, no recent successful contact, a number edited recently | last successful contact, time since, and how many numbers the contact has | we cannot verify a number's currency offline; this number is a proxy and must be labelled as one in the log, never presented to him as certainty |
+| 9 | Is the plan still what he asked? | probability that the plan's steps serve his sentence | every step's label shares a word with the sentence, the plan ends at his ask, the target app is the one named | a step with no overlap, a plan longer than the sentence, a step past the ask | the overlap test we already have, measured per step | it can only refuse, never approve; treat it as a veto and not as a score |
+
+### 6.3 Combining the numbers: act, ask, or refuse
+
+**The wrong way is to average them.** A high understanding score of 0.97 next to a low target score of 0.35
+averages to 0.66, which reads as acceptable, and the action is wrong. Averaging assumes the stages are
+interchangeable and independent; they are neither. They are a chain, and a mistake anywhere ends the same way:
+he says one thing and the phone does another. Averaging is worse than not combining at all for three reasons: it
+manufactures confidence out of one strong number, it hides which stage failed so the correction cannot be
+targeted, and it makes the result unfalsifiable, because no single threshold can then be validated against real
+outcomes.
+
+**The right way has four parts.**
+
+1. **Each stage is gated against its own threshold.** A stage that fails its own gate cannot be rescued by
+   another stage's confidence.
+2. **The chain takes the weakest link.** The plan's confidence is the minimum over the stages it used, not a
+   product and not a mean. The minimum is conservative, explainable in one sentence, and it names the culprit.
+3. **Severity sets how much the weakest link is allowed to decide** (severity from rule 5.3 of the digest:
+   read-only, reversible-local, external-irreversible).
+4. **Unknown is not a number.** A stage with no calibrated value (today: the recogniser in his voice) makes the
+   chain's weakest link unknown, and unknown behaves like the lowest band.
+
+| weakest link | read-only action | reversible-local | external-irreversible |
+| --- | --- | --- | --- |
+| all stages above their act threshold | act | act | act, with the consequence confirmation of rule 2 |
+| any stage in the ask band | act, log the doubt | ask the one question that separates the top two | ask the one question, then confirm the consequence |
+| any stage below the refuse band | refuse, say which stage, offer the alternative | refuse and ask | refuse, say which stage, change nothing |
+| landing unverified | stop and say so | stop and say so | stop and say so |
+
+### 6.4 How a number decays
+
+A number without a date is a lie with a decimal point. Every stored number carries the evidence that produced
+it and a decay rule, and the decay is visible rather than silent.
+
+| what decays | trigger | how fast | what he sees |
+| --- | --- | --- | --- |
+| a stored route | app version change | to the ask band immediately, then out after one unverified run | the confirmation says the app changed, and asks again |
+| a stored route | a failed run | down one band per failure | the log records it; after two, the route is offered as a question, not a plan |
+| a stored route | nothing happening | slow, by age | nothing until it matters, then the log says the route is old |
+| a name resolution | the contact list changed | to the ask band | he is asked which of the two he means |
+| a screen signature | package version change | invalid | the map entry is marked stale and re-explored |
+| the classifier's calibration | model file changed | invalid, re-measure | nothing visible; the log shows the recalibration date |
+| the contact-number proxy | time since last successful contact | slow decline, never below the ask band for a call | the log marks it as a proxy |
+
+The rule that makes decay honest: **nothing resets to zero and nothing stays at one.** A decayed number keeps
+its history, and the app shows the decay where it affects his decision, not only in a log he will never read.
+
+### 6.5 The one rule he set: the number decides, not a feeling
+
+So every threshold is a row in a table, and a row is incomplete without five fields: the value, the two errors
+it trades against each other, the measured rate of each, the set and date it was measured on, and the condition
+that would make us revert. A threshold may not be changed without a new row; a model change invalidates the
+rows that depend on it.
+
+| threshold | false accept costs | false refuse costs | where it must sit |
+| --- | --- | --- | --- |
+| understanding | a wrong command executed | he repeats the sentence | where false accepts are near zero even at a high refusal rate |
+| recipient | a message to the wrong person | one question | same: near-zero false accepts, because this is the mistake he cannot take back |
+| node | a wrong tap on a real screen | a refusal he can hear | near-zero false accepts; refusals are cheap and can be spoken kindly |
+| recogniser | a wrong transcript drives the whole chain | «قولها تاني» | where a wrong transcript almost never passes; today this number is unknown and should be treated as the lowest band |
+
+This is the classic error-and-reject tradeoff (Chow, 1970, "On optimum recognition error and reject tradeoff",
+IEEE Transactions on Information Theory) and the selective-prediction frame in modern form (Geifman & El-Yaniv,
+2017): choose the risk you are willing to accept, then reject whatever falls below it. Conformal prediction adds
+the guarantee that makes it checkable with finitely many examples (Angelopoulos & Bates, 2021). Where the score
+is not a probability yet, calibrate it first — temperature scaling and its relatives are the standard tools
+(Guo et al., 2017; Platt, 1999, "Probabilistic Outputs for Support Vector Machines").
+
+### 6.6 What we can do today with kilobytes, and what needs data we do not have
+
+**Today, without new data:**
+
+* Emit the numbers we already compute: classifier score, top-two margin for the recipient, the app and the
+  node, and the landing verdict. Store them per stage with a timestamp.
+* Take the minimum, gate per stage, and log the weakest link with every decision.
+* Bucket the pinned sets by score and report accuracy per bucket — a script, not a feature.
+* Add decay stamps: app version, screen signature, last successful run, contact last used.
+* Cap questions at one per request, chosen to split the top two.
+
+**Needs data we do not have yet:**
+
+* Calibrated recogniser confidence in his voice. We have no recordings, so this stage stays "unknown" and the
+  chain must treat it as the lowest band rather than as 1.0.
+* Real outcome labels per stage — did the tap land, did he correct the name — which only a device run produces.
+* The cost table's numbers: how many repeats before he gives up, and which mistakes he considers serious. That
+  is a question for him, not a measurement.
+* Contact-number currency, which no offline system can know; it stays a labelled proxy.
+
+**The smallest version worth building.** Three numbers (understanding, target, landing), the minimum, two
+thresholds each with a measured row, and a log line that names the weakest link. That is perhaps two hundred
+lines and it turns today's one number into a system that can say where it is unsure.
+
 ## Caveats
 
 Numbers here are the papers' own reported figures, read from their abstracts and, where the abstract was
@@ -443,3 +566,9 @@ human-collected demonstrations, that condition is named, because it is the part 
 
 وأهم حاجة طلعت من الجزء ده: إن الموديل بيكون واثق في نفسه أكتر ما هو صح. فمش هنقيس «نسبة الدقة» وبس، هنقيس
 الدقة في كل درجة ثقة، ونخلي الحد يختار «مش متأكد» بدل ما يخمّن، ونسأل سؤال واحد بس وقت الحاجة.
+
+وفيه جزء كمان عن «الرقم»: كل مكان في البرنامج بياخد قرار ممكن يغلط، لازم يطلع رقم بيقول هو واثق قد إيه، والرقم
+ده بيتقاس ويتظبط، مش إحساس. ومهم جدًا: الأرقام ما تتجمعش بالمتوسط، لأن رقم عالي في الفهم ورقم واطي في العنصر
+لو اتوسطوا يطلعوا رقم يبان مطمن وهو غلط. القرار بياخد أضعف حلقة، ومعه نوع الحركة: لو الحركة مالهاش رجعة،
+أضعف حلقة لازم تكون عالية جدًا. وكل رقم ليه تاريخ: لما البرنامج يتحدّث أو مسار يفشل، الرقم بينزل بشكل ظاهر،
+مش بيتصفّر في السر.

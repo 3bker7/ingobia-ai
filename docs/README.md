@@ -20,6 +20,8 @@ change, not later.
 | [AGENT-DIGEST-2026-12-12.md](AGENT-DIGEST-2026-12-12.md) | The survey agent's digest: what the open Android agent projects teach, and the eight rules we build ourselves. |
 | [AGENT-METHODS-2026-12-12.md](AGENT-METHODS-2026-12-12.md) | The ten agent patterns, which we run, which we refuse and why, and the experiments a new one must pass first. |
 | [AGENT-RESEARCH-2026-12-12.md](AGENT-RESEARCH-2026-12-12.md) | Twenty-four papers: what each measured, what it needed, and what survives a phone, no network, 200 MB and Egyptian Arabic. |
+| [MODEL-PRINCIPLES-2026-12-12.md](MODEL-PRINCIPLES-2026-12-12.md) | How the model is built and judged, including two admissions about our own work: we split by row rather than by template family, and the pinned 77/80 is now a validation set, not a test set. |
+| [APP-LIST-2026-12-12.md](APP-LIST-2026-12-12.md) | The grounded app rankings: 171 rows, 157 verified packages, with the method stated. |
 | [AGENT-REPORT-AR.md](AGENT-REPORT-AR.md) | The build history in Arabic, written for the owner. |
 | [FAILURE-MODES-AR.md](FAILURE-MODES-AR.md) | How each part of the app can fail, in Arabic. |
 | [GRAMMAR-MEASUREMENT-AR.md](GRAMMAR-MEASUREMENT-AR.md) | What the grammar parser was measured on, in Arabic. |
