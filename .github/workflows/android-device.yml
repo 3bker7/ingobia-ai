@@ -34,9 +34,12 @@ jobs:
 
       - name: نزّل النسخة الحيّة
         run: |
-          curl -sSL -o app.apk https://3bker7.github.io/ingobia-ai/ingobia-ai.apk
+          # the no-native flavour: the only build that installs on an x86_64 emulator, because the real build's
+          # native libraries are ARM only. Same code, same flows, hearing through the phone's own recogniser.
+          curl -sSL -o app.apk https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative.apk
           sha256sum app.apk | tee sha.txt
           ls -lh app.apk
+          unzip -l app.apk | grep -c 'lib/' || echo 'no native libraries, as expected for this flavour' 
 
       - name: شغّل الجهاز وثبّت البرنامج
         uses: reactivecircus/android-emulator-runner@v2
@@ -77,6 +80,11 @@ jobs:
             # killed attempt five after the emulator had finally come up clean
             adb install -r app.apk || adb install -r app.apk || adb install -r app.apk
             adb shell pm path ai.ingobia.voice || { echo 'FAILED: the app is not installed'; exit 1; }
+            echo '--- the device ---'
+            adb shell getprop ro.product.model
+            adb shell getprop ro.build.version.sdk
+            adb shell getprop ro.product.cpu.abilist
+            adb shell getprop ro.product.cpu.abi
             adb shell settings put secure enabled_accessibility_services ai.ingobia.voice/ai.ingobia.voice.WhatsAppStatusService
             adb shell settings put secure accessibility_enabled 1
             adb shell am start -n ai.ingobia.voice/.Home
