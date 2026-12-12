@@ -18,6 +18,7 @@ change, not later.
 | [LICENCES.md](LICENCES.md) | Every external thing we ship or call: name, URL, licence, and exactly what we took. |
 | [model-reports/MODEL-REPORT.md](model-reports/MODEL-REPORT.md) | The model agent's own report, committed as it wrote it. |
 | [model-reports/ROUTE-KNOWLEDGE.md](model-reports/ROUTE-KNOWLEDGE.md) | The model agent's route knowledge, committed as it wrote it. |
+| [model-reports/eval-3axis-scored.tsv](model-reports/eval-3axis-scored.tsv) | The scored three-axis comparison against ChatGPT and Gemini: indicative, not a benchmark — 23 items, one run each, and the caveat travels with the file. |
 | [model-reports/FINAL-SUMMARY.md](model-reports/FINAL-SUMMARY.md) | The model agent's own account of everything it built: the numbers, the numbers it does not trust, the licence fail list, and how to reproduce it. |
 | [AGENT-DIGEST-2026-12-12.md](AGENT-DIGEST-2026-12-12.md) | The survey agent's digest: what the open Android agent projects teach, and the eight rules we build ourselves. |
 | [AGENT-METHODS-2026-12-12.md](AGENT-METHODS-2026-12-12.md) | The ten agent patterns, which we run, which we refuse and why, and the experiments a new one must pass first. |
