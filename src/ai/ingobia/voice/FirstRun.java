@@ -50,14 +50,25 @@ public final class FirstRun {
         return out;
     }
 
+    public static final int PACK_NONE = 0;      // nothing to say about the pack on this card
+    public static final int PACK_DOWNLOAD = 1;  // the download comes first
+    public static final int PACK_CANNOT = 2;    // the pack cannot work on this phone: say so, no button
+
     /**
-     * True when the pack download is the first thing on the card. A phone too old to report an on-device
-     * Arabic recogniser (Speech.PACK_UNKNOWN) is the one state where the app cannot say it hears Arabic
-     * offline, and the pack is the only certain way there: on that phone the download stops being a button
-     * at the bottom of a card and becomes the first thing he sees.
+     * What the first-run card says about the pack. A phone too old to report an on-device Arabic
+     * recogniser (Speech.PACK_UNKNOWN) is the one state where the app cannot say it hears Arabic offline,
+     * and the pack is the only certain way there. The download comes first only when the engine in this
+     * app can actually load: offering 30.7 MB to a phone that cannot run it spends his data on nothing.
      */
-    public static boolean packFirst(int speechKind, boolean packReady) {
-        return !packReady && speechKind == Speech.PACK_UNKNOWN;
+    public static int packBlock(int speechKind, boolean packReady, boolean engineFits) {
+        if (packReady) return PACK_NONE;
+        if (!engineFits) return speechKind == Speech.PACK_UNKNOWN ? PACK_CANNOT : PACK_NONE;
+        return speechKind == Speech.PACK_UNKNOWN ? PACK_DOWNLOAD : PACK_NONE;
+    }
+
+    /** True when the download is the first thing on the card. */
+    public static boolean packFirst(int speechKind, boolean packReady, boolean engineFits) {
+        return packBlock(speechKind, packReady, engineFits) == PACK_DOWNLOAD;
     }
 
     /** The headline of that block, size included, because the size is the question he will ask. */
@@ -65,7 +76,7 @@ public final class FirstRun {
 
     /** How big, that it is one time, and what changes after it. Empty when the block must not show. */
     public static String packLine(int speechKind, boolean packReady) {
-        if (!packFirst(speechKind, packReady)) return "";
+        if (!packFirst(speechKind, packReady, true)) return "";
         return "30.7 ميجا، مرة واحدة بس، وبتفضل مع تحديثات البرنامج. بعدها البرنامج بيسمعك من غير نت،"
                 + " والفهم بيشتغل ونت مقفول — من غيرها السماع على تليفونك مش مضمون.";
     }

@@ -62,6 +62,12 @@ public class ReportTest {
         ok("it carries the counters", has(r, "أسامي استخدمها التطبيق: ٣") && has(r, "الشاشات المتعلمة: ١٢"));
         ok("it carries the dictionary line", has(r, "القاموس: 272 صف"));
         ok("it carries the closing line about what it read", has(r, Report.CLOSING));
+        // the one fact only his phone can answer: can this app's engine even load there
+        ok("the report does not claim an ABI it was not given", !has(r, "الجهاز:"));
+        Report.Facts withAbi = sample();
+        withAbi.abi = ai.ingobia.voice.Abi.code(new String[]{"armeabi-v7a"});
+        String ra = Report.build(withAbi);
+        ok("and it carries the ABI when it is known", has(ra, "الجهاز: armeabi-v7a"));
         ok("the closing line is the last line", r.trim().endsWith(Report.CLOSING));
 
         // ---- and the one thing it must never say ----

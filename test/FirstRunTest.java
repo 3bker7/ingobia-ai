@@ -55,15 +55,25 @@ public class FirstRunTest {
 
         // ---- the pack comes first on exactly the phone that cannot say it hears Arabic offline ----
         ok("a phone too old to report on-device Arabic gets the pack first",
-                FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_UNKNOWN, false));
+                FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_UNKNOWN, false, true));
         ok("and it stops coming first once the pack is here",
-                !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_UNKNOWN, true));
+                !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_UNKNOWN, true, true));
         ok("a phone that reports its own on-device Arabic does not get it first",
-                !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_DEVICE, false));
+                !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_DEVICE, false, true));
         ok("a phone that reports no Arabic at all does not get it first",
-                !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_MISSING, false));
+                !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_MISSING, false, true));
         ok("nor does a phone where the pack is already there",
-                !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_OK, true));
+                !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_OK, true, true));
+
+        // ---- and a phone whose 32-bit Android cannot load the engine is told, not sold a download ----
+        ok("a 32-bit phone gets the sentence instead of the download",
+                FirstRun.packBlock(ai.ingobia.voice.Speech.PACK_UNKNOWN, false, false) == FirstRun.PACK_CANNOT);
+        ok("and no download button is offered there",
+                !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_UNKNOWN, false, false));
+        ok("a phone that is not in the unknown state says nothing about the pack",
+                FirstRun.packBlock(ai.ingobia.voice.Speech.PACK_DEVICE, false, false) == FirstRun.PACK_NONE);
+        ok("a phone with the pack already there says nothing either",
+                FirstRun.packBlock(ai.ingobia.voice.Speech.PACK_UNKNOWN, true, false) == FirstRun.PACK_NONE);
         String pack = FirstRun.packLine(ai.ingobia.voice.Speech.PACK_UNKNOWN, false);
         ok("the block says how big it is", has(pack, "30.7"));
         ok("that it is one time", has(pack, "مرة واحدة"));

@@ -1730,9 +1730,14 @@ public class MainActivity extends Activity {
 
     private void refreshPack() {
         if (packView == null || packBtn == null) return;
-        packBtn.setVisibility(firstPackBtn != null ? View.GONE : View.VISIBLE);
+        final boolean engineFits = Abi.engineSupported(android.os.Build.SUPPORTED_ABIS);
+        packBtn.setVisibility(firstPackBtn != null || !engineFits ? View.GONE : View.VISIBLE);
         packBtn.setEnabled(true);
         long have = Pack.sizeOnDisk(this);
+        if (!engineFits) {
+            packView.setText(Abi.CANNOT);
+            return;
+        }
         if (Pack.ready(this)) {
             packView.setText("موديل ويسبر موجود على التليفون (" + (have / (1024 * 1024)) + " ميجا) — بتفضل مع تحديثات البرنامج");
             packBtn.setText("امسح موديل ويسبر");
@@ -2212,13 +2217,27 @@ public class MainActivity extends Activity {
         // there, so it says its size, that it is one time, and what changes after it
         final Speech.State speech = Speech.of(VoskPack.ready(this), VoiceEngine.onDeviceAvailable(this),
                 android.os.Build.VERSION.SDK_INT);
-        final boolean packFirst = FirstRun.packFirst(speech.kind, Pack.ready(this));
+        final int packBlock = FirstRun.packBlock(speech.kind, Pack.ready(this),
+                Abi.engineSupported(android.os.Build.SUPPORTED_ABIS));
         firstPackBtn = null;
         if (firstHead != null) {
-            firstHead.setText(packFirst ? "أول حاجة — الحزمة دي، وبعدها التلاتة دول"
-                    : "أول حاجة — التلاتة دول");
+            firstHead.setText(packBlock == FirstRun.PACK_NONE ? "أول حاجة — التلاتة دول"
+                    : "أول حاجة — الحزمة، وبعدها التلاتة دول");
         }
-        if (packFirst) {
+        if (packBlock == FirstRun.PACK_CANNOT) {
+            // 30.7 MB that cannot load is worse than no offer at all: say why, and offer nothing
+            LinearLayout block = new LinearLayout(this);
+            block.setOrientation(LinearLayout.VERTICAL);
+            block.setBackground(box(CREAM, 14, INK));
+            block.setPadding(dp(14), dp(14), dp(14), dp(14));
+            block.addView(label("حزمة العربي مش هتفيد على التليفون ده", 16, INK, true));
+            TextView why = label(Abi.CANNOT, 12, INK, false);
+            why.setPadding(0, dp(6), 0, 0);
+            block.addView(why);
+            firstOut.addView(block, lp(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 0, 6));
+        }
+        if (packBlock == FirstRun.PACK_DOWNLOAD) {
             final long have = Pack.sizeOnDisk(this);
             LinearLayout block = new LinearLayout(this);
             block.setOrientation(LinearLayout.VERTICAL);
@@ -2314,6 +2333,7 @@ public class MainActivity extends Activity {
             f.versionCode = Updater.versionCode(this);
             f.skin = OemPath.skin(android.os.Build.MANUFACTURER, android.os.Build.BRAND);
             f.android = android.os.Build.VERSION.RELEASE == null ? "?" : android.os.Build.VERSION.RELEASE;
+            f.abi = Abi.code(android.os.Build.SUPPORTED_ABIS);
             WhatsAppStatusService svc = WhatsAppStatusService.instance();
             f.serviceOn = svc != null;
             f.frontPkg = WhatsAppStatusService.lastFrontPkg();

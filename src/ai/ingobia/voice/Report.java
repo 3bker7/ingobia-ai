@@ -28,6 +28,8 @@ public final class Report {
         public int versionCode;
         public String skin = "";
         public String android = "";
+        /** The phone's first ABI and whether this app's native engine can load there. */
+        public String abi = "";
         public boolean serviceOn;
         public String frontPkg = "";
         public int frontState = TreeGate.WORTH_TRYING;
@@ -60,6 +62,7 @@ public final class Report {
         sb.append("تقرير إنجوبيا AI — للفحص\n");
         sb.append("الإصدار: ").append(f.version).append(" (").append(f.versionCode).append(")\n");
         sb.append("التليفون: ").append(f.skin.length() > 0 ? f.skin : "مش معروف").append(" · أندرويد ").append(f.android).append('\n');
+        if (f.abi != null && f.abi.length() > 0) sb.append("الجهاز: ").append(f.abi).append('\n');
         sb.append("خدمة الوصول: ").append(f.serviceOn ? "شغالة" : "مقفولة").append('\n');
         if (f.serviceUp != null && f.serviceUp.length() > 0) sb.append(f.serviceUp).append('\n');
         if (f.speech != null && f.speech.length() > 0) sb.append("السماع: ").append(f.speech).append('\n');
