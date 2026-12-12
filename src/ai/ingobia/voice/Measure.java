@@ -79,7 +79,8 @@ public final class Measure {
     public static void gesture(AccessibilityService svc, final int runs) {
         if (svc == null) { Log.i(TAG, "gesture: no accessibility service"); return; }
         if (Build.VERSION.SDK_INT < 24) { Log.i(TAG, "gesture: not available below API 24"); return; }
-        Log.i(TAG, "gesture: canPerformGestures=" + svc.getServiceInfo().canPerformGestures());
+        Log.i(TAG, "gesture: canPerformGestures=" + ((svc.getServiceInfo().getCapabilities()
+                & android.accessibilityservice.AccessibilityServiceInfo.CAPABILITY_CAN_PERFORM_GESTURES) != 0));
         final Handler h = new Handler(Looper.getMainLooper());
         final List<Long> ms = Collections.synchronizedList(new ArrayList<Long>());
         final int[] done = new int[]{0};
