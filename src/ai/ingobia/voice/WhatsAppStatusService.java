@@ -176,6 +176,9 @@ public class WhatsAppStatusService extends AccessibilityService {
 
     private volatile boolean moneyFront = false;
 
+    /** True when the last route press did not take: the next step reads the whole screen instead of the id. */
+    private boolean lastTapFailed;
+
     /** The one send for this confirmation. See SendOnce: a second press finds this, not a second send. */
     private SendOnce sendOnce;
 
@@ -352,7 +355,24 @@ public class WhatsAppStatusService extends AccessibilityService {
             if (root == null) { SafeLog.add("ROUTE", "TAP_NO_SCREEN"); return false; }
             String fg = root.getPackageName() == null ? "" : root.getPackageName().toString();
             AccessibilityNodeInfo target = null;
-            if (id != null && id.length() > 0) target = find(root, null, null, new String[]{id.toLowerCase()}, null);
+            // the cheap signal first: the system indexes view ids, so one lookup answers the question that walking
+            // the whole tree answers. The gate decides whether the cheap read may be trusted, and a full read is
+            // the recovery path when it may not: the app changed, the screen could not be read, the id was absent
+            // or there twice, or the step before this one failed.
+            int idHits = 0;
+            java.util.List<AccessibilityNodeInfo> byId = null;
+            if (id != null && id.length() > 0) {
+                String full = id.indexOf(':') >= 0 ? id : (fg.length() > 0 ? fg + ":id/" : "") + id;
+                try { byId = root.findAccessibilityNodeInfosByViewId(full); } catch (Throwable ignored) { }
+                if (byId != null) idHits = byId.size();
+            }
+            int how = Reading.decide(expectedPkg, fg, idHits, lastTapFailed);
+            SafeLog.add("READ", Reading.code(how), Reading.why(expectedPkg, fg, idHits, lastTapFailed));
+            if (how == Reading.CHEAP) target = byId.get(0);
+            if (target == null && id != null && id.length() > 0) {
+                // the walk, which is what used to happen on every single step
+                target = find(root, null, null, new String[]{id.toLowerCase()}, null);
+            }
             if (target == null && role != null && role.length() > 0 && cell != null && cell.length() > 0) {
                 int w = screenWidth(), h = screenHeight();
                 ArrayList<AccessibilityNodeInfo> queue = new ArrayList<AccessibilityNodeInfo>();
@@ -381,6 +401,7 @@ public class WhatsAppStatusService extends AccessibilityService {
                 return false;
             }
             boolean done = click(target);
+            lastTapFailed = !done;
             SafeLog.add("ROUTE", done ? "TAPPED" : "TAP_FAILED", g.id);
             return done;
         } catch (Throwable ignored) { }

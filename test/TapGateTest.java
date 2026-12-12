@@ -75,7 +75,7 @@ public class TapGateTest {
         ok("the service source is readable", svc.length() > 0);
         int tapAt = svc.indexOf("public boolean tapIn(");
         ok("tapIn exists", tapAt > 0);
-        String tapBody = tapAt < 0 ? "" : svc.substring(tapAt, Math.min(svc.length(), tapAt + 2600));
+        String tapBody = tapAt < 0 ? "" : svc.substring(tapAt, Math.min(svc.length(), tapAt + 6000));
         ok("tapIn reads the foreground package from the screen", tapBody.indexOf("getPackageName()") > 0);
         ok("and passes it to RouteTap", tapBody.indexOf("RouteTap.decide(expectedPkg, fg") > 0);
         ok("and builds the node through the safety gate", tapBody.indexOf("gateNode(") > 0);
