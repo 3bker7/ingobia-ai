@@ -26,7 +26,7 @@ public class RoutePlanTest {
     static final String GOOD =
             "{\"pkg\":\"com.example.chat\",\"steps\":["
           + "{\"tap_id\":\"search_button\",\"expect_id\":\"search_field\",\"why\":\"هفتح البحث\"},"
-          + "{\"tap_role\":\"field\",\"tap_cell\":\"2,3\",\"expect_role\":\"list\",\"why\":\"هكتب الاسم في خانة البحث\"}"
+          + "{\"tap_role\":\"field\",\"tap_cell\":\"2,3\",\"expect_id\":\"name_field\",\"expect_role\":\"list\",\"why\":\"هكتب الاسم في خانة البحث\"}"
           + "]}";
 
     static Skel screen(String... ids) {
@@ -51,6 +51,12 @@ public class RoutePlanTest {
         ok("the first step taps by id", p != null && p.steps.get(0).target().equals("search_button"));
         ok("the second taps by role and cell", p != null && p.steps.get(1).target().equals("field@2,3"));
         ok("it describes itself in his words", p != null && has(p.describe(), "هفتح البحث"));
+        // the sentence is the model's; the screen also prints the id he is actually approving
+        ok("the screen shows the id it will press", p != null && has(p.describeForScreen(), "search_button"));
+        ok("and the role and cell when there is no id", p != null && has(p.describeForScreen(), "field@2,3"));
+        // a role alone is on almost every screen, so it cannot be what a step promises
+        ok("a role-only expectation is refused", RoutePlan.parse(
+                "{\"pkg\":\"com.example.chat\",\"steps\":[{\"tap_id\":\"a\",\"expect_role\":\"list\",\"why\":\"خطوة\"}]}") == null);
         ok("the encoding keeps the expectation", p != null && has(p.encode(), "id=search_field"));
 
         // ---- the encoded form comes back whole, so a confirmation screen can carry it ----
@@ -102,7 +108,7 @@ public class RoutePlanTest {
         // ---- the walk stops at the first miss, and nothing after it counts ----
         List<Skel> after = new ArrayList<Skel>();
         after.add(screen("search_field"));
-        after.add(roleScreen("list1", "android.widget.ListView"));
+        after.add(roleScreen("name_field", "android.widget.ListView"));
         RouteRun.Out out = RouteRun.walk(p, after);
         ok("a plan whose steps all land is a success", out.ok);
         ok("and is the only thing that may be learned", out.learnable);

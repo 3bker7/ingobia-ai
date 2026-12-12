@@ -24,6 +24,7 @@ public class ConfirmStatus extends Activity {
     private static final long AUTO_CLOSE_MS = 20000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    public static final String EXTRA_RAW = "raw";
     private boolean posted;
 
     @Override protected void onCreate(Bundle b) {
@@ -41,6 +42,17 @@ public class ConfirmStatus extends Activity {
     @Override protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
         super.onDestroy();
+    }
+
+    /** The sentence he said, carried from the voice path so the result can be attached to it. */
+    private String raw() {
+        try {
+            Intent in = getIntent();
+            String r = in == null ? "" : in.getStringExtra(EXTRA_RAW);
+            return r == null ? "" : r;
+        } catch (Throwable t) {
+            return "";
+        }
     }
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
@@ -94,6 +106,9 @@ public class ConfirmStatus extends Activity {
                 service.postStatus(text, new WhatsAppStatusService.Callback() {
                     public void onStep(String message) { Trail.add(ConfirmStatus.this, "حالة: " + message); }
                     public void onDone(boolean ok, String message) {
+                        // the terminal result, from the service that did it: this is the only place a
+                        // status command is reported as done, and the only place it can be learned from
+                        ListeningService.statusResult(ConfirmStatus.this, ok, raw());
                         if (ok) Notice.result(message);
                         else Notice.failed(message);
                         Speak.say(ConfirmStatus.this, message);

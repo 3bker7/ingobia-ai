@@ -54,18 +54,30 @@ public final class RouteState {
     }
 
     /**
-     * The execution boundary, in the one place it is read. A CONFIRMED route acts on its own; an OBSERVED
-     * route acts only when he has just pressed the confirmation screen, which is what userConfirmed means.
-     * PROPOSED and SUSPENDED never act. This is the rule, not a comment about the rule.
+     * The execution boundary, in the one place it is read. Every usable route acts only when he has just
+     * pressed the confirmation screen, which is what userConfirmed means - including a CONFIRMED one.
+     * Navigating inside an app is an action, and his rule was a button before any action. PROPOSED and
+     * SUSPENDED never act. This is the rule, not a comment about the rule.
      */
     public static boolean mayAct(int state, boolean userConfirmed) {
-        if (state == CONFIRMED) return true;
-        return state == OBSERVED && userConfirmed;
+        if (state == OBSERVED || state == CONFIRMED) return userConfirmed;
+        return false;
     }
 
     /** True when this route cannot act without the confirmation screen in front of him right now. */
     public static boolean needsConfirmation(int state) {
-        return state == OBSERVED;
+        return state == OBSERVED || state == CONFIRMED;
+    }
+
+    /**
+     * Whether this observation happened in a session the route has not already counted. The stored token is
+     * written by the phone and compared with the one this run of the app is holding: three presses in one
+     * sitting are one session, however many they are.
+     */
+    public static boolean newSession(String stored, String current) {
+        if (current == null || current.length() == 0) return false;
+        if (stored == null || stored.length() == 0) return true;
+        return !stored.equals(current);
     }
 
     /** What he is told when the route is not usable yet. */

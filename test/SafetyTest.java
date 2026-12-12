@@ -159,13 +159,16 @@ public class SafetyTest {
         ok("and it says a person is needed", RouteState.say(RouteState.SUSPENDED).contains("اتوقف"));
 
         // ---- the execution boundary: what may act, and what needs his press first ----
-        ok("a confirmed route acts on its own", RouteState.mayAct(RouteState.CONFIRMED, false));
+        // the external review's S3: a confirmed route still needs his press. Navigating inside an app is an
+        // action, and his rule was a button before any action, whatever the route has seen.
+        ok("a confirmed route needs his press too", !RouteState.mayAct(RouteState.CONFIRMED, false));
+        ok("a confirmed route acts when he pressed", RouteState.mayAct(RouteState.CONFIRMED, true));
         ok("an observed route acts only behind his press", !RouteState.mayAct(RouteState.OBSERVED, false));
         ok("an observed route acts when he pressed", RouteState.mayAct(RouteState.OBSERVED, true));
         ok("a proposal never acts, even with a press", !RouteState.mayAct(RouteState.PROPOSED, true));
         ok("a suspended route never acts, even with a press", !RouteState.mayAct(RouteState.SUSPENDED, true));
         ok("an observed route is the one that needs the confirmation", RouteState.needsConfirmation(RouteState.OBSERVED));
-        ok("a confirmed route does not need it", !RouteState.needsConfirmation(RouteState.CONFIRMED));
+        ok("a confirmed route needs it too", RouteState.needsConfirmation(RouteState.CONFIRMED));
 
         System.out.println("SafetyTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

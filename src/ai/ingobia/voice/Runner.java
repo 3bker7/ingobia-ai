@@ -18,6 +18,11 @@ public final class Runner {
         void say(String message);
         void log(String line);
         void done(boolean ok, String message);
+        /**
+         * Handed to a screen he has to answer: not a result, and nothing may be learned from it. The default
+         * is a non-success so an older caller can never turn "a screen opened" into "it worked".
+         */
+        default void handed(String message) { done(false, message); }
     }
 
     private static final ExecutorService POOL = Executors.newSingleThreadExecutor();
@@ -74,6 +79,9 @@ public final class Runner {
             public void done(final boolean ok, final String message) {
                 MAIN.post(new Runnable() { public void run() { sink.done(ok, message); } });
             }
+            public void handed(final String message) {
+                MAIN.post(new Runnable() { public void run() { sink.handed(message); } });
+            }
         };
         POOL.execute(new Runnable() {
             public void run() {
@@ -91,7 +99,7 @@ public final class Runner {
             case Command.CALL: call(ctx, c.target, sink); break;
             case Command.DIAL: dial(ctx, c.target, sink); break;
             case Command.OPEN_APP: open(ctx, c, c.target, sink); break;
-            case Command.WA_STATUS: status(ctx, c.text, sink); break;
+            case Command.WA_STATUS: status(ctx, c.text, c.raw, sink); break;
             case Command.WA_MESSAGE: message(ctx, c.target, c.text, sink); break;
             case Command.LAST_CALL: lastCall(ctx, sink); break;
             case Command.MISSED_CALLS: missedCalls(ctx, sink); break;
@@ -248,7 +256,7 @@ public final class Runner {
         }
     }
 
-    private static void status(Context ctx, String text, final Sink sink) {
+    private static void status(Context ctx, String text, String raw, final Sink sink) {
         if (text == null || text.trim().length() == 0) { sink.say("مفيش نص"); return; }
         WhatsAppStatusService service = WhatsAppStatusService.instance();
         if (service == null) { sink.say("الحالة محتاجة إذن"); return; }
@@ -256,10 +264,13 @@ public final class Runner {
         try {
             Intent confirm = new Intent(ctx, ConfirmStatus.class);
             confirm.putExtra(ConfirmStatus.EXTRA_TEXT, text);
+            confirm.putExtra(ConfirmStatus.EXTRA_RAW, raw == null ? "" : raw);
             confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.startActivity(confirm);
             sink.log("فاتح تأكيد الحالة: " + text);
-            sink.done(true, "اتأكد من الحالة الأول");
+            // opening a screen is not a result: nothing is learned here. What he actually posted comes back
+            // from the service that posted it, and only then may the phrase become a habit.
+            sink.handed("اتأكد من الحالة الأول");
         } catch (Throwable t) {
             sink.done(false, "مش قادر أفتح شاشة التأكيد");
         }

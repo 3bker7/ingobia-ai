@@ -65,6 +65,37 @@ public final class SafetyGate {
      * a stable English code when it may not, so a refusal is explainable in the log.
      */
     public static String refuse(String expectedPkg, String foregroundPkg, boolean systemWindow, Node n) {
+        return refuse(expectedPkg, foregroundPkg, systemWindow, n, true);
+    }
+
+    /**
+     * The same gate for a tap a person has already approved on a confirmation screen. The risk class still
+     * decides everything it decided before; the navigation score does not, because that score is how the
+     * explorer chooses a destination for itself, and a route does not choose: he did.
+     */
+    public static String refuseConfirmed(String expectedPkg, String foregroundPkg, boolean systemWindow, Node n) {
+        return refuse(expectedPkg, foregroundPkg, systemWindow, n, false);
+    }
+
+    /**
+     * The safety class of a node a route wants to press. The closed vocabulary of the explorer is not
+     * applied here: that vocabulary exists because the explorer picks by itself. A route is held to what
+     * must never be pressed by anyone - a destructive, confirming, editing, switching or unidentified
+     * control - and to nothing narrower.
+     */
+    public static int riskConfirmed(Node n) {
+        if (n == null) return R3;
+        String words = NameSlot.norm(Normalize.of((n.label + " " + n.desc + " " + n.id).toLowerCase(java.util.Locale.ROOT)));
+        if (n.dismissable || n.inConfirm) return R3;
+        if (Explore.forbidden(words)) return R3;
+        if (n.editable || n.checkable || n.inForm) return R2;
+        if (words.length() == 0 && (n.id == null || n.id.length() == 0)) return R2;
+        if (n.destructiveContext) return R2;
+        if (!n.clickable) return R0;
+        return R1;
+    }
+
+    private static String refuse(String expectedPkg, String foregroundPkg, boolean systemWindow, Node n, boolean needNav) {
         if (expectedPkg == null || foregroundPkg == null || !expectedPkg.equals(foregroundPkg)) return "WRONG_PACKAGE";
         if (systemWindow) return "SYSTEM_WINDOW";
         if (n == null) return "NO_NODE";
@@ -77,9 +108,9 @@ public final class SafetyGate {
         if (n.inForm) return "IN_FORM";
         if (n.inConfirm) return "IN_CONFIRMATION";
         if (n.destructiveContext) return "DESTRUCTIVE_CONTEXT";
-        int risk = risk(n);
+        int risk = needNav ? risk(n) : riskConfirmed(n);
         if (risk >= R2) return risk == R3 ? "RISK_R3" : "RISK_R2";
-        if (n.navScore < NAV_MIN) return "LOW_NAV_SCORE";
+        if (needNav && n.navScore < NAV_MIN) return "LOW_NAV_SCORE";
         return "";
     }
 

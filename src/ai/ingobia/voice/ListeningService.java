@@ -86,8 +86,12 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     public static boolean isRunning() { return runningFlag; }
 
+    /** The live service, so a result that arrives on another screen can still teach the one model. */
+    private static ListeningService live;
+
     @Override public void onCreate() {
         super.onCreate();
+        live = this;
         engine = new VoiceEngine(this, this);
         engine.setLanguage("ar-EG");
         AppIndex.warm(this);
@@ -112,6 +116,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     }
 
     @Override public void onDestroy() {
+        if (live == this) live = null;
         running = false;
         runningFlag = false;
         handler.removeCallbacksAndMessages(null);
@@ -631,6 +636,34 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         return c;
     }
 
+    /**
+     * The terminal result of a status post, reported by the screen that posted it. This is the only place a
+     * status command is learned from: the confirmation screen opening is not a result, and a cancelled or
+     * failed post teaches nothing.
+     */
+    public static void statusResult(android.content.Context c, boolean ok, String raw) {
+        if (!ok || raw == null || raw.trim().length() == 0) {
+            SafeLog.add("STATUS", ok ? "DONE_NO_PHRASE" : "NOT_POSTED");
+            return;
+        }
+        ListeningService svc = live;
+        if (svc == null) return;              // nothing to teach if the listener is not running
+        try {
+            Command cmd = new Command();
+            cmd.type = Command.WA_STATUS;
+            cmd.raw = raw;
+            cmd.text = raw;
+            svc.learn(cmd, raw);
+            String intent = IntentRoute.intentFor(cmd);
+            if (intent.length() > 0) {
+                svc.model().learn(intent, raw);
+                svc.saveModel();
+            }
+            Lessons.success(c, raw, intent.length() > 0 ? intent : cmd.typeName(), "", "");
+            SafeLog.add("STATUS", "POSTED_LEARNED");
+        } catch (Throwable ignored) { }
+    }
+
     /** A confirmed, executed action is the only thing that becomes a habit. */
     private void learn(Command c, String said) {
         if (c == null || said == null || said.trim().length() == 0) return;
@@ -849,6 +882,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 Notice.result(message);
             }
             public void log(String line) { }
+            public void handed(String message) {
+                // a screen is in front of him and nothing has happened yet: the mic is released, and
+                // nothing is learned - what he actually posted reports its own result from that screen
+                setNote(message);
+                Notice.waiting();
+                busy = false;
+                scheduleRetry(2000);
+            }
             public void done(boolean ok, String message) {
                 if (ok) learn(c, c.raw);
                 // a command that actually worked is the only evidence the model is allowed to learn from,

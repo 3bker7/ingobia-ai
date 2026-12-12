@@ -151,35 +151,82 @@ public class WhatsAppStatusService extends AccessibilityService {
     public int screenWidth() { return getResources().getDisplayMetrics().widthPixels; }
     public int screenHeight() { return getResources().getDisplayMetrics().heightPixels; }
 
-    /**
-     * Taps the node a plan's step names: by view id first, then by role sitting in its grid cell. It only
-     * taps - it never types, never sends, and never chooses anything: what to tap was confirmed by him.
-     */
-    public boolean tap(String id, String role, String cell) {
+    /** The package of the window in front, or "" when it cannot be read. */
+    public String pkgInFront() {
         try {
             AccessibilityNodeInfo root = getRootInActiveWindow();
-            if (root == null) return false;
-            if (id != null && id.length() > 0) {
-                AccessibilityNodeInfo n = find(root, null, null, new String[]{id.toLowerCase()}, null);
-                if (n != null && click(n)) return true;
-            }
-            if (role == null || role.length() == 0 || cell == null) return false;
-            int w = screenWidth(), h = screenHeight();
-            ArrayList<AccessibilityNodeInfo> queue = new ArrayList<AccessibilityNodeInfo>();
-            queue.add(root);
-            int guard = 0;
-            while (!queue.isEmpty() && guard++ < 4000) {
-                AccessibilityNodeInfo n = queue.remove(0);
-                if (n == null) continue;
-                android.graphics.Rect r = new android.graphics.Rect();
-                n.getBoundsInScreen(r);
-                String cls = n.getClassName() == null ? "" : n.getClassName().toString();
-                if (Skel.role(cls).equals(role) && Skel.cell(r.left, r.top, w, h).equals(cell) && click(n)) return true;
-                for (int i = 0; i < n.getChildCount(); i++) {
-                    AccessibilityNodeInfo ch = n.getChild(i);
-                    if (ch != null) queue.add(ch);
+            if (root == null) return "";
+            CharSequence p = root.getPackageName();
+            return p == null ? "" : p.toString();
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** One live node as the safety gate sees it, for a route's tap. */
+    private SafetyGate.Node gateNode(AccessibilityNodeInfo n) {
+        SafetyGate.Node g = new SafetyGate.Node();
+        try { g.id = n.getViewIdResourceName() == null ? "" : n.getViewIdResourceName(); } catch (Throwable ignored) { }
+        try { if (n.getText() != null) g.label = String.valueOf(n.getText()); } catch (Throwable ignored) { }
+        if (g.label.length() == 0) {
+            try { if (n.getContentDescription() != null) g.label = String.valueOf(n.getContentDescription()); } catch (Throwable ignored) { }
+        }
+        try { if (n.getContentDescription() != null) g.desc = String.valueOf(n.getContentDescription()); } catch (Throwable ignored) { }
+        try { g.cls = n.getClassName() == null ? "" : n.getClassName().toString(); } catch (Throwable ignored) { }
+        try { g.clickable = n.isClickable(); } catch (Throwable ignored) { }
+        try { g.editable = n.isEditable(); } catch (Throwable ignored) { }
+        try { g.checkable = n.isCheckable(); } catch (Throwable ignored) { }
+        try { g.enabled = n.isEnabled(); } catch (Throwable ignored) { }
+        try { g.visible = n.isVisibleToUser(); } catch (Throwable ignored) { }
+        g.navScore = Explore.mayPress("CLICK", g.label) ? 100 : 0;
+        return g;
+    }
+
+    /**
+     * Taps the node a plan's step names: by view id first, then by role sitting in its grid cell.
+     *
+     * A route's tap is the one place where a model's plan touches the phone, so every check happens here,
+     * at the moment of the press, and not at the confirmation screen forty-five seconds ago: the app in
+     * front must be the app the plan was confirmed for, the node must be a control that navigates, and it
+     * must pass the same safety classes the explorer passes. It only taps - it never types, never sends,
+     * and never chooses anything.
+     */
+    public boolean tapIn(String expectedPkg, String id, String role, String cell) {
+        try {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null) { SafeLog.add("ROUTE", "TAP_NO_SCREEN"); return false; }
+            String fg = root.getPackageName() == null ? "" : root.getPackageName().toString();
+            AccessibilityNodeInfo target = null;
+            if (id != null && id.length() > 0) target = find(root, null, null, new String[]{id.toLowerCase()}, null);
+            if (target == null && role != null && role.length() > 0 && cell != null && cell.length() > 0) {
+                int w = screenWidth(), h = screenHeight();
+                ArrayList<AccessibilityNodeInfo> queue = new ArrayList<AccessibilityNodeInfo>();
+                queue.add(root);
+                int guard = 0;
+                while (!queue.isEmpty() && guard++ < 4000) {
+                    AccessibilityNodeInfo n = queue.remove(0);
+                    if (n == null) continue;
+                    android.graphics.Rect r = new android.graphics.Rect();
+                    n.getBoundsInScreen(r);
+                    String cls = n.getClassName() == null ? "" : n.getClassName().toString();
+                    if (Skel.role(cls).equals(role) && Skel.cell(r.left, r.top, w, h).equals(cell)) { target = n; break; }
+                    for (int i = 0; i < n.getChildCount(); i++) {
+                        AccessibilityNodeInfo ch = n.getChild(i);
+                        if (ch != null) queue.add(ch);
+                    }
                 }
             }
+            if (target == null) { SafeLog.add("ROUTE", "TAP_ABSENT"); return false; }
+            SafetyGate.Node g = gateNode(target);
+            String why = RouteTap.decide(expectedPkg, fg, Skel.role(g.cls), g);
+            if (why.length() > 0) {
+                SafeLog.add("ROUTE", "TAP_REFUSED", why);
+                Trail.add(this, "ضغطة مرفوضة: " + why + " — " + g.id + " " + g.label);
+                return false;
+            }
+            boolean done = click(target);
+            SafeLog.add("ROUTE", done ? "TAPPED" : "TAP_FAILED", g.id);
+            return done;
         } catch (Throwable ignored) { }
         return false;
     }
@@ -752,6 +799,15 @@ public class WhatsAppStatusService extends AccessibilityService {
             if (target == null) {
                 walking = false;
                 cb.onDone(false, "مش لاقي «" + d.node.label + "» على الشاشة دي");
+                return;
+            }
+            // a learned route presses through the same gate as a plan: the app in front, the role, the class
+            SafetyGate.Node g = gateNode(target);
+            String refused = RouteTap.decide(pkg, now, Skel.role(g.cls), g);
+            if (refused.length() > 0) {
+                walking = false;
+                SafeLog.add("ROUTE", "WALK_REFUSED", refused);
+                cb.onDone(false, RouteTap.refused(refused));
                 return;
             }
             boolean ok = target.performAction(AccessibilityNodeInfo.ACTION_CLICK);

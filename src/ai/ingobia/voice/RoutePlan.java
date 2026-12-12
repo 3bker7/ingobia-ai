@@ -88,7 +88,9 @@ public final class RoutePlan {
             String gone = Json.str(raw, "expect_gone", "").trim();
             if (id.length() == 0 && (role.length() == 0 || !isCell(cell))) return null;
             Expect e = Expect.of(mustId, mustRole, gone);
-            if (!e.usable()) return null;                    // a step nobody can check is not a step
+            // a role alone is on almost every screen, so a step that promises only a role is a step nobody
+            // can check: it has to name an id that must be there, or an id that must be gone
+            if (!e.usable() || !checkable(e)) return null;
             if (why.length() == 0 || why.length() > 120) return null;
             p.steps.add(new Step(id, role, cell, e, why));
         }
@@ -124,11 +126,16 @@ public final class RoutePlan {
             String id = f[1].trim(), role = f[2].trim(), cell = f[3].trim(), exp = f[4].trim(), why = f[5].trim();
             if (id.length() == 0 && (role.length() == 0 || !isCell(cell))) return null;
             Expect e = decodeExpect(exp);
-            if (e == null || !e.usable()) return null;
+            if (e == null || !e.usable() || !checkable(e)) return null;
             if (why.length() == 0 || why.length() > 120) return null;
             p.steps.add(new Step(id, role, cell, e, why));
         }
         return p.usable() ? p : null;
+    }
+
+    /** An expectation that can actually be missed: an id that must be there, or one that must be gone. */
+    static boolean checkable(Expect e) {
+        return e != null && (!e.ids.isEmpty() || e.absent.length() > 0);
     }
 
     /** "id=a,role=b,gone=c" back into an expectation, or null when a part is not one. */
@@ -147,6 +154,22 @@ public final class RoutePlan {
             else return null;
         }
         return new Expect(ids, roles, gone);
+    }
+
+    /**
+     * The lines the confirmation screen prints: his sentence for the step, and under it the exact target
+     * the plan will press. The sentence is the model's words and is never the thing being approved on its
+     * own; this is the id he is approving.
+     */
+    public String describeForScreen() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < steps.size(); i++) {
+            Step s = steps.get(i);
+            if (i > 0) sb.append("\n");
+            sb.append(Calc.toArabicDigits(String.valueOf(i + 1))).append(") ").append(s.why);
+            sb.append("\n").append("هيدوس على: «").append(s.target()).append("»");
+        }
+        return sb.toString();
     }
 
     /** The lines he reads before anything runs: what will be tapped, and what must appear after it. */

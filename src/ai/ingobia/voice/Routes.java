@@ -12,6 +12,13 @@ public final class Routes {
     private static final String PREFS = "ingobia";
     private static final String KEY = "route_states";
 
+    /**
+     * One token per run of the app. A route is only counted once per token, so "three separate sessions"
+     * means three times he used the phone, not three presses in a row.
+     */
+    private static final String SESSION = Long.toHexString(System.currentTimeMillis())
+            + "-" + Long.toHexString(Double.doubleToLongBits(Math.random()));
+
     private Routes() { }
 
     public static int state(Context c, String pkg, String goal) {
@@ -38,9 +45,12 @@ public final class Routes {
                 int state = 0, sessions = 0;
                 try { state = Integer.parseInt(f[2]); } catch (Throwable ignored) { }
                 try { sessions = Integer.parseInt(f[3]); } catch (Throwable ignored) { }
-                int next = RouteState.afterObservation(state, sessions, true);
-                int counted = state == RouteState.CONFIRMED ? sessions : sessions + 1;
-                out.append(pkg).append('\t').append(goal).append('\t').append(next).append('\t').append(counted).append('\n');
+                String stored = f.length > 4 ? f[4] : "";
+                boolean fresh = RouteState.newSession(stored, SESSION);
+                int next = RouteState.afterObservation(state, sessions, fresh);
+                int counted = state == RouteState.CONFIRMED || !fresh ? sessions : sessions + 1;
+                out.append(pkg).append('\t').append(goal).append('\t').append(next).append('\t').append(counted)
+                   .append('\t').append(SESSION).append('\n');
                 found = true;
             } else {
                 out.append(rows[i]).append('\n');
@@ -48,7 +58,8 @@ public final class Routes {
         }
         if (!found) {
             int next = RouteState.afterObservation(RouteState.PROPOSED, 0, true);
-            out.append(pkg).append('\t').append(goal).append('\t').append(next).append('\t').append(1).append('\n');
+            out.append(pkg).append('\t').append(goal).append('\t').append(next).append('\t').append(1)
+               .append('\t').append(SESSION).append('\n');
         }
         put(c, out.toString());
         Trail.add(c, "المسار " + pkg + "/" + goal + " بقى " + RouteState.name(state(c, pkg, goal)));

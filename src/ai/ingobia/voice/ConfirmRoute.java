@@ -72,7 +72,8 @@ public class ConfirmRoute extends Activity {
         col.addView(hint);
 
         TextView body = new TextView(this);
-        body.setText(plan.describe());
+        // the sentence is the model's; the id under it is what he is actually approving
+        body.setText(plan.describeForScreen());
         body.setTextColor(0xFF1A1A1A);
         body.setTextSize(20);
         body.setLineSpacing(dp(6), 1f);
@@ -132,7 +133,7 @@ public class ConfirmRoute extends Activity {
                     public AccessibilityNodeInfo root() { return svc.root(); }
                     public int width() { return svc.screenWidth(); }
                     public int height() { return svc.screenHeight(); }
-                    public boolean tap(RoutePlan.Step s) { return svc.tap(s.tapId, s.tapRole, s.tapCell); }
+                    public boolean tap(RoutePlan.Step s) { return svc.tapIn(plan.pkg, s.tapId, s.tapRole, s.tapCell); }
                     public void settle() { try { Thread.sleep(RouteExec.SETTLE_MS); } catch (Throwable ignored) { } }
                 };
                 final RouteRun.Out out = RouteExec.run(plan, ui);

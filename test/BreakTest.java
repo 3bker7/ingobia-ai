@@ -326,7 +326,8 @@ public class BreakTest {
         holds("a suspended route never acts", !RouteState.mayAct(RouteState.SUSPENDED, true));
         holds("a first observation does not act without him", !RouteState.mayAct(RouteState.OBSERVED, false));
         holds("a first observation acts only with him", RouteState.mayAct(RouteState.OBSERVED, true));
-        holds("a confirmed route acts on its own", RouteState.mayAct(RouteState.CONFIRMED, false));
+        holds("a confirmed route does not act on its own", !RouteState.mayAct(RouteState.CONFIRMED, false));
+        holds("a confirmed route acts with him", RouteState.mayAct(RouteState.CONFIRMED, true));
         holds("a first observation is only ever an observation",
                 RouteState.afterObservation(RouteState.PROPOSED, 0, true) == RouteState.OBSERVED);
         // a corrupted counter cannot promote a route nobody ever observed
