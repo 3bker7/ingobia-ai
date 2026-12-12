@@ -41,6 +41,14 @@ public class VoiceEngine {
     private boolean retriedLanguage = false;
     private int consecutiveErrors = 0;
     private int whisperFailures = 0;
+    /**
+     * The session counter is process-wide, not per engine. Two engines exist (the always-on service and the
+     * home screen), and a per-engine counter made both call themselves session 1: a number that cannot tell
+     * one capture from another is how an utterance gets attributed to the wrong session, and how a stale
+     * capture is believed. One counter for the process makes every session identity unique and comparable.
+     */
+    private static final java.util.concurrent.atomic.AtomicInteger SESSIONS =
+            new java.util.concurrent.atomic.AtomicInteger(0);
     private volatile int session = 0;
     /** The pack file as it was when the model last refused to load, so a new download is tried again. */
     private long failedPackAt = -1L;
@@ -210,7 +218,7 @@ public class VoiceEngine {
 
     public void start() {
         if (busy) return;
-        session++;
+        session = SESSIONS.incrementAndGet();
         if (SpeechGate.muted()) {
             listener.onListening(false);
             listener.onProblem("استنى");
