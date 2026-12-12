@@ -130,6 +130,17 @@ public class ConfirmCall extends Activity {
 
     private void dial() {
         if (dialled) return;
+        // pre-flight: the permissions a call needs are read from the system now, and a missing one is said
+        // before the dial rather than reported afterwards as a generic failure
+        java.util.List<String> missing = PermsCheck.missing(this, "call");
+        if (!missing.isEmpty()) {
+            String kind = missing.get(0);
+            String line = Perms.said(kind, PermsCheck.state(this, kind));
+            android.widget.Toast.makeText(this, line, android.widget.Toast.LENGTH_LONG).show();
+            Speak.say(this, line);
+            PermsCheck.fix(this, kind);
+            return;
+        }
         if (checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.CALL_PHONE}, REQ_CALL);
             return;

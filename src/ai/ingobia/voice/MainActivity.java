@@ -1359,15 +1359,32 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    /**
+     * The self-check screen: every permission the app depends on, its state read from the system right now,
+     * when it was last verified, and one press to fix the ones that can be fixed. A permission that was there
+     * the last time the app acted and is gone now is called what it is: revoked, not denied.
+     */
     private void updatePerms() {
         updateEngine();
+        String[] kinds = {Perms.MIC, Perms.CONTACTS, Perms.CALL, Perms.PHONE_STATE, Perms.CALL_LOG,
+                Perms.NOTIFICATIONS, Perms.OVERLAY, Perms.ACCESSIBILITY, Perms.BATTERY, Perms.INSTALL};
         StringBuilder sb = new StringBuilder();
-        sb.append(granted(Manifest.permission.RECORD_AUDIO) ? "✓" : "✗").append(" المايك\n");
-        sb.append(granted(Manifest.permission.READ_CONTACTS) ? "✓" : "✗").append(" جهات الاتصال\n");
-        sb.append(granted(Manifest.permission.CALL_PHONE) ? "✓" : "✗").append(" الاتصال\n");
-        sb.append(accessibilityOn() ? "✓" : "✗").append(" نشر الحالة (خدمة الوصول)");
-        permView.setText(sb.toString());
-        permView.setTextColor(granted(Manifest.permission.RECORD_AUDIO) && granted(Manifest.permission.READ_CONTACTS) ? GOOD : BAD);
+        boolean allGood = true;
+        for (int i = 0; i < kinds.length; i++) {
+            int st = PermsCheck.state(this, kinds[i]);
+            if (st != Perms.GRANTED) allGood = false;
+            sb.append(Perms.line(kinds[i], st, PermsCheck.lastVerified(this, kinds[i])));
+            if (st != Perms.GRANTED) sb.append("  ·  ").append(Perms.fixLabel(kinds[i]));
+            sb.append('\n');
+        }
+        permView.setText(sb.toString().trim());
+        permView.setTextColor(allGood ? GOOD : BAD);
+    }
+
+    /** One press per permission, and it opens the screen that actually holds the switch. */
+    private void fixPermission(String kind) {
+        PermsCheck.fix(this, kind);
+        setStatus(Perms.said(kind, PermsCheck.state(this, kind)));
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
