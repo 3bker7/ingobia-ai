@@ -1,0 +1,32 @@
+# Ingobia AI — the documents
+
+Every document here is dated and answers one question. Start at this page: one line per file, so a person
+can find the thing they need without reading everything.
+
+The repo is the memory. A change that matters gets a line in the right file in the same commit as the
+change, not later.
+
+| document | what it answers |
+| --- | --- |
+| [AUDIT-2026-12-12.md](AUDIT-2026-12-12.md) | The external audit of 5.33: all seventeen findings, and how each one was closed, with the test that holds it. |
+| [MODEL-2026-12-12.md](MODEL-2026-12-12.md) | The trained command model: what it is, the port, the measured numbers, and the three switches that keep it off. |
+| [ROUTES-2026-12-12.md](ROUTES-2026-12-12.md) | What we know about routes inside apps, and the stopping rule: a plan ends where his sentence ends. |
+| [DECISIONS-2026-12-12.md](DECISIONS-2026-12-12.md) | The owner's decisions and the reason for each, in his words where they exist. |
+| [OPEN-PROBLEMS-2026-12-12.md](OPEN-PROBLEMS-2026-12-12.md) | What is still unsolved, wrong, or waiting on a phone. |
+| [LICENCES.md](LICENCES.md) | Every external thing we ship or call: name, URL, licence, and exactly what we took. |
+| [model-reports/MODEL-REPORT.md](model-reports/MODEL-REPORT.md) | The model agent's own report, committed as it wrote it. |
+| [model-reports/ROUTE-KNOWLEDGE.md](model-reports/ROUTE-KNOWLEDGE.md) | The model agent's route knowledge, committed as it wrote it. |
+| [AGENT-REPORT-AR.md](AGENT-REPORT-AR.md) | The build history in Arabic, written for the owner. |
+| [FAILURE-MODES-AR.md](FAILURE-MODES-AR.md) | How each part of the app can fail, in Arabic. |
+| [GRAMMAR-MEASUREMENT-AR.md](GRAMMAR-MEASUREMENT-AR.md) | What the grammar parser was measured on, in Arabic. |
+| [LAYERS-AR.md](LAYERS-AR.md) | The layers of the pipeline, in Arabic. |
+| [PACK-AR.md](PACK-AR.md) | The offline Arabic pack: how it downloads, resumes and verifies. |
+| [TEST-REPORT-AR.md](TEST-REPORT-AR.md) | What the test suite covers, in Arabic. |
+| [JOURNAL-AR.md](JOURNAL-AR.md) | The running journal. |
+| [vosk-plan.md](vosk-plan.md) | The plan for the offline recogniser. |
+
+## The two reports that are not ours
+
+`model-reports/` holds the model agent's reports. They are committed as it wrote them, not edited into our
+voice: if a number in them disagrees with a number here, the disagreement is real and belongs in
+OPEN-PROBLEMS, not in a silent edit.
