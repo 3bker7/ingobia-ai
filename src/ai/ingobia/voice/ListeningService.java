@@ -394,6 +394,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             // the corrector, when it is on, may only make a sentence better: a change that does not add a
             // word the corpus knows is logged and thrown away, so both readings are measurable
             String heardText = said;
+            // kept before any correction: the sentence the recogniser delivered is the only one that may be learned
+            heardAsHeard = said;
             // this block is already the narrow slice: it runs only when the local parse was NOT confident, so a
             // sentence the parser read completely never pays for the corrector at all (189 ms to build here)
             Corrector cor = corrector();
@@ -1026,6 +1028,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     /** The corrector, behind its own switch and inert while its two files are missing. */
     private Corrector corrector;
     private boolean correctorLoaded;
+
+    /**
+     * What the recogniser actually delivered for the command being run, before any correction touched it.
+     *
+     * <p>This exists because of one rule: a successful execution is not transcript confirmation. The app acting
+     * correctly on a repaired reading says the phone did what he wanted; it says nothing about whether he said it
+     * that way. Learning the corrected sentence as his phrase would train the engine on its own guess, and the
+     * next time he says it the way he really says it the lesson would be wrong.
+     */
+    private String heardAsHeard;
+
+    private String heardAsHeard(String fallback) {
+        return heardAsHeard != null && heardAsHeard.trim().length() > 0 ? heardAsHeard : fallback;
+    }
     private TextEngine textEngine;
     private boolean textEngineTried;
 
@@ -1240,8 +1256,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         app = WhatsAppStatusService.instance().frontPackage();
                         labels = WhatsAppStatusService.instance().frontLabels();
                     }
-                    if (ok) Lessons.success(ListeningService.this, c.raw, intent.length() > 0 ? intent : c.typeName(), c.target, "", app);
-                    else Lessons.failure(ListeningService.this, c.raw, message);
+                    if (ok) Lessons.success(ListeningService.this, heardAsHeard(c.raw), intent.length() > 0 ? intent : c.typeName(), c.target, "", app);
+                    else Lessons.failure(ListeningService.this, heardAsHeard(c.raw), message);
                     if (app.length() > 0 && labels != null) Lessons.reviewApp(ListeningService.this, app, labels);
                 } catch (Throwable ignored) { }
                 TaskState st = state();
