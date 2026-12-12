@@ -79,8 +79,12 @@ public final class Measure {
     public static void gesture(AccessibilityService svc, final int runs) {
         if (svc == null) { Log.i(TAG, "gesture: no accessibility service"); return; }
         if (Build.VERSION.SDK_INT < 24) { Log.i(TAG, "gesture: not available below API 24"); return; }
-        Log.i(TAG, "gesture: canPerformGestures=" + ((svc.getServiceInfo().getCapabilities()
-                & android.accessibilityservice.AccessibilityServiceInfo.CAPABILITY_CAN_PERFORM_GESTURES) != 0));
+        boolean allowed = false;
+        try {
+            allowed = (svc.getServiceInfo().getCapabilities()
+                    & android.accessibilityservice.AccessibilityServiceInfo.CAPABILITY_CAN_PERFORM_GESTURES) != 0;
+        } catch (Throwable ignored) { }
+        final boolean canGesture = allowed;
         final Handler h = new Handler(Looper.getMainLooper());
         final List<Long> ms = Collections.synchronizedList(new ArrayList<Long>());
         final int[] done = new int[]{0};
@@ -112,11 +116,11 @@ public final class Measure {
             if (!sent) { failed[0]++; done[0]++; }
             try { Thread.sleep(300); } catch (InterruptedException ignored) { }
         }
-        int timeouts = 0;
-        for (int i = 0; i < runs; i++) if (!ms.isEmpty() && ms.size() < runs) { timeouts = runs - ms.size(); break; }
+        int unanswered = runs - ms.size() - failed[0];
+        if (unanswered < 0) unanswered = 0;
         Log.i(TAG, "gesture runs=" + runs + " cancelled=" + failed[0] + " answered=" + ms.size()
-                + " unanswered=" + timeouts + " p50=" + pct(ms, 50) + "ms p95=" + pct(ms, 95) + "ms max="
-                + pct(ms, 100) + "ms");
+                + " unanswered=" + unanswered + " canPerformGestures=" + canGesture + " p50=" + pct(ms, 50)
+                + "ms p95=" + pct(ms, 95) + "ms max=" + pct(ms, 100) + "ms");
     }
 
     /** The app-index slice: how long the package manager takes to answer before any decision can use it. */
