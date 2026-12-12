@@ -1,6 +1,19 @@
 #!/usr/bin/env bash
+# ./build.sh               the real build: the offline engine's native libraries are inside
+# ./build.sh --no-native   a flavour with no native library at all: it installs on any phone, uses the phone's
+#                          own recogniser, and is published under its own name so it is never mistaken for the
+#                          real build. Its release note says what it does not have.
 set -e
 cd "$(dirname "$0")"
+NONATIVE=0
+for arg in "$@"; do
+  case "$arg" in
+    --no-native) NONATIVE=1 ;;
+    *) echo "unknown option: $arg" >&2; exit 2 ;;
+  esac
+done
+OUT="ingobia-ai.apk"
+if [ "$NONATIVE" = "1" ]; then OUT="ingobia-ai-nonative.apk"; fi
 export JAVA_HOME="$HOME/jdk"
 export PATH="$JAVA_HOME/bin:$PATH"
 SDK="$HOME/android-sdk"
@@ -42,9 +55,13 @@ javac --release 11 -encoding UTF-8 -classpath "$JAR:app-libs/vosk-classes.jar:ap
 "$BT/d8" --release --min-api 24 --lib "$JAR" --output build/dex $(find build/classes -name '*.class') app-libs/vosk-classes.jar app-libs/jna-classes.jar
 cp build/base.apk build/app-unsigned.apk
 ( cd build/dex && zip -q ../app-unsigned.apk classes.dex )
-mkdir -p build/lib/arm64-v8a
-cp app-libs/arm64-v8a/*.so build/lib/arm64-v8a/
-( cd build && zip -q app-unsigned.apk lib/arm64-v8a/*.so )
+if [ "$NONATIVE" = "1" ]; then
+  echo "no-native flavour: no lib/ in this archive, the phone's own recogniser does the hearing"
+else
+  mkdir -p build/lib/arm64-v8a
+  cp app-libs/arm64-v8a/*.so build/lib/arm64-v8a/
+  ( cd build && zip -q app-unsigned.apk lib/arm64-v8a/*.so )
+fi
 "$BT/zipalign" -f -p 4 build/app-unsigned.apk build/app-aligned.apk
 if [ ! -f keystore.jks ]; then
   keytool -genkeypair -keystore keystore.jks -alias ingobiaai -keyalg RSA -keysize 2048 \
@@ -52,6 +69,12 @@ if [ ! -f keystore.jks ]; then
     -dname "CN=Ingobia AI, OU=Ingobia, O=Ingobia, L=Cairo, C=EG"
 fi
 "$BT/apksigner" sign --ks keystore.jks --ks-pass pass:ingobia2026 --key-pass pass:ingobia2026 \
-  --out ingobia-ai.apk build/app-aligned.apk
-"$BT/apksigner" verify --print-certs ingobia-ai.apk | head -4
-ls -lh ingobia-ai.apk
+  --out "$OUT" build/app-aligned.apk
+"$BT/apksigner" verify --print-certs "$OUT" | head -4
+# the flavour must be what it says it is: no native library in the archive, or the build stops
+if [ "$NONATIVE" = "1" ]; then
+  if unzip -l "$OUT" | grep -q "lib/"; then echo 'the no-native build carries native libraries' >&2; exit 1; fi
+else
+  if ! unzip -l "$OUT" | grep -q "lib/arm64-v8a/"; then echo 'the real build lost its native libraries' >&2; exit 1; fi
+fi
+ls -lh "$OUT"

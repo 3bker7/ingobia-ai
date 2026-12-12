@@ -153,7 +153,13 @@
         </receiver>
 
         <service
+            <!-- isAccessibilityTool is set because this service is one: it exists to work his own phone for him,
+                 it reads only the two WhatsApp packages unless the explorer is running, it never filters key
+                 events, it never performs gestures, and it never writes screen text to a log. On Android 12 and
+                 later this flag is what the system shows him when he enables it, and a service that stays silent
+                 on that question is treated as a surveillance tool. On his Android 9 it changes nothing. -->
             android:name=".WhatsAppStatusService"
+            android:isAccessibilityTool="true"
             android:exported="true"
             android:label="@string/accessibility_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
