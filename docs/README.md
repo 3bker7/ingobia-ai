@@ -34,6 +34,7 @@ change, not later.
 | [UI-GRAMMAR-2026-12-12.md](UI-GRAMMAR-2026-12-12.md) | The screen design: fifteen elements with what each affords and never does, the composition rules, the eight-step reasoning from a screen to one action, and the act/ask/refuse conditions. |
 | [REASONING-FORMAT-2026-12-12.md](REASONING-FORMAT-2026-12-12.md) | Ten ordered steps with stop conditions and budgets, and the budget split: the first three inside the 120 ms language layer, everything after his press may take seconds. |
 | [TERMINOLOGY-2026-12-12.md](TERMINOLOGY-2026-12-12.md) | What a word on a screen means: a term is never mapped by itself, a term that differs between two apps is flagged rather than resolved, and Back is the example that proves it. |
+| [SETTINGS-CONTROL-2026-12-12.md](SETTINGS-CONTROL-2026-12-12.md) | How each phone setting is changed: an API where one exists, a panel where none does, and the constraints-first decision that has no best-available fallback. |
 | [AGENT-REPORT-AR.md](AGENT-REPORT-AR.md) | The build history in Arabic, written for the owner. |
 | [FAILURE-MODES-AR.md](FAILURE-MODES-AR.md) | How each part of the app can fail, in Arabic. |
 | [GRAMMAR-MEASUREMENT-AR.md](GRAMMAR-MEASUREMENT-AR.md) | What the grammar parser was measured on, in Arabic. |
