@@ -23,6 +23,8 @@ change, not later.
 | [MODEL-PRINCIPLES-2026-12-12.md](MODEL-PRINCIPLES-2026-12-12.md) | How the model is built and judged, including two admissions about our own work: we split by row rather than by template family, and the pinned 77/80 is now a validation set, not a test set. |
 | [APP-LIST-2026-12-12.md](APP-LIST-2026-12-12.md) | The grounded app rankings: 171 rows, 157 verified packages, with the method stated. |
 | [AGENT-SCREEN-2026-12-12.md](AGENT-SCREEN-2026-12-12.md) | The screen-reading design: proximity refusal, container filtering, the knowledge base with its numbers and states, and why OCR is not in yet. |
+| [LEARNING-LOOP-2026-12-12.md](LEARNING-LOOP-2026-12-12.md) | The learning loop: what a change is allowed to move, and the three first changes in order. |
+| [CYCLES.md](CYCLES.md) | Every change with the number it had to move, before and after, starting from the measured baseline of 2026-12-12. |
 | [AGENT-REPORT-AR.md](AGENT-REPORT-AR.md) | The build history in Arabic, written for the owner. |
 | [FAILURE-MODES-AR.md](FAILURE-MODES-AR.md) | How each part of the app can fail, in Arabic. |
 | [GRAMMAR-MEASUREMENT-AR.md](GRAMMAR-MEASUREMENT-AR.md) | What the grammar parser was measured on, in Arabic. |
