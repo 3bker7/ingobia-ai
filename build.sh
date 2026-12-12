@@ -14,11 +14,15 @@ for arg in "$@"; do
 done
 OUT="ingobia-ai.apk"
 if [ "$NONATIVE" = "1" ]; then OUT="ingobia-ai-nonative.apk"; fi
-export JAVA_HOME="$HOME/jdk"
+# the tools may come from the machine (a CI runner) or from the home directory (his laptop and this box)
+export JAVA_HOME="${JAVA_HOME:-$HOME/jdk}"
 export PATH="$JAVA_HOME/bin:$PATH"
-SDK="$HOME/android-sdk"
-BT="$SDK/build-tools/34.0.0"
-JAR="$SDK/platforms/android-34/android.jar"
+SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/android-sdk}}"
+# the newest build-tools the SDK has, so a runner with 35 or 34 works without editing this file
+BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1)"
+if [ -z "$BT" ] || [ ! -x "$BT/aapt2" ]; then echo "no build-tools under $SDK" >&2; exit 1; fi
+JAR="$(ls "$SDK"/platforms/android-*/android.jar 2>/dev/null | sort -V | tail -1)"
+if [ -z "$JAR" ] || [ ! -f "$JAR" ]; then echo "no android.jar under $SDK" >&2; exit 1; fi
 # the knowledge base audit: a build that ships a knowledge entry with no evidence, or a decision that
 # acted on nothing, does not build. It adds no bytes to the APK because it runs here.
 # the decision log line: every build records what it is and which gates ran, so a shipped version is traceable
