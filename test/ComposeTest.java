@@ -1,0 +1,66 @@
+import ai.ingobia.voice.Compose;
+
+/**
+ * Composition skills: earned, decaying, all or nothing. Each of the three limits is a way this goes wrong when it
+ * is missing, so each one is pinned here.
+ */
+public class ComposeTest {
+
+    static int pass = 0, fail = 0;
+
+    static void ok(String what, boolean b) {
+        if (b) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what);
+    }
+
+    public static void main(String[] a) {
+        long now = 1000000L;
+        String[] open = {"OPEN com.whatsapp", "TAP status", "TYPE text", "TAP send"};
+
+        // earned: a sequence with a step that was not confirmed is not kept
+        ok("one step is not a sequence", Compose.eligible(new String[]{"OPEN"}, true, false, false).length() > 0);
+        ok("an unconfirmed step blocks it",
+                Compose.eligible(open, false, false, false).length() > 0);
+        ok("a question in the middle blocks it", Compose.eligible(open, true, true, false).length() > 0);
+        ok("a correction in the middle blocks it", Compose.eligible(open, true, false, true).length() > 0);
+        ok("a clean run of confirmed steps is eligible", Compose.eligible(open, true, false, false).equals(""));
+
+        Compose c = new Compose();
+        ok("nothing is kept from a run that did not earn it",
+                c.record(open, false, false, false, now, "نشر حالة") == null && c.size() == 0);
+
+        Compose.Skill s = c.record(open, true, false, false, now, "نشر حالة");
+        ok("a clean run is kept", s != null && c.size() == 1);
+        ok("and it is usable", s.usable(now + 1000));
+
+        // improving with use: the same sequence working again raises its count
+        c.record(open, true, false, false, now + 5000, "نشر حالة");
+        ok("working again raises the count", c.get(open).cleanRuns == 2);
+        ok("and refreshes when it last worked", c.get(open).lastOkMs == now + 5000);
+
+        // decaying
+        ok("it is still usable inside the decay window", c.get(open).usable(now + 5000 + Compose.DECAY_MS - 1));
+        ok("and not usable after it", !c.get(open).usable(now + 5000 + Compose.DECAY_MS + 1));
+        ok("a stale sequence is not in the usable list", c.usable(now + 5000 + Compose.DECAY_MS + 1).isEmpty());
+
+        // all or nothing
+        c.failed(open, now + 9000);
+        ok("a failure demotes the whole sequence", !c.get(open).usable(now + 9000));
+        ok("the steps are kept as a lead rather than trimmed", c.get(open).steps.length == open.length);
+        ok("and the clean count is gone", c.get(open).cleanRuns == 0);
+
+        // what is saved survives a restart, and nothing unconfirmed is invented on load
+        Compose c2 = new Compose();
+        c2.record(open, true, false, false, now, "نشر حالة");
+        String saved = c2.save();
+        Compose back = Compose.load(saved);
+        ok("a kept sequence survives a restart", back.size() == 1 && back.get(open) != null);
+        ok("and it is usable again on the stored time", back.get(open).usable(now + 1000));
+        ok("a malformed line is skipped rather than trusted",
+                Compose.load("junk\nx\ty\tz\n").size() == 0);
+
+        System.out.println("ComposeTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}
