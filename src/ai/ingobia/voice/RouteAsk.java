@@ -52,13 +52,19 @@ public final class RouteAsk {
                             .getString("cloud_base", "");
                     String apiKey = KeyRing.key(c);
                     if (model.length() == 0 || !Providers.canCall(apiKey)) {
-                        refuse(c, back, "مفيش مفتاح أو موديل — مفيش تخطيط من السحابة", "NO_KEY");
+                        refuse(c, back, model.length() == 0
+                                ? "مفيش موديل متظبط — هفتحلك الإعدادات تظبطه"
+                                : "مفيش مفتاح — الخطة السحابية محتاجة مفتاح، هفتحلك الإعدادات تزقه", "NO_KEY");
                         return;
                     }
                     Cloud.Result r = Cloud.chat(c, Providers.resolve(providerId, base), model, apiKey, prompt);
                     if (!r.ok) {
-                        note(pkg, now, "FAILED");
-                        refuse(c, back, "الموديل مردّش: " + r.text, "NO_ANSWER");
+                        // a refused key and a broken provider are two different problems and he is told which
+                        String fail = r.rejected() ? "BAD_KEY" : "PROVIDER";
+                        note(pkg, now, fail);
+                        refuse(c, back, r.rejected()
+                                ? "المزوّد رفض المفتاح — المفتاح نفسه مش النت"
+                                : "المزوّد مردّش: " + r.text, fail);
                         return;
                     }
                     plan = RoutePlan.parse(r.text);

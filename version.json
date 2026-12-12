@@ -1,8 +1,9 @@
 {
- "versionCode": 63,
- "versionName": "5.31",
+ "versionCode": 64,
+ "versionName": "5.32",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.31.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.30.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.29.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.28.apk",
@@ -13,5 +14,5 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.23.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.22.apk"
  ],
- "notes": "الجديد: مفيش صوت ولا صورة ولا فيديو بيطلع من التليفون خلاص — الكلام بيتحول نص على التليفون، والنص بس هو اللي بيطلع، ومفيش أي طريق في البرنامج يقدر يبعت حاجة غير نص. وشاشة «افحص التطبيق» بقت تبدأ بسطر الجهاز: لو تليفونك مش 64 بيت بتقولك إن حزمة العربي مش هتشتغل عليه، ومابقاش يعرض عليك تنزيلها."
+ "notes": "الجديد: لو البرنامج مش عارف يعمل طلبك جوّه برنامج، بقى يقدر يخطط الطريق بنفسه — بتشوف الخطوات مرة واحدة وتوافق، وبعد كل خطوة بيتأكد إن الشاشة بقت زي ما قال قبل ما يعمل اللي بعدها، ولو حاجة مش مظبوطة بيقف ويقولك إيه اللي مش لاقيه. الحكاية دي محتاجة مفتاح API: من غيره بيقولك كده ويفتحلك خانة المفتاح."
 }

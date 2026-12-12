@@ -429,7 +429,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Route.record(Route.LOCAL, ms, true);
                     busy = false;
                     if (local != null) { setNote(Route.fellBack(ms)); runCommand(local); }
-                    else { setNote(Route.fellBack(ms) + " · مفهمتش: " + heard); scheduleRetry(600); }
+                    else tryRoute(said, Route.fellBack(ms) + " · مفهمتش: " + heard);
                 }
             };
             timer.postDelayed(fallbackRun, Route.CLOUD_TIMEOUT_MS);
@@ -453,14 +453,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     busy = false;
                     String line = whyLine(why);
                     if (local != null) { setNote(line); runCommand(local); }
-                    else { setNote(line + " · مفهمتش: " + heard); scheduleRetry(600); }
+                    else tryRoute(said, line + " · مفهمتش: " + heard);
                 }
             });
             return;
         }
         // no cloud: the local answer is the answer, whether it understood or not
         Route.record(Route.LOCAL, 0, false);
-        if (local == null) { setNote(Route.line(Route.LOCAL, "") + " · مفهمتش: " + heard); scheduleRetry(600); return; }
+        if (local == null) { tryRoute(said, Route.line(Route.LOCAL, "") + " · مفهمتش: " + heard); return; }
         setNote(Route.line(Route.LOCAL, ""));
         runCommand(local);
     }
@@ -658,6 +658,61 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 return m;
             }
         };
+    }
+
+    /**
+     * The last resort, and only the last: nothing local understood him, and there is an app in front with a
+     * screen that can be read. A model is asked to plan the way inside that app, the plan passes the parser
+     * and the gate, and it reaches him as a confirmation screen before anything is tapped.
+     *
+     * When there is nothing to plan on - no service, no app in front, no readable screen - the same sentence
+     * he would have heard is said, and nothing else happens.
+     */
+    private void tryRoute(final String said, final String fallback) {
+        final WhatsAppStatusService svc = WhatsAppStatusService.instance();
+        if (svc == null) { setNote(fallback); scheduleRetry(600); return; }
+        String pkg = WhatsAppStatusService.lastFrontPkg();
+        Skel now = SkelBuild.of(svc.root(), svc.screenWidth(), svc.screenHeight());
+        if (pkg == null || pkg.length() == 0 || now.empty()) { setNote(fallback); scheduleRetry(600); return; }
+        Trail.add(this, "مفيش مسار محلي — بسأل السحابة تخطط «" + pkg + "»");
+        RouteAsk.ask(this, said, said, pkg, now, new RouteAsk.Back() {
+            public void planned(final RoutePlan plan) {
+                handler.post(new Runnable() {
+                    public void run() {
+                        setNote("خطة جاهزة — راجعها الأول");
+                        Notice.waiting();
+                        Speak.say(ListeningService.this, "عملت خطة، راجعها الأول");
+                        RouteAsk.show(ListeningService.this, plan);
+                        busy = false;
+                        scheduleRetry(300);
+                    }
+                });
+            }
+            public void refused(final String why, final String code) {
+                handler.post(new Runnable() {
+                    public void run() {
+                        setNote(why);
+                        Notice.failed(why);
+                        Speak.say(ListeningService.this, why);
+                        if ("NO_KEY".equals(code) || "BAD_KEY".equals(code)) openKeyCard();
+                        busy = false;
+                        scheduleRetry(600);
+                    }
+                });
+            }
+        });
+    }
+
+    /** The key card: his settings page, at the field he pastes into. Nothing is filled in for him. */
+    private void openKeyCard() {
+        try {
+            Intent i = new Intent(this, MainActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+            setNote("هفتحلك الإعدادات — الزق المفتاح في خانة المفتاح");
+        } catch (Throwable t) {
+            Trail.add(this, "شاشة المفتاح مش بتفتح: " + t.getClass().getSimpleName());
+        }
     }
 
     /** Off by default: the model predicts, the parser decides, and the log carries both. */
