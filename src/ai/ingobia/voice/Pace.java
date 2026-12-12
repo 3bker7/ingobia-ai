@@ -11,13 +11,25 @@ package ai.ingobia.voice;
  * It is not a cap on thinking and it never shortens a wait that is doing work: it shortens a wait that has
  * nothing left to wait for. The slowest step here is the same 900 ms the loop already used, so the worst case
  * is no worse than today and the common case is several times faster.
+ *
+ * One thing changed after he described how he uses the phone himself: open, wait, scroll, read, tap. The gap
+ * after an action is a person's pause, not the shortest gap the machine can manage. It is named once, STEP_MS,
+ * so it reads as one decision rather than a number scattered through the flows, and it is the only place a
+ * step-to-step delay is set: the app should look like someone using the phone, not like a script hammering it.
  */
 public final class Pace {
 
-    /** The screen changed or the step finished: look again now. */
+    /**
+     * The pause a person leaves between one action and the next. Named here and nowhere else: this is the
+     * decision about how the app feels, not a timeout. It is the one number to change if he says it is too slow
+     * or too jumpy.
+     */
+    public static final long STEP_MS = 320L;
+
+    /** A look with nothing to act on yet: the loop is watching, not acting. */
     public static final long MOVED = 80L;
-    /** The expected thing is on screen and the next action can follow it. */
-    public static final long CHANGED = 150L;
+    /** The step moved or the screen changed: the next look comes after the human pause, not at once. */
+    public static final long CHANGED = STEP_MS;
     /** One look with nothing new: still patient, but not asleep. */
     public static final long STILL_ONE = 300L;
     /** Two looks with nothing new. */
@@ -39,9 +51,9 @@ public final class Pace {
         return STILL_MANY;
     }
 
-    /** The same, for a caller that only knows "the step finished, go again". */
+    /** The same, for a caller that only knows "the step finished, go again": the human pause. */
     public static long afterStep() {
-        return MOVED;
+        return STEP_MS;
     }
 
     /** How long the app must keep its own mouth shut before it listens again. */
