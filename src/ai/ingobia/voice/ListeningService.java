@@ -702,7 +702,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     c.target = who.name;
                     if (who.body.length() > 0) c.text = who.body;
                 }
-            } catch (Throwable ignored) { }
+            } catch (Throwable t) {
+                // the name could not be checked against his contacts at all. Carrying on with the parser's
+                // first word is how a message goes to the wrong person, so the send stops and says why.
+                Trail.add(this, "المرسل إليه: مش قادر أتأكد من الاسم (" + t.getClass().getSimpleName() + ")");
+                SafeLog.add("RECIPIENT", "UNVERIFIED");
+                String line = "مش قادر أتأكد من الاسم على تليفونك — مش هبعت لحد ما تعيدها";
+                setNote(line);
+                Notice.result(line);
+                Speak.say(this, line);
+                busy = false;
+                scheduleRetry(300);
+                return;
+            }
         }
         // the voice path gets the same two numbers as the buttons: heard to first word, and to the result
         final long t0 = System.currentTimeMillis();
