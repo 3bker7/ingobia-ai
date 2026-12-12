@@ -68,3 +68,60 @@ I read the OpenClaw LICENSE, its README, and one FAQ page, and the model cards f
 والحاجة المهمة: مفيش حاجة منهم تتحط في التطبيق. OpenClaw جيت واي بيفتح على النت وبيشتغل بـNode، وإحنا أوفلاين ومفيش عندنا نت ولا Node. وهيرمس 14B لوحده أكبر من ميزانية التطبيق كله بأضعاف، ومستحيل يشتغل على موبايل 3 جيجا.
 
 اللي يستاهل ناخده أفكار مش كود: إن حالة الجلسة تبقى في مكان واحد، وإن كل أداة تعلن حدودها بدل ما الموديل يقرر وقت التنفيذ، وإن أي حاجة جاية من بره تتعامل كإنها مش موثوقة لحد ما تتأكد.
+
+---
+
+# 9. Update, 14:16: the link Ahmed sent
+
+He answered with a Google redirect link and the words «اقصد ده». The redirect resolved, and it lands on **Hermes Agent, by Nous Research**, at hermesagent.com, titled "Hermes AI Agent by Nous Research | Official Site".
+
+**So it is not the model family I read earlier, and it is not the Hermes JavaScript engine. It is an agent product, and the difference matters.**
+
+## What it is
+
+An agent, not a model. The page sells it as "the agent that grows with you", a self-improving agent for every team member: it works in a browser, sorts an inbox and drafts replies, browses the web, runs tools, and keeps memory and skills across sessions. It is delivered in three surfaces: a hosted cloud agent that stays on when your laptop is closed, a desktop app, and a CLI. It is also sold as a subscription service with tiers at $0 (pay as you go), $20, $100 and $200 a month, with hosted tools and a cloud machine of 4 to 8 GB RAM in the paid tiers.
+
+**What it is not:** it is not a phone agent. Nothing on that page runs on Android as an on-device agent, and the desktop and cloud surfaces assume a machine far larger than his.
+
+## Open source, and the licence read at source
+
+Yes, open source. `NousResearch/hermes-agent` on GitHub, and the `LICENSE` file in the repository is **MIT, Copyright (c) 2025 Nous Research**, read at the file itself. MIT permits use in a closed commercial app with the notice kept.
+
+One qualifier sits at the bottom of that same licence file, and it is the kind of thing that is missed when a licence is summarised: open-source forks and redistributions need their own Google Cloud OAuth client and must not reuse Nous Research's, and the MIT grant covers the source code only, not their registered credentials. That does not affect reading the code or re-implementing an idea. It would matter if we ever redistributed their build.
+
+So the paid tiers are the hosted service, not the software. The software is free to read and free to reuse.
+
+## What it actually is, technically
+
+The installer pulls Python 3.14, Node.js, npm, pnpm, ripgrep and FFmpeg, which tells you the shape: a desktop and server stack, not a mobile one. Its own README describes the parts that are worth our attention:
+
+- a **closed learning loop**: agent-curated memory with periodic nudges, autonomous skill creation after complex tasks, and skills that improve during use, with FTS5 full-text search over stored knowledge;
+- **subagents**: isolated workers spawned for parallel workstreams, with their own provider, model and limits;
+- **trajectory generation**: batch runs that produce trajectories for training the next generation of tool-calling models.
+
+## What this changes about my earlier answer
+
+The earlier section was about Hermes the model family, and it stands as written for the weights. But the thing Ahmed meant is an agent, and an agent's architecture is exactly what our problem is about. Three ideas in it map onto our open questions:
+
+1. **Skill creation and skill improvement after a task succeeds.** This is the same shape as our routes: a successful path should become a named, reusable thing, and it should improve with use. Our version must stay bounded by the confirmation and verification rules we already have.
+2. **FTS5 over stored knowledge.** A small, offline, SQLite full-text index for the knowledge base is the cheap retrieval shape we already chose, and seeing it used in a shipping agent of this kind is support for it rather than news.
+3. **Subagents with their own limits.** Our pipeline has no subagents and should not grow any on a 3 GB phone, but the principle behind them is ours already: a bounded worker with a declared budget, not one loop that keeps thinking.
+
+## What we still should not take
+
+- **Not the stack.** Python, Node, pnpm and FFmpeg are four runtimes we cannot ship in a 200 MB APK.
+- **Not the hosted product.** Its cloud agent and its subscription tiers are exactly what Ahmed ruled out at 13:54: nothing paid, nothing he configures.
+- **Not the learning loop as written.** Agent-curated memory that rewrites itself and skills that self-improve during use is a design that assumes an operator watching. Ours must be bounded by evidence, with the rollback and decay rules the builder is putting in.
+- **No reverse engineering.** It is MIT and public: read the source, cite the file, re-implement the idea in our own code.
+
+## Honest limits of this update
+
+I read the product page the link resolved to, the repository's `LICENSE`, and its `README`. I did not read its source, its agent loop, or its sandboxing implementation, so everything above about how it plans and recovers is from its own description. The $20/$100/$200 figures are from its pricing table on that page today.
+
+## خلاصة بالعربي
+
+اللينك اللي بعته فتح على Hermes Agent بتاع Nous Research، وده مش الموديل اللي كنت كتبت عنه، ده أچنت كامل: بيشتغل في البراوزر وفي ديسكتوب وفي CLI، وبيشتغل على السحابة كمان، وبيدفع له اشتراك 20 و100 و200 دولار في الشهر.
+
+بس الكود نفسه مفتوح: الريبو NousResearch/hermes-agent وملف الـLICENSE فيه MIT، يعني ينفع نقراه وناخد منه الأفكار، ومينفعش نربطه في التطبيق لأنه Python وNode وpnpm وFFmpeg، ومفيش منه حاجة على الموبايل.
+
+اللي يستاهل ناخده أفكار: إن المسار الناجح يتحول لمهارة اسمها معروف وتتحسن مع الاستخدام، وإن البحث في المعرفة يبقى FTS5 صغير أوفلاين زي اللي إحنا اخترناه، وإن أي شغل يتقسم لعاملين ليهم سقف واضح بدل حلقة واحدة بتفكر كتير. واللي مش هناخده: الاستاك نفسه، والخدمة المدفوعة، وحلقة التعلم اللي بتعيد كتابة نفسها من غير رقيب.
