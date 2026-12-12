@@ -87,6 +87,60 @@ public final class Budget {
         return 1;
     }
 
+    /**
+     * A budget declared before the first step, rather than counters discovered as the loop goes. The planner fills
+     * this in once: how many screen reads, how many gestures, how long in total, and what it will say when the
+     * budget runs out. Running out is a refusal with a sentence, never a silent extra attempt.
+     */
+    public static final class Declared {
+        public final int reads, gestures;
+        public final long totalMs;
+        public final String onExhausted;
+
+        public Declared(int reads, int gestures, long totalMs, String onExhausted) {
+            this.reads = reads < 0 ? 0 : reads;
+            this.gestures = gestures < 0 ? 0 : gestures;
+            this.totalMs = totalMs <= 0 ? TOTAL_MS : totalMs;
+            this.onExhausted = onExhausted == null || onExhausted.length() == 0 ? SAID_TOO_LONG : onExhausted;
+        }
+    }
+
+    private Declared declared;
+
+    /** Declare the budget for one request. Nothing may act before this is set. */
+    public synchronized void declare(Declared d) { declared = d; }
+
+    public synchronized Declared declared() { return declared; }
+
+    /**
+     * The counter an action kind draws on, or "" when the kind has no declaration. An action kind with no
+     * declaration does not run: the same rule as the Touch gate, so a new kind cannot be added and simply act.
+     */
+    public static boolean declaredKind(int kind) {
+        return kind == Touch.TAP || kind == Touch.TAP_POINT || kind == Touch.LONG_PRESS || kind == Touch.TYPE
+                || kind == Touch.SWIPE || kind == Touch.SCROLL || kind == Touch.BACK || kind == Touch.OPEN;
+    }
+
+    /**
+     * May this action kind run now. False with a sentence when the budget is exhausted, and false when the kind
+     * was never declared at all, which is the case that keeps a new action from slipping past the ceiling.
+     */
+    public synchronized boolean allows(int kind, boolean irreversible, long now) {
+        if (declared == null) return false;
+        if (!declaredKind(kind)) return false;
+        if (now - startedAt > declared.totalMs) return false;
+        int used = count(TAP);
+        int ceiling = irreversible ? 0 : declared.gestures;
+        return used < ceiling;
+    }
+
+    /** What to say when {@link #allows} said no. Never an empty string: a refusal he cannot read is a hang. */
+    public synchronized String refusal(int kind) {
+        if (declared == null) return SAID_TOO_LONG;
+        if (!declaredKind(kind)) return SAID_STUCK_BUTTON;
+        return declared.onExhausted;
+    }
+
     /** True while the whole request is still inside its wall clock. */
     public synchronized boolean withinRequest(long now) {
         if (!started) return true;
