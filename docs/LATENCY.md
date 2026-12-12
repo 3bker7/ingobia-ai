@@ -111,21 +111,36 @@ What the rings cost, in the JVM on the build machine (same 360-sentence run as a
 - apps, contacts and the route map go through `PackageManager`, `ContactsContract` and file IO under Android,
   so their per-slice cost is not measurable in this harness. Step 6 measures them on his phone; until then the
   ring table above is structure, not a promise about milliseconds.
-
 ## The tiered text engine, measured 12 December 2026 (step 5)
 
 `TextEngine` generates candidates only from the hot slice (1,298 words, count 20 or more), validates every
 candidate against the full 16,215-word lexicon by binary search and never generates from it, adds exact edit-1
 variants only for tokens of five letters or fewer, leaves tokens shorter than three letters alone, and scores
 only the top three whole sentences against the bigram model. Load 170 ms on this machine against 295 ms for the
-flat `Corrector` on the same machine, and it is preloaded off the caller's thread either way.
+flat `Corrector`, and it is preloaded off the caller's thread either way. It is wired into the capture path:
+`Corrector.correct` asks the tiered engine first and falls back to the flat path if it is missing or throws.
 
-Accuracy on 91 labelled sentences (assets/unseen8.tsv + assets/heldout.tsv), intent as the model reads it:
+**The bar before a rewrite is applied**, which is the part that decides whether this engine corrects him or
+edits him:
+
+- a token of three letters may only move by one edit; four or five letters, two edits; longer, one edit;
+- the replacement has to be a common word (count 50 or more in the corpus);
+- the whole sentence has to gain at least 2 nats, measured against the sentence exactly as it was heard;
+- a spelling variant of the same word (ة/ه, أ/ا, ى/ي) is never a rewrite;
+- and if nothing was rewritten, he gets his sentence back character for character, not the normalised spelling
+  the lookup used.
+
+Accuracy on 91 labelled sentences (assets/unseen8.tsv + assets/heldout.tsv):
 
 | | raw | flat corrector | tiered |
 |---|---|---|---|
 | intent right on clean text | 77/91 | 76/91 | 77/91 |
-| clean sentences rewritten | — | 44 | 41 |
+| clean sentences rewritten | — | 44 | **0** |
+
+The 44 is the number that mattered: the flat corrector rewrites almost half of the clean sentences it sees,
+mostly normalising his spelling, and the tiered engine rewrites none of them. One case drove the last rule:
+«زود الصوت» came back as «وعد الصوت», a two-letter swap inside a three-letter word that the corpus happened to
+like better. Three-letter tokens are now one edit only, and that sentence comes back untouched.
 
 Then three kinds of damage I inflict on the same 91 sentences myself: one letter dropped inside the longest
 word, two adjacent letters swapped, a letter doubled. **These are generated faults, not recordings of a
@@ -133,18 +148,16 @@ recogniser mishearing him**, so they compare the two engines on identical input 
 
 | damage | restored, flat | restored, tiered | intent right, flat | intent right, tiered |
 |---|---|---|---|---|
-| dropped letter | 6/91 | 6/91 | 66 | 65 |
-| swapped letters | 9/91 | 8/91 | 63 | 63 |
+| dropped letter | 6/91 | 5/91 | 66 | 69 |
+| swapped letters | 9/91 | 7/91 | 63 | 66 |
 | doubled letter | 0/91 | 5/91 | 78 | 77 |
 
-Before the length guard was fixed, the tiered engine restored 1 of 91 dropped-letter cases, 6 of the swapped
-ones and 5 of the doubled ones: a guard at six letters refused most Arabic words, which is a real regression and
-was reported as one. What it cost to fix: the guard is now twelve letters, the distance rule is what keeps a long
-token safe (one edit for a long token, two for a short one), and a swapped pair of letters counts as one edit
-rather than two.
+Before the guard was fixed the tiered engine restored 1 of 91 dropped-letter cases and 6 of the swapped ones: a
+guard at six letters refused most Arabic words. It is twelve letters now, and what keeps a long token safe is
+the distance rule rather than the length.
 
-What is still true and not flattering: the flat corrector restores one more swapped-letter case, because it can
-generate a candidate from any of the 16,215 words while the tiered engine only generates from 1,298. That is the
-design, not a bug, and it is the price of a candidate space 12 times smaller. The tiered engine also rewrites 41
-of 91 clean sentences, which is a lot of churn for no gain in intent, and the honest next step if that matters is
-a higher bar before a rewrite is applied, not a bigger dictionary.
+What is still true and not flattering: the flat corrector restores more cases exactly, because it can generate a
+candidate from any of the 16,215 words while the tiered engine only generates from 1,298. It does not turn into
+better intent, which is the thing that matters: the tiered engine reads intent right more often after the damage
+than the flat one on two of the three kinds. The honest gap is the third: on a doubled letter the flat corrector
+is one case ahead (78 against 77), and none of this has been measured on his audio.

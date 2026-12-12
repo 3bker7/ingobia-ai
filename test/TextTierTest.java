@@ -57,6 +57,12 @@ public class TextTierTest {
         // the same words it did not know it also leaves alone when there is nothing near them
         ok("an unknown short token with no neighbour stays as heard", e.correct("زط").equals("زط"));
 
+        // the bar that stops it editing him: a clean sentence comes back exactly as it arrived
+        ok("a clean command is untouched", e.correct("افتح واتساب").equals("افتح واتساب"));
+        ok("his spelling is not rewritten", e.correct("انشر حالة").equals("انشر حالة"));
+        ok("a word it does not know is not swapped for a commoner one",
+                e.correct("زود الصوت").equals("زود الصوت"));
+
         // empty in, empty out
         ok("empty in, empty out", e.correct("").equals("") && e.correct("   ").equals(""));
 

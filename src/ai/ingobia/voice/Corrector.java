@@ -64,6 +64,13 @@ public final class Corrector {
     public DeviceWords device = null;
 
     /**
+     * The tiered engine, when it loaded. It answers first and this class stays as the fallback: if the tiered
+     * engine is missing or throws, the flat path below still corrects, so a bad asset never leaves the app with
+     * no corrector at all.
+     */
+    public TextEngine tier = null;
+
+    /**
      * How often this word appears in the shipped corpus, 0 when it is not a word of it. Read-only, additive:
      * it is how the caller decides whether a correction is an improvement or just a different sentence.
      * Kept from the previous port on purpose: the caller depends on it, and the model agent's newer file did
@@ -76,6 +83,14 @@ public final class Corrector {
     }
 
     public String correct(String sentence) {
+        if (tier != null) {
+            try {
+                tier.device = device;
+                return tier.correct(sentence);
+            } catch (Throwable ignored) {
+                // the flat path below is the fallback, on purpose
+            }
+        }
         String n = IngobiaModel.norm(sentence);
         if (n.length() == 0) return "";
         String[] raw = n.split(" ");

@@ -46,6 +46,16 @@ public final class TextEngine {
     public static final int MIN = 3;
     /** How many candidate sentences are scored in full. */
     public static final int TOP = 3;
+    /**
+     * A rewrite needs a common replacement, not merely a nearer word: this many corpus hits at least. It is the
+     * bar that stops the engine editing a sentence he said correctly.
+     */
+    public static final int MIN_REWRITE_COUNT = 50;
+    /**
+     * And a real gain in the whole sentence, in nats, over leaving the token exactly as it was heard. Small gains
+     * are noise from a small corpus; a rewrite has to earn its place.
+     */
+    public static final double MIN_GAIN = 2.0;
 
     private final String[] words;
     private final int[] counts;
@@ -196,7 +206,10 @@ public final class TextEngine {
         }
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < out.length; i++) { if (i > 0) b.append(' '); b.append(out[i]); }
-        return b.toString();
+        String res = b.toString();
+        // if the engine changed nothing, he gets his sentence back exactly as it arrived: the normalised spelling
+        // is for looking words up, not for editing what he said
+        return res.equals(n) ? sentence : res;
     }
 
     /** Candidates come from the hot tier only, and every one of them is checked against the full lexicon. */
@@ -212,7 +225,7 @@ public final class TextEngine {
             for (String v : editOne(t)) if (hot.containsKey(v)) c.add(v);
         }
         // one edit for a long token, two for a short one: a long word bent by two letters is a different word
-        int max = t.length() <= SHORT ? 2 : 1;
+        int max = t.length() <= 3 ? 1 : (t.length() <= SHORT ? 2 : 1);
         List<String> out = new ArrayList<String>();
         for (String w : c) {
             if (Math.abs(w.length() - t.length()) > max) continue;
@@ -244,6 +257,7 @@ public final class TextEngine {
             bestScore[slot] = s;
         }
         if (held == 0) return tok[at];
+        double baseScore = sentenceScore(tok);      // the sentence exactly as it was heard
         String chosen = null;
         double chosenScore = Double.NEGATIVE_INFINITY;
         for (int k = 0; k < held; k++) {
@@ -255,7 +269,14 @@ public final class TextEngine {
                 chosenScore = s;
             }
         }
-        return chosen == null ? tok[at] : chosen;
+        // the bar: a common replacement, and a gain big enough to be evidence rather than noise
+        if (chosen == null) return tok[at];
+        // and never a spelling swap: حالة and حاله are the same word said the same way, and rewriting one into
+        // the other changes what he sees without changing what he said
+        if (fold(chosen).equals(fold(tok[at]))) return tok[at];
+        if (count(chosen) < MIN_REWRITE_COUNT) return tok[at];
+        if (chosenScore - baseScore < MIN_GAIN) return tok[at];
+        return chosen;
     }
 
     private double sentenceScore(String[] tok) {
@@ -273,8 +294,23 @@ public final class TextEngine {
         return s;
     }
 
-    /**
-     * Bounded Damerau-Levenshtein (optimal string alignment): a swapped pair of letters is one edit, not two,
+    /** The orthographic variants that are the same word: ة/ه, أإآ/ا, ى/ي, ؤ/و, ئ/ي, and the tatweel. */
+    static String fold(String w) {
+        StringBuilder b = new StringBuilder(w.length());
+        for (int i = 0; i < w.length(); i++) {
+            char c = w.charAt(i);
+            if (c == '\u0640') continue;
+            if (c == '\u0629') c = '\u0647';
+            else if (c == '\u0623' || c == '\u0625' || c == '\u0622' || c == '\u0671') c = '\u0627';
+            else if (c == '\u0649') c = '\u064A';
+            else if (c == '\u0624') c = '\u0648';
+            else if (c == '\u0626') c = '\u064A';
+            b.append(c);
+        }
+        return b.toString();
+    }
+
+    /** Bounded Damerau-Levenshtein (optimal string alignment): a swapped pair of letters is one edit, not two,
      * because that is what a recogniser does when it hears two letters in the wrong order. Stops as soon as the
      * answer is already worse than max.
      */

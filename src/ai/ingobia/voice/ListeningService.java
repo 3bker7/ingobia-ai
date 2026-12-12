@@ -1017,6 +1017,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     /** The corrector, behind its own switch and inert while its two files are missing. */
     private Corrector corrector;
     private boolean correctorLoaded;
+    private TextEngine textEngine;
+    private boolean textEngineTried;
 
     private boolean correctOn() {
         return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("correct_on", false);
@@ -1032,12 +1034,35 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             if (lex == null || big == null) return null;
             Corrector c = Corrector.load(lex.getAbsolutePath(), big.getAbsolutePath());
             c.device = deviceWords();
+            c.tier = textEngine();
             corrector = c;
         } catch (Throwable t) {
             Trail.add(this, "المصحح مش متحمّل: " + t.getClass().getSimpleName());
             corrector = null;
         }
         return corrector;
+    }
+
+    /**
+     * The tiered engine, loaded once and kept: the hot slice and its index are generated at build time, so this
+     * is the cheap load, and it answers first. A null here is not an error: the flat corrector still works.
+     */
+    private TextEngine textEngine() {
+        if (textEngineTried) return textEngine;
+        textEngineTried = true;
+        try {
+            java.io.File words = asset("words-sorted.tsv", 216097L);
+            java.io.File hot = asset("hot-words.tsv", 16631L);
+            java.io.File idx = asset("hot-index.tsv", 107693L);
+            java.io.File big = asset("bigrams.tsv", 311795L);
+            if (words == null || hot == null || idx == null || big == null) return null;
+            textEngine = TextEngine.load(words.getAbsolutePath(), big.getAbsolutePath(),
+                    hot.getAbsolutePath(), idx.getAbsolutePath());
+        } catch (Throwable t) {
+            Trail.add(this, "المحرك المرتب مش متحمّل: " + t.getClass().getSimpleName());
+            textEngine = null;
+        }
+        return textEngine;
     }
 
     /** His app labels and contact names, read on the phone: what the corrector must never touch. */
