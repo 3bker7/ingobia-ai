@@ -67,7 +67,12 @@ public class ReportTest {
         Report.Facts withAbi = sample();
         withAbi.abi = ai.ingobia.voice.Abi.code(new String[]{"armeabi-v7a"});
         String ra = Report.build(withAbi);
-        ok("and it carries the ABI when it is known", has(ra, "الجهاز: armeabi-v7a"));
+        ok("and it carries the ABI when it is known", has(ra, "المحرك: armeabi-v7a"));
+        Report.Facts withPhone = sample();
+        withPhone.device = ai.ingobia.voice.Device.of("CPH1923", "OPPO", "OPPO", 28, "9").line();
+        String rp = Report.build(withPhone);
+        ok("the report names the phone", has(rp, "الجهاز: CPH1923"));
+        ok("and its Android version", has(rp, "أندرويد ٩"));
         ok("the closing line is the last line", r.trim().endsWith(Report.CLOSING));
 
         // ---- and the one thing it must never say ----

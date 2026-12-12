@@ -123,12 +123,17 @@ public final class FirstRun {
 
     /** The settings path for an item, from the dictionary where a row exists, and never invented. */
     public static String path(Dict dict, String skin, String key, String app) {
+        return path(dict, Device.of("", "", skin == null ? "" : skin, 0, ""), key, app);
+    }
+
+    /** The same, for the phone the app is actually on: a row written for his model wins, then his skin. */
+    public static String path(Dict dict, Device device, String key, String app) {
         if ("a11y".equals(key)) {
-            OemPath.Guide g = OemPath.forNeed(dict, skin, OemPath.A11Y, app);
+            OemPath.Guide g = OemPath.forDevice(dict, device, OemPath.A11Y, app);
             return g.missing ? "" : g.all();
         }
         if ("battery".equals(key)) {
-            OemPath.Guide g = OemPath.forNeed(dict, skin, OemPath.BATTERY, app);
+            OemPath.Guide g = OemPath.forDevice(dict, device, OemPath.BATTERY, app);
             return g.missing ? "" : g.all();
         }
         return "";   // the microphone is a permission dialog, not a settings path

@@ -1011,8 +1011,8 @@ public class MainActivity extends Activity {
         // first thing on the page: can this app's engine even load on this phone. It is the one fact only
         // his phone can answer, and it decides whether offline hearing is possible there at all.
         final boolean engineFits = Abi.engineSupported(android.os.Build.SUPPORTED_ABIS);
-        TextView diagAbi = label("الجهاز: " + Abi.code(android.os.Build.SUPPORTED_ABIS), 12,
-                engineFits ? MUTED : INK, true);
+        TextView diagAbi = label("الجهاز: " + Profile.current(this).line() + " · "
+                + Abi.code(android.os.Build.SUPPORTED_ABIS), 12, engineFits ? MUTED : INK, true);
         diagAbi.setPadding(0, dp(4), 0, 0);
         diagCard.addView(diagAbi);
         TextView diagHint = label("تقرير واحد بحالة التطبيق — من غير أسامي ولا رسايل ولا كلامك", 12, MUTED, false);
@@ -2342,6 +2342,7 @@ public class MainActivity extends Activity {
             f.skin = OemPath.skin(android.os.Build.MANUFACTURER, android.os.Build.BRAND);
             f.android = android.os.Build.VERSION.RELEASE == null ? "?" : android.os.Build.VERSION.RELEASE;
             f.abi = Abi.code(android.os.Build.SUPPORTED_ABIS);
+            f.device = Profile.current(this).line();
             WhatsAppStatusService svc = WhatsAppStatusService.instance();
             f.serviceOn = svc != null;
             f.frontPkg = WhatsAppStatusService.lastFrontPkg();
@@ -2395,7 +2396,7 @@ public class MainActivity extends Activity {
      */
     private String walkthrough(String need) {
         String skin = OemPath.skin(android.os.Build.MANUFACTURER, android.os.Build.BRAND);
-        OemPath.Guide g = OemPath.forNeed(Dicts.get(this), skin, need, "إنجوبيا AI");
+        OemPath.Guide g = OemPath.forDevice(Dicts.get(this), Profile.current(this), need, "إنجوبيا AI");
         if (g.missing) return "";
         StringBuilder sb = new StringBuilder();
         sb.append(g.intro());

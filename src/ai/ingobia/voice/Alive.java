@@ -71,7 +71,9 @@ public final class Alive {
      * phone actually has, instead of pretending the app can fix it.
      */
     public static String batterySentence(Dict dict, String skin, String app, long now) {
-        OemPath.Guide g = OemPath.forNeed(dict, skin, OemPath.BATTERY, app);
+        // the skin is what this class is given; the model is not known here, so the guide says the path is
+        // the skin's rather than pretending it is his own
+        OemPath.Guide g = OemPath.forDevice(dict, Device.skinOnly(skin), OemPath.BATTERY, app);
         String base = "التليفون قفل الخدمة عشان البطارية";
         if (g.missing) return base + " — مش عندي مسار الإعدادات لتليفونك، هدور عليه معاك";
         return base + " — الطريق على تليفونك: " + g.all();

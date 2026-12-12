@@ -74,7 +74,7 @@ public final class Shortcuts {
      */
     public static String manual(Context c, String need, String fallback) {
         String skin = OemPath.skin(Build.MANUFACTURER, Build.BRAND);
-        OemPath.Guide g = OemPath.forNeed(Dicts.get(c), skin, need, "إنجوبيا AI");
+        OemPath.Guide g = OemPath.forDevice(Dicts.get(c), Profile.current(c), need, "إنجوبيا AI");
         if (g.missing) return fallback;
         return g.intro() + " — " + g.all();
     }

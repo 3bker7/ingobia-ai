@@ -44,6 +44,9 @@ public final class OemPath {
         public String say() { return translated ? ar : raw; }
     }
 
+    /** How sure the table is that this path is his own phone's, worst to best. */
+    public static final int MODEL_EXACT = 0, SKIN_ONLY = 1, GENERAL = 2, NONE = 3;
+
     /** The walkthrough for one need on one skin. */
     public static final class Guide {
         public final String skin;
@@ -58,6 +61,10 @@ public final class OemPath {
         public final boolean unconfirmed;
         /** True when the path is the general Android one, because the table has nothing for this skin. */
         public boolean general;
+        /** MODEL_EXACT, SKIN_ONLY, GENERAL or NONE: what the intro is allowed to promise. */
+        public int match = SKIN_ONLY;
+        /** The phone this was written for, as the app read it, so the intro can name it. */
+        public String device = "";
 
         Guide(String skin, String need, String app, String confidence, String source, boolean missing) {
             this.skin = skin; this.need = need; this.app = app;
@@ -77,15 +84,24 @@ public final class OemPath {
             return sb.toString();
         }
 
-        /** What is said before the first step, including the honest bit about a guessed path. */
+        /**
+         * What is said before the first step. It names his phone when the app knows it, and it never
+         * promises more than the table can back: a path written for his model, a path written for his
+         * skin but not his model, or the general Android path.
+         */
         public String intro() {
-            if (missing) return "مش عندي مسار للإعداد ده على «" + skin + "» — هدور عليه معاك من الإعدادات";
-            String base = "تليفونك «" + (skin.length() == 0 ? "مش معروف عندي" : skin) + "» — "
-                    + Calc.toArabicDigits(String.valueOf(steps.size()))
+            String who = device.length() > 0 ? "«" + device + "»" : "«" + (skin.length() == 0 ? "مش معروف عندي" : skin) + "»";
+            if (missing) return "مش عندي مسار للإعداد ده على " + who + " — هدور عليه معاك من الإعدادات";
+            String base = "تليفونك " + who + (skin.length() > 0 && device.length() > 0 ? " (" + skin + ")" : "")
+                    + " — " + Calc.toArabicDigits(String.valueOf(steps.size()))
                     + (steps.size() == 1 ? " خطوة" : " خطوات") + " في الإعدادات";
-            if (general) return base + "، والمسار ده هو المسار العام مش مسار تليفونك بالظبط";
+            if (match == GENERAL) return base + "، واللي جاي هو المسار العام لأندرويد مش مسار تليفونك بالظبط — ممكن يختلف";
+            if (match == SKIN_ONLY) {
+                return base + "، ومفيش مسار مكتوب لتليفونك بالظبط، فده مسار " + skin
+                        + " وممكن يختلف على تليفونك" + (unconfirmed ? "، ومش متأكد منه كمان" : "");
+            }
             if (unconfirmed) return base + "، والمسار ده مش متأكد منه على تليفونك";
-            return base;
+            return base + "، والمسار ده متأكد منه على تليفونك";
         }
 
         /** One step, numbered, so a long path is not a wall of words. */
@@ -143,17 +159,58 @@ public final class OemPath {
      * rather than shown as an empty walkthrough.
      */
     public static Guide forNeed(Dict dict, String skin, String need, String app) {
-        String appName = app == null || app.length() == 0 ? "إنجوبيا AI" : app;
-        Guide exact = pick(dict, skin, need, appName, skin);
-        if (exact != null) return exact;
-        // nothing for this skin: the general path, marked as general rather than presented as his own
-        Guide general = pick(dict, "Stock Android", need, appName, skin);
-        if (general != null) { general.general = true; return general; }
-        return new Guide(skin, need, appName, "", "", true);
+        return forDevice(dict, Device.skinOnly(skin), need, app);
     }
 
-    /** The best row for exactly this skin, or null when the table has none. */
-    private static Guide pick(Dict dict, String skin, String need, String appName, String label) {
+    /**
+     * The guide for one need on one phone. A row written for his model wins, then any row for his skin,
+     * and only then the general Android path - each one saying which of the three it is, because he
+     * follows it with his own finger and a confident wrong path is worse than an honest general one.
+     */
+    public static Guide forDevice(Dict dict, Device d, String need, String app) {
+        String appName = app == null || app.length() == 0 ? "إنجوبيا AI" : app;
+        String skin = d == null ? "" : d.skin;
+        String model = d == null ? "" : d.model;
+        Guide exact = pick(dict, skin, need, appName, skin, model);
+        if (exact != null) {
+            exact.match = MODEL_EXACT;
+            exact.device = model;
+            return exact;
+        }
+        Guide skinOnly = pick(dict, skin, need, appName, skin, "");
+        if (skinOnly != null) {
+            skinOnly.match = SKIN_ONLY;
+            skinOnly.device = model;
+            return skinOnly;
+        }
+        // nothing for this skin: the general path, marked as general rather than presented as his own
+        Guide general = pick(dict, "Stock Android", need, appName, skin, "");
+        if (general != null) {
+            general.general = true;
+            general.match = GENERAL;
+            general.device = model;
+            return general;
+        }
+        Guide none = new Guide(skin, need, appName, "", "", true);
+        none.match = NONE;
+        none.device = model;
+        return none;
+    }
+
+    /** The model a row was written for, when its note says so: "model:CPH1923". "" for every other row. */
+    static String rowModel(Dict.Row r) {
+        String note = r == null ? "" : r.note;
+        if (note == null) return "";
+        String low = note.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!low.startsWith("model:")) return "";
+        return note.trim().substring(6).trim();
+    }
+
+    /**
+     * The best row for this skin and, when a model is given, for that model only. An empty model means
+     * "any row for the skin", which is what the fallback asks for.
+     */
+    private static Guide pick(Dict dict, String skin, String need, String appName, String label, String model) {
         Dict.Row best = null;
         int bestRank = -1;
         if (dict != null) {
@@ -161,6 +218,7 @@ public final class OemPath {
                 Dict.Row r = dict.rows.get(i);
                 if (!Dict.OEM_PATH.equals(r.kind) || r.dropped()) continue;
                 if (!sameSkin(r.app, skin) || !sameNeed(r.key, need)) continue;
+                if (model != null && model.length() > 0 && !model.equalsIgnoreCase(rowModel(r))) continue;
                 int rank = rank(r);
                 if (rank < 0) continue;
                 if (rank > bestRank) { bestRank = rank; best = r; }
@@ -285,6 +343,8 @@ public final class OemPath {
             if (one.length() == 0) continue;
             String ar = term(one);
             if (ar == null) { if (alts.length == 1) return raw.trim(); continue; }
+            // «Auto launch / Auto-launch» are one word twice: he must not read the same step twice
+            if (out.indexOf(ar) >= 0) continue;
             if (out.length() > 0) out.append(" أو ");
             out.append(ar);
             any = true;

@@ -28,6 +28,7 @@ public class InstallReceiver extends BroadcastReceiver {
             return;
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
             msg = "اتحدّث";
+            Profile.current(c);   // an install change is a reason to ask the phone again
             Trail.add(c, "التحديث اشتغل");
             try {
                 Intent open = new Intent(c, Home.class);

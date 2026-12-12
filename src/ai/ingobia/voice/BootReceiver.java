@@ -11,9 +11,13 @@ public class BootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent i) {
         String a = i == null ? null : i.getAction();
         if (a == null) return;
-        if (!a.equals(Intent.ACTION_BOOT_COMPLETED)
-                && !a.equals("android.intent.action.QUICKBOOT_POWERON")
-                && !a.equals("com.htc.intent.action.QUICKBOOT_POWERON")) return;
+        boolean boot = a.equals(Intent.ACTION_BOOT_COMPLETED)
+                || a.equals("android.intent.action.QUICKBOOT_POWERON")
+                || a.equals("com.htc.intent.action.QUICKBOOT_POWERON");
+        boolean replaced = a.equals(Intent.ACTION_MY_PACKAGE_REPLACED);
+        if (!boot && !replaced) return;
+        // the phone may be a different phone, or the same one after an Android upgrade: ask again
+        Profile.current(c);
         if (!ListeningService.shouldKeep(c)) return;
         try {
             Intent s = new Intent(c, ListeningService.class);
