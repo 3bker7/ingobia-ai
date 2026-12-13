@@ -199,6 +199,7 @@ run DigitsTest 4
 run DigitLineTest 14
 run DigitBindTest 8
 run WriteAheadTest 6
+run WriteAheadSendTest 6
 run CodeAskTest 4
 run AppResolveTest 4
 run RoleWordsTest 4

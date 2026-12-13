@@ -450,7 +450,17 @@ public class WhatsAppStatusService extends AccessibilityService {
         android.content.SharedPreferences sp = getSharedPreferences("ingobia", MODE_PRIVATE);
         String savedKey = sp.getString(PREF_SEND_KEY, "");
         int savedState = sp.getInt(PREF_SEND_STATE, -1);
-        sendOnce = SendOnce.forConfirmation(sendKey);
+        // The journal, attached on the action path itself: the intent is on disk and synced before the press and
+        // the outcome after it, so a press that dies in flight becomes a question next time instead of a second
+        // send. Without it the state machine above only protects a screen that is still alive.
+        if (SendOnce.journal() == null) {
+            try {
+                SendOnce.attach(new WriteAhead(new java.io.File(getFilesDir(), "send-ahead.log")));
+            } catch (Throwable t) {
+                SafeLog.add("SEND", "NOJOURNAL", t.getClass().getSimpleName());
+            }
+        }
+        sendOnce = SendOnce.forConfirmation(sendKey, "SEND", chatNumber + "|" + body);
         if (savedKey.length() > 0 && savedKey.equals(sendKey) && savedState >= 0) {
             sendOnce = SendOnce.restore(sendKey, sendKey + "|" + savedState, System.currentTimeMillis());
         }
