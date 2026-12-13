@@ -59,7 +59,7 @@ jobs:
           #    (or set ANDROID_I_WANT_MY_TCG=yes to force TCG software emulation)."
           # TCG is slow but it boots; the alternative is a runner with a hardware accelerator, which the
           # free public runners do not give us.
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 720x1560
           script: |
             # the TCG emulator reports boot_completed long before its services can answer: the first attempt
             # died with "Failure calling service package: Broken pipe (32)" right after boot, and the runner's
@@ -114,6 +114,12 @@ jobs:
             adb shell am start -n ai.ingobia.voice/.voice.ElderActivity --es show result --es text "بعتت الرسالة لمحمود"
             sleep 6
             adb exec-out screencap -p > 04-elder-result.png
+            adb logcat -d > logcat-elder.txt
+            echo '--- what the elder screen said ---'
+            adb logcat -d -s AndroidRuntime:E | tail -40 || true
+            echo '--- the screen the pictures were taken on ---'
+            adb shell wm size
+            adb shell wm density
             adb shell dumpsys activity activities | grep -q 'ai.ingobia.voice/.voice.ElderActivity' || { echo 'FAILED: the elder screen did not open'; exit 1; }
             # it must come up, or this job fails loudly: a green run with no app on screen is worse than a red one
             echo '--- the app in front ---'
@@ -136,12 +142,14 @@ jobs:
       - name: Say why the app did not come up
         if: always()
         run: |
-          if [ -f logcat-launch.txt ]; then
-            grep -A 12 'FATAL EXCEPTION' logcat-launch.txt | head -60 | while IFS= read -r l; do
-              echo "::error title=crash::$l"
-            done
+          : > crash.txt
+          for f in logcat-launch.txt logcat-elder.txt; do
+            if [ -f "$f" ]; then grep -A 14 'FATAL EXCEPTION' "$f" >> crash.txt; fi
+          done
+          if [ -s crash.txt ]; then
+            head -80 crash.txt | while IFS= read -r l; do echo "::error title=crash::$l"; done
           else
-            echo "::error title=crash::no logcat was captured at launch"
+            echo "::error title=crash::no FATAL EXCEPTION in either log"
           fi
 
       - uses: actions/upload-artifact@v4
