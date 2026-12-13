@@ -341,6 +341,29 @@ public class WhatsAppStatusService extends AccessibilityService {
      * and never chooses anything.
      */
     public boolean tapIn(String expectedPkg, String id, String role, String cell) {
+        // The tap is written down before it happens: a post or a call that runs twice is public and cannot be
+        // taken back. An earlier tap on the same control with no ending is a question, never a second tap.
+        long at = System.currentTimeMillis();
+        TapOnce once = new TapOnce(SendOnce.journal(), TapOnce.actionFor(expectedPkg),
+                (id == null ? "" : id) + "|" + (role == null ? "" : role) + "|" + (cell == null ? "" : cell));
+        int gate = once.start(at);
+        if (gate != TapOnce.ALLOWED) {
+            String said = gate == TapOnce.ASK ? once.ask() : "مش قادر أسجل الضغطة — مش هدوس";
+            SafeLog.add("ROUTE", gate == TapOnce.ASK ? "TAP_ASK" : "TAP_NOLOG");
+            Notice.result(said);
+            Speak.say(this, said);
+            return false;
+        }
+        boolean ok = false;
+        try {
+            ok = tapInBody(expectedPkg, id, role, cell);
+        } finally {
+            once.done(ok, ok ? "اتداس" : "ماداسش", System.currentTimeMillis());
+        }
+        return ok;
+    }
+
+    private boolean tapInBody(String expectedPkg, String id, String role, String cell) {
         // the declared budget, in the path: a command may spend a fixed number of gestures, and when it is spent
         // the answer is a sentence rather than another attempt
         long nowMs = System.currentTimeMillis();
