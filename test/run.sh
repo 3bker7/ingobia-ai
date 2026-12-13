@@ -42,6 +42,12 @@ mkdir -p out-test
 # they need things the suite does not have (a live endpoint, a model bundle, the compiled app)
 SUITE_TESTS=$(grep -L '^// not a suite test: ' test/*.java)
 javac -encoding UTF-8 -d out-test $PURE $SUITE_TESTS
+# The probes are left out of the suite, but a probe a script drives must still compile: picture-e2e.sh runs
+# PictureE2E from the image, and while this line was missing the script died on a missing class and the suite
+# said PASS anyway.
+if [ -f test/PictureE2E.java ]; then
+  javac -encoding UTF-8 -cp out-test -d out-test test/PictureE2E.java
+fi
 set +e
 FAILS=0
 run() {
@@ -194,7 +200,13 @@ run CodeAskTest 4
 run AppResolveTest 4
 run RoleWordsTest 4
 run MoneyGuardTest 4
-bash test/picture-e2e.sh
+# The picture end to end is a shell script because its only input is a PNG on disk. Its exit code counts here:
+# a NOT RUN line is loud on purpose, and a crash is a failure, not a quiet line in the middle of a green run.
+bash test/picture-e2e.sh 2>&1 | tail -5
+if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+  echo "TEST FAILED: picture-e2e.sh"
+  FAILS=$((FAILS + 1))
+fi
 run BillTextTest 4
 run RecordsPathTest 4
 run ExportContractTest 4
