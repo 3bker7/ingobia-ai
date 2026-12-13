@@ -572,6 +572,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
+                // money, booking and buying: a hard gate, because a router with ten training rows for it acted on
+                // 20 of 21 held rows, and «ابعت فلوس لحد» became SEND. A note that mentions a payment is a note.
+                if (MoneyGuard.is(heardText)) {
+                    String moneyLine = MoneyGuard.LINE;
+                    setNote(moneyLine);
+                    Notice.result(moneyLine);
+                    Speak.say(ListeningService.this, moneyLine);
+                    Trail.add(ListeningService.this, "فلوس: مرفوض");
+                    SafeLog.add("MONEY", "GUARD", "0ACTIONS");
+                    busy = false;
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                    return;
+                }
                 if (ScreenText.asks(heardText)) {
                     readScreenAndConfirm();
                     busy = false;
