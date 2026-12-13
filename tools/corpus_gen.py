@@ -324,11 +324,6 @@ TAIL_PLAIN_T = ["ومتنساش", "عشان محتاجها", "من فضلك", "�
 TAIL_PLAIN_H = ["لو ينفع", "عشان مش هعرف أفتكر", "من فضلك", "بسرعة"]
 TIME_INTENTS = ("ALARM", "REMIND", "CALENDAR")
 TAIL_H = ["بكرة الصبح", "حالا لو ينفع", "بعد ما أرجع", "النهارده بالليل"]
-# One tail list for every intent, added 13 December 2026. The generator used to give the time intents one tail
-# vocabulary and the action intents another, which made the tail predict the intent: measured, removing the tail
-# was worth 7.8 points on the long family. The held family holds out tails now, not intents.
-TAILS_SHARED_T = TAIL_T + TAIL_PLAIN_T
-TAILS_SHARED_H = TAIL_H + TAIL_PLAIN_H
 
 # A place inside an app. All of these are OPEN: the section is the target, not the action.
 SECTION_T = ["افتح الستوري على {app}", "وريني الشات في {app}", "افتح البوستات في {app}",
@@ -538,38 +533,12 @@ def build():
     # --- short commands
     for intent, templates in T.items():
         for tpl in templates:
-            for sentence in fillings(tpl, TRAIN_SLOTS, apps_train, 6 if intent == "OPEN" else 8):
+            for sentence in fillings(tpl, TRAIN_SLOTS, apps_train, 8):
                 add(train, "short", intent, sentence, "short: train family")
     for intent, templates in H.items():
         for tpl in templates:
             for sentence in fillings(tpl, HELD_SLOTS, apps_held, 6):
                 add(held, "short", intent, sentence, "short: held family")
-    # --- the present-tense clause forms, in the short and glued families, not only inside the long one.
-    # «ترن», «تبعت», «تسجل» lived only in the long family, so the router read them as weak evidence and CALL
-    # fell to SEARCH and OPEN while holding 123 training rows.
-    PRESENT_T = {"CALL": ["ترن على {name}", "تكلم {name} دلوقتي"],
-                 "SEND": ["تبعت رسالة لـ{name}", "تبعت واتس لـ{name}"],
-                 "OPEN": ["تفتح {app}", "تشغل {app} دلوقتي"],
-                 "SEARCH": ["تدور على {q}", "تبحث عن {q}"],
-                 "ALARM": ["تنبهني {time}", "تصحيني {time}"],
-                 "NOTE": ["تكتب ملاحظة {note}", "تسجل ملاحظة {note}"],
-                 "CALC": ["تحسب {n} في {n}", "تحسب {n} ناقص {n}"],
-                 "REMIND": ["تفكرني {time}", "تذكرني {time}"]}
-    for intent, templates in PRESENT_T.items():
-        for tpl in templates:
-            for sentence in fillings(tpl, TRAIN_SLOTS, apps_train, 4):
-                add(train, "short", intent, sentence, "present tense: train family")
-    # --- the five weak intents, in the shapes the held file shows failing (13 December 2026)
-    WEAK_T = {"ALARM": ["صحيلي {time} بدل الساعة", "نبهني {time} بدل المنبه"],
-              "CALC": ["احسبلي {n} على {n}", "احسبلي {n} ناقص {n}"],
-              "SEND": ["قول لـ{name} ان الموعد اتأجل", "قول لـ{name} اني وصلت"],
-              "CALL": ["ترن على {name} بعدين", "تكلم {name} دلوقتي", "اتصل بـ{name} بعد شوية"],
-              "NOTE": ["سجل عندك {note}", "اكتب عندك {note}"],
-              "STATUS": ["انشر {status} دلوقتي", "حط حالة {status} بسرعة"]}
-    for intent, templates in WEAK_T.items():
-        for tpl in templates:
-            for sentence in fillings(tpl, TRAIN_SLOTS, apps_train, 6):
-                add(train, "short", intent, sentence, "weak intent: train family")
 
     # --- the name alone, with no verb at all. His way of saying it most of the time.
     for intent, words in {"OPEN": ["الرسايل", "الكاميرا", "الانستجرام", "يوتيوب", "الفيسبوك", "المتجر"],
@@ -595,13 +564,13 @@ def build():
     # --- the long sentence
     for intent, clause in CLAUSE_T.items():
         for tpl in LONG_T:
-            for tail in TAILS_SHARED_T:
+            for tail in (TAIL_PLAIN_T if intent in TIME_INTENTS else TAIL_T):
                 body = tpl.replace("{clause}", clause).replace("{tail}", tail)
                 for sentence in fillings(body, TRAIN_SLOTS, apps_train, 4):
                     add(train, "long", intent, sentence, "long: train family")
     for intent, clause in CLAUSE_H.items():
         for tpl in LONG_H:
-            for tail in TAILS_SHARED_H[:4]:
+            for tail in ((TAIL_PLAIN_H if intent in TIME_INTENTS else TAIL_H)[:3]):
                 body = tpl.replace("{clause}", clause).replace("{tail}", tail)
                 for sentence in fillings(body, HELD_SLOTS, apps_held, 3):
                     add(held, "long", intent, sentence, "long: held family")
@@ -617,10 +586,7 @@ def build():
                 add(held, "glued", intent, sentence, "glued: held family")
 
     # --- a place inside an app: the section is the target
-    # Two section templates per app instead of six, 13 December 2026: OPEN held 781 of the training rows against
-    # 123 for CALL, 25 for CALC and 23 for STATUS, and every confusion in the held file ended at OPEN. The prior
-    # was doing the classifying. Coverage of every app and every section is unchanged; only the volume is.
-    for tpl in SECTION_T[:3]:
+    for tpl in SECTION_T:
         for name in apps_train:
             add(train, "section", "OPEN", fill(tpl, TRAIN_SLOTS, rng, [name]), "section: train family")
     for tpl in SECTION_H:
