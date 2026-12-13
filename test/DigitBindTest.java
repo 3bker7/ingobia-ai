@@ -105,6 +105,27 @@ public final class DigitBindTest {
                     row[1] == null ? got == null : row[1].equals(got), String.valueOf(got));
         }
 
+        // 8. the picture route with both readers: agreement confirms the amount the text produced
+        ai.ingobia.voice.PictureRead.Result confirmed = ai.ingobia.voice.PictureRead.readBound(
+                "شركة الكهرباء\nالإجمالي " + both.western + "\nتاريخ 25/12/2026", both,
+                System.currentTimeMillis());
+        check("agreement confirms the amount the text already produced", confirmed.ok(), confirmed.reason);
+
+        // 9. agreement on a number the text did not turn into a record is a question, not an invented line
+        ai.ingobia.voice.PictureRead.Result noKind = ai.ingobia.voice.PictureRead.readBound(
+                "شركة الكهرباء\nشكرا لتعاملكم معنا", both, System.currentTimeMillis());
+        check("agreement alone does not invent a record", !noKind.ok()
+                && ai.ingobia.voice.PictureRead.ASK_BOUND.equals(noKind.reason), noKind.reason);
+
+        // 10. a disagreement reaches the screen as his question
+        ai.ingobia.voice.PictureRead.Result ask = ai.ingobia.voice.PictureRead.readBound(
+                "شركة الكهرباء\nالإجمالي " + both.western, clash, System.currentTimeMillis());
+        check("a disagreement asks him", !ask.ok() && clash.ask.equals(ask.reason), ask.reason);
+
+        // 11. the unit: a printed amount becomes piastres
+        check("240.50 is 24050 piastres", ai.ingobia.voice.PictureRead.piastresOf("240.50") == 24050L,
+                String.valueOf(ai.ingobia.voice.PictureRead.piastresOf("240.50")));
+
         System.out.println("DigitBindTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) {
             System.out.println("FAILED " + failed);

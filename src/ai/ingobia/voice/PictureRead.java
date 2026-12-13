@@ -79,6 +79,46 @@ public final class PictureRead {
         public boolean ok() { return plan != null && !plan.empty() && reason.length() == 0; }
     }
 
+    /** What to say when the two readers agree on a number the text did not turn into a record. */
+    public static final String ASK_BOUND = "قريت المبلغ من الصورة بس مش عارف أسميه إيه. أكده وأنت بتختار النوع";
+
+    /**
+     * The picture route when both readers were run.
+     *
+     * The engine's text still decides what the bill is: its word for the total, its category, its date. The digit
+     * reader's agreement is used for one thing only, and only this way: it can confirm the amount the text already
+     * produced. When the two agree on a number the text did not turn into a record, nothing is invented, because a
+     * line with an amount and no kind is not something he can confirm; he is asked instead.
+     */
+    public static Result readBound(String ocrText, DigitBind.Read bound, long now) {
+        Result plain = read(ocrText, now);
+        if (bound == null) return plain;
+        if (!bound.ok) return new Result(plain.text, null, bound.ask, ROUTE_PICTURE);
+        long piastres = piastresOf(bound.western);
+        if (piastres <= 0) return new Result(plain.text, null, NO_AMOUNT, ROUTE_PICTURE);
+        if (plain.plan != null) {
+            for (Records.Line l : plain.plan.lines) {
+                if (l.piastres == piastres) return new Result(plain.text, plain.plan, "", ROUTE_PICTURE);
+            }
+        }
+        return new Result(plain.text, null, ASK_BOUND, ROUTE_PICTURE);
+    }
+
+    /** "240.50" as piastres, the unit the records use. Zero when it is not a number he could be shown. */
+    public static long piastresOf(String western) {
+        if (western == null || western.length() == 0) return 0;
+        int dot = western.indexOf('.');
+        String whole = dot < 0 ? western : western.substring(0, dot);
+        String frac = dot < 0 ? "" : western.substring(dot + 1);
+        while (frac.length() < 2) frac = frac + "0";
+        if (frac.length() > 2) frac = frac.substring(0, 2);
+        try {
+            return Long.parseLong(whole) * 100L + Long.parseLong(frac);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
     /** Reads what the engine produced. The engine itself is not trusted; the amount is his to confirm. */
     public static Result read(String ocrText, long now) {
         String text = ocrText == null ? "" : ocrText;
