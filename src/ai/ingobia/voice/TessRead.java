@@ -23,6 +23,65 @@ public final class TessRead {
 
     private TessRead() { }
 
+    private static DigitNet net;
+
+    /**
+     * The digit net, read out of the APK once and kept. It is the same file the training run wrote, packed as an
+     * asset, and a build check keeps the packed copy and the trained copy byte for byte identical.
+     */
+    public static DigitNet net(android.content.Context c) {
+        if (net != null) return net;
+        if (c == null) return null;
+        try {
+            java.io.InputStream bin = c.getAssets().open("digit-net.bin");
+            byte[] blob;
+            try {
+                blob = new byte[bin.available()];
+                int off = 0;
+                while (off < blob.length) {
+                    int n = bin.read(blob, off, blob.length - off);
+                    if (n < 0) break;
+                    off += n;
+                }
+            } finally { bin.close(); }
+            java.io.InputStream jis = c.getAssets().open("digit-net.bin.json");
+            String json;
+            try {
+                byte[] raw = new byte[jis.available()];
+                int off = 0;
+                while (off < raw.length) {
+                    int n = jis.read(raw, off, raw.length - off);
+                    if (n < 0) break;
+                    off += n;
+                }
+                json = new String(raw, "UTF-8");
+            } finally { jis.close(); }
+            net = DigitNet.fromJson(blob, json);
+            return net;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** The picture as the digit reader wants it: one byte of grey per pixel, the same numbers the training set had. */
+    public static byte[] gray(android.graphics.Bitmap bmp) {
+        if (bmp == null) return null;
+        int w = bmp.getWidth();
+        int h = bmp.getHeight();
+        if (w <= 0 || h <= 0) return null;
+        int[] px = new int[w * h];
+        bmp.getPixels(px, 0, w, 0, 0, w, h);
+        byte[] out = new byte[w * h];
+        for (int i = 0; i < px.length; i++) {
+            int p = px[i];
+            int r = (p >> 16) & 0xff;
+            int g = (p >> 8) & 0xff;
+            int b = p & 0xff;
+            out[i] = (byte) ((r * 299 + g * 587 + b * 114) / 1000);
+        }
+        return out;
+    }
+
     /** The folder the engine expects as its data path (it appends `tessdata/` itself). */
     static File dataRoot(android.content.Context c) {
         File root = new File(c.getFilesDir(), "tess");

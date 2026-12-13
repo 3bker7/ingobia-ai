@@ -48,7 +48,11 @@ public class RecordList extends Activity {
             android.graphics.Bitmap bmp = android.graphics.ImageDecoder.decodeBitmap(
                     android.graphics.ImageDecoder.createSource(getContentResolver(), data.getData()));
             String text = TessRead.text(this, bmp);
-            PictureRead.Result rr = PictureRead.read(text, System.currentTimeMillis());
+            // The same picture, read a second time by the digit reader, and taken only when the two agree.
+            java.util.List<DigitBind.Word> words = TessRead.words(this, bmp);
+            DigitBind.Read bound = DigitBind.bind(TessRead.net(this), TessRead.gray(bmp),
+                    bmp.getWidth(), bmp.getHeight(), words);
+            PictureRead.Result rr = PictureRead.readBound(text, bound, System.currentTimeMillis());
             if (rr.ok()) {
                 Intent i = ConfirmRecords.intent(this, rr.plan, java.util.UUID.randomUUID().toString());
                 i.putExtra(ConfirmRecords.EXTRA_READ, rr.text);

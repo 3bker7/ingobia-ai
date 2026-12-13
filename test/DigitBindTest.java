@@ -126,6 +126,12 @@ public final class DigitBindTest {
         check("240.50 is 24050 piastres", ai.ingobia.voice.PictureRead.piastresOf("240.50") == 24050L,
                 String.valueOf(ai.ingobia.voice.PictureRead.piastresOf("240.50")));
 
+        // 12. the net packed into the app is the net that was trained, byte for byte
+        byte[] packed = Files.readAllBytes(Paths.get("assets/digit-net.bin"));
+        byte[] trained = Files.readAllBytes(Paths.get("app-libs/digit-net.bin"));
+        check("the packed net is the trained net", java.util.Arrays.equals(packed, trained),
+                packed.length + " vs " + trained.length + " bytes");
+
         System.out.println("DigitBindTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) {
             System.out.println("FAILED " + failed);
