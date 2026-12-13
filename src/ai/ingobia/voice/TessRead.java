@@ -58,6 +58,45 @@ public final class TessRead {
         }
     }
 
+    /**
+     * The same picture, as words with the place each one sits.
+     *
+     * This is what lets the two readers meet: the engine says which word is «الإجمالي» and where the number beside
+     * it is, and `DigitBind` reads that place again with the digit reader and takes the amount only when the two
+     * agree. The engine has to produce its text before the iterator has anything in it, which is why the text is
+     * asked for first. An engine that is not usable gives an empty list, never a guess.
+     */
+    public static java.util.List<DigitBind.Word> words(android.content.Context c, Bitmap bmp) {
+        java.util.List<DigitBind.Word> out = new java.util.ArrayList<DigitBind.Word>();
+        if (c == null || bmp == null || !ready(c)) return out;
+        TessBaseAPI api = new TessBaseAPI();
+        com.googlecode.tesseract.android.ResultIterator it = null;
+        try {
+            if (!api.init(dataRoot(c).getAbsolutePath(), LANG)) return out;
+            api.setImage(bmp);
+            api.getUTF8Text();
+            it = api.getResultIterator();
+            if (it == null) return out;
+            int level = TessBaseAPI.PageIteratorLevel.RIL_WORD;
+            it.begin();
+            do {
+                String text = it.getUTF8Text(level);
+                android.graphics.Rect box = it.getBoundingRect(level);
+                if (text != null && box != null && text.trim().length() > 0) {
+                    out.add(new DigitBind.Word(text.trim(), box.left, box.top, box.right, box.bottom));
+                }
+            } while (it.next(level));
+            return out;
+        } catch (Throwable t) {
+            return out;
+        } finally {
+            if (it != null) {
+                try { it.delete(); } catch (Throwable ignored) { }
+            }
+            try { api.end(); } catch (Throwable ignored) { }
+        }
+    }
+
     /** Reads the picture. Empty string when the engine is not usable or could not read anything. */
     public static String text(android.content.Context c, Bitmap bmp) {
         if (c == null || bmp == null || !ready(c)) return "";
