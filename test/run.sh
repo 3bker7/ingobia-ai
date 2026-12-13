@@ -201,6 +201,7 @@ run DigitBindTest 8
 run WriteAheadTest 6
 run WriteAheadSendTest 6
 run TapOnceTest 6
+run TaughtPhrasesTest 8
 run CodeAskTest 4
 run AppResolveTest 4
 run RoleWordsTest 4

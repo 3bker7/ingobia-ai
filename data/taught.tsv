@@ -1,0 +1,172 @@
+CALL	اتصل على محمود
+CALL	كلم محمود
+CALL	رن على محمود
+CALL	اتصل بمحمود
+CALL	كلم ماما
+CALL	اتصل على بابا
+SEND	ابعت رسالة لمحمود
+SEND	ابعت واتس لسارة
+SEND	قول لمحمود اني جاي
+SEND	ابعت رسالة
+SEND	رسالة لمحمود
+STATUS	انشر حالة
+STATUS	انشر حالة صلي على النبي
+STATUS	حالة جديدة
+STATUS	انشر ستوري
+STATUS	ستوري
+OPEN	افتح واتساب
+OPEN	افتح فيسبوك
+OPEN	شغل يوتيوب
+OPEN	افتح الكاميرا
+OPEN	ادخل على انستجرام
+SEARCH	دور على قهوة
+SEARCH	ابحث عن مطعم
+SEARCH	دور في يوتيوب على قرآن
+TORCH	شغل الكشاف
+TORCH	طفي النور
+TORCH	شغل الفلاش
+TORCH	اقفل الكشاف
+CALC	احسب ٢٥ في ٤
+CALC	كام ١٥ ناقص ٣
+CALC	احسب
+ALARM	نبهني ٧ الصبح
+ALARM	صحيلي بكرة
+ALARM	المنبه
+TIMER	مؤقت ١٠ دقايق
+TIMER	عد تنازلي
+TIMER	مؤقت
+REMIND	فكرني بعد ساعة
+REMIND	فكرني بكرة بـ
+NOTE	اكتب ملاحظة
+NOTE	سجل ملاحظة
+NOTE	اقرا ملاحظاتي
+CALENDAR	ضيف موعد
+CALENDAR	موعد بكرة ٥ العصر
+CALENDAR	التقويم
+VOLUME	علي الصوت
+VOLUME	وطي الصوت
+VOLUME	اسكت
+CALL	كلملي محمود
+CALL	اتصل على محمود دلوقتي
+CALL	رن على ماما الصبح
+CALL	كلم محمود بسرعة
+CALL	اتصل بمحمود بكرة
+CALL	رن على بابا حالا
+CALL	كلم سارة
+CALL	اتصل على خالد
+OPEN	افتحلي الواتساب
+OPEN	افتح لي يوتيوب
+OPEN	شغللي الكاميرا
+OPEN	افتح واتساب دلوقتي
+OPEN	وريني الفيسبوك
+OPEN	افتحلي الكاميرا
+OPEN	وريني الانستجرام
+OPEN	افتح لي التليفون
+SEARCH	دورلي على قهوة
+SEARCH	دور على مطعم قريب
+SEARCH	ابحث عن صيدلية
+SEARCH	دورلي في يوتيوب على قرآن
+SEARCH	دورلي على حداد
+SEARCH	ابحث عن مستشفى قريب
+SEND	ابعتلي رسالة لمحمود
+SEND	ابعت لسارة رسالة
+SEND	ابعت رسالة لمحمود بكرة
+SEND	ابعتلي رسالة لسارة
+SEND	قول لسارة اني وصلت
+CALL	ممكن تكلم محمود
+CALL	ممكن تكلم ماما
+CALL	ياريت تكلم سارة
+CALL	لو سمحت كلم بابا
+CALL	تقدر تكلم محمود
+OPEN	ممكن تفتحلي الفيسبوك
+OPEN	ممكن تفتح الواتساب
+OPEN	ياريت تفتحلي الكاميرا
+OPEN	لو سمحت افتح يوتيوب
+SEARCH	ممكن تدور على صيدلية
+SEARCH	ممكن تدورلي على حداد
+SEARCH	ياريت تبحث عن مطعم
+SEARCH	لو سمحت دورلي على قهوة
+SEND	ممكن تبعت رسالة لمحمود
+SEND	ممكن تقول لمحمود اني جاي
+SEND	ياريت تبعتلي رسالة لسارة
+CALL	عايز أكلم ماما
+CALL	انا عايز اكلم محمود
+OPEN	عايز أشوف بروفايلي على الفيسبوك
+OPEN	عايز أفتح الكاميرا
+OPEN	عايزين نشوف الكاميرا
+SEARCH	عايز أدور على أكل
+SEARCH	عايز أعرف فين أقرب صيدلية
+CALL	call
+CALL	phone
+CALL	ring
+CALL	dial
+OPEN	open
+OPEN	launch
+SEND	send
+SEND	text
+SEARCH	search
+SEARCH	find
+CALL	كلمها
+CALL	كلمه
+CALL	كلمهم
+CALL	كلميني
+CALL	رن عليها
+CALL	اتصل بيه
+CALL	تكلمه
+CALL	تكلمها
+CALL	تكلمهم
+CALL	تكلميني
+CALL	اكلمه
+CALL	اكلمها
+CALL	اكلمهم
+SEND	ابعتلها
+SEND	ابعتله
+SEND	قولها
+SEND	قوليلها
+SEND	قولي له
+SEND	اقولها
+SEND	اقوله
+SEND	اقولهم
+SEND	اقولك
+CALL	اعمل اتصال بمحمود
+CALL	اتصال بسارة
+CALL	اتصل على رقم محمود
+OPEN	أشوف الانستجرام
+OPEN	عايز أشوف الفيسبوك
+OPEN	أشوف الرسايل
+OPEN	الرسايل
+OPEN	الكاميرا
+OPEN	الانستجرام
+OPEN	يوتيوب
+OPEN	فيسبوك
+OPEN	التليفون
+OPEN	الاعدادات
+TORCH	النور
+TORCH	الكشاف
+TORCH	الفلاش
+TORCH	شغل النور
+NOTE	ملاحظة
+NOTE	ملاحظاتي
+NOTE	اكتب
+REMIND	فكرني
+REMIND	ذكرني
+REMIND	فكرني بكرة
+REMIND	فكرني بعدين
+ALARM	نبهني
+ALARM	صحيلي
+ALARM	صحيني
+ALARM	تصحيني
+TIMER	العداد
+CALC	الحاسبة
+CALC	كام
+STATUS	حالة
+STATUS	انشر
+CALL	اتصل
+CALL	كلم
+CALL	رن
+SEND	ابعت
+SEND	رسالة
+SEND	قول
+VOLUME	الصوت
+CALENDAR	موعد
+CALENDAR	الكالندر
