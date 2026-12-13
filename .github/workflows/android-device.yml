@@ -105,6 +105,7 @@ jobs:
             adb shell am force-stop ai.ingobia.voice
             adb shell am start -n ai.ingobia.voice/.ElderActivity
             sleep 10
+            adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
             adb shell input keyevent 4
             sleep 2
             adb exec-out screencap -p > 02-elder-home.png
@@ -142,14 +143,8 @@ jobs:
             adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true
             adb shell dumpsys activity activities | grep -q 'ai.ingobia.voice/.Home'               || { echo 'FAILED: the app is not in front after launch'; adb logcat -d | tail -200; exit 1; }
             adb shell pidof ai.ingobia.voice || { echo 'FAILED: the app process is not running'; exit 1; }
-            adb shell am force-stop ai.ingobia.voice || true
-            adb shell settings put secure enabled_accessibility_services ai.ingobia.voice/ai.ingobia.voice.WhatsAppStatusService
-            adb shell settings put secure accessibility_enabled 1
-            adb shell am start -n ai.ingobia.voice/.Home --es measure all
-            sleep 75
-            adb logcat -d > logcat-measure.txt
-            echo '--- the device numbers ---'
-            grep -E 'INGOBIA-MEASURE: (tree|gesture) runs=' logcat-measure.txt || { echo 'MEASURE: no timing lines came back from the device - the screens are captured, this number is missing'; }
+            # the tree-measurement run is not part of this job: it starves the emulator and it is a number,
+            # not a gate on the screens existing
             adb shell dumpsys accessibility > a11y.txt
             adb shell dumpsys package ai.ingobia.voice > pkg.txt
             adb logcat -d > logcat.txt

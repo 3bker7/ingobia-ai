@@ -97,6 +97,14 @@ public final class ElderTest {
         Elder.Screen fits = new Elder().confirm("كلم محمود");
         ok("a short sentence is shown whole with no note", fits.note.length() == 0);
 
+        // --- a phone with no Arabic voice says so on the screen instead of staying silent
+        Elder.Screen voice = new Elder().confirm("كلم محمود");
+        Elder.Screen silent = Elder.withVoiceNotice(voice, false, "مفيش صوت عربي");
+        ok("a phone with no Arabic voice gets the line", silent.note.indexOf("مفيش صوت عربي") >= 0);
+        ok("and keeps his sentence and both answers", "كلم محمود".equals(silent.line) && silent.buttons() == 2);
+        ok("a phone with a voice is left alone", Elder.withVoiceNotice(voice, true, "مفيش صوت عربي") == voice);
+        ok("the line is still allowed by the design rules", Elder.usable(silent));
+
         System.out.println("ElderTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) {
             System.out.println("FAILED " + fail);

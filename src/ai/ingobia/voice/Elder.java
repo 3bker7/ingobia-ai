@@ -138,6 +138,20 @@ public final class Elder {
 
     public boolean lastGood() { return good; }
 
+    /**
+     * The same screen, saying out loud that this phone cannot speak Arabic.
+     *
+     * A screen that reads the sentence and stays silent leaves a user who does not read well with nothing. The words
+     * stay on screen either way; this adds the one line that explains why nothing was heard and what to do.
+     */
+    public static Screen withVoiceNotice(Screen s, boolean hasArabicVoice, String noVoiceLine) {
+        if (s == null || hasArabicVoice) return s;
+        String line = noVoiceLine == null || noVoiceLine.length() == 0
+                ? "التليفون ده مالوش صوت عربي — الكلام مكتوب قدامك" : noVoiceLine;
+        return new Screen(s.state, s.title, s.line, s.primary, s.secondary, s.spoken, s.textSp, s.buttonDp,
+                s.note.length() == 0 ? line : s.note + " · " + line);
+    }
+
     /** Whether this screen keeps the promises the design makes. Used by the test, and by the screen before it draws. */
     public static boolean usable(Screen s) {
         if (s == null) return false;

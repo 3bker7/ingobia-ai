@@ -107,8 +107,10 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
         });
     }
 
-    private void show(Elder.Screen s) {
-        if (s == null) return;
+    private void show(Elder.Screen shown) {
+        if (shown == null) return;
+        // a phone with no Arabic voice gets the line that says so, on every screen, instead of silence
+        final Elder.Screen s = Elder.withVoiceNotice(shown, Speak.hasArabic(this), Speak.NO_VOICE_LINE);
         title.setText(s.title);
         line.setText(s.line);
         note.setText(s.note);
