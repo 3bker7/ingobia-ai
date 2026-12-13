@@ -6,7 +6,7 @@
     "CALC": 24,
     "CALENDAR": 98,
     "CALL": 120,
-    "COMPOUND": 18,
+    "COMPOUND": 66,
     "NOTE": 96,
     "OPEN": 763,
     "OTHER": 20,
@@ -56,10 +56,10 @@
     },
     {
       "arabic": "طلبين في نفس الجملة",
-      "heldout": 18,
+      "heldout": 48,
       "heldout2": 0,
       "kind": "compound",
-      "train": 18
+      "train": 66
     },
     {
       "arabic": "كلام بره المجال: أسئلة عامة وتقنية",
@@ -98,9 +98,9 @@
     }
   ],
   "rows": {
-    "heldout": 1052,
+    "heldout": 1082,
     "heldout2": 344,
-    "train": 1610
+    "train": 1658
   },
   "rules": [
     "train and held-out templates are two separately written families",

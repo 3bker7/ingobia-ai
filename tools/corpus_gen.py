@@ -328,10 +328,19 @@ SECTION_T = ["افتح الستوري على {app}", "وريني الشات في
 SECTION_H = ["الستوري بتاعت {app}", "افتح الريلز في {app}", "خش على البروفايل في {app}",
              "افتح البحث في {app}", "افتح الاشعارات في {app}", "وريني الجروبات في {app}"]
 
+# Two requests in one breath: eleven training shapes and eight held shapes. The held family uses connectors
+# the training family never uses (ثم، وعقب كده، وبعدين ما), so a model that learned one connector cannot pass it
+# by pattern alone. Every shape here has two requests and only two: three is the ASK case, not a split.
 COMPOUND_T = ["افتح {app} وابعت رسالة لـ{name}", "كلم {name} وبعدين افتح {app}",
-              "شغل {app} ودور على {q}"]
-COMPOUND_H = ["ابعت رسالة لـ{name} وافتح {app}", "دور على {q} وشغل {app}",
-              "نبهني {time} وافتح {app}"]
+              "شغل {app} ودور على {q}", "افتح {app} وكمان كلم {name}",
+              "نبهني {time} وافتح {app}", "دور على {q} وبعدين ابعت رسالة لـ{name}",
+              "شغل {app} وكمان نبهني {time}", "افتح {app} وبعدين دور على {q}",
+              "ابعت رسالة لـ{name} وكمان شغل {app}", "كلم {name} ودور على {q}",
+              "افتح {app} وبعدين نبهني {time}"]
+COMPOUND_H = ["افتح {app} ثم ابعت رسالة لـ{name}", "كلم {name} ثم دور على {q}",
+              "شغل {app} وعقب كده نبهني {time}", "افتح {app} وبعدين ما كلم {name}",
+              "نبهني {time} ثم شغل {app}", "دور على {q} وعقب كده افتح {app}",
+              "ابعت رسالة لـ{name} ثم افتح {app}", "شغل {app} ثم كلم {name}"]
 
 AR = "ابتثجحخدذرزسشصضطظعغفقكلمنهويىءأإآة"
 

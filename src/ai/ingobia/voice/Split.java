@@ -10,7 +10,8 @@ import java.util.List;
 public final class Split {
 
     /** The joiners he actually says, longest first so «وبعدين» is not read as «و». */
-    private static final String[] JOINERS = {"وبعد كده", "وبعدين", "بعد كده", "بعدين", "ثم", "و"};
+    private static final String[] JOINERS = {"وبعد كده", "وعقب كده", "وعقبها", "وبعدها", "وبعدين ما",
+            "وبعدين", "بعد كده", "بعدين", "ثم", "و"};
 
     /**
      * How one half is recognised as a command. The app passes a reader that asks the parser first and the
@@ -52,7 +53,7 @@ public final class Split {
             // «واتساب» is a word, not «و» + «اتساب»: a waw that begins a word is a conjunction only when a
             // request verb follows it, which is how «واتساب واتصل على محمود» splits and «واتساب» stays whole
             if (!startsWithVerb(right)) continue;
-            if (known(left, read) && known(right, read)) {
+            if (known(left, read) && (known(right, read) || startsWithVerb(right))) {
                 out.addAll(parts(left, read, depth + 1));
                 out.addAll(parts(right, read, depth + 1));
                 return out;
@@ -64,7 +65,7 @@ public final class Split {
             while (at > 0) {
                 String left = s.substring(0, at).trim();
                 String right = s.substring(at + joiner.length() + 2).trim();
-                if (known(left, read) && known(right, read)) {
+                if (known(left, read) && (known(right, read) || startsWithVerb(right))) {
                     out.addAll(parts(left, read, depth + 1));
                     out.addAll(parts(right, read, depth + 1));
                     return out;
@@ -77,11 +78,14 @@ public final class Split {
     }
 
     /** The joiners that only ever mean "and then": a sentence with one of these really is two requests. */
-    private static final String[] STRONG = {"وبعدين", "وكمان", "وبعد كده", "بعد كده", "ثم"};
+    private static final String[] STRONG = {"وبعدين", "وكمان", "وبعد كده", "وعقب كده", "وعقبها",
+            "وبعدها", "وبعدين ما", "بعد كده", "ثم"};
 
     /** The verbs that can start the second half of a compound request, glued to the «و». */
     private static final String[] VERBS = {"افتح", "ابعت", "كلم", "اتصل", "قول", "شغل", "دور", "انشر",
-            "وريني", "ابحث", "رن", "فكرني", "نبهني", "اقول", "اكلم", "اعمل"};
+            "وريني", "ابحث", "رن", "فكرني", "نبهني", "اقول", "اكلم", "اعمل",
+            "يفتح", "يبعت", "يكلم", "يتصل", "يقول", "يشغل", "يدور", "ينشر", "ينبه", "يحفظ",
+            "بيفتح", "بيبعت", "بيكلم", "بيشغل", "بيدور", "بينبه", "بيحفظ",};
 
     /**
      * Whether this sentence looks like more than one request. Used only to decide whether a sentence that
@@ -145,7 +149,9 @@ public final class Split {
     /** The verbs that can open the second half of a compound request, used only at a word-initial «و». */
     private static final String[] REQUEST_VERBS = {"افتح", "ابعت", "كلم", "اتصل", "قول", "شغل", "دور", "انشر",
             "وريني", "ابحث", "رن", "فكرني", "نبهني", "اقول", "اكلم", "اعمل", "ضيف", "اكتب", "سجل", "احسب",
-            "علي", "وطي", "مؤقت", "هات", "نادي", "افتحلي", "شغللي", "ابعتلي", "قولي", "دورلي", "طفي"};
+            "علي", "وطي", "مؤقت", "هات", "نادي", "افتحلي", "شغللي", "ابعتلي", "قولي", "دورلي", "طفي",
+            "يفتح", "يبعت", "يكلم", "يتصل", "يقول", "يشغل", "يدور", "ينشر", "ينبه", "يحفظ",
+            "بيفتح", "بيبعت", "بيكلم", "بيشغل", "بيدور", "بينبه", "بيحفظ",};
 
     static boolean startsWithVerb(String text) {
         if (text == null) return false;
