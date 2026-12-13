@@ -480,6 +480,9 @@ public final class TextEngine {
             // (تقول 25, ها 34), and مصروف (مصر 102, وف 21) is below both. The ceiling is a legitimate split that
             // must survive, الفاتوره at 44. So the window that refuses all of them and keeps it is 27 to 44.
             if (cl < SPLIT_FLOOR || cr < SPLIT_FLOOR) continue;
+            // and never cut at a clitic: «بعتلها» is a verb with its preposition and pronoun, not «بعت» and a
+            // separate «لها». The floor cannot see this, because «لها» is a common word in its own right
+            if (clitic(r)) continue;
             long score = (long) cl * (long) cr;
             if (isProclitic(l)) score *= 4;      // ال، و، ف، ب، ل، ك، وال، بال are the ones that get glued on
             if (score > best) { best = score; bestLeft = l; bestRight = r; }
@@ -540,12 +543,44 @@ public final class TextEngine {
     }
 
     /** The clitics and pronouns that get glued onto an Egyptian word, so an affixed form is still recognisable. */
-    static final String[] PREFIX = {"وال", "بال", "كال", "فال", "ال", "لل", "ه", "و", "ف", "ب", "ل", "ك"};
+    static final String[] PREFIX = {"بي", "وال", "بال", "كال", "فال", "ال", "لل", "ه", "و", "ف", "ب", "ل", "ك"};
     static final String[] SUFFIX = {"هم", "هن", "ها", "كم", "كن", "نا", "ات", "توا", "تم", "تو", "وا",
             "ه", "ك", "ي", "ت"};
 
-    /** How common the stem of an affixed word has to be before the affix reading is trusted. */
-    static final int AFFIX_STEM = 50;
+    /**
+     * The pronouns that attach to a verb or a noun, alone or behind a preposition: «بعتلها» is «بعت» + «لها»,
+     * «شوفتها» is «شوفت» + «ها», «عليها» is a preposition with its pronoun. A clitic is bound morphology: it is
+     * not a word he said on its own, so nothing may cut it off. Only the three-letter and longer forms are listed,
+     * because a two-letter right half never clears the split floor and the two-letter ones are already in SUFFIX.
+     */
+    static final String[] PRONOUN = {"لها", "لهم", "لهن", "لكم", "لكن", "لنا", "ليه", "ليها", "ليهم",
+            "بيه", "بيها", "بيهم", "منه", "منها", "منهم", "عنه", "عنها", "عنهم", "فيه", "فيها", "فيهم",
+            "عليه", "عليها", "عليهم"};
+
+    /** Everything that can be glued to the end of a word he says: the person endings and the pronouns. */
+    static final String[] CLITIC = clitics();
+
+    private static String[] clitics() {
+        String[] all = new String[SUFFIX.length + PRONOUN.length];
+        System.arraycopy(SUFFIX, 0, all, 0, SUFFIX.length);
+        System.arraycopy(PRONOUN, 0, all, SUFFIX.length, PRONOUN.length);
+        return all;
+    }
+
+    /** True when this token is a clitic on its own, so it cannot be one half of a split. */
+    static boolean clitic(String t) {
+        if (t == null) return false;
+        for (int i = 0; i < CLITIC.length; i++) if (CLITIC[i].equals(t)) return true;
+        return false;
+    }
+
+    /**
+     * How common the stem of an affixed word has to be before the affix reading is trusted. 40 rather than 50
+     * because «اتص» is 39 and «تساب» is 8: at 40 «هدخل» is recognised as a word wearing its future ه, while
+     * «واتص» still repairs into «واتساب». 26 would also fix «داخلي» but it makes «اتص» a stem and takes his own
+     * misspelling out of reach, and at 20 his examples drop to 6 of 8.
+     */
+    static final int AFFIX_STEM = 40;
 
     /**
      * A token the corpus does not have as written but does have as a stem: بالواتساب is واتساب with two clitics
@@ -557,17 +592,17 @@ public final class TextEngine {
             if (!t.startsWith(PREFIX[p]) || t.length() - PREFIX[p].length() < 3) continue;
             String rest = t.substring(PREFIX[p].length());
             if (count(rest) >= AFFIX_STEM) return true;
-            for (int s = 0; s < SUFFIX.length; s++) {
-                if (!rest.endsWith(SUFFIX[s]) || rest.length() - SUFFIX[s].length() < 3) continue;
-                if (count(rest.substring(0, rest.length() - SUFFIX[s].length())) >= AFFIX_STEM) return true;
+            for (int s = 0; s < CLITIC.length; s++) {
+                if (!rest.endsWith(CLITIC[s]) || rest.length() - CLITIC[s].length() < 3) continue;
+                if (count(rest.substring(0, rest.length() - CLITIC[s].length())) >= AFFIX_STEM) return true;
             }
         }
         // A suffix with no prefix in front of it is the commonest shape of all in his speech: شوفت, عرفت, عملت.
         // The loop above only ever looked at a suffix when a prefix had matched, so none of those was recognised
         // and every one of them was repaired to its bare stem.
-        for (int s = 0; s < SUFFIX.length; s++) {
-            if (!t.endsWith(SUFFIX[s]) || t.length() - SUFFIX[s].length() < 3) continue;
-            if (count(t.substring(0, t.length() - SUFFIX[s].length())) >= AFFIX_STEM) return true;
+        for (int s = 0; s < CLITIC.length; s++) {
+            if (!t.endsWith(CLITIC[s]) || t.length() - CLITIC[s].length() < 3) continue;
+            if (count(t.substring(0, t.length() - CLITIC[s].length())) >= AFFIX_STEM) return true;
         }
         return false;
     }

@@ -239,3 +239,6 @@ else
   echo "SUITE: FAIL ($FAILS test programs failed)"
   exit 1
 fi
+run HisCorrectTest 2
+run PronounTest 2
+run HisMessagesTest 2

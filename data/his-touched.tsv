@@ -1,0 +1,13 @@
+# The sentences from his own 762 messages that the engine changes, and what it must do with them.
+# Every row is one of his real WhatsApp messages, from 3-13 December 2026, unedited.
+# Columns: his sentence | what must come out | kind | what the engine did with it
+# leave = it must come through exactly as he said it, because nothing in it is wrong  (asserted)
+# repair = he made the mistake himself, and the second column is the word he meant     (asserted)
+# gap = still wrong today, and the note with the patch says why and what it would cost (printed, not asserted)
+هكلم موس يرفعلك الفحص لو معاه	هكلم موس يرفعلك الفحص لو معاه	leave	هكلم became كلم: the future ه on a verb he uses every day
+شوفت تسجيل او اي حاجة	شوفت تسجيل او اي حاجة	leave	شوفت became شوف: the person ت dropped off his own verb
+اعنل دي بعد ما تخلص الي انت بتعمله	اعمل دي بعد ما تخلص الي انت بتعمله	repair	his own typo: he meant اعمل
+حجاة تكون خفيفه وبسيطه للاستخدام البرنامج بس	حاجه تكون خفيفه وبسيطه للاستخدام البرنامج بس	repair	his own typo: he meant حاجه
+وعيد تصميم الشخصيات بدل مجسمات عاوزها حقيقيه زي وايلد ريفت كده وكلاش رويال مش مجسم كرتون	وعيد تصميم الشخصيات بدل مجسمات عاوزها حقيقيه زي وايلد ريفت كده وكلاش رويال مش مجسم كرتون	gap	وعيد became وعد: the stem عيد is in the corpus 21 times, under the stem bar of 50
+واما كمان حابب ان شخصيات تاخد عقل وتتربط بيه مش مجرد نصوص لغوية	واما كمان حابب ان شخصيات تاخد عقل وتتربط بيه مش مجرد نصوص لغوية	gap	واما became ولما and لغوية became لغويه
+عقلية رجل كبير السن فاهم عشان يكون سهل وواسع ومتنوع وبسيط	عقلية رجل كبير السن فاهم عشان يكون سهل وواسع ومتنوع وبسيط	gap	عقلية became عليه

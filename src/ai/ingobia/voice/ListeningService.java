@@ -1301,6 +1301,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             if (words == null || hot == null || idx == null || big == null) return null;
             textEngine = TextEngine.load(words.getAbsolutePath(), big.getAbsolutePath(),
                     hot.getAbsolutePath(), idx.getAbsolutePath());
+            // the curated list of words our own corpus damaged has to be loaded here or it does nothing on the
+            // phone: nothing else in the app loads it, and a list nobody loads leaves every damaged word trusted
+            java.io.File untrusted = asset("untrusted.tsv", 1464L);
+            if (untrusted != null) Untrusted.load(untrusted);
         } catch (Throwable t) {
             Trail.add(this, "المحرك المرتب مش متحمّل: " + t.getClass().getSimpleName());
             textEngine = null;
