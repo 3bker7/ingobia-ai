@@ -188,6 +188,7 @@ run RecordEditTest 4
 run RecordExportTest 4
 run BillTextTest 4
 run RecordsPathTest 4
+run ExportContractTest 4
 
 if [ "$FAILS" -eq 0 ]; then
   echo "SUITE: PASS"
