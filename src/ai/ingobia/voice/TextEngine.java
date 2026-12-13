@@ -315,7 +315,11 @@ public final class TextEngine {
             for (String v : editOne(t)) if (hot.containsKey(v)) c.add(v);
         }
         // one edit for a long token, two for a short one: a long word bent by two letters is a different word
-        int max = t.length() <= 3 ? 1 : (t.length() <= SHORT ? 2 : 1);
+        // one edit, whatever the length. Two edits on a four- or five-letter word is how «اديهم» became «ناديه»
+        // and «فاضل» became «فضلك»: at that length two letters is a different word, not a misspelling. The one
+        // exception is a token the curated list already names as corpus damage: those are the shapes we know are
+        // misspellings of a word we want back, and «واتسب» reaches «واتساب» only in two edits
+        int max = Untrusted.has(t) && t.length() > 3 ? 2 : 1;
         List<String> out = new ArrayList<String>();
         for (String w : c) {
             if (w.length() < MIN) continue;    // never repair into a two-letter word: واص must not become وا
@@ -536,8 +540,12 @@ public final class TextEngine {
     }
 
     /** The clitics and pronouns that get glued onto an Egyptian word, so an affixed form is still recognisable. */
-    static final String[] PREFIX = {"وال", "بال", "كال", "فال", "ال", "لل", "و", "ف", "ب", "ل", "ك"};
-    static final String[] SUFFIX = {"هم", "هن", "ها", "كم", "كن", "نا", "ه", "ك", "ي"};
+    static final String[] PREFIX = {"وال", "بال", "كال", "فال", "ال", "لل", "ه", "و", "ف", "ب", "ل", "ك"};
+    static final String[] SUFFIX = {"هم", "هن", "ها", "كم", "كن", "نا", "ات", "توا", "تم", "تو", "وا",
+            "ه", "ك", "ي", "ت"};
+
+    /** How common the stem of an affixed word has to be before the affix reading is trusted. */
+    static final int AFFIX_STEM = 50;
 
     /**
      * A token the corpus does not have as written but does have as a stem: بالواتساب is واتساب with two clitics
@@ -548,11 +556,18 @@ public final class TextEngine {
         for (int p = 0; p < PREFIX.length; p++) {
             if (!t.startsWith(PREFIX[p]) || t.length() - PREFIX[p].length() < 3) continue;
             String rest = t.substring(PREFIX[p].length());
-            if (count(rest) >= 50) return true;
+            if (count(rest) >= AFFIX_STEM) return true;
             for (int s = 0; s < SUFFIX.length; s++) {
                 if (!rest.endsWith(SUFFIX[s]) || rest.length() - SUFFIX[s].length() < 3) continue;
-                if (count(rest.substring(0, rest.length() - SUFFIX[s].length())) >= 50) return true;
+                if (count(rest.substring(0, rest.length() - SUFFIX[s].length())) >= AFFIX_STEM) return true;
             }
+        }
+        // A suffix with no prefix in front of it is the commonest shape of all in his speech: شوفت, عرفت, عملت.
+        // The loop above only ever looked at a suffix when a prefix had matched, so none of those was recognised
+        // and every one of them was repaired to its bare stem.
+        for (int s = 0; s < SUFFIX.length; s++) {
+            if (!t.endsWith(SUFFIX[s]) || t.length() - SUFFIX[s].length() < 3) continue;
+            if (count(t.substring(0, t.length() - SUFFIX[s].length())) >= AFFIX_STEM) return true;
         }
         return false;
     }
