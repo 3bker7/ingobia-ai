@@ -10,6 +10,9 @@ on:
 jobs:
   suite:
     runs-on: ubuntu-latest
+    # the log of a red job is written to a branch, so a failure we cannot read never stops the build again
+    permissions:
+      contents: write
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +39,31 @@ jobs:
         run: ./build.sh
 
       - name: The whole suite
-        run: ./test/run.sh
+        run: |
+          set -o pipefail
+          ./test/run.sh 2>&1 | tee "$RUNNER_TEMP/suite.log"
+
+      - name: Publish the suite log when it is red
+        if: failure()
+        run: |
+          set -e
+          LOG="$RUNNER_TEMP/suite.log"
+          if [ ! -f "$LOG" ]; then echo "no suite log was written" > "$LOG"; fi
+          D="$RUNNER_TEMP/ci-log"
+          rm -rf "$D" && mkdir -p "$D" && cd "$D"
+          cp "$LOG" suite.log
+          {
+            echo "commit: $GITHUB_SHA"
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "job: $GITHUB_JOB"
+          } > where.txt
+          git init -q
+          git checkout -q -b ci-log
+          git config user.name "ingobia-ci"
+          git config user.email "ci@ingobia.invalid"
+          git add suite.log where.txt
+          git commit -q -m "ci: the suite log for $GITHUB_SHA"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-log
 
       - name: Keep the built APK
         if: always()
