@@ -63,3 +63,21 @@ whitelist pass tried. That is a measured limitation, not a suspicion.
 
 Build rung 2 with Tesseract `ara` behind the same `BillText`, and measure gaps 1 and 2 on real receipts before
 calling it done. Until then, a picture is rung 3: the app says it cannot read it and takes the amount from him.
+
+## What rung 2 needs inside the APK, measured
+
+The wrapper (`tess-two` 9.1.0, Apache-2.0) ships native libraries, and Android cannot load a shared library it
+downloaded the way it loads one from the APK, so those libraries have to be inside the build. Measured from the
+AAR:
+
+| ABI | libraries | size |
+| --- | --- | --- |
+| arm64-v8a | libtess, liblept, libjpgt, libpngt | 6,794,688 bytes |
+| armeabi-v7a | the same four | 4,490,940 bytes |
+
+So rung 2 costs about 11.3 MB in the APK for both ARM ABIs (the app is 9.5 MB today, the ceiling is 200 MB), and
+the Arabic model itself — 1,432,056 bytes, pinned by hash — is the part that stays a download he chooses.
+
+That is the one place where "the engine is a download, never bundled" cannot hold literally: the model can be a
+download, the native libraries cannot. The choice is between bundling ~11 MB of ARM libraries or not shipping
+rung 2 at all; there is no third option that keeps the app free of them.
