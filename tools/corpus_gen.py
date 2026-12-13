@@ -744,10 +744,12 @@ def main(argv):
 
     problems = []
     if len(held) < 600:
-        problems.append("held-out has fewer than 400 rows")
+        problems.append("held-out has " + str(len(held)) + " rows, needs 600")
     for key, _ in KINDS:
-        if counts.get(key, [0, 0])[1] < 15:
-            problems.append("kind " + key + " has fewer than 15 held-out rows")
+        have = counts.get(key, [0, 0])[1]
+        if have < 15:
+            problems.append("kind " + key + " has " + str(have) + " held-out rows, needs 15 (short by "
+                            + str(max(0, 15 - have)) + ")")
     if len(train) < 1500:
         problems.append("training corpus has fewer than 1200 rows")
     for intent in ["CALL", "SEND", "OPEN", "SEARCH", "TORCH", "VOLUME", "ALARM", "TIMER", "CALC",
@@ -757,8 +759,12 @@ def main(argv):
         if intents.get(intent, 0) < 8:
             problems.append("intent " + intent + " has fewer than 8 training rows")
     if problems:
+        # loud, on stderr, with the shortfall named: a run that writes nothing must say why in the console,
+        # not leave it to be discovered by counting files afterwards. That trap already cost one round.
+        sys.stderr.write("\nCORPUS REFUSED — nothing was written:\n")
         for p in problems:
-            print("PROBLEM: " + p)
+            sys.stderr.write("  PROBLEM: " + p + "\n")
+        sys.stderr.write("\n")
         return 1
     if "--check" in argv:
         print("check only: nothing written")

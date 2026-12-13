@@ -191,6 +191,7 @@ run ScreenTextTest 4
 run PictureReadTest 4
 run DigitsTest 4
 run CodeAskTest 4
+run AppResolveTest 4
 bash test/picture-e2e.sh
 run BillTextTest 4
 run RecordsPathTest 4

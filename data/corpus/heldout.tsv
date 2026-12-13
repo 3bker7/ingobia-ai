@@ -377,371 +377,371 @@ long	SEND	محتاج تقول لـنور اني جاي حالا لو ينفع	lo
 long	SEND	محتاج تقول لـهدير اني جاي بعد ما أرجع	long: held family
 long	SEND	محتاج تقول لـهدير اني جاي بكرة الصبح	long: held family
 long	SEND	محتاج تقول لـهدير اني جاي حالا لو ينفع	long: held family
-mangled_double	ALARM	أنا عايز تصحينني الأحد الجاي من فضلك	damage: one double on a content word, held-out slots
-mangled_double	ALARM	المننبه السبت الصبح	damage: one double on a content word, held-out slots
-mangled_double	ALARM	المننبه بعد ربع ساعة	damage: one double on a content word, held-out slots
-mangled_double	ALARM	تقدر تصحينني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
-mangled_double	ALARM	تقدر تصصحيني الأحد الجاي من فضلك	damage: one double on a content word, held-out slots
-mangled_double	ALARM	حط منبه السببت الصبح	damage: one double on a content word, held-out slots
-mangled_double	ALARM	حط منبه ١١ الظههر	damage: one double on a content word, held-out slots
+mangled_double	ALARM	أنا عايز تصححيني ٦ المغرب لو ينفع	damage: one double on a content word, held-out slots
+mangled_double	ALARM	أنا عايز تصحينني الأحد الجاي عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
+mangled_double	ALARM	أنا عايز تصصحيني الأحد الجاي لو ينفع	damage: one double on a content word, held-out slots
+mangled_double	ALARM	اللمنبه الأحد الجاي	damage: one double on a content word, held-out slots
+mangled_double	ALARM	الممنبه بعد ربع ساعة	damage: one double on a content word, held-out slots
+mangled_double	ALARM	حط منبه ٦ الممغرب	damage: one double on a content word, held-out slots
+mangled_double	ALARM	صحيلي ١١ الظهر بدل السساعة	damage: one double on a content word, held-out slots
 mangled_double	ALARM	عايز أصحى الأححد الجاي	damage: one double on a content word, held-out slots
-mangled_double	ALARM	محتاج تصححيني الأحد الجاي من فضلك	damage: one double on a content word, held-out slots
-mangled_double	ALARM	محتاج تصحييني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
-mangled_double	ALARM	محتاج تصصحيني بعد ربع ساعة لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	CALC	احسسبلي ١١ على ١١	damage: one double on a content word, held-out slots
-mangled_double	CALC	احسسبلي ٥٠ على ٥٠	damage: one double on a content word, held-out slots
-mangled_double	CALC	احسسبلي ٨ على ٨	damage: one double on a content word, held-out slots
-mangled_double	CALENDAR	أنا عاايز تحط موعد بعد ربع ساعة من فضلك	damage: one double on a content word, held-out slots
-mangled_double	CALENDAR	أنا عايز تحط موعد ٦ المغررب عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
-mangled_double	CALENDAR	تقدر تحط موعد الأأحد الجاي عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
-mangled_double	CALENDAR	تقدر تحط موعد ٦ المغررب من فضلك	damage: one double on a content word, held-out slots
+mangled_double	ALARM	محتاج تصححيني بعد ربع ساعة من فضلك	damage: one double on a content word, held-out slots
+mangled_double	CALC	احسبللي ٨ على ٨	damage: one double on a content word, held-out slots
+mangled_double	CALENDAR	أنا عايز تحط موعد ٦ اللمغرب من فضلك	damage: one double on a content word, held-out slots
+mangled_double	CALENDAR	أنا عايز تحط موعد ٦ المغررب لو ينفع	damage: one double on a content word, held-out slots
+mangled_double	CALENDAR	أنا عايز تحط موعد ٦ الممغرب عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
+mangled_double	CALENDAR	أنا عاييز تحط موعد بعد ربع ساعة من فضلك	damage: one double on a content word, held-out slots
+mangled_double	CALENDAR	تقدر تحط موعد اللأحد الجاي عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
 mangled_double	CALENDAR	حط موعد بعد يوومين	damage: one double on a content word, held-out slots
-mangled_double	CALENDAR	حط موعد ٦ المغررب	damage: one double on a content word, held-out slots
-mangled_double	CALENDAR	محتتاج تحط موعد الأحد الجاي لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	CALENDAR	مححتاج تحط موعد الأحد الجاي عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
-mangled_double	CALL	أنا عاايز ترن على نور بعد ما أرجع	damage: one double on a content word, held-out slots
-mangled_double	CALL	أنا عاايز ترن على هدير حالا لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	CALL	أنا عاييز ترن على نور حالا لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	CALL	اتصصل بيه	damage: one double on a content word, held-out slots
-mangled_double	CALL	كلمينني	damage: one double on a content word, held-out slots
-mangled_double	CALL	لو سممحت كلم ابني	damage: one double on a content word, held-out slots
-mangled_double	CALL	محتااج ترن على طارق حالا لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	CALL	مححتاج اكلم طارق حالا	damage: one double on a content word, held-out slots
-mangled_double	CALL	مححتاج اكلم مراتي حالا	damage: one double on a content word, held-out slots
-mangled_double	CALL	مححتاج ترن على طارق بكرة الصبح	damage: one double on a content word, held-out slots
-mangled_double	CALL	مححتاج ترن على نور بعد ما أرجع	damage: one double on a content word, held-out slots
-mangled_double	NOTE	أنا عايز تسجل زور عمتي بكرة الصصبح	damage: one double on a content word, held-out slots
+mangled_double	CALENDAR	حطلي موعد الأأحد الجاي	damage: one double on a content word, held-out slots
+mangled_double	CALENDAR	محتاج تحط موعد ٦ الممغرب لو ينفع	damage: one double on a content word, held-out slots
+mangled_double	CALENDAR	محتتاج تحط موعد الأحد الجاي من فضلك	damage: one double on a content word, held-out slots
+mangled_double	CALL	أنا عاايز ترن على نور حالا لو ينفع	damage: one double on a content word, held-out slots
+mangled_double	CALL	أنا عايز ترن على نور بكرة الصصبح	damage: one double on a content word, held-out slots
+mangled_double	CALL	أنا عاييز ترن على نور بعد ما أرجع	damage: one double on a content word, held-out slots
+mangled_double	CALL	تقددر ترن على نور بعد ما أرجع	damage: one double on a content word, held-out slots
+mangled_double	CALL	تقدر ترن على مرراتي	damage: one double on a content word, held-out slots
+mangled_double	CALL	تققدر ترن على هدير حالا لو ينفع	damage: one double on a content word, held-out slots
+mangled_double	CALL	لو سمححت كلم بنتي	damage: one double on a content word, held-out slots
+mangled_double	CALL	لو سممحت كلم هدير	damage: one double on a content word, held-out slots
+mangled_double	CALL	محتتاج ترن على طارق بعد ما أرجع	damage: one double on a content word, held-out slots
+mangled_double	CALL	محتتاج ترن على نور بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	CALL	محتتاج ترن على هدير بعد ما أرجع	damage: one double on a content word, held-out slots
+mangled_double	CALL	مححتاج ترن على هدير بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	NOTE	أنا عايز تسجل اششتري لبس بعد ما أرجع	damage: one double on a content word, held-out slots
 mangled_double	NOTE	تقدر تسجل اشترري لبس بعد ما أرجع	damage: one double on a content word, held-out slots
-mangled_double	NOTE	سجللها عندك دفع الميه	damage: one double on a content word, held-out slots
-mangled_double	NOTE	سجللها عندك روح الدرس	damage: one double on a content word, held-out slots
-mangled_double	NOTE	عاايز أسجل زور عمتي	damage: one double on a content word, held-out slots
-mangled_double	NOTE	عايز أسجل احجز دكتتور أسنان	damage: one double on a content word, held-out slots
-mangled_double	NOTE	محتااج تسجل اشتري لبس حالا لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	NOTE	محتتاج تسجل زور عمتي بكرة الصبح	damage: one double on a content word, held-out slots
-mangled_double	NOTE	مححتاج تسجل زور عمتي حالا لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	OPEN	أنا عايز تشغل الفيسببوك بعد ما أرجع	damage: one double on a content word, held-out slots
-mangled_double	OPEN	أنا عايز تشغل اللفيسبوك بكرة الصبح	damage: one double on a content word, held-out slots
-mangled_double	OPEN	أنا عايز تشغل اللواتساب بعد ما أرجع	damage: one double on a content word, held-out slots
-mangled_double	OPEN	أنا عايز تشغل واتسااب بزنس بكرة الصبح	damage: one double on a content word, held-out slots
-mangled_double	OPEN	ادخل الاننستجرام بسرعة	damage: one double on a content word, held-out slots
-mangled_double	OPEN	ادخل الماسسنجر بسرعة	damage: one double on a content word, held-out slots
-mangled_double	OPEN	افتح لي الفييسبوك	damage: one double on a content word, held-out slots
-mangled_double	OPEN	تقدر تشغل الفيسببوك بعد ما أرجع	damage: one double on a content word, held-out slots
-mangled_double	OPEN	تقدر تشغل وااتساب بزنس بكرة الصبح	damage: one double on a content word, held-out slots
-mangled_double	OPEN	عايز أفتح الانستتجرام	damage: one double on a content word, held-out slots
-mangled_double	OPEN	عايز أفتح الفيسبووك	damage: one double on a content word, held-out slots
-mangled_double	OPEN	محتاج أشوف الاانستجرام	damage: one double on a content word, held-out slots
-mangled_double	OPEN	محتاج تشغل الواتسساب حالا لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	OPEN	محتاج تشغل واتسااب بزنس حالا لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	OPEN	وريني وااتساب بزنس	damage: one double on a content word, held-out slots
-mangled_double	REMIND	أنا عايز تذذكرني ٦ المغرب عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
-mangled_double	REMIND	تقدر تذكرنني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
-mangled_double	REMIND	تقدر تذككرني ٦ المغرب من فضلك	damage: one double on a content word, held-out slots
-mangled_double	REMIND	ذكرنني بعد يومين	damage: one double on a content word, held-out slots
+mangled_double	NOTE	تقدر تسجل اشترري لبس بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	NOTE	تقدر تسجل دفع المييه بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	NOTE	سججلها عندك احجز دكتور أسنان	damage: one double on a content word, held-out slots
+mangled_double	NOTE	ضيف مللاحظة احجز دكتور أسنان	damage: one double on a content word, held-out slots
+mangled_double	NOTE	ضيف مللاحظة زور عمتي	damage: one double on a content word, held-out slots
+mangled_double	NOTE	عايز أسجل اشتتري لبس	damage: one double on a content word, held-out slots
+mangled_double	NOTE	محتااج تسجل دفع الميه بعد ما أرجع	damage: one double on a content word, held-out slots
+mangled_double	NOTE	محتتاج تسجل دفع الميه بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	OPEN	أنا عايز تشغل الواتسااب بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	OPEN	أنا عايز تشغل واتسساب بزنس بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	OPEN	ادخل الانستججرام بسرعة	damage: one double on a content word, held-out slots
+mangled_double	OPEN	ادخل اللواتساب بسرعة	damage: one double on a content word, held-out slots
+mangled_double	OPEN	افتح لي الوواتساب	damage: one double on a content word, held-out slots
+mangled_double	OPEN	افتح لي واتتساب بزنس	damage: one double on a content word, held-out slots
+mangled_double	OPEN	تقدر تشغل الفييسبوك بعد ما أرجع	damage: one double on a content word, held-out slots
+mangled_double	OPEN	تقدر تشغل الواتسااب بعد ما أرجع	damage: one double on a content word, held-out slots
+mangled_double	OPEN	شغلليهها	damage: one double on a content word, held-out slots
+mangled_double	OPEN	عايز أفتح فيسبووك لايت	damage: one double on a content word, held-out slots
+mangled_double	OPEN	محتاج أشوف الفييسبوك	damage: one double on a content word, held-out slots
+mangled_double	OPEN	محتاج أشوف المماسنجر	damage: one double on a content word, held-out slots
+mangled_double	OPEN	محتاج أشوف واتسساب بزنس	damage: one double on a content word, held-out slots
+mangled_double	OPEN	محتاج تشغل الفيسبووك حالا لو ينفع	damage: one double on a content word, held-out slots
+mangled_double	OPEN	وريني الفيسسبوك	damage: one double on a content word, held-out slots
+mangled_double	OPEN	وريني الواتسااب	damage: one double on a content word, held-out slots
 mangled_double	REMIND	محتاج تذذكرني الأحد الجاي عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
-mangled_double	REMIND	محتاج تذذكرني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
-mangled_double	REMIND	محتاج تذكررني بعد ربع ساعة من فضلك	damage: one double on a content word, held-out slots
-mangled_double	SEARCH	ابحثللي في يوتيوب عن حلاق	damage: one double on a content word, held-out slots
-mangled_double	SEARCH	ابححثلي في يوتيوب عن فطار	damage: one double on a content word, held-out slots
-mangled_double	SEARCH	تقددر تبحث عن سباك حالا لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	SEARCH	تققدر تبحث عن سباك بعد ما أرجع	damage: one double on a content word, held-out slots
-mangled_double	SEARCH	دوررلي في جوجل على سباك	damage: one double on a content word, held-out slots
-mangled_double	SEARCH	محتااج أبحث عن حلاق	damage: one double on a content word, held-out slots
-mangled_double	SEARCH	محتاج أبحث عن كههربائي	damage: one double on a content word, held-out slots
-mangled_double	SEARCH	محتتاج تبحث عن فطار حالا لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	SEARCH	مححتاج تبحث عن سباك بعد ما أرجع	damage: one double on a content word, held-out slots
-mangled_double	SEND	أنا عايز تقول لـههدير اني جاي بعد ما أرجع	damage: one double on a content word, held-out slots
-mangled_double	SEND	أنا عايز تقول لـههدير اني جاي بكرة الصبح	damage: one double on a content word, held-out slots
-mangled_double	SEND	تقدر تقول لـطاارق اني جاي حالا لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	SEND	تقدر تقول لـططارق اني جاي بكرة الصبح	damage: one double on a content word, held-out slots
-mangled_double	SEND	تقدر تقول لــنور اني جاي حالا لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	SEND	تقدر تقول لـهددير اني جاي بعد ما أرجع	damage: one double on a content word, held-out slots
-mangled_double	SEND	عايز ابعت واتس لـطاارق	damage: one double on a content word, held-out slots
-mangled_double	SEND	قول لـنور ان المموعد اتأجل	damage: one double on a content word, held-out slots
-mangled_double	SEND	محتااج تقول لـنور اني جاي بعد ما أرجع	damage: one double on a content word, held-out slots
-mangled_double	SEND	محتاج تقول لــهدير اني جاي بعد ما أرجع	damage: one double on a content word, held-out slots
-mangled_double	SEND	ممكن تبعت لـاابني رسالة	damage: one double on a content word, held-out slots
-mangled_double	STATUS	انززل حالة تصبح على خير	damage: one double on a content word, held-out slots
-mangled_double	STATUS	انززل حالة يوم سعيد	damage: one double on a content word, held-out slots
-mangled_double	STATUS	انزل حالة ربنا يححفظكم	damage: one double on a content word, held-out slots
-mangled_double	STATUS	حط ستوري بالتتوفيق للجميع	damage: one double on a content word, held-out slots
-mangled_double	TIMER	عايز مؤقت ١١ دقييقة	damage: one double on a content word, held-out slots
-mangled_double	TIMER	عايز مؤقت ٤ دقييقة	damage: one double on a content word, held-out slots
-mangled_drop	ALARM	أنا عايز تحيني الأحد الجاي من فضلك	damage: one drop on a content word, held-out slots
-mangled_drop	ALARM	المبه السبت الصبح	damage: one drop on a content word, held-out slots
-mangled_drop	ALARM	المنه بعد ربع ساعة	damage: one drop on a content word, held-out slots
-mangled_drop	ALARM	تقدر تصحيي بعد ربع ساعة عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
-mangled_drop	ALARM	تقدر تصيني الأحد الجاي من فضلك	damage: one drop on a content word, held-out slots
-mangled_drop	ALARM	حط منبه الست الصبح	damage: one drop on a content word, held-out slots
-mangled_drop	ALARM	حط منبه ١١ الظر	damage: one drop on a content word, held-out slots
-mangled_drop	ALARM	عايز أصحى اأحد الجاي	damage: one drop on a content word, held-out slots
-mangled_drop	ALARM	محتاج تصحني الأحد الجاي من فضلك	damage: one drop on a content word, held-out slots
-mangled_drop	ALARM	محتاج تصيني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
-mangled_drop	ALARM	محتاج تصيني بعد ربع ساعة لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	CALC	احسبي ١١ على ١١	damage: one drop on a content word, held-out slots
-mangled_drop	CALC	احسلي ٥٠ على ٥٠	damage: one drop on a content word, held-out slots
+mangled_double	REMIND	محتاج تفكرنني ٦ المغرب	damage: one double on a content word, held-out slots
+mangled_double	SEARCH	أنا عاايز تبحث عن حلاق بعد ما أرجع	damage: one double on a content word, held-out slots
+mangled_double	SEARCH	أنا عايز تبحث عن فطار بكرة اللصبح	damage: one double on a content word, held-out slots
+mangled_double	SEARCH	اببحث عن حلاق من فضلك	damage: one double on a content word, held-out slots
+mangled_double	SEARCH	اببحثلي في يوتيوب عن حلاق	damage: one double on a content word, held-out slots
+mangled_double	SEARCH	اببحثلي في يوتيوب عن سباك	damage: one double on a content word, held-out slots
+mangled_double	SEARCH	ابحثثلي في يوتيوب عن مكتبة	damage: one double on a content word, held-out slots
+mangled_double	SEARCH	تقددر تبحث عن فطار حالا لو ينفع	damage: one double on a content word, held-out slots
+mangled_double	SEARCH	تقدر تبحث عن حلاق بكرة الصببح	damage: one double on a content word, held-out slots
+mangled_double	SEARCH	تقدر تبحث عن سباك بكرة اللصبح	damage: one double on a content word, held-out slots
+mangled_double	SEARCH	دوررلي في جوجل على فطار	damage: one double on a content word, held-out slots
+mangled_double	SEARCH	محتااج تبحث عن سباك بعد ما أرجع	damage: one double on a content word, held-out slots
+mangled_double	SEARCH	محتااج تبحث عن سباك حالا لو ينفع	damage: one double on a content word, held-out slots
+mangled_double	SEARCH	محتاج أبحث عن كهرببائي	damage: one double on a content word, held-out slots
+mangled_double	SEARCH	مححتاج أبحث عن حلاق	damage: one double on a content word, held-out slots
+mangled_double	SEND	أنا عايز تقول لــهدير اني جاي حالا لو ينفع	damage: one double on a content word, held-out slots
+mangled_double	SEND	أنا عايز تقول لـنوور اني جاي بعد ما أرجع	damage: one double on a content word, held-out slots
+mangled_double	SEND	تقدر تقول لــطارق اني جاي حالا لو ينفع	damage: one double on a content word, held-out slots
+mangled_double	SEND	تقدر تقول لــهدير اني جاي بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	SEND	تقدر تقول لـنوور اني جاي بعد ما أرجع	damage: one double on a content word, held-out slots
+mangled_double	SEND	عايز ابعت واتس لـططارق	damage: one double on a content word, held-out slots
+mangled_double	SEND	قول لـنور ان الموععد اتأجل	damage: one double on a content word, held-out slots
+mangled_double	SEND	محتاج تقول لـهددير اني جاي بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	SEND	مححتاج تقول لـنور اني جاي بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	SEND	ممكن تبعت لــابني رسالة	damage: one double on a content word, held-out slots
+mangled_double	STATUS	انزل حالة ربنا يحفظككم	damage: one double on a content word, held-out slots
+mangled_double	STATUS	اننزل حالة صباح الفل	damage: one double on a content word, held-out slots
+mangled_double	TIMER	عايز مؤقت ١١ دقيققة	damage: one double on a content word, held-out slots
+mangled_double	TIMER	عايز مؤقت ٤ دققيقة	damage: one double on a content word, held-out slots
+mangled_double	TIMER	عد تنازللي ٤ دقايق	damage: one double on a content word, held-out slots
+mangled_double	TORCH	طفي الفللاش	damage: one double on a content word, held-out slots
+mangled_double	VOLUME	الصصوت واطي	damage: one double on a content word, held-out slots
+mangled_drop	ALARM	أنا عايز تصحيي الأحد الجاي عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
+mangled_drop	ALARM	أنا عايز تصحيي الأحد الجاي لو ينفع	damage: one drop on a content word, held-out slots
+mangled_drop	ALARM	أنا عايز تصحيي ٦ المغرب لو ينفع	damage: one drop on a content word, held-out slots
+mangled_drop	ALARM	النبه الأحد الجاي	damage: one drop on a content word, held-out slots
+mangled_drop	ALARM	امنبه بعد ربع ساعة	damage: one drop on a content word, held-out slots
+mangled_drop	ALARM	حط منبه ٦ المغب	damage: one drop on a content word, held-out slots
+mangled_drop	ALARM	صحيلي ١١ الظهر بدل السعة	damage: one drop on a content word, held-out slots
+mangled_drop	ALARM	عايز أصحى الحد الجاي	damage: one drop on a content word, held-out slots
+mangled_drop	ALARM	محتاج تصيني بعد ربع ساعة من فضلك	damage: one drop on a content word, held-out slots
 mangled_drop	CALC	احسلي ٨ على ٨	damage: one drop on a content word, held-out slots
 mangled_drop	CALENDAR	أنا عايز تحط موعد ٦ الغرب عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
+mangled_drop	CALENDAR	أنا عايز تحط موعد ٦ الغرب لو ينفع	damage: one drop on a content word, held-out slots
+mangled_drop	CALENDAR	أنا عايز تحط موعد ٦ الغرب من فضلك	damage: one drop on a content word, held-out slots
 mangled_drop	CALENDAR	أنا عيز تحط موعد بعد ربع ساعة من فضلك	damage: one drop on a content word, held-out slots
-mangled_drop	CALENDAR	تقدر تحط موعد اأحد الجاي عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
-mangled_drop	CALENDAR	تقدر تحط موعد ٦ المغب من فضلك	damage: one drop on a content word, held-out slots
+mangled_drop	CALENDAR	تقدر تحط موعد الحد الجاي عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
 mangled_drop	CALENDAR	حط موعد بعد يوين	damage: one drop on a content word, held-out slots
-mangled_drop	CALENDAR	حط موعد ٦ المغب	damage: one drop on a content word, held-out slots
-mangled_drop	CALENDAR	متاج تحط موعد الأحد الجاي عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
-mangled_drop	CALENDAR	متاج تحط موعد الأحد الجاي لو ينفع	damage: one drop on a content word, held-out slots
+mangled_drop	CALENDAR	حطلي موعد الحد الجاي	damage: one drop on a content word, held-out slots
+mangled_drop	CALENDAR	محاج تحط موعد الأحد الجاي من فضلك	damage: one drop on a content word, held-out slots
+mangled_drop	CALENDAR	محتاج تحط موعد ٦ الغرب لو ينفع	damage: one drop on a content word, held-out slots
 mangled_drop	CALL	أنا عاز ترن على نور بعد ما أرجع	damage: one drop on a content word, held-out slots
-mangled_drop	CALL	أنا عاز ترن على هدير حالا لو ينفع	damage: one drop on a content word, held-out slots
+mangled_drop	CALL	أنا عايز ترن على نور بكرة البح	damage: one drop on a content word, held-out slots
 mangled_drop	CALL	أنا عيز ترن على نور حالا لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	CALL	اتل بيه	damage: one drop on a content word, held-out slots
-mangled_drop	CALL	كلميي	damage: one drop on a content word, held-out slots
-mangled_drop	CALL	لو سحت كلم ابني	damage: one drop on a content word, held-out slots
-mangled_drop	CALL	متاج اكلم طارق حالا	damage: one drop on a content word, held-out slots
-mangled_drop	CALL	متاج اكلم مراتي حالا	damage: one drop on a content word, held-out slots
-mangled_drop	CALL	محاج ترن على طارق حالا لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	CALL	محتج ترن على طارق بكرة الصبح	damage: one drop on a content word, held-out slots
-mangled_drop	CALL	محتج ترن على نور بعد ما أرجع	damage: one drop on a content word, held-out slots
-mangled_drop	NOTE	أنا عايز تسجل زور عمتي بكرة اصبح	damage: one drop on a content word, held-out slots
-mangled_drop	NOTE	تقدر تسجل اشتي لبس بعد ما أرجع	damage: one drop on a content word, held-out slots
-mangled_drop	NOTE	سلها عندك دفع الميه	damage: one drop on a content word, held-out slots
-mangled_drop	NOTE	سلها عندك روح الدرس	damage: one drop on a content word, held-out slots
-mangled_drop	NOTE	عاز أسجل زور عمتي	damage: one drop on a content word, held-out slots
-mangled_drop	NOTE	عايز أسجل احجز دكور أسنان	damage: one drop on a content word, held-out slots
-mangled_drop	NOTE	متاج تسجل اشتري لبس حالا لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	NOTE	محاج تسجل زور عمتي حالا لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	NOTE	محتج تسجل زور عمتي بكرة الصبح	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	أنا عايز تشغل افيسبوك بعد ما أرجع	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	أنا عايز تشغل افيسبوك بكرة الصبح	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	أنا عايز تشغل اواتساب بعد ما أرجع	damage: one drop on a content word, held-out slots
+mangled_drop	CALL	تقدر ترن على ماتي	damage: one drop on a content word, held-out slots
+mangled_drop	CALL	تقر ترن على نور بعد ما أرجع	damage: one drop on a content word, held-out slots
+mangled_drop	CALL	تقر ترن على هدير حالا لو ينفع	damage: one drop on a content word, held-out slots
+mangled_drop	CALL	لو سمت كلم بنتي	damage: one drop on a content word, held-out slots
+mangled_drop	CALL	لو سمت كلم هدير	damage: one drop on a content word, held-out slots
+mangled_drop	CALL	متاج ترن على نور بكرة الصبح	damage: one drop on a content word, held-out slots
+mangled_drop	CALL	متاج ترن على هدير بعد ما أرجع	damage: one drop on a content word, held-out slots
+mangled_drop	CALL	متاج ترن على هدير بكرة الصبح	damage: one drop on a content word, held-out slots
+mangled_drop	CALL	محاج ترن على طارق بعد ما أرجع	damage: one drop on a content word, held-out slots
+mangled_drop	NOTE	أنا عايز تسجل اتري لبس بعد ما أرجع	damage: one drop on a content word, held-out slots
+mangled_drop	NOTE	تقدر تسجل اتري لبس بعد ما أرجع	damage: one drop on a content word, held-out slots
+mangled_drop	NOTE	تقدر تسجل اشري لبس بكرة الصبح	damage: one drop on a content word, held-out slots
+mangled_drop	NOTE	تقدر تسجل دفع اميه بكرة الصبح	damage: one drop on a content word, held-out slots
+mangled_drop	NOTE	سجها عندك احجز دكتور أسنان	damage: one drop on a content word, held-out slots
+mangled_drop	NOTE	ضيف ماحظة زور عمتي	damage: one drop on a content word, held-out slots
+mangled_drop	NOTE	ضيف ملاحة احجز دكتور أسنان	damage: one drop on a content word, held-out slots
+mangled_drop	NOTE	عايز أسجل اشتي لبس	damage: one drop on a content word, held-out slots
+mangled_drop	NOTE	محاج تسجل دفع الميه بعد ما أرجع	damage: one drop on a content word, held-out slots
+mangled_drop	NOTE	محتج تسجل دفع الميه بكرة الصبح	damage: one drop on a content word, held-out slots
+mangled_drop	OPEN	أنا عايز تشغل الواتاب بكرة الصبح	damage: one drop on a content word, held-out slots
 mangled_drop	OPEN	أنا عايز تشغل واساب بزنس بكرة الصبح	damage: one drop on a content word, held-out slots
 mangled_drop	OPEN	ادخل الانتجرام بسرعة	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	ادخل المسنجر بسرعة	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	افتح لي اليسبوك	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	تقدر تشغل الفيبوك بعد ما أرجع	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	تقدر تشغل واساب بزنس بكرة الصبح	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	عايز أفتح الفيبوك	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	عايز أفتح النستجرام	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	محتاج أشوف النستجرام	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	محتاج تشغل الوتساب حالا لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	محتاج تشغل واتسب بزنس حالا لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	وريني واتسب بزنس	damage: one drop on a content word, held-out slots
-mangled_drop	REMIND	أنا عايز تكرني ٦ المغرب عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
-mangled_drop	REMIND	تقدر تذرني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
-mangled_drop	REMIND	تقدر تذرني ٦ المغرب من فضلك	damage: one drop on a content word, held-out slots
-mangled_drop	REMIND	ذكري بعد يومين	damage: one drop on a content word, held-out slots
-mangled_drop	REMIND	محتاج تذكري الأحد الجاي عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
-mangled_drop	REMIND	محتاج تذكني بعد ربع ساعة من فضلك	damage: one drop on a content word, held-out slots
-mangled_drop	REMIND	محتاج تكرني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
-mangled_drop	SEARCH	ابحثي في يوتيوب عن فطار	damage: one drop on a content word, held-out slots
-mangled_drop	SEARCH	ابحلي في يوتيوب عن حلاق	damage: one drop on a content word, held-out slots
-mangled_drop	SEARCH	تقر تبحث عن سباك بعد ما أرجع	damage: one drop on a content word, held-out slots
-mangled_drop	SEARCH	تقر تبحث عن سباك حالا لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	SEARCH	درلي في جوجل على سباك	damage: one drop on a content word, held-out slots
+mangled_drop	OPEN	ادخل الواتسب بسرعة	damage: one drop on a content word, held-out slots
+mangled_drop	OPEN	افتح لي الاتساب	damage: one drop on a content word, held-out slots
+mangled_drop	OPEN	افتح لي وتساب بزنس	damage: one drop on a content word, held-out slots
+mangled_drop	OPEN	تقدر تشغل افيسبوك بعد ما أرجع	damage: one drop on a content word, held-out slots
+mangled_drop	OPEN	تقدر تشغل اواتساب بعد ما أرجع	damage: one drop on a content word, held-out slots
+mangled_drop	OPEN	شغليها	damage: one drop on a content word, held-out slots
+mangled_drop	OPEN	عايز أفتح فيبوك لايت	damage: one drop on a content word, held-out slots
+mangled_drop	OPEN	محتاج أشوف الفيسوك	damage: one drop on a content word, held-out slots
+mangled_drop	OPEN	محتاج أشوف المسنجر	damage: one drop on a content word, held-out slots
+mangled_drop	OPEN	محتاج أشوف واساب بزنس	damage: one drop on a content word, held-out slots
+mangled_drop	OPEN	محتاج تشغل اليسبوك حالا لو ينفع	damage: one drop on a content word, held-out slots
+mangled_drop	OPEN	وريني الفيسوك	damage: one drop on a content word, held-out slots
+mangled_drop	OPEN	وريني الواتاب	damage: one drop on a content word, held-out slots
+mangled_drop	REMIND	محتاج تذرني الأحد الجاي عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
+mangled_drop	REMIND	محتاج تفكري ٦ المغرب	damage: one drop on a content word, held-out slots
+mangled_drop	SEARCH	أنا عايز تبحث عن فطار بكرة الصح	damage: one drop on a content word, held-out slots
+mangled_drop	SEARCH	أنا عيز تبحث عن حلاق بعد ما أرجع	damage: one drop on a content word, held-out slots
+mangled_drop	SEARCH	ابث عن حلاق من فضلك	damage: one drop on a content word, held-out slots
+mangled_drop	SEARCH	ابثلي في يوتيوب عن سباك	damage: one drop on a content word, held-out slots
+mangled_drop	SEARCH	ابثلي في يوتيوب عن مكتبة	damage: one drop on a content word, held-out slots
+mangled_drop	SEARCH	احثلي في يوتيوب عن حلاق	damage: one drop on a content word, held-out slots
+mangled_drop	SEARCH	تدر تبحث عن فطار حالا لو ينفع	damage: one drop on a content word, held-out slots
+mangled_drop	SEARCH	تقدر تبحث عن حلاق بكرة اصبح	damage: one drop on a content word, held-out slots
+mangled_drop	SEARCH	تقدر تبحث عن سباك بكرة اصبح	damage: one drop on a content word, held-out slots
+mangled_drop	SEARCH	دولي في جوجل على فطار	damage: one drop on a content word, held-out slots
 mangled_drop	SEARCH	متاج أبحث عن حلاق	damage: one drop on a content word, held-out slots
-mangled_drop	SEARCH	متاج تبحث عن فطار حالا لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	SEARCH	محاج تبحث عن سباك بعد ما أرجع	damage: one drop on a content word, held-out slots
-mangled_drop	SEARCH	محتاج أبحث عن كهربئي	damage: one drop on a content word, held-out slots
-mangled_drop	SEND	أنا عايز تقول لـدير اني جاي بكرة الصبح	damage: one drop on a content word, held-out slots
-mangled_drop	SEND	أنا عايز تقول لـهير اني جاي بعد ما أرجع	damage: one drop on a content word, held-out slots
-mangled_drop	SEND	تقدر تقول لـارق اني جاي بكرة الصبح	damage: one drop on a content word, held-out slots
-mangled_drop	SEND	تقدر تقول لـطاق اني جاي حالا لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	SEND	تقدر تقول لـهير اني جاي بعد ما أرجع	damage: one drop on a content word, held-out slots
-mangled_drop	SEND	تقدر تقول لـور اني جاي حالا لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	SEND	عايز ابعت واتس لطارق	damage: one drop on a content word, held-out slots
-mangled_drop	SEND	قول لـنور ان اموعد اتأجل	damage: one drop on a content word, held-out slots
-mangled_drop	SEND	محاج تقول لـنور اني جاي بعد ما أرجع	damage: one drop on a content word, held-out slots
-mangled_drop	SEND	محتاج تقول لـهدر اني جاي بعد ما أرجع	damage: one drop on a content word, held-out slots
+mangled_drop	SEARCH	متاج تبحث عن سباك بعد ما أرجع	damage: one drop on a content word, held-out slots
+mangled_drop	SEARCH	محاج تبحث عن سباك حالا لو ينفع	damage: one drop on a content word, held-out slots
+mangled_drop	SEARCH	محتاج أبحث عن كربائي	damage: one drop on a content word, held-out slots
+mangled_drop	SEND	أنا عايز تقول لـهير اني جاي حالا لو ينفع	damage: one drop on a content word, held-out slots
+mangled_drop	SEND	أنا عايز تقول لنور اني جاي بعد ما أرجع	damage: one drop on a content word, held-out slots
+mangled_drop	SEND	تقدر تقول لطارق اني جاي حالا لو ينفع	damage: one drop on a content word, held-out slots
+mangled_drop	SEND	تقدر تقول لـهدر اني جاي بكرة الصبح	damage: one drop on a content word, held-out slots
+mangled_drop	SEND	تقدر تقول لـور اني جاي بعد ما أرجع	damage: one drop on a content word, held-out slots
+mangled_drop	SEND	عايز ابعت واتس لـارق	damage: one drop on a content word, held-out slots
+mangled_drop	SEND	قول لـنور ان المعد اتأجل	damage: one drop on a content word, held-out slots
+mangled_drop	SEND	محاج تقول لـنور اني جاي بكرة الصبح	damage: one drop on a content word, held-out slots
+mangled_drop	SEND	محتاج تقول لـدير اني جاي بكرة الصبح	damage: one drop on a content word, held-out slots
 mangled_drop	SEND	ممكن تبعت لـبني رسالة	damage: one drop on a content word, held-out slots
-mangled_drop	STATUS	ازل حالة تصبح على خير	damage: one drop on a content word, held-out slots
-mangled_drop	STATUS	ازل حالة يوم سعيد	damage: one drop on a content word, held-out slots
 mangled_drop	STATUS	انزل حالة ربنا يحفكم	damage: one drop on a content word, held-out slots
-mangled_drop	STATUS	حط ستوري بالتوفق للجميع	damage: one drop on a content word, held-out slots
+mangled_drop	STATUS	انل حالة صباح الفل	damage: one drop on a content word, held-out slots
 mangled_drop	TIMER	عايز مؤقت ١١ دققة	damage: one drop on a content word, held-out slots
-mangled_drop	TIMER	عايز مؤقت ٤ دقية	damage: one drop on a content word, held-out slots
-mangled_insert	ALARM	أنا عايز تصحيشني الأحد الجاي من فضلك	damage: one insert on a content word, held-out slots
-mangled_insert	ALARM	العمنبه بعد ربع ساعة	damage: one insert on a content word, held-out slots
-mangled_insert	ALARM	المنقبه السبت الصبح	damage: one insert on a content word, held-out slots
-mangled_insert	ALARM	تقدر تصحزيني الأحد الجاي من فضلك	damage: one insert on a content word, held-out slots
-mangled_insert	ALARM	تقدر تصحيعني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
-mangled_insert	ALARM	حط منبه السوبت الصبح	damage: one insert on a content word, held-out slots
-mangled_insert	ALARM	حط منبه ١١ اذلظهر	damage: one insert on a content word, held-out slots
-mangled_insert	ALARM	عايز أصحى احلأحد الجاي	damage: one insert on a content word, held-out slots
-mangled_insert	ALARM	محتاج تصحيرني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
-mangled_insert	ALARM	محتاج تصحيزني الأحد الجاي من فضلك	damage: one insert on a content word, held-out slots
-mangled_insert	ALARM	محتاج تصحيشني بعد ربع ساعة لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	CALC	احءسبلي ٥٠ على ٥٠	damage: one insert on a content word, held-out slots
-mangled_insert	CALC	اححسبلي ١١ على ١١	damage: one insert on a content word, held-out slots
-mangled_insert	CALC	احسبألي ٨ على ٨	damage: one insert on a content word, held-out slots
-mangled_insert	CALENDAR	أنا عاقيز تحط موعد بعد ربع ساعة من فضلك	damage: one insert on a content word, held-out slots
-mangled_insert	CALENDAR	أنا عايز تحط موعد ٦ المزغرب عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
-mangled_insert	CALENDAR	تقدر تحط موعد الأيحد الجاي عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
-mangled_insert	CALENDAR	تقدر تحط موعد ٦ المغترب من فضلك	damage: one insert on a content word, held-out slots
-mangled_insert	CALENDAR	حط موعد بعد يومجين	damage: one insert on a content word, held-out slots
-mangled_insert	CALENDAR	حط موعد ٦ الرمغرب	damage: one insert on a content word, held-out slots
-mangled_insert	CALENDAR	محستاج تحط موعد الأحد الجاي لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	CALENDAR	مصحتاج تحط موعد الأحد الجاي عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
-mangled_insert	CALL	أنا عخايز ترن على نور حالا لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	CALL	أنا عشايز ترن على هدير حالا لو ينفع	damage: one insert on a content word, held-out slots
+mangled_drop	TIMER	عايز مؤقت ٤ دققة	damage: one drop on a content word, held-out slots
+mangled_drop	TIMER	عد تنزلي ٤ دقايق	damage: one drop on a content word, held-out slots
+mangled_drop	TORCH	طفي افلاش	damage: one drop on a content word, held-out slots
+mangled_drop	VOLUME	الوت واطي	damage: one drop on a content word, held-out slots
+mangled_insert	ALARM	أنا عايز تجصحيني ٦ المغرب لو ينفع	damage: one insert on a content word, held-out slots
+mangled_insert	ALARM	أنا عايز تصحهيني الأحد الجاي عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
+mangled_insert	ALARM	أنا عايز تصحيإني الأحد الجاي لو ينفع	damage: one insert on a content word, held-out slots
+mangled_insert	ALARM	المزنبه بعد ربع ساعة	damage: one insert on a content word, held-out slots
+mangled_insert	ALARM	المشنبه الأحد الجاي	damage: one insert on a content word, held-out slots
+mangled_insert	ALARM	حط منبه ٦ المذغرب	damage: one insert on a content word, held-out slots
+mangled_insert	ALARM	صحيلي ١١ الظهر بدل الآساعة	damage: one insert on a content word, held-out slots
+mangled_insert	ALARM	عايز أصحى اشلأحد الجاي	damage: one insert on a content word, held-out slots
+mangled_insert	ALARM	محتاج تذصحيني بعد ربع ساعة من فضلك	damage: one insert on a content word, held-out slots
+mangled_insert	CALC	احسبآلي ٨ على ٨	damage: one insert on a content word, held-out slots
+mangled_insert	CALENDAR	أنا عآايز تحط موعد بعد ربع ساعة من فضلك	damage: one insert on a content word, held-out slots
+mangled_insert	CALENDAR	أنا عايز تحط موعد ٦ السمغرب من فضلك	damage: one insert on a content word, held-out slots
+mangled_insert	CALENDAR	أنا عايز تحط موعد ٦ المسغرب عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
+mangled_insert	CALENDAR	أنا عايز تحط موعد ٦ المغزرب لو ينفع	damage: one insert on a content word, held-out slots
+mangled_insert	CALENDAR	تقدر تحط موعد المأحد الجاي عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
+mangled_insert	CALENDAR	حط موعد بعد يإومين	damage: one insert on a content word, held-out slots
+mangled_insert	CALENDAR	حطلي موعد اولأحد الجاي	damage: one insert on a content word, held-out slots
+mangled_insert	CALENDAR	محتاج تحط موعد ٦ المذغرب لو ينفع	damage: one insert on a content word, held-out slots
+mangled_insert	CALENDAR	منحتاج تحط موعد الأحد الجاي من فضلك	damage: one insert on a content word, held-out slots
+mangled_insert	CALL	أنا عاويز ترن على نور حالا لو ينفع	damage: one insert on a content word, held-out slots
+mangled_insert	CALL	أنا عايز ترن على نور بكرة اآلصبح	damage: one insert on a content word, held-out slots
 mangled_insert	CALL	أنا ععايز ترن على نور بعد ما أرجع	damage: one insert on a content word, held-out slots
-mangled_insert	CALL	اتمصل بيه	damage: one insert on a content word, held-out slots
-mangled_insert	CALL	كلمنيني	damage: one insert on a content word, held-out slots
-mangled_insert	CALL	لو سيمحت كلم ابني	damage: one insert on a content word, held-out slots
-mangled_insert	CALL	محءتاج اكلم طارق حالا	damage: one insert on a content word, held-out slots
-mangled_insert	CALL	محتهاج ترن على نور بعد ما أرجع	damage: one insert on a content word, held-out slots
-mangled_insert	CALL	محجتاج ترن على طارق حالا لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	CALL	محذتاج ترن على طارق بكرة الصبح	damage: one insert on a content word, held-out slots
-mangled_insert	CALL	محمتاج اكلم مراتي حالا	damage: one insert on a content word, held-out slots
-mangled_insert	NOTE	أنا عايز تسجل زور عمتي بكرة الجصبح	damage: one insert on a content word, held-out slots
-mangled_insert	NOTE	تقدر تسجل اشتمري لبس بعد ما أرجع	damage: one insert on a content word, held-out slots
-mangled_insert	NOTE	سجلهها عندك دفع الميه	damage: one insert on a content word, held-out slots
-mangled_insert	NOTE	سكجلها عندك روح الدرس	damage: one insert on a content word, held-out slots
-mangled_insert	NOTE	عاتيز أسجل زور عمتي	damage: one insert on a content word, held-out slots
-mangled_insert	NOTE	عايز أسجل احجز دآكتور أسنان	damage: one insert on a content word, held-out slots
-mangled_insert	NOTE	محءتاج تسجل اشتري لبس حالا لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	NOTE	محستاج تسجل زور عمتي حالا لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	NOTE	محلتاج تسجل زور عمتي بكرة الصبح	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	أنا عايز تشغل اجلفيسبوك بعد ما أرجع	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	أنا عايز تشغل الءفيسبوك بكرة الصبح	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	أنا عايز تشغل الصواتساب بعد ما أرجع	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	أنا عايز تشغل واتهساب بزنس بكرة الصبح	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	ادخل الانوستجرام بسرعة	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	ادخل الماآسنجر بسرعة	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	افتح لي الفويسبوك	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	تقدر تشغل اآلفيسبوك بعد ما أرجع	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	تقدر تشغل واصتساب بزنس بكرة الصبح	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	عايز أفتح الانستفجرام	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	عايز أفتح الفإيسبوك	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	محتاج أشوف الاشنستجرام	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	محتاج تشغل اآلواتساب حالا لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	محتاج تشغل وظاتساب بزنس حالا لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	وريني وأاتساب بزنس	damage: one insert on a content word, held-out slots
-mangled_insert	REMIND	أنا عايز تذكرغني ٦ المغرب عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
-mangled_insert	REMIND	تقدر تذقكرني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
-mangled_insert	REMIND	تقدر تذكرعني ٦ المغرب من فضلك	damage: one insert on a content word, held-out slots
-mangled_insert	REMIND	ذكردني بعد يومين	damage: one insert on a content word, held-out slots
-mangled_insert	REMIND	محتاج تذجكرني بعد ربع ساعة من فضلك	damage: one insert on a content word, held-out slots
-mangled_insert	REMIND	محتاج تذكبرني الأحد الجاي عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
-mangled_insert	REMIND	محتاج تيذكرني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
-mangled_insert	SEARCH	ابإحثلي في يوتيوب عن فطار	damage: one insert on a content word, held-out slots
-mangled_insert	SEARCH	اجبحثلي في يوتيوب عن حلاق	damage: one insert on a content word, held-out slots
-mangled_insert	SEARCH	تقإدر تبحث عن سباك بعد ما أرجع	damage: one insert on a content word, held-out slots
-mangled_insert	SEARCH	تققدر تبحث عن سباك حالا لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	SEARCH	دوحرلي في جوجل على سباك	damage: one insert on a content word, held-out slots
-mangled_insert	SEARCH	محتإاج تبحث عن فطار حالا لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	SEARCH	محتاج أبحث عن كإهربائي	damage: one insert on a content word, held-out slots
-mangled_insert	SEARCH	محتشاج تبحث عن سباك بعد ما أرجع	damage: one insert on a content word, held-out slots
-mangled_insert	SEARCH	محذتاج أبحث عن حلاق	damage: one insert on a content word, held-out slots
-mangled_insert	SEND	أنا عايز تقول لـهدإير اني جاي بعد ما أرجع	damage: one insert on a content word, held-out slots
-mangled_insert	SEND	أنا عايز تقول لـهندير اني جاي بكرة الصبح	damage: one insert on a content word, held-out slots
-mangled_insert	SEND	تقدر تقول لزـنور اني جاي حالا لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	SEND	تقدر تقول لـطاحرق اني جاي حالا لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	SEND	تقدر تقول لـههدير اني جاي بعد ما أرجع	damage: one insert on a content word, held-out slots
-mangled_insert	SEND	تقدر تقول لنـطارق اني جاي بكرة الصبح	damage: one insert on a content word, held-out slots
-mangled_insert	SEND	عايز ابعت واتس لشـطارق	damage: one insert on a content word, held-out slots
-mangled_insert	SEND	قول لـنور ان الدموعد اتأجل	damage: one insert on a content word, held-out slots
-mangled_insert	SEND	محتاج تقول لـفهدير اني جاي بعد ما أرجع	damage: one insert on a content word, held-out slots
-mangled_insert	SEND	محيتاج تقول لـنور اني جاي بعد ما أرجع	damage: one insert on a content word, held-out slots
-mangled_insert	SEND	ممكن تبعت لـابخني رسالة	damage: one insert on a content word, held-out slots
-mangled_insert	STATUS	ازنزل حالة يوم سعيد	damage: one insert on a content word, held-out slots
-mangled_insert	STATUS	انزل حالة ربنا يحصفظكم	damage: one insert on a content word, held-out slots
-mangled_insert	STATUS	اننزل حالة تصبح على خير	damage: one insert on a content word, held-out slots
-mangled_insert	STATUS	حط ستوري بالتوفزيق للجميع	damage: one insert on a content word, held-out slots
-mangled_insert	TIMER	عايز مؤقت ١١ دذقيقة	damage: one insert on a content word, held-out slots
-mangled_insert	TIMER	عايز مؤقت ٤ دقيققة	damage: one insert on a content word, held-out slots
-mangled_swap	ALARM	أنا عايز تصحنيي الأحد الجاي من فضلك	damage: one swap on a content word, held-out slots
-mangled_swap	ALARM	المنهب السبت الصبح	damage: one swap on a content word, held-out slots
-mangled_swap	ALARM	املنبه بعد ربع ساعة	damage: one swap on a content word, held-out slots
-mangled_swap	ALARM	تقدر تحصيني الأحد الجاي من فضلك	damage: one swap on a content word, held-out slots
-mangled_swap	ALARM	تقدر تصيحني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
-mangled_swap	ALARM	حط منبه البست الصبح	damage: one swap on a content word, held-out slots
-mangled_swap	ALARM	حط منبه ١١ اظلهر	damage: one swap on a content word, held-out slots
+mangled_insert	CALL	تصقدر ترن على نور بعد ما أرجع	damage: one insert on a content word, held-out slots
+mangled_insert	CALL	تقتدر ترن على هدير حالا لو ينفع	damage: one insert on a content word, held-out slots
+mangled_insert	CALL	تقدر ترن على محراتي	damage: one insert on a content word, held-out slots
+mangled_insert	CALL	لو سقمحت كلم هدير	damage: one insert on a content word, held-out slots
+mangled_insert	CALL	لو سملحت كلم بنتي	damage: one insert on a content word, held-out slots
+mangled_insert	CALL	محختاج ترن على طارق بعد ما أرجع	damage: one insert on a content word, held-out slots
+mangled_insert	CALL	محمتاج ترن على نور بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	CALL	مزحتاج ترن على هدير بعد ما أرجع	damage: one insert on a content word, held-out slots
+mangled_insert	CALL	مشحتاج ترن على هدير بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	NOTE	أنا عايز تسجل اشمتري لبس بعد ما أرجع	damage: one insert on a content word, held-out slots
+mangled_insert	NOTE	تقدر تسجل اشتجري لبس بعد ما أرجع	damage: one insert on a content word, held-out slots
+mangled_insert	NOTE	تقدر تسجل افشتري لبس بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	NOTE	تقدر تسجل دفع الرميه بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	NOTE	سكجلها عندك احجز دكتور أسنان	damage: one insert on a content word, held-out slots
+mangled_insert	NOTE	ضيف ملاخحظة احجز دكتور أسنان	damage: one insert on a content word, held-out slots
+mangled_insert	NOTE	ضيف مهلاحظة زور عمتي	damage: one insert on a content word, held-out slots
+mangled_insert	NOTE	عايز أسجل اشزتري لبس	damage: one insert on a content word, held-out slots
+mangled_insert	NOTE	مآحتاج تسجل دفع الميه بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	NOTE	محتشاج تسجل دفع الميه بعد ما أرجع	damage: one insert on a content word, held-out slots
+mangled_insert	OPEN	أنا عايز تشغل الواتيساب بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	OPEN	أنا عايز تشغل واءتساب بزنس بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	OPEN	ادخل الانستجرقام بسرعة	damage: one insert on a content word, held-out slots
+mangled_insert	OPEN	ادخل الواتسءاب بسرعة	damage: one insert on a content word, held-out slots
+mangled_insert	OPEN	افتح لي اصلواتساب	damage: one insert on a content word, held-out slots
+mangled_insert	OPEN	افتح لي واصتساب بزنس	damage: one insert on a content word, held-out slots
+mangled_insert	OPEN	تقدر تشغل الفيسخبوك بعد ما أرجع	damage: one insert on a content word, held-out slots
+mangled_insert	OPEN	تقدر تشغل الواتسقاب بعد ما أرجع	damage: one insert on a content word, held-out slots
+mangled_insert	OPEN	شغلزليها	damage: one insert on a content word, held-out slots
+mangled_insert	OPEN	عايز أفتح فيسةبوك لايت	damage: one insert on a content word, held-out slots
+mangled_insert	OPEN	محتاج أشوف الفيسزبوك	damage: one insert on a content word, held-out slots
+mangled_insert	OPEN	محتاج أشوف الماسزنجر	damage: one insert on a content word, held-out slots
+mangled_insert	OPEN	محتاج أشوف واعتساب بزنس	damage: one insert on a content word, held-out slots
+mangled_insert	OPEN	محتاج تشغل اعلفيسبوك حالا لو ينفع	damage: one insert on a content word, held-out slots
+mangled_insert	OPEN	وريني الفقيسبوك	damage: one insert on a content word, held-out slots
+mangled_insert	OPEN	وريني الواأتساب	damage: one insert on a content word, held-out slots
+mangled_insert	REMIND	محتاج تذكرهني الأحد الجاي عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
+mangled_insert	REMIND	محتاج تفكإرني ٦ المغرب	damage: one insert on a content word, held-out slots
+mangled_insert	SEARCH	أنا عايز تبحث عن فطار بكرة الذصبح	damage: one insert on a content word, held-out slots
+mangled_insert	SEARCH	أنا عهايز تبحث عن حلاق بعد ما أرجع	damage: one insert on a content word, held-out slots
+mangled_insert	SEARCH	ابحثءلي في يوتيوب عن حلاق	damage: one insert on a content word, held-out slots
+mangled_insert	SEARCH	ابخحثلي في يوتيوب عن مكتبة	damage: one insert on a content word, held-out slots
+mangled_insert	SEARCH	ابصحثلي في يوتيوب عن سباك	damage: one insert on a content word, held-out slots
+mangled_insert	SEARCH	ازبحث عن حلاق من فضلك	damage: one insert on a content word, held-out slots
+mangled_insert	SEARCH	تقأدر تبحث عن فطار حالا لو ينفع	damage: one insert on a content word, held-out slots
+mangled_insert	SEARCH	تقدر تبحث عن حلاق بكرة افلصبح	damage: one insert on a content word, held-out slots
+mangled_insert	SEARCH	تقدر تبحث عن سباك بكرة الصمبح	damage: one insert on a content word, held-out slots
+mangled_insert	SEARCH	دأورلي في جوجل على فطار	damage: one insert on a content word, held-out slots
+mangled_insert	SEARCH	مإحتاج أبحث عن حلاق	damage: one insert on a content word, held-out slots
+mangled_insert	SEARCH	محتاج أبحث عن كوهربائي	damage: one insert on a content word, held-out slots
+mangled_insert	SEARCH	محتياج تبحث عن سباك حالا لو ينفع	damage: one insert on a content word, held-out slots
+mangled_insert	SEARCH	محعتاج تبحث عن سباك بعد ما أرجع	damage: one insert on a content word, held-out slots
+mangled_insert	SEND	أنا عايز تقول لـغنور اني جاي بعد ما أرجع	damage: one insert on a content word, held-out slots
+mangled_insert	SEND	أنا عايز تقول لكـهدير اني جاي حالا لو ينفع	damage: one insert on a content word, held-out slots
+mangled_insert	SEND	تقدر تقول لظـطارق اني جاي حالا لو ينفع	damage: one insert on a content word, held-out slots
+mangled_insert	SEND	تقدر تقول لـنشور اني جاي بعد ما أرجع	damage: one insert on a content word, held-out slots
+mangled_insert	SEND	تقدر تقول لـهدشير اني جاي بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	SEND	عايز ابعت واتس لـطةارق	damage: one insert on a content word, held-out slots
+mangled_insert	SEND	قول لـنور ان الموجعد اتأجل	damage: one insert on a content word, held-out slots
+mangled_insert	SEND	محتاج تقول لـهقدير اني جاي بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	SEND	محتذاج تقول لـنور اني جاي بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	SEND	ممكن تبعت لـابثني رسالة	damage: one insert on a content word, held-out slots
+mangled_insert	STATUS	اقنزل حالة صباح الفل	damage: one insert on a content word, held-out slots
+mangled_insert	STATUS	انزل حالة ربنا يحبفظكم	damage: one insert on a content word, held-out slots
+mangled_insert	TIMER	عايز مؤقت ١١ دقزيقة	damage: one insert on a content word, held-out slots
+mangled_insert	TIMER	عايز مؤقت ٤ دقيإقة	damage: one insert on a content word, held-out slots
+mangled_insert	TIMER	عد تناأزلي ٤ دقايق	damage: one insert on a content word, held-out slots
+mangled_insert	TORCH	طفي الفلطاش	damage: one insert on a content word, held-out slots
+mangled_insert	VOLUME	ارلصوت واطي	damage: one insert on a content word, held-out slots
+mangled_swap	ALARM	أنا عايز تحصيني الأحد الجاي لو ينفع	damage: one swap on a content word, held-out slots
+mangled_swap	ALARM	أنا عايز تصحنيي الأحد الجاي عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
+mangled_swap	ALARM	أنا عايز تصيحني ٦ المغرب لو ينفع	damage: one swap on a content word, held-out slots
+mangled_swap	ALARM	المبنه بعد ربع ساعة	damage: one swap on a content word, held-out slots
+mangled_swap	ALARM	المنهب الأحد الجاي	damage: one swap on a content word, held-out slots
+mangled_swap	ALARM	حط منبه ٦ الغمرب	damage: one swap on a content word, held-out slots
+mangled_swap	ALARM	صحيلي ١١ الظهر بدل السعاة	damage: one swap on a content word, held-out slots
 mangled_swap	ALARM	عايز أصحى الحأد الجاي	damage: one swap on a content word, held-out slots
-mangled_swap	ALARM	محتاج تحصيني الأحد الجاي من فضلك	damage: one swap on a content word, held-out slots
-mangled_swap	ALARM	محتاج تحصيني بعد ربع ساعة لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	ALARM	محتاج تصيحني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
-mangled_swap	CALC	احبسلي ١١ على ١١	damage: one swap on a content word, held-out slots
-mangled_swap	CALC	احبسلي ٨ على ٨	damage: one swap on a content word, held-out slots
-mangled_swap	CALC	احسلبي ٥٠ على ٥٠	damage: one swap on a content word, held-out slots
-mangled_swap	CALENDAR	أنا عازي تحط موعد بعد ربع ساعة من فضلك	damage: one swap on a content word, held-out slots
-mangled_swap	CALENDAR	أنا عايز تحط موعد ٦ املغرب عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
-mangled_swap	CALENDAR	تقدر تحط موعد الحأد الجاي عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
-mangled_swap	CALENDAR	تقدر تحط موعد ٦ املغرب من فضلك	damage: one swap on a content word, held-out slots
-mangled_swap	CALENDAR	حط موعد بعد يومني	damage: one swap on a content word, held-out slots
-mangled_swap	CALENDAR	حط موعد ٦ المرغب	damage: one swap on a content word, held-out slots
-mangled_swap	CALENDAR	محاتج تحط موعد الأحد الجاي عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
-mangled_swap	CALENDAR	محاتج تحط موعد الأحد الجاي لو ينفع	damage: one swap on a content word, held-out slots
+mangled_swap	ALARM	محتاج تصحيين بعد ربع ساعة من فضلك	damage: one swap on a content word, held-out slots
+mangled_swap	CALC	احسلبي ٨ على ٨	damage: one swap on a content word, held-out slots
+mangled_swap	CALENDAR	أنا عايز تحط موعد ٦ المرغب عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
+mangled_swap	CALENDAR	أنا عايز تحط موعد ٦ املغرب لو ينفع	damage: one swap on a content word, held-out slots
+mangled_swap	CALENDAR	أنا عايز تحط موعد ٦ املغرب من فضلك	damage: one swap on a content word, held-out slots
+mangled_swap	CALENDAR	أنا عياز تحط موعد بعد ربع ساعة من فضلك	damage: one swap on a content word, held-out slots
+mangled_swap	CALENDAR	تقدر تحط موعد األحد الجاي عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
+mangled_swap	CALENDAR	حط موعد بعد يويمن	damage: one swap on a content word, held-out slots
+mangled_swap	CALENDAR	حطلي موعد الحأد الجاي	damage: one swap on a content word, held-out slots
+mangled_swap	CALENDAR	متحاج تحط موعد الأحد الجاي من فضلك	damage: one swap on a content word, held-out slots
+mangled_swap	CALENDAR	محتاج تحط موعد ٦ الغمرب لو ينفع	damage: one swap on a content word, held-out slots
 mangled_swap	CALL	أنا عازي ترن على نور بعد ما أرجع	damage: one swap on a content word, held-out slots
 mangled_swap	CALL	أنا عازي ترن على نور حالا لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	CALL	أنا عياز ترن على هدير حالا لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	CALL	اتلص بيه	damage: one swap on a content word, held-out slots
-mangled_swap	CALL	كليمني	damage: one swap on a content word, held-out slots
-mangled_swap	CALL	لو سحمت كلم ابني	damage: one swap on a content word, held-out slots
-mangled_swap	CALL	متحاج ترن على نور بعد ما أرجع	damage: one swap on a content word, held-out slots
-mangled_swap	CALL	محاتج اكلم طارق حالا	damage: one swap on a content word, held-out slots
-mangled_swap	CALL	محاتج ترن على طارق بكرة الصبح	damage: one swap on a content word, held-out slots
-mangled_swap	CALL	محتجا اكلم مراتي حالا	damage: one swap on a content word, held-out slots
-mangled_swap	CALL	محتجا ترن على طارق حالا لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	NOTE	أنا عايز تسجل زور عمتي بكرة الصحب	damage: one swap on a content word, held-out slots
-mangled_swap	NOTE	تقدر تسجل اشرتي لبس بعد ما أرجع	damage: one swap on a content word, held-out slots
-mangled_swap	NOTE	سجلاه عندك روح الدرس	damage: one swap on a content word, held-out slots
-mangled_swap	NOTE	سلجها عندك دفع الميه	damage: one swap on a content word, held-out slots
-mangled_swap	NOTE	عازي أسجل زور عمتي	damage: one swap on a content word, held-out slots
-mangled_swap	NOTE	عايز أسجل احجز دتكور أسنان	damage: one swap on a content word, held-out slots
-mangled_swap	NOTE	متحاج تسجل اشتري لبس حالا لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	NOTE	متحاج تسجل زور عمتي بكرة الصبح	damage: one swap on a content word, held-out slots
-mangled_swap	NOTE	محاتج تسجل زور عمتي حالا لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	أنا عايز تشغل افليسبوك بكرة الصبح	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	أنا عايز تشغل الوتاساب بعد ما أرجع	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	أنا عايز تشغل اليفسبوك بعد ما أرجع	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	أنا عايز تشغل واتاسب بزنس بكرة الصبح	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	ادخل الانستجارم بسرعة	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	ادخل الماسنرج بسرعة	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	افتح لي الفيسبكو	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	تقدر تشغل الفيبسوك بعد ما أرجع	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	تقدر تشغل واتسبا بزنس بكرة الصبح	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	عايز أفتح الانتسجرام	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	عايز أفتح اليفسبوك	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	محتاج أشوف الانستجرما	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	محتاج تشغل الاوتساب حالا لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	محتاج تشغل واستاب بزنس حالا لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	وريني واتاسب بزنس	damage: one swap on a content word, held-out slots
-mangled_swap	REMIND	أنا عايز تذكنري ٦ المغرب عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
-mangled_swap	REMIND	تقدر تذكنري بعد ربع ساعة عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
-mangled_swap	REMIND	تقدر تذكنري ٦ المغرب من فضلك	damage: one swap on a content word, held-out slots
-mangled_swap	REMIND	ذكنري بعد يومين	damage: one swap on a content word, held-out slots
-mangled_swap	REMIND	محتاج تذركني الأحد الجاي عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
-mangled_swap	REMIND	محتاج تكذرني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
-mangled_swap	REMIND	محتاج تكذرني بعد ربع ساعة من فضلك	damage: one swap on a content word, held-out slots
-mangled_swap	SEARCH	ابحثيل في يوتيوب عن حلاق	damage: one swap on a content word, held-out slots
-mangled_swap	SEARCH	ابحلثي في يوتيوب عن فطار	damage: one swap on a content word, held-out slots
-mangled_swap	SEARCH	تدقر تبحث عن سباك بعد ما أرجع	damage: one swap on a content word, held-out slots
-mangled_swap	SEARCH	تقرد تبحث عن سباك حالا لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	SEARCH	درولي في جوجل على سباك	damage: one swap on a content word, held-out slots
-mangled_swap	SEARCH	متحاج أبحث عن حلاق	damage: one swap on a content word, held-out slots
-mangled_swap	SEARCH	محتاج أبحث عن كرهبائي	damage: one swap on a content word, held-out slots
+mangled_swap	CALL	أنا عايز ترن على نور بكرة الصحب	damage: one swap on a content word, held-out slots
+mangled_swap	CALL	تقدر ترن على مرايت	damage: one swap on a content word, held-out slots
+mangled_swap	CALL	تقرد ترن على نور بعد ما أرجع	damage: one swap on a content word, held-out slots
+mangled_swap	CALL	تقرد ترن على هدير حالا لو ينفع	damage: one swap on a content word, held-out slots
+mangled_swap	CALL	لو سحمت كلم بنتي	damage: one swap on a content word, held-out slots
+mangled_swap	CALL	لو سحمت كلم هدير	damage: one swap on a content word, held-out slots
+mangled_swap	CALL	متحاج ترن على نور بكرة الصبح	damage: one swap on a content word, held-out slots
+mangled_swap	CALL	محاتج ترن على طارق بعد ما أرجع	damage: one swap on a content word, held-out slots
+mangled_swap	CALL	محاتج ترن على هدير بعد ما أرجع	damage: one swap on a content word, held-out slots
+mangled_swap	CALL	محاتج ترن على هدير بكرة الصبح	damage: one swap on a content word, held-out slots
+mangled_swap	NOTE	أنا عايز تسجل اشرتي لبس بعد ما أرجع	damage: one swap on a content word, held-out slots
+mangled_swap	NOTE	تقدر تسجل اتشري لبس بعد ما أرجع	damage: one swap on a content word, held-out slots
+mangled_swap	NOTE	تقدر تسجل اشرتي لبس بكرة الصبح	damage: one swap on a content word, held-out slots
+mangled_swap	NOTE	تقدر تسجل دفع اليمه بكرة الصبح	damage: one swap on a content word, held-out slots
+mangled_swap	NOTE	سلجها عندك احجز دكتور أسنان	damage: one swap on a content word, held-out slots
+mangled_swap	NOTE	ضيف مالحظة احجز دكتور أسنان	damage: one swap on a content word, held-out slots
+mangled_swap	NOTE	ضيف مالحظة زور عمتي	damage: one swap on a content word, held-out slots
+mangled_swap	NOTE	عايز أسجل اتشري لبس	damage: one swap on a content word, held-out slots
+mangled_swap	NOTE	محتجا تسجل دفع الميه بعد ما أرجع	damage: one swap on a content word, held-out slots
+mangled_swap	NOTE	محتجا تسجل دفع الميه بكرة الصبح	damage: one swap on a content word, held-out slots
+mangled_swap	OPEN	أنا عايز تشغل الواستاب بكرة الصبح	damage: one swap on a content word, held-out slots
+mangled_swap	OPEN	أنا عايز تشغل واستاب بزنس بكرة الصبح	damage: one swap on a content word, held-out slots
+mangled_swap	OPEN	ادخل الاسنتجرام بسرعة	damage: one swap on a content word, held-out slots
+mangled_swap	OPEN	ادخل الوتاساب بسرعة	damage: one swap on a content word, held-out slots
+mangled_swap	OPEN	افتح لي الوتاساب	damage: one swap on a content word, held-out slots
+mangled_swap	OPEN	افتح لي واتسبا بزنس	damage: one swap on a content word, held-out slots
+mangled_swap	OPEN	تقدر تشغل الاوتساب بعد ما أرجع	damage: one swap on a content word, held-out slots
+mangled_swap	OPEN	تقدر تشغل الفيسبكو بعد ما أرجع	damage: one swap on a content word, held-out slots
+mangled_swap	OPEN	شغلليها	damage: one swap on a content word, held-out slots
+mangled_swap	OPEN	عايز أفتح فيسبكو لايت	damage: one swap on a content word, held-out slots
+mangled_swap	OPEN	محتاج أشوف الفسيبوك	damage: one swap on a content word, held-out slots
+mangled_swap	OPEN	محتاج أشوف الماسجنر	damage: one swap on a content word, held-out slots
+mangled_swap	OPEN	محتاج أشوف واستاب بزنس	damage: one swap on a content word, held-out slots
+mangled_swap	OPEN	محتاج تشغل الفيبسوك حالا لو ينفع	damage: one swap on a content word, held-out slots
+mangled_swap	OPEN	وريني الفيسبكو	damage: one swap on a content word, held-out slots
+mangled_swap	OPEN	وريني الوتاساب	damage: one swap on a content word, held-out slots
+mangled_swap	REMIND	محتاج تذكنري الأحد الجاي عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
+mangled_swap	REMIND	محتاج تفكنري ٦ المغرب	damage: one swap on a content word, held-out slots
+mangled_swap	SEARCH	أنا عازي تبحث عن حلاق بعد ما أرجع	damage: one swap on a content word, held-out slots
+mangled_swap	SEARCH	أنا عايز تبحث عن فطار بكرة البصح	damage: one swap on a content word, held-out slots
+mangled_swap	SEARCH	ابحثيل في يوتيوب عن سباك	damage: one swap on a content word, held-out slots
+mangled_swap	SEARCH	ابحلثي في يوتيوب عن حلاق	damage: one swap on a content word, held-out slots
+mangled_swap	SEARCH	ابحلثي في يوتيوب عن مكتبة	damage: one swap on a content word, held-out slots
+mangled_swap	SEARCH	احبث عن حلاق من فضلك	damage: one swap on a content word, held-out slots
+mangled_swap	SEARCH	تقدر تبحث عن حلاق بكرة البصح	damage: one swap on a content word, held-out slots
+mangled_swap	SEARCH	تقدر تبحث عن سباك بكرة البصح	damage: one swap on a content word, held-out slots
+mangled_swap	SEARCH	تقرد تبحث عن فطار حالا لو ينفع	damage: one swap on a content word, held-out slots
+mangled_swap	SEARCH	دوريل في جوجل على فطار	damage: one swap on a content word, held-out slots
+mangled_swap	SEARCH	محاتج أبحث عن حلاق	damage: one swap on a content word, held-out slots
+mangled_swap	SEARCH	محتاج أبحث عن كهربئاي	damage: one swap on a content word, held-out slots
 mangled_swap	SEARCH	محتجا تبحث عن سباك بعد ما أرجع	damage: one swap on a content word, held-out slots
-mangled_swap	SEARCH	محتجا تبحث عن فطار حالا لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	SEND	أنا عايز تقول لـدهير اني جاي بكرة الصبح	damage: one swap on a content word, held-out slots
-mangled_swap	SEND	أنا عايز تقول لـهدري اني جاي بعد ما أرجع	damage: one swap on a content word, held-out slots
-mangled_swap	SEND	تقدر تقول لطـارق اني جاي حالا لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	SEND	تقدر تقول لـطاقر اني جاي بكرة الصبح	damage: one swap on a content word, held-out slots
-mangled_swap	SEND	تقدر تقول لـنرو اني جاي حالا لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	SEND	تقدر تقول لهـدير اني جاي بعد ما أرجع	damage: one swap on a content word, held-out slots
-mangled_swap	SEND	عايز ابعت واتس لطـارق	damage: one swap on a content word, held-out slots
+mangled_swap	SEARCH	محتجا تبحث عن سباك حالا لو ينفع	damage: one swap on a content word, held-out slots
+mangled_swap	SEND	أنا عايز تقول لـدهير اني جاي حالا لو ينفع	damage: one swap on a content word, held-out slots
+mangled_swap	SEND	أنا عايز تقول لـنرو اني جاي بعد ما أرجع	damage: one swap on a content word, held-out slots
+mangled_swap	SEND	تقدر تقول لـدهير اني جاي بكرة الصبح	damage: one swap on a content word, held-out slots
+mangled_swap	SEND	تقدر تقول لـطراق اني جاي حالا لو ينفع	damage: one swap on a content word, held-out slots
+mangled_swap	SEND	تقدر تقول لـونر اني جاي بعد ما أرجع	damage: one swap on a content word, held-out slots
+mangled_swap	SEND	عايز ابعت واتس لـطاقر	damage: one swap on a content word, held-out slots
 mangled_swap	SEND	قول لـنور ان المعود اتأجل	damage: one swap on a content word, held-out slots
-mangled_swap	SEND	محاتج تقول لـنور اني جاي بعد ما أرجع	damage: one swap on a content word, held-out slots
-mangled_swap	SEND	محتاج تقول لـهدري اني جاي بعد ما أرجع	damage: one swap on a content word, held-out slots
+mangled_swap	SEND	محتاج تقول لـهدري اني جاي بكرة الصبح	damage: one swap on a content word, held-out slots
+mangled_swap	SEND	محتجا تقول لـنور اني جاي بكرة الصبح	damage: one swap on a content word, held-out slots
 mangled_swap	SEND	ممكن تبعت لـباني رسالة	damage: one swap on a content word, held-out slots
-mangled_swap	STATUS	ازنل حالة تصبح على خير	damage: one swap on a content word, held-out slots
-mangled_swap	STATUS	انزل حالة ربنا يحفظمك	damage: one swap on a content word, held-out slots
-mangled_swap	STATUS	انلز حالة يوم سعيد	damage: one swap on a content word, held-out slots
-mangled_swap	STATUS	حط ستوري بالتوفقي للجميع	damage: one swap on a content word, held-out slots
+mangled_swap	STATUS	ازنل حالة صباح الفل	damage: one swap on a content word, held-out slots
+mangled_swap	STATUS	انزل حالة ربنا يحفكظم	damage: one swap on a content word, held-out slots
 mangled_swap	TIMER	عايز مؤقت ١١ دقيةق	damage: one swap on a content word, held-out slots
 mangled_swap	TIMER	عايز مؤقت ٤ دقيةق	damage: one swap on a content word, held-out slots
+mangled_swap	TIMER	عد تنزالي ٤ دقايق	damage: one swap on a content word, held-out slots
+mangled_swap	TORCH	طفي اللفاش	damage: one swap on a content word, held-out slots
+mangled_swap	VOLUME	الوصت واطي	damage: one swap on a content word, held-out slots
+noun	OPEN	الاكس	noun: held, the app name alone in its other spelling
 noun	OPEN	الايميل	noun: held, the app's other name
 noun	OPEN	البريد	noun: held, the app's other name
 noun	OPEN	البنك التجاري الدولي	noun: held, the app's other name
 noun	OPEN	الترجمة	noun: held
-noun	OPEN	التليجرام	noun: held, the app name alone in its other spelling
 noun	OPEN	الجوجل	noun: held, the app name alone in its other spelling
 noun	OPEN	الجيميل	noun: held, the app name alone in its other spelling
 noun	OPEN	الخرايط	noun: held
@@ -751,7 +751,6 @@ noun	OPEN	الصور	noun: held, the app name alone in its other spelling
 noun	OPEN	الكروم	noun: held, the app name alone in its other spelling
 noun	OPEN	المتجره	noun: held, the app name alone in its other spelling
 noun	OPEN	المتصفح	noun: held, the app's other name
-noun	OPEN	الملفات	noun: held, the app's other name
 noun	OPEN	الهاتفه	noun: held, the app name alone in its other spelling
 noun	OPEN	بحث جوجل	noun: held, the app's other name
 noun	OPEN	بينتريست	noun: held, the app's other name
@@ -785,6 +784,8 @@ noun	OPEN	واتس بزنس	noun: held, the app's other name
 noun	OPEN	واتسآب	noun: held, the app's other name
 noun	OPEN	واتساب اعمال	noun: held, the app's other name
 noun	OPEN	وتساب	noun: held, the app's other name
+noun	OPEN	يوتوب	noun: held, the app's other name
+noun	OPEN	يوتيوب جوجل	noun: held, the app's other name
 noun	TORCH	الفلاش مفتوح	noun: held
 noun	TORCH	الكشاف شغال؟	noun: held
 noun	VOLUME	الصوت عالي	noun: held
@@ -805,6 +806,7 @@ offdomain	OTHER	الوقت بيغيّر لوحده ليه	offdomain: held
 offdomain	OTHER	امتى التحديث الجديد	offdomain: held
 offdomain	OTHER	ايه أحسن موبايل في السعر ده	offdomain: held
 offdomain	OTHER	صوت الإشعار مش بيطلع	offdomain: held
+section	OPEN	افتح الاشعارات في الاكس	section: held family
 section	OPEN	افتح الاشعارات في الالة الحاسبة	section: held family
 section	OPEN	افتح الاشعارات في الانستجرام	section: held family
 section	OPEN	افتح الاشعارات في البنترست	section: held family
@@ -825,9 +827,11 @@ section	OPEN	افتح الاشعارات في الكانفا	section: held famil
 section	OPEN	افتح الاشعارات في الكروم	section: held family
 section	OPEN	افتح الاشعارات في الماسنجر	section: held family
 section	OPEN	افتح الاشعارات في المتجره	section: held family
+section	OPEN	افتح الاشعارات في الملفاته	section: held family
 section	OPEN	افتح الاشعارات في النوشن	section: held family
 section	OPEN	افتح الاشعارات في الهاتفه	section: held family
 section	OPEN	افتح الاشعارات في الواتساب	section: held family
+section	OPEN	افتح الاشعارات في اليوتيوب	section: held family
 section	OPEN	افتح الاشعارات في تيك تيك	section: held family
 section	OPEN	افتح الاشعارات في جهات الاتصال	section: held family
 section	OPEN	افتح الاشعارات في سناب شات	section: held family
@@ -835,6 +839,7 @@ section	OPEN	افتح الاشعارات في فيسبوك لايت	section: hel
 section	OPEN	افتح الاشعارات في لينكد ان	section: held family
 section	OPEN	افتح الاشعارات في واتساب بزنس	section: held family
 section	OPEN	افتح الاشعارات في يوتيوب ميوزك	section: held family
+section	OPEN	افتح البحث في الاكس	section: held family
 section	OPEN	افتح البحث في الالة الحاسبة	section: held family
 section	OPEN	افتح البحث في الانستجرام	section: held family
 section	OPEN	افتح البحث في البنترست	section: held family
@@ -855,9 +860,11 @@ section	OPEN	افتح البحث في الكانفا	section: held family
 section	OPEN	افتح البحث في الكروم	section: held family
 section	OPEN	افتح البحث في الماسنجر	section: held family
 section	OPEN	افتح البحث في المتجره	section: held family
+section	OPEN	افتح البحث في الملفاته	section: held family
 section	OPEN	افتح البحث في النوشن	section: held family
 section	OPEN	افتح البحث في الهاتفه	section: held family
 section	OPEN	افتح البحث في الواتساب	section: held family
+section	OPEN	افتح البحث في اليوتيوب	section: held family
 section	OPEN	افتح البحث في تيك تيك	section: held family
 section	OPEN	افتح البحث في جهات الاتصال	section: held family
 section	OPEN	افتح البحث في سناب شات	section: held family
@@ -865,6 +872,7 @@ section	OPEN	افتح البحث في فيسبوك لايت	section: held family
 section	OPEN	افتح البحث في لينكد ان	section: held family
 section	OPEN	افتح البحث في واتساب بزنس	section: held family
 section	OPEN	افتح البحث في يوتيوب ميوزك	section: held family
+section	OPEN	افتح الريلز في الاكس	section: held family
 section	OPEN	افتح الريلز في الالة الحاسبة	section: held family
 section	OPEN	افتح الريلز في الانستجرام	section: held family
 section	OPEN	افتح الريلز في البنترست	section: held family
@@ -885,9 +893,11 @@ section	OPEN	افتح الريلز في الكانفا	section: held family
 section	OPEN	افتح الريلز في الكروم	section: held family
 section	OPEN	افتح الريلز في الماسنجر	section: held family
 section	OPEN	افتح الريلز في المتجره	section: held family
+section	OPEN	افتح الريلز في الملفاته	section: held family
 section	OPEN	افتح الريلز في النوشن	section: held family
 section	OPEN	افتح الريلز في الهاتفه	section: held family
 section	OPEN	افتح الريلز في الواتساب	section: held family
+section	OPEN	افتح الريلز في اليوتيوب	section: held family
 section	OPEN	افتح الريلز في تيك تيك	section: held family
 section	OPEN	افتح الريلز في جهات الاتصال	section: held family
 section	OPEN	افتح الريلز في سناب شات	section: held family
@@ -895,6 +905,7 @@ section	OPEN	افتح الريلز في فيسبوك لايت	section: held fami
 section	OPEN	افتح الريلز في لينكد ان	section: held family
 section	OPEN	افتح الريلز في واتساب بزنس	section: held family
 section	OPEN	افتح الريلز في يوتيوب ميوزك	section: held family
+section	OPEN	الستوري بتاعت الاكس	section: held family
 section	OPEN	الستوري بتاعت الالة الحاسبة	section: held family
 section	OPEN	الستوري بتاعت الانستجرام	section: held family
 section	OPEN	الستوري بتاعت البنترست	section: held family
@@ -915,9 +926,11 @@ section	OPEN	الستوري بتاعت الكانفا	section: held family
 section	OPEN	الستوري بتاعت الكروم	section: held family
 section	OPEN	الستوري بتاعت الماسنجر	section: held family
 section	OPEN	الستوري بتاعت المتجره	section: held family
+section	OPEN	الستوري بتاعت الملفاته	section: held family
 section	OPEN	الستوري بتاعت النوشن	section: held family
 section	OPEN	الستوري بتاعت الهاتفه	section: held family
 section	OPEN	الستوري بتاعت الواتساب	section: held family
+section	OPEN	الستوري بتاعت اليوتيوب	section: held family
 section	OPEN	الستوري بتاعت تيك تيك	section: held family
 section	OPEN	الستوري بتاعت جهات الاتصال	section: held family
 section	OPEN	الستوري بتاعت سناب شات	section: held family
@@ -925,6 +938,7 @@ section	OPEN	الستوري بتاعت فيسبوك لايت	section: held famil
 section	OPEN	الستوري بتاعت لينكد ان	section: held family
 section	OPEN	الستوري بتاعت واتساب بزنس	section: held family
 section	OPEN	الستوري بتاعت يوتيوب ميوزك	section: held family
+section	OPEN	خش على البروفايل في الاكس	section: held family
 section	OPEN	خش على البروفايل في الالة الحاسبة	section: held family
 section	OPEN	خش على البروفايل في الانستجرام	section: held family
 section	OPEN	خش على البروفايل في البنترست	section: held family
@@ -945,9 +959,11 @@ section	OPEN	خش على البروفايل في الكانفا	section: held fa
 section	OPEN	خش على البروفايل في الكروم	section: held family
 section	OPEN	خش على البروفايل في الماسنجر	section: held family
 section	OPEN	خش على البروفايل في المتجره	section: held family
+section	OPEN	خش على البروفايل في الملفاته	section: held family
 section	OPEN	خش على البروفايل في النوشن	section: held family
 section	OPEN	خش على البروفايل في الهاتفه	section: held family
 section	OPEN	خش على البروفايل في الواتساب	section: held family
+section	OPEN	خش على البروفايل في اليوتيوب	section: held family
 section	OPEN	خش على البروفايل في تيك تيك	section: held family
 section	OPEN	خش على البروفايل في جهات الاتصال	section: held family
 section	OPEN	خش على البروفايل في سناب شات	section: held family
@@ -955,6 +971,7 @@ section	OPEN	خش على البروفايل في فيسبوك لايت	section: 
 section	OPEN	خش على البروفايل في لينكد ان	section: held family
 section	OPEN	خش على البروفايل في واتساب بزنس	section: held family
 section	OPEN	خش على البروفايل في يوتيوب ميوزك	section: held family
+section	OPEN	وريني الجروبات في الاكس	section: held family
 section	OPEN	وريني الجروبات في الالة الحاسبة	section: held family
 section	OPEN	وريني الجروبات في الانستجرام	section: held family
 section	OPEN	وريني الجروبات في البنترست	section: held family
@@ -975,9 +992,11 @@ section	OPEN	وريني الجروبات في الكانفا	section: held famil
 section	OPEN	وريني الجروبات في الكروم	section: held family
 section	OPEN	وريني الجروبات في الماسنجر	section: held family
 section	OPEN	وريني الجروبات في المتجره	section: held family
+section	OPEN	وريني الجروبات في الملفاته	section: held family
 section	OPEN	وريني الجروبات في النوشن	section: held family
 section	OPEN	وريني الجروبات في الهاتفه	section: held family
 section	OPEN	وريني الجروبات في الواتساب	section: held family
+section	OPEN	وريني الجروبات في اليوتيوب	section: held family
 section	OPEN	وريني الجروبات في تيك تيك	section: held family
 section	OPEN	وريني الجروبات في جهات الاتصال	section: held family
 section	OPEN	وريني الجروبات في سناب شات	section: held family

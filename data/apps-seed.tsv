@@ -32,8 +32,8 @@ com.google.android.apps.translate	ترجمة	Translate	eg	1
 com.android.vending	المتجر	Play Store	eg	1
 com.google.android.apps.wellbeing	السلامة الشخصية	Digital Wellbeing	eg	1
 	تيك توك	TikTok	eg	0
-	تليجرام	Telegram	eg	0
-	يوتيوب	YouTube	eg	0
+com.telegram.messenger	تليجرام	Telegram	eg	0
+com.google.android.youtube	يوتيوب	YouTube	eg	0
 	اكس	X	eg	0
 	انستجرام بلس	Instagram	eg	0
 	فودافون كاش	Vodafone Cash	eg	0
@@ -67,3 +67,6 @@ com.google.android.apps.wellbeing	السلامة الشخصية	Digital Wellbein
 	علي اكسبريس	AliExpress	global	0
 	شي ان	Shein	global	0
 	تيمو	Temu	global	0
+com.google.android.documentsui	الملفات	Files	eg	1
+com.android.chrome	متصفح	Browser	eg	1
+com.google.android.youtube	يوتيوب	YouTube	eg	1

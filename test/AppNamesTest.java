@@ -27,7 +27,7 @@ public class AppNamesTest {
                 {"\u0641\u064a\u0633\u0628\u0648\u0643", "com.facebook.katana"},
                 {"\u0645\u0627\u0633\u0646\u062c\u0631", "com.facebook.orca"},
                 {"\u062c\u064a\u0645\u064a\u0644", "com.google.android.gm"},
-                {"\u064a\u0648\u062a\u064a\u0648\u0628", ""},
+                {"\u064a\u0648\u062a\u064a\u0648\u0628", "com.google.android.youtube"},
         };
         for (int i = 0; i < cases.length; i++) {
             AppNames.Answer ans = n.find(cases[i][0]);
