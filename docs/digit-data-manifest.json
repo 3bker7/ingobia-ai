@@ -1,0 +1,52 @@
+{
+ "crops": {
+  "train": 10000,
+  "held_out": 3000
+ },
+ "train_families": [
+  "NotoNaskhArabic",
+  "NotoSansArabic",
+  "NotoKufiArabic",
+  "NotoNaskhArabicUI"
+ ],
+ "held_out_families": [
+  "NotoSansArabicUI",
+  "NotoNastaliqUrdu"
+ ],
+ "held_out_fonts_used_in_training": false,
+ "numeral_sets": "Arabic-Indic and Western, 50/50",
+ "separators": [
+  "٫",
+  "٬",
+  ".",
+  ","
+ ],
+ "label_tokens_in": "about 10% of crops carry the total word or a currency token beside the number",
+ "degradation": [
+  "rotation",
+  "gaussian blur",
+  "box/motion blur",
+  "jpeg q25-60",
+  "lighting ramp",
+  "thermal banding",
+  "pixel dropout",
+  "faded ink"
+ ],
+ "render_paths": [
+  "vector",
+  "dot-matrix"
+ ],
+ "seed": 13,
+ "seconds": 29.7,
+ "note": "synthetic. Not photographs. The real-photo set is measured separately and is never training data.",
+ "run": {
+  "command": "python3 tools/digit_data.py --train 10000 --held 3000 --out /tmp/digits",
+  "date": "13 December 2026",
+  "crops": {
+   "train": 10000,
+   "held_out": 3000
+  },
+  "seconds": 29.7,
+  "on_disk": "66 MB of PNG crops; the crops are regenerated, not committed"
+ }
+}
