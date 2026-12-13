@@ -78,11 +78,25 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
         show(elder.home());
         // the device run photographs the confirmation and the result without a microphone: the same two calls the
         // service makes, from an intent, and nothing else is reachable this way
-        Intent in = getIntent();
+        showFrom(getIntent());
+    }
+
+    /**
+     * The same screen opened again with a different sample. Without this the device run has to force-stop the app
+     * between pictures, and force-stopping three times in a row is what starved the emulator.
+     */
+    @Override protected void onNewIntent(Intent in) {
+        super.onNewIntent(in);
+        setIntent(in);
+        showFrom(in);
+    }
+
+    private void showFrom(Intent in) {
         String which = in == null ? null : in.getStringExtra(EXTRA_SHOW);
         String text = in == null ? null : in.getStringExtra(EXTRA_TEXT);
         if ("confirm".equals(which)) show(elder.confirm(text == null ? "كلم محمود" : text));
         else if ("result".equals(which)) show(elder.done(text == null ? "بعتت الرسالة لمحمود" : text, true));
+        else show(elder.home());
     }
 
     @Override protected void onDestroy() {
