@@ -23,6 +23,9 @@ public final class CodeAsk {
             "كود", "كودينج", "سكريبت", "فنكشن", "تاج", "ستايل", "برمجه", "برمجة"
     };
 
+    /** What he hears instead of an action: the request is understood, and it is not something the phone does. */
+    public static final String LINE = "دي حاجة كود مش أمر على التليفون — قولي عايز أعمل إيه بالظبط";
+
     private CodeAsk() { }
 
     /** True when the sentence asks for code, a script, a function, a tag or a style. */

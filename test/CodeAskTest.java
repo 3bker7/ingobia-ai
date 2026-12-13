@@ -14,6 +14,13 @@ public class CodeAskTest {
     static int pass = 0, fail = 0;
     static void ok(String what, boolean b) { if (b) { pass++; return; } fail++; System.out.println("FAIL " + what); }
 
+    static String read(String path) {
+        try {
+            return new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(path)),
+                    java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Throwable t) { return ""; }
+    }
+
     static final String[] CODE = {
             "اكتب سكريبت يبعت رسالة",
             "اكتب لي كود بايثون",
@@ -69,6 +76,14 @@ public class CodeAskTest {
             }
         }
         ok("every real held-out row stays with the router (" + rows + " rows)", rows > 1000 && wrong == 0);
+
+        // --- wired ahead of the router, so no action can be chosen for a code request
+        String listen = read("src/ai/ingobia/voice/ListeningService.java");
+        ok("the guard runs in the listening path", listen.contains("CodeAsk.is(heardText)"));
+        ok("before the screen read", listen.indexOf("CodeAsk.is(heardText)") < listen.indexOf("ScreenText.asks(heardText)"));
+        ok("before money sentences", listen.indexOf("CodeAsk.is(heardText)") < listen.indexOf("Records.reads(heardText)"));
+        ok("before the intent router", listen.indexOf("CodeAsk.is(heardText)") < listen.indexOf("Understanding.decide"));
+        ok("and it takes no action", !listen.contains("CODE") || listen.contains("SafeLog.add(\"CODE\", \"GUARD\", \"0ACTIONS\")"));
 
         System.out.println("CodeAskTest: " + pass + " passed, " + fail + " failed, " + rows + " held-out rows scanned");
         if (fail > 0) System.exit(1);

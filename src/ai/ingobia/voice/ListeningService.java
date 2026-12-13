@@ -559,6 +559,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 // rung one of the bill ladder: the words are already on the screen, so nothing is downloaded and
                 // nothing is photographed. It only ever runs because he asked for it, and it opens the same
                 // confirmation screen as a spoken sentence: the amount is his to accept or correct.
+                // a request for code is not a request to act: «اكتب سكريبت يبعت رسالة» used to reach SEND and try
+                // to send a message. The guard runs before anything that could choose an action.
+                if (CodeAsk.is(heardText)) {
+                    String said = CodeAsk.LINE;
+                    setNote(said);
+                    Notice.result(said);
+                    Speak.say(ListeningService.this, said);
+                    Trail.add(ListeningService.this, "كود: مش أمر");
+                    SafeLog.add("CODE", "GUARD", "0ACTIONS");
+                    busy = false;
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                    return;
+                }
                 if (ScreenText.asks(heardText)) {
                     readScreenAndConfirm();
                     busy = false;
