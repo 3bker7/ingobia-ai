@@ -258,7 +258,10 @@ public final class TextEngine {
             }
             // a word the corpus knows is left exactly as it was heard, unless the corpus only knows it because
             // its own damage put it there (see Untrusted): then the repair path below gets its turn
-            if (count(t) >= 3 && !Untrusted.has(t)) { out.add(said); continue; }
+            // a word the corpus has ever seen is a word somebody says, and the corpus is small enough that its
+            // rare words are his everyday ones («فاضل» twice, «بيحمل» twice). The one exception is a token whose
+            // count is the damage itself, which is exactly what the curated list names (see Untrusted)
+            if (count(t) > 0 && !Untrusted.has(t)) { out.add(said); continue; }
             // an affixed form of a word it knows is a word he said, not a mishearing: recognition, no rewrite
             if (affixed(t)) { out.add(said); continue; }
             // critical tokens are never touched: the name is who gets called, the number is who gets dialled, the

@@ -84,7 +84,9 @@ public class UntrustedTest {
         for (int i = 0; i < GOLD.length; i++) before[i] = changed(e, GOLD[i]);
 
         Untrusted.load(list);
-        t(Untrusted.size() == 10, "the list has ten entries: " + Untrusted.size());
+        // the list grew from ten to eleven when the count gate moved to greater-than-zero: «الخر» is a word the
+        // corpus only knows because our damage put it there, and his own example «صباح الخر» must still repair
+        t(Untrusted.size() == 11, "the list has eleven entries: " + Untrusted.size());
         t(Untrusted.has("وتساب") && Untrusted.has("كلممحمود"), "a listed token is untrusted after the load");
         t(!Untrusted.has("دلوقي"), "a word that is merely rare is not on the list");
 
@@ -152,7 +154,7 @@ public class UntrustedTest {
             entries++;
             if (l.indexOf('\t') > 0 && l.substring(l.indexOf('\t') + 1).trim().length() > 10) withReason++;
         }
-        t(entries == 10 && withReason == entries, "every entry says why it is there: " + withReason + " of " + entries);
+        t(entries == 11 && withReason == entries, "every entry says why it is there: " + withReason + " of " + entries);
 
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);

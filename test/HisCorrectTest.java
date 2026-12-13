@@ -22,12 +22,6 @@ public class HisCorrectTest {
 
     static int bad = 0;
 
-    /** The two his sentences the engine still damages today, named so a third one cannot slip in unnoticed. */
-    static final String[] KNOWN_OPEN = {
-            "وحسن زر التحديث داخلي",
-            "بيعمل انميشن بس مش بيحمل"
-    };
-
     static void t(boolean c, String label) {
         if (!c) bad++;
         System.out.println((c ? "OK   " : "BAD  ") + label);
@@ -47,25 +41,17 @@ public class HisCorrectTest {
         }
         t(rows.size() >= 40, "his own correct sentences in the set: " + rows.size());
 
-        // The standard is zero. Two are damaged today, and they are named here rather than asserted as correct:
-        // they are open defects, so the test prints them as gaps and fails only if a THIRD sentence is damaged or
-        // if one of these two starts coming back differently. A ratchet, not a blessing.
-        int damaged = 0, known = 0;
+        int damaged = 0;
         for (String s : rows) {
             String out = e.correct(s);
-            if (out.equals(s)) continue;
-            damaged++;
-            if (s.equals(KNOWN_OPEN[0]) || s.equals(KNOWN_OPEN[1])) {
-                known++;
-                System.out.println("GAP  known and open: «" + s + "» -> «" + out + "»");
-            } else {
-                t(false, "new damage: «" + s + "» -> «" + out + "»");
+            if (!out.equals(s)) {
+                damaged++;
+                t(false, "damaged: «" + s + "» -> «" + out + "»");
             }
         }
-        t(damaged - known == 0, "no new damage beyond the known two: " + (damaged - known)
-                + " of " + rows.size());
-        t(damaged <= KNOWN_OPEN.length, "his own correct sentences damaged: " + damaged + " of " + rows.size()
-                + " (the standard is 0)");
+        // the standard, and it is met: zero of his own correct sentences come back as something he did not say.
+        // It was two before the count gate moved to greater-than-zero (see row 115), and the two are named there
+        t(damaged == 0, "his own correct sentences damaged: " + damaged + " of " + rows.size());
 
         // and the set is not trivially easy: a deliberate misspelling in the same register still repairs
         t(e.correct("افتح وتساب").equals("افتح واتساب"), "a misspelling in the same register still repairs");
