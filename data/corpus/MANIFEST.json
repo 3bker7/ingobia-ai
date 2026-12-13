@@ -1,11 +1,13 @@
 {
-  "dropped_from_heldout": 14,
+  "dropped_from_heldout": 19,
   "generator": "tools/corpus_gen.py",
   "intents_train": {
     "ALARM": 86,
+    "ASK": 14,
     "CALC": 24,
     "CALENDAR": 98,
     "CALL": 120,
+    "CANNOT": 17,
     "COMPOUND": 66,
     "NOTE": 96,
     "OPEN": 763,
@@ -98,9 +100,9 @@
     }
   ],
   "rows": {
-    "heldout": 1082,
+    "heldout": 1116,
     "heldout2": 344,
-    "train": 1658
+    "train": 1689
   },
   "rules": [
     "train and held-out templates are two separately written families",

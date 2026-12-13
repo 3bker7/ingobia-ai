@@ -342,7 +342,24 @@ COMPOUND_H = ["افتح {app} ثم ابعت رسالة لـ{name}", "كلم {nam
               "نبهني {time} ثم شغل {app}", "دور على {q} وعقب كده افتح {app}",
               "ابعت رسالة لـ{name} ثم افتح {app}", "شغل {app} ثم كلم {name}"]
 
-AR = "ابتثجحخدذرزسشصضطظعغفقكلمنهويىءأإآة"
+
+# Sentences that are not commands yet: something is missing, and the right answer is to ask for it again.
+ASK_T = ["افتح", "شغل {app}", "ابعت رسالة", "كلم", "نبهني", "دور على", "حط منبه", "افتح لي",
+         "شغل حاجة", "ابعت للـ{name}", "اقرا", "سجل"]
+ASK_H = ["قول", "خد", "روح", "هات", "افتحه", "شغلها", "ابعتله", "كلمه", "فكرني",
+         "احفظ", "نبهني على", "اقرا لي", "دورلي", "وريني", "اسمع", "يلا", "عايز", "ابعت لي"]
+# Sentences that ask for something a phone does not do: the answer is that it cannot, in one line.
+CANNOT_T = ["احجز لي تذكرة طيارة", "حول ٥٠٠ جنيه لحساب {name}", "اشتري لي عربية", "اعمل لي شهادة ميلاد",
+            "قدم استقالة من الشغل", "بعت البيت", "سدد القرض من البنك", "جدد الباسبور",
+            "احجز دكتور اسنان", "افتح حساب في البنك", "اشتري اسهم", "حول الفلوس لفودافون كاش",
+            "سجلني في الجامعة", "طلع لي فيزا", "ادفع الضرايب", "احجز فندق في اسكندرية"]
+CANNOT_H = ["اشتر لي ارض", "حول ٥٠٠ دولار لـ{name}", "جدد الرخصة", "اعمل لي توكيل",
+            "بعت الشقة", "احجز عملية", "طلع لي جواز", "سجل الشركة", "دفع المخالفات",
+            "اشتري ذهب", "احجز قطر", "حول المبلغ للبنك", "قدم فيزا", "اعمل لي تامين",
+            "اشترك في البورصة", "بعت العربية", "احجز طيارة", "طلع بطاقة", "سدد الكهربا من البنك",
+            "حول لـ{name}", "جدد الكارنيه"]
+
+AR = "ابتثجحخدذرزسشصطظعغفقكلمنهويىءأإآة"
 
 
 class Slots(object):
@@ -567,6 +584,21 @@ def build():
     for tpl in COMPOUND_H:
         for sentence in fillings(tpl, HELD_SLOTS, apps_held, 6):
             add(held, "compound", "COMPOUND", sentence, "compound: held family")
+
+    # --- the two families the held file must carry, because a model that never sees them cannot be judged on
+    # --- them: ASK is "I did not hear that, say it again", CANNOT is "the phone does not do that".
+    for tpl in ASK_T:
+        for sentence in fillings(tpl, TRAIN_SLOTS, apps_train, 2):
+            add(train, "ask", "ASK", sentence, "ask: train family")
+    for tpl in ASK_H:
+        for sentence in fillings(tpl, HELD_SLOTS, apps_held, 1):
+            add(held, "ask", "ASK", sentence, "ask: held family")
+    for tpl in CANNOT_T:
+        for sentence in fillings(tpl, TRAIN_SLOTS, apps_train, 2):
+            add(train, "cannot", "CANNOT", sentence, "cannot: train family")
+    for tpl in CANNOT_H:
+        for sentence in fillings(tpl, HELD_SLOTS, apps_held, 1):
+            add(held, "cannot", "CANNOT", sentence, "cannot: held family")
 
     # --- the third family: the sentences a fix will be judged on, because they existed before it
     for intent, templates in C.items():
