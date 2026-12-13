@@ -34,6 +34,21 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private static final String PREFS = "ingobia";
     private static final String KEY_KEEP = "keep_listening";
 
+    /**
+     * The version of the app a route was learned in. A route learned on another version is not trusted, so this
+     * is what LocalRoute checks the flow against before it is offered.
+     */
+    static int installedVersion(android.content.Context c, String pkg) {
+        if (c == null || pkg == null || pkg.length() == 0) return 0;
+        try {
+            android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(pkg, 0);
+            if (pi == null) return 0;
+            return android.os.Build.VERSION.SDK_INT >= 28 ? (int) pi.getLongVersionCode() : pi.versionCode;
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
     public static boolean shouldKeep(Context c) {
         try {
             return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_KEEP, false);
@@ -943,7 +958,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 boolean routeConfirmed = Routes.state(c, "com.whatsapp", goal) == RouteState.CONFIRMED;
                 Compose skills = composeSkills(c);
                 skills.record(new String[]{"OPEN com.whatsapp", "TAP status", "TYPE text", "TAP send"},
-                        routeConfirmed, false, false, System.currentTimeMillis(), "نشر حالة");
+                        routeConfirmed, false, false, System.currentTimeMillis(), "نشر حالة",
+                        installedVersion(c, "com.whatsapp"),
+                        WhatsAppStatusService.screenFingerprint());
                 saveComposeSkills(c, skills);
             } catch (Throwable ignored) { }
             String intent = IntentRoute.intentFor(cmd);
@@ -1100,8 +1117,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         // the cloud cannot plan it. Before he is told so, the phone asks itself: is this a route
                         // I have already walked? If it is, the plan comes from the phone, through the same
                         // confirmation screen and the same tap gate, and the line on screen says so.
-                        LocalRoute.Built mine = LocalRoute.build(composeSkills(ListeningService.this), pkg, said,
-                                System.currentTimeMillis());
+                        LocalRoute.Built mine = LocalRoute.build(composeSkills(ListeningService.this), pkg,
+                                installedVersion(ListeningService.this, pkg), said, System.currentTimeMillis());
                         if (mine.ok()) {
                             setNote(Route.line(Route.LOCAL, "") + " · مسار اتعلمته قبل كده");
                             Notice.waiting();

@@ -24,14 +24,24 @@ public class LocalRouteTest {
     static final String PKG = "com.whatsapp";
     static final String NAME = "نشر حالة";
 
+    /**
+     * A flow the phone has walked twice. Two clean runs is the rule now (RouteKey.NEEDED_RUNS): one clean run is
+     * a lead, and a route built from a lead runs on a screen nobody has seen twice.
+     */
     static Compose withFlow(String[] steps, long at) {
         Compose c = new Compose();
         ok("the flow is recorded", c.record(steps, true, false, false, at, NAME) != null);
+        ok("and again", c.record(steps, true, false, false, at, NAME) != null);
         return c;
     }
 
     public static void main(String[] args) {
         String[] good = {"OPEN com.whatsapp", "TAP الحالة", "TAP نشر"};
+
+        // --- one clean run is a lead, not a route
+        Compose once = new Compose();
+        once.record(good, true, false, false, NOW, NAME);
+        ok("a flow walked once does not build a plan", !LocalRoute.build(once, PKG, "انشر حالة", NOW).ok());
 
         // --- a walked flow becomes steps the phone can press by name
         Compose skills = withFlow(good, NOW);

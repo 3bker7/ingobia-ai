@@ -32,11 +32,13 @@ public class ComposeTest {
 
         Compose.Skill s = c.record(open, true, false, false, now, "نشر حالة");
         ok("a clean run is kept", s != null && c.size() == 1);
-        ok("and it is usable", s.usable(now + 1000));
+        ok("one clean run is a lead, not a route", !s.usable(now + 1000));
+        s = c.record(open, true, false, false, now, "نشر حالة");
+        ok("and it is usable after two clean runs", s != null && s.usable(now + 1000));
 
         // improving with use: the same sequence working again raises its count
         c.record(open, true, false, false, now + 5000, "نشر حالة");
-        ok("working again raises the count", c.get(open).cleanRuns == 2);
+        ok("working again raises the count", c.get(open).cleanRuns == 3);
         ok("and refreshes when it last worked", c.get(open).lastOkMs == now + 5000);
 
         // decaying
@@ -52,6 +54,7 @@ public class ComposeTest {
 
         // what is saved survives a restart, and nothing unconfirmed is invented on load
         Compose c2 = new Compose();
+        c2.record(open, true, false, false, now, "نشر حالة");
         c2.record(open, true, false, false, now, "نشر حالة");
         String saved = c2.save();
         Compose back = Compose.load(saved);

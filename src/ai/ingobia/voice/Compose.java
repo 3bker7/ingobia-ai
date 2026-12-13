@@ -30,19 +30,55 @@ public final class Compose {
         public final int cleanRuns;
         public final long lastOkMs;
         public final boolean confirmed;
+        /** The app version the flow was learned on, or 0 when it was learned before versions were kept. */
+        public final int versionCode;
+        /** The fingerprint of the screen it starts on, empty when it was learned before screens were kept. */
+        public final List<String> screen;
 
         Skill(String name, String[] steps, int cleanRuns, long lastOkMs, boolean confirmed) {
+            this(name, steps, cleanRuns, lastOkMs, confirmed, 0, null);
+        }
+
+        Skill(String name, String[] steps, int cleanRuns, long lastOkMs, boolean confirmed,
+              int versionCode, List<String> screen) {
             this.name = name == null ? "" : name;
             this.steps = steps == null ? new String[0] : steps;
             this.cleanRuns = cleanRuns;
             this.lastOkMs = lastOkMs;
             this.confirmed = confirmed && steps != null && steps.length >= 2;
+            this.versionCode = versionCode;
+            this.screen = screen == null ? new ArrayList<String>() : new ArrayList<String>(screen);
         }
 
-        /** Trusted only if it was confirmed, it has actually run clean at least once, and it has not gone stale. */
+        /**
+         * Trusted only if it was confirmed, it has actually run clean enough times, and it has not gone stale.
+         * The count rule is RouteKey's, not a second copy of it here.
+         */
         public boolean usable(long now) {
-            if (!confirmed || cleanRuns < 1) return false;
-            return now - lastOkMs <= DECAY_MS;
+            if (!confirmed) return false;
+            if (now - lastOkMs > DECAY_MS) return false;
+            return new RouteKey.Trust(cleanRuns, versionCode).mayRun(true);
+        }
+
+        /**
+         * The same, for a phone that knows which version of the app is installed: a flow learned on another version
+         * is not trusted, because the screen it was learned on may have moved. An unknown version on either side
+         * does not refuse the flow, it just cannot vouch for it.
+         */
+        public boolean usable(long now, int installedVersion) {
+            if (!usable(now)) return false;
+            if (versionCode <= 0 || installedVersion <= 0) return true;
+            return versionCode == installedVersion;
+        }
+
+        /** Whether the screen in front of the phone is still the one this flow was learned on. */
+        public boolean sameScreen(List<String> now) {
+            if (screen.isEmpty() || now == null || now.isEmpty()) return true;
+            return RouteKey.sameScreen(screen, now);
+        }
+
+        public Skill on(int version, List<String> fingerprint) {
+            return new Skill(name, steps, cleanRuns, lastOkMs, confirmed, version, fingerprint);
         }
 
         public String line() {
@@ -67,17 +103,26 @@ public final class Compose {
     /** Keep a run that earned it, or raise its clean count when the same sequence works again. */
     public Skill record(String[] steps, boolean everyStepConfirmed, boolean asked, boolean corrected,
                         long now, String name) {
+        return record(steps, everyStepConfirmed, asked, corrected, now, name, 0, null);
+    }
+
+    /** The same, keeping the version and the screen the flow was learned on so it can be checked later. */
+    public Skill record(String[] steps, boolean everyStepConfirmed, boolean asked, boolean corrected,
+                        long now, String name, int versionCode, List<String> screen) {
         if (eligible(steps, everyStepConfirmed, asked, corrected).length() > 0) return null;
         String key = key(steps);
         for (int i = 0; i < skills.size(); i++) {
             Skill s = skills.get(i);
             if (key(s.steps).equals(key)) {
-                Skill better = new Skill(s.name, s.steps, s.cleanRuns + 1, now, true);
+                Skill better = new Skill(s.name, s.steps, s.cleanRuns + 1, now, true,
+                        versionCode > 0 ? versionCode : s.versionCode,
+                        screen == null || screen.isEmpty() ? s.screen : screen);
                 skills.set(i, better);
                 return better;
             }
         }
-        Skill s = new Skill(name == null || name.length() == 0 ? key : name, steps, 1, now, true);
+        Skill s = new Skill(name == null || name.length() == 0 ? key : name, steps, 1, now, true,
+                versionCode, screen);
         skills.add(s);
         return s;
     }
@@ -91,7 +136,7 @@ public final class Compose {
         for (int i = 0; i < skills.size(); i++) {
             Skill s = skills.get(i);
             if (key(s.steps).equals(key)) {
-                skills.set(i, new Skill(s.name, s.steps, 0, now, false));
+                skills.set(i, new Skill(s.name, s.steps, 0, now, false, s.versionCode, s.screen));
                 return;
             }
         }
@@ -130,7 +175,8 @@ public final class Compose {
             Skill s = skills.get(i);
             if (!s.confirmed) continue;
             b.append(s.name).append('\t').append(s.cleanRuns).append('\t').append(s.lastOkMs).append('\t')
-                    .append(key(s.steps)).append('\n');
+                    .append(key(s.steps)).append('\t').append(s.versionCode).append('\t')
+                    .append(join(s.screen)).append('\n');
         }
         return b.toString();
     }
@@ -146,8 +192,32 @@ public final class Compose {
             long when;
             try { runs = Integer.parseInt(f[1].trim()); when = Long.parseLong(f[2].trim()); }
             catch (NumberFormatException e) { continue; }
-            c.skills.add(new Skill(f[0], f[3].split(">"), runs, when, true));
+            int version = 0;
+            List<String> screen = new ArrayList<String>();
+            if (f.length >= 6) {
+                try { version = Integer.parseInt(f[4].trim()); } catch (NumberFormatException e) { version = 0; }
+                screen = split(f[5]);
+            }
+            c.skills.add(new Skill(f[0], f[3].split(">"), runs, when, true, version, screen));
         }
         return c;
+    }
+
+    /** The screen fingerprint as one column: the anchors cannot contain a '>' because they are normalised labels. */
+    static String join(List<String> screen) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < screen.size(); i++) {
+            if (i > 0) b.append('>');
+            b.append(screen.get(i));
+        }
+        return b.toString();
+    }
+
+    static List<String> split(String field) {
+        List<String> out = new ArrayList<String>();
+        if (field == null || field.trim().length() == 0) return out;
+        String[] parts = field.split(">");
+        for (int i = 0; i < parts.length; i++) if (parts[i].trim().length() > 0) out.add(parts[i].trim());
+        return out;
     }
 }

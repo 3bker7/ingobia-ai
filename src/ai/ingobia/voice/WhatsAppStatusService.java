@@ -52,6 +52,23 @@ public class WhatsAppStatusService extends AccessibilityService {
 
     public static WhatsAppStatusService instance() { return live; }
 
+    /**
+     * The fingerprint of the screen in front of the phone, for a route that is being learned on it. Empty when
+     * there is nothing to read, which is honest: a route with no screen is a route the phone cannot vouch for.
+     */
+    public static java.util.List<String> screenFingerprint() {
+        WhatsAppStatusService svc = live;
+        if (svc == null) return new java.util.ArrayList<String>();
+        try {
+            android.view.accessibility.AccessibilityNodeInfo root = svc.getRootInActiveWindow();
+            if (root == null) return new java.util.ArrayList<String>();
+            android.util.DisplayMetrics dm = svc.getResources().getDisplayMetrics();
+            return RouteKey.of(SkelBuild.of(root, dm.widthPixels, dm.heightPixels));
+        } catch (Throwable t) {
+            return new java.util.ArrayList<String>();
+        }
+    }
+
     /** The last package this service already saw in front, so the report can name it without reading again. */
     private static String lastFront = "";
     public static String lastFrontPkg() { return lastFront; }

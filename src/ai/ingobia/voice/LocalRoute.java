@@ -30,6 +30,15 @@ public final class LocalRoute {
      * @param now    the clock the staleness check is measured against
      */
     public static Built build(Compose skills, String pkg, String said, long now) {
+        return build(skills, pkg, 0, said, now);
+    }
+
+    /**
+     * The same, with the version of the app installed on this phone. A flow learned on another version is not
+     * trusted: the screen it was learned on may have moved, and a route that runs on a changed screen presses
+     * the wrong thing. Version 0 on either side means the phone cannot vouch for it either way.
+     */
+    public static Built build(Compose skills, String pkg, int installedVersion, String said, long now) {
         if (skills == null) return no("لسه ماعرفش أي مسار");
         if (pkg == null || pkg.length() == 0) return no("مش عارف هو في أنهي برنامج");
         List<Compose.Skill> all = skills.all();
@@ -37,7 +46,7 @@ public final class LocalRoute {
         String words = NameSlot.norm(said);
         for (int i = 0; i < all.size(); i++) {
             Compose.Skill s = all.get(i);
-            if (!s.usable(now)) continue;
+            if (!s.usable(now, installedVersion)) continue;
             if (!mentioned(s.name, words)) continue;
             return fromSkill(s, pkg);
         }
