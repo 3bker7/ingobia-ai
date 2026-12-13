@@ -1,9 +1,10 @@
 {
- "versionCode": 81,
- "versionName": "5.49",
+ "versionCode": 82,
+ "versionName": "5.50",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "0284266217fe9f815b5fe9ec079f633efdff9c1e2845c6c82e8f1c0edd9ce7b8",
+ "sha256": "1a8b0a426e2f560934da6a6e03fcc1b005bf734361069735e128f100667a0b12",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.49.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.48.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.47.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.46.apk",
@@ -28,8 +29,7 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.26.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.23.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.22.apk"
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.23.apk"
  ],
- "notes": "النسخة دي بتقرا صورة فاتورة: في شاشة الحركات زر «اقرا صورة فاتورة»، بتختار الصورة وهي تقرا الكلام العربي والأرقام وتفتح شاشة فيها المبلغ والسطور واللي اتقري بالحرف، وأنت اللي تأكد إنه صح قبل أي حفظ. ولو الفاتورة بأرقام عربية (٢٤٠٫٥٠) مش هتخمّن — هتقولك اكتب المبلغ. والحجم بقى ١٤.٥ ميجا بدل ٩.٥ لأن قارئ الصور محتاج مكتباته جوه البرنامج؛ موديل العربي نفسه بيتنزّل لوحده أول مرة."
+ "notes": "النسخة دي بتقرا صورة الفاتورة مرتين: مرة بقارئ الكلام العربي اللي بيقول كل كلمة فين على الصفحة، ومرة بقارئ أرقام صغير بيقرا نفس المكان. والمبلغ مايتحطش غير لما الاتنين يتفقوا؛ لو اختلفوا أو واحد بس اللي لقى حاجة، البرنامج بيسألك ومابيخمّنش. وقارئ الأرقام لسه جديد: بيقرا نص الأرقام صح وبيعوز «٠» كتير، فاستنى إنه يسألك أكتر ما يملّي — ده مش عيب، ده القاعدة شغالة. ومفيش أي حاجة بتتحفظ غير بضغطتك."
 }

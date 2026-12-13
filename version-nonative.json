@@ -1,12 +1,12 @@
 {
- "versionCode": 81,
- "versionName": "5.49-no-native",
+ "versionCode": 82,
+ "versionName": "5.50-no-native",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative.apk",
- "sha256": "4f61d04e6bfb47ccc5630a3afe0791bacd76af3d5b00ac47a4bc65f9ac7bbb7c",
+ "sha256": "4f316f99d4edfe54e0ba73da214322424c2dafad7ea0a44b94b1d3e9ee087a25",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative-5.49.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative-5.48.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative-5.47.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative-5.46.apk"
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative-5.47.apk"
  ],
  "notes": "النسخة اللي من غير المحرك الأوفلاين. فيها كل حاجة إلا قراءة الصور — قارئ الصور محتاج مكتباته جوه البرنامج، والنسخة دي مفيهاش مكتبات أصلًا."
 }
