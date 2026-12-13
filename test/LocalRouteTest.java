@@ -38,6 +38,23 @@ public class LocalRouteTest {
     public static void main(String[] args) {
         String[] good = {"OPEN com.whatsapp", "TAP الحالة", "TAP نشر"};
 
+        // --- the screen the flow was learned on travels with the plan, so the caller can check it before running
+        Compose withScreen = new Compose();
+        java.util.List<String> learnedScreen = ai.ingobia.voice.RouteKey.fingerprint(java.util.Arrays.asList(
+                new ai.ingobia.voice.AppMap.Node("الحالة", "", "CLICK", ""),
+                new ai.ingobia.voice.AppMap.Node("نشر", "", "CLICK", "")));
+        withScreen.record(good, true, false, false, NOW, NAME, 100, learnedScreen);
+        withScreen.record(good, true, false, false, NOW, NAME, 100, learnedScreen);
+        LocalRoute.Built screened = LocalRoute.build(withScreen, PKG, 100, "انشر حالة", NOW);
+        ok("the plan carries the screen it was learned on", screened.ok() && !screened.screen.isEmpty());
+        ok("and the screen it was learned on still matches itself",
+                ai.ingobia.voice.RouteKey.sameScreen(screened.screen, learnedScreen));
+        ok("while a different screen does not match",
+                !ai.ingobia.voice.RouteKey.sameScreen(screened.screen,
+                        ai.ingobia.voice.RouteKey.fingerprint(java.util.Arrays.asList(
+                                new ai.ingobia.voice.AppMap.Node("الأرشيف", "", "CLICK", ""),
+                                new ai.ingobia.voice.AppMap.Node("المزيد", "", "CLICK", "")))));
+
         // --- one clean run is a lead, not a route
         Compose once = new Compose();
         once.record(good, true, false, false, NOW, NAME);

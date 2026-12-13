@@ -17,7 +17,14 @@ public final class LocalRoute {
     public static final class Built {
         public final RoutePlan plan;
         public final String why;
-        Built(RoutePlan plan, String why) { this.plan = plan; this.why = why; }
+        /** The screen the flow was learned on, empty when it was learned before screens were kept. */
+        public final List<String> screen;
+        Built(RoutePlan plan, String why) { this(plan, why, null); }
+        Built(RoutePlan plan, String why, List<String> screen) {
+            this.plan = plan;
+            this.why = why;
+            this.screen = screen == null ? new ArrayList<String>() : new ArrayList<String>(screen);
+        }
         public boolean ok() { return plan != null; }
     }
 
@@ -76,7 +83,7 @@ public final class LocalRoute {
         if (opened.length() > 0 && !opened.equals(pkg)) return no("المسار ده لبرنامج تاني");
         RoutePlan plan = RoutePlan.local(pkg, steps);
         if (plan == null) return no("مش قادر أجهز المسار ده");
-        return new Built(plan, "");
+        return new Built(plan, "", s.screen);
     }
 
     /** Whether he named the flow: his words contain its name, or its name contains what he said. */

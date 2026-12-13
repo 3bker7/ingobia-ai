@@ -1119,6 +1119,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         // confirmation screen and the same tap gate, and the line on screen says so.
                         LocalRoute.Built mine = LocalRoute.build(composeSkills(ListeningService.this), pkg,
                                 installedVersion(ListeningService.this, pkg), said, System.currentTimeMillis());
+                        // the screen has to still be the screen the flow was learned on: a route learned on a
+                        // screen that has since changed would press whatever now sits in that place
+                        if (mine.ok() && !RouteKey.sameScreen(mine.screen,
+                                WhatsAppStatusService.screenFingerprint()) && !mine.screen.isEmpty()) {
+                            String moved = "الشاشة اتغيرت عن اللي اتعلمت عليها المسار ده — مش هدوس في مكانها، خليه يتعلمه من جديد";
+                            setNote(moved);
+                            Notice.failed(moved);
+                            Speak.say(ListeningService.this, moved);
+                            busy = false;
+                            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                            return;
+                        }
                         if (mine.ok()) {
                             setNote(Route.line(Route.LOCAL, "") + " · مسار اتعلمته قبل كده");
                             Notice.waiting();
