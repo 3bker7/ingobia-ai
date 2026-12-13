@@ -64,7 +64,7 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
         line = text(28, Color.parseColor("#D8E4EE"), false);
         note = text(20, Color.parseColor("#A9BCCB"), false);
         primary = button("#1F6F43");
-        secondary = button("#3A4A57");
+        secondary = outlined();
 
         col.addView(title);
         col.addView(space(24));
@@ -201,6 +201,24 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
         t.setGravity(Gravity.CENTER);
         if (bold) t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
         t.setPadding(0, dp(8), 0, dp(8));
+        return t;
+    }
+
+    /**
+     * The quieter answer: the same size and the same text, drawn as an outline instead of a filled block, so a hand
+     * aiming for the green one cannot land on it by accident while it is still easy to hit on purpose.
+     */
+    private TextView outlined() {
+        TextView t = new TextView(this);
+        t.setTextColor(Color.parseColor("#D8E4EE"));
+        t.setGravity(Gravity.CENTER);
+        t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.TRANSPARENT);
+        bg.setStroke(dp(2), Color.parseColor("#8FA6B8"));
+        bg.setCornerRadius(dp(18));
+        t.setBackground(bg);
+        t.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(BUTTON_DP)));
         return t;
     }
 
