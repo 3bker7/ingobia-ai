@@ -16,7 +16,8 @@ import android.widget.TextView;
 /**
  * When the name the owner said fits more than one person, this screen shows the names and numbers
  * and nothing happens until he picks one. It is the only way past an unclear name, and picking a
- * name still goes through the call confirmation.
+ * name ends where a single match ends: the call confirmation for a call, and for a message the plan
+ * screen that names this person and these words before WhatsApp opens.
  */
 public class ChooseContact extends Activity {
 
@@ -155,8 +156,21 @@ public class ChooseContact extends Activity {
     private void pick(String name, String number, String mode, String text) {
         handler.removeCallbacksAndMessages(null);
         if (MODE_MESSAGE.equals(mode)) {
-            boolean ok = Wa.openChat(this, number, text == null ? "" : text);
-            if (!ok) Speak.say(this, "مش قادر أفتح واتساب");
+            // the choice ends where a single match ends: the confirmation screen, naming this person and these
+            // words. It used to open the chat itself, so the path with a choice was the path without the screen.
+            int route = SendGate.route(Wa.installed(this), text);
+            if (route == SendGate.NOTHING) {
+                Speak.say(this, "واتساب مش متسطب على التليفون");
+                finish();
+                return;
+            }
+            if (route == SendGate.OPEN_CHAT) {
+                // nothing to send yet: the chat opens empty and he types it himself, which is not a send
+                if (!Wa.openChat(this, number, "")) Speak.say(this, "مش قادر أفتح واتساب");
+                finish();
+                return;
+            }
+            PlanRun.show(this, SendGate.plan(name, number, text), "");
             finish();
             return;
         }

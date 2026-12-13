@@ -292,17 +292,16 @@ public final class Runner {
         if (m2 == null) { sink.say("مش لاقي «" + name + "» في جهات الاتصال"); return; }
         if (m2.ambiguous) { choose(ctx, name, m2, ChooseContact.MODE_MESSAGE, text, sink); return; }
         Contacts.P p = m2.p;
-        if (!Wa.installed(ctx)) { sink.say("واتساب مش متسطب على التليفون"); return; }
-        if (text == null || text.length() == 0) {
+        // one gate for both paths: a name that fitted one person and a name he picked from a list
+        int route = SendGate.route(Wa.installed(ctx), text);
+        if (route == SendGate.NOTHING) { sink.say("واتساب مش متسطب على التليفون"); return; }
+        if (route == SendGate.OPEN_CHAT) {
             // nothing to send yet: open the chat so he can type it himself
             sink.say(Wa.openChat(ctx, p.number, "") ? "فتحت شات " + p.name : "مش قادر أفتح واتساب");
             return;
         }
         // one gate: the confirmation screen names the person and the words, and only then does anything send
-        Plan plan = new Plan();
-        Action a = new Action(Action.SEND, p.number, java.util.Collections.singletonList(text));
-        plan.add(new Plan.Step(a, p.name, p.number, Actions.describe(a, p.name, p.number)));
-        PlanRun.show(ctx, plan, "");
+        PlanRun.show(ctx, SendGate.plan(p.name, p.number, text), "");
         sink.say("اتأكد من الرسالة");
     }
 
