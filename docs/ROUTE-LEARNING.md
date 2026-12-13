@@ -45,3 +45,21 @@ matched last, no match. One mismatch abandons the route instead of drifting thro
 
 Not a dependency, not a vendored file, not a port. Four shapes written here, in this codebase's own idiom, each
 with its own test when it is built.
+
+## 5. Route templates from documentation, not only from his walks
+
+His direction: routes get a second source besides his own walks — documented step sequences gathered from
+company help centres and how-to articles by the Gemini notebook, and step sequences extracted from YouTube
+tutorials.
+
+A documented flow is a **template**, not a route. It can propose the steps and the labels, which is worth a lot:
+somebody at that company already wrote down how to reach the screen. But a sentence in a help page is not evidence
+that this phone, this version of the app, in this language, has a control with that label in that place.
+
+So the rule is: **attestation is not execution.** A template is walked on the phone, step by step, and each step
+has to be verified by its own evidence before it becomes part of a route. A template that the phone cannot verify
+is discarded, not trusted, and never partially stored as if the rest were fine. And a template never acts on its
+own: the walk ends with his press, exactly like a spoken sentence does.
+
+The same applies to a tutorial: a video showing a flow in a different version, a different language, or with a
+different account type is a hypothesis about labels and order, and nothing more until the phone agrees.
