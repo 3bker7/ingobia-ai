@@ -1,11 +1,12 @@
 {
- "versionCode": 80,
- "versionName": "5.48-no-native",
+ "versionCode": 81,
+ "versionName": "5.49-no-native",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative.apk",
- "sha256": "901d83938eb53cadf25bf15ebbd972ca0b2732ae3dbce6f26e403158ca8490fc",
+ "sha256": "4f61d04e6bfb47ccc5630a3afe0791bacd76af3d5b00ac47a4bc65f9ac7bbb7c",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative-5.48.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative-5.47.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative-5.46.apk"
  ],
- "notes": "النسخة دي بتقرا الكلام اللي على الشاشة: وانت واقف على فاتورة في أي تطبيق، اضغط «اقرا الشاشة» في الإشعار (أو قول «اقرا اللي على الشاشة»)، وهي تقرا المكتوب قدامك وتفتح شاشة فيها المبلغ اللي لقيته والسطور، وأنت اللي تقبله أو تعدّله قبل ما يتحفظ. وفوق السطور بتشوف اللي قريته بالحرف عشان تحكم على الرقم من الأصل. ولو الشاشة مفيهاش مبلغ واضح بتقولك كده وماب تخترعش رقم، ولو مفيهاش كلام أصلًا بتقولك برضه. والقراءة مابتحصلش غير لما تضغط — مفيش قراءة في الخلفية لشاشة مالكش علاقة بيها."
+ "notes": "النسخة اللي من غير المحرك الأوفلاين. فيها كل حاجة إلا قراءة الصور — قارئ الصور محتاج مكتباته جوه البرنامج، والنسخة دي مفيهاش مكتبات أصلًا."
 }
