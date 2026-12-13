@@ -31,3 +31,21 @@ measurement.
 
 What could not be measured when this was written: the note says his 65 sentences did not exist in the repository.
 They do now, at `data/his-correct.tsv`, and every number above reruns in minutes.
+
+## 2. The split score gate: not needed to refuse damage, and it refuses the good splits too (14 December 2026)
+
+A proposed gate would have split a token only when the split scored better than the word he said, with a margin of
+-1.0 nats. Its author measured 6 of 6 damage cases refused and 3 of 3 legitimate splits kept. Qwen, reading the same
+proposal against a later tree, reported it refuses every split, good ones included.
+
+Run on the current tree (`SplitGateTest`, eleven assertions, no gate applied) the answer is 9 of 11, and the two
+misses say what the gate was actually for:
+
+- «قريبه من هنا» comes back unchanged. The test wants «قريب من هنا», which is the grammar-changing repair row 54c
+  now refuses on purpose. The test's expectation is older than that decision, not a defect.
+- «الفاتورةكام» comes back unchanged. That is a legitimate split lost to the floor of 50: «الفاتوره» counts 44.
+
+So the count gate at 50 plus the clitic guard already refuses every damage case in that set. The only thing a score
+gate could still buy is the recovery of glued pairs like «الفاتورةكام», and on that side the evidence is
+contradictory and the reported behaviour is that it refuses them as well. It does not ship, the floor stays at 50,
+and the one legitimate split we lose is named here rather than quietly absorbed.
