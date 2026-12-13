@@ -1727,6 +1727,10 @@ public class WhatsAppStatusService extends AccessibilityService {
         queue.add(root);
         AccessibilityNodeInfo loose = null;
         String hit = "";                    // the last node that matched, which is where the walk stopped
+        // Every node that matched becomes a candidate and the choice happens after the walk, not during it:
+        // taking the first hit made the walk order decide, and on a screen with two «إرسال» labels that is a
+        // coin toss that presses. See Match for the five rules.
+        java.util.List<Match.Node> candidates = new ArrayList<Match.Node>();
         int guard = 0;
         while (!queue.isEmpty() && guard++ < 5000) {
             AccessibilityNodeInfo n = queue.remove(0);
@@ -1734,8 +1738,13 @@ public class WhatsAppStatusService extends AccessibilityService {
             String how = strategyOf(n, texts, descs, idParts, classes);
             if (how.length() > 0) {
                 hit = how;
-                if (clickableUp(n)) { lastStrategy = hit; return n; }   // a button is worth more than a label
-                if (loose == null) loose = n;
+                boolean pressable = clickableUp(n);
+                if (!pressable && loose == null) loose = n;
+                CharSequence tx = n.getText();
+                CharSequence dc = n.getContentDescription();
+                String idn = n.getViewIdResourceName();
+                candidates.add(new Match.Node(tx == null ? "" : tx.toString(), dc == null ? "" : dc.toString(),
+                        idn == null ? "" : idn, pressable, n));
             }
             int count = n.getChildCount();
             for (int i = 0; i < count; i++) {
@@ -1743,8 +1752,31 @@ public class WhatsAppStatusService extends AccessibilityService {
                 if (ch != null) queue.add(ch);
             }
         }
+        String want = texts != null && texts.length > 0 ? texts[0]
+                : (descs != null && descs.length > 0 ? descs[0] : "");
+        Match.Pick pick = Match.pick(candidates, want);
+        if (pick.tie()) {
+            // two things could be the one he meant: a question, never a silent pick
+            lastAsk = pick.ask();
+            lastStrategy = pick.why;
+            SafeLog.add("MATCH", "TIE", pick.why);
+            return null;
+        }
+        if (pick.found()) {
+            lastStrategy = hit + " · " + pick.why;
+            return (AccessibilityNodeInfo) pick.one.tag;
+        }
         lastStrategy = hit;
         return loose;
+    }
+
+    /** The question the last match could not answer, or empty. The screen says it instead of pressing. */
+    private String lastAsk = "";
+
+    String takeAsk() {
+        String said = lastAsk;
+        lastAsk = "";
+        return said;
     }
 
     private boolean clickableUp(AccessibilityNodeInfo n) {
