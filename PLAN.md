@@ -749,7 +749,7 @@
 **الحالة:** خلص
 **السبب:** البصمة كانت بتتسجل وبتتقارن في الاختبار، لكن مفيش حاجة في التطبيق بتقارن الشاشة اللي قدامه بالبصمة قبل ما يشغّل مسار. يعني المسار ممكن يشتغل على شاشة اتغيرت وهو فاكرها هي هي ويدوس في المكان الغلط.
 **النتيجة:** المسار بقى شايل بصمة الشاشة اللي اتعلم عليها (`LocalRoute.Built.screen`)، وقبل ما يتعرض عليه `ListeningService` بياخد بصمة الشاشة اللي قدامه من `WhatsAppStatusService.screenFingerprint()` ويقارنها بالتداخل؛ لو التداخل أقل من ٠٫٧٥ مابيعرضش المسار وبيقوله «الشاشة اتغيرت عن اللي اتعلمت عليها المسار ده — مش هدوس في مكانها، خليه يتعلمه من جديد». ولو مفيش بصمة محفوظة (مسار اتعلم قبل ما البصمة تتسجل) البوابة مابتمنعوش، لأنها مابتقدرش تشهد عليه. القرار نفسه (`RouteKey.sameScreen`) متغطي باختبار؛ الفحص في `ListeningService` بيتنادى عليه قبل العرض وبيتقاس على نفس الدالة.
-**التقرير:** `src/ai/ingobia/voice/LocalRoute.java` · `src/ai/ingobia/voice/ListeningService.java` · `src/ai/ingobia/voice/RouteKey.java` · `test/LocalRouteTest.java` · كوميت `085247e` (الدليل: `test/LocalRouteTest.java`)
+**التقرير:** `src/ai/ingobia/voice/LocalRoute.java` · `src/ai/ingobia/voice/ListeningService.java` · `src/ai/ingobia/voice/RouteKey.java` · `test/LocalRouteTest.java` · كوميت `085247e` (الدليل: `test/LocalRouteTest.java`) · كوميت `00d66a9` (الدليل: `test/LocalRouteTest.java`)
 **الدليل:** اختبار — `test/LocalRouteTest.java` ٣٠ فحص، منهم إن الخطة بتحمل بصمة الشاشة اللي اتعلمت عليها، وإن نفس الشاشة بتطابق، وإن شاشة تانية مابتطابقش
 
 ---
