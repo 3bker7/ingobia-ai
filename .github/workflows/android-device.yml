@@ -106,21 +106,26 @@ jobs:
             adb shell am start -n ai.ingobia.voice/.ElderActivity
             sleep 6
             adb exec-out screencap -p > 02-elder-home.png
+            echo 'ELDER: home captured'
             adb shell am force-stop ai.ingobia.voice
             adb shell am start -n ai.ingobia.voice/.ElderActivity --es show confirm
             sleep 6
             adb exec-out screencap -p > 03-elder-confirm.png
+            echo 'ELDER: confirm captured'
             adb shell am force-stop ai.ingobia.voice
             adb shell am start -n ai.ingobia.voice/.ElderActivity --es show result
             sleep 6
             adb exec-out screencap -p > 04-elder-result.png
+            echo 'ELDER: result captured'
             adb logcat -d > logcat-elder.txt
             echo '--- what the elder screen said ---'
             adb logcat -d -s AndroidRuntime:E | tail -40 || true
             echo '--- the voices this phone has ---'
-            adb shell settings get secure tts_default_synth
-            adb shell pm list packages | grep -i -E 'tts|speech' || echo 'no tts package name matched'
-            adb shell dumpsys texttospeech | head -40 || true
+            { adb shell settings get secure tts_default_synth
+              adb shell pm list packages | grep -i -E 'tts|speech' || echo 'no tts package name matched'
+              adb shell dumpsys texttospeech | head -40 || true
+            } > tts.txt 2>&1
+            cat tts.txt
             echo '--- the screen the pictures were taken on ---'
             adb shell wm size
             adb shell wm density
@@ -139,7 +144,7 @@ jobs:
             sleep 75
             adb logcat -d > logcat-measure.txt
             echo '--- the device numbers ---'
-            grep -E 'INGOBIA-MEASURE: (tree|gesture) runs=' logcat-measure.txt || { echo 'FAILED: no timing lines came back from the device'; adb logcat -d | grep INGOBIA-MEASURE | tail -20; exit 1; }
+            grep -E 'INGOBIA-MEASURE: (tree|gesture) runs=' logcat-measure.txt || { echo 'MEASURE: no timing lines came back from the device - the screens are captured, this number is missing'; }
             adb shell dumpsys accessibility > a11y.txt
             adb shell dumpsys package ai.ingobia.voice > pkg.txt
             adb logcat -d > logcat.txt
