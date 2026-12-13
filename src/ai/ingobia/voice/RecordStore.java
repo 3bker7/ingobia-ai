@@ -51,6 +51,42 @@ public final class RecordStore {
         return out;
     }
 
+    /**
+     * Replaces one stored row with its corrected form, matched on the row itself rather than a position.
+     *
+     * The list he sees is newest first and the file is oldest first, so a position is exactly the kind of number
+     * that goes wrong between the screen and the file. The row he pressed is the row that changes, and a row that
+     * is no longer there changes nothing.
+     */
+    public static boolean replace(Context c, String oldLine, String newLine) {
+        return replace(file(c), oldLine, newLine);
+    }
+
+    /** Removes one stored row, matched the same way. False, and nothing removed, when it is not there. */
+    public static boolean drop(Context c, String line) {
+        return drop(file(c), line);
+    }
+
+    static java.io.File file(Context c) {
+        return c == null ? null : new File(c.getFilesDir(), FILE);
+    }
+
+    static boolean replace(java.io.File f, String oldLine, String newLine) {
+        return RecordFile.replace(f, oldLine, newLine);
+    }
+
+    static boolean drop(java.io.File f, String line) {
+        return RecordFile.drop(f, line);
+    }
+
+    static java.util.List<String> lines(java.io.File f) {
+        return RecordFile.lines(f);
+    }
+
+    static boolean rewrite(java.io.File f, java.util.List<String> rows) {
+        return RecordFile.rewrite(f, rows);
+    }
+
     /** One row, appended and flushed. False when it could not be written, and then nothing was written. */
     static boolean append(Context c, String row) {
         if (c == null || row == null || row.length() == 0) return false;

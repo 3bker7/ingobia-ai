@@ -76,13 +76,26 @@ public class RecordList extends Activity {
             none.setPadding(0, dp(24), 0, 0);
             col.addView(none);
         }
+        // the stored rows, so the row he presses is the row that changes: the list is newest first and the file
+        // is oldest first, so the raw line travels with the display instead of an index
+        final List<String> raw = RecordStore.read(this);
         for (int i = 0; i < recent.size(); i++) {
             Records.Line l = recent.get(i);
+            int fromEnd = raw.size() - 1 - i;
+            final String line = fromEnd >= 0 && fromEnd < raw.size() ? raw.get(fromEnd) : "";
             TextView row = new TextView(this);
             row.setText(day(l.at) + "  " + l.text() + (l.edited ? "  (اتعدّل)" : ""));
             row.setTextColor(Color.parseColor("#E8EAED"));
             row.setTextSize(19);
             row.setPadding(0, dp(9), 0, dp(9));
+            if (line.length() > 0) {
+                // one press opens the screen that corrects or removes this one row, with its own confirmation
+                row.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        startActivity(RecordEditScreen.intent(RecordList.this, line));
+                    }
+                });
+            }
             col.addView(row);
         }
 
