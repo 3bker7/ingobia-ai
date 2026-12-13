@@ -123,6 +123,28 @@ public class RecordList extends Activity {
         lpx.topMargin = dp(18);
         col.addView(exp, lpx);
 
+        // the same file, handed straight to Ingobia: no folder, no hunting. Only shown when Ingobia is on the
+        // phone and actually takes this kind of file, so a press can never end in "no app can do that".
+        if (Share.available(this)) {
+            TextView send = new TextView(this);
+            send.setText("ابعت الحركات لإنجوبيا");
+            send.setTextColor(Color.WHITE);
+            send.setTextSize(21);
+            send.setGravity(Gravity.CENTER);
+            send.setPadding(0, dp(16), 0, dp(16));
+            send.setBackground(box(Color.parseColor("#1F6F4A"), 16));
+            send.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    String said = Share.send(RecordList.this);
+                    Notice.result(said);
+                    Speak.say(RecordList.this, said);
+                }
+            });
+            LinearLayout.LayoutParams lps = new LinearLayout.LayoutParams(-1, -2);
+            lps.topMargin = dp(12);
+            col.addView(send, lps);
+        }
+
         TextView close = new TextView(this);
         close.setText("اقفل");
         close.setTextColor(Color.WHITE);

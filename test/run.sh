@@ -186,6 +186,7 @@ run LocalStepTest 4
 run LocalRouteTest 4
 run RecordEditTest 4
 run RecordExportTest 4
+run SharePathTest 4
 run BillTextTest 4
 run RecordsPathTest 4
 run ExportContractTest 4
