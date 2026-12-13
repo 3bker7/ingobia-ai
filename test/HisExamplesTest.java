@@ -27,6 +27,8 @@ public class HisExamplesTest {
     public static void main(String[] a) throws Exception {
         TextEngine e = TextEngine.load("assets/words-sorted.tsv", "assets/bigrams-sorted.tsv",
                 "assets/hot-words.tsv", "assets/hot-index.tsv");
+        // the engine as the app runs it: the lexicon-trust list is part of its configuration (see Untrusted)
+        ai.ingobia.voice.Untrusted.load(new java.io.File("assets/untrusted.tsv"));
         AppNames names = AppNames.load("assets/apps.tsv", "assets/app-ambiguous.tsv");
         List<String[]> rows = new ArrayList<String[]>();
         for (String line : Files.readAllLines(Paths.get("data/his-examples.tsv"), StandardCharsets.UTF_8)) {

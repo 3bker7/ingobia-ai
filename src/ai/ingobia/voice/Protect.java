@@ -51,18 +51,52 @@ public final class Protect {
     }
 
     /**
+     * What a message is sent to, and it can stand between the verb and the name: «ابعت واتس لمحمود».
+     *
+     * <p>This is the hole that was measured on 13 December 2026: with only the token immediately before the name
+     * examined, «ابعت واتس محمود» looked like an ordinary word and a correction was free to change it to
+     * «لمحمود», which changes who receives the message. The form was one letter; the effect was the wrong
+     * recipient, which is the class this class exists for.
+     */
+    static final String[] OBJECTS = {"واتس", "واتساب", "رساله", "مسج", "شات", "حاله", "صوره", "فيديو"};
+
+    /**
      * The token after a recipient trigger: «ابعت لمحمود» makes محمود the recipient even if the corpus has never
      * heard of him, and the engine must not turn him into a word it knows better.
+     *
+     * <p>One noun may stand between the verb and the name («ابعت واتس لمحمود»), and nothing else may: a second
+     * noun, or a verb of its own, and the look-back stops rather than reaching further and protecting a word that
+     * is not a recipient.
      */
     public static boolean recipient(int i, String[] tokens) {
         if (i <= 0 || tokens == null) return false;
+        // the preposition itself is not the recipient: «ابعت واتس ل محمود» must still be allowed to join its «ل»
+        if (trigger(TextEngine.fold(tokens[i])) || object(TextEngine.fold(tokens[i]))) return false;
         String prev = TextEngine.fold(tokens[i - 1]);
+        if (trigger(prev)) return true;
+        if (object(prev) && i >= 2) {
+            String before = TextEngine.fold(tokens[i - 2]);
+            return trigger(before);
+        }
+        return false;
+    }
+
+    /** A preposition or a verb that introduces a recipient. */
+    static boolean trigger(String folded) {
         for (int k = 0; k < TO_TRIGGERS.length; k++) {
-            if (prev.equals(TextEngine.fold(TO_TRIGGERS[k]))) return true;
+            if (folded.equals(TextEngine.fold(TO_TRIGGERS[k]))) return true;
         }
         // «ابعت لمحمود»: the ل is glued to the name, so the verb before it is the trigger
         for (int k = 0; k < TO_VERBS.length; k++) {
-            if (prev.equals(TextEngine.fold(TO_VERBS[k]))) return true;
+            if (folded.equals(TextEngine.fold(TO_VERBS[k]))) return true;
+        }
+        return false;
+    }
+
+    /** The thing a message is sent to, which may sit between the verb and the name. */
+    static boolean object(String folded) {
+        for (int k = 0; k < OBJECTS.length; k++) {
+            if (folded.equals(TextEngine.fold(OBJECTS[k]))) return true;
         }
         return false;
     }

@@ -32,6 +32,9 @@ import java.util.Set;
  */
 public final class TextEngine {
 
+    /** The lowest count a half of a split may have; see the note in split() for where 50 comes from. */
+    static final int SPLIT_FLOOR = 50;
+
     /** The count at or above which a word may generate a candidate. */
     public static final int HOT_MIN_COUNT = 20;
     /**
@@ -201,8 +204,15 @@ public final class TextEngine {
     }
 
     public String correct(String sentence) {
-        String n = IngobiaModel.norm(sentence);
-        if (n.length() == 0) return "";
+        // The mark at the end of a sentence is part of what he said, not noise. The trainer's normalisation drops
+        // it (and must: the model's feature hashes were built on that form), so it is lifted here and put back on
+        // the way out. Two things follow, both measured: a question stays a question, and a mark glued to the last
+        // word no longer makes that word unknown, which is what turned «جاي؟» into «جاي».
+        String mark = trailingMark(sentence);
+        String body = mark.length() == 0 ? sentence
+                : sentence.substring(0, sentence.length() - mark.length());
+        String n = IngobiaModel.norm(body);
+        if (n.length() == 0) return mark;
         String[] raw = n.split(" ");
         List<String> tokList = new ArrayList<String>(raw.length);
         for (int i = 0; i < raw.length; i++) {
@@ -223,7 +233,9 @@ public final class TextEngine {
                 String own = device.match(t);
                 if (own != null) { out.add(own); continue; }
             }
-            if (count(t) >= 3) { out.add(t); continue; }
+            // a word the corpus knows is left exactly as it was heard, unless the corpus only knows it because
+            // its own damage put it there (see Untrusted): then the repair path below gets its turn
+            if (count(t) >= 3 && !Untrusted.has(t)) { out.add(t); continue; }
             // an affixed form of a word it knows is a word he said, not a mishearing: recognition, no rewrite
             if (affixed(t)) { out.add(t); continue; }
             // critical tokens are never touched: the name is who gets called, the number is who gets dialled, the
@@ -252,7 +264,21 @@ public final class TextEngine {
         String res = b.toString();
         // if the engine changed nothing, he gets his sentence back exactly as it arrived: the normalised spelling
         // is for looking words up, not for editing what he said
-        return res.equals(n) ? sentence : res;
+        return (res.equals(n) ? body : res) + mark;
+    }
+
+    /** The sentence-final punctuation, as one string: «؟», «?», «!», «.» and a run of them. */
+    static String trailingMark(String sentence) {
+        if (sentence == null) return "";
+        int end = sentence.length();
+        int at = end;
+        while (at > 0) {
+            char c = sentence.charAt(at - 1);
+            if (c == '?' || c == '\u061F' || c == '!' || c == '.' || c == '\u061B' || c == '\u060C'
+                    || c == '\u2026') { at--; continue; }
+            break;
+        }
+        return at == end ? "" : sentence.substring(at, end);
     }
 
     /** Candidates come from the hot tier only, and every one of them is checked against the full lexicon. */
@@ -328,8 +354,13 @@ public final class TextEngine {
         // and never a spelling swap: حالة and حاله are the same word said the same way, and rewriting one into
         // the other changes what he sees without changing what he said
         if (fold(chosen).equals(fold(tok[at]))) return tok[at];
+        // and never a change that needs grammar: a feminine form is not turned into its masculine, and the person
+        // of the verb does not move, however much better the sentence scores afterwards (see Inflection)
+        if (Inflection.refuses(tok[at], chosen)) return tok[at];
         if (count(chosen) < MIN_REWRITE_COUNT) return tok[at];
-        if (chosenScore - baseScore < MIN_GAIN) return tok[at];
+        // the gain bar is measured on counts the corpus supplies, so it cannot be trusted for a token whose count
+        // is itself the damage (see Untrusted): for those, a common replacement is enough
+        if (chosenScore - baseScore < MIN_GAIN && !Untrusted.has(tok[at])) return tok[at];
         return chosen;
     }
 
@@ -416,7 +447,10 @@ public final class TextEngine {
         for (int i = 2; i <= t.length() - 2; i++) {
             String l = t.substring(0, i), r = t.substring(i);
             int cl = count(l), cr = count(r);
-            if (cl < 3 || cr < 3) continue;
+            // the floor is measured, not chosen: the worst damage cases are قريبه (قري 26, به 230) and تقولها
+            // (تقول 25, ها 34), and مصروف (مصر 102, وف 21) is below both. The ceiling is a legitimate split that
+            // must survive, الفاتوره at 44. So the window that refuses all of them and keeps it is 27 to 44.
+            if (cl < SPLIT_FLOOR || cr < SPLIT_FLOOR) continue;
             long score = (long) cl * (long) cr;
             if (isProclitic(l)) score *= 4;      // ال، و، ف، ب، ل، ك، وال، بال are the ones that get glued on
             if (score > best) { best = score; bestLeft = l; bestRight = r; }

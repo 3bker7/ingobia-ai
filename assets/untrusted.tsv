@@ -1,0 +1,15 @@
+# Tokens the lexicon has as words, which only exist because our own corpus damaged a real one.
+# token TAB why it is here. Loaded by Untrusted.load(); a token on this list is not treated as "known, leave it
+# alone", so the ordinary repair path gets its turn. The word keeps its count and stays in the lexicon: nothing
+# else in the engine moves. An entry belongs here only when it is a misspelling or two words run together with no
+# other reading. A word that is merely rare does not belong here: Arabic has real forms one letter apart.
+وتساب	one letter short of واتساب (1477); the corpus has it only inside its own mangled_drop rows
+واتسب	one letter short of واتساب; nothing in the shipped sets uses it
+فيسبك	one letter short of فيسبوك (713); nothing in the shipped sets uses it
+يوتوب	one letter short of يوتيوب (1860); nothing in the shipped sets uses it
+يتيوب	one letter short of يوتيوب; the corpus has it only inside its own mangled_drop rows
+واتسا	واتساب with its last letter missing; nothing in the shipped sets uses it
+واتسبا	واتساب with two letters swapped; the corpus has it only inside a mangled_swap row
+افتحفيسبوك	افتح + فيسبوك run together; nothing in the shipped sets uses it
+ابعتواتس	ابعت + واتس run together; nothing in the shipped sets uses it
+كلممحمود	كلم + محمود run together; nothing in the shipped sets uses it
