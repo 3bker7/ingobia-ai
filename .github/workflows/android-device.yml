@@ -94,6 +94,11 @@ jobs:
             adb shell am start -n ai.ingobia.voice/.Home
             sleep 8
             adb exec-out screencap -p > 01-home.png
+            # why the app is or is not on screen, captured here so a crash is explained instead of only seen
+            adb logcat -d > logcat-launch.txt
+            echo '--- a crash, if there is one ---'
+            grep -A 12 'FATAL EXCEPTION' logcat-launch.txt | head -60 || true
+            adb shell pidof ai.ingobia.voice || echo 'the app process is not running'
             # the elder screen at the size of the phone he actually has: 720 by 1560 at 282 dpi
             adb shell wm size 720x1560
             adb shell wm density 282
@@ -127,6 +132,17 @@ jobs:
             adb shell dumpsys package ai.ingobia.voice > pkg.txt
             adb logcat -d > logcat.txt
             adb shell pm list packages | grep -i whatsapp > whatsapp.txt || true
+
+      - name: Say why the app did not come up
+        if: always()
+        run: |
+          if [ -f logcat-launch.txt ]; then
+            grep -A 12 'FATAL EXCEPTION' logcat-launch.txt | head -60 | while IFS= read -r l; do
+              echo "::error title=crash::$l"
+            done
+          else
+            echo "::error title=crash::no logcat was captured at launch"
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
