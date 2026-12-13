@@ -46,18 +46,23 @@ public final class BillText {
     /** The printed total in piastres, or 0 when the paper does not print one. */
     static long amount(String body) {
         String[] lines = body.split("\n");
+        boolean sawTotal = false;
         for (int i = 0; i < lines.length; i++) {
             String line = lines[i];
             for (int t = 0; t < TOTALS.length; t++) {
                 if (line.toLowerCase().indexOf(TOTALS[t].toLowerCase()) >= 0) {
-                    long v = numberIn(line);
+                    sawTotal = true;
+                    long v = totalOn(line);
                     if (v > 0) return v;
                 }
             }
         }
+        // the paper names a total and prints no number next to it: that is a total with no amount, and the
+        // largest other number on the page (a hotline, an account) is not a substitute for it
+        if (sawTotal) return 0;
         // no total word anywhere: the largest number that cannot be a date, a phone number or an account
         long best = 0;
-        String[] words = body.split("[\\s,;]+");
+        String[] words = body.split("[\\s;]+");
         for (int i = 0; i < words.length; i++) {
             String w = words[i];
             if (w.indexOf('/') >= 0 || w.indexOf('-') >= 0) continue;   // a date is not an amount
@@ -66,6 +71,33 @@ public final class BillText {
             if (v > best) best = v;
         }
         return best;
+    }
+
+    /**
+     * The amount printed on a line that names a total, or 0 when that line carries no amount at all.
+     *
+     * The amount is the number that comes after the total word - «الإجمالي 240.50» - because that is where a bill
+     * prints it. Anything before it is not the total: a hotline («للاستفسار 19777») is a number the paper prints
+     * before the total, and taking it would save a bill a hundred times its price. A date is not an amount either,
+     * and a line that has only a date after the total word has no total on it at all.
+     */
+    static long totalOn(String line) {
+        String[] words = line.split("[\\s;]+");
+        int at = -1;
+        for (int i = 0; i < words.length && at < 0; i++) {
+            for (int t = 0; t < TOTALS.length; t++) {
+                if (words[i].toLowerCase().indexOf(TOTALS[t].toLowerCase()) >= 0) { at = i; break; }
+            }
+        }
+        if (at < 0) return 0;
+        for (int i = at; i < words.length; i++) {
+            String w = words[i];
+            if (w.indexOf('/') >= 0 || w.indexOf('-') >= 0) continue;   // a date is not an amount
+            if (digitsIn(w) > 6) continue;                              // a phone number or an account
+            long v = numberIn(w);
+            if (v > 0) return v;
+        }
+        return 0;
     }
 
     /** The biller in his words: the first name the paper uses that he has a word for, else its first line. */

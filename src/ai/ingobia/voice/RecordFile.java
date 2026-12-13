@@ -20,6 +20,19 @@ public final class RecordFile {
 
     private RecordFile() { }
 
+    /**
+     * One record as one stored line.
+     *
+     * The row is tab-separated fields, so a tab inside it is the field separator and must not be touched here: the
+     * fields were already made tab-free where they were built. Only a line break is removed, because a stored
+     * record is one line. This used to flatten tabs to spaces as well, which turned every saved row into one
+     * unreadable field - nothing that was saved could be read back.
+     */
+    public static String oneLine(String row) {
+        if (row == null) return "";
+        return row.replace("\r", " ").replace("\n", " ");
+    }
+
     /** Every row in the file, oldest first, or null when it cannot be read. */
     public static List<String> lines(File f) {
         if (f == null || !f.isFile()) return null;

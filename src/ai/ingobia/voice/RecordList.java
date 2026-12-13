@@ -78,11 +78,10 @@ public class RecordList extends Activity {
         }
         // the stored rows, so the row he presses is the row that changes: the list is newest first and the file
         // is oldest first, so the raw line travels with the display instead of an index
-        final List<String> raw = RecordStore.read(this);
         for (int i = 0; i < recent.size(); i++) {
             Records.Line l = recent.get(i);
-            int fromEnd = raw.size() - 1 - i;
-            final String line = fromEnd >= 0 && fromEnd < raw.size() ? raw.get(fromEnd) : "";
+            // the row's own stored line travels with it: a line the reader skipped does not shift the rows below it
+            final String line = l.raw;
             TextView row = new TextView(this);
             row.setText(day(l.at) + "  " + l.text() + (l.edited ? "  (اتعدّل)" : ""));
             row.setTextColor(Color.parseColor("#E8EAED"));

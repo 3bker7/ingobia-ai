@@ -64,6 +64,16 @@ public class BillTextTest {
         ok("an English total is read", en != null && en.lines.get(0).piastres == 124000);
         ok("and the biller is still his word", en != null && en.lines.get(0).category.equals("كهربا"));
 
+        // --- a date or a long digit run on the total line is not a total
+        Records.Plan before = BillText.plan("فاتورة كهربا\nالإجمالي المستحق قبل 25/12/2026\n", NOW);
+        ok("a date on the total line is not the amount", before != null && before.lines.get(0).piastres == 0);
+        Records.Plan hotline = BillText.plan("للاستفسار 19777 الإجمالي 240.50\n", NOW);
+        ok("a hotline number on the total line is not the amount", hotline != null && hotline.lines.get(0).piastres == 24050);
+        Records.Plan both = BillText.plan("للاستفسار 19777 الإجمالي\n", NOW);
+        ok("and when the line has only those, there is no amount", both != null && both.lines.get(0).piastres == 0);
+        Records.Plan comma = BillText.plan("فاتورة كهربا\n1,240.50\n", NOW);
+        ok("a comma is a thousands separator, not a lost digit", comma != null && comma.lines.get(0).piastres == 124050);
+
         System.out.println("BillTextTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

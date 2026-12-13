@@ -38,5 +38,26 @@ public final class RecordEdit {
         return new Out("", "همسح " + old.text() + " من السجل، ومش هينفع أرجّعها؟", true);
     }
 
+    /**
+     * What he typed in the amount box, in piastres, or -1 when it is not an amount.
+     *
+     * The box is filled with the record's own amount, and a fractional one is printed with the separator he reads
+     * («٢٥٫٥٠»). Reading it back with a digits-only rule turned 25.50 into 255.00, so the engine's own parser is
+     * used, and its -1 is the refusal.
+     */
+    public static long amount(String typed) {
+        if (typed == null) return -1;
+        StringBuilder kept = new StringBuilder();
+        String ar = "٠١٢٣٤٥٦٧٨٩";
+        for (int i = 0; i < typed.length(); i++) {
+            char c = typed.charAt(i);
+            int a = ar.indexOf(c);
+            if (c >= '0' && c <= '9') kept.append(c);
+            else if (a >= 0) kept.append((char) ('0' + a));
+            else if (c == '.' || c == '٫' || c == ',' || c == ' ') kept.append(c);
+        }
+        return Records.amount(kept.toString());
+    }
+
     private static Out no(String why) { return new Out("", why, false); }
 }

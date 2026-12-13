@@ -129,18 +129,10 @@ public class RecordEditScreen extends Activity {
         return t;
     }
 
-    /** The amount as he typed it: digits only, in his numerals or ours, and nothing invented when it is empty. */
+    /** The amount as he typed it, read by the engine's own parser, so a fractional amount is not multiplied. */
     static long piastres(String typed) {
-        if (typed == null) return 0;
-        StringBuilder digits = new StringBuilder();
-        for (int i = 0; i < typed.length(); i++) {
-            char ch = typed.charAt(i);
-            int ar = "٠١٢٣٤٥٦٧٨٩".indexOf(ch);
-            if (ar >= 0) digits.append((char) ('0' + ar));
-            else if (ch >= '0' && ch <= '9') digits.append(ch);
-        }
-        if (digits.length() == 0 || digits.length() > 7) return 0;
-        try { return Long.parseLong(digits.toString()) * 100L; } catch (Throwable t) { return 0; }
+        long v = RecordEdit.amount(typed);
+        return v < 0 ? 0 : v;
     }
 
     private void confirmChange() {

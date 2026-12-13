@@ -124,6 +124,15 @@ public class RecordEditTest {
         ok("and the file is still two rows", lines(f).size() == 2);
         ok("an empty file is not a crash", !replace(file(new ArrayList<String>()), a, b));
 
+        // --- the amount he types is read by the engine's parser, so a fractional amount is not multiplied by 100
+        ok("a whole amount he types is read", RecordEdit.amount("25") == 2500);
+        ok("his numerals too", RecordEdit.amount("٢٥") == 2500);
+        ok("a fractional amount keeps its piastres", RecordEdit.amount("٢٥٫٥٠") == 2550);
+        ok("with a dot as well", RecordEdit.amount("25.50") == 2550);
+        ok("and the text the box is filled with round trips", RecordEdit.amount("٢٥٫٥٠") == 2550);
+        ok("nothing typed is a refusal", RecordEdit.amount("") == -1);
+        ok("letters are a refusal", RecordEdit.amount("مبلغ") == -1);
+
         System.out.println("RecordEditTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

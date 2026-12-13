@@ -42,7 +42,9 @@ public final class Normalize {
             if (c == 0x0649) { sb.append('ي'); continue; }               // alef maqsura
             // punctuation is not part of a word. «ممكن تكلم محمود؟» and «ممكن تكلم محمود» are one
             // sentence, and a glued question mark used to hide the last word from matching entirely.
-            if (isPunct(c)) continue;
+            // a decimal point between two digits is part of the number, not punctuation: «25.50» used to
+            // become «2550», which is the same sentence read as a hundred times the money
+            if (isPunct(c) && !(c == '.' && decimalPoint(s, i))) continue;
             sb.append(c);
         }
         String[] words = sb.toString().trim().split("\\s+");
@@ -53,6 +55,13 @@ public final class Normalize {
             out.append(alias(words[i]));
         }
         return out.toString();
+    }
+
+    /** Whether the dot at {@code i} sits between two digits, which makes it part of the amount. */
+    static boolean decimalPoint(String s, int i) {
+        if (i <= 0 || i + 1 >= s.length()) return false;
+        char before = s.charAt(i - 1), after = s.charAt(i + 1);
+        return before >= '0' && before <= '9' && after >= '0' && after <= '9';
     }
 
     static boolean isPunct(char c) {

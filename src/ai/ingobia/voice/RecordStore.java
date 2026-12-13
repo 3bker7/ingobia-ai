@@ -120,7 +120,7 @@ public final class RecordStore {
             File f = new File(c.getFilesDir(), FILE);
             out = new FileOutputStream(f, true);
             OutputStreamWriter w = new OutputStreamWriter(out, StandardCharsets.UTF_8);
-            w.write(row.replace('\n', ' ').replace('\t', ' ').replace('\\', '/'));
+            w.write(RecordFile.oneLine(row));
             w.write('\n');
             w.flush();
             return true;

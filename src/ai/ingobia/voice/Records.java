@@ -46,8 +46,27 @@ public final class Records {
         /** When it was saved, in millis, or 0 when that is not known (a row written before this column). */
         public final long at;
 
+        /**
+         * The stored line this record came from, exactly as the store holds it.
+         *
+         * The list shows records and the store holds lines, and a line the reader could not parse is not shown - so
+         * a position in the list is not a position in the file. The line travels with the record, and the row he
+         * presses is the row that changes.
+         */
+        public final String raw;
+
         public Line(String kind, long piastres, String category, String when) {
             this(kind, piastres, category, when, false, 0);
+        }
+
+        public Line(String kind, long piastres, String category, String when, boolean edited, long at, String raw) {
+            this.kind = kind;
+            this.piastres = piastres;
+            this.category = category == null ? "" : category;
+            this.when = when == null ? "" : when;
+            this.edited = edited;
+            this.at = at;
+            this.raw = raw == null ? "" : raw;
         }
 
         public Line(String kind, long piastres, String category, String when, boolean edited) {
@@ -55,12 +74,7 @@ public final class Records {
         }
 
         public Line(String kind, long piastres, String category, String when, boolean edited, long at) {
-            this.kind = kind;
-            this.piastres = piastres;
-            this.category = category == null ? "" : category;
-            this.when = when == null ? "" : when;
-            this.edited = edited;
-            this.at = at;
+            this(kind, piastres, category, when, edited, at, "");
         }
 
         /** A line is sure when it has both things a record needs: an amount and a word for what it was. */
@@ -201,7 +215,7 @@ public final class Records {
                 if (f.length > 6) {
                     try { at = Long.parseLong(f[6]); } catch (Throwable ignored) { }
                 }
-                l.lines.add(new Line(f[0], amount, f[2], f[3], "1".equals(f[4]), at));
+                l.lines.add(new Line(f[0], amount, f[2], f[3], "1".equals(f[4]), at, rows.get(i)));
             }
             return l;
         }
