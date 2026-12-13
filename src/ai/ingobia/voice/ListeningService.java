@@ -516,6 +516,36 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 // money is read before any intent, because a sentence about money is a list of records and
                 // not a command: «انا دفعت 20 مواصلات 26 أكل 40 شحن» must never become a calculation, and
                 // nothing about it is saved until he presses on the screen that shows every line.
+                // rung one of the bill ladder: the words are already on the screen, so nothing is downloaded and
+                // nothing is photographed. It only ever runs because he asked for it, and it opens the same
+                // confirmation screen as a spoken sentence: the amount is his to accept or correct.
+                if (ScreenText.asks(heardText)) {
+                    WhatsAppStatusService svc = WhatsAppStatusService.instance();
+                    Screen sc = svc == null ? null : Live.read(svc, WhatsAppStatusService.lastFrontPkg());
+                    ReadScreen.Result rr = ReadScreen.read(sc, System.currentTimeMillis());
+                    if (rr.ok()) {
+                        try {
+                            Intent i = ConfirmRecords.intent(ListeningService.this, rr.plan,
+                                    java.util.UUID.randomUUID().toString());
+                            i.putExtra(ConfirmRecords.EXTRA_READ, rr.text);
+                            startActivity(i);
+                        } catch (Throwable ignored) { }
+                        setNote(rr.plan.headline());
+                        Notice.waiting();
+                        Speak.say(ListeningService.this, rr.plan.headline());
+                        Trail.add(ListeningService.this, "قراءة الشاشة: " + rr.plan.lines.size() + " سطر");
+                        SafeLog.add("SCREEN", "READ", rr.plan.lines.size() + "LINES");
+                    } else {
+                        setNote(rr.reason);
+                        Notice.result(rr.reason);
+                        Speak.say(ListeningService.this, rr.reason);
+                        Trail.add(ListeningService.this, "قراءة الشاشة: " + rr.reason);
+                        SafeLog.add("SCREEN", "EMPTY", "0LINES");
+                    }
+                    busy = false;
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                    return;
+                }
                 if (Records.reads(heardText)) {
                     String told = Records.Ledger.of(RecordStore.read(ListeningService.this)).say();
                     try {

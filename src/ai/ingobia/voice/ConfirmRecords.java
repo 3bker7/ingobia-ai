@@ -31,6 +31,8 @@ public class ConfirmRecords extends Activity {
 
     public static final String EXTRA_ID = "id";
     public static final String EXTRA_PLAN = "plan";
+    /** What was read off the screen, word for word, when that is where the plan came from. */
+    public static final String EXTRA_READ = "read_text";
 
     /** The caller's way in, the same shape as ConfirmAssist's: a service starts an activity with extras. */
     public static Intent intent(android.content.Context c, Records.Plan plan, String id) {
@@ -81,6 +83,19 @@ public class ConfirmRecords extends Activity {
         title.setTextSize(22);
         title.setGravity(Gravity.CENTER);
         outer.addView(title);
+
+        /* اللي اتقري من الشاشة بيتعرض قبل السطور: هو اللي بيحكم على الرقم اللي تحت، ومن غير ما يشوفه
+           مايقدرش يعرف إذا كان المبلغ صح ولا الرقم اللي جنبه. */
+        String read = getIntent() == null ? "" : getIntent().getStringExtra(EXTRA_READ);
+        if (read != null && read.length() > 0) {
+            TextView from = new TextView(this);
+            from.setText("اللي قريته من الشاشة: " + ReadScreen.preview(read, 4, 40));
+            from.setTextColor(Color.parseColor("#B8BEC6"));
+            from.setTextSize(14);
+            from.setGravity(Gravity.CENTER);
+            from.setPadding(0, dp(10), 0, dp(6));
+            outer.addView(from);
+        }
 
         LinearLayout rows = new LinearLayout(this);
         rows.setOrientation(LinearLayout.VERTICAL);
