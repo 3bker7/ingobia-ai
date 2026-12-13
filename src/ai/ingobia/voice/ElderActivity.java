@@ -31,6 +31,7 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
     private LinearLayout col;
     private TextView title;
     private TextView line;
+    private TextView note;
     private TextView primary;
     private TextView secondary;
 
@@ -58,12 +59,14 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
 
         title = text(34, Color.WHITE, true);
         line = text(28, Color.parseColor("#D8E4EE"), false);
+        note = text(20, Color.parseColor("#A9BCCB"), false);
         primary = button("#1F6F43");
         secondary = button("#3A4A57");
 
         col.addView(title);
         col.addView(space(24));
         col.addView(line);
+        col.addView(note);
         col.addView(space(40));
         col.addView(primary);
         col.addView(space(16));
@@ -105,6 +108,16 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
         if (s == null) return;
         title.setText(s.title);
         line.setText(s.line);
+        note.setText(s.note);
+        note.setVisibility(s.note.length() > 0 ? View.VISIBLE : View.GONE);
+        // tapping the sentence itself says it again: hearing it back is the whole point of the confirmation, and
+        // it must not cost him saying the sentence a second time
+        line.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                String said = elder.heard();
+                if (said.length() > 0) Speak.say(ElderActivity.this, said);
+            }
+        });
         line.setTextSize(s.textSp - 2);
         primary.setText(s.primary);
         primary.setTextSize(s.textSp);
@@ -125,6 +138,13 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
 
     /** The one place a press goes: no screen has a button that does something else. */
     private void press(int state, boolean yes) {
+        if (state == Elder.LISTENING) {
+            Intent stop = new Intent(this, ListeningService.class);
+            stop.setAction(ListeningService.ACTION_STOP);
+            try { startService(stop); } catch (Throwable ignored) { }
+            show(elder.cancelled());
+            return;
+        }
         if (state == Elder.HOME) {
             startListening();
             return;

@@ -1,5 +1,6 @@
 import ai.ingobia.voice.Dict;
 import ai.ingobia.voice.FirstRun;
+import ai.ingobia.voice.PackRules;
 
 import java.util.List;
 
@@ -75,12 +76,15 @@ public class FirstRunTest {
         ok("a phone with the pack already there says nothing either",
                 FirstRun.packBlock(ai.ingobia.voice.Speech.PACK_UNKNOWN, true, false) == FirstRun.PACK_NONE);
         String pack = FirstRun.packLine(ai.ingobia.voice.Speech.PACK_UNKNOWN, false);
-        ok("the block says how big it is", has(pack, "30.7"));
+        ok("the block says how big it really is", has(pack, PackRules.MB_LINE));
+        ok("and what it takes on the phone", has(pack, PackRules.ON_PHONE_LINE));
+        ok("and the free space it needs while it installs", has(pack, PackRules.NEEDS_FREE_LINE));
         ok("that it is one time", has(pack, "مرة واحدة"));
         ok("and what changes after it", has(pack, "من غير نت"));
         ok("the block is empty when it must not show",
                 FirstRun.packLine(ai.ingobia.voice.Speech.PACK_MISSING, false).length() == 0);
-        ok("and the headline carries the size too", has(FirstRun.PACK_TITLE, "30.7"));
+        ok("and the headline carries the size too", has(FirstRun.PACK_TITLE, PackRules.MB_LINE));
+        ok("the number is not the whisper model's size", !has(pack, "30.7") && !has(FirstRun.PACK_TITLE, "30.7"));
 
         System.out.println("FirstRunTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

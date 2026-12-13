@@ -71,10 +71,31 @@ public final class ElderTest {
         ok("the minimum text is readable at arm's length", Elder.MIN_TEXT_SP >= 22);
         ok("the minimum button is bigger than a fingertip", Elder.MIN_BUTTON_DP >= 64);
 
-        // --- listening is a screen of its own and it does not invent a command
+        // --- listening: one fixed line, and one visible control that only cancels
         Elder.Screen l = e.listening();
+        ok("listening is its own state", l.state == Elder.LISTENING);
         ok("listening says it is listening", l.line.length() > 0);
-        ok("listening has no button to press by accident", l.primary.length() == 0);
+        ok("listening leaves one control on screen", l.buttons() == 1 && "إلغاء".equals(l.primary));
+        ok("the cancel does not claim to do anything else", l.secondary.length() == 0);
+
+        // --- heard but unsure is not the same words as heard nothing
+        Elder.Screen u = e.unsure();
+        ok("unsure has its own words", u.line.indexOf("مش متأكد") >= 0);
+        ok("and they are not the words for hearing nothing", u.line.indexOf("ماسمعتش") < 0);
+        ok("unsure offers one way to try again", u.buttons() == 1);
+
+        // --- his sentence is kept whole up to what fits on the screen
+        Elder e2 = new Elder();
+        StringBuilder longOne = new StringBuilder("ابعت رسالة لمحمود ");
+        while (longOne.length() <= Elder.SHOWN_CHARS + 10) longOne.append("وقوله ");
+        String full = longOne.toString().trim();
+        Elder.Screen cut = e2.confirm(full);
+        ok("a long sentence is not shortened quietly", cut.note.length() > 0);
+        ok("the cut is visible in the line", cut.line.endsWith("…"));
+        ok("what is spoken is still the whole sentence", full.equals(cut.spoken));
+        ok("and what runs is still the whole sentence", full.equals(new Elder().confirm(full).spoken));
+        Elder.Screen fits = new Elder().confirm("كلم محمود");
+        ok("a short sentence is shown whole with no note", fits.note.length() == 0);
 
         System.out.println("ElderTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) {

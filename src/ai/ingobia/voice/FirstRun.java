@@ -58,7 +58,7 @@ public final class FirstRun {
      * What the first-run card says about the pack. A phone too old to report an on-device Arabic
      * recogniser (Speech.PACK_UNKNOWN) is the one state where the app cannot say it hears Arabic offline,
      * and the pack is the only certain way there. The download comes first only when the engine in this
-     * app can actually load: offering 30.7 MB to a phone that cannot run it spends his data on nothing.
+     * app can actually load: offering the download to a phone that cannot run it spends his data on nothing.
      */
     public static int packBlock(int speechKind, boolean packReady, boolean engineFits) {
         if (packReady) return PACK_NONE;
@@ -72,7 +72,7 @@ public final class FirstRun {
     }
 
     /** The headline of that block, size included, because the size is the question he will ask. */
-    public static final String PACK_TITLE = "نزّل حزمة العربي — 30.7 ميجا";
+    public static final String PACK_TITLE = "نزّل حزمة العربي — " + PackRules.MB_LINE;
 
     /** How big, that it is one time, and what changes after it. Empty when the block must not show. */
     public static String packLine(int speechKind, boolean packReady) {
@@ -82,8 +82,12 @@ public final class FirstRun {
     /** The same, for a caller that knows whether this phone's engine can load the pack at all. */
     public static String packLine(int speechKind, boolean packReady, boolean engineFits) {
         if (!packFirst(speechKind, packReady, engineFits)) return "";
-        return "30.7 ميجا، مرة واحدة بس، وبتفضل مع تحديثات البرنامج. بعدها البرنامج بيسمعك من غير نت،"
-                + " والفهم بيشتغل ونت مقفول — من غيرها السماع على تليفونك مش مضمون.";
+        // the measured numbers, because the first sentence he reads must not be wrong: the parts are 104.4 MB,
+        // they take 302 MB on the phone once unpacked, and the install needs about 510 MB free while it runs
+        return "بتنزّل " + PackRules.MB_LINE + " مرة واحدة بس، وبتاخد " + PackRules.ON_PHONE_LINE
+                + " على تليفونك بعد ما تتفك، ومحتاجة حوالي " + PackRules.NEEDS_FREE_LINE
+                + " فاضية وقت التنزيل. بعد كده البرنامج بيسمعك من غير نت، والفهم بيشتغل ونت مقفول —"
+                + " ومن غيرها السماع على تليفونك مش مضمون.";
     }
 
     /** The one thing that must be done before anything else works, or "" when it is done. */

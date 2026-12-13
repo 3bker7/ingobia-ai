@@ -5,7 +5,7 @@ package ai.ingobia.voice;
  *
  * The native libraries are built for both ARM ABIs that Android phones of this age use: arm64-v8a and
  * armeabi-v7a. A phone that matches either one can run the offline engine, and a phone that matches neither
- * (an x86 emulator, for instance) cannot, which is worth knowing before offering a 30.7 MB download.
+ * (an x86 emulator, for instance) cannot, which is worth knowing before offering the Arabic pack.
  */
 public final class Abi {
 

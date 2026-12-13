@@ -551,14 +551,16 @@ public class Home extends Activity implements VoiceEngine.Listener {
     private void showDownload() {
         long have = Pack.sizeOnDisk(this);
         boolean partial = have > 0;
-        setStatus(partial ? ("نزّل " + (have / 1048576) + " من 30.7 ميجا — هيكمّل")
-                : "الحزمة 30.7 ميجا — مرة واحدة بس");
+        // the same measured figure the first-run card carries, counted in decimal megabytes so the number on
+        // screen and the number of bytes on disk are the same number
+        setStatus(partial ? ("نزّل " + (have / 1000000) + " من " + PackRules.MB_LINE + " — هيكمّل")
+                : "الحزمة " + PackRules.MB_LINE + " — مرة واحدة بس");
         if (action != null) {
             action.setText(partial ? "كمّل" : "نزّل");
             action.setVisibility(View.VISIBLE);
         }
         if (stop != null) stop.setVisibility(View.GONE);
-        Speak.say(this, "الحزمة تلاتين ميجا، مرة واحدة بس");
+        Speak.say(this, "الحزمة مية وأربعة ميجا، مرة واحدة بس");
     }
 
     /** One button, one job: fetch the pack, say the progress, then hand the microphone back. */
@@ -581,7 +583,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
                         final double speed = (done / 1048576.0) / secs;
                         runOnUiThread(new Runnable() {
                             public void run() {
-                                setStatus("بنزّل " + pct + "% — " + (done / 1048576) + " من 30.7 ميجا — "
+                                setStatus("بنزّل " + pct + "% — " + (done / 1000000) + " من " + PackRules.MB_LINE + " — "
                                         + String.format("%.1f", speed) + " ميجا/ث");
                             }
                         });

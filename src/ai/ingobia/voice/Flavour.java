@@ -7,7 +7,7 @@ import android.content.Context;
  *
  * Two builds are published from the same source: the real one, which carries the offline engine's native
  * libraries, and the no-native flavour, which carries none and hears through the phone's own recogniser. The
- * flavour must not offer the 30.7 MB pack, because there is no engine in it to load the pack: the download would
+ * flavour must not offer the Arabic pack, because there is no engine in it to load the pack: the download would
  * spend his data and change nothing. Asking the installed APK whether it has a native library directory is the
  * only answer that cannot go stale.
  */

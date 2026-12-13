@@ -14,8 +14,16 @@ package ai.ingobia.voice;
 public final class Elder {
 
     public static final int HOME = 0;
-    public static final int CONFIRM = 1;
-    public static final int RESULT = 2;
+    public static final int LISTENING = 1;
+    public static final int CONFIRM = 2;
+    public static final int RESULT = 3;
+
+    /**
+     * How much of his sentence is shown in full. Three lines at 24sp is about sixty characters on his phone, and
+     * his rule is that the words he confirms are the words that get sent - so the sentence is never shortened
+     * quietly: past this it is cut where he can see the cut, and the note says it was cut.
+     */
+    public static final int SHOWN_CHARS = 60;
 
     /** The smallest text that may appear on this screen, in scaled pixels. */
     public static final int MIN_TEXT_SP = 22;
@@ -36,9 +44,16 @@ public final class Elder {
         public final String spoken;
         public final int textSp;
         public final int buttonDp;
+        /** A second line that says something about the sentence itself, such as that it was cut. */
+        public final String note;
 
         public Screen(int state, String title, String line, String primary, String secondary, String spoken,
                int textSp, int buttonDp) {
+            this(state, title, line, primary, secondary, spoken, textSp, buttonDp, "");
+        }
+
+        public Screen(int state, String title, String line, String primary, String secondary, String spoken,
+               int textSp, int buttonDp, String note) {
             this.state = state;
             this.title = title == null ? "" : title;
             this.line = line == null ? "" : line;
@@ -47,6 +62,7 @@ public final class Elder {
             this.spoken = spoken == null ? "" : spoken;
             this.textSp = textSp;
             this.buttonDp = buttonDp;
+            this.note = note == null ? "" : note;
         }
 
         public int buttons() { return (primary.length() > 0 ? 1 : 0) + (secondary.length() > 0 ? 1 : 0); }
@@ -64,7 +80,15 @@ public final class Elder {
 
     /** He pressed the button and is speaking; the screen says it is listening and nothing else moves. */
     public Screen listening() {
-        return new Screen(HOME, "إنجوبيا", "سامعك… اتكلم عادي", "", "", "", 26, MIN_BUTTON_DP);
+        state = LISTENING;
+        return new Screen(LISTENING, "إنجوبيا", "سامعك… اتكلم عادي", "إلغاء", "", "", 26, MIN_BUTTON_DP);
+    }
+
+    /** Heard something, but not well enough to trust it: its own words, not the same as hearing nothing. */
+    public Screen unsure() {
+        state = HOME;
+        heard = "";
+        return new Screen(HOME, "إنجوبيا", "مش متأكد إني فهمت — قولها تاني", "اتكلم", "", "مش متأكد إني فهمت", 26, MIN_BUTTON_DP);
     }
 
     /**
@@ -77,7 +101,14 @@ public final class Elder {
             return new Screen(HOME, "إنجوبيا", "ماسمعتش حاجة — اضغط الزرار واتكلم تاني", "اتكلم", "", "ماسمعتش حاجة", 26, MIN_BUTTON_DP);
         }
         state = CONFIRM;
-        return new Screen(CONFIRM, "فهمت كده", heard, "أيوه", "لأ", heard, 26, MIN_BUTTON_DP);
+        if (heard.length() <= SHOWN_CHARS) {
+            return new Screen(CONFIRM, "فهمت كده", heard, "أيوه", "لأ", heard, 26, MIN_BUTTON_DP);
+        }
+        // past what fits, the cut is visible and the note says so; the whole sentence is still what is spoken and
+        // what runs when he says yes
+        String shown = heard.substring(0, SHOWN_CHARS).trim() + "…";
+        return new Screen(CONFIRM, "فهمت كده", shown, "أيوه", "لأ", heard, 26, MIN_BUTTON_DP,
+                "الجملة أطول من اللي بيبان — دي أولها، واللي هيتنفذ هو الجملة كلها زي ما قلتها");
     }
 
     /** He said no: nothing runs, and he is back where he started with one sentence. */

@@ -117,6 +117,10 @@ jobs:
             adb logcat -d > logcat-elder.txt
             echo '--- what the elder screen said ---'
             adb logcat -d -s AndroidRuntime:E | tail -40 || true
+            echo '--- the voices this phone has ---'
+            adb shell settings get secure tts_default_synth
+            adb shell pm list packages | grep -i -E 'tts|speech' || echo 'no tts package name matched'
+            adb shell dumpsys texttospeech | head -40 || true
             echo '--- the screen the pictures were taken on ---'
             adb shell wm size
             adb shell wm density

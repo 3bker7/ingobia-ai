@@ -15,6 +15,41 @@ public final class Speak {
 
     private Speak() { }
 
+    /** True once the phone was asked and had no Arabic voice at all: the screen must say so, not stay silent. */
+    private static boolean noArabic;
+
+    /**
+     * Picks the voice: Egyptian Arabic first, then any Arabic voice the phone has, and nothing else. Returns false
+     * when there is no Arabic voice at all, which is the case the screen has to say out loud instead of going quiet.
+     */
+    private static boolean chooseVoice() {
+        if (tts == null) return false;
+        int r = tts.setLanguage(new Locale("ar", "EG"));
+        if (r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED) return true;
+        r = tts.setLanguage(new Locale("ar"));
+        if (r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED) return true;
+        // any installed Arabic voice, whatever region it names
+        try {
+            for (Locale l : Locale.getAvailableLocales()) {
+                if (!"ar".equals(l.getLanguage())) continue;
+                int q = tts.setLanguage(l);
+                if (q != TextToSpeech.LANG_MISSING_DATA && q != TextToSpeech.LANG_NOT_SUPPORTED) return true;
+            }
+        } catch (Throwable ignored) { }
+        return false;
+    }
+
+    /** Whether this phone has an Arabic voice at all. False also when it has not been asked yet and cannot. */
+    public static boolean hasArabic(Context c) {
+        init(c);
+        if (ready) return true;
+        if (broken && noArabic) return false;
+        return ready;
+    }
+
+    /** What to put on a screen when the phone cannot speak Arabic: a sentence, not silence. */
+    public static final String NO_VOICE_LINE = "التليفون ده مالوش صوت عربي — الكلام مكتوب قدامك، ولو عايز تسمعه زوّد صوت عربي من إعدادات التليفون";
+
     private static void init(Context c) {
         if (tts != null || broken) return;
         try {
@@ -22,14 +57,15 @@ public final class Speak {
                 public void onInit(int status) {
                     if (status != TextToSpeech.SUCCESS) { broken = true; return; }
                     try {
-                        int r = tts.setLanguage(new Locale("ar"));
-                        if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
-                            int r2 = tts.setLanguage(new Locale("ar", "EG"));
-                            if (r2 == TextToSpeech.LANG_MISSING_DATA || r2 == TextToSpeech.LANG_NOT_SUPPORTED) {
-                                broken = true;
-                                return;
-                            }
+                        // he speaks Egyptian Arabic, so the Egyptian voice is asked for first and MSA is the
+                        // fallback, not the other way round. A slower rate is set because the default reads a
+                        // short sentence too fast to follow for someone who is not a fast reader.
+                        if (!chooseVoice()) {
+                            broken = true;
+                            noArabic = true;
+                            return;
                         }
+                        try { tts.setSpeechRate(0.8f); } catch (Throwable ignored) { }
                         ready = true;
                         tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
                             public void onStart(String id) { SpeechGate.beginSpeaking(); }

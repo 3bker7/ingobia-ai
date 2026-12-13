@@ -103,4 +103,13 @@ public final class PackRules {
 
     /** One retry after running out of memory, then a plain message. Never a loop. */
     public static boolean shouldRetryAfterMemory(int attemptsSoFar) { return attemptsSoFar < 1; }
+
+    /** The download as it is written on the card: the measured parts, rounded down, never the wish. */
+    public static final String MB_LINE = "١٠٤ ميجا";
+
+    /** What it occupies on the phone after it is unpacked, in the same words. */
+    public static final String ON_PHONE_LINE = "٣٠٢ ميجا";
+
+    /** Free space the install needs while it is happening: the parts, the unpack, and room to move. */
+    public static final String NEEDS_FREE_LINE = "٥١٠ ميجا";
 }
