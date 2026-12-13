@@ -54,6 +54,13 @@ public final class AskRule {
             "عن", "علي", "على", "في", "مع", "لي", "ل", "من", "عشان", "علشان"));
     private static final Set<String> DEVICE_WORD = new HashSet<String>();
     private static final Set<String> APPS = new HashSet<String>();
+    /** Bare tool names that are a complete request on their own, added with change 3. */
+    private static final Set<String> TOOL_NOUNS = new HashSet<String>(Arrays.asList(
+            "التليفون", "تليفون", "الموبايل", "موبايل", "الفلاش", "فلاش", "العداد", "عداد", "كام",
+            "ملاحظه", "ملاحظاتي", "ملاحظات", "الحاسبه", "حاسبه",
+            "رساله", "رسالة", "موعد", "الكالندر", "كالندر", "التقويم",
+            // the app's own English command words: the app accepts them as commands, so the rule must not ask
+            "open", "launch", "send", "text", "find", "ring", "dial"));
     private static final Set<String> SECS = new HashSet<String>();
 
     private static boolean loaded;
@@ -108,17 +115,29 @@ public final class AskRule {
                 VERB_INTENT.put(b[0], b[1]);
             }
         }
-        // change 4: the English command words the app itself accepts, so they are classified rather than
-        // questioned.
-        if (level >= 4) {
-            String[][] english = {{"open", "OPEN"}, {"launch", "OPEN"}, {"send", "SEND"}, {"text", "SEND"},
-                {"find", "SEARCH"}, {"ring", "CALL"}, {"dial", "CALL"}};
-            for (String[] e : english) {
-                if (!VERB_INTENT.containsKey(e[0])) {
-                    VERB_INTENT.put(e[0], e[1]);
+        // change 2, the other half: the pronoun-suffixed forms of the call and send verbs, built the same way the
+        // present-tense forms are. «تكلمهم» and «اقوله» said who; a table without them reads the sentence as having
+        // no verb at all and asks a question the sentence already answered.
+        if (level >= 2) {
+            List<String[]> suffixed = new ArrayList<String[]>();
+            for (Map.Entry<String, String> e : VERB_INTENT.entrySet()) {
+                String intent = e.getValue();
+                if (!"CALL".equals(intent) && !"SEND".equals(intent)) {
+                    continue;
+                }
+                for (String suffix : new String[] {"ه", "ها", "هم", "ني", "ك", "يني", "يها"}) {
+                    suffixed.add(new String[] {e.getKey() + suffix, intent});
+                }
+            }
+            for (String[] s : suffixed) {
+                if (!VERB_INTENT.containsKey(s[0])) {
+                    VERB_INTENT.put(s[0], s[1]);
                 }
             }
         }
+        // change 4: the English command words the app itself accepts. They are complete commands in the app's own
+        // taught list, so they go in the complete-on-its-own set rather than the verb table: a verb would make the
+        // rule ask for an object the app does not need from him.
         NEEDS.put("CALL", new String[][] {{"target"}});
         NEEDS.put("SEND", new String[][] {{"target"}});
         NEEDS.put("OPEN", new String[][] {{"target"}});
@@ -352,6 +371,15 @@ public final class AskRule {
         // change 3: a named recipient counts even when it is the only thing there: «رسالة لمحمود».
         if (level >= 3 && have.contains(MESSAGE) && have.contains(CONTENT)) {
             return false;
+        }
+        // change 3, the other half: the bare tool names the app itself answers to. «التليفون» و«العداد» و«كام»
+        // are complete requests; asking about them is a question where the app has a defined action.
+        if (level >= 3) {
+            for (String t2 : toks) {
+                if (TOOL_NOUNS.contains(t2)) {
+                    return false;
+                }
+            }
         }
         return true;
     }

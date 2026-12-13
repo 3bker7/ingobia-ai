@@ -203,7 +203,7 @@ run WriteAheadSendTest 6
 run TapOnceTest 6
 run TaughtPhrasesTest 8
 run MatchTest 6
-run AskRuleTest 8
+run AskRuleTest 34
 run CodeAskTest 4
 run AppResolveTest 4
 run RoleWordsTest 4

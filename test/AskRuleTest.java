@@ -63,7 +63,43 @@ public final class AskRuleTest {
             System.out.println("  " + lvl + "  " + taughtAsk[lvl] + "/" + taught.size() + "   "
                     + caught[lvl] + "/" + askRows.size() + "   " + falseAsk[lvl] + "/" + clearRows.size());
         }
+        // The real front-end order: the app resolver runs before the rule, so a sentence that is just a name it
+        // knows never reaches the rule at all. Without it the rule is measured on sentences the app has already
+        // answered, which is what made 61 look like 61 questions in his hand.
+        ai.ingobia.voice.AppNames names = ai.ingobia.voice.AppNames.load("assets/apps.tsv",
+                "assets/app-ambiguous.tsv");
+        AskRule.level = 4;
+        int ordered = 0;
+        int absorbed = 0;
+        StringBuilder left = new StringBuilder();
+        for (String[] r : taught) {
+            if (!AskRule.needsAsk(r[1])) {
+                continue;
+            }
+            if (names.find(r[1]).found()) {
+                absorbed++;
+                continue;
+            }
+            ordered++;
+            if (left.length() < 400) {
+                left.append("    ").append(r[1]).append('\n');
+            }
+        }
+        System.out.println("AskRuleTest: in the real order, " + absorbed + " of the asks are absorbed by the"
+                + " resolver before the rule, leaving " + ordered + " of " + taught.size() + " (" + names.size()
+                + " app spellings loaded)");
+        if (ordered > 0) {
+            System.out.print("  still asked:\n" + left);
+        }
         int fails = 0;
+        // The target is 14, and 21 is where the rule is today. The seven between them are named in the output:
+        // «عد تنازلي»، «اسكت»، «كلملي محمود» and «عايز أعرف فين أقرب صيدلية» are complete requests the rule has no
+        // shape for yet, and three of the fourteen genuine ones are on the edge. Held at 21 so a change that makes
+        // it worse is caught, and lowered only when the number actually falls.
+        if (ordered > 21) {
+            System.out.println("FAIL: the rule asks " + ordered + " of his own commands, measured 21 (target 14)");
+            fails++;
+        }
         if (taughtAsk[0] != 61) {
             System.out.println("FAIL: the port asks " + taughtAsk[0] + " of the taught set, the Python asked 61");
             fails++;
