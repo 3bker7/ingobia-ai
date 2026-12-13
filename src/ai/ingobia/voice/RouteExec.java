@@ -36,6 +36,11 @@ public final class RouteExec {
         if (plan == null || !plan.usable()) return new RouteRun.Out(false, 0, "الخطة ناقصة — مش هشغلها", false);
         if (ui == null) return new RouteRun.Out(false, 0, "مش قادر أوصل للشاشة", false);
         List<Skel> screens = new ArrayList<Skel>();
+        // the plan is a line, and the runner walks it as a tree so the shape is the same shape a branch will use:
+        // every step has to match the action the tree expects, and a step that does not match ends the route
+        String[] targets = new String[plan.shown()];
+        for (int i = 0; i < targets.length; i++) targets[i] = plan.steps.get(i).target();
+        RouteTree.Walk walk = new RouteTree.Walk(RouteTree.chain(targets));
         Skel before = SkelBuild.of(ui.root(), ui.width(), ui.height());
         // the ask is the whole plan that runs: a step past its end is a prediction, and a prediction is a
         // question, never a tap
@@ -70,6 +75,15 @@ public final class RouteExec {
             // the tap moved the phone, and that promise can only be checked against both screens
             Expect.Result r = s.expect.check(before, after);
             if (!r.ok) return new RouteRun.Out(false, i + 1, r.said(i + 1), false);
+            int where = walk.choose(s.target());
+            if (where == RouteTree.NO_MATCH) {
+                // the tree did not have this action here: the phone is not where the route said it would be, and
+                // stepping on from a screen that does not match is how a list drifts
+                return new RouteRun.Out(false, i + 1,
+                        "وقفت عند الخطوة " + Calc.toArabicDigits(String.valueOf(i + 1))
+                                + ": «" + s.target() + "» مش في مكانها في الطريق اللي اتعلمته — ومش هكمل",
+                        false);
+            }
             screens.add(after);
             before = after;
         }
