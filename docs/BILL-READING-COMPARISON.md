@@ -24,12 +24,30 @@ actually read, with the numbers that were checked and the ones that were not.
   far inside the 200 MB ceiling, and the engine can be an optional download he chooses rather than something
   bundled.
 
+## Measured, 13 December 2026
+
+Tesseract 4.00 with the `ara` model, on a receipt rendered from Arabic text (Noto Naskh Arabic, 34 px, white
+background), read on this machine:
+
+| What was on the image | What came out |
+| --- | --- |
+| Arabic words | read correctly, line for line: «شركة الكهرباء - فاتورة استهلاك», «اسم العميل: أحمد نصر», «الإجمالي ... جنيه» |
+| Western digits (25/12/2026, 320, 240.50, 19777) | read correctly, with the fast model |
+| the same page, rotated 1.5°, blurred, JPEG q55 (a stand-in for a photo) | words still legible, one slip («أسم»), Western digits still correct |
+| Arabic-Indic digits (٢٥/١٢/٢٠٢٦, ٣٢٠, ٢٤٠٫٥٠, ١٩٧٧٧) | **wrong**: ٢٤٠٫٥٠ came out as `٠١٠,60`, the date as `0/١1/9١77` |
+| the same, with the `best` model (12,603,724 bytes) | still wrong: `1400٠` for ٢٤٠٫٥٠ |
+| the same, digits-only whitelist and a cropped total line | still wrong |
+
+So: Arabic words and Western digits are read; **Arabic-Indic numerals are not**, by either model or by any
+whitelist pass tried. That is a measured limitation, not a suspicion.
+
 ## The gaps, named
 
-1. **Arabic-Indic digits through Tesseract**: not measured. This is the number that decides whether the route
-   works at all for Egyptian receipts, and it needs real receipts, not a benchmark image.
-2. **Accuracy on a photographed receipt**: not measured. Printed bills with a clean layout are the easy case;
-   a crumpled thermal receipt is the hard one, and the ladder's rung 3 exists because of it.
+1. **Arabic-Indic digits through Tesseract**: measured, and it fails (see the table above). A bill printed in
+   Arabic-Indic numerals will therefore usually end at rung 3, with the amount from him. Nothing is guessed from
+   a garbled number.
+2. **Accuracy on a photographed receipt**: only approximated, with a rotated, blurred JPEG of a rendered page.
+   A real crumpled thermal receipt is harder and is not measured; the ladder's rung 3 exists because of it.
 3. **Wrapper size per ABI**: not measured. `tess-two` and `Tesseract4Android` differ; whichever is chosen, the
    per-ABI number goes in this table before it ships.
 4. **Speed on his phone**: unmeasured; no device run yet (row 49).
