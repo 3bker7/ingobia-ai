@@ -107,11 +107,11 @@ jobs:
             sleep 6
             adb exec-out screencap -p > 02-elder-home.png
             adb shell am force-stop ai.ingobia.voice
-            adb shell am start -n ai.ingobia.voice/.ElderActivity --es show confirm --es text "اتصل بمحمود"
+            adb shell am start -n ai.ingobia.voice/.ElderActivity --es show confirm
             sleep 6
             adb exec-out screencap -p > 03-elder-confirm.png
             adb shell am force-stop ai.ingobia.voice
-            adb shell am start -n ai.ingobia.voice/.ElderActivity --es show result --es text "بعتت الرسالة لمحمود"
+            adb shell am start -n ai.ingobia.voice/.ElderActivity --es show result
             sleep 6
             adb exec-out screencap -p > 04-elder-result.png
             adb logcat -d > logcat-elder.txt
@@ -124,7 +124,9 @@ jobs:
             echo '--- the screen the pictures were taken on ---'
             adb shell wm size
             adb shell wm density
-            adb shell dumpsys activity activities | grep -q 'ai.ingobia.voice/.ElderActivity' || { echo 'FAILED: the elder screen did not open'; exit 1; }
+            echo '--- the elder screen opening, from the device log ---'
+            grep 'Displayed ai.ingobia.voice/.ElderActivity' logcat-elder.txt | tail -3
+            grep -q 'Displayed ai.ingobia.voice/.ElderActivity' logcat-elder.txt || { echo 'FAILED: the elder screen never displayed'; exit 1; }
             # it must come up, or this job fails loudly: a green run with no app on screen is worse than a red one
             echo '--- the app in front ---'
             adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true

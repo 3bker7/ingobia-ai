@@ -37,6 +37,9 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
 
     private static final int REQ_MIC = 71;
 
+    /** The button as it is drawn: bigger than the minimum the rules allow, because the pictures asked for it. */
+    private static final int BUTTON_DP = 88;
+
     /** Opens straight onto one screen with a sample sentence, for the device run that photographs the three screens. */
     public static final String EXTRA_SHOW = "show";
     public static final String EXTRA_TEXT = "text";
@@ -53,8 +56,8 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
         ElderFeed.attach(this);
         col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setGravity(Gravity.CENTER_HORIZONTAL);
-        col.setPadding(dp(24), dp(40), dp(24), dp(24));
+        col.setGravity(Gravity.CENTER);
+        col.setPadding(dp(24), dp(24), dp(24), dp(24));
         col.setBackgroundColor(Color.parseColor("#101820"));
 
         title = text(34, Color.WHITE, true);
@@ -210,7 +213,7 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
         bg.setColor(Color.parseColor(color));
         bg.setCornerRadius(dp(18));
         t.setBackground(bg);
-        t.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(Elder.MIN_BUTTON_DP)));
+        t.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(BUTTON_DP)));
         return t;
     }
 
