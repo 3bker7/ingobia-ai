@@ -61,6 +61,19 @@ disagree. The XML is not the restriction because the explorer has to be able to 
 value set in code overrides the XML anyway; a second list in the XML would be a second source of truth that
 could silently disagree with the first.
 
+**`QUERY_ALL_PACKAGES`: kept, and why.** On Android 11+ an app sees only itself unless it asks for this, so
+without it «افتح واتساب» has nothing to resolve against: the launcher list, the app-name dictionary and the
+route planner all read it (`AppIndex.java`, `Apps.java`, `AppIds.java`). What it grants is the list of package
+names and the labels and icons the system shows for them. It does not grant the contents of any app: no message,
+file, contact, photo or screen of another app is readable through it, and this app has no call that reads any
+(`SecScanTest` fails if a declared permission has no code using it, and `PermsTest` holds the permission
+checks). The abuse case is a different one: an app holding it could build a list of what he has installed and
+send it somewhere. That is why the answer is that nothing in that path opens a socket: the list is read on the
+phone, kept in the app's own storage, and the network is reached only by the update check and the lookup he
+switches on himself, neither of which sends the app list. Decided 13 December 2026 on his word «مش تسال كتير
+اعنل الافضل والادق»: it stays, because a voice command that cannot name an app is not a feature. If it is ever
+removed, every spoken app name stops resolving, and that trade is written here so it is not rediscovered as a bug.
+
 **Why another app cannot abuse these.** The permission is held by this app; no other app can borrow it, and
 nothing in this app exposes a way to ask for it. The three exported components are the two receivers and the
 accessibility service: `BootReceiver` listens for `BOOT_COMPLETED` and `MY_PACKAGE_REPLACED`, and
