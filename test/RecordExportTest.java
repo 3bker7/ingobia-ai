@@ -28,7 +28,38 @@ public class RecordExportTest {
     }
 
     public static void main(String[] args) {
+
+
         long at = 1765584000000L;
+        // --- where the file goes: the phone's Downloads from Android 10, the app folder below it
+        ok("Android 9 keeps the app folder", RecordExport.whereFor(28) == RecordExport.Where.APP_FOLDER);
+        ok("Android 10 goes to the phone's Downloads", RecordExport.whereFor(29) == RecordExport.Where.DOWNLOADS);
+        ok("Android 13 goes to the phone's Downloads", RecordExport.whereFor(33) == RecordExport.Where.DOWNLOADS);
+        ok("Android 14 goes to the phone's Downloads", RecordExport.whereFor(34) == RecordExport.Where.DOWNLOADS);
+        ok("his phone (Android 9) never asks for a storage permission",
+                RecordExport.whereFor(28) != RecordExport.Where.DOWNLOADS);
+
+        // --- what actually gets written: the bytes the Downloads route hands the phone are the document itself,
+        // --- read back and counted, not a string this test made up
+        java.util.List<String> exportRows = new ArrayList<String>();
+        exportRows.add(row("EXPENSE", 2000, "مواصلات", "", false, "انا دفعت 20 مواصلات", at));
+        exportRows.add(row("BILL", 24050, "كهربا", "الشهر ده", false, "فاتورة كهربا", at));
+        exportRows.add("سطر مكسور");
+        java.io.ByteArrayOutputStream sink = new java.io.ByteArrayOutputStream();
+        int written = -1;
+        try { written = RecordExport.write(sink, exportRows, at); } catch (Exception e) { }
+        String doc = new String(sink.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+        ok("the writer produced bytes", written > 0);
+        ok("what it wrote is the document, byte for byte", doc.equals(RecordExport.toJson(exportRows, at)));
+        ok("the two readable rows are in it", doc.contains("\"count\":2"));
+        ok("the row that cannot be read is counted, not invented", doc.contains("\"skipped\":1"));
+        ok("the file says where it came from", doc.contains("\"from\":\"ingobia-ai\""));
+        ok("the version an importer checks is in it", doc.contains("\"version\":" + RecordExport.VERSION));
+        ok("an amount is in piastres, not pounds", doc.contains("\"amount_piastres\":24050"));
+        ok("what he said is in it word for word", doc.contains("انا دفعت 20 مواصلات"));
+        ok("the bytes reported are the bytes written", written == sink.toByteArray().length);
+        ok("a file name is dated the way he reads dates",
+                RecordExport.fileName(at).equals("ingobia-ai-records-20251213.json"));
 
         // --- a record carries the section it belongs to, and an old row gets the same one as a new row
         RecordRow movement = RecordRow.parse(row("EXPENSE", 2000, "مواصلات", "", false, "انا دفعت 20 مواصلات", at));

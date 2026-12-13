@@ -64,6 +64,36 @@ public final class RecordExport {
                 + ",\n  \"records\":[" + items + "\n  ]\n}\n";
     }
 
+    /**
+     * Where the file goes, decided by what the phone lets this app do without asking him for a permission.
+     *
+     * From Android 10 the public Downloads collection takes this app's own files with no permission at all, and
+     * the document picker can see them, so that is where it goes. Below that, writing to the public Downloads
+     * folder needs a storage permission this app does not ask for, and the app's own external folder is still
+     * reachable from the phone's file manager, so the file stays there. The rule is a function of the phone's
+     * version alone, so it can be checked without a phone.
+     */
+    public enum Where { DOWNLOADS, APP_FOLDER }
+
+    /** The first Android version whose Downloads collection takes this app's files with no permission. */
+    public static final int DOWNLOADS_FROM_SDK = 29;
+
+    public static Where whereFor(int sdkInt) {
+        return sdkInt >= DOWNLOADS_FROM_SDK ? Where.DOWNLOADS : Where.APP_FOLDER;
+    }
+
+    /**
+     * The one place the document's bytes are produced, so both routes write exactly the same thing: the
+     * Downloads entry and the app folder differ in where they point, never in what he gets. Returns the number
+     * of bytes written.
+     */
+    public static int write(java.io.OutputStream out, List<String> rows, long now) throws java.io.IOException {
+        byte[] bytes = toJson(rows, now).getBytes("UTF-8");
+        out.write(bytes);
+        out.flush();
+        return bytes.length;
+    }
+
     /** A stable id for one record: its own content, hashed, so the same row exports to the same id twice. */
     static String id(String raw) {
         long h = 0xcbf29ce484222325L;

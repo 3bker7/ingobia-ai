@@ -88,25 +88,86 @@ public final class RecordStore {
     }
 
     /**
-     * Writes the document and returns the file, or null when it could not be written.
+     * Where a written export ended up, so the screen can tell him the truth about where to look.
      *
-     * It lands in the app's own external folder, which is the one place this app may write without asking him for
-     * anything. Where Ingobia looks for a file it imports is Ingobia's own decision, so the folder both apps can
-     * see is part of the import work, not of this one.
+     * `uri` is set when the file went into the phone's Downloads collection (Android 10 and later), `file` when
+     * it went into the app's own folder (Android 9 and below). `inDownloads` is what the sentence he hears is
+     * built from.
      */
-    public static java.io.File export(android.content.Context c, long now) {
+    public static final class Export {
+        public final String name;
+        public final android.net.Uri uri;
+        public final File file;
+        public final boolean inDownloads;
+
+        Export(String name, android.net.Uri uri, File file, boolean inDownloads) {
+            this.name = name;
+            this.uri = uri;
+            this.file = file;
+            this.inDownloads = inDownloads;
+        }
+    }
+
+    /**
+     * Writes the document where he can actually reach it, and says where that was.
+     *
+     * Android 10 and later: the phone's own Downloads collection, through MediaStore, which needs no permission
+     * and is the folder the document picker opens by default. That is the difference that matters: the app's
+     * own folder sits under Android/data, which the picker cannot open from Android 11 on, so an export written
+     * there looked like a broken import on any newer phone. Android 9 and below: the app's external folder,
+     * which is still reachable there and needs no permission either.
+     *
+     * Nothing is invented on failure: a null result means nothing was written.
+     */
+    public static Export export(android.content.Context c, long now) {
         if (c == null) return null;
-        java.io.File dir = c.getExternalFilesDir("exports");
+        String name = RecordExport.fileName(now);
+        java.util.List<String> rows = read(c);
+        if (RecordExport.whereFor(android.os.Build.VERSION.SDK_INT) == RecordExport.Where.DOWNLOADS) {
+            Export viaStore = exportToDownloads(c, name, rows, now);
+            if (viaStore != null) return viaStore;
+        }
+        return exportToAppFolder(c, name, rows, now);
+    }
+
+    /** The public Downloads collection: no permission, and the picker sees it. Null when it could not be written. */
+    private static Export exportToDownloads(android.content.Context c, String name,
+                                            java.util.List<String> rows, long now) {
+        android.net.Uri uri = null;
+        try {
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+            v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
+            v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
+            uri = c.getContentResolver().insert(
+                    android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+            if (uri == null) return null;
+            java.io.OutputStream out = c.getContentResolver().openOutputStream(uri);
+            if (out == null) { c.getContentResolver().delete(uri, null, null); return null; }
+            try {
+                RecordExport.write(out, rows, now);
+            } finally { out.close(); }
+            return new Export(name, uri, null, true);
+        } catch (Throwable t) {
+            if (uri != null) { try { c.getContentResolver().delete(uri, null, null); } catch (Throwable ignored) { } }
+            return null;
+        }
+    }
+
+    /** The app's own external folder, for the phones where that is still reachable from the file manager. */
+    private static Export exportToAppFolder(android.content.Context c, String name,
+                                            java.util.List<String> rows, long now) {
+        File dir = c.getExternalFilesDir("exports");
         if (dir == null) dir = c.getFilesDir();
         if (dir == null) return null;
         try {
             if (!dir.isDirectory() && !dir.mkdirs()) return null;
-            java.io.File f = new java.io.File(dir, RecordExport.fileName(now));
+            File f = new File(dir, name);
             java.io.FileOutputStream out = new java.io.FileOutputStream(f, false);
             try {
-                out.write(RecordExport.toJson(read(c), now).getBytes("UTF-8"));
+                RecordExport.write(out, rows, now);
             } finally { out.close(); }
-            return f;
+            return new Export(name, null, f, false);
         } catch (Throwable t) {
             return null;
         }

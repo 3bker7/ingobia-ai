@@ -109,10 +109,12 @@ public class RecordList extends Activity {
         exp.setBackground(box(Color.parseColor("#2E4A63"), 16));
         exp.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                java.io.File f = RecordStore.export(RecordList.this, System.currentTimeMillis());
+                RecordStore.Export f = RecordStore.export(RecordList.this, System.currentTimeMillis());
                 String said = f == null
                         ? "الملف ماتكتبش"
-                        : "كتبت الملف: " + f.getName() + " — هتلاقيه في مجلد التطبيق";
+                        : f.inDownloads
+                          ? "كتبت الملف: " + f.name + " — هتلاقيه في التنزيلات"
+                          : "كتبت الملف: " + f.name + " — هتلاقيه في مجلد التطبيق";
                 Notice.result(said);
                 Speak.say(RecordList.this, said);
             }
