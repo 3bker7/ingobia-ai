@@ -1,7 +1,7 @@
 {
- "versionCode": 77,
- "versionName": "5.45-no-native",
+ "versionCode": 78,
+ "versionName": "5.46-no-native",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative.apk",
- "sha256": "ff8fa4b73f2bac0d37f04719aefead7c219e8b2f899fbefec476347b0dcec1bd",
+ "sha256": "ac712b00d78f98ee4459ed8427eea83d13b9c528eae625cfbdb54b6e06d29bab",
  "note": "نسخة من غير المحرك الأوفلاين: بتسمع بمحرك التليفون نفسه. مافيهاش سماع أوفلاين."
 }
