@@ -23,6 +23,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     public static final String ACTION_START = "ai.ingobia.voice.START";
     public static final String ACTION_STOP = "ai.ingobia.voice.STOP";
+    /** The button in the notification: read the screen in front of him, without him saying a word. */
+    public static final String ACTION_READ = "ai.ingobia.voice.READ";
 
     private static final String CHANNEL = "ingobia_listening";
     private static final int NOTE_ID = 42;
@@ -111,6 +113,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             stopSelf();
             return START_NOT_STICKY;
         }
+        if (intent != null && ACTION_READ.equals(intent.getAction())) {
+            /* the same read the voice phrase does, so there is one path and not two. He presses this while the
+               bill is the app in front; by the time our screen opens, the reading has already happened. */
+            setKeep(this, true);
+            readScreenAndConfirm();
+            return START_STICKY;
+        }
         setKeep(this, true);
         if (!VoiceEngine.whisperUsable(this) && !Apps.localEngineActive(this)) {
             lastLine = "محتاج الحزمة";
@@ -120,6 +129,37 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         runningFlag = true;
         listen();
         return START_STICKY;
+    }
+
+    /**
+     * Reads the screen in front of him and opens the confirmation screen with what it read.
+     *
+     * Both ways in land here: the phrase he says and the button in the notification. The reading happens before
+     * our own screen opens, so what is read is the screen he was looking at, and it is only ever run because he
+     * asked for it. Nothing is saved here: the confirmation screen is his to accept or correct.
+     */
+    private void readScreenAndConfirm() {
+        WhatsAppStatusService svc = WhatsAppStatusService.instance();
+        Screen sc = svc == null ? null : Live.read(svc, WhatsAppStatusService.lastFrontPkg());
+        ReadScreen.Result rr = ReadScreen.read(sc, System.currentTimeMillis());
+        if (rr.ok()) {
+            try {
+                Intent i = ConfirmRecords.intent(this, rr.plan, java.util.UUID.randomUUID().toString());
+                i.putExtra(ConfirmRecords.EXTRA_READ, rr.text);
+                startActivity(i);
+            } catch (Throwable ignored) { }
+            setNote(rr.plan.headline());
+            Notice.waiting();
+            Speak.say(this, rr.plan.headline());
+            Trail.add(this, "قراءة الشاشة: " + rr.plan.lines.size() + " سطر");
+            SafeLog.add("SCREEN", "READ", rr.plan.lines.size() + "LINES");
+        } else {
+            setNote(rr.reason);
+            Notice.result(rr.reason);
+            Speak.say(this, rr.reason);
+            Trail.add(this, "قراءة الشاشة: " + rr.reason);
+            SafeLog.add("SCREEN", "EMPTY", "0LINES");
+        }
     }
 
     @Override public void onDestroy() {
@@ -520,28 +560,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 // nothing is photographed. It only ever runs because he asked for it, and it opens the same
                 // confirmation screen as a spoken sentence: the amount is his to accept or correct.
                 if (ScreenText.asks(heardText)) {
-                    WhatsAppStatusService svc = WhatsAppStatusService.instance();
-                    Screen sc = svc == null ? null : Live.read(svc, WhatsAppStatusService.lastFrontPkg());
-                    ReadScreen.Result rr = ReadScreen.read(sc, System.currentTimeMillis());
-                    if (rr.ok()) {
-                        try {
-                            Intent i = ConfirmRecords.intent(ListeningService.this, rr.plan,
-                                    java.util.UUID.randomUUID().toString());
-                            i.putExtra(ConfirmRecords.EXTRA_READ, rr.text);
-                            startActivity(i);
-                        } catch (Throwable ignored) { }
-                        setNote(rr.plan.headline());
-                        Notice.waiting();
-                        Speak.say(ListeningService.this, rr.plan.headline());
-                        Trail.add(ListeningService.this, "قراءة الشاشة: " + rr.plan.lines.size() + " سطر");
-                        SafeLog.add("SCREEN", "READ", rr.plan.lines.size() + "LINES");
-                    } else {
-                        setNote(rr.reason);
-                        Notice.result(rr.reason);
-                        Speak.say(ListeningService.this, rr.reason);
-                        Trail.add(ListeningService.this, "قراءة الشاشة: " + rr.reason);
-                        SafeLog.add("SCREEN", "EMPTY", "0LINES");
-                    }
+                    readScreenAndConfirm();
                     busy = false;
                     scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
@@ -1486,11 +1505,17 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         } else {
             b = new Notification.Builder(this);
         }
+        Intent read = new Intent(this, ListeningService.class);
+        read.setAction(ACTION_READ);
+        PendingIntent readPi = PendingIntent.getService(this, 3, read,
+                Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE : PendingIntent.FLAG_UPDATE_CURRENT);
+
         b.setContentTitle("إنجوبيا AI — بسمع")
                 .setContentText(line)
                 .setSmallIcon(R.drawable.mic)
                 .setContentIntent(pi)
                 .setOngoing(true)
+                .addAction(new Notification.Action.Builder(null, "اقرا الشاشة", readPi).build())
                 .addAction(new Notification.Action.Builder(null, "وقف", stopPi).build());
         return b.build();
     }

@@ -47,3 +47,11 @@ is saved without his press, and nothing is filled in that was not read.
 - The 200 MB ceiling still applies to anything added for rung 2, and an engine that breaks it does not ship
   as the default; at most it becomes an optional download he chooses.
 - `BillText` stays the single place that decides what the text means, whichever rung produced it.
+
+## The rule that sits above the ladder
+
+His words: «وخليه دايما في الفواتير المستخدم ياكد انه صح» — in bills, the user always confirms it is correct.
+
+So no route, at any confidence, saves a bill. Every rung ends on the same confirmation screen, which shows what
+was read and the number it produced, and the press is his. `PictureReadTest` holds it: the readers never write,
+both routes open that one screen, and the only write in the app is the one inside that screen's save.

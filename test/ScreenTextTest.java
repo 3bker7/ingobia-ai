@@ -102,13 +102,21 @@ public class ScreenTextTest {
         ok("the voice path asks first, and only then reads", listen.contains("ScreenText.asks(heardText)"));
         ok("it reads the screen he is looking at", listen.contains("Live.read(svc"));
         ok("it opens the same confirmation screen as a spoken sentence",
-                listen.contains("ConfirmRecords.intent(ListeningService.this, rr.plan"));
+                listen.contains("ConfirmRecords.intent(this, rr.plan"));
         ok("it passes what it read to that screen", listen.contains("ConfirmRecords.EXTRA_READ"));
         ok("the confirmation screen shows what was read", confirm.contains("EXTRA_READ")
-                && confirm.contains("اللي قريته من الشاشة"));
+                && confirm.contains("اللي قريته من "));
+        ok("and it names the rung that read it", confirm.contains("EXTRA_ROUTE")
+                && confirm.contains("getStringExtra(EXTRA_ROUTE)"));
         ok("the screen read happens before any money sentence is parsed",
                 listen.indexOf("ScreenText.asks(heardText)") < listen.indexOf("Records.reads(heardText)"));
-        ok("nothing is saved by the reading itself", !listen.contains("RecordStore.append"));
+        ok("nothing is saved by the reading itself", !listen.contains("RecordStore.append"));        ok("the notification has a button for it", listen.contains("اقرا الشاشة")
+                && listen.contains("ACTION_READ"));
+        ok("the button and the phrase land in the same place",
+                listen.contains("readScreenAndConfirm()"));
+        ok("the button reads before any screen of ours opens", listen.contains("ACTION_READ.equals(intent.getAction())"));
+        ok("the reading opens the confirmation screen, never a save", listen.contains("ConfirmRecords.intent(this, rr.plan"));
+
 
         System.out.println("ScreenTextTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

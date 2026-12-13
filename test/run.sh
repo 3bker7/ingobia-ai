@@ -189,6 +189,7 @@ run RecordExportTest 4
 run SharePathTest 4
 run ScreenTextTest 4
 run PictureReadTest 4
+bash test/picture-e2e.sh
 run BillTextTest 4
 run RecordsPathTest 4
 run ExportContractTest 4

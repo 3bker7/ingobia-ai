@@ -34,6 +34,37 @@ public class RecordList extends Activity {
         return i;
     }
 
+    private static final int REQ_PICTURE = 41;
+
+    /**
+     * A picture he picked: read it, decide with `PictureRead`, and open the confirmation screen with the route
+     * that produced it. Nothing is saved here, and a picture the engine cannot trust says so and asks him.
+     */
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_PICTURE || res != RESULT_OK || data == null || data.getData() == null) return;
+        String said;
+        try {
+            android.graphics.Bitmap bmp = android.graphics.ImageDecoder.decodeBitmap(
+                    android.graphics.ImageDecoder.createSource(getContentResolver(), data.getData()));
+            String text = TessRead.text(this, bmp);
+            PictureRead.Result rr = PictureRead.read(text, System.currentTimeMillis());
+            if (rr.ok()) {
+                Intent i = ConfirmRecords.intent(this, rr.plan, java.util.UUID.randomUUID().toString());
+                i.putExtra(ConfirmRecords.EXTRA_READ, rr.text);
+                i.putExtra(ConfirmRecords.EXTRA_ROUTE, rr.route);
+                startActivity(i);
+                said = rr.plan.headline();
+            } else {
+                said = rr.reason;
+            }
+        } catch (Throwable t) {
+            said = PictureRead.NOTHING;
+        }
+        Notice.result(said);
+        Speak.say(this, said);
+    }
+
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
 
     private GradientDrawable box(int color, int radius) {
@@ -97,6 +128,37 @@ public class RecordList extends Activity {
             }
             col.addView(row);
         }
+
+        // rung two of the bill ladder: a picture. The engine is a download he chooses, so the button says what
+        // it will do when the engine is not there instead of failing silently.
+        TextView pic = new TextView(this);
+        pic.setText("اقرا صورة فاتورة");
+        pic.setTextColor(Color.WHITE);
+        pic.setTextSize(21);
+        pic.setGravity(Gravity.CENTER);
+        pic.setPadding(0, dp(16), 0, dp(16));
+        pic.setBackground(box(Color.parseColor("#2E4A63"), 16));
+        pic.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (!TessRead.ready(RecordList.this)) {
+                    String said = PictureRead.NO_ENGINE;
+                    Notice.result(said);
+                    Speak.say(RecordList.this, said);
+                    return;
+                }
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("image/*");
+                    startActivityForResult(i, REQ_PICTURE);
+                } catch (Throwable t) {
+                    Notice.result("مش قادر أفتح الصور");
+                }
+            }
+        });
+        LinearLayout.LayoutParams lpp = new LinearLayout.LayoutParams(-1, -2);
+        lpp.topMargin = dp(12);
+        col.addView(pic, lpp);
 
         // the handover file: the records as one document Ingobia can be handed, in the shape its import will
         // read. Where that import looks is the other app's decision, so this only says where the file is.

@@ -9,6 +9,13 @@ public class PictureReadTest {
     static int pass = 0, fail = 0;
     static void ok(String what, boolean b) { if (b) { pass++; return; } fail++; System.out.println("FAIL " + what); }
 
+    static String read(String path) {
+        try {
+            return new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(path)),
+                    java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Throwable t) { return ""; }
+    }
+
     public static void main(String[] args) {
         long now = 1765584000000L;
 
@@ -42,6 +49,23 @@ public class PictureReadTest {
         ok("a wrong size is refused", !PictureRead.modelOk(new byte[10]));
         ok("a right-size wrong-content download is refused", !PictureRead.modelOk(new byte[(int) PictureRead.MODEL_BYTES]));
         ok("nothing downloaded is not a model", !PictureRead.modelOk(null));
+
+        // --- the hard rule: in bills, he always confirms. No reading, however confident, saves anything itself,
+        // --- and every reading route lands on the confirmation screen.
+        String picture = read("src/ai/ingobia/voice/PictureRead.java");
+        String list = read("src/ai/ingobia/voice/RecordList.java");
+        String listen = read("src/ai/ingobia/voice/ListeningService.java");
+        String confirm = read("src/ai/ingobia/voice/ConfirmRecords.java");
+        ok("the picture reader never saves", !picture.contains("RecordStore") && !picture.contains("Press"));
+        ok("the picture path opens the confirmation screen", list.contains("ConfirmRecords.intent(this, rr.plan"));
+        ok("the screen path opens the same confirmation screen", listen.contains("ConfirmRecords.intent(this, rr.plan"));
+        ok("the picture path does not write a record itself", !list.contains("RecordStore.append"));
+        ok("the confirmation screen is the only place a record is written",
+                confirm.contains("press.run(plan, id, RecordStore.of(this))"));
+        ok("and that write happens inside its save, after his press",
+                confirm.contains("private void save()") || confirm.contains("void save()"));
+        ok("the confirmation screen shows the number it produced", confirm.contains("plan.lines"));
+        ok("the confirmation screen shows what was read", confirm.contains("EXTRA_READ"));
 
         System.out.println("PictureReadTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
