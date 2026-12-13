@@ -1,24 +1,24 @@
 {
-  "dropped_from_heldout": 19,
+  "dropped_from_heldout": 21,
   "generator": "tools/corpus_gen.py",
   "intents_train": {
-    "ALARM": 86,
-    "ASK": 14,
-    "CALC": 24,
-    "CALENDAR": 98,
-    "CALL": 120,
-    "CANNOT": 17,
+    "ALARM": 88,
+    "ASK": 13,
+    "CALC": 25,
+    "CALENDAR": 99,
+    "CALL": 123,
+    "CANNOT": 10,
     "COMPOUND": 66,
-    "NOTE": 96,
-    "OPEN": 763,
+    "NOTE": 98,
+    "OPEN": 781,
     "OTHER": 20,
-    "REMIND": 87,
-    "SEARCH": 124,
-    "SEND": 92,
-    "STATUS": 20,
-    "TIMER": 40,
+    "REMIND": 89,
+    "SEARCH": 127,
+    "SEND": 94,
+    "STATUS": 23,
+    "TIMER": 43,
     "TORCH": 10,
-    "VOLUME": 12
+    "VOLUME": 13
   },
   "kinds": [
     {
@@ -57,8 +57,29 @@
       "train": 420
     },
     {
+      "arabic": "مقدمة قبل الطلب: تمام، طب، هو، لا",
+      "heldout": 28,
+      "heldout2": 0,
+      "kind": "lead",
+      "train": 41
+    },
+    {
+      "arabic": "طلب ناقص: الفعل موجود واللي بيتكلم عنه مش موجود",
+      "heldout": 21,
+      "heldout2": 0,
+      "kind": "ask",
+      "train": 13
+    },
+    {
+      "arabic": "طلب بره قدرة التطبيق: فلوس، حجز، شراء",
+      "heldout": 21,
+      "heldout2": 0,
+      "kind": "cannot",
+      "train": 10
+    },
+    {
       "arabic": "طلبين في نفس الجملة",
-      "heldout": 48,
+      "heldout": 47,
       "heldout2": 0,
       "kind": "compound",
       "train": 66
@@ -100,9 +121,9 @@
     }
   ],
   "rows": {
-    "heldout": 1116,
+    "heldout": 1151,
     "heldout2": 344,
-    "train": 1689
+    "train": 1722
   },
   "rules": [
     "train and held-out templates are two separately written families",

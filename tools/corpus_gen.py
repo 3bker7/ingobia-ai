@@ -50,6 +50,9 @@ KINDS = [
     ("long", "جملة طويلة فيها طلب وميعاد"),
     ("glued", "كلمة ملزوقة: افتحلي، كلمها، ابعتلها"),
     ("section", "جزء جوه التطبيق: الستوري، الشات، البوست"),
+    ("lead", "مقدمة قبل الطلب: تمام، طب، هو، لا"),
+    ("ask", "طلب ناقص: الفعل موجود واللي بيتكلم عنه مش موجود"),
+    ("cannot", "طلب بره قدرة التطبيق: فلوس، حجز، شراء"),
     ("compound", "طلبين في نفس الجملة"),
     ("offdomain", "كلام بره المجال: أسئلة عامة وتقنية"),
     ("mangled_drop", "حرف ناقص"),
@@ -331,33 +334,50 @@ SECTION_H = ["الستوري بتاعت {app}", "افتح الريلز في {app
 # Two requests in one breath: eleven training shapes and eight held shapes. The held family uses connectors
 # the training family never uses (ثم، وعقب كده، وبعدين ما), so a model that learned one connector cannot pass it
 # by pattern alone. Every shape here has two requests and only two: three is the ASK case, not a split.
+# The leads he actually starts a sentence with, in his order of frequency; the held family uses four he
+# does not, so a lead shape can never be in both.
+LEAD_T = ["تمام", "طب", "هو", "لا"]
+LEAD_H = ["معلش", "ايوة", "خلاص", "بص"]
+
 COMPOUND_T = ["افتح {app} وابعت رسالة لـ{name}", "كلم {name} وبعدين افتح {app}",
-              "شغل {app} ودور على {q}", "افتح {app} وكمان كلم {name}",
-              "نبهني {time} وافتح {app}", "دور على {q} وبعدين ابعت رسالة لـ{name}",
-              "شغل {app} وكمان نبهني {time}", "افتح {app} وبعدين دور على {q}",
-              "ابعت رسالة لـ{name} وكمان شغل {app}", "كلم {name} ودور على {q}",
-              "افتح {app} وبعدين نبهني {time}"]
-COMPOUND_H = ["افتح {app} ثم ابعت رسالة لـ{name}", "كلم {name} ثم دور على {q}",
-              "شغل {app} وعقب كده نبهني {time}", "افتح {app} وبعدين ما كلم {name}",
-              "نبهني {time} ثم شغل {app}", "دور على {q} وعقب كده افتح {app}",
-              "ابعت رسالة لـ{name} ثم افتح {app}", "شغل {app} ثم كلم {name}"]
+              "شغل {app} ودور على {q}",
+              # added 13 December 2026: the pairs he actually chains, and both orders of each, because
+              # the order is the thing a splitter must keep
+              "ابعت رسالة لـ{name} وشغل {app}", "افتح {app} وكلم {name}",
+              "دور على {q} وافتح {app}", "كلم {name} وانشر {status} في الحالة",
+              "افتح النور وافتح {app}", "نبهني {time} وكلم {name}",
+              "شغل {app} واكتب ملاحظة {note}",
+              "ابعت رسالة لـ{name} وبعدين انشر {status} في الحالة"]
+COMPOUND_H = ["ابعت رسالة لـ{name} وافتح {app}", "دور على {q} وشغل {app}",
+              "نبهني {time} وافتح {app}",
+              # the held family uses connectors and pairs the training family never uses
+              "بعد ما تفتح {app} دور على {q}", "شغل {app} بعدها نبهني {time}",
+              "دور على {q} وكمان كلم {name}", "انشر {status} في الحالة وشغل {app}",
+              "افتح {app} بعد كده سجل عندك {note}"]
 
-
-# Sentences that are not commands yet: something is missing, and the right answer is to ask for it again.
-ASK_T = ["افتح", "ابعت رسالة", "كلم", "نبهني", "دور على", "حط منبه", "افتح لي",
-         "اقرا", "سجل", "احسب", "حط موعد"]
-ASK_H = ["قول", "خد", "روح", "هات", "فكرني", "احفظ", "نبهني على", "اقرا لي", "دورلي",
-         "وريني", "اسمع", "يلا", "عايز", "ابعت لي", "احسب لي", "سجل لي", "حط موعد"]
-# Sentences that ask for something a phone does not do: the answer is that it cannot, in one line.
-CANNOT_T = ["ابعت رسالة على الايميل", "شغل التلفزيون", "احجز لي تذكرة طيارة", "حول ٥٠٠ جنيه لحساب {name}", "اشتري لي عربية", "اعمل لي شهادة ميلاد",
-            "قدم استقالة من الشغل", "بعت البيت", "سدد القرض من البنك", "جدد الباسبور",
-            "احجز دكتور اسنان", "افتح حساب في البنك", "اشتري اسهم", "حول الفلوس لفودافون كاش",
-            "سجلني في الجامعة", "طلع لي فيزا", "ادفع الضرايب", "احجز فندق في اسكندرية"]
-CANNOT_H = ["اشتر لي ارض", "حول ٥٠٠ دولار لـ{name}", "جدد الرخصة", "اعمل لي توكيل",
-            "بعت الشقة", "احجز عملية", "طلع لي جواز", "سجل الشركة", "دفع المخالفات",
-            "اشتري ذهب", "احجز قطر", "حول المبلغ للبنك", "قدم فيزا", "اعمل لي تامين",
-            "اشترك في البورصة", "بعت العربية", "احجز طيارة", "طلع بطاقة", "سدد الكهربا من البنك",
-            "حول لـ{name}", "جدد الكارنيه"]
+# The two labels the corpus had none of until 13 December 2026, although the shipped model has both classes.
+# ASK is a request that names the action and not the thing it acts on: the only right answer is to ask, and a
+# generator that only emits resolvable requests trains a router that never asks. CANNOT is a request the app
+# cannot carry out at all - money, booking, buying, the things outside a phone-control app - and naming it
+# keeps the router from mapping them onto an action it can perform.
+# «زود الصوت شوية» was in this list until 13 December 2026 and was wrong: the app can do it, so it is a
+# complete command, and a corpus that calls it ASK teaches the model to ask for something it can perform.
+ASK_T = ["ابعت رسالة", "كلم", "افتح", "افتح التطبيق", "انشر حالة", "نبهني", "فكرني",
+         "اكتب ملاحظة", "حط موعد", "شغل", "دور على", "احسب", "ابعت رسالة لحد"]
+ASK_H = ["ابعت", "كلم حد", "افتح حاجة", "افتح برنامج", "انشر", "اضرب",
+         "اكتب حاجة", "ضيف موعد", "شغل حاجة", "ابحث", "وريني",
+         # «صوت عالي شوية» و«نبهني الصبح» و«نبهني بعدين» were here until 13 December 2026 and were wrong:
+         # a vague time is still a time, and a volume request with a direction is complete.
+         "رن على حد", "ابعت رسالة لحد", "حط مؤقت", "سجل حاجة", "دور على حاجة",
+         "شغل حاجة من التطبيقات", "بعت رسالة", "افتح البرنامج", "شغل التطبيق", "اكتب",
+         "سجل", "حط", "احسب لي", "ابحث عن", "نبهني في ميعاد", "فكرني في معاد", "دور على حاجه"]
+CANNOT_T = ["ادفع الفاتورة", "حول الفلوس", "احجز لي طيارة", "احجز فندق", "نزل الفيديو",
+            "اشتري حاجة من نون", "ابعت ايميل", "افتح الباب", "اطلب اوبر", "اشحن الرصيد"]
+CANNOT_H = ["ادفع الاشتراك", "ابعت فلوس لحد", "احجز تذكرة قطار", "اطلب اكل من بره",
+            "اشتري من امازون", "ابعت رسالة على الايميل", "شغل التلفزيون", "احجز دكتور",
+            "حول رصيد", "ادفع النت", "اسحب فلوس من الماكينة", "احجز اوضة في فندق",
+            "اشتري تليفون جديد", "ادفع كهربا", "بعت طرد", "اشحن كارت الشحن",
+            "اطلب تاكسي", "احجز عيادة", "اشتري هدية", "حول مبلغ لحد", "ادفع القسط"]
 
 AR = "ابتثجحخدذرزسشصطظعغفقكلمنهويىءأإآة"
 
@@ -585,20 +605,27 @@ def build():
         for sentence in fillings(tpl, HELD_SLOTS, apps_held, 6):
             add(held, "compound", "COMPOUND", sentence, "compound: held family")
 
-    # --- the two families the held file must carry, because a model that never sees them cannot be judged on
-    # --- them: ASK is "I did not hear that, say it again", CANNOT is "the phone does not do that".
-    for tpl in ASK_T:
-        for sentence in fillings(tpl, TRAIN_SLOTS, apps_train, 2):
-            add(train, "ask", "ASK", sentence, "ask: train family")
-    for tpl in ASK_H:
-        for sentence in fillings(tpl, HELD_SLOTS, apps_held, 1):
-            add(held, "ask", "ASK", sentence, "ask: held family")
-    for tpl in CANNOT_T:
-        for sentence in fillings(tpl, TRAIN_SLOTS, apps_train, 2):
-            add(train, "cannot", "CANNOT", sentence, "cannot: train family")
-    for tpl in CANNOT_H:
-        for sentence in fillings(tpl, HELD_SLOTS, apps_held, 1):
-            add(held, "cannot", "CANNOT", sentence, "cannot: held family")
+    # --- a lead-in before the request. His own messages start with a filler far more often than with the
+    # verb («تمام …», «طب …», «هو …», «لا …»), and a verb-first corpus has none of those shapes. Only the
+    # lead changes: the body is a short sentence that already exists, with its own intent and its own slots.
+    for i, (kind_, intent, body, src) in enumerate([r for r in train if r[0] == "short"]):
+        if i % 9:
+            continue
+        add(train, "lead", intent, LEAD_T[i % len(LEAD_T)] + " " + body, "lead: train, body from a short row")
+    for i, (kind_, intent, body, src) in enumerate([r for r in held if r[0] == "short"]):
+        if i % 6:
+            continue
+        add(held, "lead", intent, LEAD_H[i % len(LEAD_H)] + " " + body, "lead: held, body from a short row")
+
+    # --- a request with a piece missing, and a request the app cannot carry out
+    for sentence in ASK_T:
+        add(train, "ask", "ASK", sentence, "ask: train family, the action without the thing")
+    for sentence in ASK_H:
+        add(held, "ask", "ASK", sentence, "ask: held family, the action without the thing")
+    for sentence in CANNOT_T:
+        add(train, "cannot", "CANNOT", sentence, "cannot: train family, outside what the phone can do")
+    for sentence in CANNOT_H:
+        add(held, "cannot", "CANNOT", sentence, "cannot: held family, outside what the phone can do")
 
     # --- the third family: the sentences a fix will be judged on, because they existed before it
     for intent, templates in C.items():
