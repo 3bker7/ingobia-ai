@@ -110,9 +110,32 @@ public final class Records {
          */
         public final String source;
 
-        public Plan() { this(""); }
+        /**
+         * Which reading produced the amount on this plan: "both" when the Arabic engine and the digit reader
+         * agreed on the same number, "engine" when only the engine's text produced it, "" when no reader was
+         * involved (he typed it, or said it out loud).
+         *
+         * Row 89 asks for this to travel with the number, because a wrong amount that cannot say which reading
+         * made it is a wrong amount nobody can chase. It lives on the plan and not on the line for now: the
+         * stored row is a settled format and a new column there is its own change, with its own migration test.
+         */
+        public final String read;
 
-        public Plan(String source) { this.source = source == null ? "" : source; }
+        public Plan() { this("", ""); }
+
+        public Plan(String source) { this(source, ""); }
+
+        public Plan(String source, String read) {
+            this.source = source == null ? "" : source;
+            this.read = read == null ? "" : read;
+        }
+
+        /** The same plan, stamped with the reading that produced its amount. */
+        public Plan withRead(String which) {
+            Plan p = new Plan(source, which);
+            for (int i = 0; i < lines.size(); i++) p.lines.add(lines.get(i));
+            return p;
+        }
 
         public Plan add(Line l) { if (l != null) lines.add(l); return this; }
 

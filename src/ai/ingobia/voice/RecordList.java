@@ -59,8 +59,9 @@ public class RecordList extends Activity {
                 DigitFind.Best found = DigitFind.best(TessRead.net(this), TessRead.gray(bmp),
                         bmp.getWidth(), bmp.getHeight());
                 if (found.ok()) {
-                    bound = new DigitBind.Read(true, found.found.read.western, "",
-                            found.found.read.text, "digits", "");
+                    // one reader on its own is not an agreement: it puts a number in front of him and asks.
+                    // It used to be built as an agreeing Read here, which was the one way around the rule.
+                    bound = DigitBind.digitsOnly(found.found.read.western, found.found.read.text);
                 }
             }
             PictureRead.Result rr = PictureRead.readBound(text, bound, System.currentTimeMillis());

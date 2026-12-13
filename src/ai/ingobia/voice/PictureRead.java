@@ -68,12 +68,19 @@ public final class PictureRead {
         public final Records.Plan plan;
         public final String reason;
         public final String route;
+        /** Which reading produced the amount: "both", "engine", or "" when nothing was taken. */
+        public final String read;
 
         Result(String text, Records.Plan plan, String reason, String route) {
+            this(text, plan, reason, route, plan == null ? "" : plan.read);
+        }
+
+        Result(String text, Records.Plan plan, String reason, String route, String read) {
             this.text = text == null ? "" : text;
             this.plan = plan;
             this.reason = reason == null ? "" : reason;
             this.route = route == null ? "" : route;
+            this.read = read == null ? "" : read;
         }
 
         public boolean ok() { return plan != null && !plan.empty() && reason.length() == 0; }
@@ -92,16 +99,27 @@ public final class PictureRead {
      */
     public static Result readBound(String ocrText, DigitBind.Read bound, long now) {
         Result plain = read(ocrText, now);
-        if (bound == null) return plain;
-        if (!bound.ok) return new Result(plain.text, null, bound.ask, ROUTE_PICTURE);
+        if (bound == null) {
+            // no second reading at all: the text alone produced this amount, and the record says so
+            if (plain.plan == null) return plain;
+            return new Result(plain.text, plain.plan.withRead("engine"), plain.reason, ROUTE_PICTURE, "engine");
+        }
+        if (!bound.ok) return new Result(plain.text, null, bound.ask, ROUTE_PICTURE, bound.source);
+        if (!"both".equals(bound.source)) {
+            // a reading that came from one reader is not an agreement, whatever the caller called it
+            return new Result(plain.text, null, ASK_BOUND, ROUTE_PICTURE, bound.source);
+        }
         long piastres = piastresOf(bound.western);
-        if (piastres <= 0) return new Result(plain.text, null, NO_AMOUNT, ROUTE_PICTURE);
+        if (piastres <= 0) return new Result(plain.text, null, NO_AMOUNT, ROUTE_PICTURE, bound.source);
         if (plain.plan != null) {
             for (Records.Line l : plain.plan.lines) {
-                if (l.piastres == piastres) return new Result(plain.text, plain.plan, "", ROUTE_PICTURE);
+                if (l.piastres == piastres) {
+                    // both readers named the same number: that agreement is what is recorded with it
+                    return new Result(plain.text, plain.plan.withRead(bound.source), "", ROUTE_PICTURE, bound.source);
+                }
             }
         }
-        return new Result(plain.text, null, ASK_BOUND, ROUTE_PICTURE);
+        return new Result(plain.text, null, ASK_BOUND, ROUTE_PICTURE, bound.source);
     }
 
     /** "240.50" as piastres, the unit the records use. Zero when it is not a number he could be shown. */

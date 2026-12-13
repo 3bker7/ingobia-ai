@@ -223,6 +223,7 @@ fi
 run BillTextTest 4
 run RecordsPathTest 4
 run ExportContractTest 4
+run ReceiptJoinTest 4
 run MainThreadTest 21
 run AffixTest 10
 run TemplateTest 2

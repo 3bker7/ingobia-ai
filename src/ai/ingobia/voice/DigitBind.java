@@ -111,8 +111,20 @@ public final class DigitBind {
                 }
             }
         }
+        return judge(engine, digits, beside.text);
+    }
+
+    /**
+     * The rule itself, once both readings exist: the same amount twice is taken, and anything else is a question.
+     *
+     * It is its own method so the rule can be put in front of a dozen receipts without a picture and without a
+     * network. The locating and the reading are the parts that need a phone; this is the part that decides whether
+     * money is touched. One reader alone never reaches "taken": a missing second reading is an ask, not a pass.
+     */
+    public static Read judge(String engine, String digits, String beside) {
+        String seen = beside == null ? "" : beside;
         if (engine == null && digits == null) {
-            return new Read(false, "", beside.text, "", "ask-none",
+            return new Read(false, "", seen, "", "ask-none",
                     "الرقم اللي جنب «الإجمالي» مش واضح. اكتبه لي وأنت بتأكد.");
         }
         if (engine == null) {
@@ -128,6 +140,20 @@ public final class DigitBind {
         }
         return new Read(false, "", engine, digits, "ask-both",
                 "الرقم مش واضح عندي: قريته «" + engine + "» مرة و«" + digits + "» مرة تانية. الإجمالي كام؟");
+    }
+
+    /**
+     * A reading the digit reader produced on its own, with no word to tie it to.
+     *
+     * It is never an agreement and never a taken amount: the reader knows digits and nothing about meaning, so the
+     * most it can do is put a number in front of him and ask. This exists because a caller used to build an
+     * agreeing Read out of one reader, which is the one thing the rule forbids.
+     */
+    public static Read digitsOnly(String western, String digits) {
+        String shown = digits == null || digits.length() == 0 ? western : digits;
+        String text = shown == null ? "" : shown;
+        return new Read(false, "", "", text, "ask-digits",
+                "قريت رقم «" + text + "» من الصورة بس مش عارف أسميه إيه. أكده وأنت بتختار النوع");
     }
 
     static boolean isTotal(String text) {
@@ -209,6 +235,10 @@ public final class DigitBind {
         }
         s = Digits.toWestern(s);
         if (!s.matches("[0-9]{1,3}(,[0-9]{3})+(\\.[0-9]{1,2})?") && !s.matches("[0-9]+(\\.[0-9]{1,2})?")) {
+            return null;
+        }
+        // a leading zero is how a misread looks, not how a total is printed: «0.50» is fine, «0240» is not
+        if (s.length() > 1 && s.charAt(0) == '0' && s.charAt(1) >= '0' && s.charAt(1) <= '9') {
             return null;
         }
         return s.replace(",", "");
