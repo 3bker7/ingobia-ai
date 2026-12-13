@@ -227,6 +227,7 @@ run SendGateTest 4
 run UntrustedTest 10
 run QuestionTest 14
 run InflectionTest 14
+run HisSpellingTest 17
 
 if [ "$FAILS" -eq 0 ]; then
   echo "SUITE: PASS"

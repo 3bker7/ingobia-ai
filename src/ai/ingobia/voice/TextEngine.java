@@ -168,7 +168,9 @@ public final class TextEngine {
         for (Character c : letters) alpha[k++] = c.charValue();
         java.util.Arrays.sort(alpha);
 
-        return new TextEngine(words, counts, hot, index, bigramKeys, bigramCounts, alpha);
+        TextEngine e = new TextEngine(words, counts, hot, index, bigramKeys, bigramCounts, alpha);
+        e.setAppWords(readAppWordsQuietly());
+        return e;
     }
 
     public int wordCount() { return words.length; }
@@ -213,58 +215,77 @@ public final class TextEngine {
                 : sentence.substring(0, sentence.length() - mark.length());
         String n = IngobiaModel.norm(body);
         if (n.length() == 0) return mark;
-        String[] raw = n.split(" ");
-        List<String> tokList = new ArrayList<String>(raw.length);
-        for (int i = 0; i < raw.length; i++) {
+        // He gets his own spelling back for every word the engine did not repair. The tables are keyed on the
+        // normalised form (ة folded to ه, for one), so a sentence with a single repaired token used to come back
+        // entirely normalised: «بكرة» was written «بكره» because something else in the sentence moved. And a token
+        // that normalisation turns into more than one word is not a word at all — «19:54» becomes «19 54» — so it
+        // is carried through untouched instead of being looked up: a time he said is data, not spelling.
+        String[] own = body.trim().length() == 0 ? new String[0] : body.trim().split("\\s+");
+        List<String> tokList = new ArrayList<String>(own.length);
+        List<String> ownList = new ArrayList<String>(own.length);
+        List<Boolean> opaque = new ArrayList<Boolean>(own.length);
+        for (int i = 0; i < own.length; i++) {
+            String t = IngobiaModel.norm(own[i]);
+            if (t.length() == 0) continue;                  // punctuation only; the mark is handled above
+            boolean notOneWord = t.indexOf(' ') > 0;
             // a name the recogniser split in two is rejoined when the join is one of his own words
-            if (device != null && i + 1 < raw.length) {
-                String joined = raw[i] + raw[i + 1];
-                if (device.match(joined) != null) { tokList.add(joined); i++; continue; }
+            if (!notOneWord && device != null && i + 1 < own.length) {
+                String next = IngobiaModel.norm(own[i + 1]);
+                if (next.length() > 0 && next.indexOf(' ') < 0 && device.match(t + next) != null) {
+                    tokList.add(t + next);
+                    ownList.add(own[i] + " " + own[i + 1]);
+                    opaque.add(Boolean.FALSE);
+                    i++;
+                    continue;
+                }
             }
-            tokList.add(raw[i]);
+            tokList.add(t);
+            ownList.add(own[i]);
+            opaque.add(Boolean.valueOf(notOneWord));
         }
         String[] tok = tokList.toArray(new String[0]);
         List<String> out = new ArrayList<String>(tok.length);
+        boolean changed = false;
         lastCandidates = 0;
         protectedNow = "";
         for (int i = 0; i < tok.length; i++) {
             String t = tok[i];
+            String said = ownList.get(i);
+            if (opaque.get(i).booleanValue()) { out.add(said); changed = true; continue; }
             if (device != null) {
-                String own = device.match(t);
-                if (own != null) { out.add(own); continue; }
+                String ownName = device.match(t);
+                if (ownName != null) { out.add(ownName); changed = true; continue; }
             }
             // a word the corpus knows is left exactly as it was heard, unless the corpus only knows it because
             // its own damage put it there (see Untrusted): then the repair path below gets its turn
-            if (count(t) >= 3 && !Untrusted.has(t)) { out.add(t); continue; }
+            if (count(t) >= 3 && !Untrusted.has(t)) { out.add(said); continue; }
             // an affixed form of a word it knows is a word he said, not a mishearing: recognition, no rewrite
-            if (affixed(t)) { out.add(t); continue; }
+            if (affixed(t)) { out.add(said); continue; }
             // critical tokens are never touched: the name is who gets called, the number is who gets dialled, the
             // negation is whether it happens, the recipient is where it goes
             String why = Protect.why(tok, i, device);
-            if (why.length() > 0) { protectedNow = t + ":" + why; out.add(t); continue; }
+            if (why.length() > 0) { protectedNow = t + ":" + why; out.add(said); continue; }
             // a word the hot tier can repair is repaired first: that is the common mishearing, and it must not be
             // displaced by a join or a split that happens to be legal
             if (t.length() <= LONG && t.length() >= MIN) {
                 List<String> cands = candidates(t);
                 if (!cands.isEmpty()) {
                     String fixed = pick(tok, i, cands);
-                    if (fixed != null && !fixed.equals(t)) { out.add(fixed); continue; }
+                    if (fixed != null && !fixed.equals(t)) { out.add(fixed); changed = true; continue; }
                 }
             }
             // then the shapes no 1-to-1 replacement can ever repair: a recogniser drops and adds spaces, and the
             // joined form of "open WhatsApp" is exactly what his speech arrives as
             String joined = joinWithNext(tok, i);
-            if (joined != null) { out.add(joined); i++; continue; }
+            if (joined != null) { out.add(joined); i++; changed = true; continue; }
             String[] split = splitToken(t);
-            if (split != null) { out.add(split[0]); out.add(split[1]); continue; }
-            out.add(t);
+            if (split != null) { out.add(split[0]); out.add(split[1]); changed = true; continue; }
+            out.add(said);
         }
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < out.size(); i++) { if (i > 0) b.append(' '); b.append(out.get(i)); }
-        String res = b.toString();
-        // if the engine changed nothing, he gets his sentence back exactly as it arrived: the normalised spelling
-        // is for looking words up, not for editing what he said
-        return (res.equals(n) ? body : res) + mark;
+        // if the engine changed nothing, he gets his sentence back exactly as it arrived
+        return (changed ? b.toString() : body) + mark;
     }
 
     /** The sentence-final punctuation, as one string: «؟», «?», «!», «.» and a run of them. */
@@ -442,6 +463,10 @@ public final class TextEngine {
      */
     private String[] splitToken(String t) {
         if (t.length() < 5) return null;
+        // an app name is never a split candidate, and neither is a token one edit away from one: the app words
+        // are the words he uses most and the ones the recogniser bends hardest, so «واتسابو» must not become
+        // «واتس ابو» just because both halves clear the floor
+        if (isAppWord(t)) return null;
         String bestLeft = null, bestRight = null;
         long best = -1;
         for (int i = 2; i <= t.length() - 2; i++) {
@@ -456,6 +481,52 @@ public final class TextEngine {
             if (score > best) { best = score; bestLeft = l; bestRight = r; }
         }
         return bestLeft == null ? null : new String[]{bestLeft, bestRight};
+    }
+
+    /** The app words, and every one-edit form of them: a name is not a word to be taken apart. */
+    static java.util.Set<String> APP_WORDS = new java.util.HashSet<String>();
+    static java.util.Set<String> APP_NEAR = new java.util.HashSet<String>();
+
+    /** Load the app names the app already knows, so the splitter leaves them alone. */
+    public void setAppWords(java.util.Collection<String> words) {
+        APP_WORDS = new java.util.HashSet<String>();
+        APP_NEAR = new java.util.HashSet<String>();
+        if (words == null) return;
+        for (String w : words) {
+            if (w == null) continue;
+            String f = fold(w.trim());
+            if (f.length() < 3) continue;
+            APP_WORDS.add(f);
+            for (String v : deletes(f)) APP_NEAR.add(v);
+            for (String v : editOne(f)) APP_NEAR.add(v);
+        }
+    }
+
+    /** Best effort for the tests and the phone: assets/apps.tsv carries the Arabic names and their variants. */
+    static java.util.List<String> readAppWordsQuietly() {
+        java.io.File f = new java.io.File("assets/apps.tsv");
+        if (!f.isFile()) return new ArrayList<String>();
+        java.util.List<String> words = new ArrayList<String>();
+        try {
+            java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(
+                    new java.io.FileInputStream(f), java.nio.charset.StandardCharsets.UTF_8));
+            try {
+                String line;
+                while ((line = r.readLine()) != null) {
+                    if (line.length() == 0 || line.charAt(0) == '#') continue;
+                    String[] c = line.split("\t");
+                    if (c.length > 1 && c[1].trim().length() > 0) words.add(c[1].trim());
+                    if (c.length > 5 && c[5].trim().length() > 0) words.add(c[5].trim());
+                }
+            } finally { r.close(); }
+        } catch (java.io.IOException ignored) { return words; }
+        return words;
+    }
+
+    boolean isAppWord(String t) {
+        String f = fold(t);
+        if (APP_WORDS.contains(f) || APP_NEAR.contains(f)) return true;
+        return false;
     }
 
     static boolean isProclitic(String w) {

@@ -49,11 +49,11 @@ public class InflectionTest {
 
         // a slip in the same sentence is still repaired, and the feminine is still there afterwards
         String s3 = e.correct("صيدلية قريبة وافتح وتساب");
-        // the whole sentence comes back in folded spelling once anything changes (ة becomes ه), so the assertion is
-        // on the word, not on the letter: the feminine token is still there and no masculine one replaced it
+        // his own spelling now survives a repair elsewhere in the sentence (see HisSpellingTest), so the feminine
+        // may come back either way; the assertion is on the word, not the letter: no masculine form replaced it
         boolean feminine = false, masculine = false;
         for (String w : s3.split(" ")) {
-            if (w.equals("قريبه")) feminine = true;
+            if (w.equals("قريبه") || w.equals("قريبة")) feminine = true;
             if (w.equals("قريب")) masculine = true;
         }
         t(feminine && !masculine, "the feminine form is intact next to a repair: «" + s3 + "»");

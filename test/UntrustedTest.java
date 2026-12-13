@@ -60,8 +60,9 @@ public class UntrustedTest {
             {"افتحفيسبوك", "افتح فيسبوك"},
             {"ابعتواتس لمحمود", "ابعت واتس لمحمود"},
             {"كلممحمود", "كلم محمود"},
-            // the phrase that made the first attempt worse: WhatsApp Business must stay one word
-            {"ممكن تفتح وتساب بزنس قبل ما أنام", "ممكن تفتح واتساب بزنس قبل ما انام"}
+            // the phrase that made the first attempt worse: WhatsApp Business must stay one word. the last word
+            // keeps his hamza now that his spelling survives a repair (see HisSpellingTest)
+            {"ممكن تفتح وتساب بزنس قبل ما أنام", "ممكن تفتح واتساب بزنس قبل ما أنام"}
     };
 
     /** Real Egyptian words one letter away from other real words. The list must never grow to cover these. */
