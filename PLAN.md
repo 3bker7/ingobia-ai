@@ -1021,7 +1021,7 @@
 **التقرير:** `src/ai/ingobia/voice/TextEngine.java` · `test/PronounTest.java` · `test/HisMessagesTest.java` — كوميت `42202ed` · كوميت `447aae0` (الدليل: `test/HisCorrectTest.java`)
 =======
 **اللي كان مفتوح واتقفل:** «داخلي» ← «دا خلي» و«بيعمل ... بيحمل» اتقفلوا في البند ١١٥ (بوابة الكوربس). اللي لسه: «افتكره»/«كذاكره» محتاجين جذورهم في الكوربس («افتكر» ٠ مرات) — دي تغطية مش قاعدة، ومثبتة في `PronounTest` كـGAP.
-**التقرير:** `src/ai/ingobia/voice/TextEngine.java` · `test/PronounTest.java` · `test/HisMessagesTest.java` — كوميت `42202ed`
+**التقرير:** `src/ai/ingobia/voice/TextEngine.java` · `test/PronounTest.java` · `test/HisMessagesTest.java` — كوميت `42202ed` · كوميت `447aae0` (الدليل: `test/HisCorrectTest.java`)
 >>>>>>> 447aae0 (fix: a word the corpus has ever seen is a word he says, so it is left alone)
 **الدليل:** اختبار — `test/PronounTest.java` و`test/HisMessagesTest.java`: التقسيم عند ضمير مرفوض، والجذور الناقصة بتتقاس بجار تجربة حقيقي مش بالكلام
 
@@ -1036,5 +1036,5 @@
 **الحالة:** خلص
 **السبب:** الكلمة اللي الكوربس شافها مرة أو مرتين كانت بتتعامل كأنها مجهولة، فبتدخل طريق التصليح — والكوربس صغير، فالكلمات النادرة فيه هي كلماته اليومية بالظبط («فاضل» مرتين، «بيحمل» مرتين). النتيجة كانت جملتين صح له بيتغيّروا: «داخلي» ← «دا خلي» و«بيحمل» ← «بيتحمل».
 **النتيجة:** البوابة بقت **`count(t) > 0`** بدل `>= 3`. القياس على الـ١٤ مجموعة (٢٣٤٩ جملة): **٥ جمل بس اتغيرت، وكلها لصالحه** — جملتين من الـ٦٥ بتاعته (بقيت **صفر متضررة من ٦٥**)، وتلاتة في المجموعات المحجوزة («تفتحلي» مابقتش تتقسم «تفتح لي»). `his-touched` زي ما هو (٤). والتكلفة: الكوربس بقى بيحمي كلامه المبوّظ نفسه، فاتضافت كلمة واحدة للستة المصحّحة (`الخر`، من مثاله «صباح الخر») والليستة بقت ١١ — `HisExamplesTest` فضل ٨ من ٨.
-**التقرير:** `src/ai/ingobia/voice/TextEngine.java` · `assets/untrusted.tsv` · `test/HisCorrectTest.java` — كوميت `22779c0`
+**التقرير:** `src/ai/ingobia/voice/TextEngine.java` · `assets/untrusted.tsv` · `test/HisCorrectTest.java` — كوميت `22779c0` · كوميت `a5f6fc5` (الدليل: `test/HisCorrectTest.java`)
 **الدليل:** اختبار — `test/HisCorrectTest.java` بقى بيؤكد **صفر من ٦٥** (كان بيسمح باتنين كـGAP قبل البند ده)، و`test/HisExamplesTest.java` ٨ من ٨
