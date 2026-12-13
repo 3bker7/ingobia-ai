@@ -1222,11 +1222,16 @@ public class MainActivity extends Activity {
 
     // ---------- commands ----------
 
-    private void runCommand(String raw) {
+    private void runCommand(final String raw) {
         appendLog("كتبت: " + raw);
-        // a compound sentence is one plan with one confirmation, never two screens stacked on each other
-        if (PlanRun.fromParts(this, raw)) return;
-        runOne(raw);
+        // the split, the contacts and the installed apps are read off the thread that draws, so the screen keeps
+        // drawing while it decides; the answer comes back here and only then does the old path run
+        PlanRun.fromPartsAsync(this, raw, new PlanRun.Answered() {
+            public void answered(boolean handled) {
+                // a compound sentence is one plan with one confirmation, never two screens stacked on each other
+                if (!handled) runOne(raw);
+            }
+        });
     }
 
     private void runOne(String raw) {

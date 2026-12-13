@@ -1,0 +1,237 @@
+#!/usr/bin/env bash
+# Runs every test that can run without a phone. Run ./build.sh first: AppMatch needs the compiled app.
+set -e
+cd "$(dirname "$0")/.."
+export JAVA_HOME="${JAVA_HOME:-$HOME/jdk}"
+export PATH="$JAVA_HOME/bin:$PATH"
+JAR="$HOME/android-sdk/platforms/android-34/android.jar"
+PURE="src/ai/ingobia/voice/ArabicText.java src/ai/ingobia/voice/Translit.java src/ai/ingobia/voice/Command.java src/ai/ingobia/voice/CommandParser.java src/ai/ingobia/voice/Echo.java src/ai/ingobia/voice/Gate.java src/ai/ingobia/voice/Pick.java src/ai/ingobia/voice/Names.java src/ai/ingobia/voice/Split.java src/ai/ingobia/voice/SplitPlan.java src/ai/ingobia/voice/LogMask.java src/ai/ingobia/voice/SendWords.java src/ai/ingobia/voice/NameSlot.java src/ai/ingobia/voice/ScreenCheck.java src/ai/ingobia/voice/AppMap.java src/ai/ingobia/voice/Lexicon.java src/ai/ingobia/voice/Launcher.java src/ai/ingobia/voice/Habits.java src/ai/ingobia/voice/Utilities.java src/ai/ingobia/voice/Calc.java src/ai/ingobia/voice/When.java src/ai/ingobia/voice/Notes.java src/ai/ingobia/voice/Notice.java src/ai/ingobia/voice/LogBook.java src/ai/ingobia/voice/LogCopy.java src/ai/ingobia/voice/Keys.java src/ai/ingobia/voice/Learned.java src/ai/ingobia/voice/Capture.java src/ai/ingobia/voice/Normalize.java src/ai/ingobia/voice/Explore.java src/ai/ingobia/voice/SafetyGate.java src/ai/ingobia/voice/RouteTap.java src/ai/ingobia/voice/Understanding.java src/ai/ingobia/voice/Ethics.java src/ai/ingobia/voice/EthicsRules.java src/ai/ingobia/voice/Hybrid.java src/ai/ingobia/voice/ChatIdentity.java src/ai/ingobia/voice/Revalidate.java src/ai/ingobia/voice/Chain.java src/ai/ingobia/voice/UxLog.java src/ai/ingobia/voice/Tier.java src/ai/ingobia/voice/StaticChecks.java src/ai/ingobia/voice/DecisionLine.java src/ai/ingobia/voice/Postcondition.java src/ai/ingobia/voice/KnowledgeBase.java src/ai/ingobia/voice/UpdateTrust.java src/ai/ingobia/voice/WatchList.java src/ai/ingobia/voice/Sensitive.java src/ai/ingobia/voice/ExecutionRecord.java src/ai/ingobia/voice/SendOnce.java src/ai/ingobia/voice/Budget.java src/ai/ingobia/voice/Resp.java src/ai/ingobia/voice/Exit.java src/ai/ingobia/voice/Perms.java src/ai/ingobia/voice/Token.java src/ai/ingobia/voice/Pace.java src/ai/ingobia/voice/Screen.java src/ai/ingobia/voice/Touch.java src/ai/ingobia/voice/Sections.java src/ai/ingobia/voice/Records.java src/ai/ingobia/voice/RecordEdit.java src/ai/ingobia/voice/RecordRow.java src/ai/ingobia/voice/RecordFile.java src/ai/ingobia/voice/RecordExport.java src/ai/ingobia/voice/BillText.java src/ai/ingobia/voice/ScreenText.java src/ai/ingobia/voice/ReadScreen.java src/ai/ingobia/voice/PictureRead.java src/ai/ingobia/voice/Digits.java src/ai/ingobia/voice/DigitNet.java src/ai/ingobia/voice/DigitLine.java src/ai/ingobia/voice/DigitBind.java src/ai/ingobia/voice/WriteAhead.java src/ai/ingobia/voice/TapOnce.java src/ai/ingobia/voice/CodeWait.java src/ai/ingobia/voice/RouteKey.java src/ai/ingobia/voice/RouteTree.java src/ai/ingobia/voice/DigitFind.java src/ai/ingobia/voice/Elder.java src/ai/ingobia/voice/ElderFeed.java src/ai/ingobia/voice/Match.java src/ai/ingobia/voice/AskRule.java src/ai/ingobia/voice/CodeAsk.java src/ai/ingobia/voice/RoleWords.java src/ai/ingobia/voice/MoneyGuard.java src/ai/ingobia/voice/Reading.java src/ai/ingobia/voice/Wide.java src/ai/ingobia/voice/Format.java src/ai/ingobia/voice/Guards.java src/ai/ingobia/voice/Targets.java src/ai/ingobia/voice/SendGate.java src/ai/ingobia/voice/Untrusted.java src/ai/ingobia/voice/Inflection.java src/ai/ingobia/voice/StatusProof.java src/ai/ingobia/voice/StatusSize.java src/ai/ingobia/voice/Retrieve.java src/ai/ingobia/voice/Stage.java src/ai/ingobia/voice/AppIds.java src/ai/ingobia/voice/Protect.java src/ai/ingobia/voice/AppNames.java src/ai/ingobia/voice/Compose.java src/ai/ingobia/voice/TrainedPath.java src/ai/ingobia/voice/IngobiaModel.java src/ai/ingobia/voice/Corrector.java src/ai/ingobia/voice/TextEngine.java src/ai/ingobia/voice/DeviceWords.java src/ai/ingobia/voice/Dest.java src/ai/ingobia/voice/RouteState.java src/ai/ingobia/voice/Explorer.java src/ai/ingobia/voice/Lesson.java src/ai/ingobia/voice/Dict.java src/ai/ingobia/voice/TreeGate.java src/ai/ingobia/voice/OemPath.java src/ai/ingobia/voice/Report.java src/ai/ingobia/voice/NameBook.java src/ai/ingobia/voice/SafeLog.java src/ai/ingobia/voice/Repair.java src/ai/ingobia/voice/Heard.java src/ai/ingobia/voice/Alive.java src/ai/ingobia/voice/Dial.java src/ai/ingobia/voice/Speech.java src/ai/ingobia/voice/Io.java src/ai/ingobia/voice/Timing.java src/ai/ingobia/voice/FirstRun.java src/ai/ingobia/voice/Abi.java src/ai/ingobia/voice/CloudApps.java src/ai/ingobia/voice/Device.java src/ai/ingobia/voice/Skel.java src/ai/ingobia/voice/Expect.java src/ai/ingobia/voice/RoutePlan.java src/ai/ingobia/voice/RouteRun.java src/ai/ingobia/voice/RoutePrompt.java src/ai/ingobia/voice/RouteGate.java src/ai/ingobia/voice/RouteSession.java src/ai/ingobia/voice/SearchAsk.java src/ai/ingobia/voice/Correction.java src/ai/ingobia/voice/Recipient.java src/ai/ingobia/voice/Typing.java src/ai/ingobia/voice/Ambiguity.java src/ai/ingobia/voice/Clock.java src/ai/ingobia/voice/TaskState.java src/ai/ingobia/voice/IntentModel.java src/ai/ingobia/voice/IntentRoute.java src/ai/ingobia/voice/Assist.java src/ai/ingobia/voice/Registry.java src/ai/ingobia/voice/Signature.java src/ai/ingobia/voice/MapBuild.java src/ai/ingobia/voice/Navigate.java src/ai/ingobia/voice/LocalStep.java src/ai/ingobia/voice/LocalRoute.java src/ai/ingobia/voice/Paths.java src/ai/ingobia/voice/Walk.java src/ai/ingobia/voice/Plan.java src/ai/ingobia/voice/Pending.java src/ai/ingobia/voice/Route.java src/ai/ingobia/voice/Ask.java src/ai/ingobia/voice/Resume.java src/ai/ingobia/voice/Wav.java src/ai/ingobia/voice/Labels.java src/ai/ingobia/voice/Diagnostics.java src/ai/ingobia/voice/VoiceSession.java src/ai/ingobia/voice/Json.java src/ai/ingobia/voice/Pronounce.java src/ai/ingobia/voice/AppDictionary.java src/ai/ingobia/voice/Engine.java src/ai/ingobia/voice/EnginePick.java src/ai/ingobia/voice/PackRules.java src/ai/ingobia/voice/Action.java src/ai/ingobia/voice/Steps.java src/ai/ingobia/voice/Planner.java src/ai/ingobia/voice/Grammar.java src/ai/ingobia/voice/Words.java src/ai/ingobia/voice/Providers.java src/ai/ingobia/voice/Brain.java src/ai/ingobia/voice/Actions.java src/ai/ingobia/voice/Command.java"
+# Every test file must be compiled and run. A test that exists but never runs is a green that means nothing:
+# WideTest sat outside this script once while the suite reported PASS, and the defect it was written for shipped.
+python3 tools/corpus_check.py
+python3 - <<'PYCHECK'
+import glob, os, re, sys
+here = os.path.dirname(os.path.abspath('test/run.sh'))
+script = open('test/run.sh', encoding='utf-8').read()
+runs = set(re.findall(r'^run ([A-Za-z0-9_]+)', script, re.M))
+missing = []
+marked = []
+for f in sorted(glob.glob('test/*.java')):
+    src = open(f, encoding='utf-8').read()
+    if 'public static void main' not in src:
+        continue
+    name = os.path.basename(f)[:-5]
+    if name not in runs:
+        if '// not a suite test: ' in src:
+            marked.append(name)
+            continue
+        missing.append(name)
+if missing:
+    print('FAIL: these test files have a main and are not run by this script:')
+    for m in missing:
+        print('  ' + m)
+    print('Add them to the run list, or delete them. A test nobody runs is not a test.')
+    sys.exit(1)
+print('discovery: every test file with a main is in the run list, or says why it is not')
+print('  not in the suite, by their own note: ' + (', '.join(marked) if marked else 'none'))
+PYCHECK
+
+rm -rf out-test
+mkdir -p out-test
+# every test file that belongs to the suite: the probes say why they do not, and they are left out here because
+# they need things the suite does not have (a live endpoint, a model bundle, the compiled app)
+SUITE_TESTS=$(grep -L '^// not a suite test: ' test/*.java)
+javac -encoding UTF-8 -d out-test $PURE $SUITE_TESTS
+# The probes are left out of the suite, but a probe a script drives must still compile: picture-e2e.sh runs
+# PictureE2E from the image, and while this line was missing the script died on a missing class and the suite
+# said PASS anyway.
+if [ -f test/PictureE2E.java ]; then
+  javac -encoding UTF-8 -cp out-test -d out-test test/PictureE2E.java
+fi
+set +e
+FAILS=0
+run() {
+  prog=$1; n=$2; shift 2
+  out=$(java -Dfile.encoding=UTF-8 -cp out-test "$prog" "$@" 2>&1)
+  code=$?
+  echo "$out" | tail -n "$n"
+  if [ "$code" -ne 0 ] || echo "$out" | grep -qE '^FAIL |^FAILED|[1-9][0-9]* FAILED|[1-9][0-9]* failed'; then
+    echo "TEST FAILED: $prog (exit $code)"
+    echo "$out" | grep -E '^FAIL |^FAILED|[1-9][0-9]* FAILED|[1-9][0-9]* failed' | head -20
+    FAILS=$((FAILS + 1))
+  fi
+}
+run PipelineTest 3
+run Check 2
+run WavTest 8
+run LabelsTest 3
+run SessionTest 3
+run AppDictTest 4 .
+run FailureTest 3
+run CloudTest 2
+run BrainTest 2
+run NamesTest 4
+run PlanTest 4
+run RouteTest 3
+run GatewayTest 3
+run StatusTest 3
+run SplitTest 3
+run PartsTest 12
+run HeldOutTest 6
+run NoticeTest 6
+run LogCopyTest 6
+run KeysTest 6
+run LearnedTest 6
+run NormalizeTest 6
+run ExploreTest 6
+run SafetyTest 6
+run ExplorerTest 6
+run LessonTest 6
+run DictTest 6
+run CorrectionTest 6
+run RecipientTest 6
+run TypingTest 6
+run AmbiguityTest 6
+run CoverageTest 8
+run TreeGateTest 6
+run OemPathTest 6
+run ReportTest 40
+run SafeLogTest 6
+run RepairTest 8
+run MangledTest 10
+run HeardTest 6
+run CompoundTest 10
+run AliveTest 6
+run DialTest 6
+run OpenTest 8
+run SendConfirmTest 6
+run SpeechTest 6
+run TimingTest 6
+run FirstRunTest 6
+run AbiTest 6
+run CloudAppsTest 8
+run CloudTextTest 8
+run DeviceTest 10
+run SkelTest 8
+run RoutePlanTest 8
+run RouteCloudTest 8
+run SearchAskTest 8
+run ModelPortTest 10
+run EthicsTest 6
+run CalcTest 4
+run UnderstandingTest 4
+run ReviewTest 8
+run BreakTest 20
+run ApiLevelTest 8
+run DictRealTest 6 assets/appdict.tsv
+if [ -f /downloads/ingobia-public-*.zip ] 2>/dev/null || ls /downloads/ingobia-public-*.zip >/dev/null 2>&1; then
+  javac --release 11 -encoding UTF-8 -d out-test test/SanitiseTest.java
+  java -Dfile.encoding=UTF-8 -cp out-test SanitiseTest $(ls -t /downloads/ingobia-public-*.zip | head -1) | tail -3
+else
+  echo "SKIP SanitiseTest: no external bundle built yet"
+fi
+if [ -d build/classes ]; then
+  javac -encoding UTF-8 -cp "$JAR:build/classes" -d out-test test/AppMatch.java
+  java -Dfile.encoding=UTF-8 -cp "out-test:$JAR:build/classes" AppMatch | tail -3
+else
+  echo "SKIP AppMatch: run ./build.sh first"
+fi
+
+run EthicsBoundaryTest 4
+run DialectTest 10
+run HybridTest 6
+run GateFlagsTest 6
+run ChatIdentityTest 6
+run RevalidateTest 6
+run RouteSessionTest 6
+run ChainTest 6
+run UxLogTest 6
+run TierTest 6
+run RouteStaticTest 6
+run DecisionLineTest 6
+run PostconditionTest 6
+run KnowledgeBaseTest 6
+run UpdateTrustTest 6
+run SecScanTest 6
+run ExecutionRecordTest 6
+run CloudOffTest 6
+run SendOnceTest 6
+run ResponsivenessTest 6
+run PermsTest 6
+run TokenTest 6
+run PaceTest 6
+run TouchTest 6
+run WideTest 6
+run ReadingTest 6
+run SectionsTest 6
+run FormatTest 6
+run PlanFileTest 6
+run TapGateTest 6
+run GuardsTest 6
+run TargetsTest 6
+run StatusProofTest 6
+run StatusSizeTest 6
+run RetrieveTest 6
+run RouteStateTest 6
+run TextTierTest 6
+run StageTest 3
+run AppIdsTest 3
+run SplitRepair 6
+run ProtectTest 4
+run AppNamesTest 4
+run DeclaredBudgetTest 4
+run ComposeTest 4
+run HisExamplesTest 4
+run CorpusTest 40
+run RecordsTest 8
+run OfflineTest 8
+run BrainsTest 4
+run DiagLineTest 3
+run LocalPlanTest 4
+run LocalStepTest 4
+run LocalRouteTest 4
+run RecordEditTest 4
+run RecordExportTest 4
+run SharePathTest 4
+run ScreenTextTest 4
+run PictureReadTest 4
+run DigitsTest 4
+run DigitLineTest 14
+run DigitBindTest 8
+run WriteAheadTest 6
+run WriteAheadSendTest 6
+run TapOnceTest 6
+run CodeWaitTest 17
+run RouteKeyTest 30
+run RouteTreeTest 13
+run DigitFindTest 14
+run ElderTest 30
+run TaughtPhrasesTest 8
+run MatchTest 6
+run AskRuleTest 34
+run CodeAskTest 4
+run AppResolveTest 4
+run RoleWordsTest 4
+run MoneyGuardTest 4
+# The picture end to end is a shell script because its only input is a PNG on disk. Its exit code counts here:
+# a NOT RUN line is loud on purpose, and a crash is a failure, not a quiet line in the middle of a green run.
+bash test/picture-e2e.sh 2>&1 | tail -5
+if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+  echo "TEST FAILED: picture-e2e.sh"
+  FAILS=$((FAILS + 1))
+fi
+run BillTextTest 4
+run RecordsPathTest 4
+run ExportContractTest 4
+run SendGateTest 4
+run UntrustedTest 10
+run QuestionTest 14
+run InflectionTest 14
+run HisSpellingTest 17
+
+if [ "$FAILS" -eq 0 ]; then
+  echo "SUITE: PASS"
+else
+  echo "SUITE: FAIL ($FAILS test programs failed)"
+  exit 1
+fi

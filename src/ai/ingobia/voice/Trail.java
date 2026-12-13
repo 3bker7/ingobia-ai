@@ -27,12 +27,21 @@ public final class Trail {
 
     public static void add(Context c, String line) {
         if (line == null || line.trim().length() == 0) return;
-        try {
-            long now = System.currentTimeMillis();
-            String one = line.replace('\n', ' ').trim();
-            String all = now + "\t" + one + "\n" + kept(c, now);
-            prefs(c).edit().putString(KEY, all).commit();
-        } catch (Throwable ignored) { }
+        final Context app = c == null ? null : c.getApplicationContext();
+        if (app == null) return;
+        final String one = line;
+        // commit() waits for the disk. It is a log line, not a result, so it is written off the thread that
+        // draws: the sentence he sees and the screen that opens do not wait for a write that nobody reads yet.
+        Later.off(new Runnable() {
+            public void run() {
+                try {
+                    long now = System.currentTimeMillis();
+                    String text = one.replace('\n', ' ').trim();
+                    String all = now + "\t" + text + "\n" + kept(app, now);
+                    prefs(app).edit().putString(KEY, all).commit();
+                } catch (Throwable ignored) { }
+            }
+        });
     }
 
     /** The stored lines that are still worth keeping, newest first. */

@@ -115,11 +115,26 @@ public final class PlanRun {
      * same single confirmation and the same contact resolution as any other plan.
      */
     public static boolean fromParts(Context c, String sentence, Split.Read read) {
+        Out o = plan(c, sentence, read);
+        if (o == null) return false;
+        return apply(c, o);
+    }
+
+    /**
+     * The half of a compound sentence that touches his phone: the split, the model's opinion of each half, and
+     * every step resolved against contacts and installed apps. All of it is IPC or file reading, so it is kept in
+     * one place with nothing that draws in it, and the caller decides which thread it runs on.
+     */
+    static Out plan(Context c, String sentence, Split.Read read) {
         List<String> parts = Split.parts(sentence, read);
-        if (parts.size() < 2) return false;
+        if (parts.size() < 2) return null;
         Brain.Proposal p = SplitPlan.proposal(parts, read);
-        if (p == null) return false;
-        Out o = prepare(c, p);
+        if (p == null) return null;
+        return prepare(c, p);
+    }
+
+    /** The half he sees: one screen, one question, or one sentence. Runs on the thread that draws. */
+    static boolean apply(Context c, Out o) {
         if (o.plan == null) {
             if (o.several != null) { askWhich(c, o.several, o.asked); return true; }
             String why = o.why == null ? "مش قادر أجهز الخطوات" : o.why;
@@ -129,6 +144,37 @@ public final class PlanRun {
         }
         show(c, o.plan, "");
         return true;
+    }
+
+    /** Told whether the sentence was handled, back on the thread that draws. */
+    public interface Answered {
+        void answered(boolean handled);
+    }
+
+    /**
+     * The same decision as fromParts, for a caller standing on the thread that draws: the phone is read off that
+     * thread and the answer comes back to it. The order is the whole point - the reading finishes first, then the
+     * screen opens - so nothing is ever shown before it is ready, and the screen keeps drawing in between.
+     */
+    public static void fromPartsAsync(final Context c, final String sentence, final Answered then) {
+        Later.off(new Runnable() {
+            public void run() {
+                Out got = null;
+                try {
+                    got = plan(c, sentence, Split.PARSER);
+                } catch (Throwable t) {
+                    got = null;   // a sentence that could not be read is not a plan, and the old path keeps it
+                }
+                final Out o = got;
+                Later.main(new Runnable() {
+                    public void run() {
+                        boolean handled = false;
+                        if (o != null) handled = apply(c, o);
+                        if (then != null) then.answered(handled);
+                    }
+                });
+            }
+        });
     }
 
     /** Opens the one screen that lists every step, and stores the plan it is showing. */
