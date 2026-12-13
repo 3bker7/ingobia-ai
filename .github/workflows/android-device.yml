@@ -104,27 +104,32 @@ jobs:
             adb shell wm density 282
             adb shell am force-stop ai.ingobia.voice
             adb shell am start -n ai.ingobia.voice/.ElderActivity
-            sleep 6
+            sleep 10
+            adb shell input keyevent 4
+            sleep 2
             adb exec-out screencap -p > 02-elder-home.png
             echo 'ELDER: home captured'
             adb shell am force-stop ai.ingobia.voice
             adb shell am start -n ai.ingobia.voice/.ElderActivity --es show confirm
-            sleep 6
+            sleep 10
+            adb shell input keyevent 4
+            sleep 2
             adb exec-out screencap -p > 03-elder-confirm.png
             echo 'ELDER: confirm captured'
             adb shell am force-stop ai.ingobia.voice
             adb shell am start -n ai.ingobia.voice/.ElderActivity --es show result
-            sleep 6
+            sleep 10
+            adb shell input keyevent 4
+            sleep 2
             adb exec-out screencap -p > 04-elder-result.png
             echo 'ELDER: result captured'
             adb logcat -d > logcat-elder.txt
             echo '--- what the elder screen said ---'
             adb logcat -d -s AndroidRuntime:E | tail -40 || true
             echo '--- the voices this phone has ---'
-            { adb shell settings get secure tts_default_synth
-              adb shell pm list packages | grep -i -E 'tts|speech' || echo 'no tts package name matched'
-              adb shell dumpsys texttospeech | head -40 || true
-            } > tts.txt 2>&1
+            adb shell settings get secure tts_default_synth > tts.txt 2>&1
+            adb shell pm list packages | grep -i -E 'tts|speech' >> tts.txt 2>&1 || echo 'no tts package name matched' >> tts.txt
+            adb shell dumpsys texttospeech | head -40 >> tts.txt 2>&1 || true
             cat tts.txt
             echo '--- the screen the pictures were taken on ---'
             adb shell wm size
