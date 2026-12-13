@@ -1,0 +1,204 @@
+package ai.ingobia.voice;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/**
+ * The elder screen, drawn from {@link Elder}: one big button, one line of text, three screens.
+ *
+ * The screen is deliberately plain. It has no menu, no list and nothing to scroll: a title, a line, and one button
+ * he cannot miss, with a second button only where a question needs two answers. What is spoken is the same sentence
+ * that is on the screen, because he may be reading it or hearing it and the two must never disagree.
+ *
+ * A sentence he confirms runs through the same service that runs a spoken command. There is no second command path
+ * for this screen: it hears him, shows what it heard, and hands the confirmed words to the one place that acts.
+ */
+public class ElderActivity extends Activity implements ElderFeed.Listener {
+
+    /** What the elder screen is showing, so the service can hand back a sentence and a result. */
+    private static volatile ElderActivity live;
+
+    private Elder elder = new Elder();
+    private LinearLayout col;
+    private TextView title;
+    private TextView line;
+    private TextView primary;
+    private TextView secondary;
+
+    private static final int REQ_MIC = 71;
+
+    /** Opens straight onto one screen with a sample sentence, for the device run that photographs the three screens. */
+    public static final String EXTRA_SHOW = "show";
+    public static final String EXTRA_TEXT = "text";
+
+    public static Intent intent(android.content.Context c) {
+        Intent i = new Intent(c, ElderActivity.class);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return i;
+    }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        live = this;
+        ElderFeed.attach(this);
+        col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER_HORIZONTAL);
+        col.setPadding(dp(24), dp(40), dp(24), dp(24));
+        col.setBackgroundColor(Color.parseColor("#101820"));
+
+        title = text(34, Color.WHITE, true);
+        line = text(28, Color.parseColor("#D8E4EE"), false);
+        primary = button("#1F6F43");
+        secondary = button("#3A4A57");
+
+        col.addView(title);
+        col.addView(space(24));
+        col.addView(line);
+        col.addView(space(40));
+        col.addView(primary);
+        col.addView(space(16));
+        col.addView(secondary);
+        setContentView(col);
+        show(elder.home());
+        // the device run photographs the confirmation and the result without a microphone: the same two calls the
+        // service makes, from an intent, and nothing else is reachable this way
+        Intent in = getIntent();
+        String which = in == null ? null : in.getStringExtra(EXTRA_SHOW);
+        String text = in == null ? null : in.getStringExtra(EXTRA_TEXT);
+        if ("confirm".equals(which)) show(elder.confirm(text == null ? "كلم محمود" : text));
+        else if ("result".equals(which)) show(elder.done(text == null ? "بعتت الرسالة لمحمود" : text, true));
+    }
+
+    @Override protected void onDestroy() {
+        ElderFeed.detach(this);
+        if (live == this) live = null;
+        super.onDestroy();
+    }
+
+    /** The service calls this with the sentence it heard, so he can confirm it before anything runs. */
+    public static void heard(String sentence) {
+        final ElderActivity a = live;
+        if (a == null) return;
+        a.runOnUiThread(new Runnable() {
+            public void run() { a.show(a.elder.confirm(sentence)); }
+        });
+    }
+
+    /** Every result in the app arrives here, from one place, so the big screen cannot miss one. */
+    public void result(final String what, final boolean ok) {
+        runOnUiThread(new Runnable() {
+            public void run() { show(elder.done(what, ok)); }
+        });
+    }
+
+    private void show(Elder.Screen s) {
+        if (s == null) return;
+        title.setText(s.title);
+        line.setText(s.line);
+        line.setTextSize(s.textSp - 2);
+        primary.setText(s.primary);
+        primary.setTextSize(s.textSp);
+        primary.setVisibility(s.primary.length() > 0 ? View.VISIBLE : View.GONE);
+        primary.getLayoutParams().height = dp(s.buttonDp);
+        secondary.setText(s.secondary);
+        secondary.setTextSize(s.textSp);
+        secondary.setVisibility(s.secondary.length() > 0 ? View.VISIBLE : View.GONE);
+        secondary.getLayoutParams().height = dp(s.buttonDp);
+        primary.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { press(elder.state(), true); }
+        });
+        secondary.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { press(elder.state(), false); }
+        });
+        if (s.spoken.length() > 0) Speak.say(this, s.spoken);
+    }
+
+    /** The one place a press goes: no screen has a button that does something else. */
+    private void press(int state, boolean yes) {
+        if (state == Elder.HOME) {
+            startListening();
+            return;
+        }
+        if (state == Elder.CONFIRM) {
+            if (!yes) {
+                show(elder.cancelled());
+                return;
+            }
+            String sentence = elder.heard();
+            Intent i = new Intent(this, ListeningService.class);
+            i.setAction(ListeningService.ACTION_SAID);
+            i.putExtra(ListeningService.EXTRA_SAID, sentence);
+            try {
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+            } catch (Throwable t) {
+                show(elder.done("مش قادر أشغّل الخدمة", false));
+            }
+            return;
+        }
+        show(elder.home());
+    }
+
+    /** He pressed the one button: ask for the microphone once, then listen through the app's own service. */
+    private void startListening() {
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] {android.Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+            return;
+        }
+        show(elder.listening());
+        Intent i = new Intent(this, ListeningService.class);
+        i.setAction(ListeningService.ACTION_START);
+        try {
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+        } catch (Throwable t) {
+            show(elder.done("مش قادر أشغّل السماع", false));
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int req, String[] p, int[] r) {
+        if (req == REQ_MIC) {
+            if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) startListening();
+            else show(elder.done("محتاج إذن المايك عشان أسمعك", false));
+        }
+    }
+
+    private TextView text(int sp, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        t.setGravity(Gravity.CENTER);
+        if (bold) t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
+        t.setPadding(0, dp(8), 0, dp(8));
+        return t;
+    }
+
+    private TextView button(String color) {
+        TextView t = new TextView(this);
+        t.setTextColor(Color.WHITE);
+        t.setGravity(Gravity.CENTER);
+        t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.parseColor(color));
+        bg.setCornerRadius(dp(18));
+        t.setBackground(bg);
+        t.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(Elder.MIN_BUTTON_DP)));
+        return t;
+    }
+
+    private View space(int dp) {
+        View v = new View(this);
+        v.setLayoutParams(new LinearLayout.LayoutParams(1, dp(dp)));
+        return v;
+    }
+
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+}

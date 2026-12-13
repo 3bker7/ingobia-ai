@@ -39,6 +39,22 @@
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
+        <!-- the elder screen: one big button, one line, three screens. Opened from the main screen or directly. -->
+        <activity
+            android:name=".voice.ElderActivity"
+            android:label="إنجوبيا"
+            android:exported="true" />
+        <activity-alias
+            android:name=".voice.ElderIcon"
+            android:targetActivity=".voice.ElderActivity"
+            android:label="إنجوبيا بسيطة"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <activity
             android:name=".Home"
             android:exported="true"

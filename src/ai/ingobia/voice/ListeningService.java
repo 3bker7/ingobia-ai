@@ -25,6 +25,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     public static final String ACTION_STOP = "ai.ingobia.voice.STOP";
     /** The button in the notification: read the screen in front of him, without him saying a word. */
     public static final String ACTION_READ = "ai.ingobia.voice.READ";
+    /** A sentence he confirmed on the elder screen. It runs through the same path a spoken one takes. */
+    public static final String ACTION_SAID = "ai.ingobia.voice.SAID";
+    public static final String EXTRA_SAID = "said";
 
     private static final String CHANNEL = "ingobia_listening";
     private static final int NOTE_ID = 42;
@@ -127,6 +130,24 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             setKeep(this, false);
             stopSelf();
             return START_NOT_STICKY;
+        }
+        if (intent != null && ACTION_SAID.equals(intent.getAction())) {
+            // one command path: the words he confirmed are handed to the same method the recogniser calls, so the
+            // elder screen cannot drift into a second way of doing things
+            final String said = intent.getStringExtra(EXTRA_SAID);
+            if (said == null || said.trim().length() == 0) return START_STICKY;
+            setKeep(this, true);
+            running = true;
+            runningFlag = true;
+            try { startForeground(NOTE_ID, notification("بشتغل على: " + said.trim())); } catch (Throwable ignored) { }
+            final java.util.List<String> one = new java.util.ArrayList<String>();
+            one.add(said.trim());
+            Thread t = new Thread(new Runnable() {
+                public void run() { onResults(one); }
+            });
+            t.setDaemon(true);
+            t.start();
+            return START_STICKY;
         }
         if (intent != null && ACTION_READ.equals(intent.getAction())) {
             /* the same read the voice phrase does, so there is one path and not two. He presses this while the

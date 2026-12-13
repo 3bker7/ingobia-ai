@@ -17,6 +17,7 @@ on:
   push:
     paths:
       - 'ingobia-ai.apk'
+      - '.github/workflows/android-device.yml'
 
 jobs:
   device:
@@ -93,6 +94,22 @@ jobs:
             adb shell am start -n ai.ingobia.voice/.Home
             sleep 8
             adb exec-out screencap -p > 01-home.png
+            # the elder screen at the size of the phone he actually has: 720 by 1560 at 282 dpi
+            adb shell wm size 720x1560
+            adb shell wm density 282
+            adb shell am force-stop ai.ingobia.voice
+            adb shell am start -n ai.ingobia.voice/.voice.ElderActivity
+            sleep 6
+            adb exec-out screencap -p > 02-elder-home.png
+            adb shell am force-stop ai.ingobia.voice
+            adb shell am start -n ai.ingobia.voice/.voice.ElderActivity --es show confirm --es text "اتصل بمحمود"
+            sleep 6
+            adb exec-out screencap -p > 03-elder-confirm.png
+            adb shell am force-stop ai.ingobia.voice
+            adb shell am start -n ai.ingobia.voice/.voice.ElderActivity --es show result --es text "بعتت الرسالة لمحمود"
+            sleep 6
+            adb exec-out screencap -p > 04-elder-result.png
+            adb shell dumpsys activity activities | grep -q 'ai.ingobia.voice/.voice.ElderActivity' || { echo 'FAILED: the elder screen did not open'; exit 1; }
             # it must come up, or this job fails loudly: a green run with no app on screen is worse than a red one
             echo '--- the app in front ---'
             adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true

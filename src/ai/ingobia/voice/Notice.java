@@ -45,9 +45,16 @@ public final class Notice {
     /** A line shown exactly as written, for the sentences that are already a whole sentence. */
     public static void plain(String text, long hideAfterMs) { show(oneLine(text), hideAfterMs); }
 
-    public static void result(String text) { show(resultLine(text), RESULT_MS); }
+    public static void result(String text) {
+        show(resultLine(text), RESULT_MS);
+        // the elder screen is told here, once, so a result cannot reach the notification and miss the big screen
+        ElderFeed.result(resultLine(text), true);
+    }
 
-    public static void failed(String text) { show(failLine(text), FAIL_MS); }
+    public static void failed(String text) {
+        show(failLine(text), FAIL_MS);
+        ElderFeed.result(failLine(text), false);
+    }
 
     public static void clear() { show("", 0); }
 

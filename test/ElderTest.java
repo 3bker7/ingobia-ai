@@ -1,0 +1,98 @@
+import ai.ingobia.voice.Elder;
+
+/**
+ * The elder screen's promises, held by a test so the design survives when nobody is looking at a picture: one
+ * primary control on every screen, a touch target bigger than a fingertip, text big enough to read on a small
+ * phone, three steps at most, and the sentence said back word for word before anything runs.
+ */
+public final class ElderTest {
+
+    static int pass = 0, fail = 0;
+
+    static void ok(String what, boolean b) {
+        if (b) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what);
+    }
+
+    public static void main(String[] args) {
+        Elder e = new Elder();
+
+        // --- the first screen: one button and a line, nothing else
+        Elder.Screen home = e.home();
+        ok("home is the first screen", home.state == Elder.HOME);
+        ok("home has one button", home.buttons() == 1);
+        ok("home's button says what it does", home.primary.length() > 0);
+        ok("home has a status line", home.line.length() > 0);
+        ok("home passes the design rules", Elder.usable(home));
+
+        // --- what he says is repeated back word for word
+        Elder.Screen c = e.confirm("كلم محمود");
+        ok("confirm repeats his sentence", "كلم محمود".equals(c.line));
+        ok("confirm says the same thing aloud", "كلم محمود".equals(c.spoken));
+        ok("confirm has exactly two answers", c.buttons() == 2);
+        ok("confirm passes the design rules", Elder.usable(c));
+
+        // --- nothing heard is said, not guessed
+        Elder.Screen nothing = e.confirm("   ");
+        ok("an empty sentence asks again", nothing.state == Elder.HOME);
+        ok("and it says it heard nothing", nothing.line.indexOf("ماسمعتش") >= 0);
+
+        // --- a no runs nothing
+        Elder.Screen no = e.cancelled();
+        ok("cancelling goes home", no.state == Elder.HOME);
+        ok("and says nothing was done", no.line.indexOf("ماعملتش") >= 0);
+        ok("with one button", no.buttons() == 1);
+
+        // --- the result says what happened, in his words
+        Elder.Screen done = e.done("بعتت الرسالة", true);
+        ok("the result shows what happened", "بعتت الرسالة".equals(done.line));
+        ok("the result is spoken too", "بعتت الرسالة".equals(done.spoken));
+        ok("a good result is titled done", "خلصت".equals(done.title));
+        ok("the result has one way out", done.buttons() == 1 && "تمام".equals(done.primary));
+        ok("the result passes the design rules", Elder.usable(done));
+        ok("the result is remembered as good", e.lastGood());
+
+        Elder.Screen bad = e.done("ماعرفتش أفتح البرنامج", false);
+        ok("a bad result is titled differently", "ماحصلش".equals(bad.title));
+        ok("and it is not remembered as good", !e.lastGood());
+        ok("a bad result still passes the design rules", Elder.usable(bad));
+
+        // --- and back to the beginning with nothing left half done
+        Elder.Screen back = e.home();
+        ok("home again", back.state == Elder.HOME);
+        ok("with nothing heard", e.heard().length() == 0);
+
+        // --- the design rules themselves
+        ok("a screen with no button is not usable", !Elder.usable(new ScreenNoButton()));
+        ok("text under the minimum is refused", !Elder.usable(new ScreenSmallText()));
+        ok("a small button is refused", !Elder.usable(new ScreenSmallButton()));
+        ok("three steps is the most", Elder.MAX_STEPS == 3);
+        ok("the minimum text is readable at arm's length", Elder.MIN_TEXT_SP >= 22);
+        ok("the minimum button is bigger than a fingertip", Elder.MIN_BUTTON_DP >= 64);
+
+        // --- listening is a screen of its own and it does not invent a command
+        Elder.Screen l = e.listening();
+        ok("listening says it is listening", l.line.length() > 0);
+        ok("listening has no button to press by accident", l.primary.length() == 0);
+
+        System.out.println("ElderTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) {
+            System.out.println("FAILED " + fail);
+            System.exit(1);
+        }
+    }
+
+    /** A screen that breaks a rule, to prove the rule is checked rather than described. */
+    static final class ScreenNoButton extends Elder.Screen {
+        ScreenNoButton() { super(Elder.HOME, "t", "l", "", "", "", 26, Elder.MIN_BUTTON_DP); }
+    }
+
+    static final class ScreenSmallText extends Elder.Screen {
+        ScreenSmallText() { super(Elder.HOME, "t", "l", "b", "", "", 12, Elder.MIN_BUTTON_DP); }
+    }
+
+    static final class ScreenSmallButton extends Elder.Screen {
+        ScreenSmallButton() { super(Elder.HOME, "t", "l", "b", "", "", 26, 20); }
+    }
+}
