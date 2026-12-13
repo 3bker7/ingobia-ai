@@ -562,10 +562,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 // a request for code is not a request to act: «اكتب سكريبت يبعت رسالة» used to reach SEND and try
                 // to send a message. The guard runs before anything that could choose an action.
                 if (CodeAsk.is(heardText)) {
-                    String said = CodeAsk.LINE;
-                    setNote(said);
-                    Notice.result(said);
-                    Speak.say(ListeningService.this, said);
+                    String codeLine = CodeAsk.LINE;
+                    setNote(codeLine);
+                    Notice.result(codeLine);
+                    Speak.say(ListeningService.this, codeLine);
                     Trail.add(ListeningService.this, "كود: مش أمر");
                     SafeLog.add("CODE", "GUARD", "0ACTIONS");
                     busy = false;

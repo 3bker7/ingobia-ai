@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -158,9 +159,68 @@ public final class Apps {
         }
     }
 
+    /**
+     * Who does this job on this phone, right now.
+     *
+     * A browser is whoever answers an https page; a file manager is whoever answers a documents request. Asking
+     * the phone is the only answer that survives a phone without Chrome, and it is preferred over any table row,
+     * because the table can only name the apps somebody wrote down.
+     */
+    static String rolePackage(Context c, int role) {
+        if (c == null || role == RoleWords.NONE) return "";
+        try {
+            PackageManager pm = c.getPackageManager();
+            Intent i;
+            if (role == RoleWords.BROWSER) {
+                i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://example.com"));
+                i.addCategory(Intent.CATEGORY_BROWSABLE);
+            } else if (role == RoleWords.FILES) {
+                i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+            } else {
+                return "";
+            }
+            ResolveInfo r = pm.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY);
+            if (r == null || r.activityInfo == null) return "";
+            String pkg = r.activityInfo.packageName;
+            return installedAndLaunchable(c, pkg) ? pkg : "";
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** Installed and has something to launch: a row that names a package is not proof that it is on this phone. */
+    static boolean installedAndLaunchable(Context c, String pkg) {
+        if (c == null || pkg == null || pkg.length() == 0) return false;
+        try {
+            PackageManager pm = c.getPackageManager();
+            pm.getPackageInfo(pkg, 0);
+            return pm.getLaunchIntentForPackage(pkg) != null;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     /** The ladder, plus the one line that says what he said, what it understood and what it chose. */
     public static AppDictionary.Answer resolve(Context c, String said) {
         long t0 = System.currentTimeMillis();
+        /* a job word is answered by the phone before any table is consulted: «المتصفح» is not an app name */
+        int role = RoleWords.role(said);
+        if (role != RoleWords.NONE) {
+            String pkg = rolePackage(c, role);
+            if (pkg.length() > 0) {
+                String label = pkg;
+                try { label = String.valueOf(c.getPackageManager().getApplicationLabel(
+                        c.getPackageManager().getApplicationInfo(pkg, 0))); } catch (Throwable ignored) { }
+                AppDictionary.Answer byRole = new AppDictionary.Answer(AppDictionary.OPEN, pkg, label,
+                        new ArrayList<AppDictionary.Installed>(),
+                        "بالوظيفة: «" + said + "» → " + label + " (" + pkg + ")");
+                Trail.add(c, byRole.line);
+                return byRole;
+            }
+            Trail.add(c, "مفيش تطبيق على الجهاز بيعمل «" + said + "»");
+        }
         AppDictionary.Answer an;
         try {
             an = dictionary(c).match(said, installed(c), learned(c));
