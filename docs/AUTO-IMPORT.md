@@ -54,19 +54,20 @@ where he actually looks. The export should use the same route.
    `queryIntentActivities` says that app actually accepts `application/json`; otherwise it stays hidden
    and the Downloads path is what he uses. That way the sending half ships now, harms nobody, and lights
    up the day the receiving half exists.
-3. **The receiving half is work in Ingobia, and it is not in the repo.** `MainActivity` has to accept
-   `application/json` in its `SEND` filter, read the URI, and pass the text into the page (the page
-   already has `import-ai.js` and its 40 tests). The wrapper's source is not in `daftar-app`; only the
-   built `daftar.apk` is committed. So this half cannot be built from here, and that is the one open
-   fact, not a design question.
+3. **The receiving half is work in Ingobia, and it is done.** The wrapper's source is not in
+   `daftar-app` (only the built `daftar.apk` is), but it is in the private `3bker7/daftar-android` repo,
+   which holds `AndroidManifest.xml`, `java/com/daftar/app/` and `web/`. There: `application/json` in both
+   `SEND` filters, `Intake` reads the URI as text instead of storing it, and the page sends that text to
+   the import sheet that already exists. `Limits.isAiJson` is the one rule that decides a share is this
+   file, and `LimitsTest` pins that a pdf, an xlsx, an xls, a jpg and a heic are still not it. Published
+   as Ingobia 2.12 (versionCode 114); 2.11 stays downloadable.
 4. **Nothing gets written into Ingobia behind his back.** Even with the share in place, the page shows
    the import sheet and he presses to save, exactly like a manual import. The share removes the file
    hunting, not the confirmation. That keeps the rule that nothing is saved without his press.
 
 ## What this does not do
 
-- It does not make movements appear in Ingobia with zero taps, and cannot, because Ingobia's data is
-  inside its own WebView. The realistic best is: he says the movement to Ingobia AI, taps once to send it
-  to Ingobia, and confirms on the sheet that already exists.
+- What he gets, stated as it is: he says the movement, and it reaches Ingobia's import sheet without him
+  hunting for a file. The press to save stays his, and that press is the point, not a shortfall.
 - It does not touch the PWA route. A `share_target` in `manifest.webmanifest` would help only if he used
   Ingobia in Chrome; he uses the APK, so that is not the path.
