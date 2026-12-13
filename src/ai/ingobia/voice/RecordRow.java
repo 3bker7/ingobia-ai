@@ -17,9 +17,15 @@ public final class RecordRow {
     public final boolean edited;
     public final String source;
     public final long at;
+    /**
+     * The Ingobia section this record belongs to: محفظتي for a movement, فواتيري for a bill, أقساطي for an
+     * installment. Rows written before this column existed derive it from the kind, so an old row and a new row
+     * of the same kind land in the same section.
+     */
+    public final String section;
 
     private RecordRow(String raw, String kind, long piastres, String category, String when, boolean edited,
-                      String source, long at) {
+                      String source, long at, String section) {
         this.raw = raw;
         this.kind = kind == null ? "" : kind;
         this.piastres = piastres;
@@ -28,6 +34,14 @@ public final class RecordRow {
         this.edited = edited;
         this.source = source == null ? "" : source;
         this.at = at;
+        this.section = section == null || section.length() == 0 ? of(kind) : section;
+    }
+
+    /** The section a kind belongs to, in the words Ingobia uses for its own sections. */
+    public static String of(String kind) {
+        if ("BILL".equals(kind)) return "فواتيري";
+        if ("INSTALLMENT".equals(kind)) return "أقساطي";
+        return "محفظتي";
     }
 
     /** The row, or null when the line is not one: a line with a missing column is not half-read. */
@@ -39,19 +53,23 @@ public final class RecordRow {
         try { piastres = Long.parseLong(f[1].trim()); } catch (Throwable t) { return null; }
         long at = 0;
         if (f.length > 6) { try { at = Long.parseLong(f[6].trim()); } catch (Throwable ignored) { at = 0; } }
-        return new RecordRow(line, f[0].trim(), piastres, f[2], f[3], "1".equals(f[4].trim()), f[5], at);
+        String section = f.length > 7 ? f[7].trim() : "";
+        return new RecordRow(line, f[0].trim(), piastres, f[2], f[3], "1".equals(f[4].trim()), f[5], at, section);
     }
 
     /** The same record with the two things he can correct changed, and marked as corrected by him. */
     public RecordRow with(long piastres, String category) {
-        RecordRow r = new RecordRow("", kind, piastres, category, when, true, source, at);
-        return new RecordRow(r.line(), kind, piastres, category, when, true, source, at);
+        RecordRow r = new RecordRow("", kind, piastres, category, when, true, source, at, section);
+        return new RecordRow(r.line(), kind, piastres, category, when, true, source, at, section);
     }
 
     /** The line this record is stored as, in the same shape the store wrote it. */
     public String line() {
-        return kind + "\t" + piastres + "\t" + fix(category) + "\t" + fix(when) + "\t" + (edited ? "1" : "0")
+        String base = kind + "\t" + piastres + "\t" + fix(category) + "\t" + fix(when) + "\t" + (edited ? "1" : "0")
                 + "\t" + fix(source) + "\t" + at;
+        // a row whose section is the one its kind already means is written exactly as it was before this column
+        // existed, so an old row reads back byte for byte and only a section he chose is spelled out
+        return section.equals(of(kind)) ? base : base + "\t" + fix(section);
     }
 
     /** «٢٥ جنيه مواصلات» — what he reads on the edit screen, in his numerals and his word. */

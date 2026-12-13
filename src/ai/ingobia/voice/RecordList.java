@@ -99,6 +99,29 @@ public class RecordList extends Activity {
             col.addView(row);
         }
 
+        // the handover file: the records as one document Ingobia can be handed, in the shape its import will
+        // read. Where that import looks is the other app's decision, so this only says where the file is.
+        TextView exp = new TextView(this);
+        exp.setText("طلع ملف السجل");
+        exp.setTextColor(Color.WHITE);
+        exp.setTextSize(21);
+        exp.setGravity(Gravity.CENTER);
+        exp.setPadding(0, dp(16), 0, dp(16));
+        exp.setBackground(box(Color.parseColor("#2E4A63"), 16));
+        exp.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                java.io.File f = RecordStore.export(RecordList.this, System.currentTimeMillis());
+                String said = f == null
+                        ? "الملف ماتكتبش"
+                        : "كتبت الملف: " + f.getName() + " — هتلاقيه في مجلد التطبيق";
+                Notice.result(said);
+                Speak.say(RecordList.this, said);
+            }
+        });
+        LinearLayout.LayoutParams lpx = new LinearLayout.LayoutParams(-1, -2);
+        lpx.topMargin = dp(18);
+        col.addView(exp, lpx);
+
         TextView close = new TextView(this);
         close.setText("اقفل");
         close.setTextColor(Color.WHITE);

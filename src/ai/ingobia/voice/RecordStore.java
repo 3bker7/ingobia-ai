@@ -87,6 +87,31 @@ public final class RecordStore {
         return RecordFile.rewrite(f, rows);
     }
 
+    /**
+     * Writes the document and returns the file, or null when it could not be written.
+     *
+     * It lands in the app's own external folder, which is the one place this app may write without asking him for
+     * anything. Where Ingobia looks for a file it imports is Ingobia's own decision, so the folder both apps can
+     * see is part of the import work, not of this one.
+     */
+    public static java.io.File export(android.content.Context c, long now) {
+        if (c == null) return null;
+        java.io.File dir = c.getExternalFilesDir("exports");
+        if (dir == null) dir = c.getFilesDir();
+        if (dir == null) return null;
+        try {
+            if (!dir.isDirectory() && !dir.mkdirs()) return null;
+            java.io.File f = new java.io.File(dir, RecordExport.fileName(now));
+            java.io.FileOutputStream out = new java.io.FileOutputStream(f, false);
+            try {
+                out.write(RecordExport.toJson(read(c), now).getBytes("UTF-8"));
+            } finally { out.close(); }
+            return f;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     /** One row, appended and flushed. False when it could not be written, and then nothing was written. */
     static boolean append(Context c, String row) {
         if (c == null || row == null || row.length() == 0) return false;
