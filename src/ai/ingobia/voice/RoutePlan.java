@@ -167,6 +167,21 @@ public final class RoutePlan {
         return p.usable() ? p : null;
     }
 
+    /**
+     * A plan the phone built itself, from a route it has already walked: every step names a control instead of a
+     * view id, and the ask ends at the last step because there is nothing predicted past it.
+     */
+    public static RoutePlan local(String pkg, List<Step> steps) {
+        if (!isPackage(pkg) || steps == null || steps.isEmpty() || steps.size() > MAX_STEPS) return null;
+        RoutePlan p = new RoutePlan(pkg, steps.size());
+        for (int i = 0; i < steps.size(); i++) {
+            Step s = steps.get(i);
+            if (s == null || s.label.length() == 0 || !s.expect.changed) return null;
+            p.steps.add(s);
+        }
+        return p.usable() ? p : null;
+    }
+
     /** The same plan as text, so it can be shown, stored for one confirmation, or read in the log. */
     public String encode() {
         StringBuilder sb = new StringBuilder("pkg=").append(pkg).append("\task=").append(askEnd);

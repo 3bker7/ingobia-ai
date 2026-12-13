@@ -1022,6 +1022,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             public void refused(final String why, final String code) {
                 handler.post(new Runnable() {
                     public void run() {
+                        // the cloud cannot plan it. Before he is told so, the phone asks itself: is this a route
+                        // I have already walked? If it is, the plan comes from the phone, through the same
+                        // confirmation screen and the same tap gate, and the line on screen says so.
+                        LocalRoute.Built mine = LocalRoute.build(composeSkills(ListeningService.this), pkg, said,
+                                System.currentTimeMillis());
+                        if (mine.ok()) {
+                            setNote(Route.line(Route.LOCAL, "") + " · مسار اتعلمته قبل كده");
+                            Notice.waiting();
+                            Speak.say(ListeningService.this, "ده مسار اتعلمته قبل كده — راجعه الأول");
+                            RouteAsk.show(ListeningService.this, mine.plan);
+                            busy = false;
+                            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                            return;
+                        }
                         setNote(why);
                         Notice.failed(why);
                         Speak.say(ListeningService.this, why);
