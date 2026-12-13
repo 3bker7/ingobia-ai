@@ -105,6 +105,15 @@ public final class ElderTest {
         ok("a phone with a voice is left alone", Elder.withVoiceNotice(voice, true, "مفيش صوت عربي") == voice);
         ok("the line is still allowed by the design rules", Elder.usable(silent));
 
+        // --- the notification is honest on its own, because a result arrives when he is not looking at the screen
+        String withVoice = Elder.noticeLine("بعتت الرسالة", true, "مفيش صوت عربي");
+        ok("the notification carries the result", "بعتت الرسالة".equals(withVoice));
+        ok("and says nothing about voices when there is one", withVoice.indexOf("مفيش صوت عربي") < 0);
+        String withoutVoice = Elder.noticeLine("بعتت الرسالة", false, "مفيش صوت عربي");
+        ok("with no Arabic voice it says so in the notification", withoutVoice.indexOf("مفيش صوت عربي") >= 0);
+        ok("and still carries the result first", withoutVoice.startsWith("بعتت الرسالة"));
+        ok("an empty result with no voice is still a sentence", Elder.noticeLine("", false, "مفيش صوت عربي").length() > 0);
+
         System.out.println("ElderTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) {
             System.out.println("FAILED " + fail);

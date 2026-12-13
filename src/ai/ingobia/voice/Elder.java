@@ -152,6 +152,20 @@ public final class Elder {
                 s.note.length() == 0 ? line : s.note + " · " + line);
     }
 
+    /**
+     * The notification's own line, honest on its own.
+     *
+     * A result is exactly the moment he is not looking at the screen, so the notification cannot lean on the screen
+     * to explain a silence. When the phone has no Arabic voice, the line says so itself.
+     */
+    public static String noticeLine(String text, boolean hasArabicVoice, String noVoiceLine) {
+        String body = text == null ? "" : text.trim();
+        if (hasArabicVoice) return body;
+        String line = noVoiceLine == null || noVoiceLine.length() == 0
+                ? "التليفون ده مالوش صوت عربي — الكلام مكتوب هنا" : noVoiceLine;
+        return body.length() == 0 ? line : body + " · " + line;
+    }
+
     /** Whether this screen keeps the promises the design makes. Used by the test, and by the screen before it draws. */
     public static boolean usable(Screen s) {
         if (s == null) return false;

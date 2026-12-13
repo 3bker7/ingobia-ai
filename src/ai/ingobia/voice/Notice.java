@@ -23,7 +23,17 @@ public final class Notice {
         void notice(String text, long hideAfterMs);
     }
 
+    /** The sentence the notification shows when the phone has no Arabic voice at all. */
+    static final String NO_VOICE_LINE = "التليفون ده مالوش صوت عربي — الكلام مكتوب هنا";
+
     private static volatile Screen live;
+    /**
+     * Whether this phone can speak Arabic. The Android side sets it once it knows, because asking needs a
+     * TextToSpeech engine and this class stays free of Android so it can be tested.
+     */
+    private static volatile boolean arabicVoice = true;
+
+    public static void voiceAvailable(boolean has) { arabicVoice = has; }
 
     private Notice() { }
 
@@ -61,7 +71,12 @@ public final class Notice {
     private static void show(String text, long hideAfterMs) {
         Screen s = live;
         if (s == null) return;
-        try { s.notice(text, hideAfterMs); } catch (Throwable ignored) { }
+        // the notification is its own surface: when the phone has no Arabic voice it says so here too, because a
+        // result arrives exactly when he is not looking at the screen
+        String line = text;
+        try { line = Elder.noticeLine(text, arabicVoice, NO_VOICE_LINE); }
+        catch (Throwable ignored) { }
+        try { s.notice(line, hideAfterMs); } catch (Throwable ignored) { }
     }
 
     /** «جاري تنفيذ: <الأمر>» — the command in words, never a bare type name. */

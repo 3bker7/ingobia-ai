@@ -126,6 +126,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        // one place tells the notification whether this phone can speak Arabic, so a result there is never silent
+        // without saying why
+        try { Notice.voiceAvailable(Speak.hasArabic(this)); } catch (Throwable ignored) { }
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
             setKeep(this, false);
             stopSelf();
