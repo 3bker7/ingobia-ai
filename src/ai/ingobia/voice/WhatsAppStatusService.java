@@ -871,6 +871,32 @@ public class WhatsAppStatusService extends AccessibilityService {
     }
 
     /**
+     * Taps the control the screen in front calls {@code label}, resolved from the map the phone built.
+     *
+     * This is the local brain's hand: no model named the control, so the label is resolved here, against the
+     * screen that is actually in front, and the tap still goes through tapIn's own gate. False means the step
+     * could not be resolved on this screen, which the walk reports in his words rather than guessing.
+     */
+    public boolean tapLabel(String pkg, String label) {
+        try {
+            AccessibilityNodeInfo root = root();
+            int w = screenWidth(), h = screenHeight();
+            Skel now = SkelBuild.of(root, w, h);
+            AppMap map = loadMap();
+            String id = LocalStep.resolve(map, pkg, now, label);
+            if (id.length() == 0) {
+                SafeLog.add("ROUTE", "LABEL_NOT_FOUND");
+                Trail.add(this, LocalStep.why(map, pkg, now, label));
+                return false;
+            }
+            return tapIn(pkg, id, "", "");
+        } catch (Throwable t) {
+            SafeLog.add("ROUTE", "LABEL_FAILED");
+            return false;
+        }
+    }
+
+    /**
      * Walks toward one goal in one app, deciding through Walk on every tick: settle, press, retry, or stop
      * and offer him the choices. It never stops silently: every ending goes through the callback with words.
      */

@@ -66,7 +66,9 @@ public final class RouteExec {
                                 + ": الشاشة ماغيرتش بعد الضغطة — ومش هكمل ومش هتعلم الطريق ده",
                         false);
             }
-            Expect.Result r = s.expect.check(after);
+            // the screen before the tap is passed as well: a step the phone planned itself promises that
+            // the tap moved the phone, and that promise can only be checked against both screens
+            Expect.Result r = s.expect.check(before, after);
             if (!r.ok) return new RouteRun.Out(false, i + 1, r.said(i + 1), false);
             screens.add(after);
             before = after;

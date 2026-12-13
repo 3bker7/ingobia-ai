@@ -192,7 +192,10 @@ public class ConfirmRoute extends Activity {
                     public AccessibilityNodeInfo root() { AccessibilityNodeInfo r = svc.root(); lastRoot[0] = r; return r; }
                     public int width() { return svc.screenWidth(); }
                     public int height() { return svc.screenHeight(); }
-                    public boolean tap(RoutePlan.Step s) { return svc.tapIn(plan.pkg, s.tapId, s.tapRole, s.tapCell); }
+                    public boolean tap(RoutePlan.Step s) {
+                        if (s.label.length() > 0) return svc.tapLabel(plan.pkg, s.label);
+                        return svc.tapIn(plan.pkg, s.tapId, s.tapRole, s.tapCell);
+                    }
                     public void settle() { try { Thread.sleep(RouteExec.SETTLE_MS); } catch (Throwable ignored) { } }
                 };
                 final RouteRun.Out out = RouteExec.run(plan, ui);

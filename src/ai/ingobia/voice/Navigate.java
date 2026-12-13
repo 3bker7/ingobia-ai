@@ -14,6 +14,8 @@ public final class Navigate {
         public final String why;         // Arabic, what to say when press is null
         public final String code;        // a stable English code for the log
         Move(AppMap.Node press, String why, String code) { this.press = press; this.why = why; this.code = code; }
+        /** A move with nothing to press, carrying the sentence he is told and a stable code for the log. */
+        public static Move none(String why, String code) { return new Move(null, why, code); }
         public boolean go() { return press != null; }
     }
 
