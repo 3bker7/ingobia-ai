@@ -32,6 +32,8 @@ public final class BillText {
 
     /** The record for one bill, or null when the text has nothing to work with at all. */
     public static Records.Plan plan(String text, long now) {
+        /* أرقام الفاتورة ممكن تكون عربية-هندية أو لاتينية؛ التحويل في مكان واحد (Digits) قبل أي قراءة */
+        text = Digits.toWestern(text);
         if (text == null) return null;
         String body = normalize(text).trim();
         if (body.length() < 3) return null;

@@ -47,16 +47,8 @@ public final class RecordEdit {
      */
     public static long amount(String typed) {
         if (typed == null) return -1;
-        StringBuilder kept = new StringBuilder();
-        String ar = "٠١٢٣٤٥٦٧٨٩";
-        for (int i = 0; i < typed.length(); i++) {
-            char c = typed.charAt(i);
-            int a = ar.indexOf(c);
-            if (c >= '0' && c <= '9') kept.append(c);
-            else if (a >= 0) kept.append((char) ('0' + a));
-            else if (c == '.' || c == '٫' || c == ',' || c == ' ') kept.append(c);
-        }
-        return Records.amount(kept.toString());
+        /* التحويل في مكان واحد (Digits)، والقرار في محلل المحرك (Records.amount): نسخة واحدة من القاعدة */
+        return Records.amount(Digits.toWestern(typed).replace(" ", ""));
     }
 
     private static Out no(String why) { return new Out("", why, false); }

@@ -403,6 +403,9 @@ public final class Records {
     /** Pounds from what he said, as piastres. -1 when the token is not an amount. */
     public static long amount(String token) {
         if (token == null || token.length() == 0) return -1;
+        /* كل الأرقام بتتحول في مكان واحد (Digits)، فالقراءة هنا مابتشوفش غير الأرقام اللاتينية */
+        if (Digits.ambiguous(token)) return -1;
+        token = Digits.toWestern(token);
         long whole = 0;
         long frac = 0, scale = 1;
         boolean dot = false, digit = false;
