@@ -2,23 +2,23 @@
   "dropped_from_heldout": 22,
   "generator": "tools/corpus_gen.py",
   "intents_train": {
-    "ALARM": 100,
+    "ALARM": 194,
     "ASK": 13,
-    "CALC": 22,
-    "CALENDAR": 84,
-    "CALL": 106,
+    "CALC": 39,
+    "CALENDAR": 135,
+    "CALL": 182,
     "CANNOT": 10,
     "COMPOUND": 66,
-    "NOTE": 90,
-    "OPEN": 835,
+    "NOTE": 164,
+    "OPEN": 648,
     "OTHER": 20,
-    "REMIND": 84,
-    "SEARCH": 118,
-    "SEND": 99,
-    "STATUS": 38,
-    "TIMER": 26,
-    "TORCH": 11,
-    "VOLUME": 17
+    "REMIND": 154,
+    "SEARCH": 180,
+    "SEND": 174,
+    "STATUS": 44,
+    "TIMER": 31,
+    "TORCH": 10,
+    "VOLUME": 9
   },
   "kinds": [
     {
@@ -26,7 +26,7 @@
       "heldout": 166,
       "heldout2": 165,
       "kind": "short",
-      "train": 349
+      "train": 485
     },
     {
       "arabic": "اسم لوحده من غير فعل",
@@ -37,10 +37,10 @@
     },
     {
       "arabic": "جملة طويلة فيها طلب وميعاد",
-      "heldout": 216,
+      "heldout": 288,
       "heldout2": 0,
       "kind": "long",
-      "train": 384
+      "train": 768
     },
     {
       "arabic": "كلمة ملزوقة: افتحلي، كلمها، ابعتلها",
@@ -54,14 +54,14 @@
       "heldout": 198,
       "heldout2": 13,
       "kind": "section",
-      "train": 432
+      "train": 231
     },
     {
       "arabic": "مقدمة قبل الطلب: تمام، طب، هو، لا",
       "heldout": 28,
       "heldout2": 0,
       "kind": "lead",
-      "train": 40
+      "train": 55
     },
     {
       "arabic": "طلب ناقص: الفعل موجود واللي بيتكلم عنه مش موجود",
@@ -121,9 +121,9 @@
     }
   ],
   "rows": {
-    "heldout": 1170,
+    "heldout": 1242,
     "heldout2": 344,
-    "train": 1739
+    "train": 2073
   },
   "rules": [
     "train and held-out templates are two separately written families",

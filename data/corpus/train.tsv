@@ -140,16 +140,22 @@ glued	SEND	ابعتله	glued: train family
 glued	SEND	ابعتلها	glued: train family
 glued	SEND	ابعتلهم رسالة	glued: train family
 glued	SEND	قولها اني جاي	glued: train family
-lead	ALARM	تمام نبهني الخميس	lead: train, body from a short row
-lead	ALARM	طب صحيلي بعد نص ساعة	lead: train, body from a short row
-lead	CALC	تمام احسب ٢٥ في ٢٥	lead: train, body from a short row
-lead	CALC	طب كام ٧ ناقص ٧	lead: train, body from a short row
-lead	CALENDAR	طب ضيف موعد ٧ الصبح	lead: train, body from a short row
-lead	CALENDAR	هو موعد ٥ العصر مع فاطمة	lead: train, body from a short row
+lead	ALARM	تمام تنبهني ٥ العصر	lead: train, body from a short row
+lead	ALARM	تمام صحيلي بعد ساعة	lead: train, body from a short row
+lead	ALARM	تمام نبهني النهارده بدل المنبه	lead: train, body from a short row
+lead	ALARM	لا نبهني ٥ العصر	lead: train, body from a short row
+lead	CALC	تمام كام ١٠ ناقص ١٠	lead: train, body from a short row
+lead	CALC	طب احسبلي ٣ على ٣	lead: train, body from a short row
+lead	CALC	هو تحسب ٢٠ ناقص ٢٠	lead: train, body from a short row
+lead	CALENDAR	طب موعد بكرة مع أختي	lead: train, body from a short row
+lead	CALL	تمام تكلم يوسف دلوقتي	lead: train, body from a short row
 lead	CALL	تمام كلم منى	lead: train, body from a short row
+lead	CALL	طب اتصل بـصاحبي بعد شوية	lead: train, body from a short row
 lead	CALL	طب رن على يوسف	lead: train, body from a short row
-lead	NOTE	لا سجل ملاحظة اسقي الزرع	lead: train, body from a short row
-lead	NOTE	هو اكتب ملاحظة اشحن الرصيد	lead: train, body from a short row
+lead	NOTE	طب اكتب ملاحظة كلم الدكتور	lead: train, body from a short row
+lead	NOTE	طب تسجل ملاحظة اشتري فاكهة	lead: train, body from a short row
+lead	NOTE	هو اكتب عندك كلم الدكتور	lead: train, body from a short row
+lead	NOTE	هو سجل ملاحظة روح الجيم	lead: train, body from a short row
 lead	OPEN	تمام افتح اورنج كاش	lead: train, body from a short row
 lead	OPEN	تمام افتح خرايط	lead: train, body from a short row
 lead	OPEN	تمام افتح نتفليكس	lead: train, body from a short row
@@ -159,697 +165,1090 @@ lead	OPEN	طب شغل تالabat	lead: train, body from a short row
 lead	OPEN	طب شغل جهات الاتصال	lead: train, body from a short row
 lead	OPEN	طب شغل سيجنال	lead: train, body from a short row
 lead	OPEN	طب شغل ماسنجر	lead: train, body from a short row
-lead	OPEN	لا ادخل على لينكد ان	lead: train, body from a short row
 lead	OPEN	لا شغل دوبيزل	lead: train, body from a short row
 lead	OPEN	لا شغل نوشن	lead: train, body from a short row
 lead	OPEN	لا شغل يوتيوب	lead: train, body from a short row
+lead	OPEN	هو ادخل على فيسبوك	lead: train, body from a short row
 lead	OPEN	هو افتح المتجر	lead: train, body from a short row
 lead	OPEN	هو افتح بريد فاست	lead: train, body from a short row
 lead	OPEN	هو افتح بنترست	lead: train, body from a short row
 lead	OPEN	هو افتح شي ان	lead: train, body from a short row
-lead	OPEN	هو شغل سناب شات	lead: train, body from a short row
-lead	REMIND	تمام فكرني بكرة بـ«روح الجيم»	lead: train, body from a short row
-lead	SEARCH	تمام ابحث عن قهوة	lead: train, body from a short row
-lead	SEARCH	طب دور في يوتيوب على مطعم قريب	lead: train, body from a short row
+lead	OPEN	هو تفتح واتساب بزنس	lead: train, body from a short row
+lead	REMIND	تمام فكرني الخميس بـ«ادفع الكهربا»	lead: train, body from a short row
+lead	REMIND	لا تذكرني ٧ الصبح	lead: train, body from a short row
+lead	REMIND	لا فكرني بعد ١٠ دقايق	lead: train, body from a short row
+lead	SEARCH	تمام ابحث عن سماعات	lead: train, body from a short row
+lead	SEARCH	طب دور في يوتيوب على مطعم سمك	lead: train, body from a short row
+lead	SEARCH	لا تدور على صيدلية	lead: train, body from a short row
+lead	SEARCH	لا دور على شاحن	lead: train, body from a short row
 lead	SEND	تمام قول لـصاحبي اني جاي	lead: train, body from a short row
+lead	SEND	طب تبعت رسالة لـمنى	lead: train, body from a short row
 lead	SEND	لا ابعت واتس لـأختي	lead: train, body from a short row
+lead	SEND	لا قول لـصاحبي اني وصلت	lead: train, body from a short row
 lead	SEND	هو ابعت رسالة لـأخويا	lead: train, body from a short row
-lead	STATUS	تمام حط حالة على خير	lead: train, body from a short row
-lead	STATUS	لا انشر حالة ربنا يكرم	lead: train, body from a short row
-lead	TIMER	لا حط مؤقت ٢٠ دقايق	lead: train, body from a short row
-lead	TIMER	هو اعمل مؤقت ١٠ دقيقة	lead: train, body from a short row
-lead	TORCH	هو شغل الفلاش	lead: train, body from a short row
-lead	VOLUME	لا خلي الصوت عالي	lead: train, body from a short row
+lead	SEND	هو قول لـيوسف ان الموعد اتأجل	lead: train, body from a short row
+lead	STATUS	تمام اكتب حالة على خير وانزلها	lead: train, body from a short row
+lead	STATUS	لا انشر صباح الخير دلوقتي	lead: train, body from a short row
+lead	STATUS	لا حط حالة ربنا يكرم	lead: train, body from a short row
+lead	STATUS	هو حالة جديدة	lead: train, body from a short row
+lead	TIMER	طب مؤقت ١٢ دقايق	lead: train, body from a short row
+lead	TIMER	لا حط مؤقت ٤٠ دقايق	lead: train, body from a short row
+lead	TIMER	هو اعمل مؤقت ١٥ دقيقة	lead: train, body from a short row
+lead	VOLUME	هو وطي الصوت	lead: train, body from a short row
 long	ALARM	لو سمحت تنبهني النهارده بسرعة	long: train family
+long	ALARM	لو سمحت تنبهني النهارده بعد شوية	long: train family
+long	ALARM	لو سمحت تنبهني النهارده بعد ما تخلص	long: train family
+long	ALARM	لو سمحت تنبهني النهارده دلوقتي	long: train family
 long	ALARM	لو سمحت تنبهني النهارده عشان محتاجها	long: train family
+long	ALARM	لو سمحت تنبهني النهارده قبل ما أنام	long: train family
 long	ALARM	لو سمحت تنبهني النهارده من فضلك	long: train family
 long	ALARM	لو سمحت تنبهني النهارده ومتنساش	long: train family
 long	ALARM	لو سمحت تنبهني بكرة بسرعة	long: train family
+long	ALARM	لو سمحت تنبهني بكرة بعد شوية	long: train family
+long	ALARM	لو سمحت تنبهني بكرة بعد ما تخلص	long: train family
+long	ALARM	لو سمحت تنبهني بكرة دلوقتي	long: train family
 long	ALARM	لو سمحت تنبهني بكرة عشان محتاجها	long: train family
+long	ALARM	لو سمحت تنبهني بكرة قبل ما أنام	long: train family
 long	ALARM	لو سمحت تنبهني بكرة من فضلك	long: train family
 long	ALARM	لو سمحت تنبهني بكرة ومتنساش	long: train family
 long	ALARM	لو سمحت تنبهني ٥ العصر بسرعة	long: train family
+long	ALARM	لو سمحت تنبهني ٥ العصر بعد شوية	long: train family
+long	ALARM	لو سمحت تنبهني ٥ العصر بعد ما تخلص	long: train family
+long	ALARM	لو سمحت تنبهني ٥ العصر دلوقتي	long: train family
 long	ALARM	لو سمحت تنبهني ٥ العصر عشان محتاجها	long: train family
+long	ALARM	لو سمحت تنبهني ٥ العصر قبل ما أنام	long: train family
 long	ALARM	لو سمحت تنبهني ٥ العصر من فضلك	long: train family
 long	ALARM	لو سمحت تنبهني ٥ العصر ومتنساش	long: train family
 long	ALARM	لو سمحت تنبهني ٧ الصبح بسرعة	long: train family
+long	ALARM	لو سمحت تنبهني ٧ الصبح بعد شوية	long: train family
+long	ALARM	لو سمحت تنبهني ٧ الصبح بعد ما تخلص	long: train family
+long	ALARM	لو سمحت تنبهني ٧ الصبح دلوقتي	long: train family
 long	ALARM	لو سمحت تنبهني ٧ الصبح عشان محتاجها	long: train family
+long	ALARM	لو سمحت تنبهني ٧ الصبح قبل ما أنام	long: train family
 long	ALARM	لو سمحت تنبهني ٧ الصبح من فضلك	long: train family
 long	ALARM	لو سمحت تنبهني ٧ الصبح ومتنساش	long: train family
 long	ALARM	ممكن تنبهني النهارده بسرعة	long: train family
+long	ALARM	ممكن تنبهني النهارده بعد شوية	long: train family
+long	ALARM	ممكن تنبهني النهارده بعد ما تخلص	long: train family
+long	ALARM	ممكن تنبهني النهارده دلوقتي	long: train family
 long	ALARM	ممكن تنبهني النهارده عشان محتاجها	long: train family
+long	ALARM	ممكن تنبهني النهارده قبل ما أنام	long: train family
 long	ALARM	ممكن تنبهني النهارده من فضلك	long: train family
 long	ALARM	ممكن تنبهني النهارده ومتنساش	long: train family
 long	ALARM	ممكن تنبهني بكرة بسرعة	long: train family
+long	ALARM	ممكن تنبهني بكرة بعد شوية	long: train family
+long	ALARM	ممكن تنبهني بكرة بعد ما تخلص	long: train family
+long	ALARM	ممكن تنبهني بكرة دلوقتي	long: train family
 long	ALARM	ممكن تنبهني بكرة عشان محتاجها	long: train family
+long	ALARM	ممكن تنبهني بكرة قبل ما أنام	long: train family
 long	ALARM	ممكن تنبهني بكرة من فضلك	long: train family
 long	ALARM	ممكن تنبهني بكرة ومتنساش	long: train family
 long	ALARM	ممكن تنبهني ٥ العصر بسرعة	long: train family
+long	ALARM	ممكن تنبهني ٥ العصر بعد شوية	long: train family
+long	ALARM	ممكن تنبهني ٥ العصر بعد ما تخلص	long: train family
+long	ALARM	ممكن تنبهني ٥ العصر دلوقتي	long: train family
 long	ALARM	ممكن تنبهني ٥ العصر عشان محتاجها	long: train family
+long	ALARM	ممكن تنبهني ٥ العصر قبل ما أنام	long: train family
 long	ALARM	ممكن تنبهني ٥ العصر من فضلك	long: train family
 long	ALARM	ممكن تنبهني ٥ العصر ومتنساش	long: train family
 long	ALARM	ممكن تنبهني ٧ الصبح بسرعة	long: train family
+long	ALARM	ممكن تنبهني ٧ الصبح بعد شوية	long: train family
+long	ALARM	ممكن تنبهني ٧ الصبح بعد ما تخلص	long: train family
+long	ALARM	ممكن تنبهني ٧ الصبح دلوقتي	long: train family
 long	ALARM	ممكن تنبهني ٧ الصبح عشان محتاجها	long: train family
+long	ALARM	ممكن تنبهني ٧ الصبح قبل ما أنام	long: train family
 long	ALARM	ممكن تنبهني ٧ الصبح من فضلك	long: train family
 long	ALARM	ممكن تنبهني ٧ الصبح ومتنساش	long: train family
 long	ALARM	ياريت تنبهني النهارده بسرعة	long: train family
+long	ALARM	ياريت تنبهني النهارده بعد شوية	long: train family
+long	ALARM	ياريت تنبهني النهارده بعد ما تخلص	long: train family
+long	ALARM	ياريت تنبهني النهارده دلوقتي	long: train family
 long	ALARM	ياريت تنبهني النهارده عشان محتاجها	long: train family
+long	ALARM	ياريت تنبهني النهارده قبل ما أنام	long: train family
 long	ALARM	ياريت تنبهني النهارده من فضلك	long: train family
 long	ALARM	ياريت تنبهني النهارده ومتنساش	long: train family
 long	ALARM	ياريت تنبهني بكرة بسرعة	long: train family
+long	ALARM	ياريت تنبهني بكرة بعد شوية	long: train family
+long	ALARM	ياريت تنبهني بكرة بعد ما تخلص	long: train family
+long	ALARM	ياريت تنبهني بكرة دلوقتي	long: train family
 long	ALARM	ياريت تنبهني بكرة عشان محتاجها	long: train family
+long	ALARM	ياريت تنبهني بكرة قبل ما أنام	long: train family
 long	ALARM	ياريت تنبهني بكرة من فضلك	long: train family
 long	ALARM	ياريت تنبهني بكرة ومتنساش	long: train family
 long	ALARM	ياريت تنبهني ٥ العصر بسرعة	long: train family
+long	ALARM	ياريت تنبهني ٥ العصر بعد شوية	long: train family
+long	ALARM	ياريت تنبهني ٥ العصر بعد ما تخلص	long: train family
+long	ALARM	ياريت تنبهني ٥ العصر دلوقتي	long: train family
 long	ALARM	ياريت تنبهني ٥ العصر عشان محتاجها	long: train family
+long	ALARM	ياريت تنبهني ٥ العصر قبل ما أنام	long: train family
 long	ALARM	ياريت تنبهني ٥ العصر من فضلك	long: train family
 long	ALARM	ياريت تنبهني ٥ العصر ومتنساش	long: train family
 long	ALARM	ياريت تنبهني ٧ الصبح بسرعة	long: train family
+long	ALARM	ياريت تنبهني ٧ الصبح بعد شوية	long: train family
+long	ALARM	ياريت تنبهني ٧ الصبح بعد ما تخلص	long: train family
+long	ALARM	ياريت تنبهني ٧ الصبح دلوقتي	long: train family
 long	ALARM	ياريت تنبهني ٧ الصبح عشان محتاجها	long: train family
+long	ALARM	ياريت تنبهني ٧ الصبح قبل ما أنام	long: train family
 long	ALARM	ياريت تنبهني ٧ الصبح من فضلك	long: train family
 long	ALARM	ياريت تنبهني ٧ الصبح ومتنساش	long: train family
 long	CALENDAR	لو سمحت تضيف موعد النهارده بسرعة	long: train family
+long	CALENDAR	لو سمحت تضيف موعد النهارده بعد شوية	long: train family
+long	CALENDAR	لو سمحت تضيف موعد النهارده بعد ما تخلص	long: train family
+long	CALENDAR	لو سمحت تضيف موعد النهارده دلوقتي	long: train family
 long	CALENDAR	لو سمحت تضيف موعد النهارده عشان محتاجها	long: train family
+long	CALENDAR	لو سمحت تضيف موعد النهارده قبل ما أنام	long: train family
 long	CALENDAR	لو سمحت تضيف موعد النهارده من فضلك	long: train family
 long	CALENDAR	لو سمحت تضيف موعد النهارده ومتنساش	long: train family
 long	CALENDAR	لو سمحت تضيف موعد بكرة بسرعة	long: train family
+long	CALENDAR	لو سمحت تضيف موعد بكرة بعد شوية	long: train family
+long	CALENDAR	لو سمحت تضيف موعد بكرة بعد ما تخلص	long: train family
+long	CALENDAR	لو سمحت تضيف موعد بكرة دلوقتي	long: train family
 long	CALENDAR	لو سمحت تضيف موعد بكرة عشان محتاجها	long: train family
+long	CALENDAR	لو سمحت تضيف موعد بكرة قبل ما أنام	long: train family
 long	CALENDAR	لو سمحت تضيف موعد بكرة من فضلك	long: train family
 long	CALENDAR	لو سمحت تضيف موعد بكرة ومتنساش	long: train family
 long	CALENDAR	لو سمحت تضيف موعد ٥ العصر بسرعة	long: train family
+long	CALENDAR	لو سمحت تضيف موعد ٥ العصر بعد شوية	long: train family
+long	CALENDAR	لو سمحت تضيف موعد ٥ العصر بعد ما تخلص	long: train family
+long	CALENDAR	لو سمحت تضيف موعد ٥ العصر دلوقتي	long: train family
 long	CALENDAR	لو سمحت تضيف موعد ٥ العصر عشان محتاجها	long: train family
+long	CALENDAR	لو سمحت تضيف موعد ٥ العصر قبل ما أنام	long: train family
 long	CALENDAR	لو سمحت تضيف موعد ٥ العصر من فضلك	long: train family
 long	CALENDAR	لو سمحت تضيف موعد ٥ العصر ومتنساش	long: train family
 long	CALENDAR	لو سمحت تضيف موعد ٧ الصبح بسرعة	long: train family
+long	CALENDAR	لو سمحت تضيف موعد ٧ الصبح بعد شوية	long: train family
+long	CALENDAR	لو سمحت تضيف موعد ٧ الصبح بعد ما تخلص	long: train family
+long	CALENDAR	لو سمحت تضيف موعد ٧ الصبح دلوقتي	long: train family
 long	CALENDAR	لو سمحت تضيف موعد ٧ الصبح عشان محتاجها	long: train family
+long	CALENDAR	لو سمحت تضيف موعد ٧ الصبح قبل ما أنام	long: train family
 long	CALENDAR	لو سمحت تضيف موعد ٧ الصبح من فضلك	long: train family
 long	CALENDAR	لو سمحت تضيف موعد ٧ الصبح ومتنساش	long: train family
 long	CALENDAR	ممكن تضيف موعد النهارده بسرعة	long: train family
+long	CALENDAR	ممكن تضيف موعد النهارده بعد شوية	long: train family
+long	CALENDAR	ممكن تضيف موعد النهارده بعد ما تخلص	long: train family
+long	CALENDAR	ممكن تضيف موعد النهارده دلوقتي	long: train family
 long	CALENDAR	ممكن تضيف موعد النهارده عشان محتاجها	long: train family
+long	CALENDAR	ممكن تضيف موعد النهارده قبل ما أنام	long: train family
 long	CALENDAR	ممكن تضيف موعد النهارده من فضلك	long: train family
 long	CALENDAR	ممكن تضيف موعد النهارده ومتنساش	long: train family
 long	CALENDAR	ممكن تضيف موعد بكرة بسرعة	long: train family
+long	CALENDAR	ممكن تضيف موعد بكرة بعد شوية	long: train family
+long	CALENDAR	ممكن تضيف موعد بكرة بعد ما تخلص	long: train family
+long	CALENDAR	ممكن تضيف موعد بكرة دلوقتي	long: train family
 long	CALENDAR	ممكن تضيف موعد بكرة عشان محتاجها	long: train family
+long	CALENDAR	ممكن تضيف موعد بكرة قبل ما أنام	long: train family
 long	CALENDAR	ممكن تضيف موعد بكرة من فضلك	long: train family
 long	CALENDAR	ممكن تضيف موعد بكرة ومتنساش	long: train family
 long	CALENDAR	ممكن تضيف موعد ٥ العصر بسرعة	long: train family
+long	CALENDAR	ممكن تضيف موعد ٥ العصر بعد شوية	long: train family
+long	CALENDAR	ممكن تضيف موعد ٥ العصر بعد ما تخلص	long: train family
+long	CALENDAR	ممكن تضيف موعد ٥ العصر دلوقتي	long: train family
 long	CALENDAR	ممكن تضيف موعد ٥ العصر عشان محتاجها	long: train family
+long	CALENDAR	ممكن تضيف موعد ٥ العصر قبل ما أنام	long: train family
 long	CALENDAR	ممكن تضيف موعد ٥ العصر من فضلك	long: train family
 long	CALENDAR	ممكن تضيف موعد ٥ العصر ومتنساش	long: train family
 long	CALENDAR	ممكن تضيف موعد ٧ الصبح بسرعة	long: train family
+long	CALENDAR	ممكن تضيف موعد ٧ الصبح بعد شوية	long: train family
+long	CALENDAR	ممكن تضيف موعد ٧ الصبح بعد ما تخلص	long: train family
+long	CALENDAR	ممكن تضيف موعد ٧ الصبح دلوقتي	long: train family
 long	CALENDAR	ممكن تضيف موعد ٧ الصبح عشان محتاجها	long: train family
+long	CALENDAR	ممكن تضيف موعد ٧ الصبح قبل ما أنام	long: train family
 long	CALENDAR	ممكن تضيف موعد ٧ الصبح من فضلك	long: train family
 long	CALENDAR	ممكن تضيف موعد ٧ الصبح ومتنساش	long: train family
 long	CALENDAR	ياريت تضيف موعد النهارده بسرعة	long: train family
+long	CALENDAR	ياريت تضيف موعد النهارده بعد شوية	long: train family
+long	CALENDAR	ياريت تضيف موعد النهارده بعد ما تخلص	long: train family
+long	CALENDAR	ياريت تضيف موعد النهارده دلوقتي	long: train family
 long	CALENDAR	ياريت تضيف موعد النهارده عشان محتاجها	long: train family
+long	CALENDAR	ياريت تضيف موعد النهارده قبل ما أنام	long: train family
 long	CALENDAR	ياريت تضيف موعد النهارده من فضلك	long: train family
 long	CALENDAR	ياريت تضيف موعد النهارده ومتنساش	long: train family
 long	CALENDAR	ياريت تضيف موعد بكرة بسرعة	long: train family
+long	CALENDAR	ياريت تضيف موعد بكرة بعد شوية	long: train family
+long	CALENDAR	ياريت تضيف موعد بكرة بعد ما تخلص	long: train family
+long	CALENDAR	ياريت تضيف موعد بكرة دلوقتي	long: train family
 long	CALENDAR	ياريت تضيف موعد بكرة عشان محتاجها	long: train family
+long	CALENDAR	ياريت تضيف موعد بكرة قبل ما أنام	long: train family
 long	CALENDAR	ياريت تضيف موعد بكرة من فضلك	long: train family
 long	CALENDAR	ياريت تضيف موعد بكرة ومتنساش	long: train family
 long	CALENDAR	ياريت تضيف موعد ٥ العصر بسرعة	long: train family
+long	CALENDAR	ياريت تضيف موعد ٥ العصر بعد شوية	long: train family
+long	CALENDAR	ياريت تضيف موعد ٥ العصر بعد ما تخلص	long: train family
+long	CALENDAR	ياريت تضيف موعد ٥ العصر دلوقتي	long: train family
 long	CALENDAR	ياريت تضيف موعد ٥ العصر عشان محتاجها	long: train family
+long	CALENDAR	ياريت تضيف موعد ٥ العصر قبل ما أنام	long: train family
 long	CALENDAR	ياريت تضيف موعد ٥ العصر من فضلك	long: train family
 long	CALENDAR	ياريت تضيف موعد ٥ العصر ومتنساش	long: train family
 long	CALENDAR	ياريت تضيف موعد ٧ الصبح بسرعة	long: train family
+long	CALENDAR	ياريت تضيف موعد ٧ الصبح بعد شوية	long: train family
+long	CALENDAR	ياريت تضيف موعد ٧ الصبح بعد ما تخلص	long: train family
+long	CALENDAR	ياريت تضيف موعد ٧ الصبح دلوقتي	long: train family
 long	CALENDAR	ياريت تضيف موعد ٧ الصبح عشان محتاجها	long: train family
+long	CALENDAR	ياريت تضيف موعد ٧ الصبح قبل ما أنام	long: train family
 long	CALENDAR	ياريت تضيف موعد ٧ الصبح من فضلك	long: train family
 long	CALENDAR	ياريت تضيف موعد ٧ الصبح ومتنساش	long: train family
+long	CALL	لو سمحت تكلم أختي بسرعة	long: train family
 long	CALL	لو سمحت تكلم أختي بعد شوية	long: train family
 long	CALL	لو سمحت تكلم أختي بعد ما تخلص	long: train family
 long	CALL	لو سمحت تكلم أختي دلوقتي	long: train family
+long	CALL	لو سمحت تكلم أختي عشان محتاجها	long: train family
 long	CALL	لو سمحت تكلم أختي قبل ما أنام	long: train family
+long	CALL	لو سمحت تكلم أختي من فضلك	long: train family
+long	CALL	لو سمحت تكلم أختي ومتنساش	long: train family
+long	CALL	لو سمحت تكلم أخويا بسرعة	long: train family
 long	CALL	لو سمحت تكلم أخويا بعد شوية	long: train family
 long	CALL	لو سمحت تكلم أخويا بعد ما تخلص	long: train family
 long	CALL	لو سمحت تكلم أخويا دلوقتي	long: train family
+long	CALL	لو سمحت تكلم أخويا عشان محتاجها	long: train family
 long	CALL	لو سمحت تكلم أخويا قبل ما أنام	long: train family
+long	CALL	لو سمحت تكلم أخويا من فضلك	long: train family
+long	CALL	لو سمحت تكلم أخويا ومتنساش	long: train family
+long	CALL	لو سمحت تكلم منى بسرعة	long: train family
 long	CALL	لو سمحت تكلم منى بعد شوية	long: train family
 long	CALL	لو سمحت تكلم منى بعد ما تخلص	long: train family
 long	CALL	لو سمحت تكلم منى دلوقتي	long: train family
+long	CALL	لو سمحت تكلم منى عشان محتاجها	long: train family
 long	CALL	لو سمحت تكلم منى قبل ما أنام	long: train family
+long	CALL	لو سمحت تكلم منى من فضلك	long: train family
+long	CALL	لو سمحت تكلم منى ومتنساش	long: train family
+long	CALL	لو سمحت تكلم يوسف بسرعة	long: train family
 long	CALL	لو سمحت تكلم يوسف بعد شوية	long: train family
 long	CALL	لو سمحت تكلم يوسف بعد ما تخلص	long: train family
 long	CALL	لو سمحت تكلم يوسف دلوقتي	long: train family
+long	CALL	لو سمحت تكلم يوسف عشان محتاجها	long: train family
 long	CALL	لو سمحت تكلم يوسف قبل ما أنام	long: train family
+long	CALL	لو سمحت تكلم يوسف من فضلك	long: train family
+long	CALL	لو سمحت تكلم يوسف ومتنساش	long: train family
+long	CALL	ممكن تكلم أختي بسرعة	long: train family
 long	CALL	ممكن تكلم أختي بعد شوية	long: train family
 long	CALL	ممكن تكلم أختي بعد ما تخلص	long: train family
 long	CALL	ممكن تكلم أختي دلوقتي	long: train family
+long	CALL	ممكن تكلم أختي عشان محتاجها	long: train family
 long	CALL	ممكن تكلم أختي قبل ما أنام	long: train family
+long	CALL	ممكن تكلم أختي من فضلك	long: train family
+long	CALL	ممكن تكلم أختي ومتنساش	long: train family
+long	CALL	ممكن تكلم أخويا بسرعة	long: train family
 long	CALL	ممكن تكلم أخويا بعد شوية	long: train family
 long	CALL	ممكن تكلم أخويا بعد ما تخلص	long: train family
 long	CALL	ممكن تكلم أخويا دلوقتي	long: train family
+long	CALL	ممكن تكلم أخويا عشان محتاجها	long: train family
 long	CALL	ممكن تكلم أخويا قبل ما أنام	long: train family
+long	CALL	ممكن تكلم أخويا من فضلك	long: train family
+long	CALL	ممكن تكلم أخويا ومتنساش	long: train family
+long	CALL	ممكن تكلم منى بسرعة	long: train family
 long	CALL	ممكن تكلم منى بعد شوية	long: train family
 long	CALL	ممكن تكلم منى بعد ما تخلص	long: train family
 long	CALL	ممكن تكلم منى دلوقتي	long: train family
+long	CALL	ممكن تكلم منى عشان محتاجها	long: train family
 long	CALL	ممكن تكلم منى قبل ما أنام	long: train family
+long	CALL	ممكن تكلم منى من فضلك	long: train family
+long	CALL	ممكن تكلم منى ومتنساش	long: train family
+long	CALL	ممكن تكلم يوسف بسرعة	long: train family
 long	CALL	ممكن تكلم يوسف بعد شوية	long: train family
 long	CALL	ممكن تكلم يوسف بعد ما تخلص	long: train family
 long	CALL	ممكن تكلم يوسف دلوقتي	long: train family
+long	CALL	ممكن تكلم يوسف عشان محتاجها	long: train family
 long	CALL	ممكن تكلم يوسف قبل ما أنام	long: train family
+long	CALL	ممكن تكلم يوسف من فضلك	long: train family
+long	CALL	ممكن تكلم يوسف ومتنساش	long: train family
+long	CALL	ياريت تكلم أختي بسرعة	long: train family
 long	CALL	ياريت تكلم أختي بعد شوية	long: train family
 long	CALL	ياريت تكلم أختي بعد ما تخلص	long: train family
 long	CALL	ياريت تكلم أختي دلوقتي	long: train family
+long	CALL	ياريت تكلم أختي عشان محتاجها	long: train family
 long	CALL	ياريت تكلم أختي قبل ما أنام	long: train family
+long	CALL	ياريت تكلم أختي من فضلك	long: train family
+long	CALL	ياريت تكلم أختي ومتنساش	long: train family
+long	CALL	ياريت تكلم أخويا بسرعة	long: train family
 long	CALL	ياريت تكلم أخويا بعد شوية	long: train family
 long	CALL	ياريت تكلم أخويا بعد ما تخلص	long: train family
 long	CALL	ياريت تكلم أخويا دلوقتي	long: train family
+long	CALL	ياريت تكلم أخويا عشان محتاجها	long: train family
 long	CALL	ياريت تكلم أخويا قبل ما أنام	long: train family
+long	CALL	ياريت تكلم أخويا من فضلك	long: train family
+long	CALL	ياريت تكلم أخويا ومتنساش	long: train family
+long	CALL	ياريت تكلم منى بسرعة	long: train family
 long	CALL	ياريت تكلم منى بعد شوية	long: train family
 long	CALL	ياريت تكلم منى بعد ما تخلص	long: train family
 long	CALL	ياريت تكلم منى دلوقتي	long: train family
+long	CALL	ياريت تكلم منى عشان محتاجها	long: train family
 long	CALL	ياريت تكلم منى قبل ما أنام	long: train family
+long	CALL	ياريت تكلم منى من فضلك	long: train family
+long	CALL	ياريت تكلم منى ومتنساش	long: train family
+long	CALL	ياريت تكلم يوسف بسرعة	long: train family
 long	CALL	ياريت تكلم يوسف بعد شوية	long: train family
 long	CALL	ياريت تكلم يوسف بعد ما تخلص	long: train family
 long	CALL	ياريت تكلم يوسف دلوقتي	long: train family
+long	CALL	ياريت تكلم يوسف عشان محتاجها	long: train family
 long	CALL	ياريت تكلم يوسف قبل ما أنام	long: train family
+long	CALL	ياريت تكلم يوسف من فضلك	long: train family
+long	CALL	ياريت تكلم يوسف ومتنساش	long: train family
+long	NOTE	لو سمحت تكتب ملاحظة ادفع الكهربا بسرعة	long: train family
 long	NOTE	لو سمحت تكتب ملاحظة ادفع الكهربا بعد شوية	long: train family
 long	NOTE	لو سمحت تكتب ملاحظة ادفع الكهربا بعد ما تخلص	long: train family
 long	NOTE	لو سمحت تكتب ملاحظة ادفع الكهربا دلوقتي	long: train family
+long	NOTE	لو سمحت تكتب ملاحظة ادفع الكهربا عشان محتاجها	long: train family
 long	NOTE	لو سمحت تكتب ملاحظة ادفع الكهربا قبل ما أنام	long: train family
+long	NOTE	لو سمحت تكتب ملاحظة ادفع الكهربا من فضلك	long: train family
+long	NOTE	لو سمحت تكتب ملاحظة ادفع الكهربا ومتنساش	long: train family
+long	NOTE	لو سمحت تكتب ملاحظة اشتري فاكهة بسرعة	long: train family
 long	NOTE	لو سمحت تكتب ملاحظة اشتري فاكهة بعد شوية	long: train family
 long	NOTE	لو سمحت تكتب ملاحظة اشتري فاكهة بعد ما تخلص	long: train family
 long	NOTE	لو سمحت تكتب ملاحظة اشتري فاكهة دلوقتي	long: train family
+long	NOTE	لو سمحت تكتب ملاحظة اشتري فاكهة عشان محتاجها	long: train family
 long	NOTE	لو سمحت تكتب ملاحظة اشتري فاكهة قبل ما أنام	long: train family
+long	NOTE	لو سمحت تكتب ملاحظة اشتري فاكهة من فضلك	long: train family
+long	NOTE	لو سمحت تكتب ملاحظة اشتري فاكهة ومتنساش	long: train family
+long	NOTE	لو سمحت تكتب ملاحظة روح الجيم بسرعة	long: train family
 long	NOTE	لو سمحت تكتب ملاحظة روح الجيم بعد شوية	long: train family
 long	NOTE	لو سمحت تكتب ملاحظة روح الجيم بعد ما تخلص	long: train family
 long	NOTE	لو سمحت تكتب ملاحظة روح الجيم دلوقتي	long: train family
+long	NOTE	لو سمحت تكتب ملاحظة روح الجيم عشان محتاجها	long: train family
 long	NOTE	لو سمحت تكتب ملاحظة روح الجيم قبل ما أنام	long: train family
+long	NOTE	لو سمحت تكتب ملاحظة روح الجيم من فضلك	long: train family
+long	NOTE	لو سمحت تكتب ملاحظة روح الجيم ومتنساش	long: train family
+long	NOTE	لو سمحت تكتب ملاحظة كلم الدكتور بسرعة	long: train family
 long	NOTE	لو سمحت تكتب ملاحظة كلم الدكتور بعد شوية	long: train family
 long	NOTE	لو سمحت تكتب ملاحظة كلم الدكتور بعد ما تخلص	long: train family
 long	NOTE	لو سمحت تكتب ملاحظة كلم الدكتور دلوقتي	long: train family
+long	NOTE	لو سمحت تكتب ملاحظة كلم الدكتور عشان محتاجها	long: train family
 long	NOTE	لو سمحت تكتب ملاحظة كلم الدكتور قبل ما أنام	long: train family
+long	NOTE	لو سمحت تكتب ملاحظة كلم الدكتور من فضلك	long: train family
+long	NOTE	لو سمحت تكتب ملاحظة كلم الدكتور ومتنساش	long: train family
+long	NOTE	ممكن تكتب ملاحظة ادفع الكهربا بسرعة	long: train family
 long	NOTE	ممكن تكتب ملاحظة ادفع الكهربا بعد شوية	long: train family
 long	NOTE	ممكن تكتب ملاحظة ادفع الكهربا بعد ما تخلص	long: train family
 long	NOTE	ممكن تكتب ملاحظة ادفع الكهربا دلوقتي	long: train family
+long	NOTE	ممكن تكتب ملاحظة ادفع الكهربا عشان محتاجها	long: train family
 long	NOTE	ممكن تكتب ملاحظة ادفع الكهربا قبل ما أنام	long: train family
+long	NOTE	ممكن تكتب ملاحظة ادفع الكهربا من فضلك	long: train family
+long	NOTE	ممكن تكتب ملاحظة ادفع الكهربا ومتنساش	long: train family
+long	NOTE	ممكن تكتب ملاحظة اشتري فاكهة بسرعة	long: train family
 long	NOTE	ممكن تكتب ملاحظة اشتري فاكهة بعد شوية	long: train family
 long	NOTE	ممكن تكتب ملاحظة اشتري فاكهة بعد ما تخلص	long: train family
 long	NOTE	ممكن تكتب ملاحظة اشتري فاكهة دلوقتي	long: train family
+long	NOTE	ممكن تكتب ملاحظة اشتري فاكهة عشان محتاجها	long: train family
 long	NOTE	ممكن تكتب ملاحظة اشتري فاكهة قبل ما أنام	long: train family
+long	NOTE	ممكن تكتب ملاحظة اشتري فاكهة من فضلك	long: train family
+long	NOTE	ممكن تكتب ملاحظة اشتري فاكهة ومتنساش	long: train family
+long	NOTE	ممكن تكتب ملاحظة روح الجيم بسرعة	long: train family
 long	NOTE	ممكن تكتب ملاحظة روح الجيم بعد شوية	long: train family
 long	NOTE	ممكن تكتب ملاحظة روح الجيم بعد ما تخلص	long: train family
 long	NOTE	ممكن تكتب ملاحظة روح الجيم دلوقتي	long: train family
+long	NOTE	ممكن تكتب ملاحظة روح الجيم عشان محتاجها	long: train family
 long	NOTE	ممكن تكتب ملاحظة روح الجيم قبل ما أنام	long: train family
+long	NOTE	ممكن تكتب ملاحظة روح الجيم من فضلك	long: train family
+long	NOTE	ممكن تكتب ملاحظة روح الجيم ومتنساش	long: train family
+long	NOTE	ممكن تكتب ملاحظة كلم الدكتور بسرعة	long: train family
 long	NOTE	ممكن تكتب ملاحظة كلم الدكتور بعد شوية	long: train family
 long	NOTE	ممكن تكتب ملاحظة كلم الدكتور بعد ما تخلص	long: train family
 long	NOTE	ممكن تكتب ملاحظة كلم الدكتور دلوقتي	long: train family
+long	NOTE	ممكن تكتب ملاحظة كلم الدكتور عشان محتاجها	long: train family
 long	NOTE	ممكن تكتب ملاحظة كلم الدكتور قبل ما أنام	long: train family
+long	NOTE	ممكن تكتب ملاحظة كلم الدكتور من فضلك	long: train family
+long	NOTE	ممكن تكتب ملاحظة كلم الدكتور ومتنساش	long: train family
+long	NOTE	ياريت تكتب ملاحظة ادفع الكهربا بسرعة	long: train family
 long	NOTE	ياريت تكتب ملاحظة ادفع الكهربا بعد شوية	long: train family
 long	NOTE	ياريت تكتب ملاحظة ادفع الكهربا بعد ما تخلص	long: train family
 long	NOTE	ياريت تكتب ملاحظة ادفع الكهربا دلوقتي	long: train family
+long	NOTE	ياريت تكتب ملاحظة ادفع الكهربا عشان محتاجها	long: train family
 long	NOTE	ياريت تكتب ملاحظة ادفع الكهربا قبل ما أنام	long: train family
+long	NOTE	ياريت تكتب ملاحظة ادفع الكهربا من فضلك	long: train family
+long	NOTE	ياريت تكتب ملاحظة ادفع الكهربا ومتنساش	long: train family
+long	NOTE	ياريت تكتب ملاحظة اشتري فاكهة بسرعة	long: train family
 long	NOTE	ياريت تكتب ملاحظة اشتري فاكهة بعد شوية	long: train family
 long	NOTE	ياريت تكتب ملاحظة اشتري فاكهة بعد ما تخلص	long: train family
 long	NOTE	ياريت تكتب ملاحظة اشتري فاكهة دلوقتي	long: train family
+long	NOTE	ياريت تكتب ملاحظة اشتري فاكهة عشان محتاجها	long: train family
 long	NOTE	ياريت تكتب ملاحظة اشتري فاكهة قبل ما أنام	long: train family
+long	NOTE	ياريت تكتب ملاحظة اشتري فاكهة من فضلك	long: train family
+long	NOTE	ياريت تكتب ملاحظة اشتري فاكهة ومتنساش	long: train family
+long	NOTE	ياريت تكتب ملاحظة روح الجيم بسرعة	long: train family
 long	NOTE	ياريت تكتب ملاحظة روح الجيم بعد شوية	long: train family
 long	NOTE	ياريت تكتب ملاحظة روح الجيم بعد ما تخلص	long: train family
 long	NOTE	ياريت تكتب ملاحظة روح الجيم دلوقتي	long: train family
+long	NOTE	ياريت تكتب ملاحظة روح الجيم عشان محتاجها	long: train family
 long	NOTE	ياريت تكتب ملاحظة روح الجيم قبل ما أنام	long: train family
+long	NOTE	ياريت تكتب ملاحظة روح الجيم من فضلك	long: train family
+long	NOTE	ياريت تكتب ملاحظة روح الجيم ومتنساش	long: train family
+long	NOTE	ياريت تكتب ملاحظة كلم الدكتور بسرعة	long: train family
 long	NOTE	ياريت تكتب ملاحظة كلم الدكتور بعد شوية	long: train family
 long	NOTE	ياريت تكتب ملاحظة كلم الدكتور بعد ما تخلص	long: train family
 long	NOTE	ياريت تكتب ملاحظة كلم الدكتور دلوقتي	long: train family
+long	NOTE	ياريت تكتب ملاحظة كلم الدكتور عشان محتاجها	long: train family
 long	NOTE	ياريت تكتب ملاحظة كلم الدكتور قبل ما أنام	long: train family
+long	NOTE	ياريت تكتب ملاحظة كلم الدكتور من فضلك	long: train family
+long	NOTE	ياريت تكتب ملاحظة كلم الدكتور ومتنساش	long: train family
+long	OPEN	لو سمحت تفتح فيسبوك بسرعة	long: train family
 long	OPEN	لو سمحت تفتح فيسبوك بعد شوية	long: train family
 long	OPEN	لو سمحت تفتح فيسبوك بعد ما تخلص	long: train family
 long	OPEN	لو سمحت تفتح فيسبوك دلوقتي	long: train family
+long	OPEN	لو سمحت تفتح فيسبوك عشان محتاجها	long: train family
 long	OPEN	لو سمحت تفتح فيسبوك قبل ما أنام	long: train family
+long	OPEN	لو سمحت تفتح فيسبوك لايت بسرعة	long: train family
 long	OPEN	لو سمحت تفتح فيسبوك لايت بعد شوية	long: train family
 long	OPEN	لو سمحت تفتح فيسبوك لايت بعد ما تخلص	long: train family
 long	OPEN	لو سمحت تفتح فيسبوك لايت دلوقتي	long: train family
+long	OPEN	لو سمحت تفتح فيسبوك لايت عشان محتاجها	long: train family
 long	OPEN	لو سمحت تفتح فيسبوك لايت قبل ما أنام	long: train family
+long	OPEN	لو سمحت تفتح فيسبوك لايت من فضلك	long: train family
+long	OPEN	لو سمحت تفتح فيسبوك لايت ومتنساش	long: train family
+long	OPEN	لو سمحت تفتح فيسبوك من فضلك	long: train family
+long	OPEN	لو سمحت تفتح فيسبوك ومتنساش	long: train family
+long	OPEN	لو سمحت تفتح واتساب بزنس بسرعة	long: train family
 long	OPEN	لو سمحت تفتح واتساب بزنس بعد شوية	long: train family
 long	OPEN	لو سمحت تفتح واتساب بزنس بعد ما تخلص	long: train family
 long	OPEN	لو سمحت تفتح واتساب بزنس دلوقتي	long: train family
+long	OPEN	لو سمحت تفتح واتساب بزنس عشان محتاجها	long: train family
 long	OPEN	لو سمحت تفتح واتساب بزنس قبل ما أنام	long: train family
+long	OPEN	لو سمحت تفتح واتساب بزنس من فضلك	long: train family
+long	OPEN	لو سمحت تفتح واتساب بزنس ومتنساش	long: train family
+long	OPEN	لو سمحت تفتح واتساب بسرعة	long: train family
 long	OPEN	لو سمحت تفتح واتساب بعد شوية	long: train family
 long	OPEN	لو سمحت تفتح واتساب بعد ما تخلص	long: train family
 long	OPEN	لو سمحت تفتح واتساب دلوقتي	long: train family
+long	OPEN	لو سمحت تفتح واتساب عشان محتاجها	long: train family
 long	OPEN	لو سمحت تفتح واتساب قبل ما أنام	long: train family
+long	OPEN	لو سمحت تفتح واتساب من فضلك	long: train family
+long	OPEN	لو سمحت تفتح واتساب ومتنساش	long: train family
+long	OPEN	ممكن تفتح فيسبوك بسرعة	long: train family
 long	OPEN	ممكن تفتح فيسبوك بعد شوية	long: train family
 long	OPEN	ممكن تفتح فيسبوك بعد ما تخلص	long: train family
 long	OPEN	ممكن تفتح فيسبوك دلوقتي	long: train family
+long	OPEN	ممكن تفتح فيسبوك عشان محتاجها	long: train family
 long	OPEN	ممكن تفتح فيسبوك قبل ما أنام	long: train family
+long	OPEN	ممكن تفتح فيسبوك لايت بسرعة	long: train family
 long	OPEN	ممكن تفتح فيسبوك لايت بعد شوية	long: train family
 long	OPEN	ممكن تفتح فيسبوك لايت بعد ما تخلص	long: train family
 long	OPEN	ممكن تفتح فيسبوك لايت دلوقتي	long: train family
+long	OPEN	ممكن تفتح فيسبوك لايت عشان محتاجها	long: train family
 long	OPEN	ممكن تفتح فيسبوك لايت قبل ما أنام	long: train family
+long	OPEN	ممكن تفتح فيسبوك لايت من فضلك	long: train family
+long	OPEN	ممكن تفتح فيسبوك لايت ومتنساش	long: train family
+long	OPEN	ممكن تفتح فيسبوك من فضلك	long: train family
+long	OPEN	ممكن تفتح فيسبوك ومتنساش	long: train family
+long	OPEN	ممكن تفتح واتساب بزنس بسرعة	long: train family
 long	OPEN	ممكن تفتح واتساب بزنس بعد شوية	long: train family
 long	OPEN	ممكن تفتح واتساب بزنس بعد ما تخلص	long: train family
 long	OPEN	ممكن تفتح واتساب بزنس دلوقتي	long: train family
+long	OPEN	ممكن تفتح واتساب بزنس عشان محتاجها	long: train family
 long	OPEN	ممكن تفتح واتساب بزنس قبل ما أنام	long: train family
+long	OPEN	ممكن تفتح واتساب بزنس من فضلك	long: train family
+long	OPEN	ممكن تفتح واتساب بزنس ومتنساش	long: train family
+long	OPEN	ممكن تفتح واتساب بسرعة	long: train family
 long	OPEN	ممكن تفتح واتساب بعد شوية	long: train family
 long	OPEN	ممكن تفتح واتساب بعد ما تخلص	long: train family
 long	OPEN	ممكن تفتح واتساب دلوقتي	long: train family
+long	OPEN	ممكن تفتح واتساب عشان محتاجها	long: train family
 long	OPEN	ممكن تفتح واتساب قبل ما أنام	long: train family
+long	OPEN	ممكن تفتح واتساب من فضلك	long: train family
+long	OPEN	ممكن تفتح واتساب ومتنساش	long: train family
+long	OPEN	ياريت تفتح فيسبوك بسرعة	long: train family
 long	OPEN	ياريت تفتح فيسبوك بعد شوية	long: train family
 long	OPEN	ياريت تفتح فيسبوك بعد ما تخلص	long: train family
 long	OPEN	ياريت تفتح فيسبوك دلوقتي	long: train family
+long	OPEN	ياريت تفتح فيسبوك عشان محتاجها	long: train family
 long	OPEN	ياريت تفتح فيسبوك قبل ما أنام	long: train family
+long	OPEN	ياريت تفتح فيسبوك لايت بسرعة	long: train family
 long	OPEN	ياريت تفتح فيسبوك لايت بعد شوية	long: train family
 long	OPEN	ياريت تفتح فيسبوك لايت بعد ما تخلص	long: train family
 long	OPEN	ياريت تفتح فيسبوك لايت دلوقتي	long: train family
+long	OPEN	ياريت تفتح فيسبوك لايت عشان محتاجها	long: train family
 long	OPEN	ياريت تفتح فيسبوك لايت قبل ما أنام	long: train family
+long	OPEN	ياريت تفتح فيسبوك لايت من فضلك	long: train family
+long	OPEN	ياريت تفتح فيسبوك لايت ومتنساش	long: train family
+long	OPEN	ياريت تفتح فيسبوك من فضلك	long: train family
+long	OPEN	ياريت تفتح فيسبوك ومتنساش	long: train family
+long	OPEN	ياريت تفتح واتساب بزنس بسرعة	long: train family
 long	OPEN	ياريت تفتح واتساب بزنس بعد شوية	long: train family
 long	OPEN	ياريت تفتح واتساب بزنس بعد ما تخلص	long: train family
 long	OPEN	ياريت تفتح واتساب بزنس دلوقتي	long: train family
+long	OPEN	ياريت تفتح واتساب بزنس عشان محتاجها	long: train family
 long	OPEN	ياريت تفتح واتساب بزنس قبل ما أنام	long: train family
+long	OPEN	ياريت تفتح واتساب بزنس من فضلك	long: train family
+long	OPEN	ياريت تفتح واتساب بزنس ومتنساش	long: train family
+long	OPEN	ياريت تفتح واتساب بسرعة	long: train family
 long	OPEN	ياريت تفتح واتساب بعد شوية	long: train family
 long	OPEN	ياريت تفتح واتساب بعد ما تخلص	long: train family
 long	OPEN	ياريت تفتح واتساب دلوقتي	long: train family
+long	OPEN	ياريت تفتح واتساب عشان محتاجها	long: train family
 long	OPEN	ياريت تفتح واتساب قبل ما أنام	long: train family
+long	OPEN	ياريت تفتح واتساب من فضلك	long: train family
+long	OPEN	ياريت تفتح واتساب ومتنساش	long: train family
 long	REMIND	لو سمحت تفكرني النهارده بسرعة	long: train family
+long	REMIND	لو سمحت تفكرني النهارده بعد شوية	long: train family
+long	REMIND	لو سمحت تفكرني النهارده بعد ما تخلص	long: train family
+long	REMIND	لو سمحت تفكرني النهارده دلوقتي	long: train family
 long	REMIND	لو سمحت تفكرني النهارده عشان محتاجها	long: train family
+long	REMIND	لو سمحت تفكرني النهارده قبل ما أنام	long: train family
 long	REMIND	لو سمحت تفكرني النهارده من فضلك	long: train family
 long	REMIND	لو سمحت تفكرني النهارده ومتنساش	long: train family
 long	REMIND	لو سمحت تفكرني بكرة بسرعة	long: train family
+long	REMIND	لو سمحت تفكرني بكرة بعد شوية	long: train family
+long	REMIND	لو سمحت تفكرني بكرة بعد ما تخلص	long: train family
+long	REMIND	لو سمحت تفكرني بكرة دلوقتي	long: train family
 long	REMIND	لو سمحت تفكرني بكرة عشان محتاجها	long: train family
+long	REMIND	لو سمحت تفكرني بكرة قبل ما أنام	long: train family
 long	REMIND	لو سمحت تفكرني بكرة من فضلك	long: train family
 long	REMIND	لو سمحت تفكرني بكرة ومتنساش	long: train family
 long	REMIND	لو سمحت تفكرني ٥ العصر بسرعة	long: train family
+long	REMIND	لو سمحت تفكرني ٥ العصر بعد شوية	long: train family
+long	REMIND	لو سمحت تفكرني ٥ العصر بعد ما تخلص	long: train family
+long	REMIND	لو سمحت تفكرني ٥ العصر دلوقتي	long: train family
 long	REMIND	لو سمحت تفكرني ٥ العصر عشان محتاجها	long: train family
+long	REMIND	لو سمحت تفكرني ٥ العصر قبل ما أنام	long: train family
 long	REMIND	لو سمحت تفكرني ٥ العصر من فضلك	long: train family
 long	REMIND	لو سمحت تفكرني ٥ العصر ومتنساش	long: train family
 long	REMIND	لو سمحت تفكرني ٧ الصبح بسرعة	long: train family
+long	REMIND	لو سمحت تفكرني ٧ الصبح بعد شوية	long: train family
+long	REMIND	لو سمحت تفكرني ٧ الصبح بعد ما تخلص	long: train family
+long	REMIND	لو سمحت تفكرني ٧ الصبح دلوقتي	long: train family
 long	REMIND	لو سمحت تفكرني ٧ الصبح عشان محتاجها	long: train family
+long	REMIND	لو سمحت تفكرني ٧ الصبح قبل ما أنام	long: train family
 long	REMIND	لو سمحت تفكرني ٧ الصبح من فضلك	long: train family
 long	REMIND	لو سمحت تفكرني ٧ الصبح ومتنساش	long: train family
 long	REMIND	ممكن تفكرني النهارده بسرعة	long: train family
+long	REMIND	ممكن تفكرني النهارده بعد شوية	long: train family
+long	REMIND	ممكن تفكرني النهارده بعد ما تخلص	long: train family
+long	REMIND	ممكن تفكرني النهارده دلوقتي	long: train family
 long	REMIND	ممكن تفكرني النهارده عشان محتاجها	long: train family
+long	REMIND	ممكن تفكرني النهارده قبل ما أنام	long: train family
 long	REMIND	ممكن تفكرني النهارده من فضلك	long: train family
 long	REMIND	ممكن تفكرني النهارده ومتنساش	long: train family
 long	REMIND	ممكن تفكرني بكرة بسرعة	long: train family
+long	REMIND	ممكن تفكرني بكرة بعد شوية	long: train family
+long	REMIND	ممكن تفكرني بكرة بعد ما تخلص	long: train family
+long	REMIND	ممكن تفكرني بكرة دلوقتي	long: train family
 long	REMIND	ممكن تفكرني بكرة عشان محتاجها	long: train family
+long	REMIND	ممكن تفكرني بكرة قبل ما أنام	long: train family
 long	REMIND	ممكن تفكرني بكرة من فضلك	long: train family
 long	REMIND	ممكن تفكرني بكرة ومتنساش	long: train family
 long	REMIND	ممكن تفكرني ٥ العصر بسرعة	long: train family
+long	REMIND	ممكن تفكرني ٥ العصر بعد شوية	long: train family
+long	REMIND	ممكن تفكرني ٥ العصر بعد ما تخلص	long: train family
+long	REMIND	ممكن تفكرني ٥ العصر دلوقتي	long: train family
 long	REMIND	ممكن تفكرني ٥ العصر عشان محتاجها	long: train family
+long	REMIND	ممكن تفكرني ٥ العصر قبل ما أنام	long: train family
 long	REMIND	ممكن تفكرني ٥ العصر من فضلك	long: train family
 long	REMIND	ممكن تفكرني ٥ العصر ومتنساش	long: train family
 long	REMIND	ممكن تفكرني ٧ الصبح بسرعة	long: train family
+long	REMIND	ممكن تفكرني ٧ الصبح بعد شوية	long: train family
+long	REMIND	ممكن تفكرني ٧ الصبح بعد ما تخلص	long: train family
+long	REMIND	ممكن تفكرني ٧ الصبح دلوقتي	long: train family
 long	REMIND	ممكن تفكرني ٧ الصبح عشان محتاجها	long: train family
+long	REMIND	ممكن تفكرني ٧ الصبح قبل ما أنام	long: train family
 long	REMIND	ممكن تفكرني ٧ الصبح من فضلك	long: train family
 long	REMIND	ممكن تفكرني ٧ الصبح ومتنساش	long: train family
 long	REMIND	ياريت تفكرني النهارده بسرعة	long: train family
+long	REMIND	ياريت تفكرني النهارده بعد شوية	long: train family
+long	REMIND	ياريت تفكرني النهارده بعد ما تخلص	long: train family
+long	REMIND	ياريت تفكرني النهارده دلوقتي	long: train family
 long	REMIND	ياريت تفكرني النهارده عشان محتاجها	long: train family
+long	REMIND	ياريت تفكرني النهارده قبل ما أنام	long: train family
 long	REMIND	ياريت تفكرني النهارده من فضلك	long: train family
 long	REMIND	ياريت تفكرني النهارده ومتنساش	long: train family
 long	REMIND	ياريت تفكرني بكرة بسرعة	long: train family
+long	REMIND	ياريت تفكرني بكرة بعد شوية	long: train family
+long	REMIND	ياريت تفكرني بكرة بعد ما تخلص	long: train family
+long	REMIND	ياريت تفكرني بكرة دلوقتي	long: train family
 long	REMIND	ياريت تفكرني بكرة عشان محتاجها	long: train family
+long	REMIND	ياريت تفكرني بكرة قبل ما أنام	long: train family
 long	REMIND	ياريت تفكرني بكرة من فضلك	long: train family
 long	REMIND	ياريت تفكرني بكرة ومتنساش	long: train family
 long	REMIND	ياريت تفكرني ٥ العصر بسرعة	long: train family
+long	REMIND	ياريت تفكرني ٥ العصر بعد شوية	long: train family
+long	REMIND	ياريت تفكرني ٥ العصر بعد ما تخلص	long: train family
+long	REMIND	ياريت تفكرني ٥ العصر دلوقتي	long: train family
 long	REMIND	ياريت تفكرني ٥ العصر عشان محتاجها	long: train family
+long	REMIND	ياريت تفكرني ٥ العصر قبل ما أنام	long: train family
 long	REMIND	ياريت تفكرني ٥ العصر من فضلك	long: train family
 long	REMIND	ياريت تفكرني ٥ العصر ومتنساش	long: train family
 long	REMIND	ياريت تفكرني ٧ الصبح بسرعة	long: train family
+long	REMIND	ياريت تفكرني ٧ الصبح بعد شوية	long: train family
+long	REMIND	ياريت تفكرني ٧ الصبح بعد ما تخلص	long: train family
+long	REMIND	ياريت تفكرني ٧ الصبح دلوقتي	long: train family
 long	REMIND	ياريت تفكرني ٧ الصبح عشان محتاجها	long: train family
+long	REMIND	ياريت تفكرني ٧ الصبح قبل ما أنام	long: train family
 long	REMIND	ياريت تفكرني ٧ الصبح من فضلك	long: train family
 long	REMIND	ياريت تفكرني ٧ الصبح ومتنساش	long: train family
+long	SEARCH	لو سمحت تدور على حداد بسرعة	long: train family
 long	SEARCH	لو سمحت تدور على حداد بعد شوية	long: train family
 long	SEARCH	لو سمحت تدور على حداد بعد ما تخلص	long: train family
 long	SEARCH	لو سمحت تدور على حداد دلوقتي	long: train family
+long	SEARCH	لو سمحت تدور على حداد عشان محتاجها	long: train family
 long	SEARCH	لو سمحت تدور على حداد قبل ما أنام	long: train family
+long	SEARCH	لو سمحت تدور على حداد من فضلك	long: train family
+long	SEARCH	لو سمحت تدور على حداد ومتنساش	long: train family
+long	SEARCH	لو سمحت تدور على صيدلية بسرعة	long: train family
 long	SEARCH	لو سمحت تدور على صيدلية بعد شوية	long: train family
 long	SEARCH	لو سمحت تدور على صيدلية بعد ما تخلص	long: train family
 long	SEARCH	لو سمحت تدور على صيدلية دلوقتي	long: train family
+long	SEARCH	لو سمحت تدور على صيدلية عشان محتاجها	long: train family
 long	SEARCH	لو سمحت تدور على صيدلية قبل ما أنام	long: train family
+long	SEARCH	لو سمحت تدور على صيدلية من فضلك	long: train family
+long	SEARCH	لو سمحت تدور على صيدلية ومتنساش	long: train family
+long	SEARCH	لو سمحت تدور على قهوة بسرعة	long: train family
 long	SEARCH	لو سمحت تدور على قهوة بعد شوية	long: train family
 long	SEARCH	لو سمحت تدور على قهوة بعد ما تخلص	long: train family
 long	SEARCH	لو سمحت تدور على قهوة دلوقتي	long: train family
+long	SEARCH	لو سمحت تدور على قهوة عشان محتاجها	long: train family
 long	SEARCH	لو سمحت تدور على قهوة قبل ما أنام	long: train family
+long	SEARCH	لو سمحت تدور على قهوة من فضلك	long: train family
+long	SEARCH	لو سمحت تدور على قهوة ومتنساش	long: train family
+long	SEARCH	لو سمحت تدور على مطعم قريب بسرعة	long: train family
 long	SEARCH	لو سمحت تدور على مطعم قريب بعد شوية	long: train family
 long	SEARCH	لو سمحت تدور على مطعم قريب بعد ما تخلص	long: train family
 long	SEARCH	لو سمحت تدور على مطعم قريب دلوقتي	long: train family
+long	SEARCH	لو سمحت تدور على مطعم قريب عشان محتاجها	long: train family
 long	SEARCH	لو سمحت تدور على مطعم قريب قبل ما أنام	long: train family
+long	SEARCH	لو سمحت تدور على مطعم قريب من فضلك	long: train family
+long	SEARCH	لو سمحت تدور على مطعم قريب ومتنساش	long: train family
+long	SEARCH	ممكن تدور على حداد بسرعة	long: train family
 long	SEARCH	ممكن تدور على حداد بعد شوية	long: train family
 long	SEARCH	ممكن تدور على حداد بعد ما تخلص	long: train family
 long	SEARCH	ممكن تدور على حداد دلوقتي	long: train family
+long	SEARCH	ممكن تدور على حداد عشان محتاجها	long: train family
 long	SEARCH	ممكن تدور على حداد قبل ما أنام	long: train family
+long	SEARCH	ممكن تدور على حداد من فضلك	long: train family
+long	SEARCH	ممكن تدور على حداد ومتنساش	long: train family
+long	SEARCH	ممكن تدور على صيدلية بسرعة	long: train family
 long	SEARCH	ممكن تدور على صيدلية بعد شوية	long: train family
 long	SEARCH	ممكن تدور على صيدلية بعد ما تخلص	long: train family
 long	SEARCH	ممكن تدور على صيدلية دلوقتي	long: train family
+long	SEARCH	ممكن تدور على صيدلية عشان محتاجها	long: train family
 long	SEARCH	ممكن تدور على صيدلية قبل ما أنام	long: train family
+long	SEARCH	ممكن تدور على صيدلية من فضلك	long: train family
+long	SEARCH	ممكن تدور على صيدلية ومتنساش	long: train family
+long	SEARCH	ممكن تدور على قهوة بسرعة	long: train family
 long	SEARCH	ممكن تدور على قهوة بعد شوية	long: train family
 long	SEARCH	ممكن تدور على قهوة بعد ما تخلص	long: train family
 long	SEARCH	ممكن تدور على قهوة دلوقتي	long: train family
+long	SEARCH	ممكن تدور على قهوة عشان محتاجها	long: train family
 long	SEARCH	ممكن تدور على قهوة قبل ما أنام	long: train family
+long	SEARCH	ممكن تدور على قهوة من فضلك	long: train family
+long	SEARCH	ممكن تدور على قهوة ومتنساش	long: train family
+long	SEARCH	ممكن تدور على مطعم قريب بسرعة	long: train family
 long	SEARCH	ممكن تدور على مطعم قريب بعد شوية	long: train family
 long	SEARCH	ممكن تدور على مطعم قريب بعد ما تخلص	long: train family
 long	SEARCH	ممكن تدور على مطعم قريب دلوقتي	long: train family
+long	SEARCH	ممكن تدور على مطعم قريب عشان محتاجها	long: train family
 long	SEARCH	ممكن تدور على مطعم قريب قبل ما أنام	long: train family
+long	SEARCH	ممكن تدور على مطعم قريب من فضلك	long: train family
+long	SEARCH	ممكن تدور على مطعم قريب ومتنساش	long: train family
+long	SEARCH	ياريت تدور على حداد بسرعة	long: train family
 long	SEARCH	ياريت تدور على حداد بعد شوية	long: train family
 long	SEARCH	ياريت تدور على حداد بعد ما تخلص	long: train family
 long	SEARCH	ياريت تدور على حداد دلوقتي	long: train family
+long	SEARCH	ياريت تدور على حداد عشان محتاجها	long: train family
 long	SEARCH	ياريت تدور على حداد قبل ما أنام	long: train family
+long	SEARCH	ياريت تدور على حداد من فضلك	long: train family
+long	SEARCH	ياريت تدور على حداد ومتنساش	long: train family
+long	SEARCH	ياريت تدور على صيدلية بسرعة	long: train family
 long	SEARCH	ياريت تدور على صيدلية بعد شوية	long: train family
 long	SEARCH	ياريت تدور على صيدلية بعد ما تخلص	long: train family
 long	SEARCH	ياريت تدور على صيدلية دلوقتي	long: train family
+long	SEARCH	ياريت تدور على صيدلية عشان محتاجها	long: train family
 long	SEARCH	ياريت تدور على صيدلية قبل ما أنام	long: train family
+long	SEARCH	ياريت تدور على صيدلية من فضلك	long: train family
+long	SEARCH	ياريت تدور على صيدلية ومتنساش	long: train family
+long	SEARCH	ياريت تدور على قهوة بسرعة	long: train family
 long	SEARCH	ياريت تدور على قهوة بعد شوية	long: train family
 long	SEARCH	ياريت تدور على قهوة بعد ما تخلص	long: train family
 long	SEARCH	ياريت تدور على قهوة دلوقتي	long: train family
+long	SEARCH	ياريت تدور على قهوة عشان محتاجها	long: train family
 long	SEARCH	ياريت تدور على قهوة قبل ما أنام	long: train family
+long	SEARCH	ياريت تدور على قهوة من فضلك	long: train family
+long	SEARCH	ياريت تدور على قهوة ومتنساش	long: train family
+long	SEARCH	ياريت تدور على مطعم قريب بسرعة	long: train family
 long	SEARCH	ياريت تدور على مطعم قريب بعد شوية	long: train family
 long	SEARCH	ياريت تدور على مطعم قريب بعد ما تخلص	long: train family
 long	SEARCH	ياريت تدور على مطعم قريب دلوقتي	long: train family
+long	SEARCH	ياريت تدور على مطعم قريب عشان محتاجها	long: train family
 long	SEARCH	ياريت تدور على مطعم قريب قبل ما أنام	long: train family
+long	SEARCH	ياريت تدور على مطعم قريب من فضلك	long: train family
+long	SEARCH	ياريت تدور على مطعم قريب ومتنساش	long: train family
+long	SEND	لو سمحت تبعت رسالة لـأختي بسرعة	long: train family
 long	SEND	لو سمحت تبعت رسالة لـأختي بعد شوية	long: train family
 long	SEND	لو سمحت تبعت رسالة لـأختي بعد ما تخلص	long: train family
 long	SEND	لو سمحت تبعت رسالة لـأختي دلوقتي	long: train family
+long	SEND	لو سمحت تبعت رسالة لـأختي عشان محتاجها	long: train family
 long	SEND	لو سمحت تبعت رسالة لـأختي قبل ما أنام	long: train family
+long	SEND	لو سمحت تبعت رسالة لـأختي من فضلك	long: train family
+long	SEND	لو سمحت تبعت رسالة لـأختي ومتنساش	long: train family
+long	SEND	لو سمحت تبعت رسالة لـأخويا بسرعة	long: train family
 long	SEND	لو سمحت تبعت رسالة لـأخويا بعد شوية	long: train family
 long	SEND	لو سمحت تبعت رسالة لـأخويا بعد ما تخلص	long: train family
 long	SEND	لو سمحت تبعت رسالة لـأخويا دلوقتي	long: train family
+long	SEND	لو سمحت تبعت رسالة لـأخويا عشان محتاجها	long: train family
 long	SEND	لو سمحت تبعت رسالة لـأخويا قبل ما أنام	long: train family
+long	SEND	لو سمحت تبعت رسالة لـأخويا من فضلك	long: train family
+long	SEND	لو سمحت تبعت رسالة لـأخويا ومتنساش	long: train family
+long	SEND	لو سمحت تبعت رسالة لـمنى بسرعة	long: train family
 long	SEND	لو سمحت تبعت رسالة لـمنى بعد شوية	long: train family
 long	SEND	لو سمحت تبعت رسالة لـمنى بعد ما تخلص	long: train family
 long	SEND	لو سمحت تبعت رسالة لـمنى دلوقتي	long: train family
+long	SEND	لو سمحت تبعت رسالة لـمنى عشان محتاجها	long: train family
 long	SEND	لو سمحت تبعت رسالة لـمنى قبل ما أنام	long: train family
+long	SEND	لو سمحت تبعت رسالة لـمنى من فضلك	long: train family
+long	SEND	لو سمحت تبعت رسالة لـمنى ومتنساش	long: train family
+long	SEND	لو سمحت تبعت رسالة لـيوسف بسرعة	long: train family
 long	SEND	لو سمحت تبعت رسالة لـيوسف بعد شوية	long: train family
 long	SEND	لو سمحت تبعت رسالة لـيوسف بعد ما تخلص	long: train family
 long	SEND	لو سمحت تبعت رسالة لـيوسف دلوقتي	long: train family
+long	SEND	لو سمحت تبعت رسالة لـيوسف عشان محتاجها	long: train family
 long	SEND	لو سمحت تبعت رسالة لـيوسف قبل ما أنام	long: train family
+long	SEND	لو سمحت تبعت رسالة لـيوسف من فضلك	long: train family
+long	SEND	لو سمحت تبعت رسالة لـيوسف ومتنساش	long: train family
+long	SEND	ممكن تبعت رسالة لـأختي بسرعة	long: train family
 long	SEND	ممكن تبعت رسالة لـأختي بعد شوية	long: train family
 long	SEND	ممكن تبعت رسالة لـأختي بعد ما تخلص	long: train family
 long	SEND	ممكن تبعت رسالة لـأختي دلوقتي	long: train family
+long	SEND	ممكن تبعت رسالة لـأختي عشان محتاجها	long: train family
 long	SEND	ممكن تبعت رسالة لـأختي قبل ما أنام	long: train family
+long	SEND	ممكن تبعت رسالة لـأختي من فضلك	long: train family
+long	SEND	ممكن تبعت رسالة لـأختي ومتنساش	long: train family
+long	SEND	ممكن تبعت رسالة لـأخويا بسرعة	long: train family
 long	SEND	ممكن تبعت رسالة لـأخويا بعد شوية	long: train family
 long	SEND	ممكن تبعت رسالة لـأخويا بعد ما تخلص	long: train family
 long	SEND	ممكن تبعت رسالة لـأخويا دلوقتي	long: train family
+long	SEND	ممكن تبعت رسالة لـأخويا عشان محتاجها	long: train family
 long	SEND	ممكن تبعت رسالة لـأخويا قبل ما أنام	long: train family
+long	SEND	ممكن تبعت رسالة لـأخويا من فضلك	long: train family
+long	SEND	ممكن تبعت رسالة لـأخويا ومتنساش	long: train family
+long	SEND	ممكن تبعت رسالة لـمنى بسرعة	long: train family
 long	SEND	ممكن تبعت رسالة لـمنى بعد شوية	long: train family
 long	SEND	ممكن تبعت رسالة لـمنى بعد ما تخلص	long: train family
 long	SEND	ممكن تبعت رسالة لـمنى دلوقتي	long: train family
+long	SEND	ممكن تبعت رسالة لـمنى عشان محتاجها	long: train family
 long	SEND	ممكن تبعت رسالة لـمنى قبل ما أنام	long: train family
+long	SEND	ممكن تبعت رسالة لـمنى من فضلك	long: train family
+long	SEND	ممكن تبعت رسالة لـمنى ومتنساش	long: train family
+long	SEND	ممكن تبعت رسالة لـيوسف بسرعة	long: train family
 long	SEND	ممكن تبعت رسالة لـيوسف بعد شوية	long: train family
 long	SEND	ممكن تبعت رسالة لـيوسف بعد ما تخلص	long: train family
 long	SEND	ممكن تبعت رسالة لـيوسف دلوقتي	long: train family
+long	SEND	ممكن تبعت رسالة لـيوسف عشان محتاجها	long: train family
 long	SEND	ممكن تبعت رسالة لـيوسف قبل ما أنام	long: train family
+long	SEND	ممكن تبعت رسالة لـيوسف من فضلك	long: train family
+long	SEND	ممكن تبعت رسالة لـيوسف ومتنساش	long: train family
+long	SEND	ياريت تبعت رسالة لـأختي بسرعة	long: train family
 long	SEND	ياريت تبعت رسالة لـأختي بعد شوية	long: train family
 long	SEND	ياريت تبعت رسالة لـأختي بعد ما تخلص	long: train family
 long	SEND	ياريت تبعت رسالة لـأختي دلوقتي	long: train family
+long	SEND	ياريت تبعت رسالة لـأختي عشان محتاجها	long: train family
 long	SEND	ياريت تبعت رسالة لـأختي قبل ما أنام	long: train family
+long	SEND	ياريت تبعت رسالة لـأختي من فضلك	long: train family
+long	SEND	ياريت تبعت رسالة لـأختي ومتنساش	long: train family
+long	SEND	ياريت تبعت رسالة لـأخويا بسرعة	long: train family
 long	SEND	ياريت تبعت رسالة لـأخويا بعد شوية	long: train family
 long	SEND	ياريت تبعت رسالة لـأخويا بعد ما تخلص	long: train family
 long	SEND	ياريت تبعت رسالة لـأخويا دلوقتي	long: train family
+long	SEND	ياريت تبعت رسالة لـأخويا عشان محتاجها	long: train family
 long	SEND	ياريت تبعت رسالة لـأخويا قبل ما أنام	long: train family
+long	SEND	ياريت تبعت رسالة لـأخويا من فضلك	long: train family
+long	SEND	ياريت تبعت رسالة لـأخويا ومتنساش	long: train family
+long	SEND	ياريت تبعت رسالة لـمنى بسرعة	long: train family
 long	SEND	ياريت تبعت رسالة لـمنى بعد شوية	long: train family
 long	SEND	ياريت تبعت رسالة لـمنى بعد ما تخلص	long: train family
 long	SEND	ياريت تبعت رسالة لـمنى دلوقتي	long: train family
+long	SEND	ياريت تبعت رسالة لـمنى عشان محتاجها	long: train family
 long	SEND	ياريت تبعت رسالة لـمنى قبل ما أنام	long: train family
+long	SEND	ياريت تبعت رسالة لـمنى من فضلك	long: train family
+long	SEND	ياريت تبعت رسالة لـمنى ومتنساش	long: train family
+long	SEND	ياريت تبعت رسالة لـيوسف بسرعة	long: train family
 long	SEND	ياريت تبعت رسالة لـيوسف بعد شوية	long: train family
 long	SEND	ياريت تبعت رسالة لـيوسف بعد ما تخلص	long: train family
 long	SEND	ياريت تبعت رسالة لـيوسف دلوقتي	long: train family
+long	SEND	ياريت تبعت رسالة لـيوسف عشان محتاجها	long: train family
 long	SEND	ياريت تبعت رسالة لـيوسف قبل ما أنام	long: train family
-mangled_double	ALARM	صحيللي بعد نص ساعة	damage: one double on a content word, training slots
-mangled_double	ALARM	لو سمحت تنبهني بكرة ومتننساش	damage: one double on a content word, training slots
-mangled_double	ALARM	ممكن تنبهني ٧ الصبح ومتننساش	damage: one double on a content word, training slots
-mangled_double	ALARM	نبهنني ٧ الصبح عشان أصحى	damage: one double on a content word, training slots
-mangled_double	ALARM	نبههني بعد ساعة	damage: one double on a content word, training slots
-mangled_double	ALARM	نبههني بعد ساعة عشان أصحى	damage: one double on a content word, training slots
-mangled_double	ALARM	نبههني بعد ١٠ دقايق عشان أصحى	damage: one double on a content word, training slots
-mangled_double	CALC	كام ١٥ نااقص ١٥	damage: one double on a content word, training slots
-mangled_double	CALENDAR	ضيف مووعد بعد نص ساعة	damage: one double on a content word, training slots
-mangled_double	CALENDAR	ممكن تضيف موعد ٧ الصبح عشان محتتاجها	damage: one double on a content word, training slots
-mangled_double	CALENDAR	مووعد بعد ساعة مع كريم	damage: one double on a content word, training slots
-mangled_double	CALL	اتصل بـصاححبي	damage: one double on a content word, training slots
-mangled_double	CALL	كللمها	damage: one double on a content word, training slots
-mangled_double	CALL	كلممه	damage: one double on a content word, training slots
-mangled_double	CALL	لو سمحت تكلم أختي دلووقتي	damage: one double on a content word, training slots
-mangled_double	CALL	لو سمححت تكلم منى قبل ما أنام	damage: one double on a content word, training slots
-mangled_double	CALL	ممكن تكلم يوسف دللوقتي	damage: one double on a content word, training slots
-mangled_double	CALL	مممكن تكلم أختي بعد شوية	damage: one double on a content word, training slots
-mangled_double	NOTE	اكتب مللاحظة اسقي الزرع	damage: one double on a content word, training slots
-mangled_double	NOTE	اكتبلي ادفع اللكهربا	damage: one double on a content word, training slots
-mangled_double	NOTE	سجل مللاحظة اشتري فاكهة	damage: one double on a content word, training slots
-mangled_double	NOTE	لو سمحت تكتب ملاححظة اشتري فاكهة قبل ما أنام	damage: one double on a content word, training slots
-mangled_double	NOTE	ياريت تكتب ملاحظة كلم الددكتور قبل ما أنام	damage: one double on a content word, training slots
-mangled_double	OPEN	افتتح اكس	damage: one double on a content word, training slots
-mangled_double	OPEN	افتتح جوجل	damage: one double on a content word, training slots
-mangled_double	OPEN	افتح الالة الحاسسبة	damage: one double on a content word, training slots
-mangled_double	OPEN	افتح انستتاباي	damage: one double on a content word, training slots
-mangled_double	OPEN	افتح اوليككس	damage: one double on a content word, training slots
-mangled_double	OPEN	افتح جومميا	damage: one double on a content word, training slots
-mangled_double	OPEN	افتح رييديت	damage: one double on a content word, training slots
-mangled_double	OPEN	افتح سوييفل	damage: one double on a content word, training slots
-mangled_double	OPEN	افتح فيسبووك	damage: one double on a content word, training slots
-mangled_double	OPEN	افتح يوتييوب	damage: one double on a content word, training slots
-mangled_double	OPEN	افتحللي ماسنجر	damage: one double on a content word, training slots
-mangled_double	OPEN	افتحه دلوقتتي	damage: one double on a content word, training slots
-mangled_double	OPEN	اففتح اوبر	damage: one double on a content word, training slots
-mangled_double	OPEN	اففتح سناب شات	damage: one double on a content word, training slots
-mangled_double	OPEN	شغل الهاتتف	damage: one double on a content word, training slots
-mangled_double	OPEN	شغل جيمميل	damage: one double on a content word, training slots
-mangled_double	OPEN	شغل سنااب شات	damage: one double on a content word, training slots
-mangled_double	OPEN	شغل كرييم	damage: one double on a content word, training slots
-mangled_double	OPEN	شغل يوتتيوب	damage: one double on a content word, training slots
-mangled_double	OPEN	شغللي فيسببوك لايت	damage: one double on a content word, training slots
-mangled_double	OPEN	لو سمحت تفتح واتسااب بزنس بعد ما تخلص	damage: one double on a content word, training slots
-mangled_double	OPEN	ممكن تفتح فيسبووك لايت بعد ما تخلص	damage: one double on a content word, training slots
-mangled_double	OPEN	ممكن تفتح واتسساب بزنس قبل ما أنام	damage: one double on a content word, training slots
+long	SEND	ياريت تبعت رسالة لـيوسف من فضلك	long: train family
+long	SEND	ياريت تبعت رسالة لـيوسف ومتنساش	long: train family
+mangled_double	ALARM	تصححيني ٧ الصبح	damage: one double on a content word, training slots
+mangled_double	ALARM	صحيلي بعد ١٠ دقايق بدل الساععة	damage: one double on a content word, training slots
+mangled_double	ALARM	صحيلي ٧ الصبح بدل السااعة	damage: one double on a content word, training slots
+mangled_double	ALARM	صحييلي ٧ الصبح	damage: one double on a content word, training slots
+mangled_double	ALARM	لو سمحت تننبهني بكرة بعد شوية	damage: one double on a content word, training slots
+mangled_double	ALARM	ممكن تنببهني ٧ الصبح بعد شوية	damage: one double on a content word, training slots
+mangled_double	ALARM	ممكن تننبهني ٥ العصر بسرعة	damage: one double on a content word, training slots
+mangled_double	ALARM	نبهنني بعد نص ساعة	damage: one double on a content word, training slots
+mangled_double	ALARM	ياريت تنبهني الننهارده قبل ما أنام	damage: one double on a content word, training slots
+mangled_double	ALARM	ياريت تنبهني النهاارده عشان محتاجها	damage: one double on a content word, training slots
+mangled_double	ALARM	ياريت تنبههني ٥ العصر بعد ما تخلص	damage: one double on a content word, training slots
+mangled_double	ALARM	ياريت تنبههني ٧ الصبح بسرعة	damage: one double on a content word, training slots
+mangled_double	ALARM	ياريت تنبههني ٧ الصبح بعد شوية	damage: one double on a content word, training slots
+mangled_double	CALENDAR	ضيففلي موعد بكرة	damage: one double on a content word, training slots
+mangled_double	CALENDAR	لو سمحت تضيف موعد بكرة ومتنسااش	damage: one double on a content word, training slots
+mangled_double	CALENDAR	موعد اللنهارده مع صاحبي	damage: one double on a content word, training slots
+mangled_double	CALENDAR	ياريت تضيف موعد الننهارده من فضلك	damage: one double on a content word, training slots
+mangled_double	CALL	اتصل بــيوسف	damage: one double on a content word, training slots
+mangled_double	CALL	ترن على أخخويا	damage: one double on a content word, training slots
+mangled_double	CALL	تكلم أختي دللوقتي	damage: one double on a content word, training slots
+mangled_double	CALL	كلم فاطممة	damage: one double on a content word, training slots
+mangled_double	CALL	لو سمحت تكلم منى بسسرعة	damage: one double on a content word, training slots
+mangled_double	CALL	ممكن تكلم أخوويا من فضلك	damage: one double on a content word, training slots
+mangled_double	CALL	ممكن تكلم منى عشان محتااجها	damage: one double on a content word, training slots
+mangled_double	CALL	ياريت تكلم منى دلوقتتي	damage: one double on a content word, training slots
+mangled_double	NOTE	لو سمحت تكتب ملااحظة اشتري فاكهة من فضلك	damage: one double on a content word, training slots
+mangled_double	NOTE	لو سمحت تكتب ملاحظة اشتري فاكهة وممتنساش	damage: one double on a content word, training slots
+mangled_double	NOTE	لو سمحت تكتب ملاحظة كلم اللدكتور دلوقتي	damage: one double on a content word, training slots
+mangled_double	NOTE	ممكن تكتب ملااحظة روح الجيم بسرعة	damage: one double on a content word, training slots
+mangled_double	NOTE	ممكن تكتب ملاحظة ادفع الكهرببا بعد شوية	damage: one double on a content word, training slots
+mangled_double	NOTE	ياريت تكتب ملاحظة ادفع الكهرربا دلوقتي	damage: one double on a content word, training slots
+mangled_double	OPEN	افتتح كروم	damage: one double on a content word, training slots
+mangled_double	OPEN	افتح فيسببوك لايت	damage: one double on a content word, training slots
+mangled_double	OPEN	افتح نتفلليكس	damage: one double on a content word, training slots
+mangled_double	OPEN	تشغل فييسبوك دلوقتي	damage: one double on a content word, training slots
+mangled_double	OPEN	شغل اماازون	damage: one double on a content word, training slots
+mangled_double	OPEN	شغل فالليو	damage: one double on a content word, training slots
+mangled_double	OPEN	شغل فيسبووك لايت	damage: one double on a content word, training slots
+mangled_double	OPEN	شغل ماسننجر	damage: one double on a content word, training slots
+mangled_double	OPEN	شغل وااتساب	damage: one double on a content word, training slots
+mangled_double	OPEN	شغل يوتيووب	damage: one double on a content word, training slots
+mangled_double	OPEN	ممكن تفتح فيسبوك ومتتنساش	damage: one double on a content word, training slots
+mangled_double	OPEN	ممكن تفتح فيسسبوك من فضلك	damage: one double on a content word, training slots
+mangled_double	OPEN	ياريت تفتح فيسببوك لايت بسرعة	damage: one double on a content word, training slots
+mangled_double	REMIND	تذكرني النههارده	damage: one double on a content word, training slots
+mangled_double	REMIND	تفككرني بكرة	damage: one double on a content word, training slots
+mangled_double	REMIND	تفككرني ٥ العصر	damage: one double on a content word, training slots
+mangled_double	REMIND	فكرني الخميس بـ«ادفع الكههربا»	damage: one double on a content word, training slots
 mangled_double	REMIND	فكرني ٥ العصر بــ«اسقي الزرع»	damage: one double on a content word, training slots
-mangled_double	REMIND	لو سمحت تفكرني اللنهارده ومتنساش	damage: one double on a content word, training slots
-mangled_double	REMIND	لو سمحت تفكرني الننهارده بسرعة	damage: one double on a content word, training slots
-mangled_double	REMIND	ممكن تفككرني ٥ العصر من فضلك	damage: one double on a content word, training slots
-mangled_double	REMIND	ياريت تفكرني ٧ الصبح عشان محتاججها	damage: one double on a content word, training slots
-mangled_double	SEARCH	ابحث عن مسستشفى	damage: one double on a content word, training slots
-mangled_double	SEARCH	ابححث عن حداد	damage: one double on a content word, training slots
-mangled_double	SEARCH	دور في يوتتيوب على حداد	damage: one double on a content word, training slots
-mangled_double	SEARCH	ممككن تدور على حداد بعد شوية	damage: one double on a content word, training slots
-mangled_double	SEARCH	ممكن تدور على حداد دلووقتي	damage: one double on a content word, training slots
-mangled_double	SEARCH	ياريت تدور على حداد دلوقتتي	damage: one double on a content word, training slots
-mangled_double	SEARCH	ياريت تدور على صيدليية بعد شوية	damage: one double on a content word, training slots
-mangled_double	SEARCH	ياريت تدور على مطعم قريب دللوقتي	damage: one double on a content word, training slots
-mangled_double	SEND	لو سمحت تبعت رساللة لـمنى بعد ما تخلص	damage: one double on a content word, training slots
-mangled_double	SEND	ممكن تبعت رسالة لـيووسف قبل ما أنام	damage: one double on a content word, training slots
-mangled_double	SEND	ياريت تبعت رسالة لــأختي بعد شوية	damage: one double on a content word, training slots
-mangled_double	SEND	ياريت تبعت رسالة لــيوسف بعد ما تخلص	damage: one double on a content word, training slots
-mangled_double	SEND	يارييت تبعت رسالة لـمنى قبل ما أنام	damage: one double on a content word, training slots
-mangled_double	STATUS	اكتب حالة الحمد لله واانزلها	damage: one double on a content word, training slots
-mangled_double	STATUS	انششر حالة	damage: one double on a content word, training slots
-mangled_double	STATUS	انششر حالة ربنا يكرم	damage: one double on a content word, training slots
-mangled_double	STATUS	حط حالة صباح الخيير	damage: one double on a content word, training slots
-mangled_double	VOLUME	اسسكت	damage: one double on a content word, training slots
-mangled_double	VOLUME	نزل اللصوت شوية	damage: one double on a content word, training slots
-mangled_drop	ALARM	صيلي بعد نص ساعة	damage: one drop on a content word, training slots
-mangled_drop	ALARM	لو سمحت تنبهني بكرة وتنساش	damage: one drop on a content word, training slots
-mangled_drop	ALARM	ممكن تنبهني ٧ الصبح ومتساش	damage: one drop on a content word, training slots
-mangled_drop	ALARM	نبني بعد ساعة عشان أصحى	damage: one drop on a content word, training slots
-mangled_drop	ALARM	نبهي بعد ١٠ دقايق عشان أصحى	damage: one drop on a content word, training slots
-mangled_drop	ALARM	نهني بعد ساعة	damage: one drop on a content word, training slots
-mangled_drop	ALARM	نهني ٧ الصبح عشان أصحى	damage: one drop on a content word, training slots
-mangled_drop	CALC	كام ١٥ نقص ١٥	damage: one drop on a content word, training slots
-mangled_drop	CALENDAR	ضيف مود بعد نص ساعة	damage: one drop on a content word, training slots
-mangled_drop	CALENDAR	ممكن تضيف موعد ٧ الصبح عشان محتاها	damage: one drop on a content word, training slots
-mangled_drop	CALENDAR	مود بعد ساعة مع كريم	damage: one drop on a content word, training slots
-mangled_drop	CALL	اتصل بـصابي	damage: one drop on a content word, training slots
-mangled_drop	CALL	كلها	damage: one drop on a content word, training slots
-mangled_drop	CALL	كمه	damage: one drop on a content word, training slots
-mangled_drop	CALL	لو سمت تكلم منى قبل ما أنام	damage: one drop on a content word, training slots
-mangled_drop	CALL	لو سمحت تكلم أختي دلوقي	damage: one drop on a content word, training slots
-mangled_drop	CALL	مكن تكلم أختي بعد شوية	damage: one drop on a content word, training slots
-mangled_drop	CALL	ممكن تكلم يوسف دلقتي	damage: one drop on a content word, training slots
-mangled_drop	NOTE	اكتب ملاحة اسقي الزرع	damage: one drop on a content word, training slots
-mangled_drop	NOTE	اكتبلي ادفع الكهبا	damage: one drop on a content word, training slots
-mangled_drop	NOTE	سجل ماحظة اشتري فاكهة	damage: one drop on a content word, training slots
-mangled_drop	NOTE	لو سمحت تكتب ماحظة اشتري فاكهة قبل ما أنام	damage: one drop on a content word, training slots
-mangled_drop	NOTE	ياريت تكتب ملاحظة كلم الدكتر قبل ما أنام	damage: one drop on a content word, training slots
-mangled_drop	OPEN	اتح اوبر	damage: one drop on a content word, training slots
-mangled_drop	OPEN	اتح جوجل	damage: one drop on a content word, training slots
+mangled_double	REMIND	لو سمحت تفكرني النهاردده ومتنساش	damage: one double on a content word, training slots
+mangled_double	REMIND	ممكن تففكرني بكرة بسرعة	damage: one double on a content word, training slots
+mangled_double	REMIND	ممكن تفكرني ٧ الصبح ومتنسساش	damage: one double on a content word, training slots
+mangled_double	SEARCH	تدوور على قهوة	damage: one double on a content word, training slots
+mangled_double	SEARCH	تدوور على مطعم قريب	damage: one double on a content word, training slots
+mangled_double	SEARCH	دور على شاححن	damage: one double on a content word, training slots
+mangled_double	SEARCH	لو سمحت تدور على صييدلية بعد شوية	damage: one double on a content word, training slots
+mangled_double	SEARCH	لو سمححت تدور على حداد من فضلك	damage: one double on a content word, training slots
+mangled_double	SEARCH	لو سممحت تدور على حداد قبل ما أنام	damage: one double on a content word, training slots
+mangled_double	SEARCH	ممكن تدور على صيدليية بعد ما تخلص	damage: one double on a content word, training slots
+mangled_double	SEARCH	ممكن تدور على صيدليية من فضلك	damage: one double on a content word, training slots
+mangled_double	SEARCH	ممكن تدور على صييدلية بسرعة	damage: one double on a content word, training slots
+mangled_double	SEND	ابعت واتس لــأخويا	damage: one double on a content word, training slots
+mangled_double	SEND	تبعت واتس لـأخختي	damage: one double on a content word, training slots
+mangled_double	SEND	لو سمحت تبعت رسالة لـأختي عشان محتااجها	damage: one double on a content word, training slots
+mangled_double	SEND	ممكن تبعت رسالة لـأأخويا ومتنساش	damage: one double on a content word, training slots
+mangled_double	SEND	ياريت تبعت رسالة لـأأختي من فضلك	damage: one double on a content word, training slots
+mangled_double	SEND	ياريت تبعت رسالة لـيوسف ومتنسساش	damage: one double on a content word, training slots
+mangled_double	STATUS	حط حالة صلي على الننبي بسرعة	damage: one double on a content word, training slots
+mangled_double	STATUS	حط حاللة على خير	damage: one double on a content word, training slots
+mangled_double	TIMER	حط مؤقت ٤٠ دقاييق	damage: one double on a content word, training slots
+mangled_drop	ALARM	تصحني ٧ الصبح	damage: one drop on a content word, training slots
+mangled_drop	ALARM	صحيلي بعد ١٠ دقايق بدل الاعة	damage: one drop on a content word, training slots
+mangled_drop	ALARM	صحيلي ٧ الصبح بدل الاعة	damage: one drop on a content word, training slots
+mangled_drop	ALARM	صحيي ٧ الصبح	damage: one drop on a content word, training slots
+mangled_drop	ALARM	لو سمحت تبهني بكرة بعد شوية	damage: one drop on a content word, training slots
+mangled_drop	ALARM	ممكن تنبهي ٧ الصبح بعد شوية	damage: one drop on a content word, training slots
+mangled_drop	ALARM	ممكن تنهني ٥ العصر بسرعة	damage: one drop on a content word, training slots
+mangled_drop	ALARM	نبني بعد نص ساعة	damage: one drop on a content word, training slots
+mangled_drop	ALARM	ياريت تنبني ٧ الصبح بعد شوية	damage: one drop on a content word, training slots
+mangled_drop	ALARM	ياريت تنبهني النهاده عشان محتاجها	damage: one drop on a content word, training slots
+mangled_drop	ALARM	ياريت تنبهني انهارده قبل ما أنام	damage: one drop on a content word, training slots
+mangled_drop	ALARM	ياريت تنبهي ٥ العصر بعد ما تخلص	damage: one drop on a content word, training slots
+mangled_drop	ALARM	ياريت تنبهي ٧ الصبح بسرعة	damage: one drop on a content word, training slots
+mangled_drop	CALENDAR	ضيلي موعد بكرة	damage: one drop on a content word, training slots
+mangled_drop	CALENDAR	لو سمحت تضيف موعد بكرة ومتساش	damage: one drop on a content word, training slots
+mangled_drop	CALENDAR	موعد انهارده مع صاحبي	damage: one drop on a content word, training slots
+mangled_drop	CALENDAR	ياريت تضيف موعد الهارده من فضلك	damage: one drop on a content word, training slots
+mangled_drop	CALL	اتصل بيوسف	damage: one drop on a content word, training slots
+mangled_drop	CALL	ترن على أويا	damage: one drop on a content word, training slots
+mangled_drop	CALL	تكلم أختي دوقتي	damage: one drop on a content word, training slots
+mangled_drop	CALL	كلم فامة	damage: one drop on a content word, training slots
+mangled_drop	CALL	لو سمحت تكلم منى بسرة	damage: one drop on a content word, training slots
+mangled_drop	CALL	ممكن تكلم أويا من فضلك	damage: one drop on a content word, training slots
+mangled_drop	CALL	ممكن تكلم منى عشان متاجها	damage: one drop on a content word, training slots
+mangled_drop	CALL	ياريت تكلم منى دوقتي	damage: one drop on a content word, training slots
+mangled_drop	NOTE	لو سمحت تكتب ملاحظة اشتري فاكهة ومنساش	damage: one drop on a content word, training slots
+mangled_drop	NOTE	لو سمحت تكتب ملاحظة كلم الدكتر دلوقتي	damage: one drop on a content word, training slots
+mangled_drop	NOTE	لو سمحت تكتب ملحظة اشتري فاكهة من فضلك	damage: one drop on a content word, training slots
+mangled_drop	NOTE	ممكن تكتب ملاحظة ادفع الهربا بعد شوية	damage: one drop on a content word, training slots
+mangled_drop	NOTE	ممكن تكتب ملاظة روح الجيم بسرعة	damage: one drop on a content word, training slots
+mangled_drop	NOTE	ياريت تكتب ملاحظة ادفع الهربا دلوقتي	damage: one drop on a content word, training slots
+mangled_drop	OPEN	اتح كروم	damage: one drop on a content word, training slots
 mangled_drop	OPEN	اتح واتساب	his example: Ahmed, 14:37, his own misspelling
-mangled_drop	OPEN	افتح الالة الحسبة	damage: one drop on a content word, training slots
-mangled_drop	OPEN	افتح انستااي	damage: one drop on a content word, training slots
-mangled_drop	OPEN	افتح اويكس	damage: one drop on a content word, training slots
-mangled_drop	OPEN	افتح جميا	damage: one drop on a content word, training slots
-mangled_drop	OPEN	افتح رييت	damage: one drop on a content word, training slots
-mangled_drop	OPEN	افتح سيفل	damage: one drop on a content word, training slots
-mangled_drop	OPEN	افتح فيسوك	damage: one drop on a content word, training slots
+mangled_drop	OPEN	افتح فيسبك لايت	damage: one drop on a content word, training slots
+mangled_drop	OPEN	افتح نتفليس	damage: one drop on a content word, training slots
 mangled_drop	OPEN	افتح واتص	his example: Ahmed, 14:37, his own misspelling
 mangled_drop	OPEN	افتح واتصاب	his example: Ahmed, 14:37, his own misspelling
-mangled_drop	OPEN	افتح يتيوب	damage: one drop on a content word, training slots
-mangled_drop	OPEN	افتحه دلوقي	damage: one drop on a content word, training slots
-mangled_drop	OPEN	افح اكس	damage: one drop on a content word, training slots
-mangled_drop	OPEN	افح سناب شات	damage: one drop on a content word, training slots
-mangled_drop	OPEN	افحلي ماسنجر	damage: one drop on a content word, training slots
-mangled_drop	OPEN	شغل الاتف	damage: one drop on a content word, training slots
-mangled_drop	OPEN	شغل جيمل	damage: one drop on a content word, training slots
-mangled_drop	OPEN	شغل ساب شات	damage: one drop on a content word, training slots
-mangled_drop	OPEN	شغل كرم	damage: one drop on a content word, training slots
-mangled_drop	OPEN	شغل يتيوب	damage: one drop on a content word, training slots
-mangled_drop	OPEN	شغللي فيسوك لايت	damage: one drop on a content word, training slots
-mangled_drop	OPEN	لو سمحت تفتح وتساب بزنس بعد ما تخلص	damage: one drop on a content word, training slots
-mangled_drop	OPEN	ممكن تفتح فسبوك لايت بعد ما تخلص	damage: one drop on a content word, training slots
-mangled_drop	OPEN	ممكن تفتح وتساب بزنس قبل ما أنام	damage: one drop on a content word, training slots
+mangled_drop	OPEN	تشغل فيبوك دلوقتي	damage: one drop on a content word, training slots
+mangled_drop	OPEN	شغل امازن	damage: one drop on a content word, training slots
+mangled_drop	OPEN	شغل فالو	damage: one drop on a content word, training slots
+mangled_drop	OPEN	شغل فيسوك لايت	damage: one drop on a content word, training slots
+mangled_drop	OPEN	شغل مانجر	damage: one drop on a content word, training slots
+mangled_drop	OPEN	شغل واتسب	damage: one drop on a content word, training slots
+mangled_drop	OPEN	شغل يويوب	damage: one drop on a content word, training slots
+mangled_drop	OPEN	ممكن تفتح فيبوك من فضلك	damage: one drop on a content word, training slots
+mangled_drop	OPEN	ممكن تفتح فيسبوك ومتناش	damage: one drop on a content word, training slots
 mangled_drop	OPEN	واتص اب	his example: Ahmed, 14:37, his own misspelling
 mangled_drop	OPEN	واس اب	his example: Ahmed, 14:37, his own misspelling
 mangled_drop	OPEN	واص ب	his example: Ahmed, 14:37, his own misspelling, known gap: needs a phonetic key index
-mangled_drop	REMIND	فكرني ٥ العصر بـ«اسي الزرع»	damage: one drop on a content word, training slots
-mangled_drop	REMIND	لو سمحت تفكرني النهاده ومتنساش	damage: one drop on a content word, training slots
-mangled_drop	REMIND	لو سمحت تفكرني انهارده بسرعة	damage: one drop on a content word, training slots
-mangled_drop	REMIND	ممكن تفرني ٥ العصر من فضلك	damage: one drop on a content word, training slots
-mangled_drop	REMIND	ياريت تفكرني ٧ الصبح عشان محتاها	damage: one drop on a content word, training slots
-mangled_drop	SEARCH	ابث عن حداد	damage: one drop on a content word, training slots
-mangled_drop	SEARCH	ابحث عن مستشى	damage: one drop on a content word, training slots
-mangled_drop	SEARCH	دور في يويوب على حداد	damage: one drop on a content word, training slots
-mangled_drop	SEARCH	مكن تدور على حداد بعد شوية	damage: one drop on a content word, training slots
-mangled_drop	SEARCH	ممكن تدور على حداد دلوتي	damage: one drop on a content word, training slots
-mangled_drop	SEARCH	ياريت تدور على حداد دلوقي	damage: one drop on a content word, training slots
-mangled_drop	SEARCH	ياريت تدور على صيلية بعد شوية	damage: one drop on a content word, training slots
-mangled_drop	SEARCH	ياريت تدور على مطعم قريب دوقتي	damage: one drop on a content word, training slots
-mangled_drop	SEND	لو سمحت تبعت رسلة لـمنى بعد ما تخلص	damage: one drop on a content word, training slots
-mangled_drop	SEND	ممكن تبعت رسالة لـيسف قبل ما أنام	damage: one drop on a content word, training slots
-mangled_drop	SEND	ياريت تبعت رسالة لأختي بعد شوية	damage: one drop on a content word, training slots
-mangled_drop	SEND	ياريت تبعت رسالة لـيوف بعد ما تخلص	damage: one drop on a content word, training slots
-mangled_drop	SEND	يايت تبعت رسالة لـمنى قبل ما أنام	damage: one drop on a content word, training slots
-mangled_drop	STATUS	اشر حالة	damage: one drop on a content word, training slots
-mangled_drop	STATUS	اكتب حالة الحمد لله ونزلها	damage: one drop on a content word, training slots
-mangled_drop	STATUS	انر حالة ربنا يكرم	damage: one drop on a content word, training slots
-mangled_drop	STATUS	حط حالة صباح الخر	damage: one drop on a content word, training slots
-mangled_drop	VOLUME	اكت	damage: one drop on a content word, training slots
-mangled_drop	VOLUME	نزل الصت شوية	damage: one drop on a content word, training slots
-mangled_insert	ALARM	صنحيلي بعد نص ساعة	damage: one insert on a content word, training slots
-mangled_insert	ALARM	لو سمحت تنبهني بكرة ومظتنساش	damage: one insert on a content word, training slots
-mangled_insert	ALARM	ممكن تنبهني ٧ الصبح وطمتنساش	damage: one insert on a content word, training slots
-mangled_insert	ALARM	نبهثني بعد ١٠ دقايق عشان أصحى	damage: one insert on a content word, training slots
-mangled_insert	ALARM	نتبهني ٧ الصبح عشان أصحى	damage: one insert on a content word, training slots
-mangled_insert	ALARM	نصبهني بعد ساعة	damage: one insert on a content word, training slots
-mangled_insert	ALARM	نغبهني بعد ساعة عشان أصحى	damage: one insert on a content word, training slots
-mangled_insert	CALC	كام ١٥ نىاقص ١٥	damage: one insert on a content word, training slots
-mangled_insert	CALENDAR	ضيف مموعد بعد نص ساعة	damage: one insert on a content word, training slots
-mangled_insert	CALENDAR	ملوعد بعد ساعة مع كريم	damage: one insert on a content word, training slots
-mangled_insert	CALENDAR	ممكن تضيف موعد ٧ الصبح عشان محطتاجها	damage: one insert on a content word, training slots
-mangled_insert	CALL	اتصل بشـصاحبي	damage: one insert on a content word, training slots
-mangled_insert	CALL	كلجمه	damage: one insert on a content word, training slots
-mangled_insert	CALL	كلمأها	damage: one insert on a content word, training slots
-mangled_insert	CALL	لو سغمحت تكلم منى قبل ما أنام	damage: one insert on a content word, training slots
-mangled_insert	CALL	لو سمحت تكلم أختي دلوتقتي	damage: one insert on a content word, training slots
-mangled_insert	CALL	ممكن تكلم يوسف دلوقغتي	damage: one insert on a content word, training slots
-mangled_insert	CALL	مىمكن تكلم أختي بعد شوية	damage: one insert on a content word, training slots
-mangled_insert	NOTE	اكتب ملاحنظة اسقي الزرع	damage: one insert on a content word, training slots
-mangled_insert	NOTE	اكتبلي ادفع الذكهربا	damage: one insert on a content word, training slots
-mangled_insert	NOTE	سجل ملياحظة اشتري فاكهة	damage: one insert on a content word, training slots
-mangled_insert	NOTE	لو سمحت تكتب ملعاحظة اشتري فاكهة قبل ما أنام	damage: one insert on a content word, training slots
-mangled_insert	NOTE	ياريت تكتب ملاحظة كلم الدنكتور قبل ما أنام	damage: one insert on a content word, training slots
-mangled_insert	OPEN	اافتح اوبر	damage: one insert on a content word, training slots
-mangled_insert	OPEN	ازفتح اكس	damage: one insert on a content word, training slots
-mangled_insert	OPEN	افتتح سناب شات	damage: one insert on a content word, training slots
-mangled_insert	OPEN	افتح اعنستاباي	damage: one insert on a content word, training slots
-mangled_insert	OPEN	افتح الالة الحقاسبة	damage: one insert on a content word, training slots
-mangled_insert	OPEN	افتح اولخيكس	damage: one insert on a content word, training slots
-mangled_insert	OPEN	افتح جومييا	damage: one insert on a content word, training slots
-mangled_insert	OPEN	افتح ريدزيت	damage: one insert on a content word, training slots
-mangled_insert	OPEN	افتح سوقيفل	damage: one insert on a content word, training slots
-mangled_insert	OPEN	افتح فأيسبوك	damage: one insert on a content word, training slots
-mangled_insert	OPEN	افتح يإوتيوب	damage: one insert on a content word, training slots
-mangled_insert	OPEN	افتحصلي ماسنجر	damage: one insert on a content word, training slots
-mangled_insert	OPEN	افتحه دغلوقتي	damage: one insert on a content word, training slots
-mangled_insert	OPEN	افثتح جوجل	damage: one insert on a content word, training slots
-mangled_insert	OPEN	شغل الهلاتف	damage: one insert on a content word, training slots
-mangled_insert	OPEN	شغل جآيميل	damage: one insert on a content word, training slots
-mangled_insert	OPEN	شغل سوناب شات	damage: one insert on a content word, training slots
-mangled_insert	OPEN	شغل كيريم	damage: one insert on a content word, training slots
-mangled_insert	OPEN	شغل يوتيتوب	damage: one insert on a content word, training slots
-mangled_insert	OPEN	شغللي فشيسبوك لايت	damage: one insert on a content word, training slots
-mangled_insert	OPEN	لو سمحت تفتح واتسحاب بزنس بعد ما تخلص	damage: one insert on a content word, training slots
-mangled_insert	OPEN	ممكن تفتح فيسدبوك لايت بعد ما تخلص	damage: one insert on a content word, training slots
-mangled_insert	OPEN	ممكن تفتح واتسحاب بزنس قبل ما أنام	damage: one insert on a content word, training slots
-mangled_insert	REMIND	فكرني ٥ العصر بجـ«اسقي الزرع»	damage: one insert on a content word, training slots
-mangled_insert	REMIND	لو سمحت تفكرني النلهارده ومتنساش	damage: one insert on a content word, training slots
-mangled_insert	REMIND	لو سمحت تفكرني النيهارده بسرعة	damage: one insert on a content word, training slots
-mangled_insert	REMIND	ممكن تفكراني ٥ العصر من فضلك	damage: one insert on a content word, training slots
-mangled_insert	REMIND	ياريت تفكرني ٧ الصبح عشان محتاجرها	damage: one insert on a content word, training slots
-mangled_insert	SEARCH	ابتحث عن حداد	damage: one insert on a content word, training slots
-mangled_insert	SEARCH	ابحث عن مستنشفى	damage: one insert on a content word, training slots
-mangled_insert	SEARCH	دور في يوتيصوب على حداد	damage: one insert on a content word, training slots
-mangled_insert	SEARCH	مسمكن تدور على حداد بعد شوية	damage: one insert on a content word, training slots
-mangled_insert	SEARCH	ممكن تدور على حداد دلوقيتي	damage: one insert on a content word, training slots
-mangled_insert	SEARCH	ياريت تدور على حداد دةلوقتي	damage: one insert on a content word, training slots
-mangled_insert	SEARCH	ياريت تدور على صيدخلية بعد شوية	damage: one insert on a content word, training slots
-mangled_insert	SEARCH	ياريت تدور على مطعم قريب دملوقتي	damage: one insert on a content word, training slots
-mangled_insert	SEND	لو سمحت تبعت رسبالة لـمنى بعد ما تخلص	damage: one insert on a content word, training slots
-mangled_insert	SEND	ممكن تبعت رسالة لـذيوسف قبل ما أنام	damage: one insert on a content word, training slots
-mangled_insert	SEND	ياتريت تبعت رسالة لـمنى قبل ما أنام	damage: one insert on a content word, training slots
-mangled_insert	SEND	ياريت تبعت رسالة لـأخختي بعد شوية	damage: one insert on a content word, training slots
-mangled_insert	SEND	ياريت تبعت رسالة لـقيوسف بعد ما تخلص	damage: one insert on a content word, training slots
-mangled_insert	STATUS	اكتب حالة الحمد لله وانعزلها	damage: one insert on a content word, training slots
-mangled_insert	STATUS	انحشر حالة ربنا يكرم	damage: one insert on a content word, training slots
-mangled_insert	STATUS	انظشر حالة	damage: one insert on a content word, training slots
-mangled_insert	STATUS	حط حالة صباح الخهير	damage: one insert on a content word, training slots
-mangled_insert	VOLUME	اتسكت	damage: one insert on a content word, training slots
-mangled_insert	VOLUME	نزل اغلصوت شوية	damage: one insert on a content word, training slots
-mangled_swap	ALARM	صحييل بعد نص ساعة	damage: one swap on a content word, training slots
-mangled_swap	ALARM	لو سمحت تنبهني بكرة ومنتساش	damage: one swap on a content word, training slots
-mangled_swap	ALARM	ممكن تنبهني ٧ الصبح ومتسناش	damage: one swap on a content word, training slots
-mangled_swap	ALARM	نبنهي بعد ساعة	damage: one swap on a content word, training slots
-mangled_swap	ALARM	نبنهي بعد ساعة عشان أصحى	damage: one swap on a content word, training slots
-mangled_swap	ALARM	نبنهي ٧ الصبح عشان أصحى	damage: one swap on a content word, training slots
-mangled_swap	ALARM	نهبني بعد ١٠ دقايق عشان أصحى	damage: one swap on a content word, training slots
-mangled_swap	CALC	كام ١٥ نقاص ١٥	damage: one swap on a content word, training slots
-mangled_swap	CALENDAR	ضيف معود بعد نص ساعة	damage: one swap on a content word, training slots
-mangled_swap	CALENDAR	ممكن تضيف موعد ٧ الصبح عشان متحاجها	damage: one swap on a content word, training slots
-mangled_swap	CALENDAR	مودع بعد ساعة مع كريم	damage: one swap on a content word, training slots
-mangled_swap	CALL	اتصل بـصحابي	damage: one swap on a content word, training slots
-mangled_swap	CALL	كلهم	damage: one swap on a content word, training slots
-mangled_swap	CALL	كملها	damage: one swap on a content word, training slots
-mangled_swap	CALL	لو سمتح تكلم منى قبل ما أنام	damage: one swap on a content word, training slots
-mangled_swap	CALL	لو سمحت تكلم أختي دولقتي	damage: one swap on a content word, training slots
-mangled_swap	CALL	مكمن تكلم أختي بعد شوية	damage: one swap on a content word, training slots
-mangled_swap	CALL	ممكن تكلم يوسف دولقتي	damage: one swap on a content word, training slots
-mangled_swap	NOTE	اكتب ملاظحة اسقي الزرع	damage: one swap on a content word, training slots
-mangled_swap	NOTE	اكتبلي ادفع الكهراب	damage: one swap on a content word, training slots
-mangled_swap	NOTE	سجل ملحاظة اشتري فاكهة	damage: one swap on a content word, training slots
-mangled_swap	NOTE	لو سمحت تكتب ملحاظة اشتري فاكهة قبل ما أنام	damage: one swap on a content word, training slots
-mangled_swap	NOTE	ياريت تكتب ملاحظة كلم الدتكور قبل ما أنام	damage: one swap on a content word, training slots
-mangled_swap	OPEN	اتفح اكس	damage: one swap on a content word, training slots
-mangled_swap	OPEN	اتفح جوجل	damage: one swap on a content word, training slots
-mangled_swap	OPEN	افتح الالة الحابسة	damage: one swap on a content word, training slots
-mangled_swap	OPEN	افتح انتساباي	damage: one swap on a content word, training slots
-mangled_swap	OPEN	افتح اويلكس	damage: one swap on a content word, training slots
-mangled_swap	OPEN	افتح جوماي	damage: one swap on a content word, training slots
-mangled_swap	OPEN	افتح ردييت	damage: one swap on a content word, training slots
-mangled_swap	OPEN	افتح سوفيل	damage: one swap on a content word, training slots
-mangled_swap	OPEN	افتح فسيبوك	damage: one swap on a content word, training slots
-mangled_swap	OPEN	افتح يتويوب	damage: one swap on a content word, training slots
-mangled_swap	OPEN	افتحه دولقتي	damage: one swap on a content word, training slots
-mangled_swap	OPEN	افتلحي ماسنجر	damage: one swap on a content word, training slots
-mangled_swap	OPEN	افحت اوبر	damage: one swap on a content word, training slots
-mangled_swap	OPEN	افحت سناب شات	damage: one swap on a content word, training slots
-mangled_swap	OPEN	شغل الاهتف	damage: one swap on a content word, training slots
-mangled_swap	OPEN	شغل جييمل	damage: one swap on a content word, training slots
-mangled_swap	OPEN	شغل سنبا شات	damage: one swap on a content word, training slots
-mangled_swap	OPEN	شغل كرمي	damage: one swap on a content word, training slots
-mangled_swap	OPEN	شغل يتويوب	damage: one swap on a content word, training slots
-mangled_swap	OPEN	شغللي فيسوبك لايت	damage: one swap on a content word, training slots
-mangled_swap	OPEN	لو سمحت تفتح واتاسب بزنس بعد ما تخلص	damage: one swap on a content word, training slots
-mangled_swap	OPEN	ممكن تفتح فسيبوك لايت بعد ما تخلص	damage: one swap on a content word, training slots
-mangled_swap	OPEN	ممكن تفتح واتسبا بزنس قبل ما أنام	damage: one swap on a content word, training slots
-mangled_swap	REMIND	فكرني ٥ العصر بـ«اسيق الزرع»	damage: one swap on a content word, training slots
-mangled_swap	REMIND	لو سمحت تفكرني الناهرده ومتنساش	damage: one swap on a content word, training slots
-mangled_swap	REMIND	لو سمحت تفكرني الهنارده بسرعة	damage: one swap on a content word, training slots
-mangled_swap	REMIND	ممكن تفكرين ٥ العصر من فضلك	damage: one swap on a content word, training slots
-mangled_swap	REMIND	ياريت تفكرني ٧ الصبح عشان متحاجها	damage: one swap on a content word, training slots
-mangled_swap	SEARCH	ابثح عن حداد	damage: one swap on a content word, training slots
-mangled_swap	SEARCH	ابحث عن مستشىف	damage: one swap on a content word, training slots
-mangled_swap	SEARCH	دور في يوتيبو على حداد	damage: one swap on a content word, training slots
-mangled_swap	SEARCH	مكمن تدور على حداد بعد شوية	damage: one swap on a content word, training slots
-mangled_swap	SEARCH	ممكن تدور على حداد دولقتي	damage: one swap on a content word, training slots
-mangled_swap	SEARCH	ياريت تدور على حداد دلوقيت	damage: one swap on a content word, training slots
-mangled_swap	SEARCH	ياريت تدور على صديلية بعد شوية	damage: one swap on a content word, training slots
-mangled_swap	SEARCH	ياريت تدور على مطعم قريب دلوقيت	damage: one swap on a content word, training slots
-mangled_swap	SEND	لو سمحت تبعت رساةل لـمنى بعد ما تخلص	damage: one swap on a content word, training slots
-mangled_swap	SEND	ممكن تبعت رسالة لـويسف قبل ما أنام	damage: one swap on a content word, training slots
-mangled_swap	SEND	ياريت تبعت رسالة لـأتخي بعد شوية	damage: one swap on a content word, training slots
-mangled_swap	SEND	ياريت تبعت رسالة لـويسف بعد ما تخلص	damage: one swap on a content word, training slots
-mangled_swap	SEND	يايرت تبعت رسالة لـمنى قبل ما أنام	damage: one swap on a content word, training slots
-mangled_swap	STATUS	اشنر حالة ربنا يكرم	damage: one swap on a content word, training slots
-mangled_swap	STATUS	اكتب حالة الحمد لله وانزلاه	damage: one swap on a content word, training slots
-mangled_swap	STATUS	انرش حالة	damage: one swap on a content word, training slots
-mangled_swap	STATUS	حط حالة صباح اليخر	damage: one swap on a content word, training slots
-mangled_swap	VOLUME	استك	damage: one swap on a content word, training slots
-mangled_swap	VOLUME	نزل الصتو شوية	damage: one swap on a content word, training slots
+mangled_drop	OPEN	ياريت تفتح فيسوك لايت بسرعة	damage: one drop on a content word, training slots
+mangled_drop	REMIND	تذكرني النهاده	damage: one drop on a content word, training slots
+mangled_drop	REMIND	تفكري ٥ العصر	damage: one drop on a content word, training slots
+mangled_drop	REMIND	تفكني بكرة	damage: one drop on a content word, training slots
+mangled_drop	REMIND	فكرني الخميس بـ«ادفع الهربا»	damage: one drop on a content word, training slots
+mangled_drop	REMIND	فكرني ٥ العصر بـ«اقي الزرع»	damage: one drop on a content word, training slots
+mangled_drop	REMIND	لو سمحت تفكرني النهاره ومتنساش	damage: one drop on a content word, training slots
+mangled_drop	REMIND	ممكن تفكرني ٧ الصبح ومتساش	damage: one drop on a content word, training slots
+mangled_drop	REMIND	ممكن تفكري بكرة بسرعة	damage: one drop on a content word, training slots
+mangled_drop	SEARCH	تدر على قهوة	damage: one drop on a content word, training slots
+mangled_drop	SEARCH	تور على مطعم قريب	damage: one drop on a content word, training slots
+mangled_drop	SEARCH	دور على شحن	damage: one drop on a content word, training slots
+mangled_drop	SEARCH	لو سحت تدور على حداد قبل ما أنام	damage: one drop on a content word, training slots
+mangled_drop	SEARCH	لو سحت تدور على حداد من فضلك	damage: one drop on a content word, training slots
+mangled_drop	SEARCH	لو سمحت تدور على صدلية بعد شوية	damage: one drop on a content word, training slots
+mangled_drop	SEARCH	ممكن تدور على صيدلة من فضلك	damage: one drop on a content word, training slots
+mangled_drop	SEARCH	ممكن تدور على صيلية بسرعة	damage: one drop on a content word, training slots
+mangled_drop	SEARCH	ممكن تدور على صيلية بعد ما تخلص	damage: one drop on a content word, training slots
+mangled_drop	SEND	ابعت واتس لـأخوا	damage: one drop on a content word, training slots
+mangled_drop	SEND	تبعت واتس لأختي	damage: one drop on a content word, training slots
+mangled_drop	SEND	لو سمحت تبعت رسالة لـأختي عشان متاجها	damage: one drop on a content word, training slots
+mangled_drop	SEND	ممكن تبعت رسالة لـأويا ومتنساش	damage: one drop on a content word, training slots
+mangled_drop	SEND	ياريت تبعت رسالة لأختي من فضلك	damage: one drop on a content word, training slots
+mangled_drop	SEND	ياريت تبعت رسالة لـيوسف ومتساش	damage: one drop on a content word, training slots
+mangled_drop	STATUS	حط حالة صلي على البي بسرعة	damage: one drop on a content word, training slots
+mangled_drop	STATUS	حط حلة على خير	damage: one drop on a content word, training slots
+mangled_drop	TIMER	حط مؤقت ٤٠ دقاق	damage: one drop on a content word, training slots
+mangled_insert	ALARM	تصحايني ٧ الصبح	damage: one insert on a content word, training slots
+mangled_insert	ALARM	صحيلي بعد ١٠ دقايق بدل الساععة	damage: one insert on a content word, training slots
+mangled_insert	ALARM	صحيلي ٧ الصبح بدل الساهعة	damage: one insert on a content word, training slots
+mangled_insert	ALARM	صنحيلي ٧ الصبح	damage: one insert on a content word, training slots
+mangled_insert	ALARM	لو سمحت تنبهنني بكرة بعد شوية	damage: one insert on a content word, training slots
+mangled_insert	ALARM	ممكن تقنبهني ٧ الصبح بعد شوية	damage: one insert on a content word, training slots
+mangled_insert	ALARM	ممكن تنبهءني ٥ العصر بسرعة	damage: one insert on a content word, training slots
+mangled_insert	ALARM	نبهإني بعد نص ساعة	damage: one insert on a content word, training slots
+mangled_insert	ALARM	ياريت تبنبهني ٥ العصر بعد ما تخلص	damage: one insert on a content word, training slots
+mangled_insert	ALARM	ياريت تنبهذني ٧ الصبح بعد شوية	damage: one insert on a content word, training slots
+mangled_insert	ALARM	ياريت تنبهكني ٧ الصبح بسرعة	damage: one insert on a content word, training slots
+mangled_insert	ALARM	ياريت تنبهني النهارآده عشان محتاجها	damage: one insert on a content word, training slots
+mangled_insert	ALARM	ياريت تنبهني النهفارده قبل ما أنام	damage: one insert on a content word, training slots
+mangled_insert	CALENDAR	ضيففلي موعد بكرة	damage: one insert on a content word, training slots
+mangled_insert	CALENDAR	لو سمحت تضيف موعد بكرة ومذتنساش	damage: one insert on a content word, training slots
+mangled_insert	CALENDAR	موعد النهنارده مع صاحبي	damage: one insert on a content word, training slots
+mangled_insert	CALENDAR	ياريت تضيف موعد القنهارده من فضلك	damage: one insert on a content word, training slots
+mangled_insert	CALL	اتصل بـبيوسف	damage: one insert on a content word, training slots
+mangled_insert	CALL	ترن على أخءويا	damage: one insert on a content word, training slots
+mangled_insert	CALL	تكلم أختي دلوقذتي	damage: one insert on a content word, training slots
+mangled_insert	CALL	كلم فاطكمة	damage: one insert on a content word, training slots
+mangled_insert	CALL	لو سمحت تكلم منى بسدرعة	damage: one insert on a content word, training slots
+mangled_insert	CALL	ممكن تكلم أخإويا من فضلك	damage: one insert on a content word, training slots
+mangled_insert	CALL	ممكن تكلم منى عشان محتثاجها	damage: one insert on a content word, training slots
+mangled_insert	CALL	ياريت تكلم منى دلوقآتي	damage: one insert on a content word, training slots
+mangled_insert	NOTE	لو سمحت تكتب ملاحظة اشتري فاكهة ومتننساش	damage: one insert on a content word, training slots
+mangled_insert	NOTE	لو سمحت تكتب ملاحظة كلم الدكتإور دلوقتي	damage: one insert on a content word, training slots
+mangled_insert	NOTE	لو سمحت تكتب ملفاحظة اشتري فاكهة من فضلك	damage: one insert on a content word, training slots
+mangled_insert	NOTE	ممكن تكتب ملاححظة روح الجيم بسرعة	damage: one insert on a content word, training slots
+mangled_insert	NOTE	ممكن تكتب ملاحظة ادفع الكهرجبا بعد شوية	damage: one insert on a content word, training slots
+mangled_insert	NOTE	ياريت تكتب ملاحظة ادفع الكهحربا دلوقتي	damage: one insert on a content word, training slots
+mangled_insert	OPEN	افتح فيسمبوك لايت	damage: one insert on a content word, training slots
+mangled_insert	OPEN	افتح نظتفليكس	damage: one insert on a content word, training slots
+mangled_insert	OPEN	اوفتح كروم	damage: one insert on a content word, training slots
+mangled_insert	OPEN	تشغل فيسجبوك دلوقتي	damage: one insert on a content word, training slots
+mangled_insert	OPEN	شغل اماكزون	damage: one insert on a content word, training slots
+mangled_insert	OPEN	شغل فالبيو	damage: one insert on a content word, training slots
+mangled_insert	OPEN	شغل فيسبىوك لايت	damage: one insert on a content word, training slots
+mangled_insert	OPEN	شغل ماوسنجر	damage: one insert on a content word, training slots
+mangled_insert	OPEN	شغل واشتساب	damage: one insert on a content word, training slots
+mangled_insert	OPEN	شغل يوتيلوب	damage: one insert on a content word, training slots
+mangled_insert	OPEN	ممكن تفتح فيسببوك من فضلك	damage: one insert on a content word, training slots
+mangled_insert	OPEN	ممكن تفتح فيسبوك ومتنمساش	damage: one insert on a content word, training slots
+mangled_insert	OPEN	ياريت تفتح فيسببوك لايت بسرعة	damage: one insert on a content word, training slots
+mangled_insert	REMIND	تذكرني النسهارده	damage: one insert on a content word, training slots
+mangled_insert	REMIND	تفكرخني ٥ العصر	damage: one insert on a content word, training slots
+mangled_insert	REMIND	تيفكرني بكرة	damage: one insert on a content word, training slots
+mangled_insert	REMIND	فكرني الخميس بـ«ادفع الكهرنبا»	damage: one insert on a content word, training slots
+mangled_insert	REMIND	فكرني ٥ العصر بـ«انسقي الزرع»	damage: one insert on a content word, training slots
+mangled_insert	REMIND	لو سمحت تفكرني النهارثده ومتنساش	damage: one insert on a content word, training slots
+mangled_insert	REMIND	ممكن تزفكرني بكرة بسرعة	damage: one insert on a content word, training slots
+mangled_insert	REMIND	ممكن تفكرني ٧ الصبح ومتنسهاش	damage: one insert on a content word, training slots
+mangled_insert	SEARCH	تدوور على مطعم قريب	damage: one insert on a content word, training slots
+mangled_insert	SEARCH	تغدور على قهوة	damage: one insert on a content word, training slots
+mangled_insert	SEARCH	دور على شزاحن	damage: one insert on a content word, training slots
+mangled_insert	SEARCH	لو سكمحت تدور على حداد من فضلك	damage: one insert on a content word, training slots
+mangled_insert	SEARCH	لو سمحت تدور على صزيدلية بعد شوية	damage: one insert on a content word, training slots
+mangled_insert	SEARCH	لو سىمحت تدور على حداد قبل ما أنام	damage: one insert on a content word, training slots
+mangled_insert	SEARCH	ممكن تدور على صيدلآية بسرعة	damage: one insert on a content word, training slots
+mangled_insert	SEARCH	ممكن تدور على صيدملية من فضلك	damage: one insert on a content word, training slots
+mangled_insert	SEARCH	ممكن تدور على صييدلية بعد ما تخلص	damage: one insert on a content word, training slots
+mangled_insert	SEND	ابعت واتس لـأجخويا	damage: one insert on a content word, training slots
+mangled_insert	SEND	تبعت واتس لتـأختي	damage: one insert on a content word, training slots
+mangled_insert	SEND	لو سمحت تبعت رسالة لـأختي عشان محتقاجها	damage: one insert on a content word, training slots
+mangled_insert	SEND	ممكن تبعت رسالة لـأخوتيا ومتنساش	damage: one insert on a content word, training slots
+mangled_insert	SEND	ياريت تبعت رسالة لـأيختي من فضلك	damage: one insert on a content word, training slots
+mangled_insert	SEND	ياريت تبعت رسالة لـيوسف ومتنسآاش	damage: one insert on a content word, training slots
+mangled_insert	STATUS	حط حالة صلي على اهلنبي بسرعة	damage: one insert on a content word, training slots
+mangled_insert	STATUS	حط حبالة على خير	damage: one insert on a content word, training slots
+mangled_insert	TIMER	حط مؤقت ٤٠ دفقايق	damage: one insert on a content word, training slots
+mangled_swap	ALARM	تحصيني ٧ الصبح	damage: one swap on a content word, training slots
+mangled_swap	ALARM	صحليي ٧ الصبح	damage: one swap on a content word, training slots
+mangled_swap	ALARM	صحيلي بعد ١٠ دقايق بدل السعاة	damage: one swap on a content word, training slots
+mangled_swap	ALARM	صحيلي ٧ الصبح بدل الاسعة	damage: one swap on a content word, training slots
+mangled_swap	ALARM	لو سمحت تنبنهي بكرة بعد شوية	damage: one swap on a content word, training slots
+mangled_swap	ALARM	ممكن تبنهني ٧ الصبح بعد شوية	damage: one swap on a content word, training slots
+mangled_swap	ALARM	ممكن تنهبني ٥ العصر بسرعة	damage: one swap on a content word, training slots
+mangled_swap	ALARM	نبهين بعد نص ساعة	damage: one swap on a content word, training slots
+mangled_swap	ALARM	ياريت تبنهني ٧ الصبح بسرعة	damage: one swap on a content word, training slots
+mangled_swap	ALARM	ياريت تنبهني النهراده قبل ما أنام	damage: one swap on a content word, training slots
+mangled_swap	ALARM	ياريت تنبهني انلهارده عشان محتاجها	damage: one swap on a content word, training slots
+mangled_swap	ALARM	ياريت تنبهين ٧ الصبح بعد شوية	damage: one swap on a content word, training slots
+mangled_swap	ALARM	ياريت تنهبني ٥ العصر بعد ما تخلص	damage: one swap on a content word, training slots
+mangled_swap	CALENDAR	ضيفيل موعد بكرة	damage: one swap on a content word, training slots
+mangled_swap	CALENDAR	لو سمحت تضيف موعد بكرة ومتنسشا	damage: one swap on a content word, training slots
+mangled_swap	CALENDAR	موعد الناهرده مع صاحبي	damage: one swap on a content word, training slots
+mangled_swap	CALENDAR	ياريت تضيف موعد النهادره من فضلك	damage: one swap on a content word, training slots
+mangled_swap	CALL	اتصل بـيوفس	damage: one swap on a content word, training slots
+mangled_swap	CALL	ترن على أوخيا	damage: one swap on a content word, training slots
+mangled_swap	CALL	تكلم أختي دولقتي	damage: one swap on a content word, training slots
+mangled_swap	CALL	كلم فطامة	damage: one swap on a content word, training slots
+mangled_swap	CALL	لو سمحت تكلم منى بسعرة	damage: one swap on a content word, training slots
+mangled_swap	CALL	ممكن تكلم أخيوا من فضلك	damage: one swap on a content word, training slots
+mangled_swap	CALL	ممكن تكلم منى عشان محتجاها	damage: one swap on a content word, training slots
+mangled_swap	CALL	ياريت تكلم منى دلقوتي	damage: one swap on a content word, training slots
+mangled_swap	NOTE	لو سمحت تكتب ملاحظة اشتري فاكهة ومتناسش	damage: one swap on a content word, training slots
+mangled_swap	NOTE	لو سمحت تكتب ملاحظة كلم الدكترو دلوقتي	damage: one swap on a content word, training slots
+mangled_swap	NOTE	لو سمحت تكتب ملاظحة اشتري فاكهة من فضلك	damage: one swap on a content word, training slots
+mangled_swap	NOTE	ممكن تكتب ملاحظة ادفع الكهبرا بعد شوية	damage: one swap on a content word, training slots
+mangled_swap	NOTE	ممكن تكتب ملاظحة روح الجيم بسرعة	damage: one swap on a content word, training slots
+mangled_swap	NOTE	ياريت تكتب ملاحظة ادفع اكلهربا دلوقتي	damage: one swap on a content word, training slots
+mangled_swap	OPEN	افتح فيسبكو لايت	damage: one swap on a content word, training slots
+mangled_swap	OPEN	افتح نتفليسك	damage: one swap on a content word, training slots
+mangled_swap	OPEN	افحت كروم	damage: one swap on a content word, training slots
+mangled_swap	OPEN	تشغل فيسبكو دلوقتي	damage: one swap on a content word, training slots
+mangled_swap	OPEN	شغل اماوزن	damage: one swap on a content word, training slots
+mangled_swap	OPEN	شغل فلايو	damage: one swap on a content word, training slots
+mangled_swap	OPEN	شغل فيسبكو لايت	damage: one swap on a content word, training slots
+mangled_swap	OPEN	شغل مانسجر	damage: one swap on a content word, training slots
+mangled_swap	OPEN	شغل واستاب	damage: one swap on a content word, training slots
+mangled_swap	OPEN	شغل يوتويب	damage: one swap on a content word, training slots
+mangled_swap	OPEN	ممكن تفتح فيبسوك من فضلك	damage: one swap on a content word, training slots
+mangled_swap	OPEN	ممكن تفتح فيسبوك ومتنسشا	damage: one swap on a content word, training slots
+mangled_swap	OPEN	ياريت تفتح فيبسوك لايت بسرعة	damage: one swap on a content word, training slots
+mangled_swap	REMIND	تذكرني النهراده	damage: one swap on a content word, training slots
+mangled_swap	REMIND	تفركني بكرة	damage: one swap on a content word, training slots
+mangled_swap	REMIND	تفركني ٥ العصر	damage: one swap on a content word, training slots
+mangled_swap	REMIND	فكرني الخميس بـ«ادفع الكهبرا»	damage: one swap on a content word, training slots
+mangled_swap	REMIND	فكرني ٥ العصر ب«ـاسقي الزرع»	damage: one swap on a content word, training slots
+mangled_swap	REMIND	لو سمحت تفكرني النهارهد ومتنساش	damage: one swap on a content word, training slots
+mangled_swap	REMIND	ممكن تفكرني ٧ الصبح ومتنسشا	damage: one swap on a content word, training slots
+mangled_swap	REMIND	ممكن تكفرني بكرة بسرعة	damage: one swap on a content word, training slots
+mangled_swap	SEARCH	تدرو على قهوة	damage: one swap on a content word, training slots
+mangled_swap	SEARCH	تودر على مطعم قريب	damage: one swap on a content word, training slots
+mangled_swap	SEARCH	دور على شانح	damage: one swap on a content word, training slots
+mangled_swap	SEARCH	لو سحمت تدور على حداد قبل ما أنام	damage: one swap on a content word, training slots
+mangled_swap	SEARCH	لو سحمت تدور على حداد من فضلك	damage: one swap on a content word, training slots
+mangled_swap	SEARCH	لو سمحت تدور على صديلية بعد شوية	damage: one swap on a content word, training slots
+mangled_swap	SEARCH	ممكن تدور على صديلية من فضلك	damage: one swap on a content word, training slots
+mangled_swap	SEARCH	ممكن تدور على صيدلةي بعد ما تخلص	damage: one swap on a content word, training slots
+mangled_swap	SEARCH	ممكن تدور على صيلدية بسرعة	damage: one swap on a content word, training slots
+mangled_swap	SEND	ابعت واتس لـأخيوا	damage: one swap on a content word, training slots
+mangled_swap	SEND	تبعت واتس لـأخيت	damage: one swap on a content word, training slots
+mangled_swap	SEND	لو سمحت تبعت رسالة لـأختي عشان محاتجها	damage: one swap on a content word, training slots
+mangled_swap	SEND	ممكن تبعت رسالة لـأخواي ومتنساش	damage: one swap on a content word, training slots
+mangled_swap	SEND	ياريت تبعت رسالة لأـختي من فضلك	damage: one swap on a content word, training slots
+mangled_swap	SEND	ياريت تبعت رسالة لـيوسف وتمنساش	damage: one swap on a content word, training slots
+mangled_swap	STATUS	حط حاةل على خير	damage: one swap on a content word, training slots
+mangled_swap	STATUS	حط حالة صلي على البني بسرعة	damage: one swap on a content word, training slots
+mangled_swap	TIMER	حط مؤقت ٤٠ داقيق	damage: one swap on a content word, training slots
 noun	OPEN	اتصالات كاش	coverage: every app, the name alone
 noun	OPEN	اكس	coverage: every app, the name alone
 noun	OPEN	الالة الحاسبة	coverage: every app, the name alone
@@ -962,73 +1361,6 @@ section	OPEN	افتح إشعارات	section: every section word
 section	OPEN	افتح إعدادات	section: every section word
 section	OPEN	افتح الاشعارات	section: every section word
 section	OPEN	افتح الاعدادات	section: every section word
-section	OPEN	افتح الاعدادات في اتصالات كاش	section: train family
-section	OPEN	افتح الاعدادات في اكس	section: train family
-section	OPEN	افتح الاعدادات في الالة الحاسبة	section: train family
-section	OPEN	افتح الاعدادات في الساعة	section: train family
-section	OPEN	افتح الاعدادات في السلامة الشخصية	section: train family
-section	OPEN	افتح الاعدادات في المتجر	section: train family
-section	OPEN	افتح الاعدادات في الملفات	section: train family
-section	OPEN	افتح الاعدادات في المنيوز	section: train family
-section	OPEN	افتح الاعدادات في الهاتف	section: train family
-section	OPEN	افتح الاعدادات في امازون	section: train family
-section	OPEN	افتح الاعدادات في انستاباي	section: train family
-section	OPEN	افتح الاعدادات في انستجرام	section: train family
-section	OPEN	افتح الاعدادات في انستجرام بلس	section: train family
-section	OPEN	افتح الاعدادات في اوبر	section: train family
-section	OPEN	افتح الاعدادات في اورنج كاش	section: train family
-section	OPEN	افتح الاعدادات في اوليكس	section: train family
-section	OPEN	افتح الاعدادات في ايمو	section: train family
-section	OPEN	افتح الاعدادات في بريد فاست	section: train family
-section	OPEN	افتح الاعدادات في بنترست	section: train family
-section	OPEN	افتح الاعدادات في تالabat	section: train family
-section	OPEN	افتح الاعدادات في ترجمة	section: train family
-section	OPEN	افتح الاعدادات في ترينديول	section: train family
-section	OPEN	افتح الاعدادات في تليجرام	section: train family
-section	OPEN	افتح الاعدادات في تيك توك	section: train family
-section	OPEN	افتح الاعدادات في تيك تيك	section: train family
-section	OPEN	افتح الاعدادات في تيمز	section: train family
-section	OPEN	افتح الاعدادات في تيمو	section: train family
-section	OPEN	افتح الاعدادات في جهات الاتصال	section: train family
-section	OPEN	افتح الاعدادات في جوجل	section: train family
-section	OPEN	افتح الاعدادات في جوميا	section: train family
-section	OPEN	افتح الاعدادات في جيميل	section: train family
-section	OPEN	افتح الاعدادات في خرايط	section: train family
-section	OPEN	افتح الاعدادات في درايف	section: train family
-section	OPEN	افتح الاعدادات في دوبيزل	section: train family
-section	OPEN	افتح الاعدادات في ديسكورد	section: train family
-section	OPEN	افتح الاعدادات في ربيت	section: train family
-section	OPEN	افتح الاعدادات في ريديت	section: train family
-section	OPEN	افتح الاعدادات في زوم	section: train family
-section	OPEN	افتح الاعدادات في سبوتيفاي	section: train family
-section	OPEN	افتح الاعدادات في سناب شات	section: train family
-section	OPEN	افتح الاعدادات في سويفل	section: train family
-section	OPEN	افتح الاعدادات في سيجنال	section: train family
-section	OPEN	افتح الاعدادات في شي ان	section: train family
-section	OPEN	افتح الاعدادات في صور	section: train family
-section	OPEN	افتح الاعدادات في علي اكسبريس	section: train family
-section	OPEN	افتح الاعدادات في فاليو	section: train family
-section	OPEN	افتح الاعدادات في فايبر	section: train family
-section	OPEN	افتح الاعدادات في فودافون كاش	section: train family
-section	OPEN	افتح الاعدادات في فوري	section: train family
-section	OPEN	افتح الاعدادات في فيسبوك	section: train family
-section	OPEN	افتح الاعدادات في فيسبوك لايت	section: train family
-section	OPEN	افتح الاعدادات في كاب كات	section: train family
-section	OPEN	افتح الاعدادات في كانفا	section: train family
-section	OPEN	افتح الاعدادات في كروم	section: train family
-section	OPEN	افتح الاعدادات في كريم	section: train family
-section	OPEN	افتح الاعدادات في لينكد ان	section: train family
-section	OPEN	افتح الاعدادات في ماسنجر	section: train family
-section	OPEN	افتح الاعدادات في ماي فودافون	section: train family
-section	OPEN	افتح الاعدادات في متصفح	section: train family
-section	OPEN	افتح الاعدادات في نتفليكس	section: train family
-section	OPEN	افتح الاعدادات في نوشن	section: train family
-section	OPEN	افتح الاعدادات في نون	section: train family
-section	OPEN	افتح الاعدادات في هالان	section: train family
-section	OPEN	افتح الاعدادات في واتساب	section: train family
-section	OPEN	افتح الاعدادات في واتساب بزنس	section: train family
-section	OPEN	افتح الاعدادات في يوتيوب	section: train family
-section	OPEN	افتح الاعدادات في يوتيوب ميوزك	section: train family
 section	OPEN	افتح البحث	section: every section word
 section	OPEN	افتح البروفايل	section: every section word
 section	OPEN	افتح البوست	section: every section word
@@ -1171,73 +1503,6 @@ section	OPEN	افتح الستوري على يوتيوب ميوزك	section: tra
 section	OPEN	افتح الشات	section: every section word
 section	OPEN	افتح الصفحة الرئيسية	section: every section word
 section	OPEN	افتح الكاميرا	section: every section word
-section	OPEN	افتح الكومنتات في اتصالات كاش	section: train family
-section	OPEN	افتح الكومنتات في اكس	section: train family
-section	OPEN	افتح الكومنتات في الالة الحاسبة	section: train family
-section	OPEN	افتح الكومنتات في الساعة	section: train family
-section	OPEN	افتح الكومنتات في السلامة الشخصية	section: train family
-section	OPEN	افتح الكومنتات في المتجر	section: train family
-section	OPEN	افتح الكومنتات في الملفات	section: train family
-section	OPEN	افتح الكومنتات في المنيوز	section: train family
-section	OPEN	افتح الكومنتات في الهاتف	section: train family
-section	OPEN	افتح الكومنتات في امازون	section: train family
-section	OPEN	افتح الكومنتات في انستاباي	section: train family
-section	OPEN	افتح الكومنتات في انستجرام	section: train family
-section	OPEN	افتح الكومنتات في انستجرام بلس	section: train family
-section	OPEN	افتح الكومنتات في اوبر	section: train family
-section	OPEN	افتح الكومنتات في اورنج كاش	section: train family
-section	OPEN	افتح الكومنتات في اوليكس	section: train family
-section	OPEN	افتح الكومنتات في ايمو	section: train family
-section	OPEN	افتح الكومنتات في بريد فاست	section: train family
-section	OPEN	افتح الكومنتات في بنترست	section: train family
-section	OPEN	افتح الكومنتات في تالabat	section: train family
-section	OPEN	افتح الكومنتات في ترجمة	section: train family
-section	OPEN	افتح الكومنتات في ترينديول	section: train family
-section	OPEN	افتح الكومنتات في تليجرام	section: train family
-section	OPEN	افتح الكومنتات في تيك توك	section: train family
-section	OPEN	افتح الكومنتات في تيك تيك	section: train family
-section	OPEN	افتح الكومنتات في تيمز	section: train family
-section	OPEN	افتح الكومنتات في تيمو	section: train family
-section	OPEN	افتح الكومنتات في جهات الاتصال	section: train family
-section	OPEN	افتح الكومنتات في جوجل	section: train family
-section	OPEN	افتح الكومنتات في جوميا	section: train family
-section	OPEN	افتح الكومنتات في جيميل	section: train family
-section	OPEN	افتح الكومنتات في خرايط	section: train family
-section	OPEN	افتح الكومنتات في درايف	section: train family
-section	OPEN	افتح الكومنتات في دوبيزل	section: train family
-section	OPEN	افتح الكومنتات في ديسكورد	section: train family
-section	OPEN	افتح الكومنتات في ربيت	section: train family
-section	OPEN	افتح الكومنتات في ريديت	section: train family
-section	OPEN	افتح الكومنتات في زوم	section: train family
-section	OPEN	افتح الكومنتات في سبوتيفاي	section: train family
-section	OPEN	افتح الكومنتات في سناب شات	section: train family
-section	OPEN	افتح الكومنتات في سويفل	section: train family
-section	OPEN	افتح الكومنتات في سيجنال	section: train family
-section	OPEN	افتح الكومنتات في شي ان	section: train family
-section	OPEN	افتح الكومنتات في صور	section: train family
-section	OPEN	افتح الكومنتات في علي اكسبريس	section: train family
-section	OPEN	افتح الكومنتات في فاليو	section: train family
-section	OPEN	افتح الكومنتات في فايبر	section: train family
-section	OPEN	افتح الكومنتات في فودافون كاش	section: train family
-section	OPEN	افتح الكومنتات في فوري	section: train family
-section	OPEN	افتح الكومنتات في فيسبوك	section: train family
-section	OPEN	افتح الكومنتات في فيسبوك لايت	section: train family
-section	OPEN	افتح الكومنتات في كاب كات	section: train family
-section	OPEN	افتح الكومنتات في كانفا	section: train family
-section	OPEN	افتح الكومنتات في كروم	section: train family
-section	OPEN	افتح الكومنتات في كريم	section: train family
-section	OPEN	افتح الكومنتات في لينكد ان	section: train family
-section	OPEN	افتح الكومنتات في ماسنجر	section: train family
-section	OPEN	افتح الكومنتات في ماي فودافون	section: train family
-section	OPEN	افتح الكومنتات في متصفح	section: train family
-section	OPEN	افتح الكومنتات في نتفليكس	section: train family
-section	OPEN	افتح الكومنتات في نوشن	section: train family
-section	OPEN	افتح الكومنتات في نون	section: train family
-section	OPEN	افتح الكومنتات في هالان	section: train family
-section	OPEN	افتح الكومنتات في واتساب	section: train family
-section	OPEN	افتح الكومنتات في واتساب بزنس	section: train family
-section	OPEN	افتح الكومنتات في يوتيوب	section: train family
-section	OPEN	افتح الكومنتات في يوتيوب ميوزك	section: train family
 section	OPEN	افتح بحث	section: every section word
 section	OPEN	افتح بروفايل	section: every section word
 section	OPEN	افتح بوست	section: every section word
@@ -1256,73 +1521,6 @@ section	OPEN	افتح كومنتات	section: every section word
 section	OPEN	افتح مسج	section: every section word
 section	OPEN	افتح مكالمات	section: every section word
 section	OPEN	افتح مكالمة	section: every section word
-section	OPEN	الشات بتاع اتصالات كاش	section: train family
-section	OPEN	الشات بتاع اكس	section: train family
-section	OPEN	الشات بتاع الالة الحاسبة	section: train family
-section	OPEN	الشات بتاع الساعة	section: train family
-section	OPEN	الشات بتاع السلامة الشخصية	section: train family
-section	OPEN	الشات بتاع المتجر	section: train family
-section	OPEN	الشات بتاع الملفات	section: train family
-section	OPEN	الشات بتاع المنيوز	section: train family
-section	OPEN	الشات بتاع الهاتف	section: train family
-section	OPEN	الشات بتاع امازون	section: train family
-section	OPEN	الشات بتاع انستاباي	section: train family
-section	OPEN	الشات بتاع انستجرام	section: train family
-section	OPEN	الشات بتاع انستجرام بلس	section: train family
-section	OPEN	الشات بتاع اوبر	section: train family
-section	OPEN	الشات بتاع اورنج كاش	section: train family
-section	OPEN	الشات بتاع اوليكس	section: train family
-section	OPEN	الشات بتاع ايمو	section: train family
-section	OPEN	الشات بتاع بريد فاست	section: train family
-section	OPEN	الشات بتاع بنترست	section: train family
-section	OPEN	الشات بتاع تالabat	section: train family
-section	OPEN	الشات بتاع ترجمة	section: train family
-section	OPEN	الشات بتاع ترينديول	section: train family
-section	OPEN	الشات بتاع تليجرام	section: train family
-section	OPEN	الشات بتاع تيك توك	section: train family
-section	OPEN	الشات بتاع تيك تيك	section: train family
-section	OPEN	الشات بتاع تيمز	section: train family
-section	OPEN	الشات بتاع تيمو	section: train family
-section	OPEN	الشات بتاع جهات الاتصال	section: train family
-section	OPEN	الشات بتاع جوجل	section: train family
-section	OPEN	الشات بتاع جوميا	section: train family
-section	OPEN	الشات بتاع جيميل	section: train family
-section	OPEN	الشات بتاع خرايط	section: train family
-section	OPEN	الشات بتاع درايف	section: train family
-section	OPEN	الشات بتاع دوبيزل	section: train family
-section	OPEN	الشات بتاع ديسكورد	section: train family
-section	OPEN	الشات بتاع ربيت	section: train family
-section	OPEN	الشات بتاع ريديت	section: train family
-section	OPEN	الشات بتاع زوم	section: train family
-section	OPEN	الشات بتاع سبوتيفاي	section: train family
-section	OPEN	الشات بتاع سناب شات	section: train family
-section	OPEN	الشات بتاع سويفل	section: train family
-section	OPEN	الشات بتاع سيجنال	section: train family
-section	OPEN	الشات بتاع شي ان	section: train family
-section	OPEN	الشات بتاع صور	section: train family
-section	OPEN	الشات بتاع علي اكسبريس	section: train family
-section	OPEN	الشات بتاع فاليو	section: train family
-section	OPEN	الشات بتاع فايبر	section: train family
-section	OPEN	الشات بتاع فودافون كاش	section: train family
-section	OPEN	الشات بتاع فوري	section: train family
-section	OPEN	الشات بتاع فيسبوك	section: train family
-section	OPEN	الشات بتاع فيسبوك لايت	section: train family
-section	OPEN	الشات بتاع كاب كات	section: train family
-section	OPEN	الشات بتاع كانفا	section: train family
-section	OPEN	الشات بتاع كروم	section: train family
-section	OPEN	الشات بتاع كريم	section: train family
-section	OPEN	الشات بتاع لينكد ان	section: train family
-section	OPEN	الشات بتاع ماسنجر	section: train family
-section	OPEN	الشات بتاع ماي فودافون	section: train family
-section	OPEN	الشات بتاع متصفح	section: train family
-section	OPEN	الشات بتاع نتفليكس	section: train family
-section	OPEN	الشات بتاع نوشن	section: train family
-section	OPEN	الشات بتاع نون	section: train family
-section	OPEN	الشات بتاع هالان	section: train family
-section	OPEN	الشات بتاع واتساب	section: train family
-section	OPEN	الشات بتاع واتساب بزنس	section: train family
-section	OPEN	الشات بتاع يوتيوب	section: train family
-section	OPEN	الشات بتاع يوتيوب ميوزك	section: train family
 section	OPEN	وريني الشات في اتصالات كاش	section: train family
 section	OPEN	وريني الشات في اكس	section: train family
 section	OPEN	وريني الشات في الالة الحاسبة	section: train family
@@ -1390,22 +1588,42 @@ section	OPEN	وريني الشات في واتساب	section: train family
 section	OPEN	وريني الشات في واتساب بزنس	section: train family
 section	OPEN	وريني الشات في يوتيوب	section: train family
 section	OPEN	وريني الشات في يوتيوب ميوزك	section: train family
+short	ALARM	تصحيني النهارده	present tense: train family
+short	ALARM	تصحيني بكرة	present tense: train family
+short	ALARM	تصحيني ٥ العصر	present tense: train family
+short	ALARM	تصحيني ٧ الصبح	present tense: train family
+short	ALARM	تنبهني النهارده	present tense: train family
+short	ALARM	تنبهني بكرة	present tense: train family
+short	ALARM	تنبهني ٥ العصر	present tense: train family
+short	ALARM	تنبهني ٧ الصبح	present tense: train family
 short	ALARM	صحيلي الخميس	short: train family
 short	ALARM	صحيلي النهارده	short: train family
+short	ALARM	صحيلي النهارده بدل الساعة	weak intent: train family
 short	ALARM	صحيلي بعد ساعة	short: train family
+short	ALARM	صحيلي بعد ساعة بدل الساعة	weak intent: train family
 short	ALARM	صحيلي بعد نص ساعة	short: train family
 short	ALARM	صحيلي بعد ١٠ دقايق	short: train family
+short	ALARM	صحيلي بعد ١٠ دقايق بدل الساعة	weak intent: train family
 short	ALARM	صحيلي بكرة	short: train family
+short	ALARM	صحيلي بكرة بدل الساعة	weak intent: train family
 short	ALARM	صحيلي ٥ العصر	short: train family
+short	ALARM	صحيلي ٥ العصر بدل الساعة	weak intent: train family
 short	ALARM	صحيلي ٧ الصبح	short: train family
+short	ALARM	صحيلي ٧ الصبح بدل الساعة	weak intent: train family
 short	ALARM	نبهني الخميس	short: train family
 short	ALARM	نبهني النهارده	short: train family
+short	ALARM	نبهني النهارده بدل المنبه	weak intent: train family
 short	ALARM	نبهني بعد ساعة	short: train family
+short	ALARM	نبهني بعد ساعة بدل المنبه	weak intent: train family
 short	ALARM	نبهني بعد نص ساعة	short: train family
 short	ALARM	نبهني بعد ١٠ دقايق	short: train family
+short	ALARM	نبهني بعد ١٠ دقايق بدل المنبه	weak intent: train family
 short	ALARM	نبهني بكرة	short: train family
+short	ALARM	نبهني بكرة بدل المنبه	weak intent: train family
 short	ALARM	نبهني ٥ العصر	short: train family
+short	ALARM	نبهني ٥ العصر بدل المنبه	weak intent: train family
 short	ALARM	نبهني ٧ الصبح	short: train family
+short	ALARM	نبهني ٧ الصبح بدل المنبه	weak intent: train family
 short	CALC	احسب ١٠ في ١٠	short: train family
 short	CALC	احسب ١٢ في ١٢	short: train family
 short	CALC	احسب ١٥ في ١٥	short: train family
@@ -1414,6 +1632,26 @@ short	CALC	احسب ٢٥ في ٢٥	short: train family
 short	CALC	احسب ٣ في ٣	short: train family
 short	CALC	احسب ٤٠ في ٤٠	short: train family
 short	CALC	احسب ٧ في ٧	short: train family
+short	CALC	احسبلي ١٠ على ١٠	weak intent: train family
+short	CALC	احسبلي ١٠ ناقص ١٠	weak intent: train family
+short	CALC	احسبلي ١٢ على ١٢	weak intent: train family
+short	CALC	احسبلي ١٢ ناقص ١٢	weak intent: train family
+short	CALC	احسبلي ٢٠ على ٢٠	weak intent: train family
+short	CALC	احسبلي ٢٠ ناقص ٢٠	weak intent: train family
+short	CALC	احسبلي ٢٥ على ٢٥	weak intent: train family
+short	CALC	احسبلي ٢٥ ناقص ٢٥	weak intent: train family
+short	CALC	احسبلي ٣ على ٣	weak intent: train family
+short	CALC	احسبلي ٣ ناقص ٣	weak intent: train family
+short	CALC	احسبلي ٧ على ٧	weak intent: train family
+short	CALC	احسبلي ٧ ناقص ٧	weak intent: train family
+short	CALC	تحسب ١٠ في ١٠	present tense: train family
+short	CALC	تحسب ١٠ ناقص ١٠	present tense: train family
+short	CALC	تحسب ٢٠ في ٢٠	present tense: train family
+short	CALC	تحسب ٢٠ ناقص ٢٠	present tense: train family
+short	CALC	تحسب ٢٥ في ٢٥	present tense: train family
+short	CALC	تحسب ٢٥ ناقص ٢٥	present tense: train family
+short	CALC	تحسب ٧ في ٧	present tense: train family
+short	CALC	تحسب ٧ ناقص ٧	present tense: train family
 short	CALC	كام ١٠ ناقص ١٠	short: train family
 short	CALC	كام ١٢ ناقص ١٢	short: train family
 short	CALC	كام ١٥ ناقص ١٥	short: train family
@@ -1439,13 +1677,35 @@ short	CALENDAR	موعد بكرة مع أختي	short: train family
 short	CALENDAR	موعد ٥ العصر مع فاطمة	short: train family
 short	CALENDAR	موعد ٧ الصبح مع حسن	short: train family
 short	CALL	اتصل بـأختي	short: train family
+short	CALL	اتصل بـأختي بعد شوية	weak intent: train family
 short	CALL	اتصل بـأخويا	short: train family
+short	CALL	اتصل بـأخويا بعد شوية	weak intent: train family
 short	CALL	اتصل بـحسن	short: train family
+short	CALL	اتصل بـحسن بعد شوية	weak intent: train family
 short	CALL	اتصل بـصاحبي	short: train family
+short	CALL	اتصل بـصاحبي بعد شوية	weak intent: train family
 short	CALL	اتصل بـفاطمة	short: train family
 short	CALL	اتصل بـكريم	short: train family
 short	CALL	اتصل بـمنى	short: train family
+short	CALL	اتصل بـمنى بعد شوية	weak intent: train family
 short	CALL	اتصل بـيوسف	short: train family
+short	CALL	اتصل بـيوسف بعد شوية	weak intent: train family
+short	CALL	ترن على أختي	present tense: train family
+short	CALL	ترن على أختي بعدين	weak intent: train family
+short	CALL	ترن على أخويا	present tense: train family
+short	CALL	ترن على أخويا بعدين	weak intent: train family
+short	CALL	ترن على حسن بعدين	weak intent: train family
+short	CALL	ترن على صاحبي بعدين	weak intent: train family
+short	CALL	ترن على منى	present tense: train family
+short	CALL	ترن على منى بعدين	weak intent: train family
+short	CALL	ترن على يوسف	present tense: train family
+short	CALL	ترن على يوسف بعدين	weak intent: train family
+short	CALL	تكلم أختي دلوقتي	present tense: train family
+short	CALL	تكلم أخويا دلوقتي	present tense: train family
+short	CALL	تكلم حسن دلوقتي	weak intent: train family
+short	CALL	تكلم صاحبي دلوقتي	weak intent: train family
+short	CALL	تكلم منى دلوقتي	present tense: train family
+short	CALL	تكلم يوسف دلوقتي	present tense: train family
 short	CALL	رن على أختي	short: train family
 short	CALL	رن على أخويا	short: train family
 short	CALL	رن على حسن	short: train family
@@ -1462,6 +1722,12 @@ short	CALL	كلم فاطمة	short: train family
 short	CALL	كلم كريم	short: train family
 short	CALL	كلم منى	short: train family
 short	CALL	كلم يوسف	short: train family
+short	NOTE	اكتب عندك احجز تذكرة	weak intent: train family
+short	NOTE	اكتب عندك ادفع الكهربا	weak intent: train family
+short	NOTE	اكتب عندك اشتري فاكهة	weak intent: train family
+short	NOTE	اكتب عندك اشحن الرصيد	weak intent: train family
+short	NOTE	اكتب عندك روح الجيم	weak intent: train family
+short	NOTE	اكتب عندك كلم الدكتور	weak intent: train family
 short	NOTE	اكتب ملاحظة احجز تذكرة	short: train family
 short	NOTE	اكتب ملاحظة ادفع الكهربا	short: train family
 short	NOTE	اكتب ملاحظة اسقي الزرع	short: train family
@@ -1469,6 +1735,20 @@ short	NOTE	اكتب ملاحظة اشتري فاكهة	short: train family
 short	NOTE	اكتب ملاحظة اشحن الرصيد	short: train family
 short	NOTE	اكتب ملاحظة روح الجيم	short: train family
 short	NOTE	اكتب ملاحظة كلم الدكتور	short: train family
+short	NOTE	تسجل ملاحظة ادفع الكهربا	present tense: train family
+short	NOTE	تسجل ملاحظة اشتري فاكهة	present tense: train family
+short	NOTE	تسجل ملاحظة روح الجيم	present tense: train family
+short	NOTE	تسجل ملاحظة كلم الدكتور	present tense: train family
+short	NOTE	تكتب ملاحظة ادفع الكهربا	present tense: train family
+short	NOTE	تكتب ملاحظة اشتري فاكهة	present tense: train family
+short	NOTE	تكتب ملاحظة روح الجيم	present tense: train family
+short	NOTE	تكتب ملاحظة كلم الدكتور	present tense: train family
+short	NOTE	سجل عندك احجز تذكرة	weak intent: train family
+short	NOTE	سجل عندك ادفع الكهربا	weak intent: train family
+short	NOTE	سجل عندك اشتري فاكهة	weak intent: train family
+short	NOTE	سجل عندك اشحن الرصيد	weak intent: train family
+short	NOTE	سجل عندك روح الجيم	weak intent: train family
+short	NOTE	سجل عندك كلم الدكتور	weak intent: train family
 short	NOTE	سجل ملاحظة احجز تذكرة	short: train family
 short	NOTE	سجل ملاحظة ادفع الكهربا	short: train family
 short	NOTE	سجل ملاحظة اسقي الزرع	short: train family
@@ -1477,10 +1757,8 @@ short	NOTE	سجل ملاحظة اشحن الرصيد	short: train family
 short	NOTE	سجل ملاحظة روح الجيم	short: train family
 short	NOTE	سجل ملاحظة كلم الدكتور	short: train family
 short	OPEN	ادخل على انستجرام	short: train family
-short	OPEN	ادخل على سناب شات	short: train family
 short	OPEN	ادخل على فيسبوك	short: train family
 short	OPEN	ادخل على فيسبوك لايت	short: train family
-short	OPEN	ادخل على لينكد ان	short: train family
 short	OPEN	ادخل على ماسنجر	short: train family
 short	OPEN	ادخل على واتساب	short: train family
 short	OPEN	ادخل على واتساب بزنس	short: train family
@@ -1551,6 +1829,14 @@ short	OPEN	افتح واتساب	coverage: every app, direct
 short	OPEN	افتح واتساب بزنس	coverage: every app, direct
 short	OPEN	افتح يوتيوب	coverage: every app, direct
 short	OPEN	افتح يوتيوب ميوزك	coverage: every app, direct
+short	OPEN	تشغل فيسبوك دلوقتي	present tense: train family
+short	OPEN	تشغل فيسبوك لايت دلوقتي	present tense: train family
+short	OPEN	تشغل واتساب بزنس دلوقتي	present tense: train family
+short	OPEN	تشغل واتساب دلوقتي	present tense: train family
+short	OPEN	تفتح فيسبوك	present tense: train family
+short	OPEN	تفتح فيسبوك لايت	present tense: train family
+short	OPEN	تفتح واتساب	present tense: train family
+short	OPEN	تفتح واتساب بزنس	present tense: train family
 short	OPEN	شغل اتصالات كاش	coverage: every app, second verb
 short	OPEN	شغل اكس	coverage: every app, second verb
 short	OPEN	شغل الالة الحاسبة	coverage: every app, second verb
@@ -1618,6 +1904,14 @@ short	OPEN	شغل واتساب	coverage: every app, second verb
 short	OPEN	شغل واتساب بزنس	coverage: every app, second verb
 short	OPEN	شغل يوتيوب	coverage: every app, second verb
 short	OPEN	شغل يوتيوب ميوزك	coverage: every app, second verb
+short	REMIND	تذكرني النهارده	present tense: train family
+short	REMIND	تذكرني بكرة	present tense: train family
+short	REMIND	تذكرني ٥ العصر	present tense: train family
+short	REMIND	تذكرني ٧ الصبح	present tense: train family
+short	REMIND	تفكرني النهارده	present tense: train family
+short	REMIND	تفكرني بكرة	present tense: train family
+short	REMIND	تفكرني ٥ العصر	present tense: train family
+short	REMIND	تفكرني ٧ الصبح	present tense: train family
 short	REMIND	فكرني الخميس	short: train family
 short	REMIND	فكرني الخميس بـ«ادفع الكهربا»	short: train family
 short	REMIND	فكرني النهارده	short: train family
@@ -1641,6 +1935,14 @@ short	SEARCH	ابحث عن قهوة	short: train family
 short	SEARCH	ابحث عن مستشفى	short: train family
 short	SEARCH	ابحث عن مطعم سمك	short: train family
 short	SEARCH	ابحث عن مطعم قريب	short: train family
+short	SEARCH	تبحث عن حداد	present tense: train family
+short	SEARCH	تبحث عن صيدلية	present tense: train family
+short	SEARCH	تبحث عن قهوة	present tense: train family
+short	SEARCH	تبحث عن مطعم قريب	present tense: train family
+short	SEARCH	تدور على حداد	present tense: train family
+short	SEARCH	تدور على صيدلية	present tense: train family
+short	SEARCH	تدور على قهوة	present tense: train family
+short	SEARCH	تدور على مطعم قريب	present tense: train family
 short	SEARCH	دور على حداد	short: train family
 short	SEARCH	دور على سماعات	short: train family
 short	SEARCH	دور على شاحن	short: train family
@@ -1673,20 +1975,42 @@ short	SEND	ابعت واتس لـفاطمة	short: train family
 short	SEND	ابعت واتس لـكريم	short: train family
 short	SEND	ابعت واتس لـمنى	short: train family
 short	SEND	ابعت واتس لـيوسف	short: train family
+short	SEND	تبعت رسالة لـأختي	present tense: train family
+short	SEND	تبعت رسالة لـأخويا	present tense: train family
+short	SEND	تبعت رسالة لـمنى	present tense: train family
+short	SEND	تبعت رسالة لـيوسف	present tense: train family
+short	SEND	تبعت واتس لـأختي	present tense: train family
+short	SEND	تبعت واتس لـأخويا	present tense: train family
+short	SEND	تبعت واتس لـمنى	present tense: train family
+short	SEND	تبعت واتس لـيوسف	present tense: train family
+short	SEND	قول لـأختي ان الموعد اتأجل	weak intent: train family
 short	SEND	قول لـأختي اني جاي	short: train family
+short	SEND	قول لـأختي اني وصلت	weak intent: train family
+short	SEND	قول لـأخويا ان الموعد اتأجل	weak intent: train family
 short	SEND	قول لـأخويا اني جاي	short: train family
+short	SEND	قول لـأخويا اني وصلت	weak intent: train family
+short	SEND	قول لـحسن ان الموعد اتأجل	weak intent: train family
 short	SEND	قول لـحسن اني جاي	short: train family
+short	SEND	قول لـحسن اني وصلت	weak intent: train family
+short	SEND	قول لـصاحبي ان الموعد اتأجل	weak intent: train family
 short	SEND	قول لـصاحبي اني جاي	short: train family
+short	SEND	قول لـصاحبي اني وصلت	weak intent: train family
 short	SEND	قول لـفاطمة اني جاي	short: train family
 short	SEND	قول لـكريم اني جاي	short: train family
+short	SEND	قول لـمنى ان الموعد اتأجل	weak intent: train family
 short	SEND	قول لـمنى اني جاي	short: train family
+short	SEND	قول لـمنى اني وصلت	weak intent: train family
+short	SEND	قول لـيوسف ان الموعد اتأجل	weak intent: train family
 short	SEND	قول لـيوسف اني جاي	short: train family
+short	SEND	قول لـيوسف اني وصلت	weak intent: train family
 short	STATUS	اكتب حالة الحمد لله وانزلها	short: train family
 short	STATUS	اكتب حالة اللهم بلغنا وانزلها	short: train family
 short	STATUS	اكتب حالة ربنا يكرم وانزلها	short: train family
 short	STATUS	اكتب حالة صباح الخير وانزلها	short: train family
 short	STATUS	اكتب حالة صلي على النبي وانزلها	short: train family
 short	STATUS	اكتب حالة على خير وانزلها	short: train family
+short	STATUS	انشر الحمد لله دلوقتي	weak intent: train family
+short	STATUS	انشر اللهم بلغنا دلوقتي	weak intent: train family
 short	STATUS	انشر حالة	short: train family
 short	STATUS	انشر حالة الحمد لله	short: train family
 short	STATUS	انشر حالة اللهم بلغنا	short: train family
@@ -1694,13 +2018,23 @@ short	STATUS	انشر حالة ربنا يكرم	short: train family
 short	STATUS	انشر حالة صباح الخير	short: train family
 short	STATUS	انشر حالة صلي على النبي	short: train family
 short	STATUS	انشر حالة على خير	short: train family
+short	STATUS	انشر ربنا يكرم دلوقتي	weak intent: train family
+short	STATUS	انشر صباح الخير دلوقتي	weak intent: train family
+short	STATUS	انشر صلي على النبي دلوقتي	weak intent: train family
+short	STATUS	انشر على خير دلوقتي	weak intent: train family
 short	STATUS	حالة جديدة	short: train family
 short	STATUS	حط حالة الحمد لله	short: train family
+short	STATUS	حط حالة الحمد لله بسرعة	weak intent: train family
 short	STATUS	حط حالة اللهم بلغنا	short: train family
+short	STATUS	حط حالة اللهم بلغنا بسرعة	weak intent: train family
 short	STATUS	حط حالة ربنا يكرم	short: train family
+short	STATUS	حط حالة ربنا يكرم بسرعة	weak intent: train family
 short	STATUS	حط حالة صباح الخير	short: train family
+short	STATUS	حط حالة صباح الخير بسرعة	weak intent: train family
 short	STATUS	حط حالة صلي على النبي	short: train family
+short	STATUS	حط حالة صلي على النبي بسرعة	weak intent: train family
 short	STATUS	حط حالة على خير	short: train family
+short	STATUS	حط حالة على خير بسرعة	weak intent: train family
 short	TIMER	اعمل مؤقت ١٠ دقيقة	short: train family
 short	TIMER	اعمل مؤقت ١٢ دقيقة	short: train family
 short	TIMER	اعمل مؤقت ١٥ دقيقة	short: train family
