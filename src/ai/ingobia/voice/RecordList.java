@@ -52,6 +52,17 @@ public class RecordList extends Activity {
             java.util.List<DigitBind.Word> words = TessRead.words(this, bmp);
             DigitBind.Read bound = DigitBind.bind(TessRead.net(this), TessRead.gray(bmp),
                     bmp.getWidth(), bmp.getHeight(), words);
+            if (bound == null || !bound.ok) {
+                // no OCR model on this phone means no word boxes, and the reader used to need them to run at all.
+                // Here it finds the numbers by their own ink and reads them, and because it knows nothing about
+                // meaning it never says which number is the total: he is asked to confirm and pick the kind.
+                DigitFind.Best found = DigitFind.best(TessRead.net(this), TessRead.gray(bmp),
+                        bmp.getWidth(), bmp.getHeight());
+                if (found.ok()) {
+                    bound = new DigitBind.Read(true, found.found.read.western, "",
+                            found.found.read.text, "digits", "");
+                }
+            }
             PictureRead.Result rr = PictureRead.readBound(text, bound, System.currentTimeMillis());
             if (rr.ok()) {
                 Intent i = ConfirmRecords.intent(this, rr.plan, java.util.UUID.randomUUID().toString());
@@ -144,7 +155,11 @@ public class RecordList extends Activity {
         pic.setBackground(box(Color.parseColor("#2E4A63"), 16));
         pic.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                if (!TessRead.ready(RecordList.this)) {
+                // the picture route used to need the downloaded OCR engine before it would even open, so on a
+                // phone with nothing installed the digit reader that ships inside the app could never run. It
+                // opens when either reader is there: with the OCR engine he gets the words and the amount read
+                // twice; without it the numbers are found and read, and he is asked which one is the amount.
+                if (!TessRead.ready(RecordList.this) && TessRead.net(RecordList.this) == null) {
                     String said = PictureRead.NO_ENGINE;
                     Notice.result(said);
                     Speak.say(RecordList.this, said);
