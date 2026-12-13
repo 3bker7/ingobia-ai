@@ -43,27 +43,31 @@ jobs:
           set -o pipefail
           ./test/run.sh 2>&1 | tee "$RUNNER_TEMP/suite.log"
 
-      - name: Publish the suite log when it is red
+      - name: Say why it is red, inside the check itself
         if: failure()
+        # A red job that cannot be read stops the build, so the reason is written where it needs no session to
+        # read: as annotations on the check. A push from the job to a log branch was tried first and is gone,
+        # because the job's token is not allowed to push here and the step failed silently - which is exactly the
+        # failure mode it was meant to remove. Annotations are read from the check itself and cannot be refused.
         run: |
-          set -e
           LOG="$RUNNER_TEMP/suite.log"
-          if [ ! -f "$LOG" ]; then echo "no suite log was written" > "$LOG"; fi
-          D="$RUNNER_TEMP/ci-log"
-          rm -rf "$D" && mkdir -p "$D" && cd "$D"
-          cp "$LOG" suite.log
-          {
-            echo "commit: $GITHUB_SHA"
-            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-            echo "job: $GITHUB_JOB"
-          } > where.txt
-          git init -q
-          git checkout -q -b ci-log
-          git config user.name "ingobia-ci"
-          git config user.email "ci@ingobia.invalid"
-          git add suite.log where.txt
-          git commit -q -m "ci: the suite log for $GITHUB_SHA"
-          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-log
+          if [ ! -f "$LOG" ]; then
+            echo "::error title=suite::no suite log was written at all"
+            exit 0
+          fi
+          n=0
+          while IFS= read -r line; do
+            case "$line" in
+              *"TEST FAILED"*|*"FAIL "*|*"SUITE: FAIL"*)
+                n=$((n + 1))
+                if [ "$n" -le 8 ]; then
+                  msg=$(printf '%s' "$line" | tr '\n' ' ' | cut -c1-800)
+                  echo "::error title=suite::$msg"
+                fi
+                ;;
+            esac
+          done < "$LOG"
+          echo "::error title=suite::the last lines of the log: $(tail -3 "$LOG" | tr '\n' ' ' | cut -c1-800)"
 
       - name: Keep the built APK
         if: always()
