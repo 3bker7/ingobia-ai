@@ -41,12 +41,12 @@
 
         <!-- the elder screen: one big button, one line, three screens. Opened from the main screen or directly. -->
         <activity
-            android:name=".voice.ElderActivity"
+            android:name=".ElderActivity"
             android:label="إنجوبيا"
             android:exported="true" />
         <activity-alias
-            android:name=".voice.ElderIcon"
-            android:targetActivity=".voice.ElderActivity"
+            android:name=".ElderIcon"
+            android:targetActivity=".ElderActivity"
             android:label="إنجوبيا بسيطة"
             android:exported="true">
             <intent-filter>
