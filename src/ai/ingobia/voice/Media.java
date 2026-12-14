@@ -126,7 +126,11 @@ public final class Media {
         // last resort: open the app and say plainly that the search itself is not possible
         try {
             c.startActivity(hit.intent);
-        } catch (Throwable ignored) { }
+        } catch (Throwable t) {
+            // it said «فتحته» about an app it could not open. Saying nothing is bad; saying the opposite of
+            // what happened is worse, because he looks for a screen that is not there.
+            return new Result(CANNOT, "مش قادر أفتح «" + hit.label + "» — جرّب تفتحه من الشاشة");
+        }
         return new Result(CANNOT, "«" + hit.label + "» مش بيسمح بالبحث من برّه — فتحته، دوّر جوّاه بنفسك");
     }
 }

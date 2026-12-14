@@ -645,7 +645,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     String told = Records.Ledger.of(RecordStore.read(ListeningService.this)).say();
                     try {
                         startActivity(RecordList.intent(ListeningService.this));
-                    } catch (Throwable ignored) { }
+                    } catch (Throwable t) {
+                        // the numbers are still said out loud, so he is not left with nothing - but the screen
+                        // he was promised did not open, and a press that opens nothing with no word is the
+                        // defect this batch exists for
+                        told = told + " — بس مش قادر أفتح الشاشة";
+                        SafeLog.add("RECORDS", "NO_SCREEN", "FAIL");
+                    }
                     setNote(told);
                     Notice.result(told);
                     Speak.say(ListeningService.this, told);
@@ -656,13 +662,17 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 }
                 Records.Plan money = Records.parse(heardText);
                 if (money != null && !money.empty()) {
+                    boolean opened = true;
                     try {
                         startActivity(ConfirmRecords.intent(ListeningService.this, money,
                                 java.util.UUID.randomUUID().toString()));
-                    } catch (Throwable ignored) { }
-                    setNote(money.headline());
-                    Notice.waiting();
-                    Speak.say(ListeningService.this, money.headline());
+                    } catch (Throwable t) { opened = false; }
+                    // nothing is saved without his press, so a confirmation screen that never opened means the
+                    // records wait for a press he cannot make. He hears that instead of a wait.
+                    String moneySaid = opened ? money.headline() : "مش قادر أفتح شاشة التأكيد — قول الحركات تاني";
+                    setNote(moneySaid);
+                    if (opened) Notice.waiting(); else Notice.result(moneySaid);
+                    Speak.say(ListeningService.this, moneySaid);
                     Trail.add(ListeningService.this, "حركات: " + money.lines.size() + " سطر مستني تأكيده");
                     SafeLog.add("RECORDS", "CONFIRM", money.lines.size() + "LINES");
                     busy = false;
@@ -738,12 +748,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     return;
                 }
                 // the four that create something: one screen with the resolved time, then it completes
+                boolean assistOpened = true;
                 try {
                     startActivity(ConfirmAssist.intent(this, answer.confirm, answer.kind, answer.at, Clock.text(said)));
-                } catch (Throwable ignored) { }
-                setNote(answer.confirm);
-                Notice.waiting();
-                Speak.say(this, answer.confirm);
+                } catch (Throwable t) { assistOpened = false; }
+                String confirmSaid = assistOpened ? answer.confirm : "مش قادر أفتح شاشة التأكيد — قولها تاني";
+                setNote(confirmSaid);
+                if (assistOpened) Notice.waiting(); else Notice.result(confirmSaid);
+                Speak.say(this, confirmSaid);
                 Trail.add(this, "المساعد محتاج تأكيد: " + answer.confirm);
                 busy = false;
                 scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));

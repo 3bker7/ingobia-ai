@@ -34,7 +34,10 @@ public class InstallReceiver extends BroadcastReceiver {
                 Intent open = new Intent(c, Home.class);
                 open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 c.startActivity(open);
-            } catch (Throwable ignored) { }
+            } catch (Throwable t) {
+                // the update landed and the app did not come back up in front of him: he would think it broke
+                Toast.makeText(c, "التحديث اشتغل — افتح إنجوبيا من الأيقونة", Toast.LENGTH_LONG).show();
+            }
         } else {
             String reason = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
             msg = "التحديث مكملش" + (reason == null ? "" : " (" + reason + ")");

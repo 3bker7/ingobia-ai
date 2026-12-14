@@ -1872,7 +1872,11 @@ public class MainActivity extends Activity {
             Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://3bker7.github.io/ingobia-ai/ingobia-ai.apk"));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
-        } catch (Throwable ignored) { }
+        } catch (Throwable t) {
+            // he pressed download and nothing happened. A press that does nothing with no word is the failure
+            // he reads as «البرنامج باظ».
+            setStatus("مش قادر أفتح المتصفح — افتح الموقع من عنده");
+        }
     }
 
     private void refreshPack() {

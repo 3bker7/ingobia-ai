@@ -75,7 +75,10 @@ public final class Updater {
             i.setData(Uri.parse("package:" + c.getPackageName()));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             c.startActivity(i);
-        } catch (Throwable ignored) { }
+        } catch (Throwable t) {
+            android.widget.Toast.makeText(c, "مش قادر أفتح شاشة السماح — افتحها من الإعدادات",
+                    android.widget.Toast.LENGTH_LONG).show();
+        }
     }
 
     public static void check(final Check cb) {
