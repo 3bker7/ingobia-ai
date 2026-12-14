@@ -115,16 +115,22 @@ public final class SafetyGate {
         return false;
     }
 
+    /** Whether one field of a node, on its own, says danger. */
+    static boolean dangerous(String field) {
+        if (field == null || field.length() == 0) return false;
+        return Explore.forbidden(NameSlot.norm(Normalize.of(field.toLowerCase(java.util.Locale.ROOT))));
+    }
+
     /** The safety class of a node. R2 and R3 are never tapped, whatever any score says. */
     public static int risk(Node n) {
         if (n == null) return R3;
         String words = NameSlot.norm(Normalize.of((n.label + " " + n.desc + " " + n.id).toLowerCase(java.util.Locale.ROOT)));
-        // danger is read from what the control says, not from its id: «حذف» is danger, and an id that happens to
-        // contain "delete" under a label like «إعدادات الحساب» is a hint, not a verdict. Passing the id in here
-        // made every label look longer than it is and broke the rule that a bare «حذف» is danger.
-        String said = NameSlot.norm(Normalize.of((n.label + " " + n.desc).toLowerCase(java.util.Locale.ROOT)));
+        // Three separate reads, not one glued string. Gluing them made «حذف» look like «حذف com.app:id/delete»
+        // and broke the bare-word rule; dropping the id lost the case that matters most - a button that says
+        // «تم» and carries an id of delete_account. Each is judged by the same three rules on its own, and any
+        // one of them saying danger is enough.
         if (n.dismissable || n.inConfirm) return R3;
-        if (Explore.forbidden(said)) return R3;
+        if (dangerous(n.label) || dangerous(n.desc) || dangerous(n.id)) return R3;
         if (n.editable || n.checkable || n.inForm) return R2;
         if (words.length() == 0 && (n.id == null || n.id.length() == 0)) return R2;   // an unidentified control
         if (n.destructiveContext) return R2;
@@ -158,9 +164,8 @@ public final class SafetyGate {
     public static int riskConfirmed(Node n) {
         if (n == null) return R3;
         String words = NameSlot.norm(Normalize.of((n.label + " " + n.desc + " " + n.id).toLowerCase(java.util.Locale.ROOT)));
-        String said = NameSlot.norm(Normalize.of((n.label + " " + n.desc).toLowerCase(java.util.Locale.ROOT)));
         if (n.dismissable || n.inConfirm) return R3;
-        if (Explore.forbidden(said)) return R3;
+        if (dangerous(n.label) || dangerous(n.desc) || dangerous(n.id)) return R3;
         if (n.editable || n.checkable || n.inForm) return R2;
         if (words.length() == 0 && (n.id == null || n.id.length() == 0)) return R2;
         if (n.destructiveContext) return R2;
