@@ -97,6 +97,9 @@ public class StripView extends FrameLayout {
         int barH = dp(28);
         int y = Strip.place(wantedY, screenH, stripH, micH + barH);
         setY(y);
+        // written down where a device run can read it: a drag is proved by this number changing, not by two
+        // screenshots that look different for some other reason
+        SafeLog.add("STRIP", "y=" + y + " want=" + wantedY);
         prefs().edit().putInt(Strip.KEY_Y, y).putBoolean(Strip.KEY_SEEN, true).commit();
     }
 

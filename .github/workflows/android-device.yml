@@ -109,6 +109,10 @@ jobs:
             adb shell uiautomator dump /sdcard/before.xml > /dev/null 2>&1 || true
             adb shell cat /sdcard/before.xml > strip-before.xml 2>/dev/null || true
             adb shell input swipe 360 1330 360 500 700
+            sleep 2
+            echo '--- the strip before and after the drag, from the app log ---'
+            adb logcat -d > logcat-strip.txt
+            grep -o 'STRIP[^\n]*' logcat-strip.txt | tail -8 || true
             sleep 3
             adb exec-out screencap -p > 05-strip-up.png
             adb shell input swipe 360 500 360 1300 700
