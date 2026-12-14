@@ -42,9 +42,9 @@ jobs:
           api-level: 28
           arch: x86_64
           target: google_apis
-          ram-size: 1536M
-          cores: 2
-          disable-animations: false
+          ram-size: 3072M
+          cores: 4
+          disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 720x1560
           script: |
             # the script starts before the device has finished booting, and the first attempt proved it: every
@@ -83,6 +83,16 @@ jobs:
             adb shell am start -a android.intent.action.VIEW -d https://ar.wikipedia.org/
             sleep 25
             python3 tools/tap_welcome.py
+            # the run of 14 December 22:36 installed the app and then proved nothing: Chrome died with
+            # «FATAL:browser_gpu_channel_host_factory.cc(45) Timed out waiting for GPU channel», System UI hung on an
+            # ANR dialog, and the app never entered the loop - zero INGOBIA_BROWSE lines and the command still sitting
+            # in the field on the screenshot. So before the app runs, prove a browser is alive and in front, and say
+            # plainly when it is not instead of reading whatever is there.
+            echo '--- is a browser alive and in front ---'
+            adb shell pidof com.android.chrome || echo 'NO CHROME PROCESS'
+            adb shell dumpsys window 2>/dev/null | grep -m2 'mCurrentFocus\|mFocusedApp' || true
+            adb shell input keyevent KEYCODE_BACK || true
+            sleep 2
             adb logcat -c
             # the command, through the same path the typed text takes. base64, because `am --es` gives the extra
             # one word: the first attempt sent «اقرا عن الذكاء الاصطناعي» and «عن» arrived as a package name
