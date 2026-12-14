@@ -69,6 +69,13 @@ public class Home extends Activity implements VoiceEngine.Listener {
     private void measureIfAsked() {
         String what = getIntent() == null ? null : getIntent().getStringExtra("measure");
         if (what == null || what.length() == 0) return;
+        // the app's own stop codes, printed so a device job can put them in its artifact. SafeLog refuses anything
+        // but a code and short ASCII tokens, so this cannot carry a word he said or a name from his screen
+        if ("safelog".equalsIgnoreCase(what.trim())) {
+            for (String line : SafeLog.lines(SafeLog.MAX)) android.util.Log.i("INGOBIA-SAFELOG", line);
+            android.util.Log.i("INGOBIA-SAFELOG", "done count=" + SafeLog.count());
+            return;
+        }
         final String mode = what;
         new Thread(new Runnable() {
             public void run() {
