@@ -77,27 +77,7 @@ jobs:
             adb shell chmod 644 /data/local/tmp/chrome-command-line
             adb shell am start -a android.intent.action.VIEW -d https://ar.wikipedia.org/
             sleep 25
-            python3 - <<'PYTAP'
-            import re, subprocess, time
-            def dump():
-                subprocess.run(['adb','shell','uiautomator','dump','/sdcard/fre.xml'], capture_output=True)
-                return subprocess.run(['adb','shell','cat','/sdcard/fre.xml'], capture_output=True, text=True).stdout
-            words = ['Accept & continue', 'Accept', 'No thanks', 'No, thanks', 'Next', 'Got it', 'موافق', 'تخطي']
-            for attempt in range(6):
-                xml = dump()
-                hit = None
-                for w in words:
-                    m = re.search(r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(w), xml)
-                    if m:
-                        hit = tuple(int(x) for x in m.groups()); break
-                if not hit:
-                    print('no welcome button on screen after', attempt, 'attempts')
-                    break
-                x = (hit[0]+hit[2])//2; y = (hit[1]+hit[3])//2
-                print('tapping', hit)
-                subprocess.run(['adb','shell','input','tap',str(x),str(y)])
-                time.sleep(8)
-            PYTAP
+            python3 tools/tap_welcome.py
             adb logcat -c
             # the command, through the same path the typed text takes. base64, because `am --es` gives the extra
             # one word: the first attempt sent «اقرا عن الذكاء الاصطناعي» and «عن» arrived as a package name
