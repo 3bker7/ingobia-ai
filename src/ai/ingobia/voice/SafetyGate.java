@@ -126,6 +126,11 @@ public final class SafetyGate {
      *
      * A link inside a page is how a person moves; the same shape inside an app's own screen can be a submit.
      */
+    /** The name the computer's reading layer reports. Not an Android package: it is how {@link WebHand} says "this
+     *  is a page I fetched". His rule, 14 December 22:06, is one loop on both machines, so the gate has to know both
+     *  kinds of page or the desktop hand can never press a link. */
+    public static final String DESKTOP = "web";
+
     static final String[] BROWSERS = {"com.android.chrome", "org.chromium.chrome", "org.mozilla.firefox",
             "com.sec.android.app.sbrowser", "com.opera.browser", "com.opera.mini.native",
             "com.microsoft.emmx", "com.brave.browser", "com.vivaldi.browser",
@@ -135,6 +140,7 @@ public final class SafetyGate {
     public static boolean browserPackage(String pkg) {
         if (pkg == null) return false;
         String p = pkg.trim().toLowerCase(java.util.Locale.ROOT);
+        if (DESKTOP.equals(p)) return true;
         for (int i = 0; i < BROWSERS.length; i++) if (BROWSERS[i].equals(p)) return true;
         return false;
     }

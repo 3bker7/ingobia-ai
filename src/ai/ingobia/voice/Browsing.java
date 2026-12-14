@@ -95,10 +95,34 @@ public final class Browsing {
         for (int i = 0; i < nodes.size(); i++) {
             SafetyGate.Node n = nodes.get(i);
             if (n == null) continue;
-            if (page.length() > 0 && n.clickable && Walker.norm(n.label).equals(page)) continue;
+            if (page.length() > 0 && n.clickable && samePage(n.label, title)) continue;
             out.add(n);
         }
         return out;
+    }
+
+    /**
+     * Whether a control's words are the page's own name.
+     *
+     * <p>The exact words are not enough: the computer run of 14 December chose «الذكاء الاصطناعي» while standing on
+     * «ذكاء اصطناعي», and the extra «ال» was the whole difference - it pressed the page talking about itself, then
+     * the walk stopped on the same page it was already on. So the comparison drops the article and compares stems,
+     * which is the same rule the rest of the app uses for a word.
+     */
+    static boolean samePage(String label, String title) {
+        String a = Walker.norm(label);
+        String b = Walker.norm(title);
+        if (a.length() == 0 || b.length() == 0) return false;
+        if (a.equals(b)) return true;
+        String[] x = a.split(" ");
+        String[] y = b.split(" ");
+        if (x.length != y.length) return false;
+        for (int i = 0; i < x.length; i++) {
+            String p = x[i].startsWith("ال") && x[i].length() > 3 ? x[i].substring(2) : x[i];
+            String q = y[i].startsWith("ال") && y[i].length() > 3 ? y[i].substring(2) : y[i];
+            if (!p.equals(q) && !Links.stem(p).equals(Links.stem(q))) return false;
+        }
+        return true;
     }
 
     /**

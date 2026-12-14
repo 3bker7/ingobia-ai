@@ -57,33 +57,115 @@ public final class Loop {
     /** The pages themselves: read, follow one link closer to the request, read again, gather with sources. */
     public static Result deep(Hand hand, String goal, LinkStore store, BrainLog brain, int ver, String chain) {
         List<Deep.Claim> claims = new ArrayList<Deep.Claim>();
+        // A results page is a list of places to go, not a place that answers. The computer run of 14 December proved
+        // it: the loop read the search page, found three long lines on it, called them claims, hit the ceiling and
+        // answered from the list - pages=1 and the answer was the page title. So nothing counts as a claim until the
+        // loop has actually gone into a result; what the list itself said is kept aside and only used, labelled as
+        // the results page, when no result could be opened at all.
+        List<Deep.Claim> fromList = new ArrayList<Deep.Claim>();
+        boolean wentIn = false;
         String visited = "";
         int step = 1;
         int pages = 0;
         for (int page = 0; page < Deep.MAX_PAGES; page++) {
             Hand.Seen seen = hand.read();
             if (seen == null) break;
-            if (!SafetyGate.browserPackage(seen.pkg)) return new Result("المتصفح مافتحش — مش هقرا شاشة مش صفحة", pages, 0, Deep.DEEP);
+            if (!seen.page) return new Result("المتصفح مافتحش — مش هقرا شاشة مش صفحة", pages, 0, Deep.DEEP);
             pages++;
             if (brain != null) {
                 brain.add(new BrainStep(chain, step++, System.currentTimeMillis(), seen.pkg, seen.signature)
                         .read(seen.text).his(goal).version(ver)
                         .outcome(BrainStep.CONFIRMED, seen.signature));
             }
-            claims.addAll(Deep.claims(seen.text, seen.title, goal));
-            if (claims.size() >= Deep.MAX_CLAIMS) break;
+            List<Deep.Claim> here = Deep.claims(seen.text, seen.title, goal);
+            if (wentIn) claims.addAll(here);
+            else fromList.addAll(here);
+            if (wentIn && claims.size() >= Deep.MAX_CLAIMS) break;
             if (seen.title.equals(visited)) break;
             visited = seen.title;
             Browsing.Turn t = Browsing.step(seen.title, null, seen.text, seen.nodes, goal, seen.pkg, store);
             if (!t.step.go || t.step.step == null) break;
             if (!hand.press(t.step.step.plan.element)) break;
+            wentIn = true;
             hand.settle(1500);
             if (brain != null) {
                 brain.add(new BrainStep(chain, step++, System.currentTimeMillis(), seen.pkg, seen.signature)
                         .chose(t.step.step.plan.element, t.step.step.plan.why).his(goal).version(ver));
             }
         }
+        if (claims.isEmpty() && !fromList.isEmpty()) {
+            List<Deep.Claim> relabelled = new ArrayList<Deep.Claim>();
+            for (int i = 0; i < fromList.size(); i++) {
+                relabelled.add(new Deep.Claim(fromList.get(i).sentence, "نتايج البحث"));
+            }
+            claims = relabelled;
+        }
         return finish(claims, pages, Deep.DEEP, brain, goal, ver, chain, step);
+    }
+
+    /**
+     * The walk: read a page, go one link further, read again, five pages in a row.
+     *
+     * <p>This is level one of his ladder, and it is not the same question as {@link #deep}: deep asks "what does the
+     * web say about this", the walk asks "can it keep moving". So the walk does not stop when it has enough sentences;
+     * it stops when the page in front has no way forward, or when it has gone as far as he asked. The path is the
+     * answer, because the path is what he can check.
+     */
+    public static Result walk(Hand hand, String goal, LinkStore store, BrainLog brain, int ver, String chain,
+                              int maxPages) {
+        List<String> path = new ArrayList<String>();
+        String previous = "";
+        List<Deep.Claim> claims = new ArrayList<Deep.Claim>();
+        int step = 1;
+        int pages = 0;
+        for (int i = 0; i < maxPages; i++) {
+            Hand.Seen seen = hand.read();
+            if (seen == null) break;
+            if (!seen.page) return new Result("المتصفح مافتحش — مش هقرا شاشة مش صفحة", pages, 0, Deep.DEEP);
+            if (path.contains(seen.title)) break;              // the same page twice is not further
+            path.add(seen.title);
+            pages++;
+            claims.addAll(Deep.claims(seen.text, seen.title, goal));
+            if (brain != null) {
+                brain.add(new BrainStep(chain, step++, System.currentTimeMillis(), seen.pkg, seen.signature)
+                        .read(seen.text).his(goal).version(ver)
+                        .outcome(BrainStep.CONFIRMED, seen.signature));
+            }
+            if (pages >= maxPages) break;
+            // the way back is not the way forward: without this the walk ping-pongs between two pages that link to
+            // each other, which is what the computer run did («تعلم الآلة» ← «تعلم الآلة الآلي» ← «تعلم الآلة»)
+            List<SafetyGate.Node> forward = new ArrayList<SafetyGate.Node>();
+            for (int k = 0; k < seen.nodes.size(); k++) {
+                SafetyGate.Node n = seen.nodes.get(k);
+                boolean seenAlready = false;
+                for (int v = 0; v < path.size(); v++) {
+                    if (Browsing.samePage(n.label, path.get(v))) { seenAlready = true; break; }
+                }
+                if (seenAlready) continue;
+                forward.add(n);
+            }
+            Browsing.Turn t = Browsing.step(seen.title, null, seen.text, forward, goal, seen.pkg, store);
+            if (!t.step.go || t.step.step == null) break;
+            if (!hand.press(t.step.step.plan.element)) break;
+            previous = seen.title;
+            hand.settle(1200);
+            if (brain != null) {
+                brain.add(new BrainStep(chain, step++, System.currentTimeMillis(), seen.pkg, seen.signature)
+                        .chose(t.step.step.plan.element, t.step.step.plan.why).his(goal).version(ver));
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < path.size(); i++) {
+            if (i > 0) sb.append(" ← ");
+            sb.append(path.get(i));
+        }
+        String answer = path.isEmpty() ? "مالقيتش صفحة أبدأ منها" : "قريت " + pages + " صفحة: " + sb;
+        if (brain != null) {
+            brain.add(new BrainStep(chain, step, System.currentTimeMillis(), "", "").his(goal).version(ver)
+                    .read(answer).outcome(pages > 1 ? BrainStep.CONFIRMED : BrainStep.FAILED, ""));
+            brain.trim();
+        }
+        return new Result(answer, pages, claims.size(), Deep.DEEP);
     }
 
     /** The conversation: the request typed into the assistant, its answer read as a source. */
@@ -93,7 +175,7 @@ public final class Loop {
         for (int attempt = 0; attempt < 2 && claims.isEmpty(); attempt++) {
             Hand.Seen seen = hand.read();
             if (seen == null) break;
-            if (!SafetyGate.browserPackage(seen.pkg)) return new Result("المتصفح مافتحش — مش هقرا شاشة مش صفحة", 0, 0, Deep.FAST);
+            if (!seen.page) return new Result("المتصفح مافتحش — مش هقرا شاشة مش صفحة", 0, 0, Deep.FAST);
             hand.type(firstField(seen), goal.trim());
             hand.settle(800);
             hand.press(anyOf("إرسال", "Send", "بعت", "اسأل"));

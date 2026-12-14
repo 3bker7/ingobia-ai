@@ -95,10 +95,15 @@ public final class Deep {
         List<Claim> out = new ArrayList<Claim>();
         if (pageText == null || goal == null) return out;
         String[] want = Walker.norm(goal).split(" ");
-        String[] sentences = pageText.split("(?<=[.!؟])\\s+");
+        // A sentence ends at a full stop or at the end of a line, and it has to look like one: the first computer run
+        // answered with «ذكاء اصطناعي - ويكيبيديا» and then the page's own menu, because a run of chrome long enough
+        // to pass a length test is not a sentence. Words and a full stop are what a sentence has.
+        String[] sentences = pageText.split("(?<=[.!؟])[ \\t]*\\n?|\\n");
         for (int i = 0; i < sentences.length && out.size() < MAX_CLAIMS; i++) {
             String s = sentences[i].trim();
             if (s.length() < 40) continue;                    // a menu item is not a sentence
+            if (s.split("\\s+").length < 6) continue;         // six words or it is a label, not a sentence
+            if (!s.matches(".*[.!؟].*")) continue;            // and it has to end like writing, not like a list
             int hits = 0;
             for (int j = 0; j < want.length; j++) {
                 String w = want[j];

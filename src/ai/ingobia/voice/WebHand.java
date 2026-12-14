@@ -1,0 +1,193 @@
+package ai.ingobia.voice;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The computer's hand: a page fetched and read, a link followed by its address.
+ *
+ * <p>His rule, 14 December 22:06: the browsing skills are one thing on the phone and on a computer. The loop above
+ * this class is {@link Loop}, unchanged; only the reading layer differs. On the phone it is the accessibility tree
+ * and a real touch ({@link AndroidHand}); here it is a fetched page and a followed link. Same interface, same loop,
+ * same brain record.
+ *
+ * <p>What this is not: a browser with JavaScript. It reads what the server sends. That is enough to measure the loop -
+ * which link it chooses, whether the page it opens is the page it meant, what it gathers, and whether the answer is
+ * made of sentences that were really there - without an emulator in the way.
+ */
+public final class WebHand implements Hand {
+
+    private static final String UA = "Mozilla/5.0 (X11; Linux x86_64) Ingobia/1.0";
+
+    private String url;
+    private String html = "";
+    private String lastTitle = "";
+
+    public WebHand(String startUrl) {
+        this.url = startUrl == null ? "" : startUrl;
+    }
+
+    /** Start from a search: the search results page becomes the first screen, its results the links to press. */
+    public static WebHand search(String engineUrl, String term) {
+        WebHand h = new WebHand(engineUrl.replace("{q}", encode(term)));
+        h.fetch();
+        return h;
+    }
+
+    public String url() { return url; }
+
+    @Override
+    public Seen read() {
+        if (html.length() == 0) fetch();
+        List<SafetyGate.Node> nodes = new ArrayList<SafetyGate.Node>();
+        for (Link l : links()) {
+            SafetyGate.Node n = new SafetyGate.Node();
+            n.clickable(url, l.label, l.href);
+            n.cls = "a; role=link";
+            nodes.add(n);
+        }
+        return new Seen(SafetyGate.DESKTOP, title(), text(), url, nodes, true);
+    }
+
+    @Override
+    public boolean press(String label) {
+        if (label == null || label.length() == 0) return false;
+        Link pick = null;
+        List<Link> all = links();
+        for (int i = 0; i < all.size(); i++) {
+            if (WordMatch.is(all.get(i).label, label)) { pick = all.get(i); break; }
+        }
+        if (pick == null) {
+            for (int i = 0; i < all.size(); i++) {
+                if (WordMatch.has(all.get(i).label, label)) { pick = all.get(i); break; }
+            }
+        }
+        if (pick == null) return false;
+        url = absolute(pick.href);
+        return fetch();
+    }
+
+    @Override
+    public boolean type(String label, String text) {
+        // on the computer the search box is the address of a search: no field to fill, a URL to build
+        if (text == null || text.length() == 0) return false;
+        url = "https://ar.wikipedia.org/w/index.php?search=" + encode(text);
+        return fetch();
+    }
+
+    @Override
+    public void settle(long ms) { }
+
+    // -----------------------------------------------------------------------------------------------
+
+    private boolean fetch() {
+        if (url.length() == 0) return false;
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            c.setRequestProperty("User-Agent", UA);
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(20000);
+            c.setInstanceFollowRedirects(true);
+            int code = c.getResponseCode();
+            InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+            html = in == null ? "" : read(in);
+            lastTitle = pick(html, "<title[^>]*>(.*?)</title>");
+            return code < 400 && html.length() > 0;
+        } catch (Throwable t) {
+            html = "";
+            return false;
+        }
+    }
+
+    private static String read(InputStream in) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        return new String(out.toByteArray(), "UTF-8");
+    }
+
+    String title() {
+        String t = lastTitle;
+        int bar = t.indexOf(" - ");
+        return bar > 3 ? t.substring(0, bar).trim() : t.trim();
+    }
+
+    /** The page as a person reads it: no scripts, no styles, no markup, one space where a tag was. */
+    String text() {
+        String s = html;
+        s = s.replaceAll("(?is)<script.*?</script>", " ");
+        s = s.replaceAll("(?is)<style.*?</style>", " ");
+        s = s.replaceAll("(?is)<!--.*?-->", " ");
+        // tables are the navigation boxes, the infobox and the footer of a Wikipedia page: they are not the page's
+        // writing, and leaving them in is what made the first computer answer a title and a row of spaces
+        s = s.replaceAll("(?is)<table.*?</table>", " ");
+        s = s.replaceAll("(?is)<sup.*?</sup>", " ");
+        s = s.replaceAll("(?s)<[^>]+>", " ");
+        s = s.replace("&nbsp;", " ").replace("&amp;", "&").replace("&quot;", "\"")
+                .replace("&lt;", "<").replace("&gt;", ">").replace("&#39;", "'");
+        s = s.replaceAll("[ \\t\\x0B\\f\\r]+", " ").replaceAll("( ?\\n ?)+", "\n");
+        s = s.replaceAll(" {2,}", " ");
+        return s.trim();
+    }
+
+    static final class Link {
+        final String label;
+        final String href;
+        Link(String label, String href) {
+            this.label = label == null ? "" : label.trim();
+            this.href = href == null ? "" : href;
+        }
+    }
+
+    /** The links on the page, each with the words a person would read on it. */
+    List<Link> links() {
+        List<Link> out = new ArrayList<Link>();
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("(?is)<a\\s[^>]*href\\s*=\\s*[\"']([^\"']+)[\"'][^>]*>(.*?)</a>").matcher(html);
+        while (m.find() && out.size() < 500) {
+            String href = m.group(1);
+            String label = m.group(2).replaceAll("(?s)<[^>]+>", " ").replace("&nbsp;", " ").trim();
+            label = label.replaceAll("\\s+", " ");
+            if (label.length() == 0 || label.length() > 80) continue;
+            if (href.startsWith("#") || href.startsWith("javascript:")) continue;
+            out.add(new Link(label, href));
+        }
+        return out;
+    }
+
+    private String absolute(String href) {
+        try {
+            return new URL(new URL(url), href).toString();
+        } catch (Throwable t) {
+            return href;
+        }
+    }
+
+    private static String pick(String s, String re) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile(re).matcher(s);
+        return m.find() ? m.group(1).replaceAll("(?s)<[^>]+>", " ").trim() : "";
+    }
+
+    static String encode(String s) {
+        try {
+            return URLEncoder.encode(s, "UTF-8");
+        } catch (Exception e) {
+            return s;
+        }
+    }
+
+    static String decode(String s) {
+        try {
+            return URLDecoder.decode(s, "UTF-8");
+        } catch (Exception e) {
+            return s;
+        }
+    }
+}

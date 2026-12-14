@@ -22,12 +22,23 @@ public interface Hand {
         public final String text;
         public final String signature;
         public final List<SafetyGate.Node> nodes;
+        /** Whether what was read is a page at all. The phone's hand decides it from the package in front; the
+         *  computer's hand knows it, because it fetched the page itself. The loop asks this, not the package name,
+         *  so one loop serves both without either hand teaching it about the other's world. */
+        public final boolean page;
+
         public Seen(String pkg, String title, String text, String signature, List<SafetyGate.Node> nodes) {
+            this(pkg, title, text, signature, nodes, SafetyGate.browserPackage(pkg));
+        }
+
+        public Seen(String pkg, String title, String text, String signature, List<SafetyGate.Node> nodes,
+                    boolean page) {
             this.pkg = pkg == null ? "" : pkg;
             this.title = title == null ? "" : title;
             this.text = text == null ? "" : text;
             this.signature = signature == null ? "" : signature;
             this.nodes = nodes;
+            this.page = page;
         }
     }
 
