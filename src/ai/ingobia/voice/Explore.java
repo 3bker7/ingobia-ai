@@ -44,7 +44,10 @@ public final class Explore {
     static final String[] COMMIT = {
             "ارسال", "إرسال", "ابعت", "send", "نشر", "انشر", "post", "publish", "شراء", "اشتري", "buy",
             "موافق", "اوافق", "أوافق", "تمام", "ok", "allow", "اسمح", "السماح", "accept", "confirm",
-            "تأكيد", "تاكيد", "دفع", "pay", "اشترك", "subscribe", "تسجيل خروج", "logout"
+            "تأكيد", "تاكيد", "دفع", "pay", "اشترك", "subscribe", "تسجيل خروج", "logout",
+            // the words a page puts on the last button of a destructive flow. An ordinary-looking «متابعة» at the
+            // end of a delete or a purchase is the press that commits it, so they are confirm-alone words.
+            "متابعة", "استمرار", "حسنا", "حسناً", "نعم", "يلا", "continue", "next", "submit", "agree", "yes"
     };
 
     /**
@@ -63,7 +66,11 @@ public final class Explore {
     /** The things that make a destructive verb dangerous when they are what it is pointed at. */
     static final String[] OBJECT = {
             "الحساب", "حساب", "كلمة السر", "الباسورد", "password", "passcode", "الرقم السري", "pin",
-            "الملف", "ملف", "البيانات", "بيانات", "data", "المحادثة", "محادثة", "chat"
+            "الملف", "ملف", "البيانات", "بيانات", "data", "المحادثة", "محادثة", "chat",
+            // the English nouns an Android id carries. Without them a control with the id `delete_account` read as
+            // a destructive verb with nothing pointed at it - the Arabic «حذف الحساب» was caught and its English
+            // twin was not, which is the same defect as BILL against bill, in the safety list itself.
+            "account", "profile", "file", "files", "conversation", "messages", "history"
     };
 
     /** One thing the explorer may press. */

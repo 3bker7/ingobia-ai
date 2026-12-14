@@ -121,8 +121,56 @@ public final class SafetyGate {
         return Explore.forbidden(NameSlot.norm(Normalize.of(field.toLowerCase(java.util.Locale.ROOT))));
     }
 
+    /**
+     * The packages that are browsers, for the navigation-link type and nothing else.
+     *
+     * A link inside a page is how a person moves; the same shape inside an app's own screen can be a submit.
+     */
+    static final String[] BROWSERS = {"com.android.chrome", "org.chromium.chrome", "org.mozilla.firefox",
+            "com.sec.android.app.sbrowser", "com.opera.browser", "com.opera.mini.native",
+            "com.microsoft.emmx", "com.brave.browser", "com.vivaldi.browser",
+            "com.duckduckgo.mobile.android", "com.google.android.googlequicksearchbox"};
+
+    /** Whether the app in front is a browser. The gate's own question, not the caller's. */
+    public static boolean browserPackage(String pkg) {
+        if (pkg == null) return false;
+        String p = pkg.trim().toLowerCase(java.util.Locale.ROOT);
+        for (int i = 0; i < BROWSERS.length; i++) if (BROWSERS[i].equals(p)) return true;
+        return false;
+    }
+
+    /**
+     * A navigation link: a link in a browser page, and nothing else.
+     *
+     * <p>Approved by the parent on 14 December, with four conditions, and this method is where three of them
+     * live: the gate derives the type itself from the element's own class and the package in front (so a caller
+     * cannot declare something a link and turn the type into a permission), it exists only in a browser page,
+     * and every one it allows is logged - an R1 with no record is a permission nobody can audit.
+     *
+     * <p>A link that is dangerous by the ordinary rules is still dangerous: the flow words («متابعة», «استمرار»,
+     * «حسناً») are on the confirm-alone list, so a navigation step can never be the last press of a destructive
+     * flow.
+     */
+    public static boolean navLink(Node n, String pkg) {
+        if (n == null || !browserPackage(pkg)) return false;
+        if (!n.visible || !n.clickable || n.editable || n.checkable) return false;
+        if (n.inConfirm || n.dismissable || n.destructiveContext) return false;
+        String cls = n.cls == null ? "" : n.cls.toLowerCase(java.util.Locale.ROOT);
+        boolean linkish = cls.contains("link") || cls.contains("webitem") || cls.contains("spannable")
+                || cls.contains("textview") && cls.contains("web");
+        if (!linkish) return false;
+        if (dangerous(n.label) || dangerous(n.desc) || dangerous(n.id)) return false;
+        SafeLog.add("GATE", "NAVLINK", n.label.length() > 0 ? "LINK" : "ID");
+        return true;
+    }
+
     /** The safety class of a node. R2 and R3 are never tapped, whatever any score says. */
     public static int risk(Node n) {
+        return risk(n, "");
+    }
+
+    /** The same, knowing which app is in front: that is what makes a link in a browser page a navigation. */
+    public static int risk(Node n, String pkg) {
         if (n == null) return R3;
         String words = NameSlot.norm(Normalize.of((n.label + " " + n.desc + " " + n.id).toLowerCase(java.util.Locale.ROOT)));
         // Three separate reads, not one glued string. Gluing them made «حذف» look like «حذف com.app:id/delete»
@@ -135,7 +183,8 @@ public final class SafetyGate {
         if (words.length() == 0 && (n.id == null || n.id.length() == 0)) return R2;   // an unidentified control
         if (n.destructiveContext) return R2;
         if (!n.clickable) return R0;
-        return Explore.mayPress("CLICK", n.label) ? R1 : R2;
+        if (Explore.mayPress("CLICK", n.label)) return R1;
+        return navLink(n, pkg) ? R1 : R2;
     }
 
     /**
