@@ -45,8 +45,19 @@ public final class IntentRoute {
         // the sentence itself came back as the target: «بعت رسالة» is not a message to a contact called
         // «بعت رسالة». A target that starts with the verb he said is the model repeating his sentence.
         String first = t.split("\\s+")[0];
+        // the pronoun he stuck to the verb is not part of a name: «ابعتله» and «كلمه» name nobody, and looking
+        // up a contact called «ابعتله» is how the app ends up saying it cannot find him
+        String bare = first;
+        String[] tail = {"لها", "لهم", "له", "ها", "هم", "ه", "ني", "نا", "لى", "لي"};
+        for (int i = 0; i < tail.length; i++) {
+            if (bare.endsWith(tail[i]) && bare.length() > tail[i].length() + 2) {
+                bare = bare.substring(0, bare.length() - tail[i].length());
+                break;
+            }
+        }
         for (int i = 0; i < VERB_WORDS.length; i++) {
-            if (first.equals(NameSlot.norm(Normalize.of(VERB_WORDS[i])))) return false;
+            String v = NameSlot.norm(Normalize.of(VERB_WORDS[i]));
+            if (first.equals(v) || bare.equals(v)) return false;
         }
         for (int i = 0; i < VERB_WORDS.length; i++) {
             if (t.equals(NameSlot.norm(Normalize.of(VERB_WORDS[i])))) return false;

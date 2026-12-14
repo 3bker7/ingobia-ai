@@ -1,0 +1,53 @@
+# Row 124: the understanding set. Sentences he would actually say, not sentences the app taught itself.
+# Columns: kind \t intent \t sentence \t note
+# kind: phrase = a wording of a command he uses; ambiguous = must be asked about, not guessed;
+#       compose = two things it knows combined into a request it was never given.
+# Whether a row was seen in the training text is NOT labelled here: test/UnderstandingTest checks the
+# normalised sentence against every corpus in the repo and splits the score itself, so a row cannot be
+# quietly counted as new when it is not.
+phrase	ALARM	نبهني الساعة سبعة الصبح	the strip's alarm, said his way
+phrase	ALARM	صحّيني الساعة ستة	another way he would ask for an alarm
+phrase	ALARM	عايز منبه الساعة خمسة	an alarm as a wish
+phrase	REMIND	افتكرني أشتري الخبز	a reminder with a different verb
+phrase	REMIND	ما تنساني أروح للدكتور	reminder as a plea
+phrase	REMIND	ذكرني بالمكالمة بعدين	a reminder with a different verb again
+phrase	CALL	رن على محمود	the call he uses, different verb
+phrase	CALL	اتصل بمراتي	call, with the preposition attached
+phrase	CALL	عايز أكلم ابني	call as a wish
+phrase	OPEN	افتحلي يوتيوب	open with the attached pronoun
+phrase	OPEN	هات يوتيوب	open as a request
+phrase	OPEN	شغللي القرآن	play with the attached pronoun
+phrase	SEARCH	دورلي على فطار	search with the attached pronoun
+phrase	SEARCH	ابحث عن مكتبة قريبة	a search with a thing in it
+phrase	NOTE	اكتب عندك إني قابلت الدكتور	a note said plainly
+phrase	NOTE	سجل إني دفعت الكهربا	a note about a payment, which is a note and not money
+phrase	CALC	احسبلي عشرين في تلاتة	a calculation with the attached pronoun
+phrase	CALC	كام تسعة زايد خمسة	a calculation asked as a question
+phrase	TORCH_ON	شغل الكشاف	the torch, one of its names
+phrase	TORCH_ON	ولع النور	the torch, a verb he uses
+phrase	TORCH_OFF	اقفل الكشاف	the torch off
+phrase	TORCH_OFF	طفي الفلاش	the torch off, another name
+phrase	POST	انشر بوست ع الفيسبوك النهاردة الجو حلو	a post with his words
+phrase	POST	اكتب بوست على فيسبوك	a post with a different verb
+phrase	STATUS	انشر حالة على الواتساب	a WhatsApp status, not a post
+phrase	STATUS	حط حالة واتساب	a status said another way
+ambiguous	ASK	افتحه	what is «it»? must be asked, not guessed
+ambiguous	ASK	اعملها	what is «it»? must be asked
+ambiguous	ASK	كلمه	who is «him»? must be asked
+ambiguous	ASK	ابعتله	who, and what? must be asked
+ambiguous	ASK	شغله	what should be played? must be asked
+ambiguous	ASK	بعدين	«later» on its own is not a request
+phrase	TORCH_ON	النور	he told us on 14 December that «نور» is the torch; a bare noun means on, as the capability table has it
+ambiguous	ASK	روح	where to? must be asked
+ambiguous	ASK	هات	what? must be asked
+ambiguous	ASK	خلاص	not a request at all
+compose	ALARM	منبه بعد ساعة	an alarm and a duration, never given together
+compose	ALARM	نبهني بعد نص ساعة	the same composition said differently
+compose	REMIND	فكرني الساعة ستة أشتري اللبن	a reminder, a time and a thing
+compose	REMIND	ذكرني بكرة الصبح بالمكالمة	a reminder, a day part and a thing
+compose	CALL	كلم محمود وخلي المكالمة على السماعة	a call with a condition
+compose	NOTE	اكتب إن الدكتور قال أسبوع وذكّرني بعد أسبوع	a note and a reminder in one breath
+compose	TORCH_ON	شغل الكشاف لما أخرج	a capability with a condition
+compose	OPEN	افتح يوتيوب وشغل القرآن	a capability and an app in one request
+compose	SEARCH	دور على فطار قريب من البيت	a search with two conditions
+compose	STATUS	انشر حالة إن النهاردة حر	his words inside a status
