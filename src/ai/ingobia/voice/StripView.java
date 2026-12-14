@@ -135,9 +135,7 @@ public class StripView extends FrameLayout {
     @Override public boolean onInterceptTouchEvent(MotionEvent e) {
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                downAt = e.getRawY();
-                downY = getY();
-                dragging = false;
+                start(e);
                 return false;
             case MotionEvent.ACTION_MOVE:
                 if (Math.abs(e.getRawY() - downAt) > dp(12)) {
@@ -152,7 +150,15 @@ public class StripView extends FrameLayout {
 
     @Override public boolean onTouchEvent(MotionEvent e) {
         switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                // nothing under the finger took the touch, so the strip itself carries the drag from here
+                start(e);
+                return true;
             case MotionEvent.ACTION_MOVE:
+                // the drive through this path showed moved=false: the down had gone to a child that then
+                // refused it, the strip's own handler never learned where the finger started, and every move
+                // was ignored because dragging was still false. The slop is checked here as well now.
+                if (!dragging && Math.abs(e.getRawY() - downAt) > dp(12)) dragging = true;
                 if (dragging) place((int) (downY + (e.getRawY() - downAt)));
                 return true;
             case MotionEvent.ACTION_UP:
@@ -165,5 +171,12 @@ public class StripView extends FrameLayout {
             default:
                 return true;
         }
+    }
+
+    /** Where the finger started, from whichever handler sees the down first. */
+    private void start(MotionEvent e) {
+        downAt = e.getRawY();
+        downY = getY();
+        dragging = false;
     }
 }
