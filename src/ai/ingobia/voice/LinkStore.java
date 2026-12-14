@@ -43,6 +43,12 @@ public final class LinkStore {
         return save();
     }
 
+    /** The same, with the title and the headings counted first. */
+    public boolean learn(String title, List<String> headings, String body) {
+        links.learn(title, headings, body);
+        return save();
+    }
+
     /** A step that used a relation actually worked on his phone: that is what confirms it, and it is kept. */
     public boolean worked(String a, String b) {
         links.worked(a, b);
