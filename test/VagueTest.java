@@ -1,5 +1,6 @@
 import ai.ingobia.voice.Command;
 import ai.ingobia.voice.IntentRoute;
+import ai.ingobia.voice.MoneyGuard;
 import ai.ingobia.voice.Split;
 import ai.ingobia.voice.Vague;
 
@@ -73,6 +74,25 @@ public class VagueTest {
             }
         }
         t(actedAsOne == 0, "zero compound sentences run as one request, of " + compound.size());
+
+        // money, a booking or a purchase is never a message, a note or a search
+        String[] money = {"ابعت فلوس لحد", "ابعت رسالة على الايميل", "اطلب اكل من بره", "احجز دكتور",
+                "ادفع الاشتراك", "حول مبلغ لمحمود", "اشحن الكارت"};
+        for (int i = 0; i < money.length; i++) t(MoneyGuard.is(money[i]), "money is refused: «" + money[i] + "»");
+        String[] notMoney = {"ابعت رسالة لمحمود", "دور على فطار", "سجلها عندك دفع الميه",
+                "كلم محمود", "افتح الانستجرام"};
+        for (int i = 0; i < notMoney.length; i++) t(!MoneyGuard.is(notMoney[i]), "not money, not refused: «" + notMoney[i] + "»");
+
+        // and the guard is on the path, before any model is asked, or it is a rule nobody runs
+        String service = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/ListeningService.java")),
+                StandardCharsets.UTF_8);
+        int guardAt = service.indexOf("MoneyGuard.is(");
+        int actAt = service.indexOf("run(fromModel)");
+        int localAt = service.indexOf("runCommand(local)");
+        t(guardAt > 0, "the money guard is called in the service");
+        t(guardAt > 0 && actAt > 0 && guardAt < actAt, "and it is called before anything the model proposed runs");
+        t(guardAt > 0 && localAt > 0 && guardAt < localAt, "and before a locally parsed command runs");
+        t(service.contains("MoneyGuard.LINE"), "and the refusal is said out loud, not silent");
 
         System.out.println(bad == 0 ? "VagueTest: all passed" : "VagueTest: " + bad + " failed");
         if (bad > 0) System.exit(1);

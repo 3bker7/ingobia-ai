@@ -1,11 +1,13 @@
 package ai.ingobia.voice;
 
+import ai.ingobia.voice.Assist;
 import ai.ingobia.voice.Command;
 import ai.ingobia.voice.CommandParser;
 import ai.ingobia.voice.Corrector;
 import ai.ingobia.voice.Hybrid;
 import ai.ingobia.voice.IngobiaModel;
 import ai.ingobia.voice.IntentModel;
+import ai.ingobia.voice.MoneyGuard;
 import ai.ingobia.voice.Normalize;
 import ai.ingobia.voice.Split;
 import ai.ingobia.voice.TextEngine;
@@ -66,8 +68,16 @@ public final class ShippedPath {
      */
     static String acted(String intent, String said) {
         Command c = IntentRoute.from(intent, said);
-        if (c == null) return "ASK";
-        return intent;
+        if (c != null) return intent;
+        // the rest are the assistant's: a calculation, a note, an alarm, a timer, a reminder. It answers with
+        // either a proposal he approves (confirm), a moment it resolved (at), or a question when the sentence
+        // has no time or no content in it yet (ListeningService.java:670)
+        Assist.Reply r = Assist.decide(intent, said, System.currentTimeMillis());
+        if (r == null) return "ASK";
+        boolean acts = r.at > 0 || r.needsConfirm()
+                || (r.kind == Assist.CALC && r.say.length() > 0)
+                || (r.kind == Assist.NOTE && r.say.startsWith("كتبت"));
+        return acts ? intent : "ASK";
     }
 
     static String parserIntent(Command c) {
@@ -109,6 +119,8 @@ public final class ShippedPath {
             String fixed = cor.correct(said);
             if (fixed != null && fixed.length() > 0 && known(fixed) > known(said)) heard = fixed;
         }
+        // money, a booking or a purchase: a hard gate before any model is asked (ListeningService.java:618)
+        if (MoneyGuard.is(heard)) { out[0] = heard; return "NOTHING"; }
         out[0] = heard;
         String target = Hybrid.of(heard);
         Understanding.Guess tg = tr.guess(target);
@@ -226,14 +238,16 @@ public final class ShippedPath {
             if (f.length >= 2) taught.add(new String[]{f[0].trim(), f[1].trim()});
         }
         System.out.println();
-        System.out.println("taught 172, corrector on   right acted  wrong acted  nothing");
+        System.out.println("taught 172, corrector on   right acted  wrong acted  asked or nothing");
         boolean[] lives = {false, true};
         for (int k = 0; k < lives.length; k++) {
             int right = 0, wrong = 0, nothing = 0;
             for (int i = 0; i < taught.size(); i++) {
                 String[] out = new String[1];
                 String what = act(taught.get(i)[1], true, lives[k], out);
-                if ("NOTHING".equals(what)) nothing++;
+                // "ASK" is the app asking for the missing part instead of acting: it is not a wrong act, and
+                // it is not the command either, so it is counted apart from both
+                if ("NOTHING".equals(what) || "ASK".equals(what)) nothing++;
                 else if (what.equals(taught.get(i)[0])) right++;
                 else wrong++;
             }

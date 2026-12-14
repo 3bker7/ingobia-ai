@@ -42,7 +42,7 @@ public final class MoneyGuard {
             if (in(NOTE_VERBS, tok)) return false;     // a note that mentions a payment is a note
             if (in(MONEY_VERB, tok)) return true;
             if (in(REQ_VERBS, tok)) {
-                for (int j = i + 1; j < Math.min(t.length, i + 3); j++) {
+                for (int j = i + 1; j < Math.min(t.length, i + 4); j++) {
                     if (in(MONEY_NOUN, t[j])) return true;
                 }
             }
@@ -51,7 +51,9 @@ public final class MoneyGuard {
     }
 
     private static boolean in(String[] list, String tok) {
-        for (String w : list) if (w.equals(tok)) return true;
+        // «الفلوس» and «فلوس» are the same word: the article is not part of what he is asking for
+        String bare = tok.startsWith("ال") && tok.length() > 3 ? tok.substring(2) : tok;
+        for (String w : list) if (w.equals(tok) || w.equals(bare)) return true;
         return false;
     }
 }
