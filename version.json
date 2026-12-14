@@ -1,9 +1,10 @@
 {
- "versionCode": 84,
- "versionName": "5.52",
+ "versionCode": 85,
+ "versionName": "5.53",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "3740bbb8de486673b418da1b7d1d2604c08a342c3f95175cdd98568545aa91f8",
+ "sha256": "3ed82b114346b41da417ac12ac9116302b607c5ad295f1af98f34b95f6d0e94c",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.52.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.51.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.50.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.49.apk",
@@ -33,5 +34,5 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.23.apk"
  ],
- "notes": "المصحح بقى شغال من أول ما تسطّب: على ٦٥ جملة انت قلتهم صح ماغيّرش ولا واحدة، وعلى ٤٠ جملة فيها غلط طلع ٨ زي ما انت قصدت بدل ٦. وفهم الأوامر بقى أوسع: على ١١٧٠ جملة بيفهم ٦٤٧ بدل ٣٠٤ وبيسكت في ٣٧٢ بدل ٨١٣، والتكلفة إنه بيتصرف غلط في ٢١ بدل ١١. والطلب اللي فيه حاجة ناقصة بقى بيتسأل مش بيتنفذ. والفلوس والحجز والشراء مابتتحولش لرسالة — بيقولك إنها مش من هنا."
+ "notes": "في النسخة دي الشريط: أوامرك اليومية بقت أزرار جوه البرنامج، بتسحبه فوق وتحت ويفضل مكانه، والأزرار كبيرة ومكتوب عليها. وأرقام الأوامر على ١١٧٠ جملة: بيفهم ٦٤٧، بيتصرف غلط في ٢١، بيسأل في ١٣٠، بيسكت في ٣٧٢. واللي مفيش قياس يقوله: إحساس الشريط في إيدك — جرّبه وقولّي."
 }
