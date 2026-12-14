@@ -53,8 +53,13 @@ jobs:
             # (the runner hands each line to /bin/sh separately, so a multi-line loop breaks).
             for i in $(seq 1 90); do if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then echo "booted after $i checks"; break; fi; sleep 10; done
             adb wait-for-device
-            sleep 30
-            adb install -r app.apk || adb install -r app.apk || adb install -r app.apk
+            # `sys.boot_completed=1` is not the device being ready: on 14 December the property said booted after one
+            # check, the install died with «Broken pipe» and then «Can't find service: package», and the run ended
+            # before the app existed. So wait for the package service to answer a real question, not for a flag.
+            for i in $(seq 1 60); do if adb shell pm path android 2>/dev/null | grep -q package:; then echo "package service answered after $i checks"; break; fi; sleep 5; done
+            adb shell service check package || true
+            sleep 20
+            adb install -r app.apk || { sleep 20; adb install -r app.apk; } || { sleep 30; adb install -r app.apk; }
             adb shell pm path ai.ingobia.voice || { echo 'FAILED: the app is not installed'; exit 1; }
             # is there a browser on this image at all? without one the run can only say «مش قادر أفتح المتصفح»,
             # and that is worth knowing before blaming the code
