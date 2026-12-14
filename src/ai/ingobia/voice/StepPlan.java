@@ -52,15 +52,34 @@ public final class StepPlan {
 
     /** A press on a named control. */
     public static Out press(String element, String why, List<SafetyGate.Node> nodes) {
-        return check(new Plan(element, PRESS, why, ""), nodes);
+        return check(new Plan(element, PRESS, why, ""), nodes, "");
+    }
+
+    /**
+     * The same, knowing which app is in front.
+     *
+     * <p>The package is the gate's input, not the caller's claim: it is what lets the gate recognise a link in a
+     * browser page as navigation. Without it every link on the web waits for his press, which is not browsing.
+     */
+    public static Out press(String element, String why, List<SafetyGate.Node> nodes, String pkg) {
+        return check(new Plan(element, PRESS, why, ""), nodes, pkg);
     }
 
     /** Typing into a named field. */
     public static Out type(String element, String text, String why, List<SafetyGate.Node> nodes) {
-        return check(new Plan(element, TYPE, why, text), nodes);
+        return check(new Plan(element, TYPE, why, text), nodes, "");
+    }
+
+    /** Typing into a named field, knowing which app is in front. */
+    public static Out type(String element, String text, String why, List<SafetyGate.Node> nodes, String pkg) {
+        return check(new Plan(element, TYPE, why, text), nodes, pkg);
     }
 
     static Out check(Plan p, List<SafetyGate.Node> nodes) {
+        return check(p, nodes, "");
+    }
+
+    static Out check(Plan p, List<SafetyGate.Node> nodes, String pkg) {
         if (p.element.length() == 0) return no("الخطوة من غير عنصر — مش هعمل حاجة");
         if (p.why.length() == 0) return no("الخطوة من غير سبب — مش هعمل حاجة");
         if (TYPE.equals(p.action) && p.text.trim().length() == 0) return no("مفيش كلام أكتبه");
@@ -78,7 +97,7 @@ public final class StepPlan {
         if (PRESS.equals(p.action) && !target.clickable) {
             return no("«" + p.element + "» مش حاجة تتضغط");
         }
-        int risk = SafetyGate.risk(target);
+        int risk = SafetyGate.risk(target, pkg);
         if (risk == SafetyGate.R3) {
             return no("«" + p.element + "» " + PageView.riskWord(risk) + " — مش هعملها لوحدي");
         }
