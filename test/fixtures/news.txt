@@ -1,0 +1,70 @@
+T	اليوم السابع
+H	الرئيسية
+H	عاجل
+H	سياسة
+H	تقارير
+H	حوادث
+H	عرب
+H	عالم
+H	تحقيقات
+B	// Init dataLayer & gtag window.dataLayer = window.dataLayer || []; function gtag(){ dataLayer.push(arguments); } // Init GA gtag('js', new Date()); // Disable automatic page_view gtag('config', 'G-J7S2SZJ3N7', { send_page_view: false }); // Create ONE event_id per page load (prevents duplicate counting) var pvEventId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random(); // Manual page_view sender function firePV(source) { try { gtag('event', 'page_view', { send_to: 'G-J7S2SZJ3N7', event_id: pvEventId, // يمنع الازدواج pv_src: source, // load | retry (اختياري للمتابعة) page_location: location.href, page_title: document.title }); } catch(e) {} } // 1) Fire on page load firePV('load'); // 2) Retry once on first real interaction (Safari / iOS) (function () { var retried = false; function retryOnce() { if (retried) return; retried = true; firePV('retry'); } window.addEventListener('pointerdown', retryOnce, { capture: true, once: true }); window.addEventListener('touchstart', retryOnce, { capture: true, once: true }); window.addEventListener('keydown', retryOnce, { capture: true, once: true }); window.addEventListener('scroll', retryOnce, { capture: true, once: true }); })(); اليوم السابع { "@context":"https://schema.org", "@type":"WebPage", "url":"https://www.youm7.com", "inLanguage":"AR", "additionalType":"landing_homepage", "publisher":{ "@type":"NewsMediaOrganization", "name":"اليوم السابع", "description":"بوابة اليوم السابع الاخبارية تقدم احدث واهم اخبار مصر على مدار اليوم كما نقدم اهم اخبار الرياضة والفن والاقتصاد والحوادث", "logo":"https://img.youm7.com/images/graphics/logoyoum7.png", "foundingDate":"2008-10-01", "url":"https://www.youm7.com", "email": "webmaster@youm7.com", "sameAs":[ "https://www.facebook.com/Youm7", "https://x.com/youm7", "https://www.tiktok.com/@youm7", "https://www.youtube.com/user/mubasheryoum7", "https://www.instagram.com/youm7" ] }, "name":"اليوم السابع", "isPartOf":{ "@type":"WebSite", "name":"اليوم السابع", "url":"https://www.youm7.com", "potentialAction":{ "@type": "SearchAction", "target": "https://www.youm7.com/Home/Search?allwords=%D9%85%D8%B5%D8%B1{search_term_string}", "query-input": "required name=search_term_string" } } } (function(w, d) { var s = d.createElement("script"); s.src = "//delivery.adrecover.com/44296/adRecover.js"; s.type = "text/javascript"; s.async = true; (d.getElementsByTagName("head")[0] || d.getElementsByTagName("body")[0]).appendChild(s); })(window, document); --> Object.defineProperty(document.body.style, 'overflow', { get: function() { return 'auto'; }, set: function(val) { console.warn("Blocked attempt to set overflow to: " + val); }, configurable: false }); window.googletag = window.googletag || {}; window.googletag.cmd = window.googletag.cmd || []; window.ybConfiguration = window.ybConfiguration || {}; window.ybConfiguration = Object.assign({}, window.ybConfiguration, { integrationMethod: 'open_tag' }); (function (y, i, e, L, D) { y.Yieldbird = y.Yieldbird || {}; y.Yieldbird.cmd = y.Yieldbird.cmd || []; i.cmd.push(function () { i.pubads().disableInitialLoad(); }); L = e.createElement('script'); L.async = true; L.src = '//cdn.qwtag.com/5e656b95-fe78-41b8-b748-4ebd3e541a23/qw.js'; D = e.getElementsByTagName('script')[0]; (D.parentNode || e.head).insertBefore(L, D); })(window, window.googletag, document); var googletag = googletag || {}; googletag.cmd = googletag.cmd || []; googletag.cmd.push(function() { googletag.defineSlot('/21823462148/Youm7-Widget-HP', [[468, 60], [468, 110]], 'div-gpt-ad-1559563374250-0').addService(googletag.pubads()); googletag.defineSlot('/21823462148/Youm7-TakeOver-HP-R', [[160, 600], [130, 600]], 'div-gpt-ad-1559747947800-0').addService(googletag.pubads()); googletag.defineSlot('/21823462148/Youm7-TakeOver-HP-L', [[130, 600], [160, 600]], 'div-gpt-ad-1559564788698-0').addService(googletag.pubads()); googletag.defineSlot('/21823462148/Youm7-Leaderboard-HP', ['fluid', [728, 90]], 'div-gpt-ad-1
+L	الرئيسية
+L	عاجل
+L	سياسة
+L	تقارير
+L	حوادث
+L	عرب
+L	عالم
+L	تحقيقات
+L	أمم أفريقيا 2023
+L	اقتصاد
+L	رياضة
+L	عقارات
+L	كرة عالمية
+L	المزيد
+L	محافظات بلدنا
+L	تليفزيون اليوم السابع
+L	دين وحياة
+L	أسعار وأسواق
+L	كاريكاتير
+L	فن
+L	حظك اليوم
+L	تليفزيون
+L	ثقافة
+L	مرأة و منوعات
+L	صحة
+L	ألبومات
+L	مقالات
+L	تكنولوجيا
+L	محافظات
+L	فيديو 7
+L	النسخة الإنجليزية
+L	الزمالك يضغط وسموحة يصمد.. 0 - 0 فى الشوط الأول
+L	بث مباشر مباراة الزمالك وسموحة فى الدوري المصري
+L	10
+L	11
+L	12
+L	13
+L	تحقيقات و ملفات
+L	أخبار عاجلة
+L	خلافات الجيرة تنتهى بجريمة قتل فى الزاوية الحمراء
+L	تقارير مصرية
+L	الصحة: 15300 الخط الساخن لمبادرة القضاء على قوائم الانتظار
+L	أخبار المحافظات
+L	محافظ الإسماعيلية يتفقد مدرستين والسوق التجاري بالقنطرة غرب
+L	اقتصاد وبورصة
+L	54.27 جنيه سعر الدولار فى البنك الاهلى المصرى اليوم الإثنين
+L	ارتفاع أسعار النفط اليوم بالاسواق العالمية
+L	أخبار الرياضة
+L	مدرب بوكا جونيورز يحضر مباراة بيراميدز والبنك الأهلى
+L	بن شرقى يتقدم للأهلى بهدف فى مرمى بترول أسيوط من ركلة جزاء
+L	آرسنال يراقب موهبة الجزائر فى إيطاليا
+L	مدرب السنغال يتحدث عن كواليس نهائى إفريقيا ومشادة الركراكى
+L	هارى كين شخصية العام الرياضية 2026 فى استفتاء BBC
+L	أخبار عربية
+L	أخبار عالمية
+L	ميرفت أمين ضيفة شرف مسلسل «نيللى وشريهان 2».. رمضان 2027
+L	جمال عبد الناصر يكتب: يا صلاة الزين على تونس.. يا صلاة الزين
+L	صحة وطب
+L	دراسة: أوراق الفراولة قد تساعد فى الوقاية من مرض باركنسون
+L	المرأة والمنوعات

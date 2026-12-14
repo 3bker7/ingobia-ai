@@ -105,6 +105,18 @@ public class ReplayTest {
                 chosenOf(t3) == null ? 0 : store.links().count("عايز أفهم إزاي المكن بيتعلم", chosenOf(t3)),
                 t3.byWords, t3.step.said));
 
+        // 4. a page from the wild: a news site with menus, adverts and sections instead of an encyclopaedia
+        load("test/fixtures/news.txt");
+        t(title.length() > 0 && links.size() >= 30, "the news page is real: " + title + ", " + links.size() + " links");
+        Browsing.Turn sport = step("عايز أعرف أخبار الرياضة", store);
+        String cs = chosenOf(sport);
+        // «أخبار الرياضة» is a better target than the bare «رياضة» on this page, and both are the sport section:
+        // the test holds the word, not the exact string, because which of the two a page offers is the page's choice
+        t(cs != null && ai.ingobia.voice.Words.has(cs, "الرياضة"),
+                "on a news page, a request about sport picks a sport section: " + cs);
+        Browsing.Turn cook2 = step("عايز أتعلم أعمل كشري", store);
+        t(chosenOf(cook2) == null, "and cooking still stops on it: " + cook2.step.said);
+
         System.out.println(bad == 0 ? "PASS ReplayTest" : "FAIL ReplayTest: " + bad);
         if (bad != 0) System.exit(1);
     }
