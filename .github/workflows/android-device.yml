@@ -149,7 +149,7 @@ jobs:
             # no force-stop anywhere: killing the app starves the emulator and puts a system dialog over
             # the frame, and the run before this one force-stopped the app one second before opening the
             # elder screen. onNewIntent opens the screen on top instead.
-            adb shell am start -n ai.ingobia.voice/.ElderActivity
+            adb shell am start -n ai.ingobia.voice/.ElderIcon
             sleep 10
             # the dump and the picture are taken BEFORE any back press: pressing back first is what made
             # 03 and 04 the launcher instead of our screens, and it is why they had the same md5
@@ -159,13 +159,13 @@ jobs:
             echo 'ELDER: home captured'
             # the extras that used to open the confirm and result screens straight are gone: they let any app
             # put a fake «تم» in front of him. The screens are reached by tapping, so the run taps.
-            adb shell am start -n ai.ingobia.voice/.ElderActivity
+            adb shell am start -n ai.ingobia.voice/.ElderIcon
             sleep 10
             adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
             adb shell cat /sdcard/ui.xml > elder-confirm-ui.xml 2>/dev/null || true
             adb exec-out screencap -p > 03-elder-confirm.png
             echo 'ELDER: confirm captured'
-            adb shell am start -n ai.ingobia.voice/.ElderActivity
+            adb shell am start -n ai.ingobia.voice/.ElderIcon
             sleep 10
             adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
             adb shell cat /sdcard/ui.xml > elder-result-ui.xml 2>/dev/null || true
@@ -199,8 +199,8 @@ jobs:
             adb shell wm size
             adb shell wm density
             echo '--- the elder screen opening, from the device log ---'
-            grep 'Displayed ai.ingobia.voice/.ElderActivity' logcat-elder.txt | tail -3
-            grep -q 'Displayed ai.ingobia.voice/.ElderActivity' logcat-elder.txt || { echo 'FAILED: the elder screen never displayed'; exit 1; }
+            grep -E 'Displayed ai.ingobia.voice/.Elder(Activity|Icon)' logcat-elder.txt | tail -3
+            grep -qE 'Displayed ai.ingobia.voice/.Elder(Activity|Icon)' logcat-elder.txt || { echo 'FAILED: the elder screen never displayed through the icon'; exit 1; }
             # it must come up, or this job fails loudly: a green run with no app on screen is worse than a red one
             echo '--- the app in front ---'
             adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true
