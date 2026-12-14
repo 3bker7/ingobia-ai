@@ -112,7 +112,7 @@ public final class IntentModel {
             // language nonsense. The verb is the one word that must survive being in the wrong language.
             {"CALL", "call|phone|ring|dial"},
             {"OPEN", "open|launch"},
-            {"SEND", "send|text"},
+            {"SEND", "send|text|tell"},
             {"SEARCH", "search|find"},
             // The verb with the person glued on as a pronoun: «كلمها»، «ابعتلها»، «قولها». This is how a
             // sentence about someone already known is actually said, and the model had none of it.
@@ -245,7 +245,11 @@ public final class IntentModel {
             "اعمل", "هعرف", "احسن",
             // «حاجة» is the filler he will use most («عايز أقولها حاجة»)، and leaving it unknown let the repair
             // step turn it into «حاله» — a word the model happens to know. A filler is not a typo.
-            "حاجه", "حاجة", "حاجات", "حوالين"};
+            "حاجه", "حاجة", "حاجات", "حوالين",
+            // «إني» and «إننا» open a clause, they do not name an action. Learned under SEND from examples like
+            // «قول لمحمود إني جاي», so on its own it was enough to make «دوّن عندك إني سددت القسط» a message.
+            // The verb before it decides; the clause opener never does. (Reported 14 December 23:05.)
+            "اني", "إني", "اننا", "إننا"};
 
     /** Any number, Arabic-Indic or Latin, is one class: «٥ دقايق» and «١٠ دقايق» are the same shape. */
     static boolean isNumber(String w) {

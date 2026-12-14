@@ -309,12 +309,29 @@ public final class CommandParser {
         c.type = Command.OPEN_APP;
         // «شغل النور» is the torch, not an app called النور: the same shape as «يوتيوب» alone, from the other side.
         // The capability is what the executor acts on, and it is what the intent path would have said anyway.
+        // «شغل دي» is not an app called «دي»: the word after the verb is a pointer, and a pointer names nothing, so
+        // the app has to ask which one. (Reported 14 December 22:46, measured on the model's own reading.)
+        if (isPointer(name)) {
+            c.target = "";
+            return;
+        }
         String cap = Utilities.capability(name);
         // «شغل الكشاف لما أخرج» names the torch and then adds a condition the app cannot do. The capability
         // wins over the whole sentence, because the alternative was opening an app called «الكشاف لما أخرج»
         // which does not exist: a dead press instead of the torch.
         if (cap.length() == 0) cap = Utilities.capabilityPrefix(name);
         c.target = cap.length() > 0 ? cap : name;
+    }
+
+    /** The words that point at something instead of naming it. Nothing after an open verb but one of these. */
+    private static final String[] POINTERS = {"دي", "ده", "ديه", "ده كده", "دي كده", "دول", "الحاجه دي",
+            "الحاجه ده", "الحاجه ديه", "بتاعتي", "بتاعي"};
+
+    static boolean isPointer(String name) {
+        String n = NameSlot.norm(name);
+        if (n.length() == 0) return false;
+        for (int i = 0; i < POINTERS.length; i++) if (POINTERS[i].equals(n)) return true;
+        return false;
     }
 
     private static void parseMessage(Command c, ArabicText.Norm n, List<T> ts) {

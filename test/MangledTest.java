@@ -113,10 +113,29 @@ public class MangledTest {
         return new int[]{right, refused, wrong};
     }
 
+    /**
+     * A clause opener decides nothing, and «tell» is a send verb.
+     *
+     * <p>Reported 14 December 23:05: «إني» was learned under SEND from «قول لمحمود إني جاي», so on its own it was
+     * enough to turn «دوّن عندك إني سددت القسط» into a message - a note about money would have been sent to someone.
+     * And «tell» was missing from the send verbs, so two English sentences fell through. Both measured here.
+     */
+    static void clauseAndTell(IntentModel m) {
+        IntentModel.Guess note = m.classify("دوّن عندك إني سددت القسط", 1000L);
+        ok("«دوّن عندك إني سددت القسط» is not a message (got " + note.intent + ")", !"SEND".equals(note.intent));
+        IntentModel.Guess again = m.classify("دوّن عندك اني سددت القسط", 1000L);
+        ok("and the same with a plain alef is not a message (got " + again.intent + ")", !"SEND".equals(again.intent));
+        IntentModel.Guess stillSend = m.classify("قول لمحمود إني جاي", 1000L);
+        ok("the verb before the clause still sends (got " + stillSend.intent + ")", "SEND".equals(stillSend.intent));
+        IntentModel.Guess english = m.classify("tell Mahmoud I am coming", 1000L);
+        ok("«tell» is a send verb (got " + english.intent + ")", "SEND".equals(english.intent));
+    }
+
     public static void main(String[] a) throws Exception {
         IntentModel m = new IntentModel().seed(1000L);
         List<String[]> clean = load();
         ok("the never-seen set loaded", clean.size() >= 12);
+        clauseAndTell(m);
 
         List<String[]> one = new ArrayList<String[]>(), two = new ArrayList<String[]>(),
                 merged = new ArrayList<String[]>(), split = new ArrayList<String[]>();
