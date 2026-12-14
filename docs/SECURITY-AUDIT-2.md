@@ -72,6 +72,18 @@ the only one.
 written to logcat unless a device job asks for it. It is gated by an explicit external request rather than by
 `BuildConfig.DEBUG`, which is worth tightening, and the review was right that the caller had to be shown.
 
+## SEC2-9 — first fix in, measured: what the trail keeps
+
+`Trail.add` now stores `LogMask.trail(line)` instead of the raw line (`Trail.java:33-40`, `LogMask.trail`). The rule
+reduces the two summarised prefixes to their shape, masks anything after a name marker, and turns any digit run long
+enough to be a phone number into «رقم»; codes and view ids stay, because they are the reason the trail exists.
+`test/TrailKeepTest` feeds it a number, a spoken sentence and a code, and asserts the file copy.
+
+**What that test found and this document records as still open:** a name with no marker in front of it - «رد محمود:
+تمام» - still survives, because the mask recognises a name by the word before it. That is SEC2-3, and it is named as a
+GAP in the test rather than asserted as correct. The precise fix is to mask against the names he actually has, which
+needs the name book and a context, and it is its own step.
+
 ## SEC2-8 — what it confirmed is already right
 
 `ExportProvider` opens files `MODE_READ_ONLY` only, and `insert`, `delete` and `update` are no-ops.

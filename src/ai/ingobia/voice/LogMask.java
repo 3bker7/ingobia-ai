@@ -44,6 +44,20 @@ public final class LogMask {
      * The same log for his own eyes on his own phone: the dictated sentence is still taken out, the
      * person's name stays, because on his screen he is the one who needs to see which call failed.
      */
+    /**
+     * What the trail is allowed to keep on disk: the shape of a line, never a name, a number or a handle.
+     *
+     * <p>The trail outlives the screen it was written from, so it is the one place where a sentence he spoke would
+     * survive a reboot in the clear. Two reductions, in order: the two prefixes the log already summarises keep their
+     * summary and anything after a name marker becomes an ellipsis, then any run of digits long enough to be a phone
+     * number becomes a word. Codes and view ids stay - they are the reason the trail is worth keeping.
+     */
+    public static String trail(String line) {
+        if (line == null) return "";
+        String s = maskNames(mask(line.replace('\n', ' ').trim()));
+        return s.replaceAll("\\+?[0-9][0-9 \\-]{5,}[0-9]", "«رقم»");
+    }
+
     public static String maskBodies(String all) {
         if (all == null || all.length() == 0) return all;
         String[] lines = all.split("\n", -1);

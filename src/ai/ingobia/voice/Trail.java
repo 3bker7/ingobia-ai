@@ -36,7 +36,7 @@ public final class Trail {
             public void run() {
                 try {
                     long now = System.currentTimeMillis();
-                    String text = one.replace('\n', ' ').trim();
+                    String text = LogMask.trail(one);
                     String all = now + "\t" + text + "\n" + kept(app, now);
                     prefs(app).edit().putString(KEY, all).commit();
                 } catch (Throwable ignored) { }
