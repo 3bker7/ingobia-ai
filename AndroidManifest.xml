@@ -47,9 +47,16 @@
             android:name=".ElderActivity"
             android:label="إنجوبيا"
             android:exported="false" />
+        <!-- the icon's door: exported, bare, reads nothing, draws nothing, starts the elder screen and goes.
+             It exists so the icon opens the app whether or not an exported alias can start a closed activity. -->
+        <activity
+            android:name=".ElderDoor"
+            android:label="إنجوبيا"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay" />
         <activity-alias
             android:name=".ElderIcon"
-            android:targetActivity=".ElderActivity"
+            android:targetActivity=".ElderDoor"
             android:label="إنجوبيا بسيطة"
             android:exported="true">
             <intent-filter>
