@@ -104,6 +104,7 @@ public final class Runner {
             case Command.LAST_CALL: lastCall(ctx, sink); break;
             case Command.MISSED_CALLS: missedCalls(ctx, sink); break;
             case Command.SEARCH_IN: searchIn(ctx, c.target, c.text, sink); break;
+            case Command.BROWSE: browse(ctx, c.target, sink); break;
             default: sink.say("مش فاهم الأمر");
         }
     }
@@ -388,6 +389,42 @@ public final class Runner {
         } finally {
             if (cur != null) cur.close();
         }
+    }
+
+    /**
+     * Reading about something on the web, on the screen.
+     *
+     * <p>The browser is opened with a URL, then the screen is read and one step at a time is taken. The sentence
+     * that comes back is the run's verdict, which says the count behind a choice, or why it stopped, or that the
+     * loop ran and learned nothing - so a run is never reported as progress it did not make.
+     */
+    private static void browse(Context ctx, String goal, Sink sink) {
+        if (goal == null || goal.trim().length() == 0) {
+            sink.say("مش عارف أقرا عن إيه");
+            return;
+        }
+        if (!Browser.open(ctx, goal)) {
+            String m = "مش قادر أفتح المتصفح";
+            sink.say(m);
+            Speak.say(ctx, m);
+            return;
+        }
+        sink.say("فاتح أدور على «" + goal.trim() + "»");
+        try { Thread.sleep(Browser.SETTLE_MS * 2); } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        WhatsAppStatusService svc = WhatsAppStatusService.instance();
+        if (svc == null) {
+            String m = "خدمة القراءة مش شغالة — افتح إنجوبيا وشغّلها";
+            sink.say(m);
+            Speak.say(ctx, m);
+            return;
+        }
+        LinkStore store = new LinkStore(new java.io.File(ctx.getFilesDir(), "links.tsv"));
+        String verdict = Browser.run(svc, goal.trim(), store);
+        sink.say(verdict);
+        sink.log(verdict);
+        Speak.say(ctx, verdict);
     }
 
     private static void searchIn(Context ctx, String app, String query, Sink sink) {

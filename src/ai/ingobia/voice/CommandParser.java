@@ -143,6 +143,19 @@ public final class CommandParser {
             }
         }
 
+        // reading about something on the web: «اقرا عن …», «اقرأ عن …», «اتصفح …». It needs the «عن» after the
+        // verb, so «اقرا الشاشة» - reading the screen in front of him - stays what it was.
+        int readIdx = find(ts, 0, "اقرا", "اقرأ", "read", "اتصفح", "browse");
+        int aboutIdx = readIdx < 0 ? -1 : find(ts, readIdx + 1, "عن", "على", "علي", "about", "for");
+        if (readIdx >= 0 && aboutIdx > readIdx && aboutIdx + 1 < ts.size()) {
+            String goal = n.rawSlice(c.raw, ts.get(aboutIdx + 1).s, ts.get(ts.size() - 1).e).trim();
+            if (goal.length() > 0) {
+                c.type = Command.BROWSE;
+                c.target = goal;
+                return c;
+            }
+        }
+
         boolean hasWa = find(ts, 0, WA_WORDS) >= 0;
         boolean publish = find(ts, 0, PUBLISH_WORDS) >= 0;
         int statusIdx = find(ts, 0, STATUS_WORDS);

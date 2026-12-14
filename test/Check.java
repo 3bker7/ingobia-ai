@@ -33,6 +33,9 @@ public class Check {
         s("سارة", "Sara", true);
         s("مصطفى", "Mostafa", true);
         s("محمود", "Mostafa", false);
+        t("اقرا عن الذكاء الاصطناعي", Command.BROWSE);
+        t("اقرأ عن تعلم الآلة", Command.BROWSE);
+        t("اتصفح عن الشبكات العصبية", Command.BROWSE);
         t("دور في يوتيوب على قرآن", Command.SEARCH_IN);
         t("ابحث في سبوتيفاي عن سورة البقرة", Command.SEARCH_IN);
         t("شغل قرآن", Command.OPEN_APP);
