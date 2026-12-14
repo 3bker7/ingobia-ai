@@ -109,12 +109,12 @@ public final class BrainLog {
         }
     }
 
-    /** How many records say a given thing, for the questions that only a whole file can answer. */
-    public int countKind(String kind) {
+    /** How many records belong to one chain: the unit the memory is retrieved by. */
+    public int countChain(String chain) {
         int n = 0;
         List<String> lines = read();
         for (int i = 0; i < lines.size(); i++) {
-            if (lines.get(i).contains("\"kind\":\"" + kind + "\"")) n++;
+            if (lines.get(i).contains("\"chain\":\"" + chain + "\"")) n++;
         }
         return n;
     }
