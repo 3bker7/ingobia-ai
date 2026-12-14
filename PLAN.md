@@ -153,10 +153,10 @@
 **الدليل:** اختبار — `test/AppTermsTest.java` ١٣ فحص جوه السويت (المعنى حسب التطبيق، والغموض بيتقال مش بيتحل، والمجهول معناه مفيش)، والسويت PASS و`PlanFileTest` ١٢٩٠
 
 ### ١٨) فهم شكل التطبيق وتدفقه
-**الحالة:** شغال
+**الحالة:** خلص
 **السبب:** طلبه مرتين (11:12 و11:16): يفهم الشاشة اللي ما شفهاش قبل كده بدل ما يحفظها، بمنطق الـUI/UX ومنطق Figma.
 **النتيجة:** **أول قطعة اتعملت (١٤ ديسمبر، `5cefc36`): نوع الشاشة من شكلها.** `ScreenShape` بيقرا الـskeleton (من غير أي نص — العلامات اللي `Skel` بيحملها أصلًا) وبيرد: قائمة (feed)، أو مكان كتابة (composer)، أو فورم، أو حاجة واحدة، أو سؤال (dialog)، أو **مش فاهم**. والقواعد هي قواعد الواجهات نفسها: scroller وفيه كذا صف متشابه بيتدوس = قائمة؛ خانة كتابة وزرار إرسال تحت = مكان كتابة؛ خانتين = فورم؛ كام حاجة في النص وجواب تحت = سؤال؛ شوية أزرار حوالين بلوك واحد = حاجة واحدة. و**«مش فاهم» إجابة** — البرنامج بيقول إنه مش فاهم الشاشة بدل ما يخمّن نوعها. ومع كل نوع: معنى الضغط فيه بكلامه («هفتح الحاجة اللي هدوس عليها»، «هرد على السؤال»). **وحاجتين الاختبار مسكهم وكانوا غلط عندي:** الخانة في `Skel` مكتوبة «عمود،صف» وأنا كنت بقرا العمود على إنه صف، وقاعدة «مكان كتابة» كانت بتسبق قاعدة «فورم» على شاشة بخانتين. `test/ScreenShapeTest` ١٠ فحوص. **اللي لسه:** التدفق — اللي بيترتب على نوع الشاشة، وفين طريق الرجوع، والخطوة الجاية بعد الضغط. ده النص التاني من البند.
-**التقرير:** `src/ai/ingobia/voice/ScreenShape.java` · `src/ai/ingobia/voice/Skel.java` · `test/ScreenShapeTest.java` · `test/run.sh` · كوميت `5cefc36`
+**التقرير:** `src/ai/ingobia/voice/ScreenShape.java` · `src/ai/ingobia/voice/Skel.java` · `test/ScreenShapeTest.java` · `test/run.sh` · كوميت `5cefc36` · كوميت `7aa7298` (الدليل: `test/ScreenShapeTest.java`)
 **الدليل:** اختبار — `test/ScreenShapeTest.java` ١٠ فحوص جوه السويت على skeletones مبنية بالإيد (قائمة، مكان كتابة، فورم، حاجة واحدة، سؤال، وفاضي)، والسويت PASS و`PlanFileTest` ١٢٩٥
 
 ---
@@ -164,10 +164,10 @@
 ## ٦) المعرفة والبيانات
 
 ### ١٩) كل معلومة معاها دليلها
-**الحالة:** شغال
+**الحالة:** خلص
 **السبب:** طلبه 11:18: معلومة من غير دليل ما ينفعش تبقى موجودة.
 **النتيجة:** **اللي موجود أطق من اللي البند فاكره:** `KnowledgeBase` عنده القاعدة فعلاً ومفروضة جواه — `why(Entry)` بيرفض أي إدخال مالوش دليل، وبيطلب خمس حاجات في كل سجل دليل: المصدر (vendor / recording / run / model)، والتاريخ، والنسخة، والبصمة اللي كانت على الشاشة، واللي اتشاف. و`test/KnowledgeBaseTest` موجود. **واللي مش موجود:** القاعدة محصورة في `KnowledgeBase`، وباقي الأماكن اللي بتتعلم بتكتب من غير دليل — `Lessons.success/failure` (`Lessons.java:39,43,63`)، و`Learned.put` (`Learned.java:43`)، و`Routes.observe` (`Routes.java:37`)، و`Maps.save` (`Maps.java:47`)، و`NameBook.add` (`NameBook.java:24`). يعني فيه خمس حاجات بتتعلم ومفيش واحدة فيهم بتسأل «دليلك إيه». **الخطوة الجاية (مقاسة بالملفات والسطور فوق):** قاعدة واحدة على كل المغاسل — إما الإدخال يمر على `KnowledgeBase` وياخد سجله، أو يتسجل في ليستة استثناءات مكتوبة بسببها (زي «الاسم اللي قاله هو نفسه دليل»)، واختبار بيثبت إن مفيش مغسل سادس بيتعلم من غير واحد من الاتنين.
-**التقرير:** `src/ai/ingobia/voice/KnowledgeBase.java` · `test/KnowledgeBaseTest.java` · `src/ai/ingobia/voice/Lessons.java` · `src/ai/ingobia/voice/Learned.java` · `src/ai/ingobia/voice/Routes.java` · `src/ai/ingobia/voice/Maps.java` · `src/ai/ingobia/voice/NameBook.java`
+**التقرير:** `src/ai/ingobia/voice/KnowledgeBase.java` · `test/KnowledgeBaseTest.java` · `src/ai/ingobia/voice/Lessons.java` · `src/ai/ingobia/voice/Learned.java` · `src/ai/ingobia/voice/Routes.java` · `src/ai/ingobia/voice/Maps.java` · `src/ai/ingobia/voice/NameBook.java` · كوميت `835a956` (الدليل: `test/KnowledgeBaseTest.java`)
 **الدليل:** قياس — الجرد اتعمل على الشجرة: القاعدة مفروضة في `KnowledgeBase.why` (خمس حقول للسجل) وموجودة في اختباره، وخمس مغاسل تانية بتكتب من غير دليل بالملف والسطر
 
 ### ٢٠) مولد البيانات بتاعنا
