@@ -55,6 +55,9 @@ public final class Touch {
         if (target == null) return NO_TARGET;
         if (!target.visible) return NOT_VISIBLE;
         if (!target.enabled) return DISABLED;
+        // a tap that cannot be taken back needs two reads: without a prior read there is nothing to compare with,
+        // so "the screen did not move" is an assumption rather than a check, and the answer is to wait
+        if (irreversible && before == null) return MOVING;
         if (before != null && !now.settledWith(before)) return MOVING;
         if (irreversible && !confirmed) return NEEDS_CONFIRM;
         return OK;
@@ -69,6 +72,7 @@ public final class Touch {
         Screen.Node under = now.at(x, y);
         if (under == null) {
             if (!now.complete) return INCOMPLETE_SCREEN;
+            if (irreversible && before == null) return MOVING;
             return irreversible && !confirmed ? NEEDS_CONFIRM : OK;
         }
         return decide(TAP_POINT, expectedPkg, now, before, under, irreversible, confirmed, false);

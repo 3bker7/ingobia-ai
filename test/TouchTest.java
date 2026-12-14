@@ -59,6 +59,15 @@ public class TouchTest {
                 Touch.decide(Touch.TAP, "com.whatsapp", moving, s2, send, true, true, false) == Touch.MOVING);
         ok("and it says it will wait for it to settle", Touch.said(Touch.MOVING).indexOf("تتحرك") >= 0);
 
+        // the review's finding: with no prior read there is nothing to compare, and an irreversible tap must wait
+        // rather than assume the screen stood still (docs/TECH-AUDIT.md, finding 16)
+        ok("an irreversible tap with no prior read waits instead of assuming",
+                Touch.decide(Touch.TAP, "com.whatsapp", s2, null, send, true, true, false) == Touch.MOVING);
+        ok("a reversible one with no prior read is allowed",
+                Touch.decide(Touch.TAP, "com.whatsapp", s2, null, send, false, true, false) == Touch.OK);
+        ok("a point tap with no prior read and nothing under it waits",
+                Touch.decidePoint("com.whatsapp", s2, null, 5, 5, true, true, false) == Touch.MOVING);
+
         ok("an unconfirmed irreversible tap is refused",
                 Touch.decide(Touch.TAP, "com.whatsapp", s1, s2, send, true, false, false) == Touch.NEEDS_CONFIRM);
         ok("a general tap counts as irreversible by default", Touch.irreversible(Touch.TAP)
