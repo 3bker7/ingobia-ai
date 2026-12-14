@@ -1,6 +1,6 @@
 # PLAN — كل اللي اتفقنا عليه، في مكان واحد
 
-آخر تحديث: 12 ديسمبر 2026.
+آخر تحديث: 14 ديسمبر 2026.
 
 **إزاي تقرا الملف:** كل بند له رقم ثابت، وجواه أربع حاجات: **الحالة**، و**السبب** (البند ده موجود ليه وإيه
 المشكلة اللي بيحلها)، و**النتيجة** (طلع إيه: الاختبار اللي بيثبته، والقياس، واللي لسه مش متأكد)، و**التقرير**
@@ -1210,3 +1210,10 @@
 **وفرع `PACK_DEVICE` كان أسوأ حاجة في البند كله، وده اللي بيستاهل وقفة:** البرنامج كان بيقول لراجل على تليفون هو مش قادر يسمع منه «تليفونك بيعرف يسمع عربي من غير نت». الراجل ده هيصدّق الجملة، ولما البرنامج يقول له «محتاج حزمة» أو مايسمعوش هيقول إن البرنامج باظ — مش إن الرسالة كانت غلط. وده أخطر نوع عيب في البرنامج ده: مش إنه بيسكت، إنه بيطمّن على حاجة مش موجودة. عشان كده الفرع اتشال مش اتصلح: مفيش حاجة تتصلح في وعد مش متسند على كود، والكود اللي كان هيسنده (`buildRecogniser`) مكانش بيتنادى أصلًا.
 **التقرير:** `src/ai/ingobia/voice/VoiceEngine.java` · `src/ai/ingobia/voice/CallerAnnouncer.java` · `src/ai/ingobia/voice/Apps.java` · `src/ai/ingobia/voice/Crash.java` · `src/ai/ingobia/voice/Diagnostics.java` · `src/ai/ingobia/voice/ExecutionRecord.java` · `src/ai/ingobia/voice/Later.java` · `src/ai/ingobia/voice/Media.java` · `src/ai/ingobia/voice/Profile.java` · `src/ai/ingobia/voice/Providers.java` · `src/ai/ingobia/voice/Records.java` · `src/ai/ingobia/voice/Registry.java` · `src/ai/ingobia/voice/RouteSession.java` · `src/ai/ingobia/voice/RuntimeDictionary.java` · `src/ai/ingobia/voice/ScreenCheck.java` · `src/ai/ingobia/voice/Utilities.java` · `src/ai/ingobia/voice/VoskEngine.java` · `src/ai/ingobia/voice/Launcher.java` · `src/ai/ingobia/voice/Calc.java` · `src/ai/ingobia/voice/IntentModel.java` · `docs/code-review-dead-methods.txt` · كوميت `a0ae37a` · كوميت `b6182b9` (عظام محرك التليفون وسطر السجل) · كوميت `4d158b0` (الدليل: `test/SpeechTest.java`)
 **الدليل:** اختبار — السويت كاملة PASS بعد كل دفعة مسح، و`test/PlanFileTest.java` بيقفل البند، والمشروع بيتجمّع بعد كل دفعة (`./build.sh --no-native` exit 0)
+
+### ١٢٦) إنجوبيا تتصفح بنفسها: تقرا الشاشة، تختار، تضغط، وتتأكد
+**الحالة:** شغال
+**السبب:** طلبه 18:04: إنجوبيا تفهم أكتر وتتعلم بسرعة وتوصل الحاجات لبعض، لدرجة إنها تتصفح النت بنفسها وتعمل حساب وتنشر وتعلّق، وتفهم ليه تستخدم الحاجة دي مش التانية حتى لو الموقف مش شبه اللي اتعلمته. ومش بمفتاح API ولا موديل بره: المفتاح هو اللي بيتشال (كلامه 18:37).
+**النتيجة:** اللي بيشتغل دلوقتي ومتثبت باختبارات: قراءة الشاشة كنص من وصفها (من غير أي تصوير)، وقرار الخطوة الواحدة برفض أي عنصر مش على الشاشة أو خطر، ونوع «لينك تنقّل» جوه البوابة للمتصفح بس (ومعاه كل كلمات التدفّق زي «متابعة» و«استمرار» بقت تأكيد لوحدها)، والصفحة مبتتحسبش صفحة غير لما العنوان والشاشة يتغيّروا، والادعاء محتاج مصدره من نص الصفحة. وفهم بالمعنى مش بالكلمات: علاقة بين كلمتين بتتعلّم من الصفحات نفسها بعدد مشاهدات، تحت مشاهدتين مفيش قرار، والعلاقة بترتّب بس وعمرها ما بتأذن بضغطة، والتأكيد بس لما خطوة تنجح على تليفونه (مش المحاكي). وقارئ الصور المحلي اشتغل من غير مفتاح بعد تحضير الصورة (تكبير وتباين): خمس جمل من خمسة في صورة حقيقية بعد ما كان العنوان بيضيع. **اللي لسه:** أول لفة على ويكيبيديا على جهاز، والتقرير لازم يقول العدد اللي اختارت عليه، أو الجملة اللي وقفت عندها.
+**التقرير:** كوميتات `4e80af1` · `30b487c` · `6210764` · `92b2587` · `63ae0f1` · `559ffbd` · `1eb74d0` · `d0f084c` · `0162f57` · `e31d522` · `src/ai/ingobia/voice/Browser.java` · `Walker.java` · `Browsing.java` · `Links.java` · `LinkStore.java` · `Prep.java` · `.github/workflows/browse-run.yml`
+**الدليل:** اختبار — `test/WalkerTest.java` · `test/LinksTest.java` · `test/LinkStoreTest.java` · `test/BrowsingTest.java` · `test/PrepTest.java` · `test/NavLinkTest.java` · `test/DangerWordsTest.java`
