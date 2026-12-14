@@ -91,6 +91,18 @@ public class Home extends Activity implements VoiceEngine.Listener {
         }, "ingobia-measure").start();
     }
 
+    /**
+     * The measurement is asked for from adb, and adb usually arrives while Home is already in front: without this,
+     * the intent went to a running activity, measureIfAsked was never called, and every device run produced an
+     * empty measure.txt and an empty safelog.txt while the job still said it had taken the measurement. A number
+     * that is never taken looks exactly like a number that could not be taken, which is how row 48 stayed open.
+     */
+    @Override protected void onNewIntent(android.content.Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        try { measureIfAsked(); } catch (Throwable ignored) { }
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         live = this;

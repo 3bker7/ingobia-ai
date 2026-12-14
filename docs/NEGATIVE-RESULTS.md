@@ -73,6 +73,14 @@ most likely to be repeated.
    suite. This is the worst of the four, because every row closed on the strength of those words. Found by a new test
    that failed while the suite said PASS in the same output. Fixed by moving all 156 run lines before the verdict.
 
+5. **A measurement the app was never asked for.** Every device run that asked for a measurement with
+   `am start --es measure ...` produced an empty `measure.txt`, and the later safelog capture produced an empty
+   `safelog.txt`, while the job printed the file and moved on. The cause was not the instrument: Home is already in
+   front when adb starts it, so the intent arrives at `onNewIntent`, and only `onCreate` called `measureIfAsked`.
+   A number that was never taken is indistinguishable from a number that could not be taken, and that is exactly the
+   reading row 48 was closed on. Fixed by asking for the measurement from both entry points, and by
+   `test/MeasureWiringTest` which fails if either path stops calling it.
+
 The rule that comes out of it: an instrument has to be able to fail loudly, and the thing it measures has to be the
 thing that ships. A test that loads its own fixture, a probe built from a stale tree, a screenshot taken at the wrong
 moment, and a verdict printed too early are all the same failure - the reading looked clean.
