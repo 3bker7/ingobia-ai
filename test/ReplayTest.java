@@ -81,10 +81,13 @@ public class ReplayTest {
         String v1 = Browsing.verdict(store, c1, 0, t1.byWords, t1.step.said);
         t(v1.contains("تشابه كلام"), "the sentence says it is a word match and does not claim a count: " + v1);
 
-        // 2. the same page, a request that shares no word with any link: it must stop, not guess
+        // 2. the same page, a request whose words are not on any link as written: «بيتعلم» has to reach «تعلم»
         Browsing.Turn t2 = step("عايز أفهم إزاي المكن بيتعلم", store);
-        t(chosenOf(t2) == null, "a request that shares no word stops: " + t2.step.said);
-        t(t2.step.said.contains("مفيش حاجة"), "and says what it was looking for");
+        String c2 = chosenOf(t2);
+        t("تعلم الآلة".equals(c2), "«بيتعلم» reaches «تعلم»: " + c2);
+        t(t2.stemA.length() > 0, "and the match was on the shared root: «" + t2.stemA + "» ~ «" + t2.stemB + "»");
+        String v2 = Browsing.verdict(store, c2, 0, t2.byWords, t2.stemA, t2.stemB, t2.step.said);
+        t(v2.contains("نفس الجذر"), "the sentence says it was a root, not a relation: " + v2);
 
         // 3. a second real page, and the same request again: the store is heavier, the answer is what it is
         int before = store.links().size();

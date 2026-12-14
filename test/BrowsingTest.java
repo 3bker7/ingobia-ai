@@ -46,7 +46,10 @@ public class BrowsingTest {
         t(!t1.step.go, "one page is not enough to choose: " + t1.said);
 
         // a second page: now it may choose, and the reason carries the count
-        Browsing.Turn t2 = Browsing.step("تعلم الآلة", Arrays.asList("الذكاء الاصطناعي"),
+        // the second page is a different page, so the link «تعلم الآلة» is a way forward and not a self-link.
+        // The first version of this test titled it «تعلم الآلة», which made the wanted link the page's own title -
+        // and the self-link filter, added after the replay, rightly dropped it. The test was wrong, not the filter.
+        Browsing.Turn t2 = Browsing.step("الشبكات العصبية", Arrays.asList("الذكاء الاصطناعي"),
                 "تعلم الآلة جزء من الذكاء الاصطناعي ويستخدم البيانات", page,
                 "اقرا عن الذكاء الاصطناعي", chrome, store);
         t(t2.step.go, "two pages make it heavy enough: " + t2.said);

@@ -25,11 +25,16 @@ public final class Browsing {
         public final String said;
         /** Whether the choice was made on the words the control shares with the request, not on a relation. */
         public final boolean byWords;
-        Turn(Walker.Out step, boolean learned, String said, boolean byWords) {
+        /** The goal's word and the page's word when the match was a shared root, empty otherwise. */
+        public final String stemA;
+        public final String stemB;
+        Turn(Walker.Out step, boolean learned, String said, boolean byWords, String stemA, String stemB) {
             this.step = step;
             this.learned = learned;
             this.said = said == null ? "" : said;
             this.byWords = byWords;
+            this.stemA = stemA == null ? "" : stemA;
+            this.stemB = stemB == null ? "" : stemB;
         }
     }
 
@@ -51,10 +56,52 @@ public final class Browsing {
             learned = store.learn(title, headings, pageText);
         }
         Links links = store == null ? null : store.links();
-        Walker.Out out = Walker.next(goal, nodes, pkg, links);
+        // the page's own self-link goes nowhere: on the real article, «اقرا عن الذكاء الاصطناعي» chose «الذكاء
+        // الاصطناعي», which is the page it was standing on. A control whose words are the page's own title is the
+        // page talking about itself, not a way forward.
+        List<SafetyGate.Node> forward = withoutSelfLink(nodes, title);
+        Walker.Out out = Walker.next(goal, forward, pkg, links);
         boolean byWords = out.go && out.step != null && out.step.plan != null
                 && Walker.share(Walker.norm(goal), Walker.norm(out.step.plan.element)) > 0;
-        return new Turn(out, learned, out.said, byWords);
+        String stemA = "", stemB = "";
+        if (byWords && out.step != null && out.step.plan != null) {
+            String have = Walker.norm(out.step.plan.element);
+            String[] parts = Walker.norm(goal).split(" ");
+            for (int i = 0; i < parts.length; i++) {
+                String w = parts[i];
+                if (w.length() < 3 || Walker.isInstruction(w)) continue;
+                if (have.contains(w)) continue;              // the same word written the same way
+                String st = Links.stem(w);
+                if (st.length() >= 3 && have.contains(st)) { stemA = w; stemB = st; break; }
+            }
+            if (stemA.length() > 0) {
+                try { android.util.Log.i("INGOBIA_BROWSE", "stem match: «" + stemA + "» ~ «" + stemB + "»"); }
+                catch (Throwable ignored) { }
+            }
+        }
+        return new Turn(out, learned, out.said, byWords, stemA, stemB);
+    }
+
+    /** The first content word of a request, for the log only. */
+    static String firstWord(String normalised) {
+        if (normalised == null) return "";
+        String[] p = normalised.split(" ");
+        for (int i = 0; i < p.length; i++) if (p[i].length() >= 3) return p[i];
+        return "";
+    }
+
+    /** The screen without the page's own self-link: the same page again is not a step forward. */
+    static List<SafetyGate.Node> withoutSelfLink(List<SafetyGate.Node> nodes, String title) {
+        List<SafetyGate.Node> out = new java.util.ArrayList<SafetyGate.Node>();
+        if (nodes == null) return out;
+        String page = Walker.norm(title);
+        for (int i = 0; i < nodes.size(); i++) {
+            SafetyGate.Node n = nodes.get(i);
+            if (n == null) continue;
+            if (page.length() > 0 && n.clickable && Walker.norm(n.label).equals(page)) continue;
+            out.add(n);
+        }
+        return out;
     }
 
     /**
@@ -69,12 +116,22 @@ public final class Browsing {
     }
 
     public static String verdict(LinkStore store, String chosen, int count, boolean byWords, String stoppedSaid) {
+        return verdict(store, chosen, count, byWords, "", "", stoppedSaid);
+    }
+
+    public static String verdict(LinkStore store, String chosen, int count, boolean byWords,
+                                 String stemA, String stemB, String stoppedSaid) {
         if (store == null || store.links().size() == 0) {
             return "اللفة اشتغلت بس مافيش ولا علاقة اتعلمت — ده مش نجاح";
         }
         if (chosen == null || chosen.trim().length() == 0) {
             return stoppedSaid == null || stoppedSaid.trim().length() == 0
                     ? "وقفت ومش عارف أوصّل الطلب بحاجة على الشاشة" : stoppedSaid.trim();
+        }
+        if (byWords && stemA.length() > 0) {
+            // the two words are the same word wearing different letters: said plainly, because «فهمت» cannot be
+            // checked and this can
+            return "اخترت «" + chosen + "» لأن «" + stemA + "» و«" + stemB + "» نفس الجذر — ده تشابه كلام، مش علاقة بعدد";
         }
         if (byWords) {
             // chosen because its own name carries a word of the request: that is a word match, and calling it a

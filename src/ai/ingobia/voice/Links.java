@@ -61,7 +61,8 @@ public final class Links {
      * <p>They are not weighted. A weight would let one page count as two, and one page must never be evidence.
      */
     public void learn(String title, List<String> headings, String body) {
-        List<String> terms = new ArrayList<String>();
+        List<String> raw = new ArrayList<String>();
+        List<String> terms = raw;
         addAll(terms, terms(title));
         if (headings != null) {
             for (int i = 0; i < headings.size(); i++) addAll(terms, terms(headings.get(i)));
@@ -69,9 +70,12 @@ public final class Links {
         int bodyRoom = Math.max(0, PER_PAGE - terms.size());
         List<String> rest = terms(body);
         for (int i = 0; i < rest.size() && i < bodyRoom; i++) addAll(terms, rest.subList(i, i + 1));
-        for (int i = 0; i < terms.size(); i++) {
-            for (int j = i + 1; j < terms.size(); j++) {
-                add(suggested, key(terms.get(i), terms.get(j)), 1);
+        // each term is paired as written and without its prefixes: «بيتعلم» has to be able to meet «تعلم»
+        List<String> all = new ArrayList<String>();
+        for (int i = 0; i < terms.size(); i++) addAll(all, forms(terms.get(i)));
+        for (int i = 0; i < all.size(); i++) {
+            for (int j = i + 1; j < all.size(); j++) {
+                add(suggested, key(all.get(i), all.get(j)), 1);
             }
         }
     }
@@ -174,16 +178,49 @@ public final class Links {
      * average of many weak ones.
      */
     public int relate(String request, String candidate) {
+        return match(request, candidate).count;
+    }
+
+    /** How two things were related, and on which words: the sentence a choice is explained with needs both. */
+    public static final class Match {
+        public final int count;
+        public final String a;
+        public final String b;
+        /** True when the two words met through their stem and not as the same word written the same way. */
+        public final boolean stemmed;
+        Match(int count, String a, String b, boolean stemmed) {
+            this.count = count;
+            this.a = a == null ? "" : a;
+            this.b = b == null ? "" : b;
+            this.stemmed = stemmed;
+        }
+    }
+
+    /** The heaviest pair of words between two things said, and how they met. */
+    public Match match(String request, String candidate) {
         List<String> want = terms(request);
         List<String> have = terms(candidate);
         int best = 0;
+        String ba = "", bb = "";
+        boolean stemmed = false;
         for (int i = 0; i < want.size(); i++) {
             for (int j = 0; j < have.size(); j++) {
                 int c = count(want.get(i), have.get(j));
-                if (c > best) best = c;
+                if (c > best) {
+                    best = c;
+                    ba = want.get(i);
+                    bb = have.get(j);
+                    // met as different words that share a root: «بيتعلم» reaching «تعلم»
+                    stemmed = !ba.equals(bb) && stem(ba).equals(stem(bb));
+                }
             }
         }
-        return best;
+        return new Match(best, ba, bb, stemmed);
+    }
+
+    /** The sentence a stem match is spoken with: the two words, that they share a root, and the count. */
+    public static String saysStem(String a, String b, int n) {
+        return "«" + a + "» و«" + b + "» نفس الجذر، وشفتهم مع بعض في " + n + " صفحة";
     }
 
     /** The sentence a relation is spoken with: the count, never the claim alone. */
@@ -244,6 +281,36 @@ public final class Links {
         return NameSlot.norm(Normalize.of(s)).toLowerCase(java.util.Locale.ROOT).trim();
     }
 
+    /** Prefixes that a word wears without changing what it means: «بيتعلم» and «تعلم» are one word. */
+    static final char[] PREFIX = {'ب', 'ي', 'ت', 'ن', 'م', 'ا', 'و', 'ف', 'ل'};
+
+    /**
+     * The word without the prefixes it wears.
+     *
+     * <p>This exists because a replay on two real Arabic pages showed the wall: the request said «بيتعلم» and the
+     * page said «تعلم», the store saw two different words, and 1301 relations could not connect them. Arabic puts
+     * letters in front of a word; a store that cannot take them off only knows the words it happened to read.
+     *
+     * <p>Deliberately shallow: «ال», then up to two of ب ي ت ن م ا و ف ل while at least three letters remain. A real
+     * stemmer would do more and could not be explained to him; this can.
+     */
+    static String stem(String w) {
+        if (w == null) return "";
+        String s = w;
+        if (s.length() > 5 && s.startsWith("ال")) s = s.substring(2);
+        for (int round = 0; round < 2; round++) {
+            // only strip while four letters would remain: «بيتعلم» loses ب then ي and lands on «تعلم», and «تعلم»
+            // keeps its ت - a stem that took it would make «تعلم» and «علم» the same word, which they are not
+            if (s.length() < 5) break;
+            char c = s.charAt(0);
+            boolean strip = false;
+            for (int i = 0; i < PREFIX.length; i++) if (PREFIX[i] == c) strip = true;
+            if (!strip) break;
+            s = s.substring(1);
+        }
+        return s;
+    }
+
     /** A pair has one key whichever way round it is written, or the same sighting would count twice. */
     static String key(String a, String b) {
         String x = norm(a);
@@ -253,6 +320,16 @@ public final class Links {
 
     static void addAll(List<String> into, List<String> more) {
         for (int i = 0; i < more.size(); i++) if (!into.contains(more.get(i))) into.add(more.get(i));
+    }
+
+    /** Both the word as written and the word without its prefixes, so either form can find the other. */
+    static List<String> forms(String w) {
+        List<String> out = new ArrayList<String>();
+        if (w == null || w.length() == 0) return out;
+        out.add(w);
+        String s = stem(w);
+        if (s.length() >= 3 && !s.equals(w)) out.add(s);
+        return out;
     }
 
     static void add(Map<String, Integer> map, String k, int n) {

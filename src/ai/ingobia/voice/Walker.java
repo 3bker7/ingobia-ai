@@ -80,6 +80,26 @@ public final class Walker {
             if (score > bestScore) { best = n; bestScore = score; }
         }
         if (best != null) {
+            // overlap is the weaker evidence: a control whose words overlap the request loses to one the pages
+            // actually relate, because a word in common is a guess and a count is a record
+            if (links != null) {
+                SafetyGate.Node related = null;
+                int relatedCount = 0;
+                for (int i = 0; i < nodes.size(); i++) {
+                    SafetyGate.Node n = nodes.get(i);
+                    if (n == null || !n.visible || !n.clickable || n.editable) continue;
+                    if (SafetyGate.risk(n, pkg) != SafetyGate.R1) continue;
+                    int c = links.relate(goal, n.label + " " + n.desc);
+                    if (c >= Links.MIN && c > relatedCount) { related = n; relatedCount = c; }
+                }
+                if (related != null && links.relate(goal, best.label) < Links.MIN) {
+                    Links.Match m = links.match(goal, related.label);
+                    String why = m.stemmed ? Links.saysStem(m.a, m.b, m.count)
+                            : Links.says(goal.trim(), related.label, relatedCount);
+                    StepPlan.Out out = StepPlan.press(related.label, why, nodes, pkg);
+                    if (out.ok) return new Out(out, out.said, true);
+                }
+            }
             StepPlan.Out out = StepPlan.press(best.label, "الكلام اللي عليه هو اللي طالبته: " + goal.trim(), nodes, pkg);
             if (!out.ok) return stop(out.said);
             return new Out(out, out.said, true);
@@ -97,8 +117,10 @@ public final class Walker {
                 if (c >= Links.MIN && c > relatedCount) { related = n; relatedCount = c; }
             }
             if (related != null) {
-                StepPlan.Out out = StepPlan.press(related.label,
-                        Links.says(goal.trim(), related.label, relatedCount), nodes, pkg);
+                Links.Match m = links.match(goal, related.label);
+                String why = m.stemmed ? Links.saysStem(m.a, m.b, m.count)
+                        : Links.says(goal.trim(), related.label, relatedCount);
+                StepPlan.Out out = StepPlan.press(related.label, why, nodes, pkg);
                 if (out.ok) return new Out(out, out.said, true);
             }
         }
@@ -128,7 +150,11 @@ public final class Walker {
         for (int i = 0; i < parts.length; i++) {
             String w = parts[i];
             if (w.length() < 2 || isInstruction(w)) continue;
-            if (have.contains(w)) score++;
+            if (have.contains(w)) { score++; continue; }
+            // the same word wearing a prefix is the same word: «بيتعلم» has to find «تعلم». A stem match is a word
+            // match, not a relation - it says the two are the same word, not that the pages saw them together.
+            String stem = Links.stem(w);
+            if (stem.length() >= 3 && have.contains(stem)) score++;
         }
         return score;
     }
