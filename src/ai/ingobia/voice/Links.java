@@ -108,6 +108,14 @@ public final class Links {
         return best;
     }
 
+    /** How many relations the store holds at all. Zero is a fact worth saying out loud, not a quiet nothing. */
+    public int size() {
+        int n = 0;
+        for (Map.Entry<String, Integer> e : suggested.entrySet()) if (e.getValue() != null && e.getValue() > 0) n++;
+        for (Map.Entry<String, Integer> e : confirmed.entrySet()) if (e.getValue() != null && e.getValue() > 0) n++;
+        return n;
+    }
+
     /** How many of those sightings were confirmed on his phone. */
     public int confirmedCount(String a, String b) {
         List<String> x = terms(a);

@@ -73,6 +73,18 @@ public class BrowsingTest {
         t(!t3.learned, "with no store, nothing is learned");
         t(t3.step.go, "and it still moves on the words the page shares with the request");
 
+        // what a run is worth: a loop that runs and learns nothing is not a success
+        LinkStore cold2 = new LinkStore(new File(dir, "cold.tsv"));
+        t(Browsing.verdict(cold2, null, 0, "").contains("مش نجاح"),
+                "a run that learned nothing says so: " + Browsing.verdict(cold2, null, 0, ""));
+        t(Browsing.verdict(store, "تعلم الآلة", 2, "").contains("2"),
+                "a choice is reported with the count behind it: " + Browsing.verdict(store, "تعلم الآلة", 2, ""));
+        t(Browsing.verdict(store, "تعلم الآلة", 1, "").contains("قليل"),
+                "one sighting is reported as too little, not as a decision");
+        t(Browsing.verdict(store, null, 0, "مفيش حاجة على الشاشة بتودّي لـ«الفيزياء»")
+                        .equals("مفيش حاجة على الشاشة بتودّي لـ«الفيزياء»"),
+                "a stop is reported in its own words");
+
         System.out.println(bad == 0 ? "PASS BrowsingTest" : "FAIL BrowsingTest: " + bad);
         if (bad != 0) System.exit(1);
     }

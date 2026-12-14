@@ -53,6 +53,27 @@ public final class Browsing {
     }
 
     /**
+     * What a run is worth, in one sentence.
+     *
+     * <p>A loop that runs and learns nothing is not a success, and it must not be reported as one: if the store
+     * came out of the run with no relations at all, that is the sentence, whatever the run looked like from the
+     * outside. A choice is reported with the count behind it, and a stop is reported with its own words.
+     */
+    public static String verdict(LinkStore store, String chosen, int count, String stoppedSaid) {
+        if (store == null || store.links().size() == 0) {
+            return "اللفة اشتغلت بس مافيش ولا علاقة اتعلمت — ده مش نجاح";
+        }
+        if (chosen == null || chosen.trim().length() == 0) {
+            return stoppedSaid == null || stoppedSaid.trim().length() == 0
+                    ? "وقفت ومش عارف أوصّل الطلب بحاجة على الشاشة" : stoppedSaid.trim();
+        }
+        if (count < Links.MIN) {
+            return "شفت «" + chosen + "» في " + count + " صفحة بس — قليل أوي عشان أختاره، مش هدّعي إنه دليل";
+        }
+        return "اخترت «" + chosen + "» لأني شفتهم مع بعض في " + count + " صفحة";
+    }
+
+    /**
      * The step was executed: record whether it actually worked.
      *
      * <p>Only a proved step confirms the relation it was chosen on. An unproved one is not a failure of the app, it
