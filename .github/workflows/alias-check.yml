@@ -54,11 +54,13 @@ jobs:
             adb logcat -c
             adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ai.ingobia.voice/.ElderIcon
             sleep 6
-            resumed=$(adb shell dumpsys activity activities | grep -m1 -E 'ResumedActivity')
-            echo "INGOBIA_ALIAS: $resumed"
+            # dumpsys prints no ResumedActivity line on API 28, so the first version of this step read an empty
+            # string and called a working app broken. The logcat line is the answer: "Displayed <activity>".
+            displayed=$(adb logcat -d | grep -E 'Displayed ai.ingobia.voice' | tail -1)
+            echo "INGOBIA_ALIAS: $displayed"
             adb logcat -d | grep -E 'Displayed ai.ingobia.voice' | tail -5
             adb shell dumpsys activity activities | grep -E 'ai.ingobia.voice' | head -8
-            echo "$resumed" | grep -q 'ai.ingobia.voice' || { echo 'FAILED: the icon does not open the app'; exit 1; }
+            echo "$displayed" | grep -q 'Displayed ai.ingobia.voice' || { echo 'FAILED: the icon does not open the app'; exit 1; }
 
       - uses: actions/upload-artifact@v4
         if: always()

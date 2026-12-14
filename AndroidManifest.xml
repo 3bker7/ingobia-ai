@@ -42,14 +42,16 @@
         <!-- The elder screen: one big button, one line, three screens.
              14 December: the two extras that let any app draw its own words inside the app's own confirm and
              result shape are gone, and that is the real fix. The export stays open for 5.56 because the icon
-             has to open the app and the emulator died three times before it could answer whether an exported
-             alias can start a closed activity. ElderDoor is built and tested and waits for 5.57, when a device
-             has proved the icon opens through it. The trade is written down: a screen another app can open is
+             has to open the app, and a device has now answered the question the emulator kept dying before:
+             the alias-check run on the door shape logged "Displayed ai.ingobia.voice/.ElderActivity" after the
+             launcher intent went to ElderIcon, so the alias does start a closed target through the door.
+             5.57 ships this shape: the screen is closed, the door is the only way in, and the door reads
+             nothing and draws nothing. The trade is written down: a screen another app can open is
              bad, an app that will not open from his icon is worse. -->
         <activity
             android:name=".ElderActivity"
             android:label="إنجوبيا"
-            android:exported="true" />
+            android:exported="false" />
         <!-- the icon's door: exported, bare, reads nothing, draws nothing, starts the elder screen and goes.
              It exists so the icon opens the app whether or not an exported alias can start a closed activity. -->
         <activity
@@ -59,7 +61,7 @@
             android:theme="@android:style/Theme.NoDisplay" />
         <activity-alias
             android:name=".ElderIcon"
-            android:targetActivity=".ElderActivity"
+            android:targetActivity=".ElderDoor"
             android:label="إنجوبيا بسيطة"
             android:exported="true">
             <intent-filter>
