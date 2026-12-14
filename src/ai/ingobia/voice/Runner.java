@@ -422,10 +422,21 @@ public final class Runner {
         }
         LinkStore store = new LinkStore(new java.io.File(ctx.getFilesDir(), "links.tsv"));
         BrainLog brain = new BrainLog(new java.io.File(ctx.getFilesDir(), "brain.jsonl"));
-        String verdict = Browser.run(svc, goal.trim(), store, brain);
-        sink.say(verdict);
-        sink.log(verdict);
-        Speak.say(ctx, verdict);
+        // deep search: search, open a result, read it, go one level further, and answer from what was read - the
+        // answer always carries the pages it came from, and an empty read is a sentence, not a guess
+        String answer = Browser.deep(svc, goal.trim(), store, brain, verCode(ctx));
+        sink.say(answer);
+        sink.log(answer);
+        Speak.say(ctx, answer);
+    }
+
+    /** The app's own version code, for the brain's record. Zero when it cannot be read. */
+    private static int verCode(Context ctx) {
+        try {
+            return ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionCode;
+        } catch (Throwable t) {
+            return 0;
+        }
     }
 
     private static void searchIn(Context ctx, String app, String query, Sink sink) {

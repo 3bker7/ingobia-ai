@@ -201,6 +201,68 @@ public final class Browser {
         return verdict;
     }
 
+    /**
+     * Deep search on the screen: the request, the search page, one result opened, the page read, one link further
+     * in when the first page said little, and an answer made of sentences that were actually on those pages.
+     *
+     * <p>Nothing here invents: {@link Deep#answer} refuses an empty list, and every sentence carries its page. The
+     * loop stops at {@link Deep#MAX_PAGES} pages because three pages that were read beat ten that were not.
+     */
+    public static String deep(AccessibilityService svc, String goal, LinkStore store, BrainLog brain, int ver) {
+        if (goal == null || goal.trim().length() == 0) return "مش عارف أدوّر على إيه";
+        String chain = "chain-" + System.currentTimeMillis();
+        java.util.List<Deep.Claim> claims = new java.util.ArrayList<Deep.Claim>();
+        String visited = "";
+        int step = 1;
+        for (int page = 0; page < Deep.MAX_PAGES; page++) {
+            Screen before = Live.read(svc, null);
+            if (before == null) break;
+            if (!browserPackage(before.pkg)) {
+                // a screen that is not a browser is not a page: reading the launcher and calling it one is the
+                // defect that made last night's run look like a success
+                return "المتصفح مافتحش — مش هقرا شاشة مش صفحة";
+            }
+            String title = titleGuess(nodes(before));
+            if (brain != null) {
+                brain.add(new BrainStep(chain, step++, System.currentTimeMillis(), before.pkg, before.signature())
+                        .read(PageText.of(nodes(before))).his(goal).version(ver)
+                        .outcome(BrainStep.CONFIRMED, before.signature()));
+            }
+            String text = PageText.of(nodes(before));
+            java.util.List<Deep.Claim> here = Deep.claims(text, title, goal);
+            claims.addAll(here);
+            if (claims.size() >= Deep.MAX_CLAIMS) break;
+            if (title.equals(visited)) break;          // the same page twice is not a deeper read
+            visited = title;
+            // one level further in: the link on this page closest to the request
+            Browsing.Turn t = Browsing.step(title, null, text, nodes(before), goal, before.pkg, store);
+            if (!t.step.go || t.step.step == null) break;
+            Screen.Node target = find(before, t.step.step.plan.element);
+            if (target == null) break;
+            Live.click(svc, target);
+            sleep(SETTLE_MS);
+            if (brain != null) {
+                brain.add(new BrainStep(chain, step++, System.currentTimeMillis(), before.pkg, before.signature())
+                        .chose(t.step.step.plan.element, t.step.step.plan.why).his(goal).version(ver));
+            }
+        }
+        String answer = Deep.answer(claims);
+        if (brain != null) {
+            brain.add(new BrainStep(chain, step, System.currentTimeMillis(), "", "").his(goal)
+                    .outcome(claims.isEmpty() ? BrainStep.FAILED : BrainStep.CONFIRMED, "")
+                    .version(ver).read(answer));
+            brain.trim();
+        }
+        try { android.util.Log.i("INGOBIA_DEEP", "claims=" + claims.size() + " answer=" + answer); }
+        catch (Throwable ignored) { }
+        return answer;
+    }
+
+    /** Whether this package is one of the browsers the gate knows. */
+    static boolean browserPackage(String pkg) {
+        return SafetyGate.browserPackage(pkg);
+    }
+
     /** The screen as proof sees it: a fingerprint, and the control the step was about. */
     static StepProof.Shot shot(Screen sc, String label) {
         if (sc == null) return null;
