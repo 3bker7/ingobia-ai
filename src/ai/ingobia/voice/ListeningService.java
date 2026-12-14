@@ -61,10 +61,17 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     }
 
     private static void setKeep(Context c, boolean v) {
+        boolean ok = false;
         try {
-            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_KEEP, v).commit();
-        } catch (Throwable ignored) {
-            Diagnostics.add("settings", "الحفظ فشل", "", 0, "failed", ignored.getClass().getSimpleName());
+            ok = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_KEEP, v).commit();
+        } catch (Throwable t) {
+            Diagnostics.add("settings", "إعداد البقاء ماتحفظش", "", 0, "failed", t.getClass().getSimpleName());
+        }
+        // this is the switch that keeps it listening after the app is swiped away. If it did not save, the app
+        // stops when he swipes and he would blame the app, not a write that failed.
+        if (!ok) {
+            Diagnostics.add("settings", "إعداد البقاء ماتحفظش", "", 0, "failed", "commit");
+            Notice.result("إعداد «يفضل شغال» ماتحفظش — افتح البرنامج تاني وجرّب");
         }
     }
 
@@ -933,8 +940,17 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     .putString("task_failure", t.lastFailure)
                     .putLong("task_failure_at", t.lastFailureAt)
                     .commit();
-        } catch (Throwable ignored) {
-            Diagnostics.add("settings", "الحفظ فشل", "", 0, "failed", ignored.getClass().getSimpleName());
+        } catch (Throwable failed) {
+            Diagnostics.add("settings", "ذاكرة المهمة ماتحفظتش", "", 0, "failed", failed.getClass().getSimpleName());
+        }
+        // If the task did not reach the disk, «تاني» after a restart would resolve against the previous task's
+        // recipient - the wrong person, silently. The in-memory task is emptied instead, so it asks.
+        if (t.lastRecipient.length() > 0
+                && !t.lastRecipient.equals(getSharedPreferences("ingobia", MODE_PRIVATE).getString("task_recipient", ""))) {
+            t.lastRecipient = "";
+            t.lastNumber = "";
+            t.recipientAt = 0;
+            Notice.result("مش عارف أحفظ آخر مهمة — لو قلت «تاني» هسألك عن مين");
         }
     }
 
