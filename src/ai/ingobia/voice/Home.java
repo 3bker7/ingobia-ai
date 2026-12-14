@@ -74,10 +74,11 @@ public class Home extends Activity implements VoiceEngine.Listener {
             public void run() {
                 try { Thread.sleep(3000); } catch (InterruptedException ignored) { }
                 android.accessibilityservice.AccessibilityService svc = WhatsAppStatusService.instance();
-                Measure.apps(Home.this);
-                Measure.tree(svc, 15);
-                Measure.gesture(svc, 5);
-                Measure.tree(svc, 15);
+                MeasureMode plan = Measure.forMode(mode);
+                if (plan.apps) Measure.apps(Home.this);
+                if (plan.tree) Measure.tree(svc, 15);
+                if (plan.gesture) Measure.gesture(svc, 5);
+                if (plan.tree) Measure.tree(svc, 15);
                 android.util.Log.i(Measure.TAG, "done mode=" + mode);
             }
         }, "ingobia-measure").start();

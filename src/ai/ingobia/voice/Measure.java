@@ -141,6 +141,11 @@ public final class Measure {
         Log.i(TAG, "apps count=" + n + " took=" + (SystemClock.uptimeMillis() - t0) + "ms");
     }
 
+    /** Which numbers a requested mode asks for; the decision itself lives in MeasureMode so it can be tested. */
+    public static MeasureMode forMode(String mode) {
+        return MeasureMode.forMode(mode);
+    }
+
     static long pct(List<Long> xs, double p) {
         if (xs == null || xs.isEmpty()) return -1;
         List<Long> c = new ArrayList<Long>(xs);

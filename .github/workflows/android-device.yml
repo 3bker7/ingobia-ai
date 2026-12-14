@@ -158,6 +158,14 @@ jobs:
             adb shell pidof ai.ingobia.voice || { echo 'FAILED: the app process is not running'; exit 1; }
             # the tree-measurement run is not part of this job: it starves the emulator and it is a number,
             # not a gate on the screens existing
+            # the tap number plan row 48 waits on: the gesture alone, not the tree read that starves this
+            # emulator. the app decides from the mode which measurements run (MeasureMode), so this asks for
+            # the one it needs and the screens above are already captured
+            adb shell am start -n ai.ingobia.voice/.Home --es measure tap > /dev/null 2>&1 || true
+            sleep 12
+            adb logcat -d -s INGOBIA-MEASURE:I | tail -40 > measure.txt || true
+            echo '--- the tap number ---'
+            cat measure.txt
             adb shell dumpsys accessibility > a11y.txt
             adb shell dumpsys package ai.ingobia.voice > pkg.txt
             adb logcat -d > logcat.txt
