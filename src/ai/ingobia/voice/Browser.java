@@ -128,6 +128,8 @@ public final class Browser {
             // looking at a browser, and a package the caller hoped for would be a guess wearing a name
             Screen before = Live.read(svc, null);
             if (before == null) { stopped = "مش قادر أقرا الشاشة"; break; }
+            try { android.util.Log.i("INGOBIA_BROWSE", "page=" + before.pkg + " nodes=" + before.nodes.size()); }
+            catch (Throwable ignored) { }
             if (before.pkg != null && before.pkg.length() > 0) pkg = before.pkg;
             Browsing.Turn t = look(before, goal, pkg, store);
             if (!t.step.go || t.step.step == null) { stopped = t.step.said; break; }
@@ -145,6 +147,12 @@ public final class Browser {
         }
         String verdict = Browsing.verdict(store, chosen, count, stopped);
         SafeLog.add("BROWSE", "VERDICT", chosen == null ? "NONE" : "CHOSE");
+        // in the logcat too, not only in the app's own log: a run measured on a device has to be readable from the
+        // device's log, or the report depends on someone opening the app and copying it by hand
+        try {
+            android.util.Log.i("INGOBIA_BROWSE", "chosen=" + (chosen == null ? "-" : chosen)
+                    + " count=" + count + " verdict=" + verdict);
+        } catch (Throwable ignored) { }
         return verdict;
     }
 
