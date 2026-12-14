@@ -762,7 +762,7 @@
 **السبب:** المطابق القديم كان بيجمع النص والوصف في سطر واحد وبيطابق قبل ما يتأكد إن الحاجة تتضغط، فبيغلط في شاشات فيها نص متكرر.
 **النتيجة:** الخمس قواعد في `Match.java`، ومسار الخريطة (`AppMap.nodeFor`) فضل **مطابقة تسمية بالظبط** زي ما هو ومثبَّت بفحص. والقواعد **مابتختارش أبدًا**: `TapAsk` بيقرر — تسمية الخريطة موجودة → مفيش رأي والمسار القديم بيمشي؛ مفيش تسمية وواحد قريب → **سؤال** فيه الزر وid بتاعه؛ أكتر من واحد → سؤال بأنهي واحد؛ مفيش حاجة → مفيش ضغط. والوصل اتعمل: `tapLabel` لما الخريطة ماتلاقيش التسمية بتنادي `askAbout`، اللي بيبني المرشحين من الشجرة الحية ويسأل `TapAsk`، وبيفتح `ChooseTap` (شاشة أزرار كبيرة بكلامه) على الخيط الرئيسي، والمشي **بيستنى** جوابه بمدة محدودة (`ASK_WAIT_MS` ٤٥ ثانية)، والضغط بيحصل **بعد** ما يدوس هو وبعد بوابة `TapOnce`. **الشاشة نفسها مابتضغطش** — بتسجل اختياره وبس، والفحص بيتأكد من ده.
 **اللي لسه:** الشاشة ماتجربتش على تليفونه، و`ASK_WAIT_MS` رقم مختار مش مقاس — اتنين من دول بيتقفلوا على جهازه.
-**التقرير:** `src/ai/ingobia/voice/Match.java` · `src/ai/ingobia/voice/TapAsk.java` · `src/ai/ingobia/voice/ChooseTap.java` · `src/ai/ingobia/voice/WhatsAppStatusService.java` · `test/MatchTest.java` · `test/TapAskTest.java` — كوميت `SHA_PLACEHOLDER`
+**التقرير:** `src/ai/ingobia/voice/Match.java` · `src/ai/ingobia/voice/TapAsk.java` · `src/ai/ingobia/voice/ChooseTap.java` · `src/ai/ingobia/voice/WhatsAppStatusService.java` · `test/MatchTest.java` · `test/TapAskTest.java` — كوميت `8bfc7e4`
 **الدليل:** اختبار — `test/MatchTest.java` ١٥ و`test/TapAskTest.java` ١٦: القواعد بتقترح ومابتضغطش، و`ChooseTap` مالهاش أي نداء ضغط، ومكان النداء مسمّى
 
 ### ١١٨) السويت كان بيعدّي وبعض الاختبارات بتشتغل بعد السطر الأخير
