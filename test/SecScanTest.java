@@ -57,12 +57,16 @@ public class SecScanTest {
         // can do and that the text he reads in Android settings says the same thing.
         ok("the accessibility config declares it can read the screen",
                 cfg.indexOf("canRetrieveWindowContent=\"true\"") >= 0);
-        // the gesture driver (Live) has no callers, so the permission behind it is gone until it is wired and
-        // its own two holes are fixed: no permission is declared for something nothing uses
-        ok("no gesture permission is declared while nothing uses it",
-                cfg.indexOf("canPerformGestures") < 0);
+        // the gesture permission is back because the four steps docs/SECURITY-AUDIT.md names are done: the driver
+        // has a real caller (a node that refuses ACTION_CLICK, tapped at its centre), Live.read and Live.tap both
+        // check the app in front, and the path sits behind the same RouteTap gate as the node taps
+        ok("the gesture permission is declared, and only because something uses it",
+                cfg.indexOf("canPerformGestures=\"true\"") >= 0);
         String live = read("src/ai/ingobia/voice/Live.java");
-        ok("the gesture code is still there, dormant", live.indexOf("static void tap(") > 0);
+        ok("the gesture code is still there", live.indexOf("static void tap(") > 0);
+        String service = read("src/ai/ingobia/voice/WhatsAppStatusService.java");
+        ok("and the driver has a caller: a node that will not click is tapped at its centre",
+                service.indexOf("tapPoint(expectedPkg") > 0);
         String desc = read("res/values/strings.xml");
         // the text says what the code does, not more: it reads WhatsApp's screen and acts there, and it reads
         // the screen in front only while it is learning a route

@@ -448,11 +448,41 @@ public class WhatsAppStatusService extends AccessibilityService {
                 return false;
             }
             boolean done = click(target);
+            if (!done) {
+                // the node would not take ACTION_CLICK. The only honest press left is a gesture at its centre, and it
+                // goes through the approval that just passed plus Live.tap's own check of the app in front, so a
+                // point tap cannot land anywhere the node tap could not
+                android.graphics.Rect r = new android.graphics.Rect();
+                try { target.getBoundsInScreen(r); } catch (Throwable ignored) { }
+                if (r.width() > 0 && r.height() > 0) {
+                    done = tapPoint(expectedPkg, r.centerX(), r.centerY());
+                    SafeLog.add("ROUTE", done ? "TAP_POINT" : "TAP_POINT_FAILED", g.id);
+                    Trail.add(this, done ? "ضغطة إيماءة على " + g.id : "الإيماءة مااتنفذتش على " + g.id);
+                }
+            }
             lastTapFailed = !done;
             SafeLog.add("ROUTE", done ? "TAPPED" : "TAP_FAILED", g.id);
             return done;
         } catch (Throwable ignored) { }
         return false;
+    }
+
+    /**
+     * A gesture at a point, waited for: true only when the system said the gesture completed.
+     *
+     * <p>The wait is bounded by the same timeout the gesture itself has, and silence is not agreement: a callback
+     * that never comes is a failed press, not a press that worked.
+     */
+    private boolean tapPoint(String expectedPkg, int x, int y) {
+        final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        final int[] result = new int[]{Touch.REFUSED};
+        try {
+            Live.tap(this, expectedPkg, x, y, new Live.Done() {
+                public void done(int r) { result[0] = r; latch.countDown(); }
+            });
+            latch.await(Live.GESTURE_TIMEOUT_MS + 500L, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (Throwable ignored) { }
+        return result[0] == Touch.RAN;
     }
 
     /** True when the service is alive, so a send can be automated instead of only prefilled. */

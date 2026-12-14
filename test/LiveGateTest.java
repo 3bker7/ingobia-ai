@@ -68,6 +68,16 @@ public final class LiveGateTest {
         ok("the check comes before the gesture is built",
                 tapBody.indexOf("foreground(") < tapBody.indexOf("GestureDescription"));
 
+        // the point tap is behind the same approval the node tap passes, in the same method, after the gate
+        String service = read("src/ai/ingobia/voice/WhatsAppStatusService.java");
+        int gate = service.indexOf("RouteTap.decide(expectedPkg, fg");
+        int point = service.indexOf("tapPoint(expectedPkg");
+        ok("the service decides through RouteTap", gate > 0);
+        ok("and the point tap comes after that decision, not instead of it", point > gate);
+        ok("the point tap is waited for and silence is a failure",
+                service.indexOf("latch.await(Live.GESTURE_TIMEOUT_MS") > 0
+                        && service.indexOf("result[0] == Touch.RAN") > 0);
+
         String listening = read("src/ai/ingobia/voice/ListeningService.java");
         ok("the real caller passes the front package it saw", listening.indexOf("Live.read(svc,") >= 0);
 
