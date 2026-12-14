@@ -86,21 +86,27 @@ public final class KeyRing {
         return !KeyVault.has(c, Keys.slotFor(e.id));
     }
 
-    /** Adds a key and makes it the one in use. False when the list is full or the keystore refuses. */
-    public static boolean add(Context c, String label, String provider, String base, String model, String key) {
+    /** The key did not save: the list is full, the keystore refused it, or nothing was typed. */
+    public static final int ADD_FAILED = 0;
+    /** The key saved and the app knows which provider it belongs to. */
+    public static final int ADD_OK = 1;
+    /** The key saved, but the app still does not know its provider, so the cloud side is dead until he picks. */
+    public static final int ADD_SAVED_NO_PROVIDER = 2;
+
+    /** Adds a key and makes it the one in use. The three answers are the three things he can be told. */
+    public static int add(Context c, String label, String provider, String base, String model, String key) {
         migrate(c);
-        if (key == null || key.trim().length() == 0) return false;
+        if (key == null || key.trim().length() == 0) return ADD_FAILED;
         Keys.Store s = store(c);
         String name = label == null ? "" : label.trim();
         if (name.length() == 0) name = Keys.providerName(provider);
         Keys.Entry e = Keys.add(s, name, provider, base, model);
-        if (e == null) return false;
+        if (e == null) return ADD_FAILED;
         if (!KeyVault.save(c, Keys.slotFor(e.id), key)) {
             Keys.remove(s, e.id);
-            return false;
+            return ADD_FAILED;
         }
-        syncLegacy(c, e);
-        return true;
+        return syncLegacy(c, e) ? ADD_OK : ADD_SAVED_NO_PROVIDER;
     }
 
     /** Switches the key in use, and the provider, base and model that go with it. */
@@ -145,8 +151,14 @@ public final class KeyRing {
         return e.label + " · " + prov + " · " + tail;
     }
 
-    /** The rest of the app reads the provider, base and model from the app preferences, so keep them in step. */
-    private static void syncLegacy(Context c, Keys.Entry e) {
+    /**
+     * The rest of the app reads the provider, base and model from the app preferences, so keep them in step.
+     *
+     * False means the key is in the keystore and the rest of the app still does not know which provider it
+     * belongs to - a key that looks saved with a cloud feature that is dead. He is told that in its own
+     * sentence, because from where he sits it is the same failure as a key that did not save at all.
+     */
+    private static boolean syncLegacy(Context c, Keys.Entry e) {
         try {
             SharedPreferences.Editor ed = c.getSharedPreferences("ingobia", Context.MODE_PRIVATE).edit();
             if (e == null) {
@@ -161,9 +173,14 @@ public final class KeyRing {
             // the answer used to be thrown away: he pastes a key, the write fails, and the app goes on as if
             // the key is stored. A key that did not save is the one failure that makes the app look broken in
             // a way he cannot see, so the failure is recorded and the caller can say it.
-            if (!ed.commit()) Diagnostics.add("keys", "المفتاح ماتحفظش", "", 0, "failed", "commit");
+            if (!ed.commit()) {
+                Diagnostics.add("keys", "المزوّد ماظبطش", "", 0, "failed", "commit");
+                return false;
+            }
+            return true;
         } catch (Throwable t) {
-            Diagnostics.add("keys", "المفتاح ماتحفظش", "", 0, "failed", t.getClass().getSimpleName());
+            Diagnostics.add("keys", "المزوّد ماظبطش", "", 0, "failed", t.getClass().getSimpleName());
+            return false;
         }
     }
 }

@@ -39,14 +39,17 @@
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
-        <!-- The elder screen: one big button, one line, three screens. Opened from the main screen, and from
-             the launcher through the ElderIcon alias below - the alias is exported for the launcher, this is
-             not. Exported with no filter and no permission meant any app he installs could open it by name,
-             and until today could also fill it with its own words in the app's own confirm-and-result shape. -->
+        <!-- The elder screen: one big button, one line, three screens.
+             14 December: the two extras that let any app draw its own words inside the app's own confirm and
+             result shape are gone, and that is the real fix. The export stays open for 5.56 because the icon
+             has to open the app and the emulator died three times before it could answer whether an exported
+             alias can start a closed activity. ElderDoor is built and tested and waits for 5.57, when a device
+             has proved the icon opens through it. The trade is written down: a screen another app can open is
+             bad, an app that will not open from his icon is worse. -->
         <activity
             android:name=".ElderActivity"
             android:label="إنجوبيا"
-            android:exported="false" />
+            android:exported="true" />
         <!-- the icon's door: exported, bare, reads nothing, draws nothing, starts the elder screen and goes.
              It exists so the icon opens the app whether or not an exported alias can start a closed activity. -->
         <activity
@@ -56,7 +59,7 @@
             android:theme="@android:style/Theme.NoDisplay" />
         <activity-alias
             android:name=".ElderIcon"
-            android:targetActivity=".ElderDoor"
+            android:targetActivity=".ElderActivity"
             android:label="إنجوبيا بسيطة"
             android:exported="true">
             <intent-filter>

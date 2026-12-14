@@ -716,9 +716,13 @@ public class MainActivity extends Activity {
                                 for (int i = 0; i < models.size(); i++) { if (i > 0) all.append('\n'); all.append(models.get(i)); }
                                 getSharedPreferences("ingobia", MODE_PRIVATE).edit()
                                         .putString("cloud_models", all.toString()).commit();
-                                if (keyField.getText().toString().trim().length() > 0
-                        && KeyRing.add(MainActivity.this, labelField.getText().toString(), chosenProv[0],
-                        baseField.getText().toString().trim(), modelField.getText().toString().trim(), key)) {
+                                // one add, three answers. Calling it twice would put two copies of the same key
+                                // in the list, which is a different defect from the one being fixed here.
+                                int added = keyField.getText().toString().trim().length() > 0
+                                        ? KeyRing.add(MainActivity.this, labelField.getText().toString(), chosenProv[0],
+                                            baseField.getText().toString().trim(), modelField.getText().toString().trim(), key)
+                                        : KeyRing.ADD_FAILED;
+                                if (added == KeyRing.ADD_OK) {
                                     selfEdit = true;
                                     keyField.setText("");
                                     selfEdit = false;
@@ -737,6 +741,11 @@ public class MainActivity extends Activity {
                                         d.setPositiveButton("فهمت", null);
                                         d.show();
                                     }
+                                } else if (added == KeyRing.ADD_SAVED_NO_PROVIDER) {
+                                    // it saved but the app does not know its provider: from his side that is the same
+                                    // failure - a key that looks saved and a cloud feature that is dead
+                                    renderKeys();
+                                    cloudMsg.setText("المفتاح اتحفظ بس المزوّد ماظبطش — اختاره من الإعدادات");
                                 } else if (keyField.getText().toString().trim().length() > 0) {
                                     // the key did not save: the list is full or the phone's keystore refused it.
                                     // The sentence says what to do, because everything that depends on the key is

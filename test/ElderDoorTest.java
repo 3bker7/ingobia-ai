@@ -3,16 +3,17 @@ import java.nio.charset.Charset;
 import java.nio.file.Files;
 
 /**
- * The elder screen is closed and the icon still opens the app.
+ * The elder screen cannot be written by another app, and the icon still opens the app.
  *
- * <p>Two things have to stay true together, and either one alone is a defect. If the elder screen is open to
- * other apps, any app he installs can put its own words in front of his father inside the app's own confirm
- * shape. If the icon cannot open the app, he has no way in at all - which is worse than the first problem,
- * because it is the whole app that is gone and not one screen.
+ * <p>Two things have to stay true together, and either alone is a defect. If the screen renders words that
+ * arrive in an intent, any app he installs can put «بعتت الرسالة لمحمود» in front of his father inside the
+ * app's own confirm shape. If the icon cannot open the app, he has no way in at all, which is worse.
  *
- * <p>The answer is a door: exported, bare, reads no extras, draws nothing, starts the real screen and goes.
- * This test holds all three parts of that: the activity stays closed, the door stays bare, and the launcher
- * still points at a door that leads to the screen.
+ * <p>5.56 ships the first half only: the extras are gone, and the activity is still exported because three
+ * emulator runs died before the alias question could be asked. ElderDoor - exported, bare, reads nothing,
+ * draws nothing, starts the screen and goes - is built and held here for 5.57, when a device has proved the
+ * icon opens through it. This test holds whichever shape is in the manifest to the rules that apply to it, so
+ * neither half can be quietly undone.
  */
 public class ElderDoorTest {
 
@@ -31,30 +32,41 @@ public class ElderDoorTest {
     public static void main(String[] a) {
         String manifest = read("AndroidManifest.xml");
         String door = read("src/ai/ingobia/voice/ElderDoor.java");
+        String elder = read("src/ai/ingobia/voice/ElderActivity.java");
 
-        int at = manifest.indexOf("android:name=\".ElderActivity\"");
-        String elderBlock = at < 0 ? "" : manifest.substring(at, Math.min(manifest.length(), at + 300));
-        t(at > 0, "the elder activity is in the manifest");
-        t(elderBlock.contains("android:exported=\"false\""),
-                "no other app can start the elder screen: " + elderBlock.replace('\n', ' '));
+        t(elder.length() > 0, "the elder screen has a body");
+        t(!elder.contains("getStringExtra"), "the elder screen reads nothing from whoever opened it");
+        t(!elder.contains("EXTRA_SHOW") && !elder.contains("EXTRA_TEXT"),
+                "and the two extras that let another app write on it are gone");
 
         int dt = manifest.indexOf("android:name=\".ElderDoor\"");
         String doorBlock = dt < 0 ? "" : manifest.substring(dt, Math.min(manifest.length(), dt + 300));
         t(dt > 0, "the door is in the manifest");
         t(doorBlock.contains("android:exported=\"true\""), "the door is the way in from the icon");
         t(doorBlock.contains("Theme.NoDisplay"), "the door draws nothing of its own");
+        t(door.contains("ElderActivity.intent(this)"), "the door opens the elder screen");
+        t(!door.contains("getStringExtra") && !door.contains("getIntent()") && !door.contains("getData()"),
+                "the door reads nothing, so nothing it shows can be written by another app");
+        t(!door.contains("setContentView"), "the door draws nothing");
 
         int alias = manifest.indexOf("android:name=\".ElderIcon\"");
         String aliasBlock = alias < 0 ? "" : manifest.substring(alias, Math.min(manifest.length(), alias + 400));
-        t(alias > 0 && aliasBlock.contains("android:targetActivity=\".ElderDoor\""),
-                "the launcher icon points at the door, not at the closed screen");
-        t(aliasBlock.contains("android.intent.category.LAUNCHER"), "and it is still a launcher entry");
-
-        t(door.length() > 0, "the door has a body");
-        t(door.contains("ElderActivity.intent(this)"), "the door opens the elder screen");
-        t(!door.contains("getStringExtra") && !door.contains("getIntent()") && !door.contains("getData()"),
-                "the door reads nothing from whoever opened it, so nothing it shows can be written by another app");
-        t(!door.contains("setContentView"), "the door draws nothing");
+        t(alias > 0 && aliasBlock.contains("android.intent.category.LAUNCHER"), "the icon is still a launcher entry");
+        boolean throughDoor = aliasBlock.contains("android:targetActivity=\".ElderDoor\"");
+        boolean direct = aliasBlock.contains("android:targetActivity=\".ElderActivity\"");
+        t(throughDoor || direct, "the icon points at the elder screen, directly or through the door");
+        if (direct) {
+            int at = manifest.indexOf("android:name=\".ElderActivity\"");
+            String block = at < 0 ? "" : manifest.substring(at, Math.min(manifest.length(), at + 300));
+            t(block.contains("android:exported=\"true\""),
+                    "5.56 shape: the icon goes straight to the screen, so the screen must stay open until the door is proven");
+            System.out.println("      shipping shape: the icon goes straight to the elder screen, export open, extras stripped");
+        } else {
+            int at = manifest.indexOf("android:name=\".ElderActivity\"");
+            String block = at < 0 ? "" : manifest.substring(at, Math.min(manifest.length(), at + 300));
+            t(block.contains("android:exported=\"false\""), "5.57 shape: the screen is closed and only the door is open");
+            System.out.println("      shipping shape: the icon goes through the door, the screen is closed");
+        }
 
         System.out.println(bad == 0 ? "PASS ElderDoorTest" : "FAIL ElderDoorTest: " + bad);
         if (bad != 0) System.exit(1);
