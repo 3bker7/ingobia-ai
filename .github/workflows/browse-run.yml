@@ -47,10 +47,13 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 720x1560
           script: |
+            # the script starts before the device has finished booting, and the first attempt proved it: every
+            # command ran against a device that was not up yet, the install failed three times, and the run died
+            # before it reached the page. So wait for the one thing that actually means ready, on one physical line
+            # (the runner hands each line to /bin/sh separately, so a multi-line loop breaks).
+            for i in $(seq 1 90); do if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then echo "booted after $i checks"; break; fi; sleep 10; done
             adb wait-for-device
-            sleep 90
-            adb shell pm path android
-            sleep 20
+            sleep 30
             adb install -r app.apk || adb install -r app.apk || adb install -r app.apk
             adb shell pm path ai.ingobia.voice || { echo 'FAILED: the app is not installed'; exit 1; }
             # is there a browser on this image at all? without one the run can only say «مش قادر أفتح المتصفح»,
