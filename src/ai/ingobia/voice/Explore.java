@@ -200,7 +200,8 @@ public final class Explore {
         for (int i = 0; i < onScreen.size(); i++) {
             Step s = onScreen.get(i);
             if (!mayPress("CLICK", s.label)) continue;
-            if (want.length() > 0 && NameSlot.norm(Normalize.of(s.label)).contains(want)) return s;
+            // a destination named as a word, not as a fragment: «كام» must not pick «تكامل»
+            if (want.length() > 0 && Words.has(s.label, wanted)) return s;
             if (first == null) first = s;
         }
         return first;
