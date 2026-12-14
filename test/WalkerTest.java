@@ -95,6 +95,16 @@ public class WalkerTest {
         t(!o7.go || o7.step == null || !o7.step.plan.element.equals("اقرا عن"),
                 "an instruction word is not a match on its own");
 
+        // THE LIMIT, held by a test so it cannot be papered over: the useful link shares no word with the request.
+        // «تعلم الآلة» and «الشبكات العصبية» are what a person would open when asked about الذكاء الاصطناعي, and
+        // this chooser cannot see that. It stops. The next piece is meaning, not another word in a list.
+        List<SafetyGate.Node> meaning = new ArrayList<SafetyGate.Node>();
+        meaning.add(link("تعلم الآلة"));
+        meaning.add(link("الشبكات العصبية"));
+        Walker.Out o8 = Walker.next("اقرا عن الذكاء الاصطناعي", meaning, chrome);
+        t(!o8.go, "a link that means the thing but shares no word is NOT taken - this is the limit, not a success");
+        System.out.println("     (what it says: " + o8.said + ")");
+
         System.out.println(bad == 0 ? "PASS WalkerTest" : "FAIL WalkerTest: " + bad);
         if (bad != 0) System.exit(1);
     }
