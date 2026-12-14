@@ -47,6 +47,18 @@ public final class Walker {
      * @param pkg   the app in front, which is what lets the gate call a link in a page navigation
      */
     public static Out next(String goal, List<SafetyGate.Node> nodes, String pkg) {
+        return next(goal, nodes, pkg, null);
+    }
+
+    /**
+     * The same, with what the pages themselves taught it.
+     *
+     * <p>When no control shares a word with the request, the relations are asked - and they may only <em>rank</em>.
+     * A relation that is heavy enough picks a link that shares no word with the request, which is the step the
+     * chooser cannot make on words alone; it still goes through the gate, and a link the gate calls unknown still
+     * waits for his press. Below {@link Links#MIN} sightings nothing is chosen and the stop stands.
+     */
+    public static Out next(String goal, List<SafetyGate.Node> nodes, String pkg, Links links) {
         String want = norm(goal);
         if (want.length() == 0) return stop("مش عارف رايح فين — قولّي أفتح إيه");
         if (nodes == null || nodes.isEmpty()) return stop("الشاشة فاضية — مفيش حاجة أتحرك بيها");
@@ -71,6 +83,24 @@ public final class Walker {
             StepPlan.Out out = StepPlan.press(best.label, "الكلام اللي عليه هو اللي طالبته: " + goal.trim(), nodes, pkg);
             if (!out.ok) return stop(out.said);
             return new Out(out, out.said, true);
+        }
+
+        // nothing shares a word with the request: ask what the pages said about it
+        if (links != null) {
+            SafetyGate.Node related = null;
+            int relatedCount = 0;
+            for (int i = 0; i < nodes.size(); i++) {
+                SafetyGate.Node n = nodes.get(i);
+                if (n == null || !n.visible || !n.clickable || n.editable) continue;
+                if (SafetyGate.risk(n, pkg) != SafetyGate.R1) continue;   // a relation ranks; it never authorises
+                int c = links.relate(goal, n.label + " " + n.desc);
+                if (c >= Links.MIN && c > relatedCount) { related = n; relatedCount = c; }
+            }
+            if (related != null) {
+                StepPlan.Out out = StepPlan.press(related.label,
+                        Links.says(goal.trim(), related.label, relatedCount), nodes, pkg);
+                if (out.ok) return new Out(out, out.said, true);
+            }
         }
 
         // nothing leads there: the field is where a person would go

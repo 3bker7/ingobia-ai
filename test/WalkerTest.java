@@ -102,6 +102,32 @@ public class WalkerTest {
         meaning.add(link("تعلم الآلة"));
         meaning.add(link("الشبكات العصبية"));
         Walker.Out o8 = Walker.next("اقرا عن الذكاء الاصطناعي", meaning, chrome);
+        // the same step, with what the pages taught it: the relation may rank, and the reason carries the count
+        ai.ingobia.voice.Links links = new ai.ingobia.voice.Links();
+        links.learn("الذكاء الاصطناعي فرع من علوم الحاسب وفيه تعلم الآلة");
+        links.learn("تعلم الآلة جزء من الذكاء الاصطناعي ويستخدم البيانات");
+        links.learn("الذكاء الاصطناعي وتعلم الآلة مصطلحان متقاربان");
+        Walker.Out o8a = Walker.next("اقرا عن الذكاء الاصطناعي", meaning, chrome, links);
+        t(o8a.go, "with relations learned from pages, the link that shares no word is chosen");
+        t(o8a.step != null && o8a.step.plan.element.equals("تعلم الآلة"),
+                "and it is «تعلم الآلة»: " + (o8a.step == null ? "?" : o8a.step.plan.element));
+        t(o8a.step != null && o8a.step.plan.why.contains("3"),
+                "the reason carries the count, never the claim alone: " + (o8a.step == null ? "?" : o8a.step.plan.why));
+        // one page is not evidence: the cold store still stops
+        ai.ingobia.voice.Links cold = new ai.ingobia.voice.Links();
+        cold.learn("الذكاء الاصطناعي تعلم الآلة");
+        t(!Walker.next("اقرا عن الذكاء الاصطناعي", meaning, chrome, cold).go,
+                "one sighting is not enough to choose: it still stops");
+        // a relation never authorises: an unknown control stays for his press even when the relation is heavy
+        List<SafetyGate.Node> unknownRel = new ArrayList<SafetyGate.Node>();
+        SafetyGate.Node ub = new SafetyGate.Node();
+        ub.clickable("", "تعلم الآلة", "");
+        ub.cls = "android.widget.Button";
+        unknownRel.add(ub);
+        t(!Walker.next("اقرا عن الذكاء الاصطناعي", unknownRel, chrome, links).go,
+                "a heavy relation cannot authorise a control the gate calls unknown");
+
+
         t(!o8.go, "a link that means the thing but shares no word is NOT taken - this is the limit, not a success");
         System.out.println("     (what it says: " + o8.said + ")");
 
