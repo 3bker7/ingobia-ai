@@ -29,10 +29,16 @@ public final class Lessons {
         }
     }
 
-    public static void save(Context c, Lesson l) {
+    /** True when it was written. The app learned something from him; losing it silently is how it forgets him. */
+    public static boolean save(Context c, Lesson l) {
         try {
-            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, l.encode()).commit();
-        } catch (Throwable ignored) { }
+            boolean ok = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, l.encode()).commit();
+            if (!ok) Diagnostics.add("lessons", "الدرس ماتحفظش", "", 0, "failed", "commit");
+            return ok;
+        } catch (Throwable t) {
+            Diagnostics.add("lessons", "الدرس ماتحفظش", "", 0, "failed", t.getClass().getSimpleName());
+            return false;
+        }
     }
 
     /** A command that actually worked teaches the phrase, the intent, the target and the screen. */

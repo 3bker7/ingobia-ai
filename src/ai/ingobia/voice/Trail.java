@@ -38,8 +38,12 @@ public final class Trail {
                     long now = System.currentTimeMillis();
                     String text = LogMask.trail(one);
                     String all = now + "\t" + text + "\n" + kept(app, now);
-                    prefs(app).edit().putString(KEY, all).commit();
-                } catch (Throwable ignored) { }
+                    if (!prefs(app).edit().putString(KEY, all).commit()) {
+                        Diagnostics.add("trail", "الأثر ماتحفظش", "", 0, "failed", "commit");
+                    }
+                } catch (Throwable t) {
+                    Diagnostics.add("trail", "الأثر ماتحفظش", "", 0, "failed", t.getClass().getSimpleName());
+                }
             }
         });
     }

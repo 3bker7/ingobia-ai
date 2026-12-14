@@ -158,7 +158,12 @@ public final class KeyRing {
                 if (e.model != null && e.model.length() > 0) ed.putString("cloud_model", e.model);
                 ed.remove("key_ok_at");   // a different key is a different question: the dot starts unproven
             }
-            ed.commit();
-        } catch (Throwable ignored) { }
+            // the answer used to be thrown away: he pastes a key, the write fails, and the app goes on as if
+            // the key is stored. A key that did not save is the one failure that makes the app look broken in
+            // a way he cannot see, so the failure is recorded and the caller can say it.
+            if (!ed.commit()) Diagnostics.add("keys", "المفتاح ماتحفظش", "", 0, "failed", "commit");
+        } catch (Throwable t) {
+            Diagnostics.add("keys", "المفتاح ماتحفظش", "", 0, "failed", t.getClass().getSimpleName());
+        }
     }
 }

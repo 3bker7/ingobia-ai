@@ -63,7 +63,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private static void setKeep(Context c, boolean v) {
         try {
             c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_KEEP, v).commit();
-        } catch (Throwable ignored) { }
+        } catch (Throwable ignored) {
+            Diagnostics.add("settings", "الحفظ فشل", "", 0, "failed", ignored.getClass().getSimpleName());
+        }
     }
 
     /** Comes back after the app is swiped out of recents, which is what the owner asked for. */
@@ -919,7 +921,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     .putString("task_failure", t.lastFailure)
                     .putLong("task_failure_at", t.lastFailureAt)
                     .commit();
-        } catch (Throwable ignored) { }
+        } catch (Throwable ignored) {
+            Diagnostics.add("settings", "الحفظ فشل", "", 0, "failed", ignored.getClass().getSimpleName());
+        }
     }
 
     /**
@@ -1094,7 +1098,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         try {
             getSharedPreferences("ingobia", MODE_PRIVATE).edit()
                     .putString("intent_model", model().encode()).commit();
-        } catch (Throwable ignored) { }
+        } catch (Throwable ignored) {
+            Diagnostics.add("settings", "الحفظ فشل", "", 0, "failed", ignored.getClass().getSimpleName());
+        }
     }
 
     /**

@@ -45,7 +45,9 @@ public final class Profile {
                 }
                 SafeLog.add("DEVICE", now.code());
             }
-        } catch (Throwable ignored) { }
+        } catch (Throwable ignored) {
+            Diagnostics.add("settings", "الحفظ فشل", "", 0, "failed", ignored.getClass().getSimpleName());
+        }
         return now;
     }
 }

@@ -43,7 +43,12 @@ public final class Crash {
                     FileOutputStream o = new FileOutputStream(f);
                     o.write("crashed".getBytes("UTF-8"));
                     o.close();
-                } catch (Throwable ignored) { }
+                } catch (Throwable second) {
+                    // the crash log and the "we crashed" marker could not be written. The process is going down
+                    // either way, so the one thing left is a fixed line in the system log that names the failure
+                    // and carries none of his words.
+                    android.util.Log.e("ingobia", "CRASH_LOG_NOT_WRITTEN " + second.getClass().getSimpleName());
+                }
                 if (previous != null) previous.uncaughtException(t, e);
             }
         });

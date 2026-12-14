@@ -98,9 +98,12 @@ public final class AppIndex {
     /** Forgets a name he said was wrong, so the dictionary stops opening it. */
     public static void forget(Context c, String spoken) {
         try {
+            // the app list is what he opens by name: a save that failed silently leaves him with a stale map
             c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                     .remove(KEY_PICK + Apps.pronounce(c).fold(spoken)).commit();
-        } catch (Throwable ignored) { }
+        } catch (Throwable ignored) {
+            Diagnostics.add("apps", "قايمة البرامج ماتحفظتش", "", 0, "failed", ignored.getClass().getSimpleName());
+        }
     }
 
     /** Every learned name, so «ادخل جوا» can clear them all. */
@@ -113,7 +116,9 @@ public final class AppIndex {
                 if (k != null && k.startsWith(KEY_PICK)) { e.remove(k); n++; }
             }
             e.commit();
-        } catch (Throwable ignored) { }
+        } catch (Throwable ignored) {
+            Diagnostics.add("apps", "قايمة البرامج ماتحفظتش", "", 0, "failed", ignored.getClass().getSimpleName());
+        }
         return n;
     }
 
@@ -125,7 +130,9 @@ public final class AppIndex {
         try {
             c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                     .putString(KEY_PICK + Apps.pronounce(c).fold(spoken), pkg + "\n" + label).commit();
-        } catch (Throwable ignored) { }
+        } catch (Throwable ignored) {
+            Diagnostics.add("apps", "قايمة البرامج ماتحفظتش", "", 0, "failed", ignored.getClass().getSimpleName());
+        }
     }
 
     private static Hit remembered(Context c, String spoken) {
@@ -172,7 +179,9 @@ public final class AppIndex {
                     }
                 }
             }
-        } catch (Throwable ignored) { }
+        } catch (Throwable ignored) {
+            Diagnostics.add("apps", "قايمة البرامج ماتحفظتش", "", 0, "failed", ignored.getClass().getSimpleName());
+        }
         out.addAll(seen.values());
         return out;
     }
@@ -212,7 +221,9 @@ public final class AppIndex {
                     }
                 }
             }
-        } catch (Throwable ignored) { }
+        } catch (Throwable ignored) {
+            Diagnostics.add("apps", "قايمة البرامج ماتحفظتش", "", 0, "failed", ignored.getClass().getSimpleName());
+        }
         // the app may have just been installed: look at the phone once more before saying no
         if (mayLookAgain && System.currentTimeMillis() - appCacheAt > 20000L) {
             appCache = null;
@@ -283,7 +294,9 @@ public final class AppIndex {
                 if (i == null) return null;
                 try {
                     label = String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(key, 0)));
-                } catch (Throwable ignored) { }
+                } catch (Throwable ignored) {
+            Diagnostics.add("apps", "قايمة البرامج ماتحفظتش", "", 0, "failed", ignored.getClass().getSimpleName());
+        }
             }
         } catch (Throwable t) {
             return null;

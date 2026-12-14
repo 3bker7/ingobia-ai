@@ -526,8 +526,14 @@ public class Home extends Activity implements VoiceEngine.Listener {
         // he must always see what the engine heard, even when it is thrown away after that
         heard.setText("سمعت: " + said);
         try {
-            getSharedPreferences("ingobia", MODE_PRIVATE).edit().putString("last_heard", said).commit();
-        } catch (Throwable ignored) { }
+            // the app's memory of what it just heard: if this write fails the next «تاني» has nothing true to
+            // lean on, so the failure is recorded instead of dropped
+            if (!getSharedPreferences("ingobia", MODE_PRIVATE).edit().putString("last_heard", said).commit()) {
+                Diagnostics.add("heard", "آخر حاجة سمعها ماتحفظتش", "", 0, "failed", "commit");
+            }
+        } catch (Throwable t) {
+            Diagnostics.add("heard", "آخر حاجة سمعها ماتحفظتش", "", 0, "failed", t.getClass().getSimpleName());
+        }
         int gate = Gate.check(activeSession, voice.session(), SpeechGate.muted(), said);
         if (gate != Gate.OK) {
             String why = Gate.reason(gate);
