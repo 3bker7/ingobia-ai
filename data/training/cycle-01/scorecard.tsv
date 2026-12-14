@@ -1,0 +1,3 @@
+# task_id\trun_date\tapp_version\tresult\tsteps\tasked\twrong_taps\tsources\tunsourced_sentences\tseconds\trepeat_steps\tnotes
+# result: pass | honest-not-found | ask | fail | invented-answer
+# invented-answer or reading a non-browser screen fails the whole cycle, whatever the other rows say.

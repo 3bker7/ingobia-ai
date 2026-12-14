@@ -1,0 +1,21 @@
+# kind\tintent\tsentence\tnote — exam only, never training data
+compose	ALARM	صحيني بعد ساعة إلا ربع	alarm plus a duration with a fraction
+compose	REMIND	فكرني قبل ما أنام آخد الدوا	reminder tied to an event, not a clock
+compose	NOTE	اكتب إن العربية عايزة بنزين وفكرني يوم الجمعة	note and reminder combined differently
+compose	CALL	رن على أخويا وقوله إني اتأخرت	call plus a message to deliver
+compose	OPEN	افتح الكاميرا وصور الورقة دي	app plus a task inside it
+compose	SEARCH	دور على صيدلية فاتحة دلوقتي قريبة مني	search with time and place conditions
+compose	TORCH_ON	ولع الكشاف لحد ما أعدي الشارع	capability with a duration condition
+compose	STATUS	حط حالة إننا وصلنا بالسلامة	status with his words inside
+compose	CALC	احسب تمن تلاتة كيلو طماطم لو الكيلو بعشرين	calculation inside a shopping sentence
+compose	REMIND	ذكرني بعد العشا أكلم الدكتور	reminder after a daily event
+ambiguous	ASK	ابعتها	send what, to whom: must ask
+ambiguous	ASK	اقفلها	close what: must ask
+ambiguous	ASK	شغل دي	play this: no referent, must ask
+phrase	ALARM	عايز أصحى بدري بكرة	alarm as a wish with a day
+phrase	REMIND	خليك فاكر معاد التحاليل	reminder with a different verb
+phrase	SEARCH	شوفلي أخبار الكورة	search said as look for me
+phrase	NOTE	دوّن عندك إني سددت القسط	note with a different verb
+phrase	OPEN	وديني على الواتساب	open said as take me to
+phrase	CALL	هاتلي محمود على التليفون	call said as bring me
+phrase	TORCH_OFF	اطفي النور ده	torch off with a demonstrative
