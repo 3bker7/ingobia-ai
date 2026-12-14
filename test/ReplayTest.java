@@ -89,6 +89,12 @@ public class ReplayTest {
         String v2 = Browsing.verdict(store, c2, 0, t2.byWords, t2.stemA, t2.stemB, t2.step.said);
         t(v2.contains("نفس الجذر"), "the sentence says it was a root, not a relation: " + v2);
 
+        // 2b. a request that has nothing to do with the page: the stem must not invent a match
+        Browsing.Turn cook = step("عايز أعرف أعمل إيه في المطبخ النهاردة", store);
+        t(chosenOf(cook) == null, "cooking is not on an encyclopaedia page: " + cook.step.said);
+        Browsing.Turn ball = step("مباراة الكورة بكرة الساعة كام", store);
+        t(chosenOf(ball) == null, "and neither is a football match: " + ball.step.said);
+
         // 3. a second real page, and the same request again: the store is heavier, the answer is what it is
         int before = store.links().size();
         load("test/fixtures/wiki-ml.txt");

@@ -145,16 +145,26 @@ public final class Walker {
     /** How many of the goal's own words appear in the control's words. Instruction words do not count. */
     static int share(String want, String have) {
         if (have.length() == 0) return 0;
+        String[] words = have.split(" ");
         String[] parts = want.split(" ");
         int score = 0;
         for (int i = 0; i < parts.length; i++) {
             String w = parts[i];
             if (w.length() < 2 || isInstruction(w)) continue;
-            if (have.contains(w)) { score++; continue; }
-            // the same word wearing a prefix is the same word: «بيتعلم» has to find «تعلم». A stem match is a word
-            // match, not a relation - it says the two are the same word, not that the pages saw them together.
-            String stem = Links.stem(w);
-            if (stem.length() >= 3 && have.contains(stem)) score++;
+            boolean hit = false;
+            for (int j = 0; j < words.length && !hit; j++) {
+                String h = words[j];
+                if (h.length() == 0) continue;
+                if (h.equals(w)) { hit = true; break; }
+                // the same word wearing a prefix is the same word: «بيتعلم» has to find «تعلم». A stem match is a
+                // word match, not a relation - it says the two are the same word, not that the pages saw them
+                // together. Compared word to word, never as a substring: «كام» lives inside «تكامل», and matching
+                // it there made a football question pick «تكامل أنظمة الذكاء الاصطناعي».
+                String a = Links.stem(w);
+                String b = Links.stem(h);
+                if (a.length() >= 3 && a.equals(b)) hit = true;
+            }
+            if (hit) score++;
         }
         return score;
     }
