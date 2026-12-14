@@ -36,8 +36,8 @@ public final class Utilities {
 
     /** One phrase and what it means, in the words he actually uses. */
     private static final String[][] TABLE = {
-            {TORCH_ON, "شغل الكشاف|شغل النور|شغل الفلاش|الفلاش|الكشاف|النور|شغل الكشاف بتاع الكاميرا|torch on|flashlight on|flashlight"},
-            {TORCH_OFF, "اقفل الكشاف|طفي الكشاف|اقفل النور|طفي النور|طفي الفلاش|اقفل الفلاش|torch off|flashlight off"},
+            {TORCH_ON, "شغل الكشاف|شغل النور|شغل الفلاش|شغل الفلاشة|الفلاش|الفلاشة|الكشاف|النور|شغل الكشاف بتاع الكاميرا|torch on|flashlight on|flashlight"},
+            {TORCH_OFF, "اقفل الكشاف|طفي الكشاف|اقفل النور|طفي النور|طفي الفلاش|اقفل الفلاش|اقفل الفلاشة|طفي الفلاشة|torch off|flashlight off"},
             {TORCH_STATE, "الكشاف شغال ولا مقفول|حالة الكشاف|torch state"},
             {CAMERA, "الكاميرا|افتح الكاميرا|صور|camera"},
             {WIFI_ON, "شغل الواي فاي|شغل الوايفاي|الواي فاي|wifi on|wi-fi"},

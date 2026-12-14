@@ -25,28 +25,6 @@ public final class Strip {
      * His list, the four he named first and then the ones he uses every day. Order is his order: the two he
      * asked for by name («انشر بوست ع الفيسبوك» and the alarm) are at the front where his thumb lands first.
      */
-    public static final Item[] ITEMS = {
-            new Item("انشر بوست ع الفيسبوك", "بوست فيسبوك"),
-            new Item("اعمل منبه الساعه", "منبه"),
-            new Item("مهمه ابقا فكرني بيها", "فكرني"),
-            new Item("كلم محمود", "كلم محمود"),
-            new Item("افتح واتساب", "واتساب"),
-            new Item("شغل القرآن", "القرآن"),
-            new Item("اقرا الشاشة", "اقرا الشاشة"),
-    };
-
-
-    /**
-     * «وغيرهم»: the commands he has not named yet, offered to him as a list he says yes and no to.
-     *
-     * <p>He said «وغيرهم» after naming three, so the rest are his to choose and not mine to guess. Every one of
-     * these was checked through the same path a spoken sentence takes before it was written here, and
-     * `test/StripTest` checks them again on every run: a candidate that does nothing is a candidate that would
-     * put a dead button in his hand.
-     *
-     * <p>`what` is what he is told the button does, in the words he would use, so the list can be read to him
-     * without a single technical word in it.
-     */
     public static final class Candidate {
         public final String phrase;
         public final String label;
@@ -68,13 +46,44 @@ public final class Strip {
             new Candidate("دور في يوتيوب على قرآن", "بحث يوتيوب", "يدور في يوتيوب على قرآن"),
             new Candidate("ابعت رسالة لمحمود", "رسالة لمحمود", "يفتح رسالة لمحمود"),
             new Candidate("افتح الكاميرا", "الكاميرا", "يفتح الكاميرا"),
-            new Candidate("شغل النور", "النور", "يشغل النور"),
-            new Candidate("اقفل النور", "اقفل النور", "يقفل النور"),
+            new Candidate("شغل الكشاف", "الكشاف", "يشغّل الكشاف (النور)"),
+            new Candidate("اقفل الكشاف", "اقفل الكشاف", "يقفل الكشاف (النور)"),
             new Candidate("سجل مصاريفي", "مصاريفي", "يفتح شاشة المصاريف"),
             new Candidate("قولي مصاريف النهاردة", "مصاريف النهاردة", "يقولك صرفت كام النهاردة"),
             new Candidate("افتح الفيسبوك", "فيسبوك", "يفتح فيسبوك"),
             new Candidate("افتح الواتساب", "واتساب", "يفتح واتساب"),
     };
+
+    public static final Item[] ITEMS = build();
+
+    /**
+     * His three first, then the seventeen he approved on 14 December, in the order he was given them. Built from
+     * one list so a phrase cannot be on the strip twice and the offering list and the strip cannot drift apart.
+     */
+    static Item[] build() {
+        java.util.List<Item> out = new java.util.ArrayList<Item>();
+        out.add(new Item("انشر بوست ع الفيسبوك", "بوست فيسبوك"));
+        out.add(new Item("اعمل منبه الساعه", "منبه"));
+        out.add(new Item("مهمه ابقا فكرني بيها", "فكرني"));
+        for (int i = 0; i < CANDIDATES.length; i++) out.add(new Item(CANDIDATES[i].phrase, CANDIDATES[i].label));
+        return out.toArray(new Item[0]);
+    }
+
+    /** How many are on the strip: his three and everything he approved. */
+    public static final int COUNT = ITEMS.length;
+
+
+    /**
+     * «وغيرهم»: the commands he has not named yet, offered to him as a list he says yes and no to.
+     *
+     * <p>He said «وغيرهم» after naming three, so the rest are his to choose and not mine to guess. Every one of
+     * these was checked through the same path a spoken sentence takes before it was written here, and
+     * `test/StripTest` checks them again on every run: a candidate that does nothing is a candidate that would
+     * put a dead button in his hand.
+     *
+     * <p>`what` is what he is told the button does, in the words he would use, so the list can be read to him
+     * without a single technical word in it.
+     */
 
     /**
      * The strip's contents once he has said yes to some of them: his three first, always, then what he approved

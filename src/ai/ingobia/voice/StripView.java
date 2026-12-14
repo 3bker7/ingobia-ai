@@ -29,24 +29,38 @@ import android.widget.TextView;
  */
 public class StripView extends FrameLayout {
 
-    private final LinearLayout row;
     private int stripH;
+    private int rowsPerStrip;
+    private int perRow;
 
     public StripView(Context c) {
         super(c);
         setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        stripH = dp(96);
+        // twenty buttons in one row is five swipes to reach the last one, and the man this is for does not
+        // swipe five times to reach a button he cannot see. Two rows, half each, so the whole strip is two
+        // swipes at most and his three are both on the first row.
+        rowsPerStrip = 2;
+        perRow = (Strip.ITEMS.length + rowsPerStrip - 1) / rowsPerStrip;
+        stripH = dp(96) * rowsPerStrip;
 
-        HorizontalScrollView sc = new HorizontalScrollView(c);
-        sc.setHorizontalScrollBarEnabled(false);
-        row = new LinearLayout(c);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        sc.addView(row, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        addView(sc, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, stripH));
-
-        for (int i = 0; i < Strip.ITEMS.length; i++) row.addView(button(Strip.ITEMS[i]));
+        LinearLayout stack = new LinearLayout(c);
+        stack.setOrientation(LinearLayout.VERTICAL);
+        stack.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        for (int r = 0; r < rowsPerStrip; r++) {
+            HorizontalScrollView sc = new HorizontalScrollView(c);
+            sc.setHorizontalScrollBarEnabled(false);
+            LinearLayout row = new LinearLayout(c);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            int from = r * perRow;
+            int to = Math.min(from + perRow, Strip.ITEMS.length);
+            for (int i = from; i < to; i++) row.addView(button(Strip.ITEMS[i]));
+            sc.addView(row, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            stack.addView(sc, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(96)));
+        }
+        addView(stack, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, stripH));
         setAlpha(0.96f);
     }
 
@@ -63,7 +77,7 @@ public class StripView extends FrameLayout {
         b.setBackground(bg);
         b.setPadding(dp(26), 0, dp(26), 0);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, stripH - dp(16));
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(96) - dp(16));
         lp.setMargins(dp(8), dp(8), dp(8), dp(8));
         b.setLayoutParams(lp);
         // a big target: the whole button is the target, and it is never smaller than the 48dp rule

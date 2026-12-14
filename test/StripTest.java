@@ -5,6 +5,7 @@ import ai.ingobia.voice.IngobiaModel;
 import ai.ingobia.voice.IntentModel;
 import ai.ingobia.voice.IntentRoute;
 import ai.ingobia.voice.Strip;
+import ai.ingobia.voice.Utilities;
 import ai.ingobia.voice.TrainedPath;
 import ai.ingobia.voice.Understanding;
 
@@ -79,13 +80,30 @@ public class StripTest {
             t(does(c.phrase, tr, rules), "and offering it is not offering a dead button: «" + c.phrase + "»");
         }
         // what he approved is what is on the strip, after his three
-        Strip.Item[] two = Strip.withApproved(new String[]{"افتح يوتيوب", "شغل النور"});
+        Strip.Item[] two = Strip.withApproved(new String[]{"افتح يوتيوب", "شغل الكشاف"});
         t(two.length == 5, "his three plus two he approved: " + two.length);
         t(two[0].phrase.equals(Strip.ITEMS[0].phrase) && two[1].phrase.equals(Strip.ITEMS[1].phrase)
                 && two[2].phrase.equals(Strip.ITEMS[2].phrase), "his three are still first");
-        t(two[3].phrase.equals("افتح يوتيوب") && two[4].phrase.equals("شغل النور"), "then what he approved, in his order");
+        t(two[3].phrase.equals("افتح يوتيوب") && two[4].phrase.equals("شغل الكشاف"), "then what he approved, in his order");
         t(Strip.withApproved(new String[]{"افتح يوتيوب", "افتح يوتيوب"}).length == 4, "approving the same thing twice adds it once");
         t(Strip.withApproved(new String[]{"حاجة مش في الليستة"}).length == 3, "a phrase he was never offered is not added");
+
+        // «نور» is the flashlight, not a room light, and every word for it must be the same thing
+        t("TORCH_ON".equals(Utilities.capability("شغل النور")), "«شغل النور» is the torch, on");
+        t("TORCH_ON".equals(Utilities.capability("شغل الكشاف")), "and so is «شغل الكشاف»");
+        t("TORCH_ON".equals(Utilities.capability("شغل الفلاش")), "and «شغل الفلاش»");
+        t("TORCH_ON".equals(Utilities.capability("شغل الفلاشة")), "and «شغل الفلاشة»");
+        t("TORCH_OFF".equals(Utilities.capability("اقفل النور")), "«اقفل النور» is the torch, off");
+        t("TORCH_OFF".equals(Utilities.capability("طفي الكشاف")), "and «طفي الكشاف»");
+        t("TORCH_OFF".equals(Utilities.capability("اقفل الفلاشة")), "and «اقفل الفلاشة»");
+        boolean torchOn = false, torchOff = false;
+        for (int i = 0; i < Strip.ITEMS.length; i++) {
+            String cap = Utilities.capability(Strip.ITEMS[i].phrase);
+            if ("TORCH_ON".equals(cap)) torchOn = true;
+            if ("TORCH_OFF".equals(cap)) torchOff = true;
+        }
+        t(torchOn, "the strip has a button that turns the torch on");
+        t(torchOff, "and one that turns it off");
 
         System.out.println(bad == 0 ? "StripTest: all passed" : "StripTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
