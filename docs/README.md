@@ -8,6 +8,7 @@ change, not later.
 
 | document | what it answers |
 | --- | --- |
+| [INGOBIA-BRAIN-AR.md](INGOBIA-BRAIN-AR.md) | الذاكرة: إيه اللي بيتسجل في كل خطوة، وإزاي بيتجمع في سلسلة فيكتور، وإزاي الـRAG بيشتغل على كل سلسلة. |
 | [AUDIT-2026-12-12.md](AUDIT-2026-12-12.md) | The external audit of 5.33: all seventeen findings, and how each one was closed, with the test that holds it. |
 | [MODEL-2026-12-12.md](MODEL-2026-12-12.md) | The trained command model: what it is, the port, the measured numbers, and the three switches that keep it off. |
 | [ROUTES-2026-12-12.md](ROUTES-2026-12-12.md) | What we know about routes inside apps, and the stopping rule: a plan ends where his sentence ends. |
