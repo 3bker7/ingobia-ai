@@ -19,14 +19,17 @@ public final class TrailKeepTest {
         // GAP, named rather than asserted as correct: a name with no marker in front of it still survives, because
         // the mask recognises names by the word before them. SEC2-3 in docs/SECURITY-AUDIT-2.md. The precise fix is
         // to mask against the names he actually has, which needs the name book and a context, so it is its own step.
+        // the name book is what makes this a lookup instead of a guess: a name he actually has is replaced whole,
+        // with or without a marker in front of it (SEC2-3 / SEC2-9 in docs/SECURITY-AUDIT-2.md)
+        ai.ingobia.voice.NameBook.clear();
+        ai.ingobia.voice.NameBook.add("محمود");
         String name = "رد محمود: تمام";
         String kept = ai.ingobia.voice.LogMask.trail(name);
-        if (kept.indexOf("محمود") >= 0) {
-            System.out.println("GAP  a name with no marker in front of it survives: " + kept);
-        } else {
-            System.out.println("OK   a name with no marker in front of it is masked: " + kept);
-        }
-        ok("the line is still there in some form", kept.length() > 0);
+        ok("a name with no marker in front of it is gone: " + kept, kept.indexOf("محمود") < 0);
+        ok("the line keeps its shape around it: " + kept, kept.indexOf("تمام") >= 0);
+        ok("and a word that is not in the name book stays",
+                ai.ingobia.voice.LogMask.trail("رد سامي: تمام").indexOf("سامي") >= 0);
+        ai.ingobia.voice.NameBook.clear();
 
         String number = "اتصل على 01012345678 بكرة";
         String keptNumber = ai.ingobia.voice.LogMask.trail(number);

@@ -55,7 +55,46 @@ public final class LogMask {
     public static String trail(String line) {
         if (line == null) return "";
         String s = maskNames(mask(line.replace('\n', ' ').trim()));
-        return s.replaceAll("\\+?[0-9][0-9 \\-]{5,}[0-9]", "«رقم»");
+        s = s.replaceAll("\\+?[0-9][0-9 \\-]{5,}[0-9]", "«رقم»");
+        return maskKnownNames(s);
+    }
+
+    /**
+     * Any word he actually has as a name becomes an ellipsis, whatever comes before it.
+     *
+     * <p>The marker rule above needs a word like «رد» in front of the name, and a name with no marker in front of it
+     * survived it: «رد محمود: تمام» stored محمود. The name book is the list of names this app already knows, so the
+     * rule is no longer a guess about shape - it is a lookup, and a lookup fails closed: the word is replaced whole,
+     * and punctuation around it is dropped with it.
+     */
+    static String maskKnownNames(String line) {
+        if (line == null || line.length() == 0) return line;
+        java.util.List<String> names = NameBook.all();
+        if (names == null || names.isEmpty()) return line;
+        String[] parts = line.split(" ", -1);
+        for (int i = 0; i < parts.length; i++) {
+            String word = bare(parts[i]);
+            if (word.length() == 0) continue;
+            String flat = Names.light(word);
+            for (int k = 0; k < names.size(); k++) {
+                if (flat.length() > 0 && flat.equals(Names.light(names.get(k)))) { parts[i] = "…"; break; }
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < parts.length; i++) {
+            if (i > 0) sb.append(' ');
+            sb.append(parts[i]);
+        }
+        return sb.toString();
+    }
+
+    /** The letters of a word, without the punctuation a name is usually wrapped in. */
+    static String bare(String w) {
+        if (w == null) return "";
+        int a = 0, b = w.length();
+        while (a < b && !Character.isLetterOrDigit(w.charAt(a))) a++;
+        while (b > a && !Character.isLetterOrDigit(w.charAt(b - 1))) b--;
+        return w.substring(a, b);
     }
 
     public static String maskBodies(String all) {
