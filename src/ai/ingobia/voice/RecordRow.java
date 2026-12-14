@@ -37,10 +37,19 @@ public final class RecordRow {
         this.section = section == null || section.length() == 0 ? of(kind) : section;
     }
 
-    /** The section a kind belongs to, in the words Ingobia uses for its own sections. */
+    /**
+     * The section a kind belongs to, in the words Ingobia uses for its own sections.
+     *
+     * The comparison used to be against upper case only, while the store writes the kind in lower case
+     * (Records.BILL is "bill"). So every row written before the section column existed - which is what this
+     * fallback is for - put a bill in «محفظتي»: a bill he still owes, sitting in the wallet as money he spent.
+     * The case is what it is; both spellings are read now.
+     */
     public static String of(String kind) {
-        if ("BILL".equals(kind)) return "فواتيري";
-        if ("INSTALLMENT".equals(kind)) return "أقساطي";
+        if (kind == null) return "محفظتي";
+        String k = kind.trim().toUpperCase(java.util.Locale.ROOT);
+        if ("BILL".equals(k) || "فاتورة".equals(kind.trim())) return "فواتيري";
+        if ("INSTALLMENT".equals(k) || "قسط".equals(kind.trim())) return "أقساطي";
         return "محفظتي";
     }
 

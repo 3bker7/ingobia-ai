@@ -52,6 +52,12 @@
             android:name=".ElderActivity"
             android:label="إنجوبيا"
             android:exported="false" />
+        <!-- «عالم إنجوبيا»: the sections. Nothing here writes; a row is corrected from the list it opens. -->
+        <activity
+            android:name=".WorldScreen"
+            android:label="عالم إنجوبيا"
+            android:exported="false" />
+
         <!-- the icon's door: exported, bare, reads nothing, draws nothing, starts the elder screen and goes.
              It exists so the icon opens the app whether or not an exported alias can start a closed activity. -->
         <activity

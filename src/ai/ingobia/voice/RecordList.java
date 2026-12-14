@@ -34,6 +34,16 @@ public class RecordList extends Activity {
         return i;
     }
 
+    /** The same list, showing one section of «عالم إنجوبيا»: محفظتي، فواتيري، أقساطي. */
+    public static Intent intent(android.content.Context c, String section) {
+        Intent i = intent(c);
+        i.putExtra(EXTRA_SECTION, section == null ? "" : section);
+        return i;
+    }
+
+    /** The section this screen is showing, or empty for everything. */
+    static final String EXTRA_SECTION = "section";
+
     private static final int REQ_PICTURE = 41;
 
     /**
@@ -114,9 +124,13 @@ public class RecordList extends Activity {
         col.addView(title);
 
         List<Records.Line> recent = ledger.recent(50);
+        // one section of «عالم إنجوبيا» shows its own rows and nothing else: a typo in the section name shows
+        // nothing rather than the whole ledger under the wrong heading
+        String section = getIntent() == null ? "" : getIntent().getStringExtra(EXTRA_SECTION);
+        if (section != null && section.length() > 0) recent = Sections2.filter(recent, section);
         if (recent.isEmpty()) {
             TextView none = new TextView(this);
-            none.setText("لسه مفيش حاجة متسجلة");
+            none.setText(section != null && section.length() > 0 ? Sections2.empty(section) : "لسه مفيش حاجة متسجلة");
             none.setTextColor(Color.parseColor("#B8BEC6"));
             none.setTextSize(19);
             none.setGravity(Gravity.CENTER);

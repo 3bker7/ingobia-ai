@@ -342,8 +342,9 @@ public class Home extends Activity implements VoiceEngine.Listener {
         root.addView(dlRow);
 
         TextView enter = new TextView(this);
-        // «ادخل جوا» named nothing on the screen that is itself the front door
-        enter.setText("كل حاجة");
+        // his two places, in his words: «ادخل» holds everything he can control and change, and «عالم إنجوبيا»
+        // holds the sections. Two, not three - a third place is the beginning of a menu he did not ask for.
+        enter.setText("ادخل");
         enter.setTextSize(24);
         enter.setTextColor(INK);
         enter.setGravity(Gravity.CENTER);
@@ -359,6 +360,24 @@ public class Home extends Activity implements VoiceEngine.Listener {
             public void onClick(View v) { startActivity(new Intent(Home.this, MainActivity.class)); }
         });
         root.addView(enter, elp);
+
+        TextView world = new TextView(this);
+        world.setText("عالم إنجوبيا");
+        world.setTextSize(24);
+        world.setTextColor(INK);
+        world.setGravity(Gravity.CENTER);
+        GradientDrawable wg = new GradientDrawable();
+        wg.setShape(GradientDrawable.RECTANGLE);
+        wg.setCornerRadius(dp(20));
+        wg.setColor(0xFFFFFFFF);
+        wg.setStroke(dp(2), 0xFF141414);
+        world.setBackground(wg);
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(84));
+        wlp.topMargin = dp(10);
+        world.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(Home.this, WorldScreen.class)); }
+        });
+        root.addView(world, wlp);
 
         heard = new TextView(this);
         heard.setText("");

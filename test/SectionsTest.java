@@ -1,69 +1,66 @@
-import ai.ingobia.voice.Sections;
+import ai.ingobia.voice.Records;
+import ai.ingobia.voice.Sections2;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * The section vocabulary: the words for the places inside an app, and the refusal to guess when a word is not one.
+ * «عالم إنجوبيا» shows sections, and a section shows its own rows.
  *
- * Read from the shipped table rather than from a copy, so the test is about the file the app will use.
+ * <p>He asked for two places: «ادخل» for what he controls, «عالم إنجوبيا» for the sections. A section that shows
+ * the wrong rows is worse than a section that shows nothing, because the heading is a promise about what is
+ * under it - «فواتيري» with a taxi ride in it teaches him the heading means nothing.
+ *
+ * <p>Three rules are checked here: a row lands in the section its kind names, a section name that is not one of
+ * the sections shows nothing rather than everything, and an empty section says so in its own words.
  */
 public class SectionsTest {
 
-    static int pass = 0, fail = 0;
+    static int bad = 0;
 
-    static void ok(String what, boolean b) {
-        if (b) { pass++; return; }
-        fail++;
-        System.out.println("FAIL " + what);
+    static void t(boolean c, String label) {
+        if (!c) bad++;
+        System.out.println((c ? "ok   " : "FAIL ") + label);
     }
 
-    static void eq(String what, String got, String want) {
-        if (want.equals(got)) { pass++; return; }
-        fail++;
-        System.out.println("FAIL " + what + "\n  got:  " + got + "\n  want: " + want);
+    /** A stored row, in the shape the store writes. */
+    static Records.Line row(String kind, long piastres, String cat, String source, long at) {
+        String line = kind + "\t" + piastres + "\t" + cat + "\t\t0\t" + source + "\t" + at;
+        return new Records.Line(kind, piastres, cat, "", false, at, line);
     }
 
     public static void main(String[] a) {
-        Sections s = Sections.shipped();
-        ok("the shipped table parses", s.size() > 0);
-        ok("it holds at least twelve sections", s.size() >= 12);
-        ok("and no word belongs to two sections", s.clashes().isEmpty());
+        List<Records.Line> all = new ArrayList<Records.Line>();
+        all.add(row(Records.EXPENSE, 2000, "مواصلات", "دفعت ٢٠ مواصلات", 1000L));
+        all.add(row(Records.BILL, 30000, "كهربا", "فاتورة الكهربا ٣٠٠", 2000L));
+        all.add(row(Records.INSTALLMENT, 50000, "العربية", "قسط العربية ٥٠٠", 3000L));
+        all.add(row(Records.EXPENSE, 4600, "أكل", "دفعت ٤٦ أكل", 4000L));
 
-        // --- the words he actually uses
-        eq("«ستوري» is a status", s.resolve("ستوري"), "status");
-        eq("«الحالة» is a status", s.resolve("الحالة"), "status");
-        eq("«حالتي» is a status", s.resolve("حالتي"), "status");
-        eq("«بوست» is a post", s.resolve("بوست"), "post");
-        eq("«منشور» is a post", s.resolve("منشور"), "post");
-        eq("«شات» is a chat", s.resolve("شات"), "chat");
-        eq("«الرسايل» is the chat list", s.resolve("الرسايل"), "chat");
-        eq("«كومنت» is a comment", s.resolve("كومنت"), "comment");
-        eq("«بحث» is search", s.resolve("بحث"), "search");
-        eq("«بروفايل» is a profile", s.resolve("بروفايل"), "profile");
-        eq("«إشعارات» is notifications", s.resolve("إشعارات"), "notifications");
-        eq("«جروب» is a group", s.resolve("جروب"), "group");
+        t(Sections2.ALL.length == 3, "three sections, and no third place invented");
+        t("محفظتي".equals(Sections2.ALL[0].key), "money first: that is what he opens it for");
 
-        // --- inside a sentence, which is how he says it
-        eq("«افتح الستوري» finds the status", s.resolve("افتح الستوري"), "status");
-        eq("«الستوري بتاعت واتساب» finds it too", s.resolve("الستوري بتاعت واتساب"), "status");
-        eq("«ابعت كومنت» finds the comment", s.resolve("ابعت كومنت"), "comment");
+        List<Records.Line> wallet = Sections2.filter(all, "محفظتي");
+        List<Records.Line> bills = Sections2.filter(all, "فواتيري");
+        List<Records.Line> installments = Sections2.filter(all, "أقساطي");
+        t(wallet.size() == 2, "محفظتي holds the two expenses: " + wallet.size());
+        t(bills.size() == 1 && bills.get(0).piastres == 30000, "فواتيري holds the bill and nothing else");
+        t(installments.size() == 1 && installments.get(0).piastres == 50000, "أقساطي holds the installment");
+        t(!bills.contains(wallet.get(0)), "a taxi ride is never in فواتيري");
 
-        // --- and a word that is not in the vocabulary is not guessed
-        eq("«حاجة غريبة» is not a section", s.resolve("حاجة غريبة"), "");
-        eq("an empty name is not a section", s.resolve(""), "");
-        eq("null is not a section", s.resolve(null), "");
+        t(Sections2.filter(all, "فواتير").isEmpty(), "a name that is not a section shows nothing, not everything");
+        t(Sections2.filter(all, "").isEmpty(), "and an empty name shows nothing either");
+        t(Sections2.filter(null, "محفظتي").isEmpty(), "no rows, no crash");
 
-        // --- every section is nameable in his language, and knows what kind of place it is
-        java.util.List<String> keys = s.keys();
-        int arabicOk = 0;
-        for (int i = 0; i < keys.size(); i++) {
-            Sections.Section sec = s.of(keys.get(i));
-            if (sec != null && sec.arabic.length >= 2) arabicOk++;
-        }
-        ok("every section has at least two Arabic names he might use", arabicOk == keys.size());
-        ok("every section says whether it is inside an app or the app itself",
-                s.of("status") != null && Sections.INSIDE.equals(s.of("status").kind)
-                        && s.of("settings") != null && Sections.APP.equals(s.of("settings").kind));
+        t(Sections2.empty("فواتيري").contains("فواتيري"), "an empty section says its own name: " + Sections2.empty("فواتيري"));
+        t(!Sections2.empty("فواتيري").contains("ملاحظات"), "and does not say something else");
 
-        System.out.println("SectionsTest: " + pass + " passed, " + fail + " failed");
-        if (fail > 0) System.exit(1);
+        // a row written before the section column existed still lands in the right place
+        String oldLine = "bill\t30000\tكهربا\t\t0\tفاتورة الكهربا ٣٠٠";
+        List<Records.Line> old = new ArrayList<Records.Line>();
+        old.add(new Records.Line(Records.BILL, 30000, "كهربا", "", false, 0L, oldLine));
+        t(Sections2.filter(old, "فواتيري").size() == 1, "an old bill with no section column is still a bill");
+
+        System.out.println(bad == 0 ? "PASS SectionsTest" : "FAIL SectionsTest: " + bad);
+        if (bad != 0) System.exit(1);
     }
 }
