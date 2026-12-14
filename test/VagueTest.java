@@ -1,0 +1,80 @@
+import ai.ingobia.voice.Command;
+import ai.ingobia.voice.IntentRoute;
+import ai.ingobia.voice.Split;
+import ai.ingobia.voice.Vague;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Two shapes that must never be acted on: a request with a placeholder where the thing should be, and two
+ * requests in one breath.
+ *
+ * <p>The first: «دور على حاجة», «كلم حد», «افتح برنامج» are grammatically complete and mean nothing. Acting on
+ * them opens a search for the word «حاجة» or looks up a contact called «حد», and he sees the app do something
+ * wrong with a sentence he never finished. The answer is the question.
+ *
+ * <p>The second: «ابعت رسالة لطارق وافتح الانستجرام» is two requests. Running it as one does half of what he
+ * asked and drops the other half without telling him, which is the worst failure in the app because it looks
+ * like success.
+ */
+public class VagueTest {
+
+    static int bad = 0;
+
+    static void t(boolean c, String label) {
+        if (!c) bad++;
+        System.out.println((c ? "OK   " : "BAD  ") + label);
+    }
+
+    static List<String[]> rows(String path, String kind) throws Exception {
+        List<String[]> out = new ArrayList<String[]>();
+        for (String line : Files.readAllLines(Paths.get(path), StandardCharsets.UTF_8)) {
+            if (line.startsWith("#") || line.trim().length() == 0) continue;
+            String[] f = line.split("\t", -1);
+            if (f.length >= 3 && (kind == null || kind.equals(f[0].trim()))) {
+                out.add(new String[]{f[0].trim(), f[1].trim(), f[2].trim()});
+            }
+        }
+        return out;
+    }
+
+    public static void main(String[] a) throws Exception {
+        // the placeholders: a request with no thing in it asks, and one with a thing acts
+        String[] vague = {"دور على حاجة", "دور على حاجه", "ابحث عن", "كلم حد", "افتح برنامج", "شغل حاجة",
+                "شغل التطبيق", "اكتب حاجة", "وريني", "حط", "سجل حاجة"};
+        for (int i = 0; i < vague.length; i++) t(Vague.of(vague[i]), "no thing in it: «" + vague[i] + "»");
+        String[] real = {"دور على قهوة", "ابحث عن فطار", "كلم محمود", "افتح الانستجرام", "شغل النور",
+                "اكتب ملاحظة اشتري اللبن", "افتح الواتساب", "بعت رسالة لمحمود"};
+        for (int i = 0; i < real.length; i++) t(!Vague.of(real[i]), "a real thing in it: «" + real[i] + "»");
+
+        // the model's intent for a placeholder must not become a command
+        t(IntentRoute.from("SEARCH", "ابحث عن") == null, "«ابحث عن» does not become a search");
+        t(IntentRoute.from("SEARCH", "دور على حاجة") == null, "«دور على حاجة» does not become a search");
+        t(IntentRoute.from("OPEN", "افتح برنامج") == null, "«افتح برنامج» does not open a program");
+        Command search = IntentRoute.from("SEARCH", "دور على قهوة");
+        t(search != null && search.target.contains("قهوة"), "a real search still goes ahead");
+        Command open = IntentRoute.from("OPEN", "افتح الانستجرام");
+        t(open != null && open.target.contains("الانستجرام"), "a real app still opens");
+
+        // every compound sentence in the held-out set is either split or refused whole, never run as one
+        List<String[]> compound = rows("data/corpus/heldout.tsv", "compound");
+        t(compound.size() > 0, "the compound rows are there to test: " + compound.size());
+        int actedAsOne = 0;
+        for (int i = 0; i < compound.size(); i++) {
+            String s = compound.get(i)[2];
+            boolean handled = Split.compound(s) || Split.parts(s).size() > 1;
+            if (!handled) {
+                actedAsOne++;
+                System.out.println("BAD  would run as one: «" + s + "»");
+            }
+        }
+        t(actedAsOne == 0, "zero compound sentences run as one request, of " + compound.size());
+
+        System.out.println(bad == 0 ? "VagueTest: all passed" : "VagueTest: " + bad + " failed");
+        if (bad > 0) System.exit(1);
+    }
+}

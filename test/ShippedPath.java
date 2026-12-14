@@ -58,6 +58,18 @@ public final class ShippedPath {
         return n;
     }
 
+    /**
+     * What the app does with an intent: IntentRoute turns it into a command, and a sentence whose object is
+     * missing or a placeholder comes back null, which the app answers by asking rather than acting
+     * (ListeningService.java:670, IntentRoute.from / endsOnPreposition / usableTarget). "ASK" here means the
+     * app said "say the rest", which is the right answer for a request with nothing in it.
+     */
+    static String acted(String intent, String said) {
+        Command c = IntentRoute.from(intent, said);
+        if (c == null) return "ASK";
+        return intent;
+    }
+
     static String parserIntent(Command c) {
         if (c.type == Command.CALL || c.type == Command.DIAL) return "CALL";
         if (c.type == Command.OPEN_APP) {
@@ -83,6 +95,11 @@ public final class ShippedPath {
         String heard = said;
         if (confident) {
             out[0] = said;
+            // the shipped order for a sentence the parser read completely: try to run it as parts first
+            // (PlanRun.fromParts, ListeningService.java:745), then refuse it whole if it is two requests
+            // (ListeningService.java:751), and only then run it as one command
+            if (Split.parts(said).size() > 1) return "SPLIT";
+            if (Split.compound(said)) return "NOTHING";
             return parserIntent(local);
         }
         // the app refuses two requests in one breath before any model is asked: asking about the whole
@@ -95,12 +112,23 @@ public final class ShippedPath {
         out[0] = heard;
         String target = Hybrid.of(heard);
         Understanding.Guess tg = tr.guess(target);
+        // the two answers that are not failures, handled before any other reading (ListeningService.java:549):
+        // "say it again" and "I know it and this phone cannot do it". Neither may fall through to a guess.
+        if (tg != null && tg.score >= Understanding.ASK_FLOOR
+                && ("ASK".equals(tg.intent) || "CANNOT".equals(tg.intent))) return "NOTHING";
         boolean decides = tg != null && tg.score >= Understanding.THRESHOLD
                 && !"ASK".equals(tg.intent) && !"CANNOT".equals(tg.intent);
-        if (decides) return tg.intent;
+        if (decides) {
+            // a second clause the app cannot read, sitting beside a request it can: refused whole
+            if (Split.secondClause(said)) return "NOTHING";
+            return acted(tg.intent, said);
+        }
         if (modelLive) {
             IntentModel.Guess g = rules.classify(target, 1000L);
-            if (g.sure()) return g.intent == null || g.intent.length() == 0 ? "NOTHING" : g.intent;
+            if (g.sure()) {
+                if (Split.secondClause(said)) return "NOTHING";
+                return g.intent == null || g.intent.length() == 0 ? "NOTHING" : acted(g.intent, said);
+            }
         }
         return "NOTHING";
     }
@@ -229,6 +257,13 @@ public final class ShippedPath {
                 String what = act(held.get(i)[2], true, lives[k], out);
                 int[] b = byKind.get(held.get(i)[0]);
                 if (b == null) { b = new int[3]; byKind.put(held.get(i)[0], b); }
+                // a compound sentence is handled correctly either by running both halves ("SPLIT") or by
+                // refusing it whole ("NOTHING"); what must never happen is acting on it as one request
+                if ("compound".equals(held.get(i)[0])) {
+                    if ("NOTHING".equals(what) || "SPLIT".equals(what)) { right++; b[0]++; }
+                    else { wrong++; b[1]++; System.out.println("    ACTED AS ONE: " + held.get(i)[2] + " -> " + what); }
+                    continue;
+                }
                 if ("NOTHING".equals(what)) { nothing++; b[2]++; }
                 else if (what.equals(held.get(i)[1])) { right++; b[0]++; }
                 else { wrong++; b[1]++; }

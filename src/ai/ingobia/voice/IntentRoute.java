@@ -40,6 +40,14 @@ public final class IntentRoute {
         if (c == null || c.target == null) return false;
         String t = NameSlot.norm(Normalize.of(c.target)).trim();
         if (t.length() < 2) return false;
+        // «كلم حد» names nobody: a placeholder is not a person to look up (see Vague)
+        if (Vague.word(t)) return false;
+        // the sentence itself came back as the target: «بعت رسالة» is not a message to a contact called
+        // «بعت رسالة». A target that starts with the verb he said is the model repeating his sentence.
+        String first = t.split("\\s+")[0];
+        for (int i = 0; i < VERB_WORDS.length; i++) {
+            if (first.equals(NameSlot.norm(Normalize.of(VERB_WORDS[i])))) return false;
+        }
         for (int i = 0; i < VERB_WORDS.length; i++) {
             if (t.equals(NameSlot.norm(Normalize.of(VERB_WORDS[i])))) return false;
         }
@@ -71,6 +79,8 @@ public final class IntentRoute {
         if ("OPEN".equals(intent)) {
             String cap = Utilities.capability(said);
             if (cap.length() > 0) { c.type = Command.OPEN_APP; c.target = cap; return c; }
+            // «افتح برنامج» names no program: the question is the answer, not opening an app called «برنامج»
+            if (Vague.of(said)) return null;
             c.type = Command.OPEN_APP;
             c.target = said.trim();
             return c;
@@ -85,7 +95,11 @@ public final class IntentRoute {
             if (endsOnPreposition(said)) return null;
             c.type = Command.WA_MESSAGE; c.target = name(said); c.text = ""; return usableTarget(c) ? c : null;
         }
-        if ("SEARCH".equals(intent)) { c.type = Command.SEARCH_IN; c.target = said.trim(); c.text = ""; return c; }
+        if ("SEARCH".equals(intent)) {
+            // «ابحث عن» and «دور على حاجة» have nothing to look for yet
+            if (endsOnPreposition(said) || Vague.of(said)) return null;
+            c.type = Command.SEARCH_IN; c.target = said.trim(); c.text = ""; return c;
+        }
         // CALC, ALARM, TIMER, REMIND, NOTE and CALENDAR are answered by Assist, not by a Command type.
         return null;
     }
