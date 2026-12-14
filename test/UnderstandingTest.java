@@ -134,6 +134,11 @@ public class UnderstandingTest {
             IntentModel.Guess g = rules.classify(target, 1000L);
             if (g.sure()) intent = g.intent;
         }
+        // a second opinion from the words themselves, before giving up and asking
+        if (intent == null || intent.length() == 0) {
+            String sig = ai.ingobia.voice.Signal.intent(heard);
+            if (ai.ingobia.voice.Signal.sure(sig)) intent = sig;
+        }
         if (intent == null || intent.length() == 0) return ai.ingobia.voice.Needs.ask(said).length() > 0 ? "ASK" : "SILENT";
         if (Split.secondClause(said)) return ai.ingobia.voice.Needs.ask(said).length() > 0 ? "ASK" : "SILENT";
         if (IntentRoute.from(intent, heard) != null) return intent;

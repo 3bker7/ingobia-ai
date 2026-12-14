@@ -1,0 +1,73 @@
+package ai.ingobia.voice;
+
+/**
+ * What the words themselves say the request is, when no model is sure.
+ *
+ * <p>The seventeen sentences it understood without ever being taught it had one thing in common: the request
+ * word was in the sentence and the model put it on top. The ones it missed were the same shape, just below the
+ * model's confidence line — «اكتب عندك إني قابلت الدكتور» is a note at 0.30, «احسبلي عشرين في تلاتة» is a sum at
+ * 0.30, «افتكرني أشتري الخبز» is a reminder at 0.36. The model knew; it was not sure enough to say.
+ *
+ * <p>So this is not a second model and it is not a list of sentences. It reads the request word and the content
+ * around it, and it answers only for the families whose word is unmistakable: a note verb, a reminder verb, an
+ * alarm word, a sum with numbers in it, the torch. It returns nothing for anything else, because a signal that
+ * guesses is worse than no signal: the app would act on a wrong reading instead of asking.
+ *
+ * <p>It is used as a second opinion, never as the first: when the trained model is under its line and the rules
+ * engine has nothing, this decides between asking and acting.
+ */
+public final class Signal {
+
+    /** The families it will answer for. Empty when the sentence says nothing it can be sure of. */
+    public static String intent(String said) {
+        String[] t = words(said);
+        if (t.length == 0) return "";
+        // a sum has numbers in it and a word that means arithmetic, and that is not a guess
+        if (numbers(t) >= 2 && has(t, "احسب", "احسبلي", "كام", "زايد", "ناقص", "في", "ضرب", "قسمة", "مجموع")) return "CALC";
+        if (has(t, "منبه", "نبهني", "نبهنى", "صحيني", "صحّيني", "نبه")) return "ALARM";
+        if (has(t, "فكرني", "ذكرني", "افتكرني", "تنساني", "تنسيش", "فكرنى")) return "REMIND";
+        if (has(t, "اكتب", "سجل", "سجلها", "دون", "اكتبلي")) return "NOTE";
+        if (has(t, "الكشاف", "الفلاش", "الفلاشة", "النور", "الكشافه")) {
+            return has(t, "اقفل", "طفي", "قفل") ? "TORCH_OFF" : "TORCH_ON";
+        }
+        return "";
+    }
+
+    /** True when it has an answer, which is the only case the caller may act on. */
+    public static boolean sure(String intent) {
+        return intent != null && intent.length() > 0;
+    }
+
+    /** The numbers he says, written as digits or as words: «عشرين في تلاتة» is a sum with no digit in it. */
+    private static final String[] NUMBER_WORDS = {"واحد", "اتنين", "اثنين", "تلاتة", "تلاته", "ثلاثة", "اربعة",
+            "أربعة", "خمسة", "ستة", "سبعة", "تمانية", "تمانيه", "ثمانية", "تسعة", "عشرة", "عشرين", "تلاتين",
+            "ثلاثين", "اربعين", "خمسين", "ستين", "سبعين", "تمانين", "تسعين", "مية", "ميه", "مائة", "الف", "ألف",
+            "نص", "ربع", "عشر", "عشرين"};
+
+    private static int numbers(String[] t) {
+        int n = 0;
+        for (int i = 0; i < t.length; i++) {
+            boolean digit = false;
+            for (int j = 0; j < t[i].length(); j++) if (t[i].charAt(j) >= '0' && t[i].charAt(j) <= '9') digit = true;
+            if (digit) { n++; continue; }
+            for (int k = 0; k < NUMBER_WORDS.length; k++) {
+                if (t[i].equals(NameSlot.norm(Normalize.of(NUMBER_WORDS[k])))) { n++; break; }
+            }
+        }
+        return n;
+    }
+
+    private static String[] words(String s) {
+        String n = NameSlot.norm(Normalize.of(s == null ? "" : s));
+        return n.length() == 0 ? new String[0] : n.split("\\s+");
+    }
+
+    private static boolean has(String[] tokens, String... wanted) {
+        for (int i = 0; i < tokens.length; i++) {
+            for (int j = 0; j < wanted.length; j++) {
+                if (tokens[i].equals(NameSlot.norm(Normalize.of(wanted[j])))) return true;
+            }
+        }
+        return false;
+    }
+}

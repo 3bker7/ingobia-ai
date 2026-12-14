@@ -731,6 +731,25 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                 return;
             }
+            // a second opinion from the words themselves before giving up: the model knew but was not sure
+            // enough to say («اكتب عندي...» is a note at 0.30, «احسبلي عشرين في تلاتة» is a sum at 0.30)
+            String sig = Signal.intent(heardText);
+            if (Signal.sure(sig)) {
+                Command fromSignal = IntentRoute.from(sig, heardText);
+                if (fromSignal != null) {
+                    Trail.add(this, "الإشارة: " + sig + " من الكلام نفسه");
+                    SafeLog.add("SIGNAL", sig);
+                    setNote("فهمت من كلامك: " + fromSignal.typeName());
+                    run(fromSignal);
+                    return;
+                }
+                Assist.Reply sigAnswer = Assist.decide(sig, heardText, System.currentTimeMillis());
+                if (sigAnswer != null) {
+                    Trail.add(this, "الإشارة: " + sig + " — المساعد: " + sigAnswer.say);
+                    SafeLog.add("SIGNAL", sig);
+                    answer = sigAnswer;
+                }
+            }
             Command remembered = fromHabits(said);
             if (remembered != null) {
                 Trail.add(this, "الصوت: من الذاكرة — مش هسأل الموديل");
