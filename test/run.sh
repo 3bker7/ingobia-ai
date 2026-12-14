@@ -135,6 +135,7 @@ run PrepTest 60
 run LinksTest 60
 run LinkStoreTest 60
 run BrowsingTest 60
+run ReplayTest 60
 run MoneyTest 60
 run SignalTest 60
 run UnderstandingTest 90

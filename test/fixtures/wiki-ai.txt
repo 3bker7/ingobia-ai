@@ -1,0 +1,70 @@
+T	ذكاء اصطناعي
+H	التعريف
+H	طبيعة المجال وحدوده
+H	التاريخ
+H	الجذور والبدايات
+H	التفاؤل الأول والشتاء الأول
+H	النظم الخبيرة والشتاء الثاني
+H	الأساليب الإحصائية ونهاية القرن العشرين
+H	ثورة التعلّم العميق
+B	ذكاء اصطناعي - ويكيبيديا (function(){var className="client-js vector-feature-language-in-header-enabled vector-feature-language-in-main-menu-disabled vector-feature-language-in-main-page-header-disabled vector-feature-page-tools-pinned-disabled vector-feature-toc-pinned-clientpref-1 vector-feature-main-menu-pinned-disabled vector-feature-limited-width-clientpref-1 vector-feature-limited-width-content-enabled vector-feature-custom-font-size-clientpref-1 vector-feature-appearance-pinned-clientpref-1 skin-theme-clientpref-day vector-sticky-header-enabled vector-toc-available skin-thumbsize-clientpref-standard skin-underline-clientpref-browser";var cookie=document.cookie.match(/(?:^|; )arwikimwclientpreferences=([^;]+)/);if(cookie){cookie[1].split('%2C').forEach(function(pref){className=className.replace(new RegExp('(^| )'+pref.replace(/-clientpref-\w+$|[^\w-]+/g,'')+'-clientpref-\\w+( |$)'),'$1'+pref+'$2');});}document.documentElement.className=className;}());RLCONF={"wgBreakFrames":false,"wgSeparatorTransformTable":[".\t,","٫\t٬"],"wgDigitTransformTable":["0\t1\t2\t3\t4\t5\t6\t7\t8\t9","٠\t١\t٢\t٣\t٤\t٥\t٦\t٧\t٨\t٩"],"wgDefaultDateFormat":"dmy","wgMonthNames":["","يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],"wgRequestId":"0dd87f1b-e821-47cd-aab3-3bc5e50df277","wgCanonicalNamespace":"","wgCanonicalSpecialPageName":false,"wgNamespaceNumber":0,"wgPageName":"ذكاء_اصطناعي","wgTitle":"ذكاء اصطناعي","wgCurRevisionId":78510920,"wgRevisionId":78510920,"wgArticleId":3947,"wgIsArticle":true,"wgIsRedirect":false,"wgAction":"view","wgUserName":null,"wgUserGroups":["*"],"wgCategories":["مقالات تحوي نصا بالإنجليزية","الاستشهاد بمصادر باللغة الإنجليزية (en)","الاستشهاد بمصادر باللغة الفرنسية (fr)","صيانة الاستشهاد: استشهادات بمسارات غير مؤرشفة","صفحات بها وصلات إنترويكي","صفحات بها وصلات مقالات للترجمة من الإنجليزية","جميع الصفحات التي بها وصلات مقالات للترجمة","صفحات بها وصلات إنترويكي لمقالات أجنبية غير موجودة","صيانة الاستشهاد: مكان بدون ناشر","صيانة الاستشهاد: أسماء متعددة: قائمة المحررين","مقالات تحوي نصا باللاتينية","أخطاء الاستشهاد: دورية مفقودة","قالب أرشيف الإنترنت بوصلات واي باك","صيانة الاستشهاد: علامات ترقيم زائدة","الاستشهاد: قيمة المجلد طويلة","أخطاء الاستشهاد: وسائط مكررة","الصفحات التي لا تقبل ربط البوابات المعادل","بوابة برمجة الحاسوب/مقالات متعلقة","بوابة خيال علمي/مقالات متعلقة","بوابة ذكاء اصطناعي/مقالات متعلقة","بوابة روبوتيات/مقالات متعلقة","ذكاء اصطناعي","الذكاء حسب النوع","السبرانيات","تقانات ناشئة","حواسيب","علم البيانات","علوم شكلية","علوم عصبية حاسوبية","مجالات دراسة حاسوبية"],"wgPageViewLanguage":"ar","wgPageContentLanguage":"ar","wgPageContentModel":"wikitext","wgRelevantPageName":"ذكاء_اصطناعي","wgRelevantArticleId":3947,"wgTempUserName":null,"wgIsProbablyEditable":true,"wgRelevantPageIsProbablyEditable":true,"wgRestrictionEdit":[],"wgRestrictionMove":[],"wgRedirectedFrom":"الذكاء_الاصطناعي","wgNoticeProject":"wikipedia","wgCiteReferencePreviewsActive":true,"wgFlaggedRevsParams":{"tags":{"accuracy":{"levels":2}},"namespaces":[0,6,10,828,100]},"wgStableRevisionId":78510920,"wgConfirmEditCaptchaNeededForGenericEdit":"hcaptcha","wgConfirmEditForceShowCaptcha":false,"wgConfirmEditHCaptchaSiteKey":"5d0c670e-a5f4-4258-ad16-1f42792c9c62","wgMediaViewerOnClick":true,"wgMediaViewerEnabledByDefault":true,"wgMediaViewerDesktopVue":false,"wgPopupsFlags":0,"wgVisualEditor":{"pageLanguageCode":"ar","pageLanguageDir":"rtl","pageVariantFallbacks":"ar","editCheckSuggestionsAvailable":false},"wgWMESchemaEditAttemptStepOversample":false,"wgWMEPageLength":300000,"wgInternalRedirectTargetUrl":"/wiki/%D8%B0%D9%83%D8%A7%D8%A1_%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A","wgParsoidHtmlVersion":"2.8.0","parsermigration-parsoid":true,"wgPageAssessments":{"ألعاب الفيديو":{"class":"ب","importance":"عالية"},"برمجيات":{"class":"ب","importance":"عالية"},"تقنية":{"class":"ب","importance":"فائقة"},"حوسبة":{"class":"ب","importance":"فائقة"},"علوم":{"class":"ب","importance":"فائقة"},"فلسفة":{"cla
+L	من سلسلة مقالات
+L	الذكاء الاصطناعي
+L	الأهداف الرئيسية
+L	ذكاء عام اصطناعي
+L	وكيل ذكي
+L	تحسين الذات المتكرر
+L	التخطيط
+L	رؤية حاسوبية
+L	لعب لعبة عامة
+L	تمثيل المعرفة
+L	معالجة اللغة الطبيعية
+L	روبوتية
+L	سلامة الذكاء الاصطناعي
+L	تعلم الآلة
+L	ذكاء اصطناعي رمزي
+L	تعلم متعمق
+L	شبكة بايزية
+L	خوارزمية تطورية
+L	نظام ذكي هجين
+L	تكامل أنظمة الذكاء الاصطناعي
+L	التطبيقات
+L	المعلوماتية الحيوية
+L	تزييف عميق
+L	علوم الارض
+L	مالية
+L	ذكاء اصطناعي مولد
+L	الفن
+L	صوت
+L	موسيقى
+L	الحكومة
+L	الصحة
+L	صناعة
+L	الصحة العقلية
+L	ترجمة آلية
+L	عسكرية
+L	الفيزياء
+L	المشاريع
+L	الفلسفة
+L	وعي اصطناعي
+L	الغرفة الصينية
+L	الذكاء الاصطناعي الصديق
+L	مشكلة التحكم
+L	السيطرة
+L	الأخلاقيات
+L	الخطر الوجودي
+L	اختبار تورنغ
+L	التنظيم
+L	التاريخ
+L	الجدول الزمني
+L	التقدم
+L	شتاء الذكاء الاصطناعي
+L	طفرة الذكاء الاصطناعي
+L	فقاعة الذكاء الاصطناعي
+L	مصطلحات
+L	الإنجليزية
+L	الأنظمة الحاسوبية
+L	بالذكاء البشري
+L	التعلّم
+L	والاستدلال
+L	وحلّ المشكلات

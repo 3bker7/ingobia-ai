@@ -23,10 +23,13 @@ public final class Browsing {
         public final Walker.Out step;
         public final boolean learned;
         public final String said;
-        Turn(Walker.Out step, boolean learned, String said) {
+        /** Whether the choice was made on the words the control shares with the request, not on a relation. */
+        public final boolean byWords;
+        Turn(Walker.Out step, boolean learned, String said, boolean byWords) {
             this.step = step;
             this.learned = learned;
             this.said = said == null ? "" : said;
+            this.byWords = byWords;
         }
     }
 
@@ -49,7 +52,9 @@ public final class Browsing {
         }
         Links links = store == null ? null : store.links();
         Walker.Out out = Walker.next(goal, nodes, pkg, links);
-        return new Turn(out, learned, out.said);
+        boolean byWords = out.go && out.step != null && out.step.plan != null
+                && Walker.share(Walker.norm(goal), Walker.norm(out.step.plan.element)) > 0;
+        return new Turn(out, learned, out.said, byWords);
     }
 
     /**
@@ -60,12 +65,21 @@ public final class Browsing {
      * outside. A choice is reported with the count behind it, and a stop is reported with its own words.
      */
     public static String verdict(LinkStore store, String chosen, int count, String stoppedSaid) {
+        return verdict(store, chosen, count, false, stoppedSaid);
+    }
+
+    public static String verdict(LinkStore store, String chosen, int count, boolean byWords, String stoppedSaid) {
         if (store == null || store.links().size() == 0) {
             return "اللفة اشتغلت بس مافيش ولا علاقة اتعلمت — ده مش نجاح";
         }
         if (chosen == null || chosen.trim().length() == 0) {
             return stoppedSaid == null || stoppedSaid.trim().length() == 0
                     ? "وقفت ومش عارف أوصّل الطلب بحاجة على الشاشة" : stoppedSaid.trim();
+        }
+        if (byWords) {
+            // chosen because its own name carries a word of the request: that is a word match, and calling it a
+            // relation with a count would claim evidence that was never used
+            return "اخترت «" + chosen + "» لأن اسمه فيه كلمة من طلبي — ده تشابه كلام، مش علاقة بعدد";
         }
         if (count < Links.MIN) {
             return "شفت «" + chosen + "» في " + count + " صفحة بس — قليل أوي عشان أختاره، مش هدّعي إنه دليل";

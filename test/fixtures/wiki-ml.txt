@@ -1,0 +1,67 @@
+T	تعلم الآلة
+H	تاريخ
+H	تعريف
+H	أنواع طرق تعلم الآلة
+H	انظر أيضًا
+H	المراجع
+B	تعلم الآلة - ويكيبيديا (function(){var className="client-js vector-feature-language-in-header-enabled vector-feature-language-in-main-menu-disabled vector-feature-language-in-main-page-header-disabled vector-feature-page-tools-pinned-disabled vector-feature-toc-pinned-clientpref-1 vector-feature-main-menu-pinned-disabled vector-feature-limited-width-clientpref-1 vector-feature-limited-width-content-enabled vector-feature-custom-font-size-clientpref-1 vector-feature-appearance-pinned-clientpref-1 skin-theme-clientpref-day vector-sticky-header-enabled vector-toc-available skin-thumbsize-clientpref-standard skin-underline-clientpref-browser";var cookie=document.cookie.match(/(?:^|; )arwikimwclientpreferences=([^;]+)/);if(cookie){cookie[1].split('%2C').forEach(function(pref){className=className.replace(new RegExp('(^| )'+pref.replace(/-clientpref-\w+$|[^\w-]+/g,'')+'-clientpref-\\w+( |$)'),'$1'+pref+'$2');});}document.documentElement.className=className;}());RLCONF={"wgBreakFrames":false,"wgSeparatorTransformTable":[".\t,","٫\t٬"],"wgDigitTransformTable":["0\t1\t2\t3\t4\t5\t6\t7\t8\t9","٠\t١\t٢\t٣\t٤\t٥\t٦\t٧\t٨\t٩"],"wgDefaultDateFormat":"dmy","wgMonthNames":["","يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],"wgRequestId":"15aabcab-1d3a-4f92-905e-aa28c685126f","wgCanonicalNamespace":"","wgCanonicalSpecialPageName":false,"wgNamespaceNumber":0,"wgPageName":"تعلم_الآلة","wgTitle":"تعلم الآلة","wgCurRevisionId":77421426,"wgRevisionId":77421426,"wgArticleId":235310,"wgIsArticle":true,"wgIsRedirect":false,"wgAction":"view","wgUserName":null,"wgUserGroups":["*"],"wgCategories":["مقالات تحوي نصا بالإنجليزية","صيانة الاستشهاد: url-status","أخطاء الاستشهاد: التاريخ","الصفحات التي تستخدم وصلات ISBN السحرية","مصادر طبية من ويكي بيانات","بوابة الإحصاء والاحتمال/مقالات متعلقة","بوابة ذكاء اصطناعي/مقالات متعلقة","بوابة رياضيات/مقالات متعلقة","بوابة علم الحاسوب/مقالات متعلقة","بوابة علوم/مقالات متعلقة","تعلم الآلة","السبرانيات","تعريف","تعلم","علم البيانات"],"wgPageViewLanguage":"ar","wgPageContentLanguage":"ar","wgPageContentModel":"wikitext","wgRelevantPageName":"تعلم_الآلة","wgRelevantArticleId":235310,"wgTempUserName":null,"wgIsProbablyEditable":true,"wgRelevantPageIsProbablyEditable":true,"wgRestrictionEdit":[],"wgRestrictionMove":[],"wgNoticeProject":"wikipedia","wgCiteReferencePreviewsActive":true,"wgFlaggedRevsParams":{"tags":{"accuracy":{"levels":2}},"namespaces":[0,6,10,828,100]},"wgStableRevisionId":77421426,"wgConfirmEditCaptchaNeededForGenericEdit":"hcaptcha","wgConfirmEditForceShowCaptcha":false,"wgConfirmEditHCaptchaSiteKey":"5d0c670e-a5f4-4258-ad16-1f42792c9c62","wgMediaViewerOnClick":true,"wgMediaViewerEnabledByDefault":true,"wgMediaViewerDesktopVue":false,"wgPopupsFlags":0,"wgVisualEditor":{"pageLanguageCode":"ar","pageLanguageDir":"rtl","pageVariantFallbacks":"ar","editCheckSuggestionsAvailable":false},"wgWMESchemaEditAttemptStepOversample":false,"wgWMEPageLength":8000,"wgParsoidHtmlVersion":"2.8.0","parsermigration-parsoid":true,"wgPageAssessments":{"حوسبة":{"class":"بداية","importance":"عالية"},"رياضيات":{"class":"بداية","importance":"متوسطة"},"علوم":{"class":"بداية","importance":"عالية"}},"wgTestKitchenUserExperiments":{"overrides":[],"enrolled":[],"assigned":[],"subject_ids":[]},"wgEditSubmitButtonLabelPublish":true,"wgVisualEditorPageIsDisambiguation":false,"wgULSPosition":"interlanguage","wgULSisCompactLinksEnabled":false,"wgULSContentLanguageSelectorEnabled":true,"wgULSLanguageSelectorV2Enabled":true,"wgWikibaseItemId":"Q2539","wgCheckUserClientHintsHeadersJsApi":["brands","architecture","bitness","fullVersionList","mobile","model","platform","platformVersion"],"wgCheckUserClientHintsInEditRequest":true,"wgModeratorToolkitMenuVisible":false}; RLSTATE={"ext.gadget.Site":"ready","ext.gadget.Font-Amiri":"ready","ext.gadget.WMP-icons":"ready","ext.gadget.HideExLinkIcon":"ready","ext.gadget.Urgent-fixes":"ready","ext.gadget.color-definition":"ready","ext.globalCssJs.user.s
+L	من سلسلة مقالات
+L	تعلم الآلة
+L	والتنقيب في البيانات
+L	تصنيف إحصائي
+L	تحليل عنقودي
+L	تحليل الانحدار
+L	اكتشاف الشذوذ
+L	تعلم الآلة الآلي
+L	تعلم قواعد الارتباط
+L	تعليم معزز
+L	التنبؤ المنظم
+L	هندسة الخصائص
+L	تعلم الخصائص
+L	تعلم الآلة المستمر
+L	التعلم شبه المشرف
+L	تعلم غير مراقب
+L	تعلم الدرجة
+L	إدخال القواعد
+L	تعلم شجرة القرار
+L	التعلم الجماعي
+L	التقطير
+L	تعزيز
+L	غابة عشوائية
+L	كي أقرب جار
+L	انحدار خطي
+L	المصنف بايز ساذج
+L	شبكة عصبونية اصطناعية
+L	انحدار لوجستي
+L	بيرسيبترون
+L	آلة المتجهات ذات الصلة
+L	شعاع الدعم الآلي
+L	بيرش
+L	خوارزمية كير لتجميع البيانات
+L	تجميع هرمي
+L	خوارزمية تصنيفية
+L	تحقيق أقصى قدر للتوقع (EM)
+L	ديبِسكان
+L	خوارزمية أوبيتك للتجميع
+L	الانتقال المتوسط
+L	تحليل عاملي
+L	CCA
+L	تحليل المكونات المستقلة
+L	تحليل التمييز الخطي
+L	NMF
+L	تحليل العنصر الرئيسي
+L	PGD
+L	تي-إس إن إي
+L	النموذج الرسومي
+L	شبكة بايزية
+L	حقل عشوائي مشروط
+L	نظرية ماركوف المخفية
+L	عامل الخروج المحلي
+L	مرمز تلقائي
+L	تعلم متعمق
+L	ديب دريم
+L	الأجهزة المتعددة الطبقات
+L	RNN
+L	LSTM
+L	GRU
+L	ESN
