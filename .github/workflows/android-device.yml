@@ -89,8 +89,11 @@ jobs:
             adb shell getprop ro.build.version.sdk
             adb shell getprop ro.product.cpu.abilist
             adb shell getprop ro.product.cpu.abi
-            adb shell settings put secure enabled_accessibility_services ai.ingobia.voice/ai.ingobia.voice.WhatsAppStatusService
+            # the master switch first, then the service name: written the other way round the framework binds the
+            # service on the first write and rebinds it on the second, which is one create, one destroy, one create
+            # inside the same second, and that is what made the app post «الخدمة وقفت» twice at launch
             adb shell settings put secure accessibility_enabled 1
+            adb shell settings put secure enabled_accessibility_services ai.ingobia.voice/ai.ingobia.voice.WhatsAppStatusService
             adb shell am start -n ai.ingobia.voice/.Home
             sleep 8
             adb exec-out screencap -p > 01-home.png

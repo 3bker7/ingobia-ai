@@ -88,11 +88,18 @@ public class WhatsAppStatusService extends AccessibilityService {
 
     @Override public void onDestroy() {
         long now = System.currentTimeMillis();
+        // how long it was actually up, read before stop() clears it: a rebind of a second is not a stop he needs
+        // to hear about, and a false alarm spends the one notice that has to stay trustworthy
+        long up = Alive.upMs(now);
         Alive.stop(now, "DESTROYED");
         Trail.add(this, "خدمة الوصلت وقفت — الساعة " + Alive.clock(now));
         SafeLog.add("SERVICE", "STOPPED", "DESTROYED");
-        // the one thing the app can do about it: say it, and leave one press to come back
-        noticeStopped(now);
+        if (Alive.worthNoticing(up)) {
+            // the one thing the app can do about it: say it, and leave one press to come back
+            noticeStopped(now);
+        } else {
+            SafeLog.add("SERVICE", "STOPPED", "REBIND_QUIET");
+        }
         if (live == this) live = null;
         // a service that is going away is not walking anything, and the flag must not outlive it
         Wide.narrow(Wide.GONE);
