@@ -3,6 +3,9 @@ import ai.ingobia.voice.TapAsk;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 /**
  * The rule that decides whether the matcher may reach the tap path: it may propose, it may never press.
@@ -27,7 +30,7 @@ public final class TapAskTest {
         return l;
     }
 
-    public static void main(String[] a) {
+    public static void main(String[] a) throws Exception {
         // the proven path is untouched: an exact map match is not this class's business
         TapAsk exact = TapAsk.decide(true, one("إرسال", "com.whatsapp:id/send"), "إرسال");
         t(exact.kind == TapAsk.NONE && !exact.asks(), "an exact label leaves the old path alone");
@@ -55,6 +58,19 @@ public final class TapAskTest {
 
         // an empty request never presses
         t(!TapAsk.decide(false, one("إرسال", "id/x"), "  ").asks(), "an empty label asks nothing");
+
+        // ---- reachability: a decision nobody calls is the untrusted-list mistake again ----
+        String svc = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/WhatsAppStatusService.java")),
+                StandardCharsets.UTF_8);
+        t(svc.contains("askAbout("), "the tap path asks about a label the map could not name");
+        t(svc.contains("ChooseTap.ask("), "and it shows the question on a screen");
+        t(svc.contains("TapAsk.decide("), "and the decision is the tested one, not a second copy");
+        String man = new String(Files.readAllBytes(Paths.get("AndroidManifest.xml")), StandardCharsets.UTF_8);
+        t(man.contains(".ChooseTap"), "the question screen is declared, or it would not open on a phone");
+        String screen = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/ChooseTap.java")),
+                StandardCharsets.UTF_8);
+        t(!screen.contains("dispatchGesture") && !screen.contains("performAction("),
+                "and the screen itself never presses: it records what he chose and the walk presses it");
 
         System.out.println(passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);

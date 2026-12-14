@@ -95,6 +95,10 @@
             android:exported="false"
             android:excludeFromRecents="true" />
         <activity
+            android:name=".ChooseTap"
+            android:exported="false"
+            android:excludeFromRecents="true" />
+        <activity
             android:name=".ConfirmStatus"
             android:exported="false"
             android:excludeFromRecents="true" />

@@ -944,7 +944,11 @@ public class WhatsAppStatusService extends AccessibilityService {
             if (id.length() == 0) {
                 SafeLog.add("ROUTE", "LABEL_NOT_FOUND");
                 Trail.add(this, LocalStep.why(map, pkg, now, label));
-                return false;
+                // the map did not name it exactly. The five rules may propose, and they never press: the one
+                // control he is shown is pressed only after he presses it himself
+                String chosen = askAbout(pkg, root, label);
+                if (chosen.length() == 0) return false;
+                return tapIn(pkg, chosen, "", "");
             }
             return tapIn(pkg, id, "", "");
         } catch (Throwable t) {
@@ -952,6 +956,60 @@ public class WhatsAppStatusService extends AccessibilityService {
             return false;
         }
     }
+
+    /**
+     * Asks him about a label the map could not name, and returns the id he pressed or "" when he did not.
+     *
+     * <p>Called from the walk's own background thread, so the screen is started on the main thread and the walk
+     * waits for his answer rather than guessing. The wait is bounded: an unanswered question is a stop, not a
+     * press.
+     */
+    private String askAbout(String pkg, AccessibilityNodeInfo root, String label) {
+        if (root == null) return "";
+        java.util.List<Match.Node> nodes = new ArrayList<Match.Node>();
+        ArrayList<AccessibilityNodeInfo> queue = new ArrayList<AccessibilityNodeInfo>();
+        queue.add(root);
+        int guard = 0;
+        while (!queue.isEmpty() && guard++ < 4000) {
+            AccessibilityNodeInfo n = queue.remove(0);
+            if (n == null) continue;
+            CharSequence tx = n.getText();
+            CharSequence dc = n.getContentDescription();
+            String idn = n.getViewIdResourceName();
+            boolean pressable = clickableUp(n);
+            if (pressable || (tx != null && tx.length() > 0) || (dc != null && dc.length() > 0)) {
+                nodes.add(new Match.Node(tx == null ? "" : tx.toString(), dc == null ? "" : dc.toString(),
+                        idn == null ? "" : idn, pressable, n));
+            }
+            int count = n.getChildCount();
+            for (int i = 0; i < count; i++) {
+                AccessibilityNodeInfo ch = n.getChild(i);
+                if (ch != null) queue.add(ch);
+            }
+        }
+        final TapAsk ask = TapAsk.decide(false, nodes, label);
+        if (!ask.asks()) {
+            SafeLog.add("MATCH", "ASK_NONE", ask.said);
+            return "";
+        }
+        final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        new android.os.Handler(getMainLooper()).post(new Runnable() {
+            public void run() {
+                ChooseTap.ask(WhatsAppStatusService.this, ask);
+                latch.countDown();
+            }
+        });
+        try {
+            latch.await(5, java.util.concurrent.TimeUnit.SECONDS);
+            long deadline = System.currentTimeMillis() + ASK_WAIT_MS;
+            while (!ChooseTap.answered && System.currentTimeMillis() < deadline) Thread.sleep(200);
+        } catch (InterruptedException ignored) { }
+        SafeLog.add("MATCH", "ASK_ANSWERED", ChooseTap.answered ? ChooseTap.picked : "TIMEOUT");
+        return ChooseTap.answered ? ChooseTap.picked : "";
+    }
+
+    /** How long the walk waits for his answer before it stops instead of pressing. */
+    static final long ASK_WAIT_MS = 45000L;
 
     /**
      * Walks toward one goal in one app, deciding through Walk on every tick: settle, press, retry, or stop
