@@ -251,6 +251,20 @@ jobs:
             echo "no FATAL EXCEPTION in either log, which is the good outcome"
           fi
 
+      - name: the icon still opens the app while the elder screen is closed to other apps
+        if: always()
+        run: |
+          # ElderActivity is exported=false since 14 December, so no other app can start it. The launcher goes
+          # through the ElderIcon alias, and the question this answers is whether the alias still opens the
+          # screen behind it: if it does not, the app cannot be opened from his icon at all.
+          adb shell am force-stop ai.ingobia.voice || true
+          adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ai.ingobia.voice/.ElderIcon 2>&1 | tail -6 || true
+          sleep 5
+          resumed=$(adb shell dumpsys activity activities | grep -m1 -E 'ResumedActivity' || true)
+          echo "INGOBIA_ALIAS: $resumed"
+          adb shell dumpsys package ai.ingobia.voice | grep -A2 'ElderIcon' | head -6 || true
+          echo "$resumed" | grep -q 'ai.ingobia.voice' || { echo 'FAILED: the icon does not open the app with ElderActivity closed'; exit 1; }
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
