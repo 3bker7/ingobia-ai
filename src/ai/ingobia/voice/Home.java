@@ -77,16 +77,24 @@ public class Home extends Activity implements VoiceEngine.Listener {
             return;
         }
         final String mode = what;
+        // entered, said out loud: without this line an empty measurement cannot be told apart from a hook that was
+        // never reached, which is exactly the reading that cost three device runs
+        android.util.Log.i(Measure.TAG, "asked mode=" + mode);
         new Thread(new Runnable() {
             public void run() {
                 try { Thread.sleep(3000); } catch (InterruptedException ignored) { }
-                android.accessibilityservice.AccessibilityService svc = WhatsAppStatusService.instance();
-                MeasureMode plan = Measure.forMode(mode);
-                if (plan.apps) Measure.apps(Home.this);
-                if (plan.tree) Measure.tree(svc, 15);
-                if (plan.gesture) Measure.gesture(svc, 5);
-                if (plan.tree) Measure.tree(svc, 15);
-                android.util.Log.i(Measure.TAG, "done mode=" + mode);
+                try {
+                    android.accessibilityservice.AccessibilityService svc = WhatsAppStatusService.instance();
+                    MeasureMode plan = Measure.forMode(mode);
+                    if (plan.apps) Measure.apps(Home.this);
+                    if (plan.tree) Measure.tree(svc, 15);
+                    if (plan.gesture) Measure.gesture(svc, 5);
+                    if (plan.tree) Measure.tree(svc, 15);
+                    android.util.Log.i(Measure.TAG, "done mode=" + mode);
+                } catch (Throwable t) {
+                    // an instrument that dies quietly is the instrument that lies: the failure goes to the same log
+                    android.util.Log.i(Measure.TAG, "failed mode=" + mode + " " + t.getClass().getSimpleName());
+                }
             }
         }, "ingobia-measure").start();
     }
