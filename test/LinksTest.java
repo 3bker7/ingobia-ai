@@ -62,6 +62,17 @@ public class LinksTest {
         t(Links.terms("من في على عن الذكاء").size() == 1, "empty words are not terms: " + Links.terms("من في على عن الذكاء"));
         t(Links.terms("the of and machine").size() == 1, "and neither are the English ones");
 
+        // the title says what the page is about; a long body of furniture must not push it out
+        Links titled = new Links();
+        StringBuilder body = new StringBuilder();
+        for (int i = 0; i < 200; i++) body.append("زر تحرير نقاش مساعدة اعدادات قائمة اخرى ").append(i).append(' ');
+        titled.learn("تعلم الآلة", java.util.Arrays.asList("الشبكات العصبية"), body.toString());
+        t(titled.count("تعلم الآلة", "الشبكات العصبية") >= 1,
+                "the title and the heading are counted even when the body is 200 lines of furniture");
+        t(titled.count("تعلم الآلة", "الشبكات العصبية") == 1, "exactly one sighting: the title is not weighted");
+        t(titled.count("تعلم الآلة", "199") == 0,
+                "and a word past the body cap is not counted, so furniture cannot fill the page's meaning");
+
         // keeping it between runs: a damaged line is counted, not invented
         List<String> lines = l.toLines();
         Links back = new Links();

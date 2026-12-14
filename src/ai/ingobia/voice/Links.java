@@ -45,9 +45,30 @@ public final class Links {
             "أن", "إن", "قد", "كان", "كانت", "يكون", "the", "and", "for", "with", "that", "this", "from",
             "are", "was", "were", "not", "you", "his", "her", "they", "which", "what", "when", "how"};
 
-    /** A page was read: every pair of its own terms is one more sighting. */
+    /** A page was read, with nothing to say about its structure. */
     public void learn(String pageText) {
-        List<String> terms = terms(pageText);
+        learn("", null, pageText);
+    }
+
+    /**
+     * A page was read, and it says what it is about in its title and its headings.
+     *
+     * <p>The title and the headings are always counted, however long the page is. The body is capped, because a
+     * page has thousands of words and most of them are furniture; taking the first forty of them can keep forty
+     * words of navigation and drop the term that names the topic. The body says what the page mentions; the title
+     * says what it is.
+     *
+     * <p>They are not weighted. A weight would let one page count as two, and one page must never be evidence.
+     */
+    public void learn(String title, List<String> headings, String body) {
+        List<String> terms = new ArrayList<String>();
+        addAll(terms, terms(title));
+        if (headings != null) {
+            for (int i = 0; i < headings.size(); i++) addAll(terms, terms(headings.get(i)));
+        }
+        int bodyRoom = Math.max(0, PER_PAGE - terms.size());
+        List<String> rest = terms(body);
+        for (int i = 0; i < rest.size() && i < bodyRoom; i++) addAll(terms, rest.subList(i, i + 1));
         for (int i = 0; i < terms.size(); i++) {
             for (int j = i + 1; j < terms.size(); j++) {
                 add(suggested, key(terms.get(i), terms.get(j)), 1);
@@ -220,6 +241,10 @@ public final class Links {
         String x = norm(a);
         String y = norm(b);
         return x.compareTo(y) <= 0 ? x + "|" + y : y + "|" + x;
+    }
+
+    static void addAll(List<String> into, List<String> more) {
+        for (int i = 0; i < more.size(); i++) if (!into.contains(more.get(i))) into.add(more.get(i));
     }
 
     static void add(Map<String, Integer> map, String k, int n) {
