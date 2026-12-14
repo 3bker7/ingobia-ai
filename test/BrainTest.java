@@ -71,6 +71,12 @@ public class BrainTest {
         args.add("صلي على النبي");
         ok(ai.ingobia.voice.Actions.describe(new Action(Action.STATUS, "whatsapp", args), "", "").contains("صلي على النبي"),
                 "screen: a status shows the exact words");
+        // row 33: a sentence that names the action and not the thing gets a question, not «مش لاقي «»»
+        ok(ai.ingobia.voice.Actions.askFor(Action.OPEN).contains("إيه"), "open with no app asks which one");
+        ok(ai.ingobia.voice.Actions.askFor(Action.CALL).contains("مين"), "a call with no name asks who");
+        ok(ai.ingobia.voice.Actions.askFor(Action.SEND).contains("لمين"), "a message with no name asks who");
+        ok(ai.ingobia.voice.Actions.askFor(Action.SEARCH).contains("إيه"), "a search with no words asks for them");
+        ok(ai.ingobia.voice.Actions.askFor(Action.STATUS).length() == 0, "a status needs nothing asked");
         ok(ai.ingobia.voice.Actions.describe(new Action(Action.CALL, "محمود", null), "محمود", "0100").contains("0100"),
                 "screen: a call shows the name and number");
         ok(ai.ingobia.voice.Actions.describe(new Action(Action.OPEN, "com.facebook.lite", null), "فيسبوك لايت", "").contains("فيسبوك لايت"),

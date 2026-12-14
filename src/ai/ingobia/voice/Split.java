@@ -11,7 +11,7 @@ public final class Split {
 
     /** The joiners he actually says, longest first so «وبعدين» is not read as «و». */
     private static final String[] JOINERS = {"وبعد كده", "وعقب كده", "وعقبها", "وبعدها", "وبعدين ما",
-            "وبعدين", "بعد كده", "بعدين", "ثم", "و"};
+            "وبعدين", "بعد كده", "بعدها", "عقبها", "بعد ما", "بعدين", "ثم", "و"};
 
     /**
      * How one half is recognised as a command. The app passes a reader that asks the parser first and the
@@ -79,7 +79,7 @@ public final class Split {
 
     /** The joiners that only ever mean "and then": a sentence with one of these really is two requests. */
     private static final String[] STRONG = {"وبعدين", "وكمان", "وبعد كده", "وعقب كده", "وعقبها",
-            "وبعدها", "وبعدين ما", "بعد كده", "ثم"};
+            "وبعدها", "وبعدين ما", "بعد كده", "بعدها", "عقبها", "ثم"};
 
     /** The verbs that can start the second half of a compound request, glued to the «و». */
     private static final String[] VERBS = {"افتح", "ابعت", "كلم", "اتصل", "قول", "شغل", "دور", "انشر",
@@ -96,6 +96,11 @@ public final class Split {
         String s = said == null ? "" : said.trim();
         if (s.length() == 0) return false;
         for (int i = 0; i < STRONG.length; i++) if (hasWord(s, STRONG[i])) return true;
+        // «بعد ما» is only a second request when a request verb follows it: «بعد ما تفتح الانستجرام دور على
+        // فطار» is two, and «ارن على طارق بعد ما أرجع» is one request with a time clause. Refusing the second
+        // shape would be the app refusing a sentence it understood.
+        int after = s.indexOf("بعد ما");
+        if (after >= 0 && requestVerbIn(s.substring(after + 6))) return true;
         for (int i = 0; i < VERBS.length; i++) {
             if (s.indexOf("و" + VERBS[i]) >= 0) return true;
             if (s.indexOf(" و" + VERBS[i]) >= 0) return true;
@@ -152,6 +157,17 @@ public final class Split {
             "علي", "وطي", "مؤقت", "هات", "نادي", "افتحلي", "شغللي", "ابعتلي", "قولي", "دورلي", "طفي",
             "يفتح", "يبعت", "يكلم", "يتصل", "يقول", "يشغل", "يدور", "ينشر", "ينبه", "يحفظ",
             "بيفتح", "بيبعت", "بيكلم", "بيشغل", "بيدور", "بينبه", "بيحفظ",};
+
+    /** Whether any word in this text is one of the verbs a request starts with. */
+    static boolean requestVerbIn(String text) {
+        String[] w = text.trim().split("\\s+");
+        for (int i = 0; i < w.length; i++) {
+            for (int j = 0; j < REQUEST_VERBS.length; j++) {
+                if (w[i].equals(REQUEST_VERBS[j])) return true;
+            }
+        }
+        return false;
+    }
 
     static boolean startsWithVerb(String text) {
         if (text == null) return false;

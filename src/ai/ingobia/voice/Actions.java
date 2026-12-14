@@ -47,6 +47,19 @@ public final class Actions {
     }
 
     /** What the owner reads on the confirmation screen: exactly what will happen, in Arabic. */
+    /**
+     * The question to ask when the sentence named the action and not the thing it acts on: «افتح البرنامج»,
+     * «ابحث عن», «كلم». Saying «مش لاقي «»» instead is the app talking to itself, and the corpus calls this
+     * shape ASK for a reason (row 33). Empty when the verb needs nothing.
+     */
+    public static String askFor(String verb) {
+        if (Action.CALL.equals(verb)) return "تكلم مين؟";
+        if (Action.SEND.equals(verb)) return "أبعت لمين؟";
+        if (Action.OPEN.equals(verb)) return "أفتح إيه؟";
+        if (Action.SEARCH.equals(verb)) return "أدور على إيه؟";
+        return "";
+    }
+
     public static String describe(Action a, String resolvedName, String number) {
         if (a == null) return "مفيش حاجة هتتنفذ";
         if (Action.CALL.equals(a.verb)) {
