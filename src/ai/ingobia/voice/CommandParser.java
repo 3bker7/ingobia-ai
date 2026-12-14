@@ -178,6 +178,9 @@ public final class CommandParser {
             parseOpen(c, n, ts, openIdx);
             return c;
         }
+        // a post in another app: «انشر بوست ع الفيسبوك» names the app it goes to, and that is not a WhatsApp status
+        Command post = parsePost(c.raw, n, ts);
+        if (post != null) return post;
         // nothing said a verb: a name on its own is still a request, and it is the whole sentence or nothing
         String bare = bareAppName(c.raw);
         if (bare != null) {
@@ -185,6 +188,39 @@ public final class CommandParser {
             c.target = bare;
         }
         return c;
+    }
+
+    /**
+     * A post aimed at a named app: «انشر بوست ع الفيسبوك», «بوست على فيسبوك», «انشر بوست في تويتر». The app after the
+     * preposition is the target; the words are the body when he gave any. Null when the sentence is not this shape,
+     * so a WhatsApp status («انشر حالة») stays a status.
+     */
+    static Command parsePost(String raw, ArabicText.Norm n, List<T> ts) {
+        int post = -1;
+        for (int i = 0; i < ts.size(); i++) {
+            if (isPostWord(ts.get(i).w)) { post = i; break; }
+        }
+        if (post < 0) return null;
+        int at = -1;
+        for (int i = post + 1; i < ts.size(); i++) {
+            if (eq(ts.get(i).w, "ع", "علي", "على", "في", "الي", "الى", "to", "on", "in")) { at = i; break; }
+        }
+        if (at < 0 || at + 1 >= ts.size()) return null;
+        String app = n.rawSlice(raw, ts.get(at + 1).s, ts.get(ts.size() - 1).e).trim();
+        if (app.length() == 0) return null;
+        Command c = new Command();
+        c.raw = raw == null ? "" : raw;
+        c.type = Command.POST;
+        c.target = app;
+        c.text = "";
+        return c;
+    }
+
+    /** The words that mean "a post" rather than a WhatsApp status. */
+    static boolean isPostWord(String w) {
+        if (w == null) return false;
+        String t = ArabicText.normText(w).trim();
+        return "بوست".equals(t) || "post".equals(t) || "بوستات".equals(t);
     }
 
     /** The sentence when it is nothing but the name of an app on this phone, else null. */

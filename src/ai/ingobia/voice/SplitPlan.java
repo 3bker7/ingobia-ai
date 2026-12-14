@@ -19,6 +19,7 @@ public final class SplitPlan {
         switch (c.type) {
             case Command.CALL: return one(Action.CALL, c.target, "");
             case Command.OPEN_APP: return one(Action.OPEN, c.target, "");
+            case Command.POST: return one(Action.PUBLISH_POST, c.target, c.text == null ? "" : c.text);
             case Command.WA_STATUS: return one(Action.STATUS, "", c.text);
             case Command.WA_MESSAGE: return one(Action.SEND, c.target, c.text);
             case Command.SEARCH_IN: return one(Action.SEARCH, c.target, c.text);

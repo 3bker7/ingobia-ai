@@ -254,6 +254,7 @@ run PartNameTest 2
 run AppTermsTest 2
 run ScreenShapeTest 2
 run LearnersTest 2
+run PostTest 2
 run AliveQuietTest 9
 if [ "$FAILS" -eq 0 ]; then
   echo "SUITE: PASS"

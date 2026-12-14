@@ -72,7 +72,7 @@ public final class PlanRun {
                     String why = Dial.whyNot(name, number);
                     if (why.length() > 0) return new Out(null, why, null, a);
                 }
-            } else if (Action.OPEN.equals(a.verb) || Action.SEARCH.equals(a.verb)) {
+            } else if (Action.OPEN.equals(a.verb) || Action.SEARCH.equals(a.verb) || Action.PUBLISH_POST.equals(a.verb)) {
                 AppDictionary.Answer an = Apps.resolve(c, a.target);
                 if (an == null || !an.opens()) {
                     return new Out(null, "مش لاقي برنامج «" + a.target + "»", null, a);

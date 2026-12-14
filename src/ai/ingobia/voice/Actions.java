@@ -20,6 +20,13 @@ public final class Actions {
             c.text = number == null ? "" : number;
             return c;
         }
+        if (Action.PUBLISH_POST.equals(a.verb)) {
+            // what the app can do today is open the app it would post in; the post itself is his press
+            c.type = Command.OPEN_APP;
+            c.target = resolvedTarget == null ? a.target : resolvedTarget;
+            c.text = a.arg(0);
+            return c;
+        }
         if (Action.OPEN.equals(a.verb)) {
             c.type = Command.OPEN_APP;
             c.target = resolvedTarget == null ? a.target : resolvedTarget;
@@ -92,6 +99,12 @@ public final class Actions {
             return "هيفتح «" + who + "»";
         }
         if (Action.STATUS.equals(a.verb)) return "هتنشر حالة واتساب بالنص: «" + a.arg(0) + "»";
+        if (Action.PUBLISH_POST.equals(a.verb)) {
+            String where = resolvedName == null || resolvedName.length() == 0 ? a.target : resolvedName;
+            String body = a.arg(0);
+            return "هفتح «" + where + "»" + (body.length() == 0 ? "" : " بالنص: «" + body + "»")
+                    + " — والبوست نفسه مش هينشر من غير ضغطتك";
+        }
         if (Action.SEND.equals(a.verb)) {
             String who = resolvedName == null || resolvedName.length() == 0 ? a.target : resolvedName;
             String body = a.arg(0);
