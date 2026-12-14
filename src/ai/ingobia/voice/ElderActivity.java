@@ -40,9 +40,13 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
     /** The button as it is drawn: bigger than the minimum the rules allow, because the pictures asked for it. */
     private static final int BUTTON_DP = 88;
 
-    /** Opens straight onto one screen with a sample sentence, for the device run that photographs the three screens. */
-    public static final String EXTRA_SHOW = "show";
-    public static final String EXTRA_TEXT = "text";
+    /**
+     * Gone on 14 December: two extras that opened the screen straight onto a confirm or a result with any text
+     * an intent carried. The activity is exported so the launcher can open it, so any app on the phone could
+     * put «بعتت الرسالة لمحمود» in front of him and he would believe it. A screen that can be made to say
+     * something happened when nothing happened is worse than no screen: it is the app lying with its own face.
+     * The three screens are reached now only by using the app, and the device run taps its way to them.
+     */
 
     public static Intent intent(android.content.Context c) {
         Intent i = new Intent(c, ElderActivity.class);
@@ -91,12 +95,10 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
         showFrom(in);
     }
 
+    /** The screen it opens on is the home screen, always. What it says comes from what the app did, not from
+     *  whatever an intent asked for. */
     private void showFrom(Intent in) {
-        String which = in == null ? null : in.getStringExtra(EXTRA_SHOW);
-        String text = in == null ? null : in.getStringExtra(EXTRA_TEXT);
-        if ("confirm".equals(which)) show(elder.confirm(text == null ? "كلم محمود" : text));
-        else if ("result".equals(which)) show(elder.done(text == null ? "بعتت الرسالة لمحمود" : text, true));
-        else show(elder.home());
+        show(elder.home());
     }
 
     @Override protected void onDestroy() {

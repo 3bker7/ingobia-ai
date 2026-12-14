@@ -120,6 +120,7 @@ run ModelPortTest 10
 run EthicsTest 6
 run CalcTest 4
 run NeedsTest 60
+run MoneyTest 60
 run SignalTest 60
 run UnderstandingTest 90
 run ReviewTest 8

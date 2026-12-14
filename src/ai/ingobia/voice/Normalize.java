@@ -57,11 +57,22 @@ public final class Normalize {
         return out.toString();
     }
 
-    /** Whether the dot at {@code i} sits between two digits, which makes it part of the amount. */
+    /**
+     * Whether the dot at {@code i} sits between two digits, which makes it part of the amount.
+     *
+     * The first version of this asked for a Latin digit on each side. That fixed «25.50» and left the
+     * sentence a phone in Egypt actually produces: «٢٠.٥٠» was read as twenty fifty - two thousand and
+     * fifty pounds - because between Arabic-Indic digits the dot was punctuation and was dropped. The
+     * digits are the ones on his keyboard and in the recogniser's output, so they are digits here too.
+     */
     static boolean decimalPoint(String s, int i) {
         if (i <= 0 || i + 1 >= s.length()) return false;
-        char before = s.charAt(i - 1), after = s.charAt(i + 1);
-        return before >= '0' && before <= '9' && after >= '0' && after <= '9';
+        return digit(s.charAt(i - 1)) && digit(s.charAt(i + 1));
+    }
+
+    /** A digit in any of the three sets a phone in Egypt can produce: Latin, Arabic-Indic, Extended. */
+    public static boolean digit(char c) {
+        return (c >= '0' && c <= '9') || (c >= '\u0660' && c <= '\u0669') || (c >= '\u06F0' && c <= '\u06F9');
     }
 
     static boolean isPunct(char c) {

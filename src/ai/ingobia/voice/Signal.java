@@ -23,7 +23,11 @@ public final class Signal {
         String[] t = words(said);
         if (t.length == 0) return "";
         // a sum has numbers in it and a word that means arithmetic, and that is not a guess
-        if (numbers(t) >= 2 && has(t, "احسب", "احسبلي", "كام", "زايد", "ناقص", "في", "ضرب", "قسمة", "مجموع")) return "CALC";
+        // «في» is both the multiplication word and the word for «in», so it only counts in a sentence that is
+        // arithmetic. «فاتورة الكهربا 300 في شهر 12» was being calculated instead of recorded: a bill of 300
+        // for December came back as a multiplication. A money sentence is never a sum.
+        if (numbers(t) >= 2 && !moneyish(t)
+                && has(t, "احسب", "احسبلي", "كام", "زايد", "ناقص", "في", "ضرب", "قسمة", "مجموع")) return "CALC";
         if (has(t, "منبه", "نبهني", "نبهنى", "صحيني", "صحّيني", "نبه")) return "ALARM";
         if (has(t, "فكرني", "ذكرني", "افتكرني", "تنساني", "تنسيش", "فكرنى")) return "REMIND";
         if (has(t, "اكتب", "سجل", "سجلها", "دون", "اكتبلي")) return "NOTE";
@@ -48,13 +52,20 @@ public final class Signal {
         int n = 0;
         for (int i = 0; i < t.length; i++) {
             boolean digit = false;
-            for (int j = 0; j < t[i].length(); j++) if (t[i].charAt(j) >= '0' && t[i].charAt(j) <= '9') digit = true;
+            // the digits on his keyboard are Arabic-Indic: «احسب ٢٠ في ٣» was not seen as a sum at all
+            for (int j = 0; j < t[i].length(); j++) if (Normalize.digit(t[i].charAt(j))) digit = true;
             if (digit) { n++; continue; }
             for (int k = 0; k < NUMBER_WORDS.length; k++) {
                 if (t[i].equals(NameSlot.norm(Normalize.of(NUMBER_WORDS[k])))) { n++; break; }
             }
         }
         return n;
+    }
+
+    /** Whether the sentence is about money, which makes it a record and never a sum. */
+    private static boolean moneyish(String[] t) {
+        return has(t, "دفعت", "صرفت", "اشتريت", "دفعنا", "صرفنا", "فاتورة", "فواتير", "قسط", "اقساط",
+                "مصاريف", "مصروف", "حساب", "فلوس");
     }
 
     private static String[] words(String s) {

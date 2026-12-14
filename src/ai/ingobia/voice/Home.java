@@ -303,7 +303,9 @@ public class Home extends Activity implements VoiceEngine.Listener {
         root.addView(status);
 
         action = new TextView(this);
-        action.setText("نزّل");
+        // the speech pack, and the only thing on this screen that needs the internet on an app that promises
+        // it works without it: the button says what it downloads and what it needs
+        action.setText("نزّل الصوت — محتاج إنترنت");
         action.setTextSize(34);
         action.setTextColor(0xFFFFFFFF);
         action.setGravity(Gravity.CENTER);
@@ -340,7 +342,8 @@ public class Home extends Activity implements VoiceEngine.Listener {
         root.addView(dlRow);
 
         TextView enter = new TextView(this);
-        enter.setText("ادخل جوا");
+        // «ادخل جوا» named nothing on the screen that is itself the front door
+        enter.setText("كل حاجة");
         enter.setTextSize(24);
         enter.setTextColor(INK);
         enter.setGravity(Gravity.CENTER);

@@ -173,7 +173,9 @@ public final class Apps {
             PackageManager pm = c.getPackageManager();
             Intent i;
             if (role == RoleWords.BROWSER) {
-                i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://example.com"));
+                // a real address, not a placeholder: this intent only asks which app takes a web link, but a
+                // destination that does not exist has no business being in the app at all
+                i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://3bker7.github.io/ingobia-ai/"));
                 i.addCategory(Intent.CATEGORY_BROWSABLE);
             } else if (role == RoleWords.FILES) {
                 i = new Intent(Intent.ACTION_OPEN_DOCUMENT);

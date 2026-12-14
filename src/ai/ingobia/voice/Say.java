@@ -33,9 +33,13 @@ public final class Say {
         if (text == null || text.trim().length() == 0) return "تمام";
         if (!looksLikeCommand(text)) return text.trim();
         String n = ArabicText.normText(text);
-        if (n.contains("اتصل") || n.contains("كلم") || n.contains("call")) return "مفيش مكالمة";
-        if (n.contains("افتح") || n.contains("شغل") || n.contains("open") || n.contains("play")) return "مفيش حاجة اتفتحت";
-        if (n.contains("ابعت") || n.contains("send")) return "مفيش رسالة اتبعتت";
+        // NOTE, 14 December: the three sentences here used to be «مفيش مكالمة», «مفيش حاجة اتفتحت» and «مفيش
+        // رسالة اتبعتت» - each one an outcome this function never checked. Nothing reaches it today, so the
+        // design stays; the words do not assert what we do not know. When this does start firing, the caller
+        // that knows the outcome should be the one that speaks it.
+        if (n.contains("اتصل") || n.contains("كلم") || n.contains("call")
+                || n.contains("افتح") || n.contains("شغل") || n.contains("open") || n.contains("play")
+                || n.contains("ابعت") || n.contains("send")) return "مش متأكد من اللي اتقال — مش هعمل حاجة";
         return "مش فاهم";
     }
 }

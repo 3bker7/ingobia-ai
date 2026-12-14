@@ -39,11 +39,14 @@
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
-        <!-- the elder screen: one big button, one line, three screens. Opened from the main screen or directly. -->
+        <!-- The elder screen: one big button, one line, three screens. Opened from the main screen, and from
+             the launcher through the ElderIcon alias below - the alias is exported for the launcher, this is
+             not. Exported with no filter and no permission meant any app he installs could open it by name,
+             and until today could also fill it with its own words in the app's own confirm-and-result shape. -->
         <activity
             android:name=".ElderActivity"
             android:label="إنجوبيا"
-            android:exported="true" />
+            android:exported="false" />
         <activity-alias
             android:name=".ElderIcon"
             android:targetActivity=".ElderActivity"

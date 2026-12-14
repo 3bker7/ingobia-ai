@@ -184,6 +184,9 @@ public final class RecordStore {
             w.write(RecordFile.oneLine(row));
             w.write('\n');
             w.flush();
+            // forced to the disk before this returns true, because the screen says «اتسجلت» on this true and a
+            // phone that dies a second later took the row with it. WriteAhead does the same and says why.
+            out.getFD().sync();
             return true;
         } catch (Throwable t) {
             return false;

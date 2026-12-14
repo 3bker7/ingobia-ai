@@ -20,7 +20,15 @@ public final class PictureRead {
             "e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729";
     public static final long MODEL_BYTES = 1432056L;
 
-    public static final String NO_ENGINE = "قارئ الصور مش متسطّب — نزّله الأول";
+    /**
+     * Said only when neither reader is there.
+     *
+     * It used to read «قارئ الصور مش متسطّب — نزّله الأول», which promised a download nothing in this app can
+     * perform: the OCR data is pinned and declared but no code fetches it, and the pack downloader knows only
+     * the speech packs. The picture reader that ships inside the app is the one that works, so the sentence
+     * names the truth instead of sending him to look for a button that is not there.
+     */
+    public static final String NO_ENGINE = "قارئ الصور مش شغال على التليفون ده — افتح الصورة من بره أو اكتب المبلغ";
     /**
      * The attribution Apache 2.0 requires, shown where the data it covers is first offered.
      *

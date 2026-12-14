@@ -26,7 +26,10 @@ public class RoleWordsTest {
         // --- the Android half, checked against the file that ships
         String apps = read("src/ai/ingobia/voice/Apps.java");
         ok("the job is asked of the phone before any table", apps.contains("rolePackage(c, role)"));
-        ok("a browser is whoever answers a web page", apps.contains("Intent.ACTION_VIEW, android.net.Uri.parse(\"https://example.com\")"));
+        // the address changed on 14 December, and the reason is the assertion: the probe only needs a web link,
+        // and it was asking with https://example.com - a placeholder that does not exist, in a shipped app
+        ok("a browser is whoever answers a web page",
+                apps.contains("Intent.ACTION_VIEW, android.net.Uri.parse(\"https://3bker7.github.io/ingobia-ai/\")"));
         ok("files is whoever answers a documents request", apps.contains("Intent.ACTION_OPEN_DOCUMENT"));
         ok("a package is only used when it is installed and launchable",
                 apps.contains("installedAndLaunchable(c, pkg)"));

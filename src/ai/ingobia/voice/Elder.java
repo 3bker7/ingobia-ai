@@ -123,7 +123,9 @@ public final class Elder {
         state = RESULT;
         good = ok;
         result = what == null ? "" : what.trim();
-        if (result.length() == 0) result = ok ? "خلصت" : "ماعرفتش أعملها";
+        // «ماحصلش» is already the title of the failure screen; the line under it says what to do instead of
+        // repeating it in different words
+        if (result.length() == 0) result = ok ? "خلصت" : "جرب تاني بعد شوية";
         return new Screen(RESULT, ok ? "خلصت" : "ماحصلش", result, "تمام", "", result, 26, MIN_BUTTON_DP);
     }
 

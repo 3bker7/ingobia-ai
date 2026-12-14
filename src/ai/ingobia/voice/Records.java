@@ -239,10 +239,55 @@ public final class Records {
             return l;
         }
 
+        /**
+         * Every piastre in the store, of every kind.
+         *
+         * Not what he spent. A bill he has not paid and an installment that is not due yet are money that has
+         * not left his pocket, and this number adds them to the money that has. Anything that speaks this to
+         * him is telling him he spent money he still owes, so the sentence uses {@link #spent()} and
+         * {@link #owed()} apart and keeps this for a sum that is asked for as a sum.
+         */
         public long total() {
             long sum = 0;
             for (int i = 0; i < lines.size(); i++) sum += lines.get(i).piastres;
             return sum;
+        }
+
+        /** What actually left his pocket: the expenses, without the bills and the installments. */
+        public long spent() {
+            long sum = 0;
+            for (int i = 0; i < lines.size(); i++) {
+                if (EXPENSE.equals(lines.get(i).kind)) sum += lines.get(i).piastres;
+            }
+            return sum;
+        }
+
+        /** What is recorded as owed: bills and installments, whether or not they are due. */
+        public long owed() {
+            long sum = 0;
+            for (int i = 0; i < lines.size(); i++) {
+                if (!EXPENSE.equals(lines.get(i).kind)) sum += lines.get(i).piastres;
+            }
+            return sum;
+        }
+
+        /**
+         * The days the records cover: «آخر ٤ يوم», or «النهارده», or empty when none of them carries a date.
+         *
+         * A total with no period is a number he cannot check: ٣٠٠ جنيه since when? A row written before the
+         * date column existed has no date, so the period is only claimed over the rows that have one.
+         */
+        public String period() {
+            long first = 0, last = 0;
+            for (int i = 0; i < lines.size(); i++) {
+                long at = lines.get(i).at;
+                if (at <= 0) continue;
+                if (first == 0 || at < first) first = at;
+                if (at > last) last = at;
+            }
+            if (first == 0) return "";
+            long days = (last - first) / 86400000L + 1;
+            return days <= 1 ? "النهارده" : "آخر " + arabic(days) + " يوم";
         }
 
         /** The categories in the order they first appear, each with its own total. His words, not ours. */
@@ -264,12 +309,22 @@ public final class Records {
             return out;
         }
 
-        /** «٤ حركات، ٨٦ جنيه: مواصلات ٢٠، أكل ٤٦، شحن ٢٠» or «مفيش حاجة متسجلة». */
+        /**
+         * «٣ حركات، صرفت ٢٠ جنيه، وعليك ٨٠٠ جنيه فواتير وأقساط — آخر ٤ يوم», or «مفيش حاجة متسجلة».
+         *
+         * The sum of everything used to be spoken as one number, so a bill he had not paid was said as money
+         * he had spent. What he spent and what he owes are two sentences now, and the days are said with them.
+         */
         public String say() {
             if (lines.isEmpty()) return "مفيش حاجة متسجلة";
+            long spent = spent(), owed = owed();
             StringBuilder sb = new StringBuilder();
             sb.append(lines.size() == 1 ? "حركة واحدة" : arabic(lines.size()) + " حركات");
-            sb.append("، ").append(money(total())).append(" جنيه");
+            if (spent > 0) sb.append("، صرفت ").append(money(spent)).append(" جنيه");
+            if (owed > 0) sb.append(spent > 0 ? "، وعليك " : "، عليك ").append(money(owed)).append(" جنيه فواتير وأقساط");
+            if (spent == 0 && owed == 0) sb.append("، ").append(money(total())).append(" جنيه");
+            String period = period();
+            if (period.length() > 0) sb.append(" — ").append(period);
             Map<String, Long> cats = byCategory();
             if (cats.size() > 0) {
                 sb.append(": ");
@@ -339,6 +394,9 @@ public final class Records {
     private static final String[] BILL_WORDS = {"فاتورة", "فواتير"};
     private static final String[] INSTALLMENT_WORDS = {"قسط", "اقساط"};
     private static final String[] WHEN_WORDS = {"النهارده", "بكره", "الشهر", "ده", "الجاي", "الاسبوع"};
+    /** The verbs that start a new record. A noun like «فاتورة» names the record it follows; a verb begins one. */
+    private static final String[] VERBS = {"دفعت", "صرفت", "اشتريت", "دفعنا", "صرفنا", "حاسب"};
+
     /** Words that join a category to the amount and are not part of the category itself. */
     private static final String[] GLUE = {"و", "علي", "على", "في", "من", "بـ", "ب", "لـ", "ل", "عشان", "ال"};
 
@@ -364,13 +422,16 @@ public final class Records {
         List<Line> out = new ArrayList<Line>();
         int pairs = 0;
         for (int i = 0; i < tok.length; i++) {
-            long amount = amount(tok[i]);
+            long amount = amountOf(tok[i]);
             if (amount < 0) continue;
             StringBuilder cat = new StringBuilder();
             String when = "";
             int j = i + 1;
             for (; j < tok.length; j++) {
-                if (amount(tok[j]) >= 0) break;
+                if (amountOf(tok[j]) >= 0) break;
+                // a money verb after an amount starts the next record, so it is not part of this one's name:
+                // «فاتورة الكهربا ٣٠٠ ودفعت ٢٠» named the bill «ودفعت»
+                if (in(VERBS, bare(tok[j]))) break;
                 if (in(GLUE, tok[j])) continue;
                 if (in(WHEN_WORDS, tok[j])) { when = when.length() == 0 ? tok[j] : when + " " + tok[j]; continue; }
                 if (cat.length() > 0) cat.append(' ');
@@ -378,7 +439,12 @@ public final class Records {
                 if (cat.length() > 40) break;
             }
             if (cat.length() > 0) pairs++;
-            out.add(new Line(kind, amount, cat.toString(), when));
+            // the kind comes from the words nearest this amount, never from the sentence: «فاتورة الكهربا ٣٠٠
+            // ودفعت ٢٠ مواصلات» is a bill of 300 and a ride of 20, and one kind for the sentence made the ride
+            // a bill, which is the app telling him he owes money he has already spent
+            String lineKind = kindNear(tok, i);
+            if (EXPENSE.equals(lineKind)) lineKind = kindIn(cat.toString());
+            out.add(new Line(lineKind, amount, cat.toString(), when));
             i = j - 1;
         }
         if (out.isEmpty()) {
@@ -417,6 +483,64 @@ public final class Records {
         boolean money = n.contains("مصاريف") || n.contains("مصروف") || n.contains("حساب")
                 || n.contains("صرفت") || n.contains("دفعت") || n.contains("فواتير");
         return ask && money;
+    }
+
+    /**
+     * The kind of the record whose amount sits at {@code i}, from the words just before it.
+     *
+     * The scan stops at the previous amount or at a money verb, so a «فاتورة» at the front of the sentence
+     * cannot make a later «دفعت ٢٠» a bill. «ودفعت» is «دفعت»: Arabic glues the «و» onto the front.
+     */
+    static String kindNear(String[] tok, int i) {
+        for (int k = i - 1; k >= 0 && k >= i - 4; k--) {
+            if (amountOf(tok[k]) >= 0) break;
+            String w = bare(tok[k]);
+            // the nouns first: «فاتورة» and «قسط» are money words too, so a money-word break above them would
+            // stop the scan on the very word that names the record's kind
+            if (in(BILL_WORDS, w)) return BILL;
+            if (in(INSTALLMENT_WORDS, w)) return INSTALLMENT;
+            if (in(VERBS, w)) break;
+        }
+        return EXPENSE;
+    }
+
+    /** The kind named by the words that describe the amount: «٣٠٠ فاتورة كهربا» is a bill, not a spend. */
+    static String kindIn(String words) {
+        if (words == null || words.length() == 0) return EXPENSE;
+        String[] w = words.split("\\s+");
+        for (int i = 0; i < w.length; i++) {
+            String b = bare(w[i]);
+            if (in(BILL_WORDS, b)) return BILL;
+            if (in(INSTALLMENT_WORDS, b)) return INSTALLMENT;
+        }
+        return EXPENSE;
+    }
+
+    /**
+     * The word without the «و» Arabic glues onto the front of it: «ودفعت» is «دفعت» and «و٣٠٠» is 300.
+     *
+     * Only when what is left is a number or a word this class already knows, so «واحد» stays «واحد».
+     */
+    static String bare(String w) {
+        if (w == null || w.length() < 2 || w.charAt(0) != '\u0648') return w;
+        String rest = w.substring(1);
+        if (Normalize.digit(rest.charAt(0))) return rest;
+        if (in(MONEY, rest) || in(BILL_WORDS, rest) || in(INSTALLMENT_WORDS, rest)) return rest;
+        return w;
+    }
+
+    /**
+     * The amount in a token, with the «و» Arabic glues onto the front of it.
+     *
+     * Without this the «و» made «و٣٠٠» a word instead of a number, so it went into the previous record's
+     * name and the record it belonged to was never written at all.
+     */
+    public static long amountOf(String token) {
+        long a = amount(token);
+        if (a >= 0) return a;
+        String b = bare(token);
+        if (b == token) return -1;
+        return amount(b);
     }
 
     /** Pounds from what he said, as piastres. -1 when the token is not an amount. */

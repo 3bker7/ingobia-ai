@@ -436,8 +436,15 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             String last = Lessons.lastPhrase(this);
             if (last.length() > 0) {
                 Habits h = habits();
-                h.correct(last);
-                saveHabits(h);
+                // unreadable is not empty: correcting a phrase in a store we could not read would write a
+                // one-line file over the phrases he taught it. He keeps the old file and the correction is
+                // learned for this session only.
+                if (h == null) {
+                    SafeLog.add("HABITS", "UNREADABLE");
+                } else {
+                    h.correct(last);
+                    if (!saveHabits(h)) SafeLog.add("HABITS", "NOT_SAVED");
+                }
                 Command repl = CommandParser.parse(corr.rest);
                 Lessons.correction(this, last, repl.type != Command.UNKNOWN ? IntentRoute.intentFor(repl) : "");
                 // he corrected it: that is the one signal that says the app heard him wrong
@@ -706,15 +713,24 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             if (answer != null) {
                 if (!answer.needsConfirm()) {
                     // the calculator and the notes change nothing outside the app: answered here, no gate
+                    // the confirmation is built after the write returns, so he hears «كتبت ملاحظة» only when
+                    // it was written. The send path already refuses to round a maybe up to a yes; the notes
+                    // path said «كتبت» before it had tried.
+                    String told = answer.say;
                     if (answer.kind == Assist.NOTE && !answer.say.startsWith("قوللي")) {
                         Notes n = loadNotes();
-                        n.add(Clock.text(said).length() > 0 ? Clock.text(said) : Assist.stripVerb(said), System.currentTimeMillis());
-                        saveNotes(n);
+                        String body = Clock.text(said).length() > 0 ? Clock.text(said) : Assist.stripVerb(said);
+                        if (n == null) {
+                            told = "مش قادر أقرا ملاحظاتك — مأضفتش حاجة عشان مايضيعش اللي عندك";
+                        } else {
+                            n.add(body, System.currentTimeMillis());
+                            if (!saveNotes(n)) told = "مش عارف أحفظ الملاحظة — جرب تاني";
+                        }
                     }
-                    setNote(answer.say);
-                    Notice.result(answer.say);
-                    Speak.say(this, answer.say);
-                    Trail.add(this, "المساعد: " + answer.say);
+                    setNote(told);
+                    Notice.result(told);
+                    Speak.say(this, told);
+                    Trail.add(this, "المساعد: " + told);
                     busy = false;
                     scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
@@ -926,35 +942,65 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     }
 
     /** The notes store, in the app's own files: local only, never uploaded. */
+    /**
+     * The notes store, or null when the file is there and could not be read.
+     *
+     * Null and empty are not the same thing. An empty store says «مفيش ملاحظات محفوظة», which is true. An
+     * unreadable one used to say the same sentence, so the one moment he needed the truth - his notes are on
+     * the disk and the app cannot open them - was the moment it told him, confidently, that he never wrote
+     * any. The caller has to answer for the null, and the answer is a different sentence.
+     */
     private Notes loadNotes() {
-        try {
-            java.io.File f = new java.io.File(getFilesDir(), "notes.tsv");
-            if (!f.exists()) return new Notes();
-            return Notes.decode(Io.readText(f));
-        } catch (Throwable t) { return new Notes(); }
+        java.io.File f = new java.io.File(getFilesDir(), "notes.tsv");
+        if (!f.exists()) return new Notes();
+        try { return Notes.decode(Io.readText(f)); } catch (Throwable t) { return null; }
     }
 
-    private void saveNotes(Notes n) {
+    private boolean saveNotes(Notes n) {
         try {
-            java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "notes.tsv"));
-            try { out.write(n.encode().getBytes("UTF-8")); } finally { out.close(); }
-        } catch (Throwable ignored) { }
+            return writeAtomic(new java.io.File(getFilesDir(), "notes.tsv"), n.encode());
+        } catch (Throwable t) { return false; }
+    }
+
+    /**
+     * Writes the new copy beside the old one and swaps it in.
+     *
+     * The old file is never opened for writing, so a killed process or a full disk in the middle of a save
+     * leaves the last good copy whole. Before this, the file was emptied at the moment the write started, and
+     * a failure in between left him with nothing and no sentence said.
+     */
+    private boolean writeAtomic(java.io.File f, String text) {
+        java.io.File tmp = new java.io.File(f.getParentFile(), f.getName() + ".new");
+        java.io.FileOutputStream out = null;
+        try {
+            out = new java.io.FileOutputStream(tmp);
+            out.write(text.getBytes("UTF-8"));
+            out.flush();
+            out.getFD().sync();
+            out.close();
+            out = null;
+            if (tmp.renameTo(f)) return true;
+            if (f.exists() && !f.delete()) return false;
+            return tmp.renameTo(f);
+        } catch (Throwable t) {
+            return false;
+        } finally {
+            if (out != null) { try { out.close(); } catch (Throwable ignored) { } }
+        }
     }
 
     /** The habits store, as it stands on this phone. */
+    /** The habits store, or null when the file is there and could not be read. Same rule as the notes. */
     private Habits habits() {
-        try {
-            java.io.File f = new java.io.File(getFilesDir(), "habits.tsv");
-            if (!f.exists()) return new Habits();
-            return Habits.decode(Io.readText(f));
-        } catch (Throwable t) { return new Habits(); }
+        java.io.File f = new java.io.File(getFilesDir(), "habits.tsv");
+        if (!f.exists()) return new Habits();
+        try { return Habits.decode(Io.readText(f)); } catch (Throwable t) { return null; }
     }
 
-    private void saveHabits(Habits h) {
+    private boolean saveHabits(Habits h) {
         try {
-            java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "habits.tsv"));
-            try { out.write(h.encode().getBytes("UTF-8")); } finally { out.close(); }
-        } catch (Throwable ignored) { }
+            return writeAtomic(new java.io.File(getFilesDir(), "habits.tsv"), h.encode());
+        } catch (Throwable t) { return false; }
     }
 
     /**
@@ -963,7 +1009,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
      * the same path as a fresh parse.
      */
     private Command fromHabits(String said) {
-        Habits.Entry e = habits().lookup(said);
+        Habits store = habits();
+        Habits.Entry e = (store == null ? null : store.lookup(said));
         if (e == null) return null;
         Command c = new Command();
         c.raw = said;
@@ -1022,8 +1069,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private void learn(Command c, String said) {
         if (c == null || said == null || said.trim().length() == 0) return;
         Habits h = habits();
+        if (h == null) { SafeLog.add("HABITS", "UNREADABLE"); return; }
         h.learn(said, c.typeName(), c.target, System.currentTimeMillis());
-        saveHabits(h);
+        if (!saveHabits(h)) SafeLog.add("HABITS", "NOT_SAVED");
     }
 
     /** One model for the life of the service, loaded from its saved form; built only when nothing is saved. */
