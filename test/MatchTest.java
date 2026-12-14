@@ -2,6 +2,9 @@ import ai.ingobia.voice.Match;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 /**
  * The five rules of the matcher, one case each, on the screens that used to go wrong.
@@ -11,7 +14,7 @@ public final class MatchTest {
     private static int passed = 0;
     private static int failed = 0;
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         // rule 1: the element's own text beats a description that happens to contain the word
         List<Match.Node> l1 = new ArrayList<Match.Node>();
         Match.Node descOnly = new Match.Node("", "إرسال صورة", "", true, "desc");
@@ -73,6 +76,20 @@ public final class MatchTest {
         Match.Pick p8 = Match.pick(l8, "إرسال");
         check("a screen without the control finds nothing", !p8.found() && !p8.tie(), p8.why);
         check("the reason says what was looked for", p8.why.contains("إرسال"), p8.why);
+
+        // ---- reachability: five rules are worth what the app path that reaches them ----
+        // Written after a night in which a curated word list sat in the tree, tested, and was never loaded by the
+        // app. A rule that no shipped path calls is not a fix, so the call sites are pinned here by name.
+        String svc = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/WhatsAppStatusService.java")),
+                StandardCharsets.UTF_8);
+        check("the status path calls the matcher", svc.contains("Match.pick("), "no call site in WhatsAppStatusService");
+        String map = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/AppMap.java")),
+                StandardCharsets.UTF_8);
+        // the route path resolves through the map, which matches an exact normalised label and nothing else. That
+        // is narrower than the matcher on purpose, and this line is a tripwire: if someone wires the matcher into
+        // the map path, this fails and the difference has to be argued with a test instead of assumed
+        check("the map path is still exact-label-only, so the matcher cannot widen it silently",
+                map.contains("NameSlot.norm(s.nodes.get(i).label).equals(w)"), "AppMap.nodeFor changed shape");
 
         System.out.println("MatchTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) {
