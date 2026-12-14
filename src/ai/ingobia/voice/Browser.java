@@ -118,6 +118,11 @@ public final class Browser {
      * says so instead of looking like progress.
      */
     public static String run(AccessibilityService svc, String goal, LinkStore store) {
+        return run(svc, goal, store, null);
+    }
+
+    /** The same, writing every reading, every choice and every outcome to the brain as it happens. */
+    public static String run(AccessibilityService svc, String goal, LinkStore store, BrainLog brain) {
         String chosen = null;
         int count = 0;
         String stopped = "";
@@ -131,6 +136,11 @@ public final class Browser {
             try { android.util.Log.i("INGOBIA_BROWSE", "page=" + before.pkg + " nodes=" + before.nodes.size()); }
             catch (Throwable ignored) { }
             if (before.pkg != null && before.pkg.length() > 0) pkg = before.pkg;
+            String pageTitle = titleGuess(nodes(before));
+            if (brain != null) {
+                brain.add(new BrainStep(System.currentTimeMillis(), BrainStep.READ, pageTitle, "")
+                        .note(before.nodes.size() + " عنصر من " + before.pkg));
+            }
             Browsing.Turn t = look(before, goal, pkg, store);
             if (t.stemA.length() > 0) {
                 try { android.util.Log.i("INGOBIA_BROWSE", "stem match: " + t.stemA + " ~ " + t.stemB); }
@@ -138,6 +148,20 @@ public final class Browser {
             }
             if (!t.step.go || t.step.step == null) { stopped = t.step.said; break; }
             String label = t.step.step.plan.element;
+            if (brain != null) {
+                BrainStep choose = new BrainStep(System.currentTimeMillis(), BrainStep.CHOOSE, pageTitle, "")
+                        .chosen(label).note(t.step.step.plan.why);
+                java.util.List<SafetyGate.Node> onPage = nodes(before);
+                int offered = 0;
+                for (int i = 0; i < onPage.size() && offered < 5; i++) {
+                    SafetyGate.Node n = onPage.get(i);
+                    if (n == null || !n.clickable || n.label.length() == 0) continue;
+                    choose.choice(n.label, store == null ? 0 : store.links().count(goal, n.label));
+                    offered++;
+                }
+                brain.add(choose);
+                brain.add(new BrainStep(System.currentTimeMillis(), BrainStep.ACT, pageTitle, "").chosen(label));
+            }
             Screen.Node target = find(before, label);
             if (target == null) { stopped = "مش لاقي «" + label + "» على الشاشة"; break; }
             Live.click(svc, target);
@@ -146,10 +170,21 @@ public final class Browser {
             int proof = StepProof.judge(shot(before, label), shot(after, label), null);
             chosen = label;
             count = store == null ? 0 : store.links().count(goal, label);
+            if (brain != null) {
+                brain.add(new BrainStep(System.currentTimeMillis(), BrainStep.RESULT, pageTitle, "")
+                        .chosen(label).proof(proof == StepProof.PROVED ? "PROVED"
+                                : proof == StepProof.NOTHING ? "NOTHING" : "UNSURE")
+                        .note(StepProof.said(proof)));
+            }
             if (proof != StepProof.PROVED) { stopped = StepProof.said(proof); break; }
             Browsing.record(store, goal, label, proof, his);
         }
         String verdict = Browsing.verdict(store, chosen, count, stopped);
+        if (brain != null) {
+            brain.add(new BrainStep(System.currentTimeMillis(), BrainStep.ANSWER, "", "")
+                    .chosen(chosen == null ? "" : chosen).note(verdict));
+            brain.trim();
+        }
         SafeLog.add("BROWSE", "VERDICT", chosen == null ? "NONE" : "CHOSE");
         // in the logcat too, not only in the app's own log: a run measured on a device has to be readable from the
         // device's log, or the report depends on someone opening the app and copying it by hand

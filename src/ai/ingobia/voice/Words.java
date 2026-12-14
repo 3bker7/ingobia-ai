@@ -1,55 +1,53 @@
 package ai.ingobia.voice;
 
 /**
- * Whether two pieces of text contain the same word.
- *
- * <p>Three defects in one day were the same mistake: a substring used where a word was meant. «حساب» against an
- * English id, `ok` inside `Facebook`, and «كام» inside «تكامل» - each one made the app do something strange for a
- * reason he could not see. A substring answers "is this fragment anywhere in that text"; the questions the app asks
- * are "is this word here", and those are different questions.
- *
- * <p>What this is for: a page's text, a sentence he said, a stored value. What it is not for: a URL, a file
- * extension, a package name, a view id - there a fragment is genuinely meant, and those places keep `contains`
- * with a line saying why.
+ * Pulls the words out of the small JSON the recogniser returns:
+ * {"text" : "اتصل على محمود"} and {"partial" : "اتصل"}. Plain Java, tested off the device, because a
+ * wrong unescape here turns a correct recognition into a garbled command.
  */
 public final class Words {
 
     private Words() { }
 
-    /** Whether {@code word} appears in {@code text} as a word, with a shared Arabic root counting as the word. */
-    public static boolean has(String text, String word) {
-        if (text == null || word == null) return false;
-        String w = clean(word);
-        if (w.length() == 0) return false;
-        String[] parts = clean(text).split(" ");
-        // a phrase is found when every one of its words is: «الملف الشخصي» is two words, not one long one
-        String[] want = w.split(" ");
-        if (want.length > 1) {
-            for (int i = 0; i < want.length; i++) if (!one(parts, want[i])) return false;
-            return true;
+    /** The value of one string field, unescaped, or "" when the field is missing. */
+    public static String field(String json, String key) {
+        if (json == null || key == null) return "";
+        String needle = "\"" + key + "\"";
+        int at = json.indexOf(needle);
+        if (at < 0) return "";
+        int i = at + needle.length();
+        while (i < json.length() && Character.isWhitespace(json.charAt(i))) i++;
+        if (i >= json.length() || json.charAt(i) != ':') return "";
+        i++;
+        while (i < json.length() && Character.isWhitespace(json.charAt(i))) i++;
+        if (i >= json.length() || json.charAt(i) != '"') return "";
+        i++;
+        StringBuilder sb = new StringBuilder();
+        while (i < json.length()) {
+            char c = json.charAt(i++);
+            if (c == '"') return Grammar.clean(sb.toString());
+            if (c != '\\') { sb.append(c); continue; }
+            if (i >= json.length()) break;
+            char e = json.charAt(i++);
+            switch (e) {
+                case 'n': sb.append('\n'); break;
+                case 't': sb.append('\t'); break;
+                case 'r': sb.append('\r'); break;
+                case 'b': sb.append('\b'); break;
+                case 'f': sb.append('\f'); break;
+                case 'u':
+                    if (i + 4 <= json.length()) {
+                        try {
+                            sb.append((char) Integer.parseInt(json.substring(i, i + 4), 16));
+                            i += 4;
+                        } catch (NumberFormatException bad) {
+                            sb.append('u');
+                        }
+                    }
+                    break;
+                default: sb.append(e); break;   // \" \\ \/ and anything unexpected stand for themselves
+            }
         }
-        return one(parts, w);
-    }
-
-    static boolean one(String[] parts, String w) {
-        for (int i = 0; i < parts.length; i++) {
-            if (parts[i].equals(w)) return true;
-            String a = Links.stem(w);
-            if (a.length() >= 3 && a.equals(Links.stem(parts[i]))) return true;
-        }
-        return false;
-    }
-
-    /** Whether {@code text} is that word and nothing else. */
-    public static boolean is(String text, String word) {
-        if (text == null || word == null) return false;
-        return clean(text).equals(clean(word));
-    }
-
-    static String clean(String s) {
-        if (s == null) return "";
-        // an id or a label often joins its words with an underscore or a dash: delete_account is two words
-        String t = s.replace('_', ' ').replace('-', ' ').replace('/', ' ').replace('.', ' ');
-        return NameSlot.norm(Normalize.of(t)).toLowerCase(java.util.Locale.ROOT).replaceAll("\\s+", " ").trim();
+        return Grammar.clean(sb.toString());
     }
 }

@@ -421,7 +421,8 @@ public final class Runner {
             return;
         }
         LinkStore store = new LinkStore(new java.io.File(ctx.getFilesDir(), "links.tsv"));
-        String verdict = Browser.run(svc, goal.trim(), store);
+        BrainLog brain = new BrainLog(new java.io.File(ctx.getFilesDir(), "brain.jsonl"));
+        String verdict = Browser.run(svc, goal.trim(), store, brain);
         sink.say(verdict);
         sink.log(verdict);
         Speak.say(ctx, verdict);

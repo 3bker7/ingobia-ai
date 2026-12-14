@@ -201,7 +201,7 @@ public final class Explore {
             Step s = onScreen.get(i);
             if (!mayPress("CLICK", s.label)) continue;
             // a destination named as a word, not as a fragment: «كام» must not pick «تكامل»
-            if (want.length() > 0 && Words.has(s.label, wanted)) return s;
+            if (want.length() > 0 && WordMatch.has(s.label, wanted)) return s;
             if (first == null) first = s;
         }
         return first;

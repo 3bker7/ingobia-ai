@@ -112,7 +112,7 @@ public class ReplayTest {
         String cs = chosenOf(sport);
         // «أخبار الرياضة» is a better target than the bare «رياضة» on this page, and both are the sport section:
         // the test holds the word, not the exact string, because which of the two a page offers is the page's choice
-        t(cs != null && ai.ingobia.voice.Words.has(cs, "الرياضة"),
+        t(cs != null && ai.ingobia.voice.WordMatch.has(cs, "الرياضة"),
                 "on a news page, a request about sport picks a sport section: " + cs);
         Browsing.Turn cook2 = step("عايز أتعلم أعمل كشري", store);
         t(chosenOf(cook2) == null, "and cooking still stops on it: " + cook2.step.said);
