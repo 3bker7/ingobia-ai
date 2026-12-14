@@ -21,6 +21,15 @@ public final class PictureRead {
     public static final long MODEL_BYTES = 1432056L;
 
     public static final String NO_ENGINE = "قارئ الصور مش متسطّب — نزّله الأول";
+    /**
+     * The attribution Apache 2.0 requires, shown where the data it covers is first offered.
+     *
+     * <p>The Arabic OCR model is the one thing in this app we did not make. The licence text ships in
+     * docs/THIRD-PARTY-APACHE-2.0.txt and docs/THIRD-PARTY-NOTICES.md; this is the line he sees, because a notice that
+     * only exists in the repository is not a notice to the person holding the phone.
+     */
+    public static final String OCR_ATTRIBUTION =
+            "بيانات قراءة الصور من مشروع Tesseract (رخصة Apache 2.0)";
     public static final String INDIC = "الفاتورة دي بأرقام عربية — مش قادر أقراها بثقة، اكتب المبلغ";
     public static final String NOTHING = "مفيش كلام مقروء في الصورة";
     public static final String NO_AMOUNT = "قريت الصورة بس مفيش مبلغ واضح";

@@ -241,6 +241,8 @@ run LiveGateTest 10
 run TrailKeepTest 8
 run SafeLogTest 12
 run RouteTapMoneyTest 8
+run AssetProvenanceTest 10
+run ThirdPartyNoticeTest 8
 run HisCorrectTest 2
 run PronounTest 2
 run HisMessagesTest 2

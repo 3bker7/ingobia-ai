@@ -161,7 +161,9 @@ public class RecordList extends Activity {
                 // opens when either reader is there: with the OCR engine he gets the words and the amount read
                 // twice; without it the numbers are found and read, and he is asked which one is the amount.
                 if (!TessRead.ready(RecordList.this) && TessRead.net(RecordList.this) == null) {
-                    String said = PictureRead.NO_ENGINE;
+                    // the notice travels with the offer, not with a screen he has to go looking for: this is the
+                    // moment the app is about to use work it did not make (docs/THIRD-PARTY-NOTICES.md)
+                    String said = PictureRead.NO_ENGINE + " · " + PictureRead.OCR_ATTRIBUTION;
                     Notice.result(said);
                     Speak.say(RecordList.this, said);
                     return;
