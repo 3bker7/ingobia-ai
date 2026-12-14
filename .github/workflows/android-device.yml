@@ -134,7 +134,10 @@ jobs:
             [ -s 02-elder-home.png ] || { echo 'EVIDENCE: 02-elder-home.png is empty or missing'; exit 1; }
             [ -s 03-elder-confirm.png ] || { echo 'EVIDENCE: 03-elder-confirm.png is empty or missing'; exit 1; }
             [ -s 04-elder-result.png ] || { echo 'EVIDENCE: 04-elder-result.png is empty or missing'; exit 1; }
-            cmp -s 03-elder-confirm.png 04-elder-result.png && { echo 'EVIDENCE: the confirm and result frames are the same file, so one screen was never captured'; exit 1; }
+            cmp -s 03-elder-confirm.png 04-elder-result.png && { echo 'EVIDENCE: the confirm and result frames are the same file, so one screen was never captured'; exit 1; } || true
+            # the trailing || true matters: cmp returns 1 when the frames DIFFER, which is the good case, and this
+            # runner stops the script on a non-zero line. That is what killed the run on 28401ec: the frames were
+            # correctly different and the step died right there, so every line after it never ran again
             [ -s elder-home-ui.xml ] || echo 'EVIDENCE: elder-home-ui.xml is missing, so the frame has no hierarchy behind it'
             [ -s elder-confirm-ui.xml ] || echo 'EVIDENCE: elder-confirm-ui.xml is missing, so the frame has no hierarchy behind it'
             [ -s elder-result-ui.xml ] || echo 'EVIDENCE: elder-result-ui.xml is missing, so the frame has no hierarchy behind it'
