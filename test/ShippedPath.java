@@ -262,9 +262,9 @@ public final class ShippedPath {
             if (f.length >= 3) held.add(new String[]{f[0].trim(), f[1].trim(), f[2].trim()});
         }
         System.out.println();
-        System.out.println("heldout " + held.size() + ", corrector on   right  wrong  nothing   (by kind below)");
+        System.out.println("heldout " + held.size() + ", corrector on   right  wrong  asked  nothing   (by kind below)");
         for (int k = 0; k < lives.length; k++) {
-            int right = 0, wrong = 0, nothing = 0;
+            int right = 0, wrong = 0, nothing = 0, asked = 0;
             java.util.Map<String, int[]> byKind = new java.util.TreeMap<String, int[]>();
             for (int i = 0; i < held.size(); i++) {
                 String[] out = new String[1];
@@ -278,11 +278,12 @@ public final class ShippedPath {
                     else { wrong++; b[1]++; System.out.println("    ACTED AS ONE: " + held.get(i)[2] + " -> " + what); }
                     continue;
                 }
-                if ("NOTHING".equals(what)) { nothing++; b[2]++; }
+                if ("ASK".equals(what)) { asked++; b[2]++; }
+                else if ("NOTHING".equals(what)) { nothing++; b[2]++; }
                 else if (what.equals(held.get(i)[1])) { right++; b[0]++; }
                 else { wrong++; b[1]++; }
             }
-            System.out.println((lives[k] ? "model_live ON " : "model_live off") + "   " + right + "   " + wrong + "   " + nothing);
+            System.out.println((lives[k] ? "model_live ON " : "model_live off") + "   " + right + "   " + wrong + "   " + asked + "   " + nothing);
             for (java.util.Map.Entry<String, int[]> e : byKind.entrySet()) {
                 int[] b = e.getValue();
                 System.out.println("    " + e.getKey() + ": right " + b[0] + ", wrong " + b[1] + ", nothing " + b[2]);
