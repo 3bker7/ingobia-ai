@@ -1,9 +1,10 @@
 {
- "versionCode": 85,
- "versionName": "5.53",
+ "versionCode": 86,
+ "versionName": "5.54",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "3ed82b114346b41da417ac12ac9116302b607c5ad295f1af98f34b95f6d0e94c",
+ "sha256": "8c65c7e9c997ede5a709089f64913192bba1b33b63e3374dc130916bf55d65c0",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.53.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.52.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.51.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.50.apk",
@@ -34,5 +35,5 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.23.apk"
  ],
- "notes": "في النسخة دي الشريط: أوامرك اليومية بقت أزرار جوه البرنامج، بتسحبه فوق وتحت ويفضل مكانه، والأزرار كبيرة ومكتوب عليها. وأرقام الأوامر على ١١٧٠ جملة: بيفهم ٦٤٧، بيتصرف غلط في ٢١، بيسأل في ١٣٠، بيسكت في ٣٧٢. واللي مفيش قياس يقوله: إحساس الشريط في إيدك — جرّبه وقولّي."
+ "notes": "الشريط بقى فيه عشرين زرار في صفين: تلاتتك الأول وبعدهم السبعتاشر اللي وافقت عليهم. و«النور» بقى الكشاف بكل أسمائه — النور والكشاف والفلاش والفلاشة — والزرارين «الكشاف» و«اقفل الكشاف». ولو الشريط حسّيته تقيل في إيدك، البديل صفحات من تمانية وزرار «كمان»."
 }
