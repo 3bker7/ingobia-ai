@@ -109,6 +109,26 @@ public final class Browsing {
      * the walk stopped on the same page it was already on. So the comparison drops the article and compares stems,
      * which is the same rule the rest of the app uses for a word.
      */
+    /**
+     * Whether a control leads to a shelf rather than a page: a portal, a category, a special page, a talk page.
+     *
+     * <p>Level one is five pages about a subject, and the computer run reached «بوابة:تعلم الآلة» and
+     * «تصنيف:بوابة تعلم الآلة» as its last two hops. Those are shelves, not articles: walking onto them is how a
+     * walk looks like it went five deep while it learned nothing about the subject.
+     */
+    public static boolean isShelf(String label) {
+        if (label == null) return false;
+        // bidi marks sit in front of an Arabic link's words and are invisible: without stripping them «\u200fبوابة:»
+        // does not start with «بوابة:» and the shelf walked straight through the rule
+        String l = label.replaceAll("[\u200e\u200f\u061c\u202a-\u202e]", "").trim();
+        String[] shelves = {"بوابة:", "تصنيف:", "خاص:", "ملحق:", "نقاش:", "مستخدم:", "قالب:", "ويكيبيديا:",
+                "portal:", "category:", "special:", "talk:", "wikipedia:", "template:"};
+        for (int i = 0; i < shelves.length; i++) {
+            if (l.toLowerCase(java.util.Locale.ROOT).startsWith(shelves[i])) return true;
+        }
+        return false;
+    }
+
     static boolean samePage(String label, String title) {
         String a = Walker.norm(label);
         String b = Walker.norm(title);

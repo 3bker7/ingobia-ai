@@ -157,9 +157,32 @@ public final class WebHand implements Hand {
             label = label.replaceAll("\\s+", " ");
             if (label.length() == 0 || label.length() > 80) continue;
             if (href.startsWith("#") || href.startsWith("javascript:")) continue;
+            // the address says what the link is even when its words do not: a link to «بوابة:تعلم الآلة» can be
+            // labelled «تعلم الآلة» and look exactly like an article. A shelf is not a page about the subject, so it
+            // is not offered as a way forward. (Measured 14 December: the walk's last two hops were a portal and a
+            // category while its path read like five articles.)
+            if (shelfHref(href)) continue;
             out.add(new Link(label, href));
         }
         return out;
+    }
+
+    /** Whether an address is a Wikipedia shelf: a portal, a category, a special page, a talk page. */
+    static boolean shelfHref(String href) {
+        if (href == null || href.length() == 0) return false;
+        String h = decode(href);
+        int wiki = h.indexOf("/wiki/");
+        if (wiki >= 0) h = h.substring(wiki + 6);
+        else if (h.indexOf("title=") >= 0) h = h.substring(h.indexOf("title=") + 6);
+        h = h.replace('_', ' ').trim();
+        String[] shelves = {"بوابة:", "تصنيف:", "خاص:", "ملحق:", "نقاش:", "مستخدم:", "قالب:", "ويكيبيديا:",
+                "Portal:", "Category:", "Special:", "Talk:", "Wikipedia:", "Template:"};
+        for (int i = 0; i < shelves.length; i++) {
+            if (h.toLowerCase(java.util.Locale.ROOT).startsWith(shelves[i].toLowerCase(java.util.Locale.ROOT))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private String absolute(String href) {

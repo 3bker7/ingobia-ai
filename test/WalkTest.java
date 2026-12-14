@@ -88,6 +88,14 @@ public class WalkTest {
         Loop.Result p = Loop.walk(pingpong, "الذكاء الاصطناعي", store, brain, 89, "walk-ping", 5);
         t(p.pages == 2, "two pages that link to each other stop at two, not five: " + p.pages);
 
+        // a shelf is not a page about the subject: a portal link is not a step forward
+        Script shelf = new Script()
+                .add(seen("ذكاء اصطناعي", "الذكاء الاصطناعي كلام في الصفحة.", link("بوابة:الذكاء الاصطناعي")))
+                .add(seen("بوابة:الذكاء الاصطناعي", "بوابة الذكاء الاصطناعي فيها لينكات كتير.", link("ذكاء اصطناعي")));
+        Loop.Result sh = Loop.walk(shelf, "الذكاء الاصطناعي", store, brain, 89, "walk-shelf", 5);
+        t(sh.pages == 1, "a portal is not a step forward: pages=" + sh.pages);
+        t(!shelf.pressed.contains("بوابة:الذكاء الاصطناعي"), "and it never pressed the portal: " + shelf.pressed);
+
         // a page with nothing forward stops and says how far it got
         Script dead = new Script().add(seen("ذكاء اصطناعي", "الذكاء الاصطناعي صفحة لوحدها مفيش منها حتة.", link("رجوع")));
         Loop.Result d = Loop.walk(dead, "الذكاء الاصطناعي", store, brain, 89, "walk-dead", 5);

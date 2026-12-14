@@ -137,6 +137,7 @@ public final class Loop {
             List<SafetyGate.Node> forward = new ArrayList<SafetyGate.Node>();
             for (int k = 0; k < seen.nodes.size(); k++) {
                 SafetyGate.Node n = seen.nodes.get(k);
+                if (Browsing.isShelf(n.label)) continue;   // a portal is a shelf, not a page about the subject
                 boolean seenAlready = false;
                 for (int v = 0; v < path.size(); v++) {
                     if (Browsing.samePage(n.label, path.get(v))) { seenAlready = true; break; }

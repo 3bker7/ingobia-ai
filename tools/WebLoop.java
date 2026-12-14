@@ -31,7 +31,7 @@ public class WebLoop {
             BrainLog brain = new BrainLog(brainFile);
             WebHand hand = WebHand.search("https://ar.wikipedia.org/w/index.php?search={q}", goal);
             long t0 = System.currentTimeMillis();
-            Loop.Result r = Loop.deep(hand, goal, store, brain, 89, "web-" + i);
+            Loop.Result r = Loop.walk(hand, goal, store, brain, 89, "web-" + i, 5);
             long ms = System.currentTimeMillis() - t0;
             System.out.println("== " + goal);
             System.out.println("   pages=" + r.pages + " claims=" + r.claims + " mode=" + r.mode
