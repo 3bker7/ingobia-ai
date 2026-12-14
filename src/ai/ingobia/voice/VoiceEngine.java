@@ -101,7 +101,9 @@ public class VoiceEngine {
             listener.onListening(false);
             listener.onProblem("محرك الصوت ماردّش — دوس تاني");
         }
-    };    public void start() {
+    };
+
+    public void start() {
         if (busy) return;
         session = SESSIONS.incrementAndGet();
         if (SpeechGate.muted()) {
