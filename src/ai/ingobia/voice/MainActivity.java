@@ -61,6 +61,13 @@ public class MainActivity extends Activity {
 
     public static MainActivity live;
 
+    /**
+     * A command handed in by the device workflow, so a run on the emulator exercises the same path the typed text
+     * takes. This activity is not exported, so the extra is reachable only from a shell on a userdebug build -
+     * never from another app on his phone.
+     */
+    public static final String EXTRA_RUN = "run";
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         live = this;
@@ -75,6 +82,15 @@ public class MainActivity extends Activity {
             renderLog();
         }
         askPermissions();
+        final String fromShell = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_RUN);
+        if (fromShell != null && fromShell.trim().length() > 0) {
+            final String raw = fromShell.trim();
+            // on the screen first, so what ran is visible in the screenshot the workflow keeps
+            if (input != null) input.setText(raw);
+            new android.os.Handler(getMainLooper()).postDelayed(new Runnable() {
+                public void run() { runCommand(raw); }
+            }, 1500);
+        }
         setStatus("جاهز");
         updateEngine();
         checkKeyDot(keyDot);

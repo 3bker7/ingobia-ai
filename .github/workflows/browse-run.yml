@@ -1,0 +1,94 @@
+# قراءة صفحة على المتصفح من الشاشة — GitHub Actions
+#
+# السؤال الوحيد اللي الوركفلو ده بيجاوبه: لما البرنامج يتصفح بنفسه، بيختار على أي عدد؟
+# التقرير بيطلع من `Browsing.verdict`: العدد اللي اختار عليه، أو الجملة اللي قالها، أو إن اللفة
+# اشتغلت ومااتعلمتش حاجة (وده مش نجاح).
+#
+# مفيش سطح جديد: الأمر بيتحط في `MainActivity` عن طريق extra، والـactivity دي مش exported،
+# فمفيش تطبيق تاني على تليفونه يقدر يوصلها.
+
+name: browse-run
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/browse-run.yml'
+
+jobs:
+  browse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ANDROID_I_WANT_MY_TCG: yes
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: ابنِ النسخة من المصدر
+        run: |
+          ./build.sh --no-native
+          cp ingobia-ai-nonative.apk app.apk
+          sha256sum app.apk | tee sha.txt
+          ls -lh app.apk
+
+      - name: شغّل الجهاز واقرا صفحة
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          arch: x86_64
+          target: google_apis
+          ram-size: 1536M
+          cores: 2
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 720x1560
+          script: |
+            adb wait-for-device
+            sleep 90
+            adb shell pm path android
+            sleep 20
+            adb install -r app.apk || adb install -r app.apk || adb install -r app.apk
+            adb shell pm path ai.ingobia.voice || { echo 'FAILED: the app is not installed'; exit 1; }
+            # is there a browser on this image at all? without one the run can only say «مش قادر أفتح المتصفح»,
+            # and that is worth knowing before blaming the code
+            echo '--- who can open a web page ---'
+            adb shell cmd package query-activities -a android.intent.action.VIEW -d https://ar.wikipedia.org/ | grep -i 'packageName\|name=' | head -20
+            adb shell settings put secure accessibility_enabled 1
+            adb shell settings put secure enabled_accessibility_services ai.ingobia.voice/ai.ingobia.voice.WhatsAppStatusService
+            adb shell settings put global hide_error_dialogs 1
+            adb logcat -c
+            # the command, through the same path the typed text takes
+            adb shell am start -n ai.ingobia.voice/.MainActivity --es run "اقرا عن الذكاء الاصطناعي"
+            sleep 60
+            adb exec-out screencap -p > 01-run.png
+            adb shell uiautomator dump /sdcard/run.xml > /dev/null 2>&1 || true
+            adb shell cat /sdcard/run.xml > run.xml 2>/dev/null || true
+            adb logcat -d > logcat-run.txt
+            echo '--- the verdict ---'
+            grep -o 'BROWSE[^\n]*' logcat-run.txt | tail -10 || true
+            echo '--- what it said, from the app log ---'
+            grep -o 'اخترت[^\n]*\|مفيش حاجة[^\n]*\|اللفة اشتغلت[^\n]*\|مش قادر[^\n]*' logcat-run.txt | tail -10 || true
+            echo '--- the second page: the same run, one more time, with what the first taught ---'
+            adb shell am start -n ai.ingobia.voice/.MainActivity --es run "اقرا عن تعلم الآلة"
+            sleep 60
+            adb exec-out screencap -p > 02-run-second.png
+            adb logcat -d > logcat-run2.txt
+            grep -o 'BROWSE[^\n]*' logcat-run2.txt | tail -10 || true
+            grep -o 'اخترت[^\n]*\|مفيش حاجة[^\n]*\|اللفة اشتغلت[^\n]*\|مش قادر[^\n]*' logcat-run2.txt | tail -10 || true
+
+      - name: احفظ اللوج والصور
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browse-run
+          path: |
+            01-run.png
+            02-run-second.png
+            logcat-run.txt
+            logcat-run2.txt
+            run.xml
+            sha.txt
