@@ -4,14 +4,33 @@ Outside reader: DeepSeek, the same session, 14 December 2026, given `docs/VULN-S
 it could not see the tree and that its findings are against the package; everything below the line is its text. Our
 verification follows it.
 
-## What we checked in the tree
+## What we checked in the tree, finding by finding
 
-- **The OCR download is unpinned, and that is confirmed.** `PictureRead.java:18` fetches
-  `https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/ara.traineddata`; a search of `src/` for a
-  hash or `MessageDigest` anywhere near the OCR data finds nothing, so a substituted file is accepted. The reader's
-  first finding holds, and it is the one worth fixing first.
-- **There is no `LICENSE` file**, and no attribution screen names the OCR data's origin. That holds.
-- `READ_CALL_LOG`, `READ_PHONE_STATE` and `WRITE_CALENDAR` are each used in `src/`, so they are not declared and idle.
+**Its first finding does not hold, and the mistake was mine.** The package said the OCR data is "a download it trusts
+without a checksum". That is wrong: `PictureRead.java:16-19` pins the model by URL, size (`MODEL_BYTES = 1432056`) and
+`MODEL_SHA256`, `TessRead.ready` reads the file and calls `PictureRead.modelOk(all)`, and `modelOk` refuses a wrong
+size or a wrong hash. I downloaded the file from that URL and computed its SHA-256 in this session: it is
+`e3206d3d…b3e729`, 1,432,056 bytes, exactly what the code pins. So a substituted download is refused, and the reader
+was answering my wrong sentence. The URL is a moving branch, which means an upstream change breaks OCR until the pin is
+updated; that is an availability cost, not the substitution hole I described.
+
+**Its licence findings hold.** There is no `LICENSE` file in the repository, and nothing in the app names
+`tesseract-ocr/tessdata_fast` or its copyright holders. Apache-2.0 requires the notice, so this has to close before a
+release.
+
+**Its provenance finding holds as a gap.** `model.bin` and `digit-net.bin` ship inside the APK with nothing recording
+where they came from or what they should hash to. That is not a runtime substitution, but the scan cannot show the
+model is the model we trained.
+
+**Its permission question is half answered here.** `READ_CALL_LOG`, `READ_PHONE_STATE` and `WRITE_CALENDAR` are each
+used in `src/`, so they are not idle. A permission-by-permission mapping of every declaration to the API that needs it
+is still to be done, and it is the honest way to answer the rest.
+
+**Its two plain statements are fair.** `WhatsAppStatusService` must be exported for the system to bind it, and the guard
+is `BIND_ACCESSIBILITY_SERVICE`, which the package should have said instead of "has to be bindable". And the package
+did contradict itself: it said the cloud paths are opt-in and then asked which path could send a sentence without him
+turning it on. The second was asking whether any path lacks the gate; it read as a contradiction because it was written
+badly.
 
 ---
 
