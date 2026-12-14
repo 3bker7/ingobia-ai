@@ -58,12 +58,36 @@ public final class Live {
                 if (c != null) q.add(new Object[]{c, Integer.valueOf(depth + 1)});
             }
         }
-        String pkg = expectedPkg;
-        if (pkg == null) {
-            try { pkg = root.getPackageName() == null ? "" : root.getPackageName().toString(); } catch (Throwable ignored) { }
+        // the package is read from the screen, never taken from the caller: a caller that names the app it expects
+        // gets that expectation checked against the app in front, and a different app is a refused read rather than
+        // a tree labelled with the name the caller hoped for
+        String pkg = foreground(svc, root);
+        if (expectedPkg != null && !expectedPkg.equals(pkg)) {
+            try { root.recycle(); } catch (Throwable ignored) { }
+            return null;
         }
         try { root.recycle(); } catch (Throwable ignored) { }
         return Screen.of(pkg, 0, 0, at, nodes, complete);
+    }
+
+    /** The package in front, read from the window that is actually there. Empty when it cannot be read. */
+    public static String foreground(AccessibilityService svc) {
+        if (svc == null) return "";
+        AccessibilityNodeInfo root;
+        try { root = svc.getRootInActiveWindow(); } catch (Throwable t) { return ""; }
+        String pkg = foreground(svc, root);
+        try { root.recycle(); } catch (Throwable ignored) { }
+        return pkg;
+    }
+
+    static String foreground(AccessibilityService svc, AccessibilityNodeInfo root) {
+        if (root == null) return "";
+        try {
+            CharSequence p = root.getPackageName();
+            return p == null ? "" : p.toString();
+        } catch (Throwable t) {
+            return "";
+        }
     }
 
     static Screen.Node node(AccessibilityNodeInfo n) {
@@ -101,8 +125,12 @@ public final class Live {
      * {@link Touch#CANCELLED} when it said it cancelled, {@link Touch#REFUSED} when it would not take the
      * gesture at all, and {@link Touch#TIMEOUT} when the callback never came.
      */
-    public static void tap(final AccessibilityService svc, final int x, final int y, final Done done) {
+    public static void tap(final AccessibilityService svc, final String expectedPkg, final int x, final int y,
+                           final Done done) {
         if (svc == null || Build.VERSION.SDK_INT < 24) { done.done(Touch.NO_SERVICE); return; }
+        // a gesture goes to whatever is in front, so the app in front has to be the one the caller named before a
+        // single point is dispatched: a tap that lands in another app is not a slow tap, it is a wrong one
+        if (expectedPkg != null && !expectedPkg.equals(foreground(svc))) { done.done(Touch.REFUSED); return; }
         final Handler h = new Handler(Looper.getMainLooper());
         final boolean[] settled = new boolean[]{false};
         final Runnable timeout = new Runnable() {

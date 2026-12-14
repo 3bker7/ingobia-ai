@@ -237,6 +237,7 @@ run MeasurePlanTest 7
 run TapAskTest 16
 run MistakeTest 24
 run MeasureWiringTest 12
+run LiveGateTest 10
 run HisCorrectTest 2
 run PronounTest 2
 run HisMessagesTest 2
