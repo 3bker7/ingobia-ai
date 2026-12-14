@@ -737,6 +737,11 @@ public class MainActivity extends Activity {
                                         d.setPositiveButton("فهمت", null);
                                         d.show();
                                     }
+                                } else if (keyField.getText().toString().trim().length() > 0) {
+                                    // the key did not save: the list is full or the phone's keystore refused it.
+                                    // The sentence says what to do, because everything that depends on the key is
+                                    // dead while this screen still looks ready.
+                                    cloudMsg.setText("المفتاح ماتحفظش — الصقه تاني");
                                 }
                             }
                         });

@@ -42,16 +42,17 @@ public final class Lessons {
     }
 
     /** A command that actually worked teaches the phrase, the intent, the target and the screen. */
-    public static void success(Context c, String phrase, String intent, String target, String screen) {
-        if (!Learners.mayLearn("Lessons.success")) return;      // row 19: no evidence and no exemption, no learning
-        success(c, phrase, intent, target, screen, "");
+    public static boolean success(Context c, String phrase, String intent, String target, String screen) {
+        if (!Learners.mayLearn("Lessons.success")) return true;  // row 19: no evidence and no exemption, no learning
+        return success(c, phrase, intent, target, screen, "");
     }
 
-    public static void success(Context c, String phrase, String intent, String target, String screen, String app) {
-        if (phrase == null || phrase.trim().length() == 0 || intent == null || intent.length() == 0) return;
+    /** False only when there was something to keep and it did not get kept: he taught it and it was lost. */
+    public static boolean success(Context c, String phrase, String intent, String target, String screen, String app) {
+        if (phrase == null || phrase.trim().length() == 0 || intent == null || intent.length() == 0) return true;
         Lesson l = book(c);
         l.success(phrase, intent, target, screen, app, System.currentTimeMillis());
-        save(c, l);
+        return save(c, l);
     }
 
     /** The per-label review for one app, while charging: marks what is gone, deletes nothing. */

@@ -1616,7 +1616,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         app = WhatsAppStatusService.instance().frontPackage();
                         labels = WhatsAppStatusService.instance().frontLabels();
                     }
-                    if (ok) Lessons.success(ListeningService.this, heardAsHeard(c.raw), intent.length() > 0 ? intent : c.typeName(), c.target, "", app);
+                    if (ok) {
+                        // the app learned this step from his phone, and if it could not keep it he is told in a
+                        // sentence he can act on - not «فشل الحفظ», which tells him nothing to do
+                        if (!Lessons.success(ListeningService.this, heardAsHeard(c.raw), intent.length() > 0 ? intent : c.typeName(), c.target, "", app)) {
+                            Notice.result("الدرس اللي اتعلمته ماتحفظش");
+                        }
+                    }
                     else Lessons.failure(ListeningService.this, heardAsHeard(c.raw), message);
                     if (app.length() > 0 && labels != null) Lessons.reviewApp(ListeningService.this, app, labels);
                 } catch (Throwable ignored) { }
