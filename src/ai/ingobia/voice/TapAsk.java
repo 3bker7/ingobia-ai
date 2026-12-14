@@ -75,8 +75,10 @@ public final class TapAsk {
     /** The choices, in the order they are offered. */
     public List<String> choices() {
         List<String> out = new ArrayList<String>();
-        if (a != null) out.add(a.viewId.length() > 0 ? a.viewId : a.text);
-        if (b != null) out.add(b.viewId.length() > 0 ? b.viewId : b.text);
+        // the label first: these strings are read to him, and a view id read aloud is
+        // «com.whatsapp:id/btn_send». The id is the fallback for a control with no label at all
+        if (a != null) out.add(a.text.length() > 0 ? a.text : a.viewId);
+        if (b != null) out.add(b.text.length() > 0 ? b.text : b.viewId);
         return out;
     }
 }

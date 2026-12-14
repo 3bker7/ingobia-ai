@@ -61,6 +61,8 @@ public final class RouteTap {
 
     /** What he is told when a route's tap was refused. A stop, never a silent skip. */
     public static String refused(String code) {
+        // nothing was refused is not a refusal: a caller passing the empty code must not hear "وقفت"
+        if (code == null || code.length() == 0) return "";
         if ("MONEY_APP".equals(code)) return "البرنامج اللي قدامي فيه فلوس — مش هدوس فيه";
         if ("MOVING_SCREEN".equals(code)) return "الشاشة بتتحرك — هستنى لحد ما تثبت وبعدين أدوس";
         if ("WRONG_APP".equals(code)) return "البرنامج اللي قدامي اتغير — وقفت";

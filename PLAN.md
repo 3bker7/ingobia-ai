@@ -228,8 +228,9 @@
 ### ٢٨) مراجعة كود كاملة
 **الحالة:** بعدين
 **السبب:** بند من بوابته.
-**النتيجة:** لسه.
-**التقرير:** —
+**النتيجة:** المراجعة اتعملت (١٤ ديسمبر) — القارئ الخارجي كان Gemini لأن جلسة DeepSeek على نفس المتصفح كانت خارجة (اتسجلت في تقرير الموقع، ومفيش أي بيانات دخول اتكتبت). الرد كامل في `docs/CODE-REVIEW.md` مع التحقق. **اتأكد:** (١) `SafetyGate.java:167` بيقارن الباكدج بـ`equals` من غير trim ولا case folding، والكود اسمه `WRONG_PACKAGE` في `SafetyGate` و`Explorer` و`WRONG_APP` في `RouteTap`؛ (٢) `RouteTap.refused("")` كان بيرجّع جملة «وقفت» من غير ما يكون فيه رفض؛ (٣) `TapAsk.choices()` كان بيرجّع `viewId` قبل النص — يعني اللي بيتقري له «com.whatsapp:id/btn_send»؛ (٤) التوثيق بيكدب في مكانين: `mayPress` مكتوب عنها «البوّابة كلها» ومش شايلة فحص الفلوس ولا الحركة، و`refuse` الرباعي لسه بيطبّق مفردات المستكشف. **اتصلح في نفس اليوم:** `refused("")` بقى بيرجّع فاضي، و`choices()` بقى النص الأول والـid بديل. **اللي فاضل:** توحيد مقارنة الباكدج في دالة واحدة بكود واحد، وتصحيح التوثيق، وإعادة تسمية `RouteTap.decide` و`TapAsk.choices` (أسماء بتوعد بحاجة وتعمل حاجة تانية).
+**التقرير:** `docs/CODE-REVIEW.md` · `docs/CODE-REVIEW-PACKAGE.md` · `docs/code-review-dead-methods.txt` · `src/ai/ingobia/voice/SafetyGate.java` · `src/ai/ingobia/voice/RouteTap.java` · `src/ai/ingobia/voice/TapAsk.java`
+**الدليل:** مستند — `docs/CODE-REVIEW.md`: رد القارئ الخارجي كامل، وتحته اللي اتأكد بالكود واللي اتصلح في نفس اليوم
 
 ### ٢٩) مراجعة الخوارزمية
 **الحالة:** بعدين

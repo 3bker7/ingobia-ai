@@ -49,6 +49,10 @@ public final class RouteTapMoneyTest {
         ok("and he is told to wait rather than given a silent stop",
                 RouteTap.refused("MOVING_SCREEN").indexOf("تتحرك") >= 0);
 
+        ok("nothing refused means no sentence: " + RouteTap.refused(""),
+                RouteTap.refused("").length() == 0);
+        ok("an unknown code still gets a sentence", RouteTap.refused("SOMETHING").length() > 0);
+
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
