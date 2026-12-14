@@ -66,12 +66,6 @@ public final class Apps {
         }
     }
 
-    public static void setChosenEngine(Context c, String name) {
-        try {
-            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("engine", name).commit();
-        } catch (Throwable ignored) { }
-    }
-
     /**
      * True only when the local engine is the one that will really listen: he chose it AND its pack is
      * on the phone. The screen and the microphone both read this, so they cannot say different things.

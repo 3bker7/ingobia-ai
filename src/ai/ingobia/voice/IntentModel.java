@@ -258,12 +258,6 @@ public final class IntentModel {
         return true;
     }
 
-    private static int matchedCount(List<String> feats, Map<String, W> w) {
-        int n = 0;
-        for (int i = 0; i < feats.size(); i++) if (w.containsKey(feats.get(i))) n++;
-        return n;
-    }
-
     /** How many intents share this feature: a word every intent knows says little about which one it is. */
     private double idf(String feature) {
         int df = 0;

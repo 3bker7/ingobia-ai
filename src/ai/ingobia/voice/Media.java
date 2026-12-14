@@ -74,19 +74,6 @@ public final class Media {
         return new Result(CANNOT, "مش قادر أفتح «" + label + "» — يمكن اتشال من التليفون، اختار برنامج تاني");
     }
 
-    public static Result youTubeSearch(Context c, String query) {
-        if (!Net.online(c)) return new Result(CANNOT, "دي حاجة محتاجة نت — مش شغالة من غير نت");
-        try {
-            Intent i = new Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(query)));
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            c.startActivity(i);
-            return new Result(OK, "فتحت بحث يوتيوب عن «" + query + "»");
-        } catch (Throwable t) {
-            return new Result(CANNOT, "مش لاقي برنامج يبحث عن «" + query + "»");
-        }
-    }
-
     /** «دور في يوتيوب على ...»: only works where the app exposes a search of its own. */
     public static Result searchIn(Context c, String appName, String query) {
         if (query == null || query.trim().length() == 0) return new Result(CANNOT, "مفيش كلمة للبحث");

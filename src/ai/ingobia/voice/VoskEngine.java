@@ -42,9 +42,6 @@ public final class VoskEngine implements Engine {
 
     public boolean streaming() { return true; }
 
-    /** How long the last model load took, in ms, or -1 when it was already in RAM. */
-    public static long lastLoadMs() { return loadMs; }
-
     /** True when the unpacked model is on disk: the config file and the acoustic model folder. */
     public static boolean ready(File dir) {
         if (dir == null || !dir.isDirectory()) return false;
@@ -142,9 +139,6 @@ public final class VoskEngine implements Engine {
             synchronized (VoskEngine.class) { if (live > 0) live--; }
         }
     }
-
-    /** True when some engine is still using the shared model, so it must not be freed. */
-    public static synchronized boolean inUse() { return live > 0; }
 
     public void close() { cancel(); }
 

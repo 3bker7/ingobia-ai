@@ -133,31 +133,6 @@ public final class Providers {
         return "الافتراضي: " + id + " — أصغر موديل محادثة في القايمة";
     }
 
-    /**
-     * Lower is smaller. The hints are read as whole words, because «gemini» is not a «mini» model,
-     * and an unknown name lands in the middle so any hinted one beats it.
-     */
-    static int hintScore(String low) {
-        String[] tokens = low.split("[^a-z0-9]+");
-        int best = 12;
-        for (int i = 0; i < tokens.length; i++) {
-            String t = tokens[i];
-            int score = 12;
-            if (t.equals("nano")) score = 1;
-            else if (t.equals("mini")) score = 2;
-            else if (t.equals("small")) score = 3;
-            else if (t.equals("lite")) score = 4;
-            else if (t.equals("flash")) score = 5;
-            else if (t.equals("instant")) score = 6;
-            else if (t.matches("\\d+b")) {
-                int n = Integer.parseInt(t.substring(0, t.length() - 1));
-                score = n <= 8 ? 7 : n <= 12 ? 9 : n <= 32 ? 11 : n <= 72 ? 20 : 30;
-            }
-            if (score < best) best = score;
-        }
-        return best;
-    }
-
     /** The body for one tiny chat call. One user message, no history, nothing hidden. */
     /** The only body this app ever sends: JSON, and only text inside it. */
     public static final String CONTENT_TYPE = "application/json";

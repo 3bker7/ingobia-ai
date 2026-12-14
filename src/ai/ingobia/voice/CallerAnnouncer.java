@@ -48,15 +48,6 @@ public class CallerAnnouncer extends BroadcastReceiver {
         }).start();
     }
 
-    private static boolean sameNumber(String a, String b) {
-        String x = digits(a);
-        String y = digits(b);
-        if (x.length() < 7 || y.length() < 7) return false;
-        if (x.equals(y)) return true;
-        int n = Math.min(x.length(), y.length());
-        return x.substring(x.length() - n).equals(y.substring(y.length() - n));
-    }
-
     private static String digits(String s) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < s.length(); i++) {

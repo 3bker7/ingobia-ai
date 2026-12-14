@@ -48,13 +48,4 @@ public final class Profile {
         } catch (Throwable ignored) { }
         return now;
     }
-
-    /** What was written down last time, for the report: "" when nothing was. */
-    public static String storedLine(Context c) {
-        try {
-            return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LINE, "");
-        } catch (Throwable t) {
-            return "";
-        }
-    }
 }

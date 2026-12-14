@@ -84,10 +84,6 @@ public final class Records {
             return new Line(kind, newPiastres, category, when, true, at);
         }
 
-        public Line withCategory(String newCategory) {
-            return new Line(kind, piastres, newCategory, when, true, at);
-        }
-
         /** «مصروف: ٢٠ جنيه — مواصلات»، and «فاتورة: كهربا — المبلغ لسه» when the amount is missing. */
         public String text() {
             StringBuilder sb = new StringBuilder();

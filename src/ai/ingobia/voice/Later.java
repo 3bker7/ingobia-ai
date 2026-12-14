@@ -37,10 +37,4 @@ public final class Later {
     public static void main(Runnable r) {
         if (r != null) MAIN.post(r);
     }
-
-    /** True when the caller is the thread that draws, which is the one that must never block. */
-    public static boolean onMain() {
-        Looper me = Looper.myLooper();
-        return me != null && me == Looper.getMainLooper();
-    }
 }

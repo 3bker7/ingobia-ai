@@ -71,16 +71,6 @@ public final class Utilities {
         return "";
     }
 
-    /** Everything this layer knows, for the tests and for his own list of what he can say. */
-    public static List<String> allPhrases() {
-        List<String> out = new ArrayList<String>();
-        for (int i = 0; i < TABLE.length; i++) {
-            String[] names = TABLE[i][1].split("\\|");
-            for (int j = 0; j < names.length; j++) out.add(names[j]);
-        }
-        return out;
-    }
-
     /**
      * The resolution order, in one place: a capability if the phrase names one, otherwise the app list,
      * otherwise unknown. Nothing here guesses between the two, and a capability answer never carries an app.

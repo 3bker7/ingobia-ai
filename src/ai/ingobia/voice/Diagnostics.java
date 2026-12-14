@@ -82,8 +82,6 @@ public final class Diagnostics {
         if (s != null && !sinks.contains(s)) sinks.add(s);
     }
 
-    public static synchronized void unwatch(Sink s) { sinks.remove(s); }
-
     /** Newest first, at most n lines: exactly what «آخر الأخطاء» shows. */
     public static synchronized List<String> tail(int n) {
         List<String> out = new ArrayList<String>();

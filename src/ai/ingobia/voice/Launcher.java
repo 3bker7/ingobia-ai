@@ -67,12 +67,6 @@ public final class Launcher {
         return n;
     }
 
-    public int countFamily(String family) {
-        int n = 0;
-        for (int i = 0; i < items.size(); i++) if (items.get(i).family.equals(family)) n++;
-        return n;
-    }
-
     /**
      * The ordering rule, in one place: a system capability first, then an installed app, then unknown.
      * A label that is unresolved off-device is still usable at runtime, because the launcher on his phone

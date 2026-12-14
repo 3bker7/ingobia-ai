@@ -110,9 +110,4 @@ public final class ScreenCheck {
         if (pkg.startsWith("com.instagram")) return "instagram";
         return "";
     }
-
-    /** True when the package is one of the WhatsApp packages the app is allowed to act in at all. */
-    public static boolean isWhatsApp(String pkg) {
-        return pkg != null && pkg.startsWith("com.whatsapp");
-    }
 }

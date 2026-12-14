@@ -48,18 +48,6 @@ public final class RouteSession {
         failures.remove(keyOf(pkg, digest));
     }
 
-    /** Counts a failure against a screen named by its digest. */
-    public static void noteFailureDigest(String pkg, String digest) {
-        String k = keyOf(pkg, digest);
-        Integer was = failures.get(k);
-        failures.put(k, Integer.valueOf(was == null ? 1 : was.intValue() + 1));
-    }
-
-    public static boolean refusedDigest(String pkg, String digest) {
-        Integer n = failures.get(keyOf(pkg, digest));
-        return n != null && n.intValue() >= GIVE_UP_AFTER;
-    }
-
     /** True when this screen has already been refused twice: do not ask again in this session. */
     public static boolean refused(String pkg, Skel skel) {
         Integer n = failures.get(key(pkg, skel));

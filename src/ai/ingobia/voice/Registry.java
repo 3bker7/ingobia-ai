@@ -68,15 +68,6 @@ public final class Registry {
         return null;
     }
 
-    /** Every entry with a link for that screen: profile, chat, search, feed, app. */
-    public List<Entry> withLink(String screen) {
-        List<Entry> out = new ArrayList<Entry>();
-        for (int i = 0; i < entries.size(); i++) {
-            if (entries.get(i).link(screen).length() > 0) out.add(entries.get(i));
-        }
-        return out;
-    }
-
     public int count(String confidence) {
         int n = 0;
         for (int i = 0; i < entries.size(); i++) if (entries.get(i).confidence.equals(confidence)) n++;

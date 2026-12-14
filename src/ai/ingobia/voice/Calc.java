@@ -118,7 +118,6 @@ public final class Calc {
         P(String s) { this.s = s; }
         void ws() { while (i < s.length() && s.charAt(i) == ' ') i++; }
         boolean done() { return i >= s.length(); }
-        boolean peek(char c) { ws(); return i < s.length() && s.charAt(i) == c; }
 
         Val expr() {
             Val v = term();

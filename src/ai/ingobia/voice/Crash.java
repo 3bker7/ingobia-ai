@@ -119,16 +119,6 @@ public final class Crash {
         return kind;
     }
 
-    /** Called from the app's own exit path, so a normal end is never mistaken for a system kill. */
-    public static void onCleanExit(Context c) {
-        try {
-            new File(dir(c), HEARTBEAT).delete();
-            FileOutputStream o = new FileOutputStream(new File(dir(c), CLEAN));
-            o.write("clean".getBytes("UTF-8"));
-            o.close();
-        } catch (Throwable ignored) { }
-    }
-
     /** The last n lines of a block of text, which is what the record needs and nothing more. */
     static String lastLines(String all, int n) {
         if (all == null || all.length() == 0) return "";

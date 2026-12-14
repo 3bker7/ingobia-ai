@@ -131,11 +131,6 @@ public final class ExecutionRecord {
         return r.state == UNKNOWN || r.state == EXECUTING;
     }
 
-    /** The record this target last produced, for the log line. Null when there is none. */
-    public static synchronized ExecutionRecord lastFor(String target) {
-        return recent.get(key(target));
-    }
-
     public static synchronized void forget(String target) {
         recent.remove(key(target));
     }
