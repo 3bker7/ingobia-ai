@@ -119,6 +119,11 @@ public final class Apps {
      */
     private static AppNames catalogue;
 
+    /** Loads the app-name table now instead of on the first sentence that needs it, so the parser has it. */
+    public static void prewarm(Context c) {
+        catalogue(c);
+    }
+
     private static synchronized AppNames catalogue(Context c) {
         if (catalogue != null) return catalogue;
         java.io.InputStream v = null, m = null;
@@ -126,6 +131,8 @@ public final class Apps {
             v = c.getAssets().open("apps.tsv");
             try { m = c.getAssets().open("app-ambiguous.tsv"); } catch (Throwable ignored) { }
             catalogue = AppNames.load(v, m);
+            // the parser needs the same table: a bare app name with no verb in front of it is a request to open it
+            CommandParser.setAppNames(catalogue);
             if (catalogue.size() == 0) Trail.add(c, "جدول أسماء البرامج فاضي — اتأكد من assets/apps.tsv");
         } catch (Throwable t) {
             Trail.add(c, "جدول أسماء البرامج مش قادر يتقرا: " + t.getClass().getSimpleName());

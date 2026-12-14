@@ -1,4 +1,6 @@
 import ai.ingobia.voice.AppNames;
+import ai.ingobia.voice.Command;
+import ai.ingobia.voice.CommandParser;
 import ai.ingobia.voice.IngobiaModel;
 import ai.ingobia.voice.IntentModel;
 import ai.ingobia.voice.TextEngine;
@@ -49,12 +51,38 @@ public class HisOwnTest {
         return out;
     }
 
+    /** The order the app runs: the parser decides first, and the model is asked only when it does not. */
+    static String pipeline(IntentModel rules, String said) {
+        Command c = CommandParser.parse(said);
+        String t = "";
+        if (c.type == Command.CALL || c.type == Command.DIAL) t = "CALL";
+        else if (c.type == Command.OPEN_APP) {
+            // an OPEN whose target is a capability is the torch/volume kind, which is what the taught set calls it
+            // a capability command carries the capability id, and the taught set names each family separately
+            if (ai.ingobia.voice.Utilities.isCapabilityId(c.target)) {
+                if (c.target.startsWith("TORCH")) t = "TORCH";
+                else if (c.target.startsWith("VOL")) t = "VOLUME";
+                else t = "OPEN";        // the camera and the radios are taught as OPEN
+            } else {
+                t = "OPEN";
+            }
+        }
+        else if (c.type == Command.WA_STATUS) t = "STATUS";
+        else if (c.type == Command.WA_MESSAGE) t = "SEND";
+        else if (c.type == Command.SEARCH_IN) t = "SEARCH";
+        if (t.length() > 0) return t;
+        String i = rules.classify(said, 1000L).intent;
+        return i == null || i.length() == 0 ? "UNKNOWN" : i;
+    }
+
     public static void main(String[] a) throws Exception {
         TextEngine e = TextEngine.load("assets/words-sorted.tsv", "assets/bigrams-sorted.tsv",
                 "assets/hot-words.tsv", "assets/hot-index.tsv");
         Untrusted.load(new File("assets/untrusted.tsv"));
         AppNames names = AppNames.load("assets/apps.tsv", "assets/app-ambiguous.tsv");
         IntentModel rules = new IntentModel().seed(1000L);
+        // the parser asks the same table the app does, so a bare app name is a command here too
+        CommandParser.setAppNames(names);
         IngobiaModel model = IngobiaModel.load("assets/model.bin");
 
         // ---- the column that says we do not hurt him ----
@@ -92,10 +120,10 @@ public class HisOwnTest {
             if (taught.get(i).length < 2) continue;
             String want = taught.get(i)[0].trim();
             String said = taught.get(i)[1].trim();
-            String r = rules.classify(said, 1000L).intent;
+            String r = pipeline(rules, said);
             String m = model == null ? "" : model.classify(said).intent;
             if (want.equals(r)) rulesRight++;
-            else System.out.println("  RULES MISS " + said + " -> " + r + ", taught as " + want);
+            else System.out.println("  PIPELINE MISS " + said + " -> " + r + ", taught as " + want);
             if (want.equals(m)) modelRight++;
             int[] c = byIntent.get(want);
             if (c == null) { c = new int[3]; byIntent.put(want, c); }
@@ -149,11 +177,11 @@ public class HisOwnTest {
         System.out.println("    his correct sentences          " + damaged + " of " + correct.size() + " changed");
         System.out.println("    his real messages marked leave " + leaveChanged + " of " + leaveRows + " changed");
         System.out.println("  WE HELP HIM");
-        System.out.println("    his commands, rules            " + rulesRight + " of " + taught.size() + " understood");
+        System.out.println("    his commands, the pipeline     " + rulesRight + " of " + taught.size() + " understood");
         System.out.println("    his commands, trained model    " + modelRight + " of " + taught.size() + " understood");
         for (Map.Entry<String, int[]> en : byIntent.entrySet()) {
             int[] c = en.getValue();
-            System.out.println("      " + en.getKey() + "  rules " + c[1] + "/" + c[0] + "  model " + c[2] + "/" + c[0]);
+            System.out.println("      " + en.getKey() + "  pipeline " + c[1] + "/" + c[0] + "  model " + c[2] + "/" + c[0]);
         }
         System.out.println("    app names he would say         " + appFound + " of " + appRows + " resolved to a package");
         System.out.println("    his own misspellings           " + exampleFixed + " of " + exampleRows + " fixed"

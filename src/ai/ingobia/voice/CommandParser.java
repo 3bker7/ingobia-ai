@@ -9,6 +9,18 @@ import java.util.List;
  */
 public final class CommandParser {
 
+    /**
+     * The names of the apps on this phone, set once at startup by {@link Apps}. A bare app name is how a person
+     * asks for an app: «يوتيوب» with no verb in front of it is a request to open it, and it was the one command
+     * the rules missed out of the 172 the app teaches (row 32). Empty until something sets it, and an empty
+     * table answers nothing rather than guessing.
+     */
+    private static AppNames NAMES = AppNames.empty();
+
+    public static void setAppNames(AppNames names) {
+        NAMES = names == null ? AppNames.empty() : names;
+    }
+
     private static final String[] CALL_WORDS = {"اتصل", "اتصلي", "اتصال", "كلم", "كلمي", "رن", "رني", "كلمه", "اتصلو", "رنو",
             "call", "dial", "ring", "phone"};
     private static final String[] OPEN_WORDS = {"افتح", "فتح", "شغل", "شغلي", "open", "launch", "start", "run"};
@@ -126,7 +138,22 @@ public final class CommandParser {
             parseOpen(c, n, ts, openIdx);
             return c;
         }
+        // nothing said a verb: a name on its own is still a request, and it is the whole sentence or nothing
+        String bare = bareAppName(c.raw);
+        if (bare != null) {
+            c.type = Command.OPEN_APP;
+            c.target = bare;
+        }
         return c;
+    }
+
+    /** The sentence when it is nothing but the name of an app on this phone, else null. */
+    static String bareAppName(String said) {
+        if (said == null) return null;
+        String t = said.trim();
+        if (t.length() == 0 || t.indexOf(' ') >= 0) return null;
+        AppNames.Answer a = NAMES.find(t);
+        return a.found() ? t : null;
     }
 
     private static void parseStatus(Command c, ArabicText.Norm n, List<T> ts, int stIdx) {
@@ -173,7 +200,10 @@ public final class CommandParser {
         String name = n.rawSlice(c.raw, ts.get(i).s, ts.get(ts.size() - 1).e).trim();
         name = name.replaceAll("\\s+(برنامج|التطبيق|تطبيق|ابليكيشن)$", "").trim();
         c.type = Command.OPEN_APP;
-        c.target = name;
+        // «شغل النور» is the torch, not an app called النور: the same shape as «يوتيوب» alone, from the other side.
+        // The capability is what the executor acts on, and it is what the intent path would have said anyway.
+        String cap = Utilities.capability(name);
+        c.target = cap.length() > 0 ? cap : name;
     }
 
     private static void parseMessage(Command c, ArabicText.Norm n, List<T> ts) {

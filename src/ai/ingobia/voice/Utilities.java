@@ -59,6 +59,15 @@ public final class Utilities {
     };
 
     /** True when the phrase names a capability of the phone rather than an app on it. */
+    /** Whether this string is one of the capability ids above, which is what a capability command carries. */
+    public static boolean isCapabilityId(String v) {
+        if (v == null || v.length() == 0) return false;
+        for (int i = 0; i < TABLE.length; i++) {
+            if (TABLE[i][0].equals(v)) return true;
+        }
+        return false;
+    }
+
     public static String capability(String said) {
         String w = NameSlot.norm(said);
         if (w.length() == 0) return "";

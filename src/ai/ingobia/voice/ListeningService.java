@@ -120,6 +120,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         new Thread(new Runnable() {
             public void run() {
                 try { AppIndex.warm(ListeningService.this); } catch (Throwable ignored) { }
+                // the parser needs the app names before the first sentence, not after it: a bare name is a command
+                try { Apps.prewarm(ListeningService.this); } catch (Throwable ignored) { }
                 try { corrector(); } catch (Throwable ignored) { }
             }
         }, "ingobia-warm").start();

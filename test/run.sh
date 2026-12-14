@@ -247,6 +247,7 @@ run HisCorrectTest 2
 run PronounTest 2
 run HisMessagesTest 2
 run HisOwnTest 40
+run BareAppTest 6
 run AliveQuietTest 9
 if [ "$FAILS" -eq 0 ]; then
   echo "SUITE: PASS"

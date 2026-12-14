@@ -17,18 +17,21 @@ So the hurt column is asserted at zero in the suite. The help column is printed,
 | --- | --- | --- |
 | **We hurt him** | his 65 correct sentences, changed | **0 of 65** |
 | | his real messages marked "must be left alone", changed | **0 of 2** |
-| **We help him** | his commands, rules engine (the shipped default) | **171 of 172** understood |
+| **We help him** | his commands, the pipeline as it runs (parser first, model only when the parser does not) | **172 of 172** understood |
 | | his commands, trained model (one switch away) | **164 of 172** understood |
 | | app names he would say, resolved to a package | **34 of 34** |
 | | his own misspellings, fixed to the app he meant | **7 of 8** (1 known gap) |
 
-Per intent, rules then model: CALL 44/44 and 43/44, SEND 27/27 and 26/27, STATUS 7/7 and 7/7, OPEN 31/32 and 30/32, SEARCH 17/17 and 16/17, TORCH 8/8 and 8/8, CALC 5/5 and 4/5, ALARM 7/7 and 7/7, TIMER 4/4 and 3/4, REMIND 6/6 and 6/6, NOTE 6/6 and 6/6, CALENDAR 5/5 and 4/5, VOLUME 4/4 and 4/4.
+The pipeline understands all 172. The trained model alone understands 164 of them: CALL 43/44, SEND 26/27, OPEN 30/32, SEARCH 16/17, CALC 4/5, TIMER 3/4, CALENDAR 4/5, and 7/7 on STATUS, TORCH, ALARM, REMIND, NOTE and VOLUME.
 
 ## What the two columns say together
 
-The rules engine understands 171 of the 172 commands the app teaches and damages nothing he said correctly. The trained model understands 164 and damages nothing either. On his own material the rules are ahead of the model, which is worth knowing before anyone makes the model the default.
+The pipeline understands all 172 commands the app teaches and damages nothing he said correctly. The trained model understands 164 and damages nothing either. On his own material the rules are ahead of the model, which is worth knowing before anyone makes the model the default.
 
-The one command the rules miss is **«يوتيوب»** on its own, taught as OPEN: the parser returns nothing. It is a bare app name with no verb, which is how he would actually ask for an app, and the app has the name in its table. That is a real gap and it is one row, not a pattern.
+Two gaps were found on the first run of this measurement, and both were fixed rather than written down as numbers:
+
+- **«يوتيوب» on its own**, taught as OPEN: the parser returned nothing. A bare app name with no verb is how a person asks for an app, and the name was already in the table. The parser now asks the app-name table when nothing else matched (`CommandParser.bareAppName`), and `test/BareAppTest.java` walks **every** single-word app name in the shipped table rather than the one that was noticed: 24 of 24 open when said alone, and with no table loaded a bare name stays unknown instead of guessing.
+- **«شغل النور»**, taught as TORCH: the parser claimed it as OPEN before the capability table was consulted, so it would have looked for an app called النور. `parseOpen` now checks `Utilities.capability` first, which is what the intent path did all along.
 
 The one misspelling not fixed is **«واص ب»** for واتساب, marked in the data as a known gap: it needs a phonetic key index, which the engine does not have. It is printed on every run so it cannot be forgotten, and it is not counted as fixed.
 
