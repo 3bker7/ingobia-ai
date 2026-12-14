@@ -54,13 +54,22 @@ public final class Steps {
             for (int i = 0; i < old.size(); i++) kept.add(encode(old.get(i)));
             File parent = file.getParentFile();
             if (parent != null && !parent.isDirectory()) parent.mkdirs();
-            FileOutputStream out = new FileOutputStream(file, false);
+            // the new history is written beside the old one and swapped in. Before this, the live file was
+            // emptied the moment the write started, so a kill in between lost up to MAX_LINES of history -
+            // the app forgetting where it had been, which is what it uses to walk a screen it has seen.
+            File tmp = new File(file.getAbsolutePath() + ".new");
+            FileOutputStream out = new FileOutputStream(tmp, false);
             try {
                 out.write((encode(new Run(System.currentTimeMillis(), a.verb, a.target, ok, a.steps)) + "\n").getBytes("UTF-8"));
                 for (int i = 0; i < kept.size(); i++) out.write((kept.get(i) + "\n").getBytes("UTF-8"));
                 out.flush();
+                out.getFD().sync();
             } finally {
                 try { out.close(); } catch (IOException ignored) { }
+            }
+            if (!tmp.renameTo(file)) {
+                if (file.exists() && !file.delete()) return;
+                tmp.renameTo(file);
             }
         } catch (Throwable t) {
             Diagnostics.add("steps", "مش قادر يكتب", "", 0, "skip", t.getClass().getSimpleName());

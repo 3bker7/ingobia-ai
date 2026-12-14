@@ -32,7 +32,9 @@ public final class Notes {
 
     /** The last few, newest first, as the sentence to say back. */
     public String readBack(int howMany) {
-        if (notes.isEmpty()) return "مفيش ملاحظات محفوظة";
+        if (notes.isEmpty()) {
+            return damaged > 0 ? "الملف فيه كلام مش قادر أقراه — مفيش ملاحظة سليمة فيه" : "مفيش ملاحظات محفوظة";
+        }
         int n = Math.min(howMany, notes.size());
         StringBuilder sb = new StringBuilder(n == 1 ? "آخر ملاحظة: " : "آخر " + Calc.toArabicDigits(String.valueOf(n)) + " ملاحظات: ");
         for (int i = 0; i < n; i++) {
@@ -52,6 +54,15 @@ public final class Notes {
         return sb.toString();
     }
 
+    /**
+     * How many lines of the file could not be read.
+     *
+     * A damaged line used to be dropped without a word, so a store with three notes and one unreadable line
+     * looked exactly like a store with three notes. Now the count travels with the store and the sentence he
+     * hears says that something could not be read: he is the only one who can tell us what it said.
+     */
+    public int damaged;
+
     public static Notes decode(String text) {
         Notes out = new Notes();
         if (text == null) return out;
@@ -59,9 +70,9 @@ public final class Notes {
         for (int i = 0; i < lines.length; i++) {
             if (lines[i].length() == 0) continue;
             int tab = lines[i].indexOf('\t');
-            if (tab <= 0) continue;
+            if (tab <= 0) { out.damaged++; continue; }
             try { out.notes.add(new Note(lines[i].substring(tab + 1), Long.parseLong(lines[i].substring(0, tab)))); }
-            catch (Throwable ignored) { }
+            catch (Throwable ignored) { out.damaged++; }
         }
         return out;
     }
