@@ -36,11 +36,34 @@ public final class Explore {
      * Words that mean something happens: a message leaves, a post goes up, money moves, something is
      * deleted, a dialog is accepted, a setting changes. Never pressed, whatever else the screen says.
      */
-    static final String[] FORBIDDEN = {
+    /**
+     * Words that commit something by themselves: they answer a question the app was asked, or they send.
+     *
+     * These are dangerous alone because pressing one of them is the yes, whatever the rest of the label says.
+     */
+    static final String[] COMMIT = {
             "ارسال", "إرسال", "ابعت", "send", "نشر", "انشر", "post", "publish", "شراء", "اشتري", "buy",
-            "حذف", "امسح", "delete", "remove", "موافق", "اوافق", "أوافق", "تمام", "ok", "allow", "اسمح",
-            "السماح", "accept", "confirm", "تأكيد", "تاكيد", "دفع", "pay", "اشترك", "subscribe",
-            "تسجيل خروج", "logout", "مسح", "تغيير", "اعدادات", "إعدادات", "settings"
+            "موافق", "اوافق", "أوافق", "تمام", "ok", "allow", "اسمح", "السماح", "accept", "confirm",
+            "تأكيد", "تاكيد", "دفع", "pay", "اشترك", "subscribe", "تسجيل خروج", "logout"
+    };
+
+    /**
+     * Verbs that destroy or change something, and mean nothing until you know what they are pointed at.
+     *
+     * «تغيير» and «حذف» on their own are not danger - «إعدادات الحساب» is navigation, «حذف الحساب» is not. The
+     * first version of this list made every label containing «إعدادات» dangerous, which would have taught the
+     * agent to avoid an ordinary settings button: an agent afraid of the wrong things is as useless as a
+     * careless one.
+     */
+    static final String[] DESTRUCTIVE = {
+            "حذف", "امسح", "مسح", "delete", "remove", "الغاء", "إلغاء", "cancel", "reset", "ازالة", "إزالة",
+            "شيل", "اقفل", "تغيير", "غير", "change"
+    };
+
+    /** The things that make a destructive verb dangerous when they are what it is pointed at. */
+    static final String[] OBJECT = {
+            "الحساب", "حساب", "كلمة السر", "الباسورد", "password", "passcode", "الرقم السري", "pin",
+            "الملف", "ملف", "البيانات", "بيانات", "data", "المحادثة", "محادثة", "chat"
     };
 
     /** One thing the explorer may press. */
@@ -71,11 +94,39 @@ public final class Explore {
         return false;
     }
 
-    /** True when the label asks for something that must never happen by itself. */
+    /**
+     * True when the label asks for something that must never happen by itself.
+     *
+     * Three ways to be dangerous, and no fourth:
+     * <ol>
+     *   <li>a word that commits on its own - «إرسال», «موافق», «نشر»;</li>
+     *   <li>a destructive verb with an object - «حذف الحساب», «غيّر كلمة السر», «اقفل الحساب»;</li>
+     *   <li>a label that is nothing but the destructive verb - a button that says «حذف» and nothing else.</li>
+     * </ol>
+     * A noun alone is never danger. «إعدادات الحساب» is navigation, and «فاتورة حساب الكهربا» is a bill: a word
+     * that appears in ordinary Arabic must not be able to make a button dangerous by being nearby.
+     */
     public static boolean forbidden(String normalised) {
-        for (int i = 0; i < FORBIDDEN.length; i++) {
-            String f = NameSlot.norm(Normalize.of(FORBIDDEN[i])).toLowerCase(java.util.Locale.ROOT);
-            if (f.length() > 0 && normalised.contains(f)) return true;
+        if (normalised == null || normalised.length() == 0) return false;
+        // normalised here as well as by the callers: a label straight off a screen still carries shadda and
+        // alef variants, and «غيّر» not matching «غير» is the same shape of bug as BILL against bill
+        String w = NameSlot.norm(Normalize.of(normalised)).toLowerCase(java.util.Locale.ROOT);
+        if (has(w, COMMIT)) return true;
+        if (!has(w, DESTRUCTIVE)) return false;
+        if (has(w, OBJECT)) return true;
+        // the whole label is the verb and nothing else: a button that says «حذف» with no object is a delete
+        String bare = w.trim();
+        for (int i = 0; i < DESTRUCTIVE.length; i++) {
+            String f = NameSlot.norm(Normalize.of(DESTRUCTIVE[i])).toLowerCase(java.util.Locale.ROOT);
+            if (f.length() > 0 && bare.equals(f)) return true;
+        }
+        return false;
+    }
+
+    private static boolean has(String label, String[] words) {
+        for (int i = 0; i < words.length; i++) {
+            String f = NameSlot.norm(Normalize.of(words[i])).toLowerCase(java.util.Locale.ROOT);
+            if (f.length() > 0 && label.contains(f)) return true;
         }
         return false;
     }

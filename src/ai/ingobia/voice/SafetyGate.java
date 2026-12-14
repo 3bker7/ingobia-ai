@@ -119,8 +119,12 @@ public final class SafetyGate {
     public static int risk(Node n) {
         if (n == null) return R3;
         String words = NameSlot.norm(Normalize.of((n.label + " " + n.desc + " " + n.id).toLowerCase(java.util.Locale.ROOT)));
+        // danger is read from what the control says, not from its id: «حذف» is danger, and an id that happens to
+        // contain "delete" under a label like «إعدادات الحساب» is a hint, not a verdict. Passing the id in here
+        // made every label look longer than it is and broke the rule that a bare «حذف» is danger.
+        String said = NameSlot.norm(Normalize.of((n.label + " " + n.desc).toLowerCase(java.util.Locale.ROOT)));
         if (n.dismissable || n.inConfirm) return R3;
-        if (Explore.forbidden(words)) return R3;
+        if (Explore.forbidden(said)) return R3;
         if (n.editable || n.checkable || n.inForm) return R2;
         if (words.length() == 0 && (n.id == null || n.id.length() == 0)) return R2;   // an unidentified control
         if (n.destructiveContext) return R2;
@@ -154,8 +158,9 @@ public final class SafetyGate {
     public static int riskConfirmed(Node n) {
         if (n == null) return R3;
         String words = NameSlot.norm(Normalize.of((n.label + " " + n.desc + " " + n.id).toLowerCase(java.util.Locale.ROOT)));
+        String said = NameSlot.norm(Normalize.of((n.label + " " + n.desc).toLowerCase(java.util.Locale.ROOT)));
         if (n.dismissable || n.inConfirm) return R3;
-        if (Explore.forbidden(words)) return R3;
+        if (Explore.forbidden(said)) return R3;
         if (n.editable || n.checkable || n.inForm) return R2;
         if (words.length() == 0 && (n.id == null || n.id.length() == 0)) return R2;
         if (n.destructiveContext) return R2;

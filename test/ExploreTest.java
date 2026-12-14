@@ -52,7 +52,16 @@ public class ExploreTest {
         ok("delete is refused", !Explore.mayPress("CLICK", "حذف"));
         ok("allow a permission is refused", !Explore.mayPress("CLICK", "السماح"));
         ok("OK on a dialog is refused", !Explore.mayPress("CLICK", "موافق"));
-        ok("settings is refused", !Explore.mayPress("CLICK", "الإعدادات"));
+        // changed on 14 December, and the reason is the assertion: «الإعدادات» is navigation, not danger. Making
+        // every label with a settings word dangerous taught the agent to avoid an ordinary button, and an agent
+        // afraid of the wrong things is as useless as a careless one. Danger is a verb with an object now.
+        ok("settings is not danger", !Explore.forbidden("الإعدادات"));
+        ok("and «إعدادات الحساب» is not danger either", !Explore.forbidden("إعدادات الحساب"));
+        ok("but «حذف الحساب» still is", Explore.forbidden("حذف الحساب"));
+        ok("«غيّر كلمة السر» is danger", Explore.forbidden("غيّر كلمة السر"));
+        ok("«اقفل الحساب» is danger", Explore.forbidden("اقفل الحساب"));
+        ok("a bill for the electricity account is not an account", !Explore.forbidden("فاتورة حساب الكهربا"));
+        ok("and a bare «حذف» is danger with no object at all", Explore.forbidden("حذف"));
         // a forbidden word wins even when the label also contains a safe word
         ok("a mixed label is refused", !Explore.mayPress("CLICK", "بحث وإرسال"));
         ok("«ابعت» is refused", !Explore.mayPress("CLICK", "ابعت"));
