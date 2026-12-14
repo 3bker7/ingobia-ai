@@ -79,7 +79,13 @@ most likely to be repeated.
    front when adb starts it, so the intent arrives at `onNewIntent`, and only `onCreate` called `measureIfAsked`.
    A number that was never taken is indistinguishable from a number that could not be taken, and that is exactly the
    reading row 48 was closed on. Fixed by asking for the measurement from both entry points, and by
-   `test/MeasureWiringTest` which fails if either path stops calling it.
+   `test/MeasureWiringTest` which fails if either path stops calling it. It took three more runs to find the whole
+   fault, and each one looked the same from outside: the hook was only on `onCreate`; then the app opens on
+   `ElderActivity`, so the hook was on the wrong activity; then `am start` of a Home that sits below Elder in the
+   same task only brought the task forward and delivered nothing, which `--activity-clear-top` fixed; and the capture
+   itself hid all three, because it filtered logcat by tag and sent `am start`'s own answer to `/dev/null`. The app
+   now says `asked mode=` on entry and `failed mode=` on a throw, and the job prints what adb answered. The first run
+   with all of that in place produced five answered gestures at p50 46ms.
 
 The rule that comes out of it: an instrument has to be able to fail loudly, and the thing it measures has to be the
 thing that ships. A test that loads its own fixture, a probe built from a stale tree, a screenshot taken at the wrong
