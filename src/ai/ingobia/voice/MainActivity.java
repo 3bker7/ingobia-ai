@@ -452,8 +452,7 @@ public class MainActivity extends Activity {
         packCard.setBackground(box(SOFT, 20, LINE));
         packCard.setPadding(dp(16), dp(16), dp(16), dp(16));
         packCard.addView(label("موديل ويسبر (30.7 ميجا) — اختياري", 14, INK, true));
-        final Speech.State speech = Speech.of(VoskPack.ready(this), VoiceEngine.onDeviceAvailable(this),
-                android.os.Build.VERSION.SDK_INT);
+        final Speech.State speech = Speech.of(VoskPack.ready(this), android.os.Build.VERSION.SDK_INT);
         TextView speechLine = label(speech.sentence
                 + (speech.offline() ? "" : "\n" + Speech.installPath(false)), 12, MUTED, false);
         speechLine.setPadding(0, dp(4), 0, dp(6));
@@ -1400,8 +1399,8 @@ public class MainActivity extends Activity {
         if (engineView == null) return;
         new Thread(new Runnable() {
             public void run() {
-                final boolean onDevice = VoiceEngine.onDeviceAvailable(MainActivity.this);
                 final boolean whisper = VoiceEngine.whisperUsable(MainActivity.this);
+                final boolean pack = VoskPack.ready(MainActivity.this);
                 runOnUiThread(new Runnable() {
                     public void run() {
                         if (engineView == null) return;
@@ -1409,9 +1408,9 @@ public class MainActivity extends Activity {
                             engineView.setText("محرك الصوت: الموديل جوّه البرنامج ✓ — بيسمع من غير نت");
                             return;
                         }
-                        engineView.setText(onDevice
-                                ? "محرك الصوت: محرك التليفون — بيشتغل أوفلاين لو حزمة العربي متسطبة، ولو مش متسطبة هيحتاج نت"
-                                : "محرك الصوت: جوجل — محتاج نت، أو نزّل حزمة العربي من تحت");
+                        engineView.setText(pack
+                                ? "محرك الصوت: حزمة العربي على تليفونك ✓ — بيسمع من غير نت"
+                                : "محرك الصوت: محتاج حزمة العربي — من غيرها مش هيسمعك، ومفيش صوت بيطلع من التليفون");
                     }
                 });
             }
@@ -2363,8 +2362,7 @@ public class MainActivity extends Activity {
         firstOut.removeAllViews();
         // the pack first when this phone cannot say it hears Arabic offline: it is the only certain way
         // there, so it says its size, that it is one time, and what changes after it
-        final Speech.State speech = Speech.of(VoskPack.ready(this), VoiceEngine.onDeviceAvailable(this),
-                android.os.Build.VERSION.SDK_INT);
+        final Speech.State speech = Speech.of(VoskPack.ready(this), android.os.Build.VERSION.SDK_INT);
         final int packBlock = FirstRun.packBlock(speech.kind, Pack.ready(this),
                 Abi.engineSupported(android.os.Build.SUPPORTED_ABIS));
         firstPackBtn = null;
@@ -2494,8 +2492,7 @@ public class MainActivity extends Activity {
                 f.frontState = v.kind;
             }
             f.serviceUp = Alive.upLine(System.currentTimeMillis());
-            f.speech = Speech.modeLine(Speech.of(VoskPack.ready(this), VoiceEngine.onDeviceAvailable(this),
-                    android.os.Build.VERSION.SDK_INT));
+            f.speech = Speech.modeLine(Speech.of(VoskPack.ready(this), android.os.Build.VERSION.SDK_INT));
             f.engines = Timing.code();
             f.firstRun = FirstRun.code(firstItems());
             f.namesKnown = NameBook.count();

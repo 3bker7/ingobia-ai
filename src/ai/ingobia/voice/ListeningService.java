@@ -581,7 +581,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         lastHeardAt = nowMs;
                         lastHeardText = heardText;
                         String[] names = uxNames();
-                        String line = UxLog.line(engine != null && engine.usingOnDevice() ? "ondevice" : "google", trainedOn() ? "model" : "rules", heardText, names,
+                        String line = UxLog.line(Apps.localEngineActive(ListeningService.this) ? "vosk" : "whisper", trainedOn() ? "model" : "rules", heardText, names,
                                 tg == null ? "" : tg.intent, tg == null ? 0 : tg.score,
                                 g == null || g.intent == null ? "" : g.intent, g == null ? 0 : g.score, false, "",
                                 "decided", took, hot() ? "hot" : "cool", uxVersion(), again);

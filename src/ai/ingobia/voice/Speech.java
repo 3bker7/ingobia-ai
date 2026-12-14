@@ -11,7 +11,6 @@ package ai.ingobia.voice;
 public final class Speech {
 
     public static final int PACK_OK = 0;        // the app's own pack is here
-    public static final int PACK_DEVICE = 1;    // the phone reports its own on-device Arabic
     public static final int PACK_UNKNOWN = 2;   // too old to report it: we do not know
     public static final int PACK_MISSING = 3;   // reported, and it is not there
 
@@ -27,22 +26,22 @@ public final class Speech {
         State(int kind, String sentence, String mode, String code) {
             this.kind = kind; this.sentence = sentence; this.mode = mode; this.code = code;
         }
-        public boolean offline() { return kind == PACK_OK || kind == PACK_DEVICE; }
+        public boolean offline() { return kind == PACK_OK; }
     }
 
     private Speech() { }
 
     /**
      * @param packReady  the app's own Arabic pack is downloaded and unpacked
-     * @param deviceSays the phone reports an on-device recogniser (only asked on versions that have the API)
      * @param sdk        the phone's Android version
+     *
+     * <p>The phone's own recogniser is not one of the answers any more: the app never calls it (row 122, 14
+     * December 2026). A phone that reports one is not a phone this app can hear with, and saying otherwise was a
+     * promise the code did not keep.
      */
-    public static State of(boolean packReady, boolean deviceSays, int sdk) {
+    public static State of(boolean packReady, int sdk) {
         if (packReady) {
             return new State(PACK_OK, "السماع من غير نت — الحزمة العربية على تليفونك", MODE_OFFLINE, "PACK_APP");
-        }
-        if (sdk >= 33 && deviceSays) {
-            return new State(PACK_DEVICE, "تليفونك بيعرف يسمع عربي من غير نت", MODE_OFFLINE, "PACK_DEVICE");
         }
         if (sdk < 33) {
             return new State(PACK_UNKNOWN,

@@ -60,7 +60,7 @@ public class FirstRunTest {
         ok("and it stops coming first once the pack is here",
                 !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_UNKNOWN, true, true));
         ok("a phone that reports its own on-device Arabic does not get it first",
-                !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_DEVICE, false, true));
+                !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_MISSING, false, true));
         ok("a phone that reports no Arabic at all does not get it first",
                 !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_MISSING, false, true));
         ok("nor does a phone where the pack is already there",
@@ -72,7 +72,7 @@ public class FirstRunTest {
         ok("and no download button is offered there",
                 !FirstRun.packFirst(ai.ingobia.voice.Speech.PACK_UNKNOWN, false, false));
         ok("a phone that is not in the unknown state says nothing about the pack",
-                FirstRun.packBlock(ai.ingobia.voice.Speech.PACK_DEVICE, false, false) == FirstRun.PACK_NONE);
+                FirstRun.packBlock(ai.ingobia.voice.Speech.PACK_MISSING, false, false) == FirstRun.PACK_NONE);
         ok("a phone with the pack already there says nothing either",
                 FirstRun.packBlock(ai.ingobia.voice.Speech.PACK_UNKNOWN, true, false) == FirstRun.PACK_NONE);
         String pack = FirstRun.packLine(ai.ingobia.voice.Speech.PACK_UNKNOWN, false);

@@ -3,20 +3,19 @@ package ai.ingobia.voice;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
-import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.speech.RecognitionListener;
-import android.speech.RecognizerIntent;
-import android.speech.SpeechRecognizer;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Turns speech into text. When the downloaded pack is present the on-device Whisper model does it,
- * which is the only path that hears Egyptian Arabic properly on a phone with no Google pack.
- * Otherwise the phone's own recogniser is used, on-device first, then over the network.
+ * Turns speech into text with the app's own downloaded model. There is one path: the Whisper pack on the phone.
+ *
+ * <p>There used to be a second one here, the phone's own recogniser with a network fallback, and it was removed on
+ * 14 December 2026 (row 122): its setup method had no caller, so it never ran, and its own comment three lines
+ * below said there was no network recogniser in this app at all. A path that would have sent a recording of his
+ * voice off the phone the day someone wired it up does not belong in the tree, even unplugged.
  */
 public class VoiceEngine {
 
@@ -32,14 +31,8 @@ public class VoiceEngine {
     private final Context ctx;
     private final Listener listener;
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private SpeechRecognizer rec;
     private String language = "ar-EG";
-    private boolean onDevice = false;
     private boolean busy = false;
-    private boolean networkFallback = false;
-    private boolean retriedNetwork = false;
-    private boolean retriedLanguage = false;
-    private int consecutiveErrors = 0;
     private int whisperFailures = 0;
     /**
      * The session counter is process-wide, not per engine. Two engines exist (the always-on service and the
@@ -62,16 +55,6 @@ public class VoiceEngine {
 
     public void setLanguage(String lang) { language = lang; }
     public String getLanguage() { return language; }
-    public boolean usingOnDevice() { return onDevice; }
-
-    public static boolean onDeviceAvailable(Context c) {
-        try {
-            return Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(c);
-        } catch (Throwable t) {
-            return false;
-        }
-    }
-
     /**
      * The one place the model is opened. The microphone and the «جرّب الموديل» test both come
      * through here, so the test cannot pass on a path the real command does not use.
@@ -115,36 +98,10 @@ public class VoiceEngine {
         public void run() {
             if (!busy) return;
             busy = false;
-            try { if (rec != null) rec.cancel(); } catch (Throwable ignored) { }
-            dropRecogniser();
             listener.onListening(false);
             listener.onProblem("محرك الصوت ماردّش — دوس تاني");
         }
-    };
-
-    private void dropRecogniser() {
-        try { if (rec != null) rec.destroy(); } catch (Throwable ignored) { }
-        rec = null;
-    }
-
-    private String explain(int e) {
-        switch (e) {
-            case SpeechRecognizer.ERROR_AUDIO: return "مشكلة في المايك";
-            case SpeechRecognizer.ERROR_CLIENT: return "حصل خطأ في التشغيل، جرب تاني";
-            case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: return "البرنامج محتاج إذن المايك";
-            case SpeechRecognizer.ERROR_NETWORK: return "محتاج نت";
-            case SpeechRecognizer.ERROR_NETWORK_TIMEOUT: return "النت قطع";
-            case SpeechRecognizer.ERROR_NO_MATCH: return "مفهمتش الكلام، جرب تاني";
-            case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: return "المحرك مشغول، استنى لحظة";
-            case SpeechRecognizer.ERROR_SERVER: return "خدمة الصوت رجعت خطأ";
-            case SpeechRecognizer.ERROR_SPEECH_TIMEOUT: return "مسمعتش حاجة";
-            case 12: return "مش سامعك";
-            case 13: return "مش سامعك";
-            default: return "حصل خطأ في الصوت (" + e + ")";
-        }
-    }
-
-    public void start() {
+    };    public void start() {
         if (busy) return;
         session = SESSIONS.incrementAndGet();
         if (SpeechGate.muted()) {
@@ -273,14 +230,12 @@ public class VoiceEngine {
 
     public void stop() {
         ui.removeCallbacks(watchdog);
-        try { if (rec != null) rec.stopListening(); } catch (Throwable ignored) { }
         busy = false;
         listener.onListening(false);
     }
 
     public void destroy() {
         ui.removeCallbacks(watchdog);
-        dropRecogniser();
         busy = false;
     }
 }
