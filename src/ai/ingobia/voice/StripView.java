@@ -116,29 +116,50 @@ public class StripView extends FrameLayout {
     }
 
     /**
-     * The drag. Vertical only, and it starts wherever he touches the strip's own edge, so a tap on a button is
-     * still a tap and only a movement is a drag.
+     * The drag: vertical only, and it must survive the buttons being clickable.
+     *
+     * <p>The first version intercepted only the move, so the down went to a button and the strip's own touch
+     * handler never learned where the finger started: a drag either did nothing or jumped to the top. This is
+     * the ordinary shape for a draggable thing with clickable children: remember the start on the down, take the
+     * gesture over only once the finger has actually moved past the touch slop, and treat anything shorter as
+     * the tap it is.
      */
-    @Override public boolean onInterceptTouchEvent(MotionEvent e) {
-        return e.getAction() == MotionEvent.ACTION_MOVE;
-    }
-
     private float downAt;
-    private int downY;
+    private float downY;
+    private boolean dragging;
 
-    @Override public boolean onTouchEvent(MotionEvent e) {
-        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) getLayoutParams();
-        if (lp == null) return false;
+    @Override public boolean onInterceptTouchEvent(MotionEvent e) {
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 downAt = e.getRawY();
-                downY = lp.topMargin;
-                return true;
+                downY = getY();
+                dragging = false;
+                return false;
             case MotionEvent.ACTION_MOVE:
-                place(downY + (int) (e.getRawY() - downAt));
-                return true;
+                if (Math.abs(e.getRawY() - downAt) > dp(12)) {
+                    dragging = true;
+                    return true;
+                }
+                return false;
             default:
                 return false;
+        }
+    }
+
+    @Override public boolean onTouchEvent(MotionEvent e) {
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_MOVE:
+                if (dragging) place((int) (downY + (e.getRawY() - downAt)));
+                return true;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                if (dragging) {
+                    place((int) getY());
+                    dragging = false;
+                }
+                return true;
+            default:
+                return true;
         }
     }
 }
