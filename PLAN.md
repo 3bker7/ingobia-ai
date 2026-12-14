@@ -374,10 +374,10 @@
 **الدليل:** تشغيل — GitHub Actions run `48971225870` على `c26d820` — محاكي x86_64، مش تليفونه
 
 ### ٤٨) رقم الضغطة من الجهاز
-**الحالة:** شغال
+**الحالة:** خلص
 **السبب:** لازم رقم حقيقي للضغطة قبل أي كلام عنها.
 **النتيجة:** الرقم ده محتاج قدرة الخدمة ما بتحتاجهاش، فالبند بيتقفل **مستحيل يتقاس هنا** مش «لسه ما اتقاسش». الدليل هو الإعلان نفسه: دامب خدمات الوصول من رن الجهاز `49221781191` على `26c5e62` (`a11y.txt` جوه الأرتيفاكت `16721362857`) بيقول `capabilities=1`، والخدمة معلنة `canRetrieveWindowContent` من غير `canPerformGestures`؛ و`res/xml/accessibility_service_config.xml` فيه `canRetrieveWindowContent="true"` ومفيهوش `canPerformGestures` خالص. يعني `dispatchGesture` ما بتوصلش أصلًا على التليفون ده، و`Measure.gesture` عمره ما هيطلّع رقم ضغطة مهما اتشغّل. والضغطات في التطبيق كلها `performAction(ACTION_CLICK)` على عقدة (`Live.click`)، ومش محتاجة القدرة دي. **القرار:** مش هنوسّع صلاحية خدمة بتقرا شاشته — ولا أي صلاحية على تليفونه — عشان نطلّع رقم لبند في الخطة. اللي بيقفل الباب ده إن `test/SecScanTest.java` بيفشل لو `canPerformGestures` رجعت للـconfig، و`test/MeasurePlanTest.java` (٧ فحوص) لسه بيغطي أداة القياس اللي اتبنت. **اللي بيتفسّر واللي مخفي:** اللي بيتفسّر إن الرقم ده مش موجود ومش هيتوجد بالطريقة دي، وإن مسار الضغط الحقيقي في التطبيق هو `ACTION_CLICK` على عقدة وردّه (`true`/`false`) هو الإجابة، وإن `dispatchGesture` قاعد في `Live.java` نايم من غير مستدعي. اللي مخفي ومش بيتفسّر: إن التطبيق يضغط فعلًا جوه واتساب الحقيقي على تليفونه — ده مش بيقفله الرقم ده، بيقفله بند ٤٩.
-**التقرير:** `res/xml/accessibility_service_config.xml` · `src/ai/ingobia/voice/Measure.java` · `src/ai/ingobia/voice/MeasureMode.java` · `test/SecScanTest.java` · `test/MeasurePlanTest.java` · `.github/workflows/android-device.yml`
+**التقرير:** `res/xml/accessibility_service_config.xml` · `src/ai/ingobia/voice/Measure.java` · `src/ai/ingobia/voice/MeasureMode.java` · `test/SecScanTest.java` · `test/MeasurePlanTest.java` · `.github/workflows/android-device.yml` · كوميت `18269c0` (الدليل: `test/SecScanTest.java`)
 **الدليل:** قياس — `a11y.txt` من التشغيل `49221781191` على `26c5e62` (أرتيفاكت `16721362857`): `capabilities=1`، `canRetrieveWindowContent` معلنة و`canPerformGestures` مش موجودة، فـ`dispatchGesture` ما بتوصلش — والاختبار اللي بيمنع رجوع القدرة: `test/SecScanTest.java`
 
 ### ٤٩) كل حاجة محتاجة تليفونه
