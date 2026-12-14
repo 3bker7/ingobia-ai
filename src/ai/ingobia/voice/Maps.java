@@ -44,7 +44,10 @@ public final class Maps {
         };
     }
 
-    public static int save(Context c, AppMap.Screen s) { return Learned.put(store(c), s); }
+    public static int save(Context c, AppMap.Screen s) {
+        if (!Learners.mayLearn("Maps.save")) return 0;           // row 19
+        return Learned.put(store(c), s);
+    }
 
     public static List<AppMap.Screen> screens(Context c) { return Learned.screens(store(c)); }
 

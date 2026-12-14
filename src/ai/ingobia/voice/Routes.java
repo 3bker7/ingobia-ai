@@ -35,6 +35,7 @@ public final class Routes {
 
     /** One observation: the state moves as the state machine says, and the session count is kept. */
     public static void observe(Context c, String pkg, String goal) {
+        if (!Learners.mayLearn("Routes.observe")) return;        // row 19
         String[] rows = read(c);
         StringBuilder out = new StringBuilder();
         boolean found = false;

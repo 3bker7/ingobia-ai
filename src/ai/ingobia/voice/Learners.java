@@ -46,4 +46,13 @@ public final class Learners {
 
     /** How many learners are accounted for. */
     public static int size() { return SINKS.length; }
+
+    /**
+     * Whether this learner may write at all: it has to be on the list and it has to have its sentence. Every learner
+     * calls this at its write site, so the list is not documentation - remove a learner from it and that learner
+     * stops learning instead of carrying on quietly.
+     */
+    public static boolean mayLearn(String sink) {
+        return known(sink) && exemption(sink).length() > 0;
+    }
 }

@@ -22,6 +22,7 @@ public final class NameBook {
     private NameBook() { }
 
     public static void add(String name) {
+        if (!Learners.mayLearn("NameBook.add")) return;          // row 19
         if (name == null) return;
         String n = name.trim();
         if (n.length() < 2) return;

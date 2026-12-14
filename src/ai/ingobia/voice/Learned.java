@@ -41,6 +41,7 @@ public final class Learned {
 
     /** Stores one screen, replacing the same package and signature. Returns its node count, 0 when nothing. */
     public static int put(Store s, AppMap.Screen screen) {
+        if (!Learners.mayLearn("Learned.put")) return 0;         // row 19
         if (s == null || screen == null || screen.signature.length() == 0) return 0;
         List<AppMap.Screen> all = screens(s);
         List<AppMap.Screen> kept = new ArrayList<AppMap.Screen>();

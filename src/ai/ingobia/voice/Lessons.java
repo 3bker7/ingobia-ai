@@ -37,6 +37,7 @@ public final class Lessons {
 
     /** A command that actually worked teaches the phrase, the intent, the target and the screen. */
     public static void success(Context c, String phrase, String intent, String target, String screen) {
+        if (!Learners.mayLearn("Lessons.success")) return;      // row 19: no evidence and no exemption, no learning
         success(c, phrase, intent, target, screen, "");
     }
 
@@ -61,6 +62,7 @@ public final class Lessons {
 
     /** A failure is kept with its own reason, so the same approach is not retried blindly. */
     public static void failure(Context c, String phrase, String reason) {
+        if (!Learners.mayLearn("Lessons.failure")) return;       // row 19
         if (phrase == null || phrase.trim().length() == 0) return;
         Lesson l = book(c);
         l.failure(phrase, reason, System.currentTimeMillis());
