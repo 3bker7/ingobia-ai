@@ -1190,9 +1190,17 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
     }
 
-    /** Off by default: the model predicts, the parser decides, and the log carries both. */
+    /**
+     * On by default, measured on the shipped path and not on a component called directly (test/ShippedPath.java,
+     * 14 December): with it off the app does nothing at all on 817 of the 1170 held-out sentences, and on 8 of his
+     * own 65; with it on those become 344 and 23, at the cost of 16 more sentences acted on wrongly (59 to 75,
+     * of which 6 should have been a question or a refusal). A man saying a command and getting silence is the
+     * worse of the two failures, so the default is on. The switch still turns it off.
+     */
+    public static final boolean MODEL_LIVE_DEFAULT = true;
+
     private boolean modelLive() {
-        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("model_live", false);
+        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("model_live", MODEL_LIVE_DEFAULT);
     }
 
     /**
@@ -1265,8 +1273,16 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private TextEngine textEngine;
     private boolean textEngineTried;
 
+    /**
+     * On by default, measured where it runs and not called directly (test/ShippedPath.java, 14 December): through
+     * the shipped path it changes none of his 65 correct sentences, takes the external 40 from 6 to 8 as meant,
+     * and moves one sentence from "wrong word still there" to "wrong word gone, right word missing". Zero damage
+     * held, so shipping it off was shipping the older app under a new number.
+     */
+    public static final boolean CORRECT_DEFAULT = true;
+
     private boolean correctOn() {
-        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("correct_on", false);
+        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("correct_on", CORRECT_DEFAULT);
     }
 
     private Corrector corrector() {

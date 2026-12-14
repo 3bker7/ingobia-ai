@@ -1595,7 +1595,7 @@ public class MainActivity extends Activity {
         card.addView(forget, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(10)));
 
         final TextView modelLine = label(getSharedPreferences("ingobia", MODE_PRIVATE)
-                .getBoolean("model_live", false) ? "الموديل بيقرر: شغال" : "الموديل بيقرر: مقفول (وضع الظل)", 12, MUTED, false);
+                .getBoolean("model_live", ListeningService.MODEL_LIVE_DEFAULT) ? "الموديل بيقرر: شغال" : "الموديل بيقرر: مقفول (وضع الظل)", 12, MUTED, false);
         modelLine.setPadding(0, dp(6), 0, dp(4));
         TextView modelBtn = label("الموديل يقرر: شغّل/اقفل", 13, SOFT, true);
         modelBtn.setGravity(Gravity.CENTER);
@@ -1603,7 +1603,7 @@ public class MainActivity extends Activity {
         modelBtn.setPadding(dp(12), dp(11), dp(12), dp(11));
         modelBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                boolean now = !getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("model_live", false);
+                boolean now = !getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("model_live", ListeningService.MODEL_LIVE_DEFAULT);
                 getSharedPreferences("ingobia", MODE_PRIVATE).edit().putBoolean("model_live", now).commit();
                 modelLine.setText(now ? "الموديل بيقرر: شغال" : "الموديل بيقرر: مقفول (وضع الظل)");
                 setStatus(now ? "الموديل هيقرر لما البارسر مايفهمش" : "الموديل رجع وضع الظل — بيكتب توقعه بس");

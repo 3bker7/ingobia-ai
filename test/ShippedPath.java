@@ -1,0 +1,243 @@
+package ai.ingobia.voice;
+
+import ai.ingobia.voice.Command;
+import ai.ingobia.voice.CommandParser;
+import ai.ingobia.voice.Corrector;
+import ai.ingobia.voice.Hybrid;
+import ai.ingobia.voice.IngobiaModel;
+import ai.ingobia.voice.IntentModel;
+import ai.ingobia.voice.Normalize;
+import ai.ingobia.voice.Split;
+import ai.ingobia.voice.TextEngine;
+import ai.ingobia.voice.TrainedPath;
+import ai.ingobia.voice.Understanding;
+import ai.ingobia.voice.Utilities;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+
+// not a suite test: it prints a measurement table and asserts nothing; its numbers are quoted in row 123 and
+// in docs/HIS-OWN-NUMBERS.md, and the defaults it decided are pinned by test/ShippedDefaultsTest.java.
+/**
+ * The switches, measured through the path the app actually runs.
+ *
+ * <p>Every earlier number was measured on one component called directly: the rules engine called on every
+ * sentence, the corrector called on every sentence. Neither is what a fresh install does. In the shipped order
+ * the parser decides first, the corrector runs only when the parser did not understand, the trained model acts
+ * only above its floor, and the rules engine is shadow only unless model_live is on. So the same sentence can
+ * score well on a component and do nothing on the phone.
+ *
+ * <p>This class runs that order with the two switches as arguments, on his 65 correct sentences (damage: did the
+ * app change a sentence he said right) and on the external 40 (as meant, no damage). A switch is turned on by
+ * default only if it holds here, on this path.
+ */
+public final class ShippedPath {
+
+    static final String EXTERNAL =
+            "/downloads/External corrector vs our engine - 40 Egyptian sentences-7a596e20.md";
+
+    static Corrector cor;
+    static TrainedPath tr;
+    static IntentModel rules;
+
+    static boolean freeTextNeedsModel(Command c) {
+        if (c == null) return true;
+        if (c.type == Command.UNKNOWN) return true;
+        if (c.type == Command.WA_STATUS && (c.text == null || c.text.trim().length() == 0)) return true;
+        if (c.type == Command.WA_MESSAGE && (c.text == null || c.text.trim().length() == 0)) return true;
+        return false;
+    }
+
+    static int known(String sentence) {
+        int n = 0;
+        String[] toks = IngobiaModel.norm(sentence).split(" ");
+        for (int i = 0; i < toks.length; i++) if (toks[i].length() > 0 && cor.count(toks[i]) >= 3) n++;
+        return n;
+    }
+
+    static String parserIntent(Command c) {
+        if (c.type == Command.CALL || c.type == Command.DIAL) return "CALL";
+        if (c.type == Command.OPEN_APP) {
+            if (Utilities.isCapabilityId(c.target)) {
+                if (c.target.startsWith("TORCH")) return "TORCH";
+                if (c.target.startsWith("VOL")) return "VOLUME";
+            }
+            return "OPEN";
+        }
+        if (c.type == Command.WA_STATUS) return "STATUS";
+        if (c.type == Command.WA_MESSAGE) return "SEND";
+        if (c.type == Command.SEARCH_IN) return "SEARCH";
+        return "";
+    }
+
+    /**
+     * One sentence through the shipped order. Returns what the app acts on ("NOTHING" when it acts on nothing),
+     * and writes into out[0] the text the app ends up understanding.
+     */
+    static String act(String said, boolean correctorOn, boolean modelLive, String[] out) {
+        Command local = CommandParser.parse(said);
+        boolean confident = local != null && !freeTextNeedsModel(local);
+        String heard = said;
+        if (confident) {
+            out[0] = said;
+            return parserIntent(local);
+        }
+        // the app refuses two requests in one breath before any model is asked: asking about the whole
+        // sentence is how half of what he asked gets done and the other half silently dropped
+        if (Split.compound(said)) { out[0] = said; return "NOTHING"; }
+        if (correctorOn && cor != null) {
+            String fixed = cor.correct(said);
+            if (fixed != null && fixed.length() > 0 && known(fixed) > known(said)) heard = fixed;
+        }
+        out[0] = heard;
+        String target = Hybrid.of(heard);
+        Understanding.Guess tg = tr.guess(target);
+        boolean decides = tg != null && tg.score >= Understanding.THRESHOLD
+                && !"ASK".equals(tg.intent) && !"CANNOT".equals(tg.intent);
+        if (decides) return tg.intent;
+        if (modelLive) {
+            IntentModel.Guess g = rules.classify(target, 1000L);
+            if (g.sure()) return g.intent == null || g.intent.length() == 0 ? "NOTHING" : g.intent;
+        }
+        return "NOTHING";
+    }
+
+    static String[] cells(String line) {
+        String[] raw = line.split("\\|");
+        List<String> o = new ArrayList<String>();
+        for (int i = 1; i < raw.length; i++) o.add(raw[i].trim().replace("*", "").replace("`", ""));
+        return o.toArray(new String[0]);
+    }
+
+    static String[] tok(String s) {
+        String t = Normalize.of(s).replace('\u0649', '\u064a').trim();
+        return t.length() == 0 ? new String[0] : t.split("\\s+");
+    }
+
+    static boolean same(String[] a, String[] b) {
+        if (a.length != b.length) return false;
+        for (int i = 0; i < a.length; i++) if (!a[i].equals(b[i])) return false;
+        return true;
+    }
+
+    static boolean has(String[] hay, String needle) {
+        for (int i = 0; i < hay.length; i++) if (hay[i].equals(needle)) return true;
+        return false;
+    }
+
+    /** 0 = as meant, 1 = damaged (an already-right word came out different), 2 = changed, 3 = missed. */
+    static int verdict(String said, String meant, String got) {
+        String[] s = tok(said), m = tok(meant), o = tok(got);
+        if (same(o, m)) return 0;
+        String corrupted = null;
+        for (int i = 0; i < s.length; i++) if (i >= m.length || !s[i].equals(m[i])) { corrupted = s[i]; break; }
+        int damage = 0;
+        for (int i = 0; i < o.length; i++) {
+            if (has(m, o[i])) continue;
+            if (corrupted != null && o[i].equals(corrupted)) continue;
+            damage++;
+        }
+        if (damage > 0) return 1;
+        if (corrupted != null && has(o, corrupted)) return 3;
+        return 2;
+    }
+
+    public static void main(String[] a) throws Exception {
+        TextEngine tier = TextEngine.load("assets/words-sorted.tsv", "assets/bigrams-sorted.tsv",
+                "assets/hot-words.tsv", "assets/hot-index.tsv");
+        cor = Corrector.load("assets/lexicon-words.tsv", "assets/bigrams.tsv");
+        cor.tier = tier;
+        tr = new TrainedPath(IngobiaModel.load("assets/model.bin"));
+        rules = new IntentModel(); rules.seed(1000L);
+
+        List<String> his = new ArrayList<String>();
+        for (String line : Files.readAllLines(Paths.get("data/his-correct.tsv"), StandardCharsets.UTF_8)) {
+            if (line.startsWith("#") || line.trim().length() == 0) continue;
+            his.add(line.split("\t", -1)[0]);
+        }
+        List<String[]> ext = new ArrayList<String[]>();
+        for (String line : Files.readAllLines(Paths.get(EXTERNAL), StandardCharsets.UTF_8)) {
+            String l = line.trim();
+            if (!l.startsWith("|")) continue;
+            String[] c = cells(l);
+            if (c.length < 8 || !c[0].matches("[0-9]+")) continue;
+            ext.add(new String[]{c[2], c[3]});
+        }
+
+        System.out.println("config                      his65 damaged  his65 acted   ext40 as-meant  ext40 no-damage");
+        boolean[][] cfgs = {{false, false}, {true, false}, {false, true}, {true, true}};
+        for (int k = 0; k < cfgs.length; k++) {
+            boolean con = cfgs[k][0], live = cfgs[k][1];
+            int damaged = 0, acted = 0;
+            for (int i = 0; i < his.size(); i++) {
+                String[] out = new String[1];
+                String what = act(his.get(i), con, live, out);
+                if (!out[0].equals(his.get(i))) damaged++;
+                if (!"NOTHING".equals(what)) acted++;
+            }
+            int asMeant = 0, noDamage = 0;
+            for (int i = 0; i < ext.size(); i++) {
+                String[] out = new String[1];
+                act(ext.get(i)[0], con, live, out);
+                int v = verdict(ext.get(i)[0], ext.get(i)[1], out[0]);
+                if (v == 0) asMeant++;
+                if (v != 1) noDamage++;
+            }
+            System.out.println((con ? "corrector ON  " : "corrector off ") + " " + (live ? "model_live ON " : "model_live off")
+                    + "   " + damaged + " / " + his.size() + "      " + acted + " / " + his.size()
+                    + "       " + asMeant + " / " + ext.size() + "          " + noDamage + " / " + ext.size());
+        }
+
+        List<String[]> taught = new ArrayList<String[]>();
+        for (String line : Files.readAllLines(Paths.get("data/taught.tsv"), StandardCharsets.UTF_8)) {
+            if (line.startsWith("#") || line.trim().length() == 0) continue;
+            String[] f = line.split("\t", -1);
+            if (f.length >= 2) taught.add(new String[]{f[0].trim(), f[1].trim()});
+        }
+        System.out.println();
+        System.out.println("taught 172, corrector on   right acted  wrong acted  nothing");
+        boolean[] lives = {false, true};
+        for (int k = 0; k < lives.length; k++) {
+            int right = 0, wrong = 0, nothing = 0;
+            for (int i = 0; i < taught.size(); i++) {
+                String[] out = new String[1];
+                String what = act(taught.get(i)[1], true, lives[k], out);
+                if ("NOTHING".equals(what)) nothing++;
+                else if (what.equals(taught.get(i)[0])) right++;
+                else wrong++;
+            }
+            System.out.println((lives[k] ? "model_live ON " : "model_live off") + "           " + right + " / " + taught.size()
+                    + "       " + wrong + "          " + nothing);
+        }
+
+        List<String[]> held = new ArrayList<String[]>();
+        for (String line : Files.readAllLines(Paths.get("data/corpus/heldout.tsv"), StandardCharsets.UTF_8)) {
+            if (line.startsWith("#") || line.trim().length() == 0) continue;
+            String[] f = line.split("\t", -1);
+            if (f.length >= 3) held.add(new String[]{f[0].trim(), f[1].trim(), f[2].trim()});
+        }
+        System.out.println();
+        System.out.println("heldout " + held.size() + ", corrector on   right  wrong  nothing   (by kind below)");
+        for (int k = 0; k < lives.length; k++) {
+            int right = 0, wrong = 0, nothing = 0;
+            java.util.Map<String, int[]> byKind = new java.util.TreeMap<String, int[]>();
+            for (int i = 0; i < held.size(); i++) {
+                String[] out = new String[1];
+                String what = act(held.get(i)[2], true, lives[k], out);
+                int[] b = byKind.get(held.get(i)[0]);
+                if (b == null) { b = new int[3]; byKind.put(held.get(i)[0], b); }
+                if ("NOTHING".equals(what)) { nothing++; b[2]++; }
+                else if (what.equals(held.get(i)[1])) { right++; b[0]++; }
+                else { wrong++; b[1]++; }
+            }
+            System.out.println((lives[k] ? "model_live ON " : "model_live off") + "   " + right + "   " + wrong + "   " + nothing);
+            for (java.util.Map.Entry<String, int[]> e : byKind.entrySet()) {
+                int[] b = e.getValue();
+                System.out.println("    " + e.getKey() + ": right " + b[0] + ", wrong " + b[1] + ", nothing " + b[2]);
+            }
+        }
+    }
+}

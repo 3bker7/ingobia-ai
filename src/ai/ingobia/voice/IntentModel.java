@@ -127,7 +127,7 @@ public final class IntentModel {
             {"OPEN", "الرسايل|الكاميرا|الانستجرام|يوتيوب|فيسبوك|التليفون|الاعدادات"},
             {"TORCH", "النور|الكشاف|الفلاش|شغل النور|طفي النور"},
             {"NOTE", "ملاحظة|ملاحظاتي|اكتب"},
-            {"REMIND", "فكرني|ذكرني|فكرني بكرة|فكرني بعدين"},
+            {"REMIND", "فكرني|ذكرني|فكرني بكرة|فكرني بعدين|ابقا فكرني|ابقى فكرني|خليك فاكر|مهمه|مهمة"},
             // the polite imperative he actually says: «تقدر تصحيني ٧ الصبح» was refused because only
             // «صحيلي» was taught (plan row 64). The form after normalisation is its own word.
             {"ALARM", "نبهني|صحيلي|صحيني|تصحيني"},
