@@ -38,6 +38,13 @@ jobs:
       - name: Build
         run: ./build.sh
 
+      - name: Put the committed binaries back before the release check
+        # ReleaseTest checks that version.json names the sha of the binary in the tree, and that statement is about
+        # the release that was published. The build above just replaced that binary with a fresh one, so the check
+        # would compare a new file against an old sha and go red for the wrong reason. Restoring the committed APK
+        # keeps the release claim checked against the release, and the build still proves the code compiles.
+        run: git checkout -- ingobia-ai.apk ingobia-ai-nonative.apk
+
       - name: The whole suite
         run: |
           set -o pipefail

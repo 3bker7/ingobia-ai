@@ -57,12 +57,19 @@ jobs:
             # and that is worth knowing before blaming the code
             echo '--- who can open a web page ---'
             adb shell cmd package query-activities -a android.intent.action.VIEW -d https://ar.wikipedia.org/ | grep -i 'packageName\|name=' | head -20
+            # root, because `am start` from the shell cannot start an activity that is not exported, and the app's
+            # settings screen is deliberately not exported: the command must not be reachable by another app on his
+            # phone. The google_apis image allows this; a playstore image would not, and then the run needs a UI path
+            adb root
+            sleep 5
+            adb wait-for-device
             adb shell settings put secure accessibility_enabled 1
             adb shell settings put secure enabled_accessibility_services ai.ingobia.voice/ai.ingobia.voice.WhatsAppStatusService
             adb shell settings put global hide_error_dialogs 1
             adb logcat -c
-            # the command, through the same path the typed text takes
-            adb shell am start -n ai.ingobia.voice/.MainActivity --es run "اقرا عن الذكاء الاصطناعي"
+            # the command, through the same path the typed text takes. base64, because `am --es` gives the extra
+            # one word: the first attempt sent «اقرا عن الذكاء الاصطناعي» and «عن» arrived as a package name
+            adb shell am start -n ai.ingobia.voice/.MainActivity --es run b64:2KfZgtix2Kcg2LnZhiDYp9mE2LDZg9in2KEg2KfZhNin2LXYt9mG2KfYudmK
             sleep 60
             adb exec-out screencap -p > 01-run.png
             adb shell uiautomator dump /sdcard/run.xml > /dev/null 2>&1 || true
@@ -73,7 +80,7 @@ jobs:
             echo '--- what it said, from the app log ---'
             grep -o 'اخترت[^\n]*\|مفيش حاجة[^\n]*\|اللفة اشتغلت[^\n]*\|مش قادر[^\n]*' logcat-run.txt | tail -10 || true
             echo '--- the second page: the same run, one more time, with what the first taught ---'
-            adb shell am start -n ai.ingobia.voice/.MainActivity --es run "اقرا عن تعلم الآلة"
+            adb shell am start -n ai.ingobia.voice/.MainActivity --es run b64:2KfZgtix2Kcg2LnZhiDYqti52YTZhSDYp9mE2KLZhNip
             sleep 60
             adb exec-out screencap -p > 02-run-second.png
             adb logcat -d > logcat-run2.txt

@@ -82,9 +82,9 @@ public class MainActivity extends Activity {
             renderLog();
         }
         askPermissions();
-        final String fromShell = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_RUN);
-        if (fromShell != null && fromShell.trim().length() > 0) {
-            final String raw = fromShell.trim();
+        final String fromShell = fromShell(getIntent());
+        if (fromShell != null && fromShell.length() > 0) {
+            final String raw = fromShell;
             // on the screen first, so what ran is visible in the screenshot the workflow keeps
             if (input != null) input.setText(raw);
             new android.os.Handler(getMainLooper()).postDelayed(new Runnable() {
@@ -95,6 +95,28 @@ public class MainActivity extends Activity {
         updateEngine();
         checkKeyDot(keyDot);
         if (listenButton != null) listenButton.setText(ListeningService.isRunning() ? "وقّف السماع الدائم" : "شغّل السماع الدائم");
+    }
+
+    /**
+     * The command handed in by the device workflow, decoded.
+     *
+     * <p>`am start --es` gives the extra one word, so a sentence with spaces arrives cut in pieces - the first
+     * attempt had «عن» read as a package name. The workflow therefore sends the command base64 encoded under a
+     * `b64:` prefix, and this decodes it. Plain text is still accepted, so a short single-word command works as is.
+     */
+    static String fromShell(Intent i) {
+        if (i == null) return null;
+        String v = i.getStringExtra(EXTRA_RUN);
+        if (v == null) return null;
+        v = v.trim();
+        if (v.startsWith("b64:")) {
+            try {
+                return new String(android.util.Base64.decode(v.substring(4), android.util.Base64.DEFAULT), "UTF-8").trim();
+            } catch (Throwable t) {
+                return null;
+            }
+        }
+        return v;
     }
 
     @Override protected void onResume() {

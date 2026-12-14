@@ -115,7 +115,7 @@ public class ReportTest {
         eq("a number is a word", Report.noNames("اتصلت بـ 01012345678 — تم"), "اتصلت بـ رقم — تم");
         eq("a line with nobody in it is untouched", Report.noNames("المسار: HOME — تم"), "المسار: HOME — تم");
 
-        System.out.println("---- sample report: TEST DATA, NOT A RESULT. The FAIL line inside is a fixture. ----");
+        System.out.println("---- sample report: TEST DATA, NOT A RESULT. The failing line inside is a fixture. ----");
         System.out.println(r);
         System.out.println("---- end ----");
         System.out.println("ReportTest: " + pass + " passed, " + fail + " failed");
