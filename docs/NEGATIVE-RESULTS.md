@@ -49,3 +49,30 @@ So the count gate at 50 plus the clitic guard already refuses every damage case 
 gate could still buy is the recovery of glued pairs like «الفاتورةكام», and on that side the evidence is
 contradictory and the reported behaviour is that it refuses them as well. It does not ship, the floor stays at 50,
 and the one legitimate split we lose is named here rather than quietly absorbed.
+
+## 3. Four instruments that lied in two nights (13 to 14 December 2026)
+
+A measurement is only worth the instrument that produced it, and in two nights four of ours were wrong in ways that
+looked clean. They are written down together because they are the same lesson, and because the fourth is the one
+most likely to be repeated.
+
+1. **A stale compiled copy.** A probe of the corrector ran against classes compiled from an earlier tree and reported
+   words being split that the current code leaves alone. The reading was confident, the numbers were precise, and
+   the tree it measured did not exist any more. Fixed by compiling from the current sources in the same command that
+   runs the probe.
+2. **A harness handing back the launcher.** The device job pressed back, then took its screenshot, so the "result
+   screen" and the "confirm screen" were the same file: the phone's home screen, twice. Anyone who did not open the
+   image would have believed both screens had been captured. Fixed by photographing before any back press, saving a
+   hierarchy dump per screen, and failing the run when two frames are byte-identical.
+3. **A word list the app never loaded.** `assets/untrusted.tsv` sat in the tree, was loaded by every test that
+   exercised it, and was never loaded by the app: `Untrusted.load` had no caller in `src/`. Every repair the list
+   exists to enable was inert in the build on his phone while the suite was green. Fixed by loading it where the
+   engine is loaded, and by a test that names the call site.
+4. **A suite that printed its verdict before it finished.** `test/run.sh` wrote `SUITE: PASS` and then ran five more
+   tests after that line, including the one holding his 65 sentences. A failure in any of them could not fail the
+   suite. This is the worst of the four, because every row closed on the strength of those words. Found by a new test
+   that failed while the suite said PASS in the same output. Fixed by moving all 156 run lines before the verdict.
+
+The rule that comes out of it: an instrument has to be able to fail loudly, and the thing it measures has to be the
+thing that ships. A test that loads its own fixture, a probe built from a stale tree, a screenshot taken at the wrong
+moment, and a verdict printed too early are all the same failure - the reading looked clean.
