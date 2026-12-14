@@ -103,16 +103,19 @@ jobs:
             # above it: the first attempt swiped at y=1010, missed the strip entirely, and produced three
             # identical pictures while the log said it had taken them
             # a TCG emulator throws "System UI isn't responding" while the screen is idle, and a swipe that
-            # lands on that dialog moves nothing and looks exactly like a drag that does not work
-            adb shell input keyevent 4
-            sleep 2
+            # lands on that dialog moves nothing and looks exactly like a drag that does not work. The back
+            # press that was meant to dismiss it closed the app and put the launcher on screen instead, so the
+            # dialogs are switched off at the source and the app is brought back to the front before the drag.
+            adb shell settings put global hide_error_dialogs 1
+            adb shell am start -n ai.ingobia.voice/.Home
+            sleep 6
             adb shell uiautomator dump /sdcard/before.xml > /dev/null 2>&1 || true
             adb shell cat /sdcard/before.xml > strip-before.xml 2>/dev/null || true
             adb shell input swipe 360 1330 360 500 700
             sleep 2
             echo '--- the strip before and after the drag, from the app log ---'
             adb logcat -d > logcat-strip.txt
-            grep -o 'STRIP[^\n]*' logcat-strip.txt | tail -8 || true
+            grep -o 'INGOBIA_STRIP[^\n]*' logcat-strip.txt | tail -10 || true
             sleep 3
             adb exec-out screencap -p > 05-strip-up.png
             adb shell input swipe 360 500 360 1300 700
