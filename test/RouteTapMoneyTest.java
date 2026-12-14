@@ -43,6 +43,12 @@ public final class RouteTapMoneyTest {
                 node("التالي", "android.widget.Button"));
         ok("and a different app is still WRONG_APP: " + other, "WRONG_APP".equals(other));
 
+        String moving = RouteTap.decide("com.whatsapp", "com.whatsapp", "button",
+                node("التالي", "android.widget.Button"), true);
+        ok("a screen that moved since the last step refuses the tap: " + moving, "MOVING_SCREEN".equals(moving));
+        ok("and he is told to wait rather than given a silent stop",
+                RouteTap.refused("MOVING_SCREEN").indexOf("تتحرك") >= 0);
+
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

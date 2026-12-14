@@ -440,7 +440,7 @@ public class WhatsAppStatusService extends AccessibilityService {
             }
             if (target == null) { SafeLog.add("ROUTE", "TAP_ABSENT"); return false; }
             SafetyGate.Node g = gateNode(target);
-            String why = RouteTap.decide(expectedPkg, fg, Skel.role(g.cls), g);
+            String why = RouteTap.decide(expectedPkg, fg, Skel.role(g.cls), g, movedSinceLastStep(root, fg));
             if (why.length() > 0) {
                 SafeLog.add("ROUTE", "TAP_REFUSED", why);
                 // the id, never the label: a label is screen text, and screen text does not go in a log
@@ -466,6 +466,32 @@ public class WhatsAppStatusService extends AccessibilityService {
         } catch (Throwable ignored) { }
         return false;
     }
+
+    /** The cheap fingerprint of a screen: the app, the window and how many children the root has. */
+    private static String screenKey(String pkg, AccessibilityNodeInfo root) {
+        int win = -1, kids = -1;
+        try { win = root.getWindowId(); } catch (Throwable ignored) { }
+        try { kids = root.getChildCount(); } catch (Throwable ignored) { }
+        return (pkg == null ? "" : pkg) + ":" + win + ":" + kids;
+    }
+
+    /**
+     * True when the screen in front is not the one the last step left behind.
+     *
+     * <p>A fingerprint, not a tree comparison: the app, the window id and the child count of the root. It costs three
+     * calls instead of a walk, and it catches the case that matters - the window was replaced, or the screen's shape
+     * changed under the plan. A screen that changed without changing any of the three is not caught here, and that
+     * limit is stated rather than hidden.
+     */
+    private boolean movedSinceLastStep(AccessibilityNodeInfo root, String fg) {
+        String now = screenKey(fg, root);
+        boolean moved = lastScreenKey != null && lastScreenKey.length() > 0 && !lastScreenKey.equals(now);
+        lastScreenKey = now;
+        return moved;
+    }
+
+    /** The fingerprint of the screen the last step left behind, "" before the first step of a route. */
+    private String lastScreenKey = "";
 
     /**
      * A gesture at a point, waited for: true only when the system said the gesture completed.
