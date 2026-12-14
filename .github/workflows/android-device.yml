@@ -109,6 +109,13 @@ jobs:
             adb shell settings put global hide_error_dialogs 1
             adb shell am start -n ai.ingobia.voice/.Home
             sleep 6
+            # the app drives its own drag through the same touch handler a finger uses, and says where it ended:
+            # a swipe from a slow emulator lands wherever it lands, a synthetic sequence lands where it is told
+            adb shell am start -n ai.ingobia.voice/.Home --es measure strip
+            sleep 8
+            adb logcat -d > logcat-drive.txt
+            echo '--- the strip driving itself ---'
+            grep -o 'INGOBIA_STRIP[^\n]*' logcat-drive.txt | tail -6 || true
             adb shell uiautomator dump /sdcard/before.xml > /dev/null 2>&1 || true
             adb shell cat /sdcard/before.xml > strip-before.xml 2>/dev/null || true
             adb shell input swipe 360 1330 360 500 700

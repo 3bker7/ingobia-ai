@@ -67,9 +67,44 @@ public class Home extends Activity implements VoiceEngine.Listener {
      * the screen and makes a gesture on a background thread so the home screen still draws, and it writes its
      * numbers to the log with one tag, because that is what a workflow can grep and what a person can read.
      */
+    private StripView strip;
+
     private void measureIfAsked() {
         String what = getIntent() == null ? null : getIntent().getStringExtra("measure");
         if (what == null || what.length() == 0) return;
+        // the strip's own drag, driven through the same touch handler a finger goes through. A device run cannot
+        // be trusted to deliver a swipe to the right place on a slow emulator, so the app moves itself and says
+        // where it ended up; what a finger still has to prove is only that the framework delivers the touch.
+        if ("strip".equalsIgnoreCase(what.trim()) && strip != null) {
+            final StripView sv = strip;
+            new Thread(new Runnable() {
+                public void run() {
+                    try { Thread.sleep(2500); } catch (InterruptedException ignored) { }
+                    sv.post(new Runnable() {
+                        public void run() {
+                            int before = (int) sv.getY();
+                            android.util.Log.i("INGOBIA_STRIP", "drive before=" + before);
+                            long t = android.os.SystemClock.uptimeMillis();
+                            int x = 360, y0 = before + 40;
+                            android.view.MotionEvent down = android.view.MotionEvent.obtain(
+                                    t, t, android.view.MotionEvent.ACTION_DOWN, x, y0, 0);
+                            android.view.MotionEvent move = android.view.MotionEvent.obtain(
+                                    t, t + 200, android.view.MotionEvent.ACTION_MOVE, x, y0 - 300, 0);
+                            android.view.MotionEvent up = android.view.MotionEvent.obtain(
+                                    t, t + 400, android.view.MotionEvent.ACTION_UP, x, y0 - 300, 0);
+                            sv.dispatchTouchEvent(down);
+                            sv.dispatchTouchEvent(move);
+                            sv.dispatchTouchEvent(up);
+                            down.recycle(); move.recycle(); up.recycle();
+                            int after = (int) sv.getY();
+                            android.util.Log.i("INGOBIA_STRIP", "drive after=" + after
+                                    + " moved=" + (after != before));
+                        }
+                    });
+                }
+            }).start();
+            return;
+        }
         // the app's own stop codes, printed so a device job can put them in its artifact. SafeLog refuses anything
         // but a code and short ASCII tokens, so this cannot carry a word he said or a name from his screen
         if ("safelog".equalsIgnoreCase(what.trim())) {
@@ -174,6 +209,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         try {
             StripView strip = new StripView(this);
+            this.strip = strip;
             wrap.addView(strip, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             strip.restore();
