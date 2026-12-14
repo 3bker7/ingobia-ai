@@ -168,17 +168,24 @@ jobs:
             # the tap number plan row 48 waits on: the gesture alone, not the tree read that starves this
             # emulator. the app decides from the mode which measurements run (MeasureMode), so this asks for
             # the one it needs and the screens above are already captured
-            adb shell am start -n ai.ingobia.voice/.Home --es measure tap > /dev/null 2>&1 || true
+            # -W and the unsuppressed output: a start that fails says so, and this used to be hidden behind
+            # > /dev/null 2>&1, which made a refused intent look the same as an instrument that ran and found nothing
+            echo '--- asking for the tap measurement ---'
+            adb shell am start -W -n ai.ingobia.voice/.Home --es measure tap 2>&1 | tail -6 || true
             sleep 12
-            adb logcat -d -s INGOBIA-MEASURE:I | tail -40 > measure.txt || true
+            adb logcat -d | grep -E 'INGOBIA-MEASURE|INGOBIA-SAFELOG' | tail -40 > measure.txt || true
             echo '--- the tap number ---'
             cat measure.txt
+            echo '--- the activity that is in front after the ask ---'
+            adb shell dumpsys activity activities | grep -E 'mResumedActivity' || true
             adb shell dumpsys accessibility > a11y.txt
             # the app's own stop codes. SafeLog holds codes and short tokens only, so this file cannot carry a word
             # he said. Without it every question about the service costs another device run
-            adb shell am start -n ai.ingobia.voice/.Home --es measure safelog > /dev/null 2>&1 || true
-            sleep 3
-            adb logcat -d -s INGOBIA-SAFELOG:I | tail -60 > safelog.txt || true
+            adb shell am start -W -n ai.ingobia.voice/.Home --es measure safelog 2>&1 | tail -6 || true
+            sleep 4
+            adb logcat -d | grep -E 'INGOBIA-SAFELOG' | tail -60 > safelog.txt || true
+            echo '--- the stop codes the app recorded ---'
+            cat safelog.txt
             adb shell dumpsys package ai.ingobia.voice > pkg.txt
             adb logcat -d > logcat.txt
             adb shell pm list packages | grep -i whatsapp > whatsapp.txt || true
