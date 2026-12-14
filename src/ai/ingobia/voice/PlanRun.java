@@ -55,7 +55,7 @@ public final class PlanRun {
             String number = "";
             String resolved = a.target;
             // the sentence named the action and not the thing: ask, instead of reporting that «» was not found
-            String ask = a.target == null || a.target.trim().length() == 0 ? Actions.askFor(a.verb) : "";
+            String ask = Actions.askForMissing(a.verb, a.target);
             if (ask.length() > 0) return new Out(null, ask, null, a);
             if (Action.CALL.equals(a.verb) || Action.SEND.equals(a.verb)) {
                 Contacts.Match m = Contacts.find2(c, a.target);

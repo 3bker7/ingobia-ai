@@ -98,8 +98,8 @@ public class HeldoutTest {
         else if (c.type == Command.SEARCH_IN) t = "SEARCH";
         if (t.length() > 0) {
             // the sentence named the action and not the thing: the app asks (Actions.askFor, row 33)
-            boolean blank = c.target == null || c.target.trim().length() == 0;
-            if (blank && ai.ingobia.voice.Actions.askFor(t).length() > 0) { a.intent = "ASK"; return a; }
+            // the thing is missing, whether the target is empty or a word standing in for a name (Actions.askForMissing)
+            if (ai.ingobia.voice.Actions.askForMissing(t, c.target).length() > 0) { a.intent = "ASK"; return a; }
             a.intent = t;
             a.single = true;
             return a;

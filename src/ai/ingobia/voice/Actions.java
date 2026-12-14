@@ -48,6 +48,27 @@ public final class Actions {
 
     /** What the owner reads on the confirmation screen: exactly what will happen, in Arabic. */
     /**
+     * The words that stand in for the thing instead of naming it: «افتح البرنامج», «كلم حد», «ابعت رسالة».
+     * A person says these when he cannot remember the name, and answering with «مش لاقي برنامج «البرنامج»» is the
+     * app being clever at his expense. They are not app names and not people.
+     */
+    static final String[] GENERIC_TARGETS = {"برنامج", "البرنامج", "تطبيق", "التطبيق", "ابليكيشن",
+            "حاجة", "حاجه", "شيء", "شئ", "رسالة", "رساله", "رقم", "اسم", "حد", "واحد"};
+
+    /**
+     * The question to ask when the sentence named the action and not the thing, whether because the target is
+     * empty or because it is one of the words that stands in for a name. Empty when there is nothing to ask.
+     */
+    public static String askForMissing(String verb, String target) {
+        if (target == null || target.trim().length() == 0) return askFor(verb);
+        String t = NameSlot.norm(Normalize.of(target)).trim();
+        for (int i = 0; i < GENERIC_TARGETS.length; i++) {
+            if (t.equals(NameSlot.norm(Normalize.of(GENERIC_TARGETS[i])).trim())) return askFor(verb);
+        }
+        return "";
+    }
+
+    /**
      * The question to ask when the sentence named the action and not the thing it acts on: «افتح البرنامج»,
      * «ابحث عن», «كلم». Saying «مش لاقي «»» instead is the app talking to itself, and the corpus calls this
      * shape ASK for a reason (row 33). Empty when the verb needs nothing.

@@ -77,6 +77,19 @@ public class BrainTest {
         ok(ai.ingobia.voice.Actions.askFor(Action.SEND).contains("لمين"), "a message with no name asks who");
         ok(ai.ingobia.voice.Actions.askFor(Action.SEARCH).contains("إيه"), "a search with no words asks for them");
         ok(ai.ingobia.voice.Actions.askFor(Action.STATUS).length() == 0, "a status needs nothing asked");
+        // the generic word is not a name: it asks, and a real name still goes through untouched
+        ok(ai.ingobia.voice.Actions.askForMissing(Action.OPEN, "البرنامج").length() > 0,
+                "«افتح البرنامج» asks which one instead of looking for an app called البرنامج");
+        ok(ai.ingobia.voice.Actions.askForMissing(Action.OPEN, "حاجة").length() > 0,
+                "«افتح حاجة» asks which one");
+        ok(ai.ingobia.voice.Actions.askForMissing(Action.CALL, "حد").length() > 0, "«كلم حد» asks who");
+        ok(ai.ingobia.voice.Actions.askForMissing(Action.SEND, "رسالة").length() > 0, "«ابعت رسالة» asks to whom");
+        ok(ai.ingobia.voice.Actions.askForMissing(Action.OPEN, "واتساب").length() == 0,
+                "a real app name is not a generic word and is not asked about");
+        ok(ai.ingobia.voice.Actions.askForMissing(Action.CALL, "محمود").length() == 0,
+                "a real person is not a generic word");
+        ok(ai.ingobia.voice.Actions.askForMissing(Action.STATUS, "حاجة").length() == 0,
+                "a status has no target to be missing");
         ok(ai.ingobia.voice.Actions.describe(new Action(Action.CALL, "محمود", null), "محمود", "0100").contains("0100"),
                 "screen: a call shows the name and number");
         ok(ai.ingobia.voice.Actions.describe(new Action(Action.OPEN, "com.facebook.lite", null), "فيسبوك لايت", "").contains("فيسبوك لايت"),

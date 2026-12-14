@@ -14,7 +14,7 @@ CorpusTest measures the intent model on its own. That is not what happens when h
 
 | kind | rows | right | refused | wrong |
 | --- | --- | --- | --- | --- |
-| ask | 21 | 1 | 3 | 17 |
+| ask | 21 | 8 | 3 | 10 |
 | cannot | 21 | 0 | 15 | 6 |
 | compound | 47 | measured below | | |
 | glued | 44 | 31 | 13 | 0 |
@@ -28,7 +28,7 @@ CorpusTest measures the intent model on its own. That is not what happens when h
 | offdomain | 16 | 0 | 16 | 0 |
 | section | 198 | 133 | 59 | 6 |
 | short | 166 | 132 | 33 | 1 |
-| **all** | **1170** | **732** | **357** | **34** |
+| **all** | **1170** | **739** | **357** | **27** |
 
 A refusal is asking him to say it again, which is a designed answer, so it has its own column and is not counted as a miss.
 
@@ -56,9 +56,11 @@ The assertion is `answered as one == 0`, and it runs in the suite.
 
 The 21 rows are a command with the thing it acts on missing: «ابحث عن», «احسب لي», «افتح البرنامج», «اكتب حاجة», «بعت رسالة». The right answer is a question, not an action.
 
-What is fixed today: when the parser produces a command with an empty target, `PlanRun.prepare` asks («أفتح إيه؟», «تكلم مين؟», «أبعت لمين؟», «أدور على إيه؟») instead of reporting that «» was not found. That sentence, with empty quotes in it, was what the app used to say. `test/BrainTest` pins the four questions.
+What is fixed: a command whose target is empty, or is one of the words that stands in for a name, now asks. `Actions.askForMissing` treats برنامج، التطبيق، حاجة، شيء، رسالة، رقم، اسم، حد، واحد as "he did not say the thing" and returns the question for the verb («أفتح إيه؟», «تكلم مين؟», «أبعت لمين؟», «أدور على إيه؟»), and `PlanRun.prepare` asks it instead of reporting that «» was not found. Both directions are pinned in `test/BrainTest`: a generic word asks, a real app name and a real person do not.
 
-What is not fixed, and is the reason the row still reads 1 of 21: a generic word in the object position. «افتح البرنامج» carries «البرنامج» as the app name and «اكتب حاجة» carries «حاجة» as the note, so the app goes looking for an app called البرنامج. The next step is a short list of generic objects (برنامج، حاجة، رسالة، رقم) treated as "he did not say the thing", then the same question. It is a real gap and it is named here rather than left as a zero that looks like a failure.
+That moved the row from 1 of 21 to **8 of 21**.
+
+What is still not fixed, and is the other 10: the shapes where the missing thing is not a target at all. «احسب لي» and «اضرب» carry no expression for the calculator, «اكتب حاجة» is a note with a placeholder body, «بعت رسالة» is a message with nobody in it. Those verbs take their missing piece somewhere other than a target, so the same rule does not reach them, and each needs its own question. Named here rather than left as a zero that reads like failure.
 
 ## What these numbers are not
 
