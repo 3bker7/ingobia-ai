@@ -250,6 +250,7 @@ run HisOwnTest 40
 run BareAppTest 6
 run HeldoutTest 60
 run SettingsSafeTest 3
+run PartNameTest 2
 run AliveQuietTest 9
 if [ "$FAILS" -eq 0 ]; then
   echo "SUITE: PASS"

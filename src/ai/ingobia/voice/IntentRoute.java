@@ -46,6 +46,14 @@ public final class IntentRoute {
         for (int i = 0; i < PRONOUNS.length; i++) {
             if (t.equals(NameSlot.norm(Normalize.of(PRONOUNS[i])))) return false;
         }
+        // the whole sentence is not a person: «ابعت لمحمود ستوري» came back with the sentence itself as the
+        // contact name, so the app went looking for a contact called that (row 16)
+        // a part name in the target means the target is the sentence, not a person: «ابعت لمحمود ستوري» came back
+        // with the whole sentence as the contact name (row 16). «قولها اني جاي» has no part in it and is untouched.
+        String[] tw = t.split("\\s+");
+        for (int i = 0; i < tw.length; i++) {
+            if (CommandParser.isPartName(tw[i])) return false;
+        }
         return true;
     }
 

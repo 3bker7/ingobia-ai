@@ -30,6 +30,14 @@ public final class CommandParser {
     private static final String[] WA_WORDS = {"واتس", "واتساب", "وتساب", "الواتس", "الواتساب", "whatsapp", "whats", "wa"};
     private static final String[] PUBLISH_WORDS = {"انشر", "انزل", "نشر", "حط", "ارفع", "post", "publish", "upload"};
     private static final String[] MSG_TRIGGERS = {"رساله", "مسج", "ابعت", "بعت", "بلغ", "قول", "send", "message", "tell", "text"};
+
+    /**
+     * The names of the parts of an app, which are actions and never message bodies. «ابعت لفلان ستوري» used to
+     * come out as a message to فلان whose text was the word «ستوري»: the app sending him a message that says
+     * "story" instead of posting one (row 16). A part is what gets done, not what gets said.
+     */
+    private static final String[] PART_NAMES = {"ستوري", "ستورى", "ستوري", "ستاتس", "ستاتوس", "حاله", "حالة",
+            "status", "story"};
     private static final String[] BODY_MARKERS = {"يقول", "بتقول", "نصها", "فيها", "مكتوب", "انه", "ان", "بتاع", "عن",
             "saying", "say", "that", "telling", "with", "text"};
     private static final String[] SKIP_IN_STATUS = {"في", "علي", "بتاع", "جديده", "الجديده", "ع", "ال", "الجديد",
@@ -63,6 +71,23 @@ public final class CommandParser {
             if (w.equals(x)) return true;
             // tolerate the Arabic conjunction "و" / "ف" glued to the front of a word
             if (w.length() > 3 && (w.charAt(0) == 'و' || w.charAt(0) == 'ف') && w.substring(1).equals(x)) return true;
+        }
+        return false;
+    }
+
+    /** Whether any word of the sentence names a part of an app. */
+    static boolean partNameIn(List<T> ts) {
+        for (int i = 0; i < ts.size(); i++) {
+            if (isPartName(ts.get(i).w)) return true;
+        }
+        return false;
+    }
+
+    static boolean isPartName(String w) {
+        if (w == null) return false;
+        String t = ArabicText.normText(w).trim();
+        for (int i = 0; i < PART_NAMES.length; i++) {
+            if (t.equals(ArabicText.normText(PART_NAMES[i]).trim())) return true;
         }
         return false;
     }
@@ -126,6 +151,21 @@ public final class CommandParser {
         boolean strongMsg = msgWord || eq(ts.get(msgTrig < 0 ? 0 : msgTrig).w, "قول", "بلغ", "send", "tell", "message", "text", "ابعت", "بعت");
         if (msgTrig >= 0 && (hasWa || strongMsg)) {
             parseMessage(c, n, ts);
+            if (c.type == Command.WA_MESSAGE && partNameIn(ts)) {
+                // a part is the action, not the words: either he asked for a part with nothing else, or the app
+                // does not know what he wants and asks instead of sending him a message that says «ستوري»
+                boolean nothingElse = (c.text == null || c.text.trim().length() == 0 || isPartName(c.text))
+                        && (c.target == null || c.target.trim().length() == 0 || isPartName(c.target));
+                if (nothingElse) {
+                    c.type = Command.WA_STATUS;
+                    c.text = "";
+                    c.target = "";
+                } else {
+                    c.type = Command.UNKNOWN;
+                    c.target = "";
+                    c.text = "";
+                }
+            }
             return c;
         }
         int callIdx = find(ts, 0, CALL_WORDS);
