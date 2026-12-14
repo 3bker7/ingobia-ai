@@ -50,7 +50,13 @@ public final class RecordRow {
         String k = kind.trim().toUpperCase(java.util.Locale.ROOT);
         if ("BILL".equals(k) || "فاتورة".equals(kind.trim())) return "فواتيري";
         if ("INSTALLMENT".equals(k) || "قسط".equals(kind.trim())) return "أقساطي";
-        return "محفظتي";
+        if ("EXPENSE".equals(k) || "مصروف".equals(kind.trim())) return "محفظتي";
+        // a type nobody recognises is not money he spent: it goes to its own place and says so. Putting it in
+        // «محفظتي» would be the same mistake as the case bug, in a smaller size - a row we do not understand
+        // sitting under the heading that means "money that left my pocket".
+        String shown = fix(kind);
+        Diagnostics.add("records", "نوع مش معروف", "", 0, "skip", shown.length() > 24 ? "long" : shown);
+        return Sections2.UNKNOWN;
     }
 
     /** The row, or null when the line is not one: a line with a missing column is not half-read. */

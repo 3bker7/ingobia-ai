@@ -32,10 +32,24 @@ public final class Sections2 {
             new Section("أقساطي", "الأقساط", "أقساطي")
     };
 
+    /** The section a row lands in when its type is not one we know. Shown only when it has rows. */
+    public static final String UNKNOWN = "مش معروف";
+
+    /** The three sections, plus the unknown one when it actually holds something. */
+    public static List<Section> shown(List<Records.Line> lines) {
+        List<Section> out = new ArrayList<Section>();
+        for (int i = 0; i < ALL.length; i++) out.add(ALL[i]);
+        if (!filter(lines, UNKNOWN).isEmpty()) {
+            out.add(new Section(UNKNOWN, "حاجات مش مفهومة", UNKNOWN));
+        }
+        return out;
+    }
+
     /** The section by its key, or null. */
     public static Section of(String key) {
         if (key == null) return null;
         for (int i = 0; i < ALL.length; i++) if (ALL[i].key.equals(key)) return ALL[i];
+        if (UNKNOWN.equals(key)) return new Section(UNKNOWN, "حاجات مش مفهومة", UNKNOWN);
         return null;
     }
 

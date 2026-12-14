@@ -13,6 +13,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.util.List;
+
 /**
  * «عالم إنجوبيا»: the sections, and nothing he can change.
  *
@@ -54,8 +56,11 @@ public class WorldScreen extends Activity {
         sub.setPadding(0, dp(6), 0, dp(14));
         col.addView(sub);
 
-        for (int i = 0; i < Sections2.ALL.length; i++) {
-            final Sections2.Section s = Sections2.ALL[i];
+        // the unknown section appears only when it holds something: a heading for rows we did not understand
+        // is honest when it is there and noise when it is always there
+        List<Sections2.Section> shown = Sections2.shown(Records.Ledger.of(RecordStore.read(this)).lines);
+        for (int i = 0; i < shown.size(); i++) {
+            final Sections2.Section s = shown.get(i);
             col.addView(button(s.name + " — " + s.what, new View.OnClickListener() {
                 public void onClick(View v) {
                     startActivity(RecordList.intent(WorldScreen.this, s.key));
