@@ -44,6 +44,15 @@ public final class ExportProvider extends ContentProvider {
         File dir = c.getExternalFilesDir(DIR);
         if (dir == null) return null;
         File f = new File(dir, name);
+        // the name checks above are a denylist, and a denylist does not survive a symlink: f.isFile() follows one, so
+        // the resolved file could sit anywhere the app can read. The canonical path is compared with the directory
+        // it is supposed to be in, which is containment rather than a guess about spelling (SEC2-1)
+        try {
+            String base = dir.getCanonicalPath() + File.separator;
+            if (!f.getCanonicalPath().startsWith(base)) return null;
+        } catch (Throwable t) {
+            return null;
+        }
         return f.isFile() ? f : null;
     }
 

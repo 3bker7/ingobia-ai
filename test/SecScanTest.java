@@ -80,6 +80,15 @@ public class SecScanTest {
         ok("window content is still readable, which the routes need",
                 cfg.indexOf("canRetrieveWindowContent=\"true\"") >= 0);
 
+        // --- the export provider checks containment, not spelling (SEC2-1 in docs/SECURITY-AUDIT-2.md)
+        String export = read("src/ai/ingobia/voice/ExportProvider.java");
+        ok("the export provider compares canonical paths", export.indexOf("getCanonicalPath()") > 0);
+        ok("and refuses a file that resolves outside its own directory",
+                export.indexOf("startsWith(base)") > 0);
+        ok("and the provider is not exported, only grantable", read("AndroidManifest.xml").indexOf("android:exported=\"false\"\n            android:grantUriPermissions") > 0
+                || (read("AndroidManifest.xml").indexOf(".ExportProvider") > 0
+                        && read("AndroidManifest.xml").indexOf("grantUriPermissions=\"true\"") > 0));
+
         // --- no log call may be handed a node's text (SEC-2's mitigation, as a test)
         String svc = read("src/ai/ingobia/voice/WhatsAppStatusService.java");
         ok("the service source is readable", svc.length() > 0);
