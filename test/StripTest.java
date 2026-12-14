@@ -69,6 +69,24 @@ public class StripTest {
         t(Strip.said().length() > 0 && Strip.said().contains(Strip.ITEMS[0].label),
                 "it says its own name and its first button when it appears");
 
+        // «وغيرهم»: every candidate he is offered must do something, and none may be offered twice
+        t(Strip.CANDIDATES.length >= 10, "there is a real list to offer him: " + Strip.CANDIDATES.length);
+        java.util.Set<String> seen = new java.util.HashSet<String>();
+        for (int i = 0; i < Strip.CANDIDATES.length; i++) {
+            Strip.Candidate c = Strip.CANDIDATES[i];
+            t(seen.add(c.phrase), "offered once only: «" + c.phrase + "»");
+            t(c.label.length() > 0 && c.what.length() > 0, "it has a name and says what it does: «" + c.what + "»");
+            t(does(c.phrase, tr, rules), "and offering it is not offering a dead button: «" + c.phrase + "»");
+        }
+        // what he approved is what is on the strip, after his three
+        Strip.Item[] two = Strip.withApproved(new String[]{"افتح يوتيوب", "شغل النور"});
+        t(two.length == 5, "his three plus two he approved: " + two.length);
+        t(two[0].phrase.equals(Strip.ITEMS[0].phrase) && two[1].phrase.equals(Strip.ITEMS[1].phrase)
+                && two[2].phrase.equals(Strip.ITEMS[2].phrase), "his three are still first");
+        t(two[3].phrase.equals("افتح يوتيوب") && two[4].phrase.equals("شغل النور"), "then what he approved, in his order");
+        t(Strip.withApproved(new String[]{"افتح يوتيوب", "افتح يوتيوب"}).length == 4, "approving the same thing twice adds it once");
+        t(Strip.withApproved(new String[]{"حاجة مش في الليستة"}).length == 3, "a phrase he was never offered is not added");
+
         System.out.println(bad == 0 ? "StripTest: all passed" : "StripTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
     }

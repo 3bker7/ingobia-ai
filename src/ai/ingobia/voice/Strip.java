@@ -35,6 +35,80 @@ public final class Strip {
             new Item("اقرا الشاشة", "اقرا الشاشة"),
     };
 
+
+    /**
+     * «وغيرهم»: the commands he has not named yet, offered to him as a list he says yes and no to.
+     *
+     * <p>He said «وغيرهم» after naming three, so the rest are his to choose and not mine to guess. Every one of
+     * these was checked through the same path a spoken sentence takes before it was written here, and
+     * `test/StripTest` checks them again on every run: a candidate that does nothing is a candidate that would
+     * put a dead button in his hand.
+     *
+     * <p>`what` is what he is told the button does, in the words he would use, so the list can be read to him
+     * without a single technical word in it.
+     */
+    public static final class Candidate {
+        public final String phrase;
+        public final String label;
+        public final String what;
+        Candidate(String phrase, String label, String what) {
+            this.phrase = phrase; this.label = label; this.what = what;
+        }
+    }
+
+    public static final Candidate[] CANDIDATES = {
+            new Candidate("اعمل منبه الساعة ٧", "منبه ٧", "يظبط منبه الساعة سبعة"),
+            new Candidate("نبهني الساعة ٦ الصبح", "منبه ٦ الصبح", "يظبط منبه ستة الصبح"),
+            new Candidate("فكرني بعد ساعة", "بعد ساعة", "يفكرك بعد ساعة"),
+            new Candidate("فكرني اشتري اللبن", "اللبن", "يفكرك تجيب اللبن"),
+            new Candidate("احسب ٢٠ في ٣", "حاسبة", "يحسب عشرين في تلاتة"),
+            new Candidate("الوقت كام", "الوقت", "يقولك الساعة كام"),
+            new Candidate("افتح يوتيوب", "يوتيوب", "يفتح يوتيوب"),
+            new Candidate("شغل سورة البقرة", "سورة البقرة", "يشغل سورة البقرة"),
+            new Candidate("دور في يوتيوب على قرآن", "بحث يوتيوب", "يدور في يوتيوب على قرآن"),
+            new Candidate("ابعت رسالة لمحمود", "رسالة لمحمود", "يفتح رسالة لمحمود"),
+            new Candidate("افتح الكاميرا", "الكاميرا", "يفتح الكاميرا"),
+            new Candidate("شغل النور", "النور", "يشغل النور"),
+            new Candidate("اقفل النور", "اقفل النور", "يقفل النور"),
+            new Candidate("سجل مصاريفي", "مصاريفي", "يفتح شاشة المصاريف"),
+            new Candidate("قولي مصاريف النهاردة", "مصاريف النهاردة", "يقولك صرفت كام النهاردة"),
+            new Candidate("افتح الفيسبوك", "فيسبوك", "يفتح فيسبوك"),
+            new Candidate("افتح الواتساب", "واتساب", "يفتح واتساب"),
+    };
+
+    /**
+     * The strip's contents once he has said yes to some of them: his three first, always, then what he approved
+     * in the order he approved it. A phrase he did not approve is not on the strip, and a phrase already there
+     * is not added twice.
+     */
+    public static Item[] withApproved(String[] approved) {
+        java.util.List<Item> out = new java.util.ArrayList<Item>();
+        for (int i = 0; i < 3; i++) out.add(ITEMS[i]);
+        if (approved != null) {
+            for (int i = 0; i < approved.length; i++) {
+                String phrase = approved[i] == null ? "" : approved[i].trim();
+                if (phrase.length() == 0) continue;
+                Candidate c = candidate(phrase);
+                if (c == null) continue;              // only what he was offered can be added
+                boolean there = false;
+                for (int j = 0; j < out.size(); j++) if (out.get(j).phrase.equals(c.phrase)) there = true;
+                if (!there) out.add(new Item(c.phrase, c.label));
+            }
+        }
+        return out.toArray(new Item[0]);
+    }
+
+    /** The candidate with this phrase, or null when it is not one he was offered. */
+    public static Candidate candidate(String phrase) {
+        for (int i = 0; i < CANDIDATES.length; i++) {
+            if (CANDIDATES[i].phrase.equals(phrase)) return CANDIDATES[i];
+        }
+        return null;
+    }
+
+    /** Where the approved phrases are kept, one per line. */
+    public static final String KEY_APPROVED = "strip_approved";
+
     /** Where the strip's saved position lives, so it comes back where he left it. */
     public static final String KEY_Y = "strip_y";
     public static final String KEY_SEEN = "strip_seen";
