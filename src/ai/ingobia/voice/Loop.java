@@ -179,7 +179,8 @@ public final class Loop {
             if (!seen.page) return new Result("المتصفح مافتحش — مش هقرا شاشة مش صفحة", 0, 0, Deep.FAST);
             hand.type(firstField(seen), goal.trim());
             hand.settle(800);
-            hand.press(anyOf("إرسال", "Send", "بعت", "اسأل"));
+            // a send button if there is one, and Enter if there is not: the real assistant page has no button at all
+            if (!hand.press(anyOf("إرسال", "Send", "بعت", "اسأل"))) hand.enter();
             hand.settle(45000);
             Hand.Seen after = hand.read();
             if (after == null) break;

@@ -51,6 +51,15 @@ public interface Hand {
     /** Put text into the field with this word. True when it was delivered. */
     boolean type(String label, String text);
 
+    /**
+     * Press the keyboard's Enter where the caret is.
+     *
+     * <p>Measured on the real assistant page, 14 December 23:24: the composer has no send button at all - the only
+     * way to send is Enter. A hand that can only press buttons can type a question and never ask it, which is what
+     * the fast mode did. On the phone this is the field's own Enter; on a computer without a browser it is nothing.
+     */
+    boolean enter();
+
     /** Wait for the thing in front to settle. */
     void settle(long ms);
 }

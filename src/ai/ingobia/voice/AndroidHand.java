@@ -75,6 +75,20 @@ public final class AndroidHand implements Hand {
     }
 
     @Override
+    public boolean enter() {
+        Screen sc = Live.read(svc, null);
+        if (sc == null) return false;
+        Screen.Node target = null;
+        for (int i = 0; i < sc.nodes.size(); i++) {
+            if (sc.nodes.get(i).editable) { target = sc.nodes.get(i); break; }
+        }
+        if (target == null) return false;
+        // the field's own Enter: the text is set again with a newline at the end, which is what submits a web
+        // composer with no button. Measured on the computer, not yet on his phone.
+        return Live.type(svc, target, target.text + "\n") == Touch.OK;
+    }
+
+    @Override
     public void settle(long ms) {
         if (ms > 0) android.os.SystemClock.sleep(ms);
     }

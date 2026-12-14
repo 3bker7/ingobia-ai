@@ -82,6 +82,12 @@ public final class WebHand implements Hand {
     }
 
     @Override
+    public boolean enter() {
+        // a fetched page has no keyboard: this hand can read and follow, not type into a live composer
+        return false;
+    }
+
+    @Override
     public void settle(long ms) { }
 
     // -----------------------------------------------------------------------------------------------

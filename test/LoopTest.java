@@ -53,6 +53,7 @@ public class LoopTest {
         int at = 0;
         final List<String> pressed = new ArrayList<String>();
         final List<String> typed = new ArrayList<String>();
+        int entered = 0;
         Script add(Hand.Seen s) { screens.add(s); return this; }
         public Seen read() { return at < screens.size() ? screens.get(at) : screens.get(screens.size() - 1); }
         public boolean press(String label) {
@@ -61,6 +62,7 @@ public class LoopTest {
             return true;
         }
         public boolean type(String label, String text) { typed.add(label + "=" + text); return true; }
+        public boolean enter() { entered++; return true; }
         public void settle(long ms) { }
     }
 
@@ -98,6 +100,27 @@ public class LoopTest {
         t(fast.typed.size() == 1 && fast.typed.get(0).contains("اشرحلي"), "the request is typed into the assistant");
         t(f.claims >= 1, "and its answer is read as a claim: " + f.claims);
         t(f.answer.contains("مساعد بحث"), "with the assistant named as the source: " + f.answer);
+
+        // 3b. a page with no send button: the real assistant page has none, and Enter is the only way to ask.
+        // Measured on gemini.google.com, 14 December 23:24.
+        final List<String> typedNoButton = new ArrayList<String>();
+        final int[] entered = {0};
+        Hand noButton = new Hand() {
+            public Seen read() {
+                List<SafetyGate.Node> ns = new ArrayList<SafetyGate.Node>();
+                ns.add(field("اسأل المساعد"));
+                return new Hand.Seen(chrome, "مساعد",
+                        "تعلم الآلة هو أسلوب لتحليل البيانات وبناء نماذج تتعلم من الأمثلة بدل قواعد ثابتة.", "s", ns);
+            }
+            public boolean press(String label) { return false; }   // there is no button to press
+            public boolean type(String label, String text) { typedNoButton.add(text); return true; }
+            public boolean enter() { entered[0]++; return true; }
+            public void settle(long ms) { }
+        };
+        Loop.Result nb = Loop.fast(noButton, "اشرحلي يعني إيه تعلم الآلة", brain, 89, "chain-nobutton");
+        t(typedNoButton.size() == 1, "a page with no send button still gets the question typed: " + typedNoButton.size());
+        t(entered[0] >= 1, "and sent with Enter, because there is no button to press: " + entered[0]);
+        t(nb.claims >= 1, "and the answer is read as a claim: " + nb.claims);
 
         // 4. the mode is chosen from the request, and the deep mode hands over when it read nothing
         t(Deep.FAST.equals(Deep.mode("اشرحلي يعني إيه تعلم الآلة")), "an explanation goes to the conversation");
