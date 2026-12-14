@@ -96,6 +96,12 @@ package and a count, and then reads a whole entry back.
 It is deliberately fail-closed: a bare word that is neither a code nor an id is dropped even when it was harmless, and
 a view id written with a slash is still refused by the character rule, which it always was.
 
+**What the rule costs, measured rather than assumed:** the tree passes 59 distinct literal facts to `SafeLog.add`. The
+rule drops 5 of them - `money screen`, `late`, `labels`, `narrowed`, `finally`. All five are lower-case English
+diagnostic words, none of them an identifier, and each shows as `?` in the record from now on. That is the price of
+fail-closed, and it is small enough to pay; a future enum of codes can name those five as permitted literals for the
+codes that use them.
+
 **The eventual shape, not current work:** a closed enum of codes with typed facts, which would make the class
 docstring true by construction. It is 90 call sites and 34 codes, so it lands on its own, measured, and not behind a
 privacy fix.
