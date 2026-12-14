@@ -206,14 +206,28 @@ public final class CommandParser {
             if (eq(ts.get(i).w, "ع", "علي", "على", "في", "الي", "الى", "to", "on", "in")) { at = i; break; }
         }
         if (at < 0 || at + 1 >= ts.size()) return null;
-        String app = n.rawSlice(raw, ts.get(at + 1).s, ts.get(ts.size() - 1).e).trim();
+        // the app is the word after the preposition, and one continuation word when the app really has two
+        // («فيسبوك لايت»). Everything after it is what he wants posted — before this, the whole rest of the
+        // sentence became the app's name and his words were thrown away, so «انشر بوست ع الفيسبوك الجو حلو»
+        // went looking for an app called «الفيسبوك الجو حلو».
+        int last = at + 1;
+        if (at + 2 < ts.size() && isAppContinuation(ts.get(at + 2).w)) last = at + 2;
+        String app = n.rawSlice(raw, ts.get(at + 1).s, ts.get(last).e).trim();
         if (app.length() == 0) return null;
+        String words = last + 1 < ts.size()
+                ? n.rawSlice(raw, ts.get(last + 1).s, ts.get(ts.size() - 1).e).trim() : "";
         Command c = new Command();
         c.raw = raw == null ? "" : raw;
         c.type = Command.POST;
         c.target = app;
-        c.text = "";
+        c.text = words;
         return c;
+    }
+
+
+    /** The words that finish a two-word app name, so «فيسبوك لايت» is one app and «الجو حلو» is his words. */
+    static boolean isAppContinuation(String w) {
+        return eq(w, "لايت", "بزنس", "lite", "business", "ماسنجر", "شات");
     }
 
     /** The words that mean "a post" rather than a WhatsApp status. */

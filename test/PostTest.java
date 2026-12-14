@@ -55,6 +55,16 @@ public class PostTest {
         ok("executing it opens the app", exec != null && exec.type == Command.OPEN_APP);
         ok("and carries the package it was resolved to", exec != null && "com.facebook.katana".equals(exec.target));
 
+        // the app is the app, and the rest of the sentence is what he wants posted
+        Command withWords = CommandParser.parse("انشر بوست ع الفيسبوك النهاردة الجو حلو");
+        ok("the app is the app, not the whole sentence", withWords.target.indexOf("النهاردة") < 0);
+        ok("and his words are carried as the body", "النهاردة الجو حلو".equals(withWords.text));
+        Command lite = CommandParser.parse("انشر بوست على فيسبوك لايت الجو حلو");
+        ok("a two-word app name stays one app", lite.target.indexOf("لايت") >= 0);
+        ok("and the words after it are the body", "الجو حلو".equals(lite.text));
+        Command none = CommandParser.parse("انشر بوست ع الفيسبوك");
+        ok("no words means no body, not an invented one", none.text.length() == 0);
+
         System.out.println("PostTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
