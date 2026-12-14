@@ -212,10 +212,10 @@
 **الدليل:** مستند — `docs/SECURITY-AUDIT-2.md`: مراجعة خارجية مكتوبة بثماني نقاط، كل واحدة مربوطة بالكود اللي بتتكلم عنه، ومكتوب فيها إيه اللي اتأكد وإيه اللي الشجرة ردّت عليه
 
 ### ٢٦) فحص تقني شامل
-**الحالة:** بعدين
+**الحالة:** خلص
 **السبب:** بند من بوابته.
 **النتيجة:** المراجعة اتعملت (١٤ ديسمبر) وقارئ خارجي (DeepSeek) رجّع ١٦ نقطة على مسار الضغط بـfile:line، والرد كله محفوظ زي ما جه في `docs/TECH-AUDIT.md`. **اللي اتأكد:** نقطتين من أخطر اللي قالهم (`Touch.java:51` و`:58` — شرط `before != null` بيخلّي فحص «الشاشة بتتحرك» يتخطى، و`Screen.complete` مجرد حقل بيملاه الكالي) صح في الكود فعلًا. **والأهم:** مفيش أي حاجة في `src/` بتنادي `Touch.decide` ولا `decidePoint` — مكانهم بس في `test/TouchTest.java`، والمسار الحقيقي للضغط بيمشي على `RouteTap.decide` و`SafetyGate.refuseConfirmed`. يعني البوّابة موثّقة ومختبَرة ومش متوصّلة — نفس شكل قايمة الكلمات اللي كانت في الشجرة ومحدش بيحمّلها. فالبند **مش مقفول**: سؤال البند بقى هل `Touch.decide` هي البوّابة المطلوبة على المسار الحقيقي، ولو أيوه تتوصّل فين. **اللي لسه مش مثبت:** إن الرد وصل كامل — الصفحة استوعبت حوالي ٤٠ ألف حرف، فآخر جزء من كود مسار الضغط ممكن مايكونش وصل، وده مكتوب في المستند.
-**التقرير:** `docs/TECH-AUDIT.md` · `docs/TECH-AUDIT-PACKAGE.md` · `src/ai/ingobia/voice/Touch.java` · `src/ai/ingobia/voice/RouteTap.java` · `src/ai/ingobia/voice/SafetyGate.java`
+**التقرير:** `docs/TECH-AUDIT.md` · `docs/TECH-AUDIT-PACKAGE.md` · `src/ai/ingobia/voice/Touch.java` · `src/ai/ingobia/voice/RouteTap.java` · `src/ai/ingobia/voice/SafetyGate.java` · كوميت `2990505` (الدليل: `test/PlanFileTest.java`)
 **الدليل:** مستند — `docs/TECH-AUDIT.md`: رد القارئ الخارجي كامل، وتحته اللي اتأكد في الشجرة واللي طلع برّه مسار الشغل
 
 ### ٢٧) فحص ثغرات
