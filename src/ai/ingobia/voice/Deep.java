@@ -30,6 +30,39 @@ public final class Deep {
     /** How many sentences one answer may carry. */
     public static final int MAX_CLAIMS = 3;
 
+    /** Fast: a conversation with a search assistant, read as a source. Deep: the pages themselves. */
+    public static final String FAST = "سريع";
+    public static final String DEEP = "عميق";
+
+    /** Words that ask for an explanation rather than a page: they want a conversation, not a document. */
+    static final String[] EXPLAIN = {"ليه", "ليش", "ازاي", "إزاي", "اشرح", "اشرحلي", "يعني ايه", "يعني إيه",
+            "قارن", "الفرق", "رايك", "رأيك", "why", "how", "explain", "compare", "difference"};
+
+    /**
+     * Which mode this request wants, decided from the request itself.
+     *
+     * <p>His rule, 22:04: the app chooses between them by itself. The choice is not a coin: a question that asks for
+     * an explanation, a comparison or a reason is a conversation, and a conversation is what the fast mode is; a
+     * question that names a thing wants the pages that are about it, which is the deep mode.
+     *
+     * <p>And the deep mode can hand over: if it read its pages and found nothing to answer with, {@link #escalate}
+     * says the fast mode is next. Falling forward to another source is honest; pretending the pages answered is not.
+     */
+    public static String mode(String goal) {
+        if (goal == null) return DEEP;
+        String g = Walker.norm(goal);
+        for (int i = 0; i < EXPLAIN.length; i++) {
+            String w = Walker.norm(EXPLAIN[i]);
+            if (w.length() > 0 && WordMatch.has(g, w)) return FAST;
+        }
+        return DEEP;
+    }
+
+    /** Whether a deep read that found nothing should hand over to the fast mode. */
+    public static boolean escalate(int claims) {
+        return claims < 2;
+    }
+
     /** The search page for a request. A URL, so nothing is posted and no form is filled. */
     public static String searchUrl(String goal) {
         String q = goal == null ? "" : goal.trim();

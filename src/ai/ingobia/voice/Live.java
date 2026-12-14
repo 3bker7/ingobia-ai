@@ -168,6 +168,33 @@ public final class Live {
     }
 
     /** The cheap first attempt on a real button: one binder call, and its own boolean is the answer. */
+    /**
+     * Put text into a field, through the accessibility action, so no keyboard is involved and nothing is pasted
+     * from anywhere else.
+     */
+    public static int type(AccessibilityService svc, Screen.Node target, String text) {
+        if (svc == null || target == null || text == null) return Touch.NO_TARGET;
+        AccessibilityNodeInfo root;
+        try { root = svc.getRootInActiveWindow(); } catch (Throwable t) { return Touch.NO_SCREEN; }
+        if (root == null) return Touch.NO_SCREEN;
+        try {
+            java.util.List<AccessibilityNodeInfo> found = target.id.length() == 0 ? null
+                    : root.findAccessibilityNodeInfosByViewId(target.id);
+            if (found == null || found.isEmpty()) return Touch.NO_TARGET;
+            for (int i = 0; i < found.size(); i++) {
+                AccessibilityNodeInfo n = found.get(i);
+                android.os.Bundle args = new android.os.Bundle();
+                args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
+                if (n.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) return Touch.OK;
+            }
+            return Touch.NO_TARGET;
+        } catch (Throwable t) {
+            return Touch.NO_TARGET;
+        } finally {
+            try { root.recycle(); } catch (Throwable ignored) { }
+        }
+    }
+
     public static int click(AccessibilityService svc, Screen.Node target) {
         if (svc == null) return Touch.NO_SERVICE;
         if (target == null) return Touch.NO_TARGET;

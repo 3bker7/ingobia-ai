@@ -422,9 +422,16 @@ public final class Runner {
         }
         LinkStore store = new LinkStore(new java.io.File(ctx.getFilesDir(), "links.tsv"));
         BrainLog brain = new BrainLog(new java.io.File(ctx.getFilesDir(), "brain.jsonl"));
-        // deep search: search, open a result, read it, go one level further, and answer from what was read - the
-        // answer always carries the pages it came from, and an empty read is a sentence, not a guess
-        String answer = Browser.deep(svc, goal.trim(), store, brain, verCode(ctx));
+        // two modes, chosen from the request itself (his rule 22:04): an explanation is a conversation, a named thing
+        // wants the pages. A deep read that found almost nothing hands over to the conversation, and either way every
+        // sentence carries the source it came from.
+        String chain = "chain-" + System.currentTimeMillis();
+        String answer;
+        if (Deep.FAST.equals(Deep.mode(goal))) {
+            answer = Browser.fast(svc, goal.trim(), brain, verCode(ctx), chain);
+        } else {
+            answer = Browser.deep(svc, goal.trim(), store, brain, verCode(ctx));
+        }
         sink.say(answer);
         sink.log(answer);
         Speak.say(ctx, answer);

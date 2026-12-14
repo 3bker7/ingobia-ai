@@ -209,53 +209,45 @@ public final class Browser {
      * loop stops at {@link Deep#MAX_PAGES} pages because three pages that were read beat ten that were not.
      */
     public static String deep(AccessibilityService svc, String goal, LinkStore store, BrainLog brain, int ver) {
-        if (goal == null || goal.trim().length() == 0) return "مش عارف أدوّر على إيه";
-        String chain = "chain-" + System.currentTimeMillis();
-        java.util.List<Deep.Claim> claims = new java.util.ArrayList<Deep.Claim>();
-        String visited = "";
-        int step = 1;
-        for (int page = 0; page < Deep.MAX_PAGES; page++) {
-            Screen before = Live.read(svc, null);
-            if (before == null) break;
-            if (!browserPackage(before.pkg)) {
-                // a screen that is not a browser is not a page: reading the launcher and calling it one is the
-                // defect that made last night's run look like a success
-                return "المتصفح مافتحش — مش هقرا شاشة مش صفحة";
-            }
-            String title = titleGuess(nodes(before));
-            if (brain != null) {
-                brain.add(new BrainStep(chain, step++, System.currentTimeMillis(), before.pkg, before.signature())
-                        .read(PageText.of(nodes(before))).his(goal).version(ver)
-                        .outcome(BrainStep.CONFIRMED, before.signature()));
-            }
-            String text = PageText.of(nodes(before));
-            java.util.List<Deep.Claim> here = Deep.claims(text, title, goal);
-            claims.addAll(here);
-            if (claims.size() >= Deep.MAX_CLAIMS) break;
-            if (title.equals(visited)) break;          // the same page twice is not a deeper read
-            visited = title;
-            // one level further in: the link on this page closest to the request
-            Browsing.Turn t = Browsing.step(title, null, text, nodes(before), goal, before.pkg, store);
-            if (!t.step.go || t.step.step == null) break;
-            Screen.Node target = find(before, t.step.step.plan.element);
-            if (target == null) break;
-            Live.click(svc, target);
-            sleep(SETTLE_MS);
-            if (brain != null) {
-                brain.add(new BrainStep(chain, step++, System.currentTimeMillis(), before.pkg, before.signature())
-                        .chose(t.step.step.plan.element, t.step.step.plan.why).his(goal).version(ver));
-            }
+        // one loop for every kind of hand; see Loop and Hand. This method is the phone's entry into it.
+        return Loop.deep(new AndroidHand(svc), goal, store, brain, ver, "chain-" + System.currentTimeMillis()).answer;
+    }
+
+    public static final String ASSISTANT_URL = "https://gemini.google.com/app";
+
+    /** How long the assistant is given to answer. It is a conversation, not a page: it needs a few seconds to talk. */
+    public static final long ASSISTANT_WAIT_MS = 45000;
+
+    /**
+     * The fast mode: a conversation with a search assistant, read as a source.
+     *
+     * <p>His rule, 22:04: the assistant is «مصدر بيانات زي أي مصدر تاني، مش يعتمد عليه كلام نهائي» - so what it says
+     * comes back as claims with the assistant named as their source, exactly like a page's claims carry the page.
+     * Nothing it says is treated as confirmed, and the answer still says where each sentence came from.
+     *
+     * <p>No key: the assistant is opened in the browser like any site, the request is typed into its field, and the
+     * answer is read off the screen like any other text.
+     */
+    public static String fast(AccessibilityService svc, String goal, BrainLog brain, int ver, String chain) {
+        return Loop.fast(new AndroidHand(svc), goal, brain, ver, chain).answer;
+    }
+
+    static Screen.Node firstField(Screen sc) {
+        if (sc == null || sc.nodes == null) return null;
+        for (int i = 0; i < sc.nodes.size(); i++) {
+            Screen.Node n = sc.nodes.get(i);
+            if (n != null && n.editable && n.visible) return n;
         }
-        String answer = Deep.answer(claims);
-        if (brain != null) {
-            brain.add(new BrainStep(chain, step, System.currentTimeMillis(), "", "").his(goal)
-                    .outcome(claims.isEmpty() ? BrainStep.FAILED : BrainStep.CONFIRMED, "")
-                    .version(ver).read(answer));
-            brain.trim();
+        return null;
+    }
+
+    /** A control by any of these words. */
+    static Screen.Node findAny(Screen sc, String... labels) {
+        for (int i = 0; i < labels.length; i++) {
+            Screen.Node n = find(sc, labels[i]);
+            if (n != null) return n;
         }
-        try { android.util.Log.i("INGOBIA_DEEP", "claims=" + claims.size() + " answer=" + answer); }
-        catch (Throwable ignored) { }
-        return answer;
+        return null;
     }
 
     /** Whether this package is one of the browsers the gate knows. */

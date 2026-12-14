@@ -56,6 +56,15 @@ public class DeepTest {
         t(Deep.claims(many.toString(), "ص", "الذكاء الاصطناعي").size() <= Deep.MAX_CLAIMS,
                 "at most a few claims per page");
 
+        // the two modes, chosen from the request itself
+        t(Deep.mode("اشرحلي يعني إيه تعلم الآلة").equals(Deep.FAST), "an explanation wants the fast mode");
+        t(Deep.mode("ليه السما زرقا").equals(Deep.FAST), "and so does a why");
+        t(Deep.mode("قارن بين تعلم الآلة والشبكات العصبية").equals(Deep.FAST), "and a comparison");
+        t(Deep.mode("الذكاء الاصطناعي").equals(Deep.DEEP), "a thing named on its own wants the pages");
+        t(Deep.mode("").equals(Deep.DEEP), "and no request at all falls to the pages");
+        t(Deep.escalate(0) && Deep.escalate(1), "a deep read that found almost nothing hands over");
+        t(!Deep.escalate(2) && !Deep.escalate(3), "and one that found something does not");
+
         System.out.println(bad == 0 ? "PASS DeepTest" : "FAIL DeepTest: " + bad);
         if (bad != 0) System.exit(1);
     }
