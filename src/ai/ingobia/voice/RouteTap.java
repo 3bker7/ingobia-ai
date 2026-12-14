@@ -28,6 +28,9 @@ public final class RouteTap {
         // an app that cannot be read is not the app the plan named: refusing is the only honest answer
         if (fg.length() == 0) return "NO_PACKAGE";
         if (!fg.equalsIgnoreCase(expectedPkg.trim())) return "WRONG_APP";
+        // a screen that holds money is not a place a route tap belongs, whoever it is addressed to: the live path had
+        // no money rule at all, only the floating button and the spoken sentence did (plan row 120)
+        if (Sensitive.is(fg)) return "MONEY_APP";
         if (n == null) return "NO_NODE";
         String r = role == null ? "" : role.trim();
         boolean nav = false;
@@ -44,6 +47,7 @@ public final class RouteTap {
 
     /** What he is told when a route's tap was refused. A stop, never a silent skip. */
     public static String refused(String code) {
+        if ("MONEY_APP".equals(code)) return "البرنامج اللي قدامي فيه فلوس — مش هدوس فيه";
         if ("WRONG_APP".equals(code)) return "البرنامج اللي قدامي اتغير — وقفت";
         if ("NOT_NAVIGATION".equals(code)) return "الخطة عايزة تدوس على حاجة مش تنقّل — وقفت";
         if ("NO_PACKAGE".equals(code)) return "مش قادر أتأكد من البرنامج اللي قدامي — وقفت";
