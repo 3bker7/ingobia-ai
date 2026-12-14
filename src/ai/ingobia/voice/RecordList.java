@@ -246,10 +246,8 @@ public class RecordList extends Activity {
     }
 
     /** «١٥/١٢» in his numerals, or «—» for a row written before the date column existed. */
+    /** The day a record was saved: one formatter, in Records, so the list and the delete sentence cannot drift. */
     static String day(long at) {
-        if (at <= 0) return "—";
-        Calendar c = Calendar.getInstance();
-        c.setTimeInMillis(at);
-        return Records.arabic(c.get(Calendar.DAY_OF_MONTH)) + "/" + Records.arabic(c.get(Calendar.MONTH) + 1);
+        return Records.day(at);
     }
 }

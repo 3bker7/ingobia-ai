@@ -35,7 +35,19 @@ public final class RecordEdit {
     /** The sentence he confirms before one record is removed, or the reason nothing will be removed. */
     public static Out remove(RecordRow old) {
         if (old == null) return no("مش لاقي الحركة دي");
-        return new Out("", "همسح " + old.text() + " من السجل، ومش هينفع أرجّعها؟", true);
+        return new Out("", "همسح " + named(old) + " من السجل، ومش هينفع أرجّعها؟", true);
+    }
+
+    /**
+     * The row as he would name it to someone else: what it was, and the day.
+     *
+     * «همسح ٢٠ جنيه مواصلات؟» is not enough on a screen with thirty rows, because he says «٢٠ مواصلات» three
+     * times a week. The day is what makes it one row rather than a kind of row, and it is the difference between
+     * him knowing what he is about to lose and hoping.
+     */
+    static String named(RecordRow old) {
+        if (old == null) return "";
+        return old.at > 0 ? old.text() + " بتاع " + Records.day(old.at) : old.text();
     }
 
     /**

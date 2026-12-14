@@ -1,6 +1,7 @@
 import ai.ingobia.voice.RecordEdit;
 import ai.ingobia.voice.RecordFile;
 import ai.ingobia.voice.RecordRow;
+import ai.ingobia.voice.Records;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -86,6 +87,18 @@ public class RecordEditTest {
                 fixed.said.indexOf("٢٥") >= 0 && fixed.said.indexOf("مواصلات") >= 0 && fixed.said.indexOf("أكل") >= 0);
 
         // --- an amount is still never invented, and a name is still needed
+        // the confirmation has to say WHICH row, not what kind of row: «٢٠ جنيه مواصلات» happens three times a
+        // week, and a screen with thirty of them cannot ask «تحذف الحركة؟»
+        String sentenceOne = RecordEdit.remove(r).said;
+        // the same record saved three days later, read from its own stored line the way the screen reads it
+        String[] cols = r.line().split("\t", -1);
+        cols[6] = String.valueOf(at + 3L * 86400000L);
+        RecordRow otherDay = RecordRow.parse(String.join("\t", cols));
+        String sentenceTwo = RecordEdit.remove(otherDay).said;
+        ok("the sentence he confirms names the row and its day: " + sentenceOne, sentenceOne.contains("مواصلات")
+                && sentenceOne.contains(Records.day(at)));
+        ok("two rows with the same name on different days read differently",
+                !sentenceOne.equals(sentenceTwo));
         ok("an amount of zero is refused", !RecordEdit.change(r, 0, "أكل").ok);
         ok("a negative amount is refused", !RecordEdit.change(r, -5, "أكل").ok);
         ok("a blank name is refused", !RecordEdit.change(r, 2500, "  ").ok);

@@ -593,6 +593,19 @@ public final class Records {
         return sb.append(arabic(rest)).toString();
     }
 
+    /**
+     * The day a record was saved, short, in his numerals: «١٤/١٢».
+     *
+     * It lives here rather than on a screen because a sentence he confirms has to be buildable without a screen
+     * around it - the confirmation for deleting a row names the day, and that sentence is tested on its own.
+     */
+    public static String day(long at) {
+        if (at <= 0) return "—";
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(at);
+        return arabic(c.get(java.util.Calendar.DAY_OF_MONTH)) + "/" + arabic(c.get(java.util.Calendar.MONTH) + 1);
+    }
+
     static String arabic(long n) {
         String s = String.valueOf(n);
         StringBuilder sb = new StringBuilder(s.length());
