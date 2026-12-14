@@ -1,0 +1,75 @@
+import ai.ingobia.voice.Assist;
+import ai.ingobia.voice.Command;
+import ai.ingobia.voice.CommandParser;
+import ai.ingobia.voice.IngobiaModel;
+import ai.ingobia.voice.IntentModel;
+import ai.ingobia.voice.IntentRoute;
+import ai.ingobia.voice.Strip;
+import ai.ingobia.voice.TrainedPath;
+import ai.ingobia.voice.Understanding;
+
+/**
+ * The strip: what is on it, and that every button on it does something.
+ *
+ * <p>A button that runs a sentence the app does not understand is worse than a button that is missing, because
+ * he presses it, hears nothing, and stops trusting the strip. So every item is put through the same path a
+ * spoken sentence takes, and an item that reaches nothing fails this test.
+ */
+public class StripTest {
+
+    static int bad = 0;
+
+    static void t(boolean c, String label) {
+        if (!c) bad++;
+        System.out.println((c ? "OK   " : "BAD  ") + label);
+    }
+
+    /** True when the app would do something with this sentence: a command, or the assistant's answer. */
+    static boolean does(String phrase, TrainedPath tr, IntentModel rules) {
+        Command c = CommandParser.parse(phrase);
+        if (c != null && c.type != Command.UNKNOWN) {
+            boolean freeText = c.type == Command.WA_STATUS || c.type == Command.WA_MESSAGE;
+            if (!freeText || (c.text != null && c.text.trim().length() > 0)) return true;
+        }
+        Understanding.Guess tg = tr.guess(phrase);
+        if (tg != null && tg.score >= Understanding.THRESHOLD
+                && !"ASK".equals(tg.intent) && !"CANNOT".equals(tg.intent)) return true;
+        IntentModel.Guess g = rules.classify(phrase, 1000L);
+        if (g.sure()) {
+            if (IntentRoute.from(g.intent, phrase) != null) return true;
+            Assist.Reply r = Assist.decide(g.intent, phrase, System.currentTimeMillis());
+            if (r != null && (r.at > 0 || r.needsConfirm() || r.say.length() > 0)) return true;
+        }
+        return false;
+    }
+
+    public static void main(String[] a) throws Exception {
+        TrainedPath tr = new TrainedPath(IngobiaModel.load("assets/model.bin"));
+        IntentModel rules = new IntentModel();
+        rules.seed(1000L);
+
+        t(Strip.ITEMS.length >= 4, "the strip has the commands he named and more: " + Strip.ITEMS.length);
+        for (int i = 0; i < Strip.ITEMS.length; i++) {
+            Strip.Item it = Strip.ITEMS[i];
+            t(it.label.length() > 0, "item " + i + " has a label he hears: «" + it.label + "»");
+            // a short sentence can be its own label («كلم محمود»); a long one may not be read back whole
+            t(it.label.length() <= it.phrase.length(), "the label is short enough to read: «" + it.label + "»");
+            t(does(it.phrase, tr, rules), "and pressing it does something: «" + it.phrase + "»");
+        }
+        // the four he named are on it, in his order
+        t(Strip.ITEMS[0].phrase.contains("فيسبوك"), "his first is the Facebook post");
+        t(Strip.ITEMS[1].phrase.contains("منبه"), "his second is the alarm");
+        t(Strip.ITEMS[2].phrase.contains("فكرني"), "his third is the reminder");
+
+        // the drag: inside the screen, never over the microphone, never off the top
+        t(Strip.place(-50, 2000, 200, 300) == 0, "dragged above the top, it stops at the top");
+        t(Strip.place(5000, 2000, 200, 300) == 1500, "dragged below, it stops above the microphone");
+        t(Strip.place(800, 2000, 200, 300) == 800, "in the middle it stays where he put it");
+        t(Strip.place(800, 150, 200, 300) == 0, "on a screen too short for it, it still stays on screen");
+        t(Strip.said().length() > 0 && Strip.said().contains(Strip.ITEMS[0].label),
+                "it says its own name and its first button when it appears");
+
+        System.out.println(bad == 0 ? "StripTest: all passed" : "StripTest: " + bad + " failed");
+        if (bad > 0) System.exit(1);
+    }
+}

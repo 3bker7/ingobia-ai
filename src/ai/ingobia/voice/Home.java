@@ -11,6 +11,7 @@ import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -166,6 +167,21 @@ public class Home extends Activity implements VoiceEngine.Listener {
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
 
     private View build() {
+        // the strip floats over the screen, so the screen is wrapped rather than rebuilt: nothing that was
+        // already laid out moves, and the strip can be dragged over it
+        FrameLayout wrap = new FrameLayout(this);
+        wrap.addView(screen(), new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        try {
+            StripView strip = new StripView(this);
+            wrap.addView(strip, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            strip.restore();
+        } catch (Throwable ignored) { }
+        return wrap;
+    }
+
+    private View screen() {
         ScrollView sc = new ScrollView(this);
         sc.setBackgroundColor(CREAM);
         sc.setFillViewport(true);

@@ -1,0 +1,141 @@
+package ai.ingobia.voice;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/**
+ * The draggable strip of his everyday commands, inside the app.
+ *
+ * <p>He asked for it on 14 December: «وغيرهم» in a strip he drags, inside the program and not a menu in the
+ * conversation list, with big targets and the label read out. What is on it, what each button says and where it
+ * may sit are decided in {@link Strip}; this is only the part that needs a screen.
+ *
+ * <p>One path: a tap sends the button's sentence to {@link ListeningService} with ACTION_SAID, which is the same
+ * method the recogniser hands its words to, so the strip cannot drift into a second way of running a command.
+ *
+ * <p>Dragging moves it up and down only, and it stops where {@link Strip#place} says, so it never sits over the
+ * microphone and never runs off the screen. The position is saved, so it comes back where he left it.
+ */
+public class StripView extends FrameLayout {
+
+    private final LinearLayout row;
+    private int stripH;
+
+    public StripView(Context c) {
+        super(c);
+        setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        stripH = dp(72);
+
+        HorizontalScrollView sc = new HorizontalScrollView(c);
+        sc.setHorizontalScrollBarEnabled(false);
+        row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        sc.addView(row, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        addView(sc, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, stripH));
+
+        for (int i = 0; i < Strip.ITEMS.length; i++) row.addView(button(Strip.ITEMS[i]));
+        setAlpha(0.96f);
+    }
+
+    private TextView button(final Strip.Item it) {
+        TextView b = new TextView(getContext());
+        b.setText(it.label);
+        b.setTextSize(17);
+        b.setTextColor(Color.WHITE);
+        b.setGravity(Gravity.CENTER);
+        b.setSingleLine(true);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xFF1F1D1A);
+        bg.setCornerRadius(dp(18));
+        b.setBackground(bg);
+        b.setPadding(dp(18), 0, dp(18), 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, stripH - dp(14));
+        lp.setMargins(dp(6), dp(7), dp(6), dp(7));
+        b.setLayoutParams(lp);
+        // a big target: the whole button is the target, and it is never smaller than the 48dp rule
+        b.setOnClickListener(new OnClickListener() {
+            public void onClick(View v) { run(it.phrase); }
+        });
+        return b;
+    }
+
+    /** The same door the recogniser's words go through: one command path, not two. */
+    private void run(String phrase) {
+        try {
+            Intent i = new Intent(getContext(), ListeningService.class);
+            i.setAction(ListeningService.ACTION_SAID);
+            i.putExtra(ListeningService.EXTRA_SAID, phrase);
+            getContext().startService(i);
+        } catch (Throwable ignored) { }
+    }
+
+    /** Where it sits now, in pixels from the top, clamped so it stays on the screen and off the microphone. */
+    public void place(int wantedY) {
+        int screenH = getResources().getDisplayMetrics().heightPixels;
+        int micH = dp(230);
+        int y = Strip.place(wantedY, screenH, stripH, micH);
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) getLayoutParams();
+        if (lp == null) lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, stripH);
+        lp.topMargin = y;
+        lp.gravity = Gravity.TOP;
+        setLayoutParams(lp);
+        prefs().edit().putInt(Strip.KEY_Y, y).putBoolean(Strip.KEY_SEEN, true).commit();
+    }
+
+    /** It comes back where he left it, and the first time it sits just above the microphone. */
+    public void restore() {
+        int screenH = getResources().getDisplayMetrics().heightPixels;
+        int saved = prefs().getInt(Strip.KEY_Y, -1);
+        place(saved < 0 ? Strip.place(screenH - dp(230) - stripH - dp(12), screenH, stripH, dp(230)) : saved);
+    }
+
+    private SharedPreferences prefs() {
+        return getContext().getSharedPreferences("ingobia", Context.MODE_PRIVATE);
+    }
+
+    private int dp(int v) {
+        return (int) (v * getResources().getDisplayMetrics().density);
+    }
+
+    /**
+     * The drag. Vertical only, and it starts wherever he touches the strip's own edge, so a tap on a button is
+     * still a tap and only a movement is a drag.
+     */
+    @Override public boolean onInterceptTouchEvent(MotionEvent e) {
+        return e.getAction() == MotionEvent.ACTION_MOVE;
+    }
+
+    private float downAt;
+    private int downY;
+
+    @Override public boolean onTouchEvent(MotionEvent e) {
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) getLayoutParams();
+        if (lp == null) return false;
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                downAt = e.getRawY();
+                downY = lp.topMargin;
+                return true;
+            case MotionEvent.ACTION_MOVE:
+                place(downY + (int) (e.getRawY() - downAt));
+                return true;
+            default:
+                return false;
+        }
+    }
+}
