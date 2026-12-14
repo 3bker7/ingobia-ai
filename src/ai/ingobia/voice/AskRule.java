@@ -83,6 +83,9 @@ public final class AskRule {
             {"نبه", "ALARM"}, {"نبهني", "ALARM"}, {"صحيني", "ALARM"}, {"صحيلي", "ALARM"},
             {"فكر", "REMIND"}, {"فكرني", "REMIND"}, {"ذكرني", "REMIND"},
             {"اكتب", "NOTE"}, {"سجل", "NOTE"}, {"اكتبلي", "NOTE"}, {"سجلها", "NOTE"}, {"سجللي", "NOTE"},
+            // «دوّن» is how he says "write it down", and it was not a verb the app knew: «دوّن عندك إني سددت القسط»
+            // reached SEND and would have sent a message about his money. Reported 14 December 23:22.
+            {"دوّن", "NOTE"}, {"دون", "NOTE"}, {"دوّنلي", "NOTE"}, {"دونلي", "NOTE"}, {"دوّنها", "NOTE"},
             {"احسب", "CALC"}, {"ضيف", "CALENDAR"}, {"ضيفلي", "CALENDAR"}, {"حط", "CALENDAR"},
             {"حطلي", "CALENDAR"}, {"زود", "VOLUME"}, {"نزل", "VOLUME"}, {"قفل", "VOLUME"}
         };

@@ -122,9 +122,9 @@ public class MangledTest {
      */
     static void clauseAndTell(IntentModel m) {
         IntentModel.Guess note = m.classify("دوّن عندك إني سددت القسط", 1000L);
-        ok("«دوّن عندك إني سددت القسط» is not a message (got " + note.intent + ")", !"SEND".equals(note.intent));
+        ok("«دوّن عندك إني سددت القسط» is a note, not a message (got " + note.intent + ")", "NOTE".equals(note.intent));
         IntentModel.Guess again = m.classify("دوّن عندك اني سددت القسط", 1000L);
-        ok("and the same with a plain alef is not a message (got " + again.intent + ")", !"SEND".equals(again.intent));
+        ok("and the same with a plain alef is a note too (got " + again.intent + ")", "NOTE".equals(again.intent));
         IntentModel.Guess stillSend = m.classify("قول لمحمود إني جاي", 1000L);
         ok("the verb before the clause still sends (got " + stillSend.intent + ")", "SEND".equals(stillSend.intent));
         IntentModel.Guess english = m.classify("tell Mahmoud I am coming", 1000L);

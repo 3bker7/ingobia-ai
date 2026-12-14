@@ -69,7 +69,8 @@ public final class Assist {
     /** «اكتب ملاحظة اشتري فاكهة» → «اشتري فاكهة»: the words after the verb. */
     static String stripVerb(String said) {
         String s = said.trim();
-        String[] verbs = {"اكتب ملاحظة", "سجل ملاحظة", "اكتب عندك ملاحظة", "اكتب", "سجل", "ملاحظة"};
+        String[] verbs = {"اكتب ملاحظة", "سجل ملاحظة", "اكتب عندك ملاحظة", "دوّن عندك", "دون عندك", "دوّن ملاحظة",
+                "دوّن", "دون", "اكتب عندك", "سجل عندك", "اكتب", "سجل", "ملاحظة"};
         for (int i = 0; i < verbs.length; i++) {
             if (s.startsWith(verbs[i])) {
                 String rest = s.substring(verbs[i].length()).trim();

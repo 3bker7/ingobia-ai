@@ -74,7 +74,10 @@ public final class IntentModel {
             {"ALARM", "نبهني ٧ الصبح|صحيلي بكرة|المنبه"},
             {"TIMER", "مؤقت ١٠ دقايق|عد تنازلي|مؤقت"},
             {"REMIND", "فكرني بعد ساعة|فكرني بكرة بـ"},
-            {"NOTE", "اكتب ملاحظة|سجل ملاحظة|اقرا ملاحظاتي"},
+            // «دوّن» is his own word for writing something down, and the model had no example of it: the sentence
+            // «دوّن عندك إني سددت القسط» fell to SEND because «إني» was the only word it recognised. Reported
+            // 14 December 23:22.
+            {"NOTE", "اكتب ملاحظة|سجل ملاحظة|اقرا ملاحظاتي|دوّن عندك|دون عندك|دوّن ملاحظة"},
             {"CALENDAR", "ضيف موعد|موعد بكرة ٥ العصر|التقويم"},
             {"VOLUME", "علي الصوت|وطي الصوت|اسكت"}
     };
@@ -126,7 +129,7 @@ public final class IntentModel {
     static final String[][] EVERYDAY = {
             {"OPEN", "الرسايل|الكاميرا|الانستجرام|يوتيوب|فيسبوك|التليفون|الاعدادات"},
             {"TORCH", "النور|الكشاف|الفلاش|شغل النور|طفي النور"},
-            {"NOTE", "ملاحظة|ملاحظاتي|اكتب"},
+            {"NOTE", "ملاحظة|ملاحظاتي|اكتب|دوّن|دون"},
             {"REMIND", "فكرني|ذكرني|فكرني بكرة|فكرني بعدين|ابقا فكرني|ابقى فكرني|خليك فاكر|مهمه|مهمة"},
             // the polite imperative he actually says: «تقدر تصحيني ٧ الصبح» was refused because only
             // «صحيلي» was taught (plan row 64). The form after normalisation is its own word.
