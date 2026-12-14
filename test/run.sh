@@ -239,6 +239,7 @@ run MistakeTest 24
 run MeasureWiringTest 12
 run LiveGateTest 10
 run TrailKeepTest 8
+run SafeLogTest 12
 run HisCorrectTest 2
 run PronounTest 2
 run HisMessagesTest 2

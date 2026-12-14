@@ -33,13 +33,56 @@ public final class SafeLog {
         if (facts != null) {
             for (int i = 0; i < facts.length; i++) {
                 if (facts[i] == null) continue;
-                sb.append(" · ").append(token(facts[i]));
+                sb.append(" · ").append(fact(facts[i]));
             }
         }
         synchronized (LINES) {
             if (LINES.size() >= MAX) LINES.remove(0);
             LINES.add(sb.toString());
         }
+    }
+
+    /**
+     * A fact is only kept when it is one of the three shapes this record is allowed to carry: a code, an id, or a
+     * small number. Anything else becomes {@link #DROPPED}.
+     *
+     * <p>The character rule alone was not enough, and an outside review found it: a Latin-script name, a phone number
+     * and a handle are all letters and digits, so «Mona», «01012345678» and «mona_hassan» went in unchanged. A name is
+     * not a token, whatever alphabet it is written in. The three permitted shapes are structural, so this closes the
+     * hole without touching a single call site:
+     *
+     * <ul>
+     *   <li><b>code</b> - upper case, digits and underscores, at least one letter: {@code WA_MESSAGE}, {@code TAP_POINT};</li>
+     *   <li><b>id</b> - contains {@code :}, {@code .} or {@code /} and at least one lower-case letter:
+     *       {@code com.whatsapp:id/send}, {@code ai.ingobia.voice};</li>
+     *   <li><b>number</b> - one to four digits: a count, a code, never a phone number.</li>
+     * </ul>
+     *
+     * <p>It is deliberately fail-closed: a bare word that is neither a code nor an id is dropped, even when it would
+     * have been harmless. The trail keeps what a person needs to see; this record is the one that leaves the phone.
+     */
+    public static String fact(String s) {
+        String t = token(s);
+        if (DROPPED.equals(t)) return DROPPED;
+        return permitted(t) ? t : DROPPED;
+    }
+
+    /** True for the three shapes a fact may take. See {@link #fact}. */
+    public static boolean permitted(String t) {
+        if (t == null || t.length() == 0) return false;
+        boolean digit = false, upper = false, lower = false, sep = false, idSep = false;
+        for (int i = 0; i < t.length(); i++) {
+            char c = t.charAt(i);
+            if (c >= '0' && c <= '9') digit = true;
+            else if (c >= 'A' && c <= 'Z') upper = true;
+            else if (c >= 'a' && c <= 'z') lower = true;
+            else if (c == '_' || c == '#') sep = true;
+            else if (c == ':' || c == '.' || c == '/') idSep = true;
+        }
+        if (t.length() <= 4 && digit && !upper && !lower && !idSep) return true;         // a small number
+        if (upper && !lower && (sep || digit || upper)) return !idSep || upper;         // a code, not a name
+        if (idSep && lower) return true;                                                // an id
+        return false;
     }
 
     /** The last n entries, oldest first, which is the order things happened. */

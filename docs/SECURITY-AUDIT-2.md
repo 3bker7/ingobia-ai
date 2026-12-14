@@ -84,6 +84,22 @@ enough to be a phone number into «رقم»; codes and view ids stay, because th
 GAP in the test rather than asserted as correct. The precise fix is to mask against the names he actually has, which
 needs the name book and a context, and it is its own step.
 
+## SEC2-10 — second fix in, measured: what SafeLog keeps
+
+`SafeLog.add` now sends every fact through `SafeLog.fact`, which keeps only three shapes: an upper-case code
+(`WA_MESSAGE`), an id containing `:` `.` or `/` with a lower-case letter, and a number of one to four digits. Anything
+else becomes `?`. That closes the review's finding without touching one of the 90 call sites: a Latin name, a phone
+number and a handle are none of those shapes, so they are dropped, while the codes and counts the record exists for
+still come through. `test/SafeLogTest` feeds `Mona`, `01012345678`, `mona_hassan` and Arabic, then a code, an id, a
+package and a count, and then reads a whole entry back.
+
+It is deliberately fail-closed: a bare word that is neither a code nor an id is dropped even when it was harmless, and
+a view id written with a slash is still refused by the character rule, which it always was.
+
+**The eventual shape, not current work:** a closed enum of codes with typed facts, which would make the class
+docstring true by construction. It is 90 call sites and 34 codes, so it lands on its own, measured, and not behind a
+privacy fix.
+
 ## SEC2-8 — what it confirmed is already right
 
 `ExportProvider` opens files `MODE_READ_ONLY` only, and `insert`, `delete` and `update` are no-ops.

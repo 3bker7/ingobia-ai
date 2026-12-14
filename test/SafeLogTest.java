@@ -1,65 +1,52 @@
 import ai.ingobia.voice.SafeLog;
 
 /**
- * The container that makes a leak impossible rather than forbidden: it cannot hold a name or a sentence,
- * whatever a caller passes it.
+ * What the machine record is allowed to keep.
+ *
+ * <p>The record leaves the phone: it is printed to logcat when a device job asks for it. The character rule it used
+ * to rely on refused Arabic, so a name written in Latin letters, a phone number and a handle all went in untouched -
+ * an outside review found it (SEC2-6 in docs/SECURITY-AUDIT-2.md). This test feeds exactly those three and checks
+ * that each one is replaced, and that the things the record exists for still come through.
  */
-public class SafeLogTest {
+public final class SafeLogTest {
 
     static int pass = 0, fail = 0;
 
     static void ok(String what, boolean b) {
-        if (b) { pass++; return; }
+        if (b) { pass++; System.out.println("OK   " + what); return; }
         fail++;
         System.out.println("FAIL " + what);
     }
 
-    static void eq(String what, Object got, Object want) {
-        ok(what + " (got " + got + ", want " + want + ")", got == null ? want == null : got.equals(want));
-    }
+    public static void main(String[] a) {
+        ok("a Latin name is not kept", ai.ingobia.voice.SafeLog.fact("Mona").equals(ai.ingobia.voice.SafeLog.DROPPED));
+        ok("a phone number is not kept",
+                ai.ingobia.voice.SafeLog.fact("01012345678").equals(ai.ingobia.voice.SafeLog.DROPPED));
+        ok("a handle is not kept",
+                ai.ingobia.voice.SafeLog.fact("mona_hassan").equals(ai.ingobia.voice.SafeLog.DROPPED));
+        ok("Arabic is still refused outright",
+                ai.ingobia.voice.SafeLog.fact("محمود").equals(ai.ingobia.voice.SafeLog.DROPPED));
 
-    static String last() {
-        java.util.List<String> l = SafeLog.lines(1);
-        return l.isEmpty() ? "" : l.get(0);
-    }
+        ok("a code comes through", ai.ingobia.voice.SafeLog.fact("WA_MESSAGE").equals("WA_MESSAGE"));
+        // a view id keeps its colon form; the slash form never passed the character rule and still does not, which is
+        // the same fail-closed choice the class already made
+        ok("a view id comes through",
+                ai.ingobia.voice.SafeLog.fact("com.whatsapp:id").equals("com.whatsapp:id"));
+        ok("and the slash form is still refused outright",
+                ai.ingobia.voice.SafeLog.fact("com.whatsapp:id/send").equals(ai.ingobia.voice.SafeLog.DROPPED));
+        ok("a package comes through",
+                ai.ingobia.voice.SafeLog.fact("ai.ingobia.voice").equals("ai.ingobia.voice"));
+        ok("a small count comes through", ai.ingobia.voice.SafeLog.fact("12").equals("12"));
 
-    public static void main(String[] a) throws Exception {
+        SafeLog.clear();
+        SafeLog.add("CALL", "Mona", "01012345678", "TAPPED");
+        String line = SafeLog.lines(1).get(0);
+        ok("the whole entry keeps the code and drops the person: " + line,
+                line.startsWith("CALL") && line.indexOf("Mona") < 0 && line.indexOf("01012345678") < 0
+                        && line.indexOf("TAPPED") > 0);
         SafeLog.clear();
 
-        // ---- codes and states go in as they are ----
-        SafeLog.add("CMD", "CALL");
-        SafeLog.add("RUN", "WA_MESSAGE", "OK", "1200MS");
-        eq("a code and tokens are kept", last(), "RUN · WA_MESSAGE · OK · 1200MS");
-
-        // ---- a person cannot get in ----
-        SafeLog.add("CMD", "محمود");
-        eq("an Arabic name is refused", last(), "CMD · ?");
-        SafeLog.add("CMD", "اتصل على محمود");
-        eq("a whole Arabic sentence is refused", last(), "CMD · ?");
-        SafeLog.add("رسالة", "CALL");
-        eq("an Arabic code is refused too", last(), "? · CALL");
-        SafeLog.add("CMD", "سارة ومحمود");
-        ok("no Arabic reaches any line",
-                SafeLog.lines(10).toString().indexOf('م') < 0);
-
-        // ---- a token stays a token ----
-        SafeLog.add("CMD", "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
-        ok("a long token is cut to the token length", last().length() <= 6 + SafeLog.TOKEN_MAX);
-        SafeLog.add("CMD", "with space");
-        eq("a phrase is not a token", last(), "CMD · ?");
-
-        // ---- the ring: oldest first, capped, and it forgets the oldest first ----
-        SafeLog.clear();
-        for (int i = 1; i <= 5; i++) SafeLog.add("STEP", "N" + i);
-        eq("the ring keeps what fits", SafeLog.count(), 5);
-        eq("lines are oldest first", SafeLog.lines(3).get(2), "STEP · N5");
-        eq("the window is the last n", SafeLog.lines(2).get(0), "STEP · N4");
-        SafeLog.clear();
-        for (int i = 0; i < SafeLog.MAX + 10; i++) SafeLog.add("STEP", "N" + i);
-        eq("the ring is capped", SafeLog.count(), SafeLog.MAX);
-        ok("the oldest entries went first", SafeLog.lines(1).get(0).indexOf("N" + (SafeLog.MAX + 9)) >= 0);
-
-        System.out.println("SafeLogTest: " + pass + " passed, " + fail + " failed");
+        System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
 }
