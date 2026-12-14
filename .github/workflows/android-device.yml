@@ -97,6 +97,22 @@ jobs:
             adb shell am start -n ai.ingobia.voice/.Home
             sleep 8
             adb exec-out screencap -p > 01-home.png
+            # the strip: where it sits when the screen opens, then dragged to the top, then dragged back down.
+            # one physical line per command, no shell operators, for the reason above.
+            adb shell input swipe 360 1010 360 400 600
+            sleep 3
+            adb exec-out screencap -p > 05-strip-up.png
+            adb shell input swipe 360 400 360 1450 600
+            sleep 3
+            adb exec-out screencap -p > 06-strip-down.png
+            adb shell uiautomator dump /sdcard/strip.xml > /dev/null 2>&1 || true
+            adb shell cat /sdcard/strip.xml > strip-ui.xml 2>/dev/null || true
+            # a screen with a keyboard, to see whether the strip follows the app or stays where it was
+            adb shell am start -n ai.ingobia.voice/.RecordEditScreen
+            sleep 6
+            adb shell input tap 360 500
+            sleep 4
+            adb exec-out screencap -p > 07-keyboard.png
             # why the app is or is not on screen, captured here so a crash is explained instead of only seen
             adb logcat -d > logcat-launch.txt
             echo '--- a crash, if there is one ---'
