@@ -141,7 +141,14 @@ public class UnderstandingTest {
         }
         if (intent == null || intent.length() == 0) return ai.ingobia.voice.Needs.ask(said).length() > 0 ? "ASK" : "SILENT";
         if (Split.secondClause(said)) return ai.ingobia.voice.Needs.ask(said).length() > 0 ? "ASK" : "SILENT";
-        if (IntentRoute.from(intent, heard) != null) return intent;
+        // the app does not act on the model's intent name: it turns it into a Command first, and the command is
+        // what carries the answer. «طفي الفلاش» is TORCH_OFF, not TORCH - the on/off lives in the command's
+        // target, and reading the raw intent name made three right answers look wrong. The ruler was the defect.
+        Command routed = IntentRoute.from(intent, heard);
+        if (routed != null) {
+            String mapped = parserIntent(routed);
+            return mapped.length() > 0 ? mapped : intent;
+        }
         Assist.Reply r = Assist.decide(intent, heard, System.currentTimeMillis());
         if (r == null) return "ASK";
         boolean acts = r.at > 0 || r.needsConfirm()
@@ -217,6 +224,11 @@ public class UnderstandingTest {
                 System.out.println("AMBIGUOUS ACTED ON: «" + said + "» -> " + what);
             }
             if ("compose".equals(kind) && !what.equals(want) && !"ASK".equals(what)) wrongOnCompose++;
+            // every wrong row, named, with the answer it should have given: a count says how many, this says which
+            if (!"ASK".equals(what) && !"SILENT".equals(what) && !what.equals(want)) {
+                System.out.println("WRONG: «" + said + "» wanted " + want + ", did " + what
+                        + (isSeen ? "   [seen in training]" : "   [never seen]"));
+            }
         }
 
         System.out.println("UNDERSTANDING SET: " + rows.size() + " sentences he would say, from " + FILE);

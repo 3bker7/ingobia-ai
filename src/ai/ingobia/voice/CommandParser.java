@@ -23,7 +23,11 @@ public final class CommandParser {
 
     private static final String[] CALL_WORDS = {"اتصل", "اتصلي", "اتصال", "كلم", "كلمي", "رن", "رني", "كلمه", "اتصلو", "رنو",
             "call", "dial", "ring", "phone"};
-    private static final String[] OPEN_WORDS = {"افتح", "فتح", "شغل", "شغلي", "open", "launch", "start", "run"};
+    // «شغللي» is how he asks for something to be played or opened, and it was not a verb at all: the sentence
+    // fell through to the model, which read it as a search and went looking for «القرآن» inside an app instead
+    // of opening it.
+    private static final String[] OPEN_WORDS = {"افتح", "فتح", "شغل", "شغلي", "شغللي", "شغللى",
+            "open", "launch", "start", "run"};
     private static final String[] CONNECTORS = {"علي", "لي", "ل", "ب", "با", "مع", "ع", "في", "الي", "رقم", "لو", "بالرقم", "الرقم", "للرقم",
             "to", "the", "a", "an", "on", "for", "please"};
     private static final String[] STATUS_WORDS = {"حاله", "حالتي", "ستوري", "ستاتس", "ستاتوس", "ستات", "status", "story"};
@@ -293,6 +297,10 @@ public final class CommandParser {
         // «شغل النور» is the torch, not an app called النور: the same shape as «يوتيوب» alone, from the other side.
         // The capability is what the executor acts on, and it is what the intent path would have said anyway.
         String cap = Utilities.capability(name);
+        // «شغل الكشاف لما أخرج» names the torch and then adds a condition the app cannot do. The capability
+        // wins over the whole sentence, because the alternative was opening an app called «الكشاف لما أخرج»
+        // which does not exist: a dead press instead of the torch.
+        if (cap.length() == 0) cap = Utilities.capabilityPrefix(name);
         c.target = cap.length() > 0 ? cap : name;
     }
 

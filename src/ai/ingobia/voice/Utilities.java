@@ -68,6 +68,32 @@ public final class Utilities {
         return false;
     }
 
+    /**
+     * The capability the words start with, or empty.
+     *
+     * «شغل الكشاف لما أخرج» is the torch plus a condition the app cannot keep. Exact matching said no and the
+     * sentence became an app called «الكشاف لما أخرج», which is a press that opens nothing.
+     */
+    public static String capabilityPrefix(String said) {
+        if (said == null) return "";
+        String n = Normalize.of(said);
+        if (n.length() == 0) return "";
+        String best = "";
+        int bestLen = 0;
+        for (int i = 0; i < TABLE.length; i++) {
+            String[] phrases = TABLE[i][1].split("\\|");
+            for (int k = 0; k < phrases.length; k++) {
+                String p = Normalize.of(phrases[k]);
+                if (p.length() <= bestLen) continue;
+                if (!n.startsWith(p)) continue;
+                if (n.length() > p.length() && n.charAt(p.length()) != ' ') continue;
+                best = TABLE[i][0];
+                bestLen = p.length();
+            }
+        }
+        return best;
+    }
+
     public static String capability(String said) {
         String w = NameSlot.norm(said);
         if (w.length() == 0) return "";
