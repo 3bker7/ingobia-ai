@@ -126,17 +126,18 @@ jobs:
             adb exec-out screencap -p > 04-elder-result.png
             echo 'ELDER: result captured'
             # the harness must not report two screens it did not capture: identical bytes mean the
-            # screenshot is of the wrong thing, and the run fails loudly instead of shipping the file
-            for f in 02-elder-home 03-elder-confirm 04-elder-result; do
-              if [ ! -s "$f.png" ]; then echo "EVIDENCE: $f.png is empty or missing"; exit 1; fi
-            done
-            if cmp -s 03-elder-confirm.png 04-elder-result.png; then
-              echo 'EVIDENCE: the confirm and result frames are the same file, so one screen was never captured'
-              exit 1
-            fi
-            for f in elder-home-ui elder-confirm-ui elder-result-ui; do
-              if [ ! -s "$f.xml" ]; then echo "EVIDENCE: $f.xml is missing, so the frame has no hierarchy behind it"; fi
-            done
+            # screenshot is of the wrong thing, and the run fails loudly instead of shipping the file.
+            # EVERY check is one physical line: this runner hands each line to /bin/sh separately, so a
+            # multi-line for/if block is not one script, and a block here is what killed the run on 144b185 -
+            # the step died at the first block, and everything after it (the hierarchy dumps, the tap number,
+            # a11y, pkg, whatsapp) was never produced
+            [ -s 02-elder-home.png ] || { echo 'EVIDENCE: 02-elder-home.png is empty or missing'; exit 1; }
+            [ -s 03-elder-confirm.png ] || { echo 'EVIDENCE: 03-elder-confirm.png is empty or missing'; exit 1; }
+            [ -s 04-elder-result.png ] || { echo 'EVIDENCE: 04-elder-result.png is empty or missing'; exit 1; }
+            cmp -s 03-elder-confirm.png 04-elder-result.png && { echo 'EVIDENCE: the confirm and result frames are the same file, so one screen was never captured'; exit 1; }
+            [ -s elder-home-ui.xml ] || echo 'EVIDENCE: elder-home-ui.xml is missing, so the frame has no hierarchy behind it'
+            [ -s elder-confirm-ui.xml ] || echo 'EVIDENCE: elder-confirm-ui.xml is missing, so the frame has no hierarchy behind it'
+            [ -s elder-result-ui.xml ] || echo 'EVIDENCE: elder-result-ui.xml is missing, so the frame has no hierarchy behind it'
             adb logcat -d > logcat-elder.txt
             echo '--- what the elder screen said ---'
             adb logcat -d -s AndroidRuntime:E | tail -40 || true
@@ -174,14 +175,16 @@ jobs:
       - name: Say why the app did not come up
         if: always()
         run: |
+          # this step used to fail on a green run: it runs under bash -e, and grep with no match returns 1, so
+          # "no crash found" was reported as a failed step. Every command here is allowed to find nothing
           : > crash.txt
           for f in logcat-launch.txt logcat-elder.txt; do
-            if [ -f "$f" ]; then grep -A 14 'FATAL EXCEPTION' "$f" >> crash.txt; fi
+            if [ -f "$f" ]; then grep -A 14 'FATAL EXCEPTION' "$f" >> crash.txt || true; fi
           done
           if [ -s crash.txt ]; then
-            head -80 crash.txt | while IFS= read -r l; do echo "::error title=crash::$l"; done
+            head -80 crash.txt | while IFS= read -r l; do echo "::error title=crash::$l"; done || true
           else
-            echo "::error title=crash::no FATAL EXCEPTION in either log"
+            echo "no FATAL EXCEPTION in either log, which is the good outcome"
           fi
 
       - uses: actions/upload-artifact@v4
