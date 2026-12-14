@@ -1116,13 +1116,30 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         return true;
     }
 
+
+    /**
+     * It heard him and understood nothing. The screen shows the fallback line and the voice asks the one thing
+     * that is missing: silence is the worst answer this app can give, because a man cannot tell it apart from a
+     * dead app, while a question costs him one word and tells him it is alive.
+     */
+    private void notUnderstood(String said, String fallback) {
+        String q = Needs.ask(said);
+        setNote(fallback == null || fallback.length() == 0 ? q : fallback + " · " + q);
+        Notice.result(q);
+        Speak.say(this, q);
+        SafeLog.add("ASK", Needs.specific(q) ? "SPECIFIC" : "GENERIC");
+        Trail.add(this, "مفهمتش — سألته: " + q);
+        busy = false;
+        scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+    }
+
     private void tryRoute(final String said, final String fallback) {
         if (tryLookup(said)) return;
         final WhatsAppStatusService svc = WhatsAppStatusService.instance();
-        if (svc == null) { setNote(fallback); scheduleRetry(600); return; }
+        if (svc == null) { notUnderstood(said, fallback); return; }
         String pkg = WhatsAppStatusService.lastFrontPkg();
         Skel now = SkelBuild.of(svc.root(), svc.screenWidth(), svc.screenHeight());
-        if (pkg == null || pkg.length() == 0 || now.empty()) { setNote(fallback); scheduleRetry(600); return; }
+        if (pkg == null || pkg.length() == 0 || now.empty()) { notUnderstood(said, fallback); return; }
         Trail.add(this, "مفيش مسار محلي — بسأل السحابة تخطط «" + pkg + "»");
         RouteAsk.ask(this, said, said, pkg, now, new RouteAsk.Back() {
             public void planned(final RoutePlan plan) {

@@ -115,8 +115,8 @@ public class UnderstandingTest {
                     && (local.target == null || local.target.trim().length() == 0)) return "ASK";
             return parserIntent(local);
         }
-        if (Split.compound(said)) { heardOut[0] = said; return "SILENT"; }
-        if (MoneyGuard.is(said)) { heardOut[0] = said; return "SILENT"; }
+        if (Split.compound(said)) { heardOut[0] = said; return "ASK"; }
+        if (MoneyGuard.is(said)) { heardOut[0] = said; return "ASK"; }
         if (cor != null) {
             String fixed = cor.correct(said);
             if (fixed != null && fixed.length() > 0) heard = fixed;
@@ -134,8 +134,8 @@ public class UnderstandingTest {
             IntentModel.Guess g = rules.classify(target, 1000L);
             if (g.sure()) intent = g.intent;
         }
-        if (intent == null || intent.length() == 0) return "SILENT";
-        if (Split.secondClause(said)) return "SILENT";
+        if (intent == null || intent.length() == 0) return ai.ingobia.voice.Needs.ask(said).length() > 0 ? "ASK" : "SILENT";
+        if (Split.secondClause(said)) return ai.ingobia.voice.Needs.ask(said).length() > 0 ? "ASK" : "SILENT";
         if (IntentRoute.from(intent, heard) != null) return intent;
         Assist.Reply r = Assist.decide(intent, heard, System.currentTimeMillis());
         if (r == null) return "ASK";
@@ -238,8 +238,11 @@ public class UnderstandingTest {
 
         // the two hard rules: a sentence with no object is asked about, and two requests in one breath are not
         // acted on as one. These fail the suite; the scores above never do.
-        boolean hard = wrongOnAmbiguous == 0;
-        System.out.println(hard ? "UnderstandingTest: the hard rules hold" : "UnderstandingTest: FAILED the hard rules");
+        int silentTotal = allSeen.silent + allNew.silent;
+        System.out.println("sentences it heard and answered with nothing at all: " + silentTotal);
+        boolean hard = wrongOnAmbiguous == 0 && silentTotal == 0;
+        System.out.println(hard ? "UnderstandingTest: the hard rules hold (asked about every one it did not understand, acted on none of the ambiguous)"
+                : "UnderstandingTest: FAILED the hard rules");
         if (!hard) System.exit(1);
     }
 }
