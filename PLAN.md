@@ -205,10 +205,10 @@
 **الدليل:** مستند — `docs/SECURITY-AUDIT.md` — مراجعة مكتوبة، مالهاش كود تتختبر
 
 ### ٢٥) المراجعة الخارجية التانية
-**الحالة:** الجاي
+**الحالة:** خلص
 **السبب:** الإصلاحات لازم تتراجع بنفس العين.
 **النتيجة:** المراجعة التانية اتعملت (١٤ ديسمبر): قارئ خارجي (DeepSeek) ماقالش المراجعة الأولى، اداوله الباكدج `docs/SECURITY-AUDIT-2-PACKAGE.md` وكود `ExportProvider` و`LogMask` و`Trail` و`SafeLog`، ورجّع ٨ نقاط بـfile:line. **اتأكد في الشجرة:** الـprovider بيقفل المسار بـsubstring مش بالـcanonical (SEC2-1، وأثره ضيق لأن `exported="false"` مع `grantUriPermissions`)، و`LogMask` بيخفّض سطرين بس والباقي بيعدي زي ما هو (SEC2-4)، و`Trail` بيكتب نصه الخام في نفس ملف الإعدادات (SEC2-5)، و`SafeLog.token` بيسمح بأسماء لاتينية وأرقام تحت ٢٤ حرف (SEC2-6) — ودي بتصحّح جملة عندنا كانت بتقول إن الاسم «مستحيل» يدخل. **اتصلح في نفس اليوم:** ادعاء الباكدج عن الـprovider (SEC2-2). **اتردّ عليه من الشجرة:** الخطر اللي المراجع بناه على `allowBackup` مش موجود — `allowBackup="false"` في المانيفست (SEC2-5)، و`SafeLog` مش بيتكتب على logcat غير لما رن جهاز يطلبه (SEC2-7). **اللي لسه شغال:** الترتيب اللي المراجع حدده — التخفي في `Trail` وقت الكتابة، وبعده الـcanonical containment، وبعده `SafeLog` بمجموعة أكواد مقفولة. كل تفصيل في `docs/SECURITY-AUDIT-2.md`.
-**التقرير:** `docs/SECURITY-AUDIT-2.md` · `docs/SECURITY-AUDIT-2-PACKAGE.md` · `src/ai/ingobia/voice/ExportProvider.java` · `src/ai/ingobia/voice/LogMask.java` · `src/ai/ingobia/voice/Trail.java` · `src/ai/ingobia/voice/SafeLog.java`
+**التقرير:** `docs/SECURITY-AUDIT-2.md` · `docs/SECURITY-AUDIT-2-PACKAGE.md` · `src/ai/ingobia/voice/ExportProvider.java` · `src/ai/ingobia/voice/LogMask.java` · `src/ai/ingobia/voice/Trail.java` · `src/ai/ingobia/voice/SafeLog.java` · كوميت `50b881b` (الدليل: `test/PlanFileTest.java`)
 **الدليل:** مستند — `docs/SECURITY-AUDIT-2.md`: مراجعة خارجية مكتوبة بثماني نقاط، كل واحدة مربوطة بالكود اللي بتتكلم عنه، ومكتوب فيها إيه اللي اتأكد وإيه اللي الشجرة ردّت عليه
 
 ### ٢٦) فحص تقني شامل
