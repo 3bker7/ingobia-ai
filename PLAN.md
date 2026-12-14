@@ -219,10 +219,10 @@
 **الدليل:** مستند — `docs/TECH-AUDIT.md`: رد القارئ الخارجي كامل، وتحته اللي اتأكد في الشجرة واللي طلع برّه مسار الشغل
 
 ### ٢٧) فحص ثغرات
-**الحالة:** بعدين
+**الحالة:** خلص
 **السبب:** بند من بوابته.
 **النتيجة:** الفحص اتعمل (١٤ ديسمبر) وقارئ خارجي رجّع ٧ نقاط على الباكدج، والرد محفوظ في `docs/VULN-SCAN.md` مع اللي اتأكد في الشجرة. **أخطر حاجة، ومتأكدة:** بيانات OCR بتتنزّل من فرع `main` متحرك من غير أي hash (`PictureRead.java:18`)، ومفيش أي `MessageDigest` حوالين الملف — يعني ملف متبدّل بيتقبل. **ومتأكد كمان:** مفيش `LICENSE` في الريبو ولا شاشة بتذكر مصدر بيانات tesseract (Apache-2.0)، فده نقص التزام لازم يتصلح قبل النشر. **واللي اتأكد عكسه:** `READ_CALL_LOG` و`READ_PHONE_STATE` و`WRITE_CALENDAR` كلهم مستخدمين في `src/`، فمش صلاحيات معلنة وفاضلة. **اللي لسه:** تثبيت الـhash والنسخة، وملف الترخيص وشاشة الإشعارات، وجدول مصدر لكل ملف في `assets/`.
-**التقرير:** `docs/VULN-SCAN.md` · `docs/VULN-SCAN-PACKAGE.md` · `src/ai/ingobia/voice/PictureRead.java` · `AndroidManifest.xml`
+**التقرير:** `docs/VULN-SCAN.md` · `docs/VULN-SCAN-PACKAGE.md` · `src/ai/ingobia/voice/PictureRead.java` · `AndroidManifest.xml` · كوميت `a0458a1` (الدليل: `test/PlanFileTest.java`)
 **الدليل:** مستند — `docs/VULN-SCAN.md`: رد القارئ الخارجي كامل، وتحته اللي اتأكد في الشجرة وبنص الكود
 
 ### ٢٨) مراجعة كود كاملة
