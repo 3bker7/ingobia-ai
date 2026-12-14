@@ -132,6 +132,10 @@ public final class Browser {
             catch (Throwable ignored) { }
             if (before.pkg != null && before.pkg.length() > 0) pkg = before.pkg;
             Browsing.Turn t = look(before, goal, pkg, store);
+            if (t.stemA.length() > 0) {
+                try { android.util.Log.i("INGOBIA_BROWSE", "stem match: " + t.stemA + " ~ " + t.stemB); }
+                catch (Throwable ignored) { }
+            }
             if (!t.step.go || t.step.step == null) { stopped = t.step.said; break; }
             String label = t.step.step.plan.element;
             Screen.Node target = find(before, label);

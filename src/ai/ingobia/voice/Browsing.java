@@ -74,10 +74,7 @@ public final class Browsing {
                 String st = Links.stem(w);
                 if (st.length() >= 3 && have.contains(st)) { stemA = w; stemB = st; break; }
             }
-            if (stemA.length() > 0) {
-                try { android.util.Log.i("INGOBIA_BROWSE", "stem match: «" + stemA + "» ~ «" + stemB + "»"); }
-                catch (Throwable ignored) { }
-            }
+            // the words travel on the Turn for the caller to log: this class is pure and has no device to log to
         }
         return new Turn(out, learned, out.said, byWords, stemA, stemB);
     }
