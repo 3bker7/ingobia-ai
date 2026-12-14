@@ -14,7 +14,7 @@ package ai.ingobia.voice;
 public final class Protect {
 
     /** Words that turn a command over: مش، ما، لا، بدون، بلاش، مفيش، غير. */
-    static final String[] NEGATIONS = {"مش", "ما", "لا", "مفيش", "بلاش", "بدون", "غير", "مش", "لأ"};
+    static final String[] NEGATIONS = {"مش", "ما", "لا", "مفيش", "بلاش", "بدون", "غير", "لأ"};
 
     /** What a recipient or destination is introduced by: ل، إلى، على، في، عند. */
     static final String[] TO_TRIGGERS = {"ل", "الى", "إلى", "على", "علي", "في", "عند", "لـ"};

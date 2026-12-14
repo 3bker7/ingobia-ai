@@ -213,13 +213,53 @@ docs/NEGATIVE-RESULTS.md and docs/EXTERNAL-COMPARE-2026-12-14.md
 
 test/MistakeTest.java and test/HisCorrectTest.java
 
-New
+---
 
+# Round two: the files were sent
 
+Round one ended with a list of files the reviewer said it needed. All seven were sent on 14 December 2026, in four messages, as plain text with the path above each file:
 
+1. `src/ai/ingobia/voice/TextEngine.java`, the whole pipeline. The first paste was cut at line 498 of the reviewer's copy, so the rest of the file was sent as a second message (the reviewer named the cut itself: "the provided snippet of TextEngine.java ends mid-comment on editOne").
+2. `Normalize.java`, `Repair.java`, `Split.java`.
+3. `Protect.java`, `Untrusted.java`, `test/HisCorrectTest.java`.
 
-Auto
+Every claim below was checked against the tree before it was written here. The line numbers in the reviewer's answers are its own and are wrong in the tail of `TextEngine.java` (it cited `deletes`/`editOne` at 569-596 and said the file ends at 597; the file is 639 lines and those methods are at 613 and 620). Its descriptions of the code match, so the reading was real; the citations are re-derived here from the tree.
 
-Gemini is AI and can make mistakes.
+## The three questions, answered
 
-Upgrade
+**How does the corrector separate what it must not touch from what it may repair, and in what order does it try?** `TextEngine.correct` normalises each token, rejoins a name the recogniser split in two when the join is a device word (lines 216-231), then walks one order for every token: an opaque token (normalisation turned it into more than one word, e.g. `19:54` -> `19 54`) is carried through untouched; `device.match` replaces device words; a lexicon word that is not on the untrusted list is left alone (`count(t) > 0 && !Untrusted.has(t)`, line 224); an affixed form (`affixed`) is left alone; a protected token (`Protect.why`) is left alone. Only then does it try a 1-to-1 candidate repair (`candidates` then `pick`, gated by `t.length() <= LONG && t.length() >= MIN`), and only if that changes nothing does it try `joinWithNext`, and after that `splitToken` (lines 268-296).
+
+**What stops a rewrite?** Four bars, in `pick`: the chosen word must not fold to the same word he said (a spelling swap is not a correction); `Inflection.refuses` blocks a change that moves grammar (feminine to masculine, person of the verb); `count(chosen) < MIN_REWRITE_COUNT` (50) is refused; and a sentence gain below `MIN_GAIN` (2.0 nats) is refused. The gain bar is the one that is skipped for an untrusted token, because for that token the count is itself the damage. Lines 381-391.
+
+**Why can a known word still be repaired, and what does the untrusted list change?** The known-word gate is `count(t) > 0 && !Untrusted.has(t)` (line 224), so a word on `assets/untrusted.tsv` does not get the "known, leave it" pass. For such a token `candidates` raises the edit distance from 1 to 2 (when the token is longer than three characters) and `pick` drops the gain bar; the count bar still applies, so the replacement still has to be common.
+
+## Round-one claims, checked
+
+Confirmed by the tree:
+
+- The hot tier proposes and the full lexicon only answers "is this a word". `candidates` uses the deletion index and verifies against `count(w) > 0`; the long tail never proposes.
+- His own spelling comes back for every token the engine did not repair, and the trailing mark is lifted and restored (`trailingMark`, `ownList`).
+- App names and their one-edit neighbourhoods are excluded from splitting (`setAppWords` builds `APP_WORDS` and `APP_NEAR` from `deletes` and `editOne`; `isAppWord` checks both).
+- A 1-to-1 repair is tried before a join or a split.
+- `Normalize` folds alif forms, drops tatweel, harakat, dagger alif and Quranic marks, keeps a decimal point between two digits, and rewrites only whole words from an explicit table. It does not stem, and the class says why.
+- `Repair` refuses on ambiguity in both shapes: more than one near word (`near`) and more than one legal split (`split`).
+- `Protect` shields numbers, device words, negations and recipients, and a recipient survives one object noun between the trigger and the name.
+- `Untrusted` fails open: no file, nothing untrusted.
+- `test/HisCorrectTest` enforces zero damaged sentences across `data/his-correct.tsv` with the untrusted list loaded, and asserts one misspelling still repairs.
+
+Corrected by the tree:
+
+- **The class document understated the length limit.** `TextEngine`'s Javadoc said "a token longer than six characters" is not corrected; the constant is `LONG = 12` and the guard is `t.length() <= LONG`. The document now refers to the constant instead of repeating a number, so it cannot drift again.
+- **A duplicate in the negation list.** `Protect.NEGATIONS` listed `مش` twice (9 entries, 8 distinct). Removed. It changed nothing at run time, and a list with a word twice is a list nobody read carefully.
+- **`affixed` does check a suffix with no prefix in front of it.** A round-one impression that it only looked at prefixed forms was wrong; the loop at the end of the method is the one that recognises شوفت, عرفت, عملت, and the comment above it says so.
+
+## Notes that did not need a change
+
+- `Untrusted.lines()` counts valid lines read, duplicates included, while `size()` counts distinct tokens. The log line uses `lines()` on purpose: it says what was read, not what was kept.
+- `Split.REQUEST_VERBS` ends with a trailing comma. Valid Java, no effect.
+- `editOne` inserts every alphabet character at every index, including the character already there, so a few duplicate strings land in the set. The set absorbs them; the cost is a few hash inserts on short tokens.
+- `APP_WORDS` and `APP_NEAR` are static on `TextEngine`. The app builds one engine and one word list, so nothing shares state today. It is worth knowing before a second engine is built in the same process.
+
+## What this review did not settle
+
+`test/MistakeTest.java` was not part of this round, so the round-one finding about unreachable mistake classes (9 of 32 cases out of reach, 19 of 23 in-reach cases missed) is still the reviewer's reading of the package, not a checked number. The measured statement in the tree is `docs/EXTERNAL-COMPARE-2026-12-14.md`: 8 of 40 sentences came out as meant, 32 of 40 with no damage, on the same day and the same rule.

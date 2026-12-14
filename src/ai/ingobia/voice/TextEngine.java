@@ -22,9 +22,9 @@ import java.util.Set;
  * proposes a candidate, because a word out of that long tail is a word the app has no business putting in a
  * sentence he did not say.
  *
- * <p>Edit-1 variants are generated exactly, but only for short tokens. A token longer than six characters that
- * the lexicon does not know is not corrected at all: at that length the nearest word is usually a different
- * word, and a wrong correction is worse than a visible mistake.
+ * <p>Edit-1 variants are generated exactly, but only for short tokens. A token longer than {@link #LONG}
+ * characters that the lexicon does not know is not corrected at all: at that length the nearest word is
+ * usually a different word, and a wrong correction is worse than a visible mistake.
  *
  * <p>The last tier is the sentence. Candidates are ranked cheaply, only the top few are built into whole
  * sentences and scored against the bigram model, and ties are broken by the word itself so the answer never
