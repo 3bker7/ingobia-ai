@@ -47,7 +47,12 @@ public final class Explore {
             "تأكيد", "تاكيد", "دفع", "pay", "اشترك", "subscribe", "تسجيل خروج", "logout",
             // the words a page puts on the last button of a destructive flow. An ordinary-looking «متابعة» at the
             // end of a delete or a purchase is the press that commits it, so they are confirm-alone words.
-            "متابعة", "استمرار", "حسنا", "حسناً", "نعم", "يلا", "continue", "next", "submit", "agree", "yes"
+            "متابعة", "استمرار", "حسنا", "حسناً", "نعم", "يلا", "continue", "next", "submit", "agree", "yes",
+            // and the ones that commit money or a booking by their own name, in the words an Egyptian site uses
+            "احجز", "احجزي", "reserve", "تبرع", "donate", "تحويل", "transfer", "ادفع", "ارسل", "أرسل", "بعت",
+            "unsubscribe"
+            // deliberately not "book": it sits inside «Facebook», and a word that appears in ordinary Arabic - or in
+            // the name of the site he is browsing - must never be dangerous alone. "احجز" is the verb, and it is enough.
     };
 
     /**
@@ -60,7 +65,10 @@ public final class Explore {
      */
     static final String[] DESTRUCTIVE = {
             "حذف", "امسح", "مسح", "delete", "remove", "الغاء", "إلغاء", "cancel", "reset", "ازالة", "إزالة",
-            "شيل", "اقفل", "تغيير", "غير", "change"
+            "شيل", "اقفل", "تغيير", "غير", "change",
+            // the same verbs the way they are written without the hamza, and the ones that only exist in English
+            "الغي", "الغاء", "حظر", "block", "ban", "suspend", "ايقاف", "إيقاف", "unfollow",
+            "close", "اوقف", "أوقف"
     };
 
     /** The things that make a destructive verb dangerous when they are what it is pointed at. */
@@ -70,7 +78,13 @@ public final class Explore {
             // the English nouns an Android id carries. Without them a control with the id `delete_account` read as
             // a destructive verb with nothing pointed at it - the Arabic «حذف الحساب» was caught and its English
             // twin was not, which is the same defect as BILL against bill, in the safety list itself.
-            "account", "profile", "file", "files", "conversation", "messages", "history"
+            "account", "profile", "file", "files", "conversation", "messages", "history",
+            // the words an Egyptian page actually uses for the things that are his: the transliteration of account
+            // and password, the card, the money, the photos, the contacts. Each of them is only danger beside a
+            // destructive verb, so «الأكونت» on its own is still a noun.
+            "اكونت", "أكونت", "اكاونت", "الكونت", "باسورد", "باصورد", "باسوورد", "بسورد",
+            "كارت", "كارد", "card", "بطاقة", "بطاقه", "فيزا", "visa", "محفظة", "wallet", "رصيد", "balance",
+            "فلوس", "money", "كونتاكتس", "contact", "contacts", "جهات الاتصال", "صور", "photos", "الصور"
     };
 
     /** One thing the explorer may press. */
@@ -133,9 +147,29 @@ public final class Explore {
     private static boolean has(String label, String[] words) {
         for (int i = 0; i < words.length; i++) {
             String f = NameSlot.norm(Normalize.of(words[i])).toLowerCase(java.util.Locale.ROOT);
-            if (f.length() > 0 && label.contains(f)) return true;
+            if (f.length() == 0) continue;
+            // a short Latin word is matched whole. "ok" inside "Facebook" made the name of a site dangerous, and a
+            // site he browses is not a button - the same shape of defect as «حساب» inside «فاتورة حساب الكهربا».
+            // Arabic is not matched that way: it carries its prefixes, and «احذف» is «حذف» with a letter in front,
+            // so a boundary rule there would hide the verb that matters.
+            if (f.length() <= 3 && f.charAt(0) < 0x600) { if (whole(label, f)) return true; continue; }
+            if (label.contains(f)) return true;
         }
         return false;
+    }
+
+    /** Whether the word appears as a word: bounded by anything that is not a letter on both sides. */
+    private static boolean whole(String label, String word) {
+        int from = 0;
+        while (true) {
+            int at = label.indexOf(word, from);
+            if (at < 0) return false;
+            int end = at + word.length();
+            boolean left = at == 0 || !Character.isLetter(label.charAt(at - 1));
+            boolean right = end == label.length() || !Character.isLetter(label.charAt(end));
+            if (left && right) return true;
+            from = at + 1;
+        }
     }
 
     /** Whether one more tap is allowed: budget, depth, and the tap count, checked in that order. */

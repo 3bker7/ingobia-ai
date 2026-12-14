@@ -129,6 +129,7 @@ run StepPlanTest 60
 run TourTest 60
 run PageTextTest 60
 run NavLinkTest 60
+run DangerWordsTest 60
 run MoneyTest 60
 run SignalTest 60
 run UnderstandingTest 90
