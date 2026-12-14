@@ -1,9 +1,10 @@
 {
- "versionCode": 86,
- "versionName": "5.54",
+ "versionCode": 87,
+ "versionName": "5.55",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "8c65c7e9c997ede5a709089f64913192bba1b33b63e3374dc130916bf55d65c0",
+ "sha256": "f785db0e8a7d0817ddf1dda06827edf5a49e64ce4c2f741346c9d35bb81a0b3e",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.54.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.53.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.52.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.51.apk",
@@ -32,8 +33,7 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.27.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.26.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.23.apk"
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "الشريط بقى فيه عشرين زرار في صفين: تلاتتك الأول وبعدهم السبعتاشر اللي وافقت عليهم. و«النور» بقى الكشاف بكل أسمائه — النور والكشاف والفلاش والفلاشة — والزرارين «الكشاف» و«اقفل الكشاف». ولو الشريط حسّيته تقيل في إيدك، البديل صفحات من تمانية وزرار «كمان»."
+ "notes": "البرنامج بقى مايسكتش: لو سمعك ومفهمكش بيسأل عن الحاجة الناقصة — «أكلم مين؟»، «أفتح إيه؟»، «المنبه الساعة كام؟» — بدل ما يكتب سطر ويسكت. وبقى يفهم أكتر من غير تدريب: الجمل اللي ماشافهاش طلعت من ٤٤٪ لـ٥٢٪، والسؤال نزل من ٢١ لـ١٥، والغلط فضل ٣، واللي شافها زي ما هي."
 }
