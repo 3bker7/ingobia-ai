@@ -35,7 +35,7 @@ public class StripView extends FrameLayout {
     public StripView(Context c) {
         super(c);
         setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        stripH = dp(72);
+        stripH = dp(96);
 
         HorizontalScrollView sc = new HorizontalScrollView(c);
         sc.setHorizontalScrollBarEnabled(false);
@@ -53,7 +53,7 @@ public class StripView extends FrameLayout {
     private TextView button(final Strip.Item it) {
         TextView b = new TextView(getContext());
         b.setText(it.label);
-        b.setTextSize(17);
+        b.setTextSize(22);
         b.setTextColor(Color.WHITE);
         b.setGravity(Gravity.CENTER);
         b.setSingleLine(true);
@@ -61,10 +61,10 @@ public class StripView extends FrameLayout {
         bg.setColor(0xFF1F1D1A);
         bg.setCornerRadius(dp(18));
         b.setBackground(bg);
-        b.setPadding(dp(18), 0, dp(18), 0);
+        b.setPadding(dp(26), 0, dp(26), 0);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, stripH - dp(14));
-        lp.setMargins(dp(6), dp(7), dp(6), dp(7));
+                ViewGroup.LayoutParams.WRAP_CONTENT, stripH - dp(16));
+        lp.setMargins(dp(8), dp(8), dp(8), dp(8));
         b.setLayoutParams(lp);
         // a big target: the whole button is the target, and it is never smaller than the 48dp rule
         b.setOnClickListener(new OnClickListener() {
@@ -83,17 +83,20 @@ public class StripView extends FrameLayout {
         } catch (Throwable ignored) { }
     }
 
-    /** Where it sits now, in pixels from the top, clamped so it stays on the screen and off the microphone. */
+    /**
+     * Where it sits now, in pixels from the top of the screen, clamped so it stays on the screen, off the
+     * microphone, and never flush against the system bar at the bottom.
+     *
+     * <p>It is placed with setY rather than a layout margin: the first device run showed the strip sitting at
+     * the bottom of the screen while the margin said 1007, and a position that the layout can quietly overrule
+     * is not a position. setY is the view's own top edge inside its parent, so what the log says is where it is.
+     */
     public void place(int wantedY) {
         int screenH = getResources().getDisplayMetrics().heightPixels;
         int micH = dp(230);
-        int y = Strip.place(wantedY, screenH, stripH, micH);
-        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) getLayoutParams();
-        if (lp == null) lp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, stripH);
-        lp.topMargin = y;
-        lp.gravity = Gravity.TOP;
-        setLayoutParams(lp);
+        int barH = dp(28);
+        int y = Strip.place(wantedY, screenH, stripH, micH + barH);
+        setY(y);
         prefs().edit().putInt(Strip.KEY_Y, y).putBoolean(Strip.KEY_SEEN, true).commit();
     }
 
@@ -101,7 +104,7 @@ public class StripView extends FrameLayout {
     public void restore() {
         int screenH = getResources().getDisplayMetrics().heightPixels;
         int saved = prefs().getInt(Strip.KEY_Y, -1);
-        place(saved < 0 ? Strip.place(screenH - dp(230) - stripH - dp(12), screenH, stripH, dp(230)) : saved);
+        place(saved < 0 ? screenH - dp(230) - stripH - dp(28) : saved);
     }
 
     private SharedPreferences prefs() {

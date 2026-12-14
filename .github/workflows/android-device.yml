@@ -102,14 +102,20 @@ jobs:
             # the strip sits at the bottom of this screen, so the drag starts on the strip itself and not
             # above it: the first attempt swiped at y=1010, missed the strip entirely, and produced three
             # identical pictures while the log said it had taken them
-            adb shell input swipe 360 1310 360 500 700
+            # a TCG emulator throws "System UI isn't responding" while the screen is idle, and a swipe that
+            # lands on that dialog moves nothing and looks exactly like a drag that does not work
+            adb shell input keyevent 4
+            sleep 2
+            adb shell uiautomator dump /sdcard/before.xml > /dev/null 2>&1 || true
+            adb shell cat /sdcard/before.xml > strip-before.xml 2>/dev/null || true
+            adb shell input swipe 360 1330 360 500 700
             sleep 3
             adb exec-out screencap -p > 05-strip-up.png
             adb shell input swipe 360 500 360 1300 700
             sleep 3
             adb exec-out screencap -p > 06-strip-down.png
             adb shell uiautomator dump /sdcard/strip.xml > /dev/null 2>&1 || true
-            adb shell cat /sdcard/strip.xml > strip-ui.xml 2>/dev/null || true
+            adb shell cat /sdcard/strip.xml > strip-after.xml 2>/dev/null || true
             # pressing one button: the second one from the right edge is «منبه»
             adb shell input tap 540 1305
             sleep 5
