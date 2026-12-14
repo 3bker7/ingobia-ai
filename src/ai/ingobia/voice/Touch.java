@@ -9,7 +9,13 @@ package ai.ingobia.voice;
  * point identified, visible, enabled and the same on two reads; is it a password field or a screen that handles
  * money; is this irreversible, and has he confirmed this exact action with a token.
  *
- * Nothing here touches Android. The caller supplies two reads and a target; this decides.
+ * Nothing here touches Android.
+ *
+ * <p><b>The decision moved.</b> The gate that runs on the live path is {@link RouteTap#decide}, and it carries the
+ * rules this class used to describe - the app in front, a screen that holds money, and a screen that moved since the
+ * step before - because those need the package and the node, not two whole screen objects. The copy here was called
+ * by nothing but its own test, which is the shape of a protection that is not there (plan row 120). This class now
+ * keeps the vocabulary and the sentences; {@code test/RouteTapMoneyTest} proves the rules where they run.
  */
 public final class Touch {
 
@@ -36,48 +42,7 @@ public final class Touch {
         return kind == TAP || kind == TAP_POINT || kind == LONG_PRESS;
     }
 
-    public static int decide(int kind, String expectedPkg, Screen now, Screen before, Screen.Node target,
-                             boolean irreversible, boolean confirmed, boolean moneyScreen) {
-        if (moneyScreen) return MONEY_SCREEN;
-        if (kind == OPEN) return OK;
-        if (now == null || now.count() == 0) return NO_SCREEN;
-        if (expectedPkg != null && expectedPkg.length() > 0 && !expectedPkg.equals(now.pkg)) return WRONG_APP;
-        if (kind == BACK) return OK;
-        if (kind == TYPE) {
-            if (target == null) return NO_TARGET;
-            if (target.password) return PASSWORD_FIELD;
-            if (!target.editable) return NOT_EDITABLE;
-            if (!target.visible) return NOT_VISIBLE;
-            if (before != null && !now.settledWith(before)) return MOVING;
-            return OK;
-        }
-        if (kind == SWIPE || kind == SCROLL) return OK;
-        if (target == null) return NO_TARGET;
-        if (!target.visible) return NOT_VISIBLE;
-        if (!target.enabled) return DISABLED;
-        // a tap that cannot be taken back needs two reads: without a prior read there is nothing to compare with,
-        // so "the screen did not move" is an assumption rather than a check, and the answer is to wait
-        if (irreversible && before == null) return MOVING;
-        if (before != null && !now.settledWith(before)) return MOVING;
-        if (irreversible && !confirmed) return NEEDS_CONFIRM;
-        return OK;
-    }
-
     /** A point tap: the target is whatever the point lands on, and a point over nothing needs a complete read. */
-    public static int decidePoint(String expectedPkg, Screen now, Screen before, int x, int y,
-                                  boolean irreversible, boolean confirmed, boolean moneyScreen) {
-        if (moneyScreen) return MONEY_SCREEN;
-        if (now == null || now.count() == 0) return NO_SCREEN;
-        if (expectedPkg != null && expectedPkg.length() > 0 && !expectedPkg.equals(now.pkg)) return WRONG_APP;
-        Screen.Node under = now.at(x, y);
-        if (under == null) {
-            if (!now.complete) return INCOMPLETE_SCREEN;
-            if (irreversible && before == null) return MOVING;
-            return irreversible && !confirmed ? NEEDS_CONFIRM : OK;
-        }
-        return decide(TAP_POINT, expectedPkg, now, before, under, irreversible, confirmed, false);
-    }
-
     /** What he reads when the gate refuses. Every refusal has a sentence; a silent stop is not allowed. */
     public static String said(int reason) {
         if (reason == OK) return "";
