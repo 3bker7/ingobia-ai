@@ -55,8 +55,11 @@ public class PathHeld {
                 continue;
             }
             // an answer that is the intent is right, including "this phone cannot": the app saying "I cannot"
-            // to a request outside what it does is the correct answer, not a question
-            if (r.intent.equals(got)) { right++; t[1]++; }
+            // to a request outside what it does is the correct answer, not a question. And a row whose intent
+            // is ASK is a request with the thing left out, so the question IS the right answer: counting it as
+            // hesitation inflated the ask rate by every incomplete sentence in the corpus
+            if (r.intent.equals(got) || ("ASK".equals(r.intent)
+                    && ("NOTHING".equals(got) || "ASK".equals(got) || got.length() == 0))) { right++; t[1]++; }
             else if ("NOTHING".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || got.length() == 0) { asked++; t[2]++; }
             else { wrong++; t[3]++; if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append(" wanted ").append(r.intent).append("\n"); }
         }

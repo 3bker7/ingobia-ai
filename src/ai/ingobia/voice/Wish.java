@@ -40,7 +40,9 @@ public final class Wish {
         // app was taught the imperative. Only a known verb loses its letter, so «عايز أشترى» is not «شترى».
         if (first.length() >= 3 && (first.charAt(0) == 'ت' || first.charAt(0) == 'أ' || first.charAt(0) == 'ا')) {
             String bare = first.substring(1);
+            // «تبحث» is «ابحث» and «تشغل» is «شغل»: the imperative takes its hamza back when the stem needs it
             if (known(bare)) t[i] = bare;
+            else if (known("ا" + bare)) t[i] = "ا" + bare;
         }
         StringBuilder b = new StringBuilder();
         for (int j = i; j < t.length; j++) { if (b.length() > 0) b.append(' '); b.append(t[j]); }
