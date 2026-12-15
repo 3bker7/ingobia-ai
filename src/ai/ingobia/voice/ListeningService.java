@@ -25,6 +25,15 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     public static final String ACTION_STOP = "ai.ingobia.voice.STOP";
     /** The button in the notification: read the screen in front of him, without him saying a word. */
     public static final String ACTION_READ = "ai.ingobia.voice.READ";
+    /** The teaching session: it asks, he presses, it records. Nothing is learned without his press. */
+    private static final Teach teach = new Teach();
+
+    /** The word he presses to start teaching. */
+    static boolean isTeachWord(String said) {
+        String n = NameSlot.norm(Normalize.of(said == null ? "" : said)).trim();
+        return n.equals("علمني") || n.equals("علمنى") || n.equals("علمني الطريق") || n.equals("ابدأ التعليم");
+    }
+
     /** The two halves of a compound request he was asked about, waiting for one yes. */
     private static volatile String[] pendingHalves = null;
 
@@ -543,14 +552,32 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // a place inside an app with a person in it: the path is said in his words and he decides, because a wrong
         // step inside an app is his own account doing something he did not ask for (Ahmed, 15 December)
+        // «علّمني» is his press: the session he was offered starts, and nothing is watched before it
+        if (teach.state() == Teach.ASKED && isTeachWord(said)) {
+            if (teach.begin()) {
+                String line = "ماشي، أنا شايف الشاشة — دوس الزرار اللي بيدخل على " + Inside.sectionWord(teach.place());
+                Trail.add(this, "تعليم: بدأ");
+                SafeLog.add("TEACH", "BEGIN");
+                setNote(line);
+                Notice.result(line);
+                Speak.say(this, line);
+                busy = false;
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return;
+            }
+        }
         Inside.Place inside = Inside.of(said, Sections.shipped());
         if (inside.needsPath(said)) {
             String path = Inside.readBack(inside);
-            Trail.add(this, "جوه التطبيق: " + path);
+            // the app has no map of this app's screens yet, so it says the path and then offers to be taught,
+            // rather than promising a walk it cannot make
+            teach.ask(inside.app, Inside.sectionWord(inside.section));
+            String said2 = path + " — بس " + teach.askLine();
+            Trail.add(this, "جوه التطبيق: " + said2);
             SafeLog.add("INSIDE", inside.section);
-            setNote(path);
-            Notice.result(path);
-            Speak.say(this, path);
+            setNote(said2);
+            Notice.result(said2);
+            Speak.say(this, said2);
             busy = false;
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
