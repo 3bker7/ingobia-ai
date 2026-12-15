@@ -19,9 +19,11 @@ public final class Wide {
 
     /** The reasons it narrows, named so the log says which exit did it rather than only that something did. */
     public static final String STARTED = "explore", FINISHED = "finished", STOPPED = "stopped",
-            STOP_DECISION = "stop_decision", BUTTON_GONE = "button_gone", RESTART = "restart", GONE = "gone";
+            STOP_DECISION = "stop_decision", BUTTON_GONE = "button_gone", RESTART = "restart", GONE = "gone",
+            BROWSE = "browse";
 
     private static boolean wide = false;
+    private static boolean browsing = false;
     private static String reason = "";
 
     private Wide() { }
@@ -38,7 +40,26 @@ public final class Wide {
         reason = why == null ? "" : why;
     }
 
-    public static synchronized boolean isWide() { return wide; }
+    /**
+     * A read in the browser is running: the screen to read is the browser's, and the service that only watches
+     * WhatsApp cannot see it at all - {@code getRootInActiveWindow} answers null and the search stops with
+     * "I cannot read the screen". It widens for the read and narrows when the read ends, however it ends.
+     */
+    public static synchronized void beginBrowse() {
+        browsing = true;
+        reason = BROWSE;
+    }
+
+    /** The read is over. The browser is not watched a moment longer than the read. */
+    public static synchronized void endBrowse(String why) {
+        browsing = false;
+        reason = why == null ? "" : why;
+    }
+
+    public static synchronized boolean isBrowsing() { return browsing; }
+
+    /** True when the service may see more than WhatsApp, for either reason. */
+    public static synchronized boolean isWide() { return wide || browsing; }
 
     public static synchronized String reason() { return reason; }
 
@@ -47,8 +68,9 @@ public final class Wide {
      * @return true when a wide state was undone by the restart
      */
     public static synchronized boolean onConnected() {
-        boolean was = wide;
+        boolean was = wide || browsing;
         wide = false;
+        browsing = false;
         reason = RESTART;
         return was;
     }
@@ -56,6 +78,7 @@ public final class Wide {
     /** Tests only. */
     public static synchronized void clear() {
         wide = false;
+        browsing = false;
         reason = "";
     }
 }

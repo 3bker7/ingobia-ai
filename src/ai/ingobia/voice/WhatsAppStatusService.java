@@ -251,6 +251,21 @@ public class WhatsAppStatusService extends AccessibilityService {
         s.applyWatchList();
     }
 
+    /**
+     * Widens the service to the browser while a read runs, and narrows it again when the read ends.
+     *
+     * <p>Measured on the release, 15 December: the service was held to WhatsApp, so a read in the browser had no
+     * root to read and every search ended with "I cannot read the screen". The widening is the same one the
+     * learning walk uses, and it is bounded the same way: it ends with the read, however the read ends.
+     */
+    public static void setBrowsing(boolean on) {
+        if (on) Wide.beginBrowse();
+        else Wide.endBrowse(Wide.FINISHED);
+        WhatsAppStatusService s = instance();
+        if (s == null) return;
+        s.applyWatchList();
+    }
+
     /** Push the current list to the system. The package names are the whole point: they are the enforcement. */
     private void applyWatchList() {
         try {

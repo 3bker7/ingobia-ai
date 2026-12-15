@@ -1,3 +1,4 @@
+import ai.ingobia.voice.WatchList;
 import ai.ingobia.voice.Wide;
 
 import java.io.File;
@@ -81,6 +82,30 @@ public class WideTest {
         int tick = svc.indexOf("private void exploreTick(");
         ok("the walk is wrapped so the narrowing cannot be skipped",
                 tick > 0 && svc.substring(tick, tick + 900).indexOf("finally") > 0);
+
+        // the second reason the service sees more than WhatsApp: a read in the browser. It was missing, so the
+        // service had no root inside the browser and every search stopped with "I cannot read the screen"
+        // (Ahmed's release review, 15 December)
+        Wide.clear();
+        Wide.beginBrowse();
+        ok("a read in the browser widens it", Wide.isWide());
+        ok("and the list the system enforces is every window", WatchList.names(Wide.isWide()) == null);
+        Wide.endBrowse(Wide.FINISHED);
+        ok("the read ends and it narrows", !Wide.isWide());
+        ok("and the list is the two WhatsApp packages again",
+                WatchList.names(Wide.isWide()) != null && WatchList.names(false).length == 2);
+        Wide.beginBrowse();
+        Wide.onConnected();
+        ok("a restarted service does not come back wide for a read", !Wide.isWide() && !Wide.isBrowsing());
+        String runner = read("src/ai/ingobia/voice/Runner.java");
+        int at = runner.indexOf("setBrowsing(true)");
+        ok("the browse path widens before it reads", at > 0 && runner.indexOf("Browser.fast") > at);
+        ok("and narrows in a finally, so no exit skips it",
+                at > 0 && runner.substring(at, at + 900).indexOf("finally") > 0
+                        && runner.indexOf("setBrowsing(false)") > at);
+        String strings = read("res/values/strings.xml");
+        ok("the permission text he reads is not WhatsApp only",
+                strings.indexOf("المتصفح") > 0 && strings.indexOf("نشر حالة واتساب") < 0);
 
         System.out.println("WideTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

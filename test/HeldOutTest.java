@@ -18,7 +18,20 @@ public class HeldOutTest {
             String[] f = l.split("\t");
             if (f.length >= 2) all.add(new String[]{f[1].trim(), f[0].trim()});
         }
-        t(all.size() >= 70, "heldout: sentences loaded -> " + all.size());
+        // the file was 79 rows, and 23 of them were sentences the app was taught: it was not held out, and the
+        // accuracy it reported was measured partly on what the app had already learned (Ahmed's review, 15
+        // December). The 23 are gone, so the floor is the real file, not the old size.
+        t(all.size() >= 50, "heldout: sentences loaded -> " + all.size());
+        // and the hole that let it happen is closed here: a row of this file may not be a taught sentence
+        int taught = 0;
+        java.util.Set<String> t2 = new java.util.HashSet<String>();
+        for (String l : Files.readAllLines(Paths.get("data/taught.tsv"), StandardCharsets.UTF_8)) {
+            if (l.startsWith("#") || l.trim().length() == 0) continue;
+            String[] f = l.split("\t");
+            if (f.length > 1) t2.add(f[1].trim());
+        }
+        for (int i = 0; i < all.size(); i++) if (t2.contains(all.get(i))) taught++;
+        t(taught == 0, "heldout: no row of it is a taught sentence -> " + taught);
         List<String[]> dev = all.subList(0, all.size() / 2);
         List<String[]> test = all.subList(all.size() / 2, all.size());
         long now = 1000L;

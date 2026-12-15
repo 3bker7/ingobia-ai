@@ -427,10 +427,17 @@ public final class Runner {
         // sentence carries the source it came from.
         String chain = "chain-" + System.currentTimeMillis();
         String answer;
-        if (Deep.FAST.equals(Deep.mode(goal))) {
-            answer = Browser.fast(svc, goal.trim(), brain, verCode(ctx), chain);
-        } else {
-            answer = Browser.deep(svc, goal.trim(), store, brain, verCode(ctx));
+        // the service watches WhatsApp only; the page to read is in the browser, so it is widened for the read
+        // and narrowed in the finally, whichever way the read ends (measured 15 December: it was never widened)
+        WhatsAppStatusService.setBrowsing(true);
+        try {
+            if (Deep.FAST.equals(Deep.mode(goal))) {
+                answer = Browser.fast(svc, goal.trim(), brain, verCode(ctx), chain);
+            } else {
+                answer = Browser.deep(svc, goal.trim(), store, brain, verCode(ctx));
+            }
+        } finally {
+            WhatsAppStatusService.setBrowsing(false);
         }
         sink.say(answer);
         sink.log(answer);

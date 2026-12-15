@@ -175,6 +175,19 @@ def main():
         ok("the third family (" + str(len(third)) + " rows) is held out from training, the other slice, "
            "the taught phrases and the report sets")
 
+    # 4c. the app's own held-out file is held out too. It was not: 23 of its 79 rows were taught sentences, so
+    # the accuracy it reports was measured partly on what the app was trained on. The check above only looked at
+    # data/corpus/heldout.tsv, which is how it passed (Ahmed's review, 15 December).
+    own = sentences("assets/heldout.tsv")
+    own_taught = [s for s in own if s in taught]
+    own_train = [s for s in own if s in train_set]
+    if own_taught or own_train:
+        fail(str(len(own_taught)) + " rows of assets/heldout.tsv are taught sentences and "
+             + str(len(own_train)) + " are training sentences, first: "
+             + (own_taught or own_train)[0])
+    else:
+        ok("assets/heldout.tsv (" + str(len(own)) + " rows) is held out from the taught phrases and the training corpus")
+
     # 5. the manifest agrees with the files
     manifest_path = os.path.join(ROOT, "data/corpus/MANIFEST.json")
     manifest = json.load(open(manifest_path, encoding="utf-8"))
