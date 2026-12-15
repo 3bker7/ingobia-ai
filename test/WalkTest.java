@@ -121,6 +121,16 @@ public class WalkTest {
                 "it did not give up on the page that opened nothing: " + dl.answer);
         t(dl.pages == 2, "the page that opened nothing was not counted as a page: pages=" + dl.pages);
 
+        // the same word on the same page is not pressed twice in one run, even with no DeadEnds store: measured
+        // 15 December on Youm7, where the walk pressed «رياضة», landed on the page it had read, went back and pressed
+        // it again until the clock ran out
+        Script again = new Script()
+                .add(seen("ذكاء اصطناعي", "الذكاء الاصطناعي نتايج البحث.", link("رياضة")))
+                .add(seen("أخبار الرياضة", "أخبار الرياضة كل نتايج الماتشات والتحليلات.", link("ذكاء اصطناعي")));
+        Loop.Result ag = Loop.walk(again, "الذكاء الاصطناعي", store, brain, 89, "walk-again", 5);
+        t(again.pressed.size() <= 2, "the same word is not pressed over and over: " + again.pressed);
+        t(ag.pages == 2, "and it keeps what it read: pages=" + ag.pages);
+
         System.out.println(bad == 0 ? "PASS WalkTest" : "FAIL WalkTest: " + bad);
         if (bad != 0) System.exit(1);
     }

@@ -309,6 +309,10 @@ public final class Loop {
                 for (int v = 0; v < path.size(); v++) if (Browsing.samePage(now, path.get(v))) backwards = true;
                 if (backwards) {
                     if (dead != null) dead.add(seen.title, t.step.step.plan.element);
+                    // measured 15 December: without a DeadEnds store the walk pressed the same word on Youm7, landed
+                    // on the page it had already read, went back and pressed it again until the clock ran out. The
+                    // same word on the same page is never pressed twice in one run, store or no store.
+                    noGood.add(seen.title + "\u0000" + t.step.step.plan.element);
                     // his decision, 15 December: a source that brings you back where you were is finished with, and
                     // the walk returns to the search results for another source instead of stopping here
                     steps.add("دوست على «" + t.step.step.plan.element + "» — ووصلت لصفحة قريتها قبل كده (" + now + ")");

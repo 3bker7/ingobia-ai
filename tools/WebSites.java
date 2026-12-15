@@ -31,7 +31,8 @@ public class WebSites {
             int pages = 0;
             try {
                 WebHand hand = WebHand.search(url, goal);
-                Loop.Result r = Loop.walk(hand, goal, store, brain, 89, "site-" + i, 5);
+                ai.ingobia.voice.DeadEnds dead = new ai.ingobia.voice.DeadEnds(new File(dir, "dead-" + i + ".tsv"));
+                Loop.Result r = Loop.walk(hand, goal, store, brain, 89, "site-" + i, 5, dead);
                 pages = r.pages;
                 out = r.answer;
                 for (int k = 0; k < r.steps.size(); k++) System.out.println("   · " + r.steps.get(k));
