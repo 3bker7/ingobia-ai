@@ -431,9 +431,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             heardWays.add(parsed);
             if (parsed.type != Command.UNKNOWN && chosen == null) chosen = parsed;
         }
+        // talk is not a request: «افتكرت أكلم المدير» is him saying he remembered, and it made a call (his
+        // evaluation of the Muse file, 15 December). A sentence about what he did or will do goes to the
+        // assistant, and neither the entry decision nor the parser's answer is used for it
+        boolean talk = Talk.declarative(cleanFirst.trim());
+        if (talk) {
+            chosen = null;
+            Trail.add(this, "كلام مش طلب: " + cleanFirst.trim());
+            SafeLog.add("TALK", "NOT_A_REQUEST");
+        }
         // the entry decision, ahead of the parser's answer and ahead of the model (Ahmed's rule, 15 December):
         // «شوف الواتساب» opens it and «شوف أخبار الأهلي» searches it, and the shipped app list decides which
-        Command fromEntry = Entry.command(cleanFirst.trim());
+        Command fromEntry = talk ? null : Entry.command(cleanFirst.trim());
         if (fromEntry != null) {
             chosen = fromEntry;
             Trail.add(this, "من الباب: " + fromEntry.typeName() + " «" + fromEntry.target + "»");
@@ -684,9 +693,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 boolean useTrained = trainedOn() && trReady && !hot();
                 long tClass = System.currentTimeMillis();
                 Understanding.Guess tg = useTrained ? tr.guess(target) : null;
-                boolean trainedDecides = useTrained && tg != null && tg.score >= Understanding.THRESHOLD
+                boolean trainedDecides = !talk && useTrained && tg != null && tg.score >= Understanding.THRESHOLD
                         && !"ASK".equals(tg.intent) && !"CANNOT".equals(tg.intent);
-                IntentModel.Guess g = trainedDecides ? null : model().classify(target);
+                // talk is not a command, and the classifier is the last place that could turn it into one:
+                // «افتكرت أكلم المدير» came back CALL from here (his evaluation of the Muse file, 15 December)
+                IntentModel.Guess g = (trainedDecides || talk) ? null : model().classify(target);
                 long took = System.currentTimeMillis() - tClass;
                 // the two answers that are not failures: ASK is "I did not hear that, say it again", CANNOT
                 // is "I know this command and this phone cannot do it". Neither may fall through to a guess,
@@ -845,7 +856,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             } catch (Throwable ignored) { }
             // the frame decides before the model: a sentence that opens with a reminder or a note verb is not an
             // order, whatever verb sits inside it. Measured on this path, not on the function (15 December).
-            String frameIntent = Entry.intent(heardText);
+            // a sentence about what he did or will do is not a frame either: «افتكرت أكلم المدير» has no request
+            String frameIntent = talk ? "" : Entry.intent(heardText);
             if (frameIntent.length() > 0) {
                 fromModel = null;
                 answer = Assist.decide(frameIntent, heardText, System.currentTimeMillis());

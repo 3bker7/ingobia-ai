@@ -3,6 +3,7 @@ package ai.ingobia.voice;
 import ai.ingobia.voice.Assist;
 import ai.ingobia.voice.Command;
 import ai.ingobia.voice.CommandParser;
+import ai.ingobia.voice.Talk;
 import ai.ingobia.voice.Corrector;
 import ai.ingobia.voice.Hybrid;
 import ai.ingobia.voice.IngobiaModel;
@@ -117,6 +118,11 @@ public final class ShippedPath {
         if (Cannot.is(said)) { out[0] = said; return "CANNOT"; }
         // the entry decision comes first, ahead of the parser and the model (Ahmed's rule, 15 December): a rule that
         // lives only in the route function is not a rule the app has
+        // talk is not a request: «افتكرت أكلم المدير» is him saying he remembered, and it made a call
+        // talk is not a request, and nothing downstream may turn it into one: the frame, the parser and the model
+        // all see «افتكرت أكلم المدير» and read CALL, so the sentence stops here (his evaluation of the Muse file)
+        boolean talk = Talk.declarative(said);
+        if (talk) { out[0] = said; return "NOTHING"; }
         Command fromEntry = Entry.command(said);
         if (fromEntry != null) {
             out[0] = said;
