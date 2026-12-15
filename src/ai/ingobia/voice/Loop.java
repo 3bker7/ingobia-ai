@@ -128,12 +128,28 @@ public final class Loop {
      */
     public static Result walk(Hand hand, String goal, LinkStore store, BrainLog brain, int ver, String chain,
                               int maxPages) {
-        return walk(hand, goal, store, brain, ver, chain, maxPages, null);
+        return walk(hand, goal, store, brain, ver, chain, maxPages, null, Limits.standard());
     }
 
     /** The walk, with the presses that led nowhere remembered across runs. */
     public static Result walk(Hand hand, String goal, LinkStore store, BrainLog brain, int ver, String chain,
                               int maxPages, DeadEnds dead) {
+        return walk(hand, goal, store, brain, ver, chain, maxPages, dead, Limits.standard());
+    }
+
+    /**
+     * The walk, with its ceilings handed in.
+     *
+     * <p>His rule, 15 December: a page that never answers must not leave the screen standing still. Every wait here is
+     * bounded, and when a ceiling is passed the walk stops itself and says how many seconds it waited and on which
+     * page - a stop he can read instead of a wait he cannot explain.
+     */
+    public static Result walk(Hand hand, String goal, LinkStore store, BrainLog brain, int ver, String chain,
+                              int maxPages, DeadEnds dead, Limits limits) {
+        if (limits == null) limits = Limits.standard();
+        long walkStart = System.currentTimeMillis();
+        int nulls = 0;
+        String here = "";
         List<String> path = new ArrayList<String>();
         List<String> steps = new ArrayList<String>();
         List<Deep.Claim> claims = new ArrayList<Deep.Claim>();
@@ -172,8 +188,26 @@ public final class Loop {
         List<String> noGood = new ArrayList<String>();
 
         while (pages < maxPages) {
+            long spent = System.currentTimeMillis() - walkStart;
+            if (limits.over(walkStart, limits.walkMs)) {
+                steps.add("وقفت بعد " + Limits.seconds(spent) + " ثانية" + onPage(here)
+                        + " — الوقت المسموح للجولة خلص");
+                break;
+            }
             Hand.Seen seen = hand.read();
-            if (seen == null) break;
+            if (seen == null) {
+                // a screen that gives nothing back is a named dead end, not a wait
+                nulls++;
+                steps.add("الصفحة «" + here + "» مارجعتش تتقرا — بحاول أرجع لنتايج البحث");
+                if (nulls >= 2 || !hand.back()) {
+                    steps.add("وقفت بعد " + Limits.seconds(System.currentTimeMillis() - walkStart) + " ثانية"
+                            + onPage(here));
+                    break;
+                }
+                atResults = true;
+                continue;
+            }
+            here = seen.title;
             if (!seen.page) return new Result("المتصفح مافتحش — مش هقرا شاشة مش صفحة", pages, 0, Deep.DEEP, steps);
 
             if (!atResults && !seen.title.equals(results)) {
@@ -204,6 +238,7 @@ public final class Loop {
             }
             Browsing.Turn t = Browsing.step(seen.title, null, seen.text, forward, goal, seen.pkg, store);
             if (t.step.go && t.step.step != null) {
+                long pageStart = System.currentTimeMillis();
                 if (!hand.press(t.step.step.plan.element)) {
                     steps.add("حاولت أدوس على «" + t.step.step.plan.element + "» — الدوسة مامشيتش، فوقفت");
                     break;
@@ -214,10 +249,22 @@ public final class Loop {
                 Hand.Seen after = hand.read();
                 String now = after == null ? "" : after.title;
                 if (now.length() == 0) {
-                    // a slow page is not a dead end: give it a second chance before judging it
-                    hand.settle(2500);
-                    after = hand.read();
-                    now = after == null ? "" : after.title;
+                    // a slow page is not a dead end: give it a second chance, but only inside the page's ceiling
+                    if (!limits.over(pageStart, limits.pageMs)) {
+                        hand.settle(Math.min(2500L, limits.pageMs));
+                        after = hand.read();
+                        now = after == null ? "" : after.title;
+                    }
+                }
+                if (limits.over(pageStart, limits.pageMs)) {
+                    // the page took longer than one page is allowed: a named dead end, not a wait
+                    if (dead != null) dead.add(seen.title, t.step.step.plan.element);
+                    noGood.add(seen.title + "\u0000" + t.step.step.plan.element);
+                    steps.add("الصفحة دي خدت " + Limits.seconds(System.currentTimeMillis() - pageStart)
+                            + " ثانية — سبتها، هرجع لنتايج البحث");
+                    if (hand.back()) { atResults = true; continue; }
+                    steps.add("ومش قادر أرجع لنتايج البحث، فوقفت");
+                    break;
                 }
                 if (now.length() == 0) {
                     // his decision, 15 December: a press that lands on nothing to read is a dead end, not the end of the
@@ -323,6 +370,11 @@ public final class Loop {
             brain.trim();
         }
         return new Result(answer, pages, claims.size(), Deep.DEEP, steps);
+    }
+
+    /** «في الصفحة دي: «...»», or nothing at all when no page was read yet - an empty name is not a page. */
+    static String onPage(String title) {
+        return title == null || title.length() == 0 ? "" : " في الصفحة دي: «" + title + "»";
     }
 
     /** The conversation: the request typed into the assistant, its answer read as a source. */

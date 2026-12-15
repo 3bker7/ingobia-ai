@@ -107,30 +107,69 @@ public final class WebHand implements Hand {
 
     // -----------------------------------------------------------------------------------------------
 
+    /**
+     * Fetch the page, but never wait on it forever.
+     *
+     * <p>His rule, 15 December: a page that does not come back must become a named dead end, not a standing screen.
+     * The connect and read timeouts alone were not enough - a server that sends one byte every nineteen seconds stays
+     * inside them - so the fetch itself is held to {@link Limits#PAGE_MS} from outside: past that the connection is
+     * dropped and the page counts as not arrived. Measured 15 December: the Youm7 fetch stood for over four minutes.
+     */
     private boolean fetch() {
         if (url.length() == 0) return false;
+        final String target = url;
+        final String[] got = new String[2];             // html, title
+        final boolean[] ok = new boolean[1];
+        final HttpURLConnection[] conn = new HttpURLConnection[1];
+        Thread worker = new Thread(new Runnable() {
+            public void run() {
+                try {
+                    HttpURLConnection c = (HttpURLConnection) new URL(target).openConnection();
+                    conn[0] = c;
+                    c.setRequestProperty("User-Agent", UA);
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(20000);
+                    c.setInstanceFollowRedirects(true);
+                    int code = c.getResponseCode();
+                    InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+                    String body = in == null ? "" : read(in);
+                    got[0] = body;
+                    got[1] = pick(body, "<title[^>]*>(.*?)</title>");
+                    ok[0] = code < 400 && body.length() > 0;
+                } catch (Throwable t) {
+                    got[0] = null;
+                }
+            }
+        });
+        worker.setDaemon(true);
+        worker.start();
         try {
-            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-            c.setRequestProperty("User-Agent", UA);
-            c.setConnectTimeout(15000);
-            c.setReadTimeout(20000);
-            c.setInstanceFollowRedirects(true);
-            int code = c.getResponseCode();
-            InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
-            html = in == null ? "" : read(in);
-            lastTitle = pick(html, "<title[^>]*>(.*?)</title>");
-            return code < 400 && html.length() > 0;
-        } catch (Throwable t) {
+            worker.join(Limits.PAGE_MS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        if (worker.isAlive()) {
+            if (conn[0] != null) { try { conn[0].disconnect(); } catch (Throwable ignored) { } }
             html = "";
+            lastTitle = "";
             return false;
         }
+        html = got[0] == null ? "" : got[0];
+        lastTitle = got[1] == null ? "" : got[1];
+        return ok[0];
     }
+
+    /** No page is allowed to be bigger than this: a stream with no end is the same hang as a server with no answer. */
+    static final int MAX_BYTES = 4 * 1024 * 1024;
 
     private static String read(InputStream in) throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buf = new byte[8192];
         int n;
-        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        while ((n = in.read(buf)) > 0) {
+            out.write(buf, 0, n);
+            if (out.size() >= MAX_BYTES) break;
+        }
         return new String(out.toByteArray(), "UTF-8");
     }
 
