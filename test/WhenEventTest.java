@@ -1,0 +1,79 @@
+import ai.ingobia.voice.When;
+
+import java.util.Calendar;
+
+/**
+ * When a reminder is due, said the way he says it.
+ *
+ * <p>Mo's cycle 05: «بكرة الصبح» and «بعد العشا» resolve to hours; an event with an hour people mean by it («قبل ما
+ * أنام») says that hour by name in the read-back as a suggestion, never in silence; an event with no such hour («لما
+ * أرجع البيت») asks «يعني الساعة كام تقريبًا؟». Eighteen sentences, measured before and after: 9 right / 1 wrong /
+ * 8 asked -> 12 right / 0 wrong / 6 asked.
+ */
+public class WhenEventTest {
+
+    static int bad = 0;
+
+    static void t(boolean c, String label) {
+        if (!c) bad++;
+        System.out.println((c ? "ok   " : "FAIL ") + label);
+    }
+
+    static long now() {
+        Calendar c = Calendar.getInstance();
+        c.set(2026, Calendar.DECEMBER, 15, 14, 0, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        return c.getTimeInMillis();
+    }
+
+    static int hourOf(long at) {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(at);
+        return c.get(Calendar.HOUR_OF_DAY);
+    }
+
+    public static void main(String[] a) {
+        String[][] known = {
+                {"فكرني بكرة الصبح آخد الدوا", "8"},
+                {"نبهني الصبح", "8"},
+                {"نبهني 7 الصبح", "7"},
+                {"نبهني 5 العصر", "17"},
+                {"نبهني بعد العشا", "21"},
+                {"فكرني بكرة 10 الصبح", "10"},
+                {"نبهني بالليل", "21"},
+                {"نبهني الساعة 9", "9"},
+                {"فكرني بكرة الظهر", "12"},
+        };
+        for (int i = 0; i < known.length; i++) {
+            When.Out o = When.resolve(known[i][0], now());
+            t(o.ok() && String.valueOf(hourOf(o.at)).equals(known[i][1]),
+                    "«" + known[i][0] + "» -> " + (o.ok() ? hourOf(o.at) + ":00" : "asked: " + o.why));
+        }
+
+        When.Out sleep = When.resolve("فكرني قبل ما أنام آخد الدوا", now());
+        t(sleep.ok() && hourOf(sleep.at) == 23, "«قبل ما أنام» -> 11 at night: " + (sleep.ok() ? hourOf(sleep.at) : sleep.why));
+        t(sleep.ok() && sleep.said.contains("قبل ما تنام"), "and the read-back names it: «" + sleep.said + "»");
+        t(sleep.ok() && sleep.said.contains("لو عايز وقت تاني"), "and offers another time, instead of deciding for him");
+        When.Out night = When.resolve("نبهني قبل النوم", now());
+        t(night.ok() && hourOf(night.at) == 23, "«قبل النوم» is the same hour");
+        When.Out fajr = When.resolve("نبهني بكرة الفجر", now());
+        t(fajr.ok() && hourOf(fajr.at) == 5 && fajr.said.contains("الفجر"), "«الفجر» -> 5, and it says so: «" + fajr.said + "»");
+
+        String[] unknown = {"فكرني لما أرجع البيت", "نبهني لما أخلص الشغل", "فكرني لما أوصل", "نبهني",
+                "فكرني بكرة آخد الدوا"};
+        for (int i = 0; i < unknown.length; i++) {
+            When.Out o = When.resolve(unknown[i], now());
+            t(!o.ok(), "still a question: «" + unknown[i] + "» -> " + (o.ok() ? hourOf(o.at) + ":00" : o.why));
+        }
+        // «بعد ساعة» is a duration, not an hour: the app sends it to Clock.reminder, and this exam must ask the same
+        // function the app asks, or the number is about code nobody runs
+        ai.ingobia.voice.Clock.Timer after = ai.ingobia.voice.Clock.reminder("فكرني بعد ساعة", now());
+        t(after.ms == 60L * 60 * 1000, "«فكرني بعد ساعة» is a timer of one hour, not a question: " + after.say);
+
+        When.Out quiet = When.resolve("فكرني لما أرجع البيت", now());
+        t(quiet.why.contains("الساعة كام"), "and it asks for the hour in his words: «" + quiet.why + "»");
+
+        System.out.println(bad == 0 ? "PASS WhenEventTest" : "FAIL WhenEventTest: " + bad);
+        if (bad != 0) System.exit(1);
+    }
+}

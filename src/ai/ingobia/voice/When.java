@@ -29,9 +29,27 @@ public final class When {
         return -1;
     }
 
+    /**
+     * An event with an hour people mean by it. Mo's cycle 05, 15 December: the hour is stated by name in the read-back
+     * as a suggestion - «قبل ما تنام — حوالي ١١ بالليل. لو عايز وقت تاني قوللي» - never assumed in silence. An event
+     * with no such hour («لما أرجع البيت») is a question, not a guess.
+     */
+    private static final String[][] EVENTS = {
+            {"قبل ما انام", "23", "قبل ما تنام"},
+            {"قبل ما أنام", "23", "قبل ما تنام"},
+            {"قبل النوم", "23", "قبل ما تنام"},
+            {"وانا بنام", "23", "قبل ما تنام"},
+            {"الفجر", "5", "الفجر"},
+    };
+
+    private static int event(String s) {
+        for (int i = 0; i < EVENTS.length; i++) if (s.contains(EVENTS[i][0])) return i;
+        return -1;
+    }
+
     /** «الصبح» «العصر» «بالليل» — which half of the day, and the hour it implies when no hour is said. */
     private static int partOfDay(String w) {
-        if (w.contains("الصبح") || w.contains("الفجر") || w.contains("صباح")) return 0;
+        if (w.contains("الصبح") || w.contains("صباح")) return 0;
         if (w.contains("الظهر") || w.contains("الضهر")) return 1;
         if (w.contains("العصر")) return 2;
         if (w.contains("المغرب")) return 3;
@@ -89,8 +107,14 @@ public final class When {
         } else if (hour == -1 && part >= 0) {
             hour = part == 0 ? 8 : part == 1 ? 12 : part == 2 ? 15 : part == 3 ? 18 : 21;
         }
+        int ev = -1;
         if (hour < 0) {
-            return new Out(0, "مش عارف الساعة كام — قوللي الوقت", "");
+            ev = event(s);
+            if (ev >= 0) hour = Integer.parseInt(EVENTS[ev][1]);
+        }
+        if (hour < 0) {
+            // his words, and the one thing the sentence did not say
+            return new Out(0, "يعني الساعة كام تقريبًا؟", "");
         }
         if (weekday >= 0) {
             int today = c.get(Calendar.DAY_OF_WEEK);
@@ -108,7 +132,9 @@ public final class When {
             c.add(Calendar.DAY_OF_MONTH, 1);
         }
         long at = c.getTimeInMillis();
-        return new Out(at, "", readBack(at, said));
+        String say = readBack(at, said);
+        if (ev >= 0) say = say + " — " + EVENTS[ev][2] + ". لو عايز وقت تاني قوللي";
+        return new Out(at, "", say);
     }
 
     static String latinDigits(String t) {
