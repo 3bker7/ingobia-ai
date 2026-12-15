@@ -1,13 +1,10 @@
-import ai.ingobia.voice.BrainStep;
 import ai.ingobia.voice.Memory;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
 /**
- * The memory: a vector per recorded step, the nearest steps for a question, and the honest «مالقيتش» when nothing is
- * close enough.
+ * One place for what it learned, and the newest answer is the only answer.
+ *
+ * <p>Ahmed, 15 December: when a name or a way through a screen changes, the new one replaces the old - a memory
+ * holding two answers will act on the wrong one.
  */
 public class MemoryTest {
 
@@ -18,55 +15,33 @@ public class MemoryTest {
         System.out.println((c ? "ok   " : "FAIL ") + label);
     }
 
-    static String line(String pkg, String read, String choice, String outcome, String... options) {
-        BrainStep s = new BrainStep("chain-1", 1, 1000L, pkg, "sig");
-        s.read(read).chose(choice, "").outcome(outcome, "");
-        for (int i = 0; i < options.length; i++) s.option(options[i]);
-        return s.json();
-    }
-
     public static void main(String[] a) {
-        List<String> lines = new ArrayList<String>();
-        lines.add(line("com.android.chrome", "صفحة بحث فيها كلمة الذكاء الاصطناعي", "تعلم الآلة",
-                BrainStep.CONFIRMED, "تعلم الآلة", "الشبكات العصبية"));
-        lines.add(line("com.whatsapp", "محادثة فيها زر ارسال", "ارسال", BrainStep.CONFIRMED, "ارسال"));
-        lines.add(line("com.android.chrome", "صفحة فيها خانة كتابة", "اكتب", BrainStep.FAILED, "اكتب"));
+        Memory m = new Memory();
+        m.put("app", "whatsapp", "واتساب", 100);
+        t(m.get("app", "whatsapp").equals("واتساب"), "what it learned is there");
+        t(m.size() == 1, "one record for one fact: " + m.size());
 
-        List<Memory.Item> index = Memory.index(lines);
-        t(index.size() == 3, "every recorded step is indexed: " + index.size());
-        t(index.get(0).description.startsWith("في تطبيق com.android.chrome"), "the description is the document's shape");
+        // the fact changes: the new answer replaces the old, it does not sit beside it
+        m.correct("app", "whatsapp", "الواتس", 200);
+        t(m.get("app", "whatsapp").equals("الواتس"), "the new name is the one it answers with");
+        t(m.size() == 1, "and the old one is gone, not kept beside it: " + m.size());
 
-        // a question about the same thing finds the step, and says how close
-        String recall = Memory.recall(index, "متصفح صفحة بحث الذكاء الاصطناعي تعلم الآلة");
-        t(recall.contains("تعلم الآلة"), "it recalls the browser step: " + recall);
-        t(recall.contains("تشابه"), "and says how close it was");
-        t(!recall.contains("واتساب"), "and it is not the messaging step");
+        m.put("person", "محمود", "01000000000", 100);
+        m.put("screen", "com.whatsapp:status", "TAP status", 100);
+        t(m.size() == 3, "different kinds and keys live together: " + m.size());
+        t(m.of("person").size() == 1, "and can be listed by kind");
+        t(m.get("person", "سارة").equals(""), "something it never learned is empty, not guessed");
 
-        // a question about something never recorded says so
-        String none = Memory.recall(index, "مباراة الكورة في الاستاد");
-        t(none.contains("مالقيتش"), "a question with nothing near it says so: " + none);
+        // what is saved comes back, and a broken line is not trusted
+        Memory back = Memory.load(m.save());
+        t(back.size() == 3, "what was saved comes back: " + back.size());
+        t(back.get("app", "whatsapp").equals("الواتس"), "with the current answer");
+        Memory junk = Memory.load("junk\nx\ty\napp\twhatsapp\tواتساب\tnotanumber");
+        t(junk.size() == 0, "a malformed line is dropped: " + junk.size());
 
-        // the nearest list respects the threshold and the count
-        t(Memory.nearest(index, "ارسال رسالة واتساب", 3).size() <= 3, "at most what was asked for");
-        t(Memory.nearest(index, "xyzzy", 3).isEmpty(), "and nothing below the threshold is returned");
-
-        // a vector is normalised, so the comparison is a cosine
-        double[] v = Memory.vector("كلمة كلمة تانية");
-        double len = 0;
-        for (int i = 0; i < v.length; i++) len += v[i] * v[i];
-        t(Math.abs(Math.sqrt(len) - 1.0) < 0.001, "a vector has length one: " + Math.sqrt(len));
-        t(v.length == Memory.DIMS, "and it has the document's 384 numbers");
-
-        // the same words in a different order are the same vector
-        t(Memory.cosine(Memory.vector("تعلم الآلة الذكاء"), Memory.vector("الذكاء تعلم الآلة")) > 0.99,
-                "word order does not change what it is close to");
-
-        // a damaged line is skipped, not indexed as nothing
-        List<String> mixed = new ArrayList<String>(lines);
-        mixed.add("not json at all");
-        t(Memory.index(mixed).size() == 3, "a damaged line is skipped");
-
-        System.out.println(bad == 0 ? "PASS MemoryTest" : "FAIL MemoryTest: " + bad);
-        if (bad != 0) System.exit(1);
+        m.put("app", "", "x", 300);
+        t(m.size() == 3, "a record with no key is not saved");
+        System.out.println(bad == 0 ? "MEMORY: PASS" : "MEMORY: FAIL " + bad);
+        if (bad > 0) System.exit(1);
     }
 }
