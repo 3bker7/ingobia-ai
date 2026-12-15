@@ -68,20 +68,46 @@ public final class Clock {
         if (s.contains(" نص ساعه ") || s.contains(" نص ساعة ")) return 30L * 60 * 1000;
         if (s.contains(" ربع ساعه ") || s.contains(" ربع ساعة ")) return 15L * 60 * 1000;
         if (s.contains(" ساعتين ")) return 2L * 60 * 60 * 1000;
+        // the pairs he says without a number: «بعد يومين», «بعد أسبوعين»
+        if (s.contains(" يومين ")) return 2 * 24L * 60 * 60 * 1000;
+        if (s.contains(" بعد يوم ") || s.endsWith(" بعد يوم")) return 24L * 60 * 60 * 1000;
+        if (s.contains(" بعد اسبوع ") || s.contains(" بعد أسبوع ")) return 7 * 24L * 60 * 60 * 1000;
+        if (s.contains(" اسبوعين ") || s.contains(" أسبوعين ")) return 14 * 24L * 60 * 60 * 1000;
         long n = -1;
         String[] tok = s.trim().split("\\s+");
         for (int i = 0; i < tok.length; i++) {
-            String d = When.latinDigits(tok[i]);
-            if (d.length() > 0) {
-                try { n = Long.parseLong(d); } catch (Throwable ignored) { }
+            long v = count(tok[i]);
+            if (v > 0) {
+                n = v;
                 // the unit is the word after the number
                 String unit = i + 1 < tok.length ? tok[i + 1] : "";
                 if (unit.contains("دقيق") || unit.contains("دقايق")) return n * 60L * 1000;
                 if (unit.contains("ثاني") || unit.contains("ثواني")) return n * 1000L;
                 if (unit.contains("ساع") || unit.contains("ساعت")) return n * 60L * 60 * 1000;
-                if (unit.contains("يوم")) return n * 24L * 60 * 60 * 1000;
+                if (unit.contains("يوم") || unit.contains("ايام") || unit.contains("أيام")) return n * 24L * 60 * 60 * 1000;
+                if (unit.contains("اسبوع") || unit.contains("أسبوع")) return n * 7 * 24L * 60 * 60 * 1000;
             }
             if (tok[i].contains("ساعه") || tok[i].contains("ساعة")) return 60L * 60 * 1000;
+        }
+        return -1;
+    }
+
+    /**
+     * The number as he says it: digits or the word. «بعد تلات ساعات» had no duration at all because only digits
+     * were read, so the app asked «بعد قد إيه» for a time he had already given (the 590, 15 December: 34 of the
+     * alarm rows and 34 of the reminder rows were asked like that).
+     */
+    static long count(String w) {
+        String d = When.latinDigits(w);
+        if (d.length() > 0) {
+            try { return Long.parseLong(d); } catch (Throwable ignored) { return -1; }
+        }
+        String[] words = {"واحد", "اتنين", "تنين", "تلات", "تلاته", "تلاتة", "ثلاثه", "ثلاثة", "اربع", "اربعه",
+            "أربع", "أربعة", "خمس", "خمسه", "خمسة", "ست", "سته", "ستة", "سبع", "سبعه", "سبعة", "تمان", "تمانيه",
+            "تمانية", "تسع", "تسعه", "تسعة", "عشر", "عشره", "عشرة"};
+        long[] values = {1, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10};
+        for (int i = 0; i < words.length; i++) {
+            if (w.equals(NameSlot.norm(Normalize.of(words[i])))) return values[i];
         }
         return -1;
     }

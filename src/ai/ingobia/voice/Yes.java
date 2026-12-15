@@ -12,6 +12,10 @@ public final class Yes {
     static final String[] WORDS = {"آه", "أه", "اه", "أيوه", "ايوه", "أيوة", "ايوة", "أيوا", "تمام", "ماشي",
             "طيب", "ينفع", "اكمل", "أكمل", "كمّل", "كمل", "يلا", "براحتك", "أوكي", "اوكي", "ok"};
 
+    /** What turns a yes into a no when it comes after it: «آه بس لأ» is not a yes. */
+    static final String[] NO = {"لأ", "لا", "مش", "بلاش", "بعدين", "بعد", "بعدين", "لاحقا", "لاحقًا", "استنى",
+        "مش دلوقتي", "مش حالا"};
+
     private Yes() { }
 
     /** Whether what he said is a yes. */
@@ -28,7 +32,15 @@ public final class Yes {
         if (t.length <= 3) {
             for (int i = 0; i < WORDS.length; i++) {
                 String w = NameSlot.norm(Normalize.of(WORDS[i])).trim();
-                if (t[0].equals(w)) return true;
+                if (t[0].equals(w)) {
+                    // a yes with a no inside it is a no: «آه بس لأ», «ماشي بس بعدين»
+                    for (int j = 1; j < t.length; j++) {
+                        for (int k = 0; k < NO.length; k++) {
+                            if (t[j].equals(NameSlot.norm(Normalize.of(NO[k])).trim())) return false;
+                        }
+                    }
+                    return true;
+                }
             }
         }
         return false;

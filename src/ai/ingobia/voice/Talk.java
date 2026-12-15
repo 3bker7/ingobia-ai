@@ -14,6 +14,10 @@ package ai.ingobia.voice;
  */
 public final class Talk {
 
+    /** The past said as a phrase, which wins over the verb it opens with. */
+    static final String[] PAST_PHRASE = {"اتصل بي", "اتصلت بي", "كلمتني", "كلموني", "بعتلي", "بعتولي",
+        "قاللي", "قالتلي", "نبهتني", "فاتني"};
+
     /** Words that put the sentence in his past: what he did, not what he wants. */
     // «خلاص» is not here: it opens a request as often as it closes a statement («خلاص حط موعد الأحد الجاي»),
     // and putting it here turned six requests in the 590 into talk (measured, 15 December)
@@ -57,6 +61,16 @@ public final class Talk {
         // «كنت عايز أكلم سارة»: the wish is in his past, so it is not a request now
         for (int i = 0; i < WAS.length; i++) if (padded.indexOf(" " + NameSlot.norm(Normalize.of(WAS[i])) + " ") >= 0) return true;
         for (int i = 0; i < CALLED.length; i++) if (padded.indexOf(" " + NameSlot.norm(Normalize.of(CALLED[i])) + " ") >= 0) return false;
+        // the phrases that are his past whatever the first word is: «اتصل بي» opens with a verb and is still
+        // something that happened to him
+        for (int i = 0; i < PAST_PHRASE.length; i++) {
+            if (padded.indexOf(" " + NameSlot.norm(Normalize.of(PAST_PHRASE[i])) + " ") >= 0) return true;
+        }
+        // a sentence that OPENS with an imperative is a request, whatever past word sits inside it: «ابعت لسارة
+        // إني وصلت» is a message to send, and «وصلت» inside it made the app stay silent (the composed held-out
+        // rows, 15 December: two of them turned into a question after the talk rule)
+        String firstWord = n.split("\\s+")[0];
+        if (IntentRoute.verb(firstWord)) return false;
         for (int i = 0; i < PAST.length; i++) if (padded.indexOf(" " + NameSlot.norm(Normalize.of(PAST[i])) + " ") >= 0) return true;
         if (padded.indexOf(" كلمني ") >= 0) {
             for (int i = 0; i < WAS_WHEN.length; i++) {

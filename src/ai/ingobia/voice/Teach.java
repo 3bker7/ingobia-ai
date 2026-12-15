@@ -81,11 +81,15 @@ public final class Teach {
     public int size() { return steps.size(); }
     public List<Step> steps() { return new ArrayList<Step>(steps); }
 
-    /** What he hears when the app offers to learn. It asks, it does not start. */
+    /**
+     * What he hears when the app has no map for the place he asked for. It does not offer to learn, because
+     * nothing records the screen yet: inviting him to press «علّمني» and then doing nothing is a promise the app
+     * cannot keep (release review of 5.66, 15 December). When the session is wired, this line goes back to asking.
+     */
     public String askLine() {
         String where = app.length() == 0 ? "" : " في " + app;
         String what = place.length() == 0 ? "الطريق ده" : place;
-        return "لسه ماعرفش " + what + where + " — دوس «علّمني» ووريني الزرار وأنا هسجله";
+        return "لسه ماعرفش " + what + where + " — ولسه مش بعرف أتعلم الشاشات، هجيبهالك قريب";
     }
 
     /** What he hears when the session ends: the truth about what was kept. */

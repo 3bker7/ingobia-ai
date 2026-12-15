@@ -28,7 +28,9 @@ public class TeachTest {
         t0.ask("انستجرام", "الستوري");
         t(t0.state() == Teach.ASKED, "asking puts it in the asked state");
         t(!t0.watching(), "asking does not start watching");
-        t(t0.askLine().indexOf("علّمني") > 0, "the offer says the word he presses: " + t0.askLine());
+        // the offer does not invite him to press «علّمني» while nothing records the screen (release review, 15 December)
+        t(t0.askLine().indexOf("علّمني") < 0, "the offer promises nothing it cannot do: " + t0.askLine());
+        t(t0.askLine().indexOf("هجيبهالك قريب") > 0, "and it says what will happen: " + t0.askLine());
         t(!t0.record("A", "الستوري", "B"), "still nothing recorded before his press");
 
         t(t0.begin(), "his press starts the session");

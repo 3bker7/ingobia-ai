@@ -36,8 +36,34 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     /** The two halves of a compound request he was asked about, waiting for one yes. */
     private static volatile String[] pendingHalves = null;
+    /** How long the «أعملهم واحد واحد؟» question stays open: a yes after this is a yes to something else. */
+    static final long HALVES_TTL = 30 * 1000L;
+    private static volatile long halvesAt = 0;
 
     /** Hands a sentence to the one command path after a delay, the same way a confirmed one is handed over. */
+    /**
+     * The second of two requests runs when the first has finished, not on a timer of its own. If the first is still
+     * running after twenty seconds, the second does not start and he is told which one held it up.
+     */
+    private void runSecondAfterFirst(final String[] two) {
+        final long start = System.currentTimeMillis();
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                while (busy && System.currentTimeMillis() - start < 20000L) {
+                    try { Thread.sleep(300); } catch (Throwable ignored) { }
+                }
+                if (busy) {
+                    setNote("وقفت عند «" + two[0] + "» — التاني مستني لما يخلص");
+                    SafeLog.add("SPLIT", "SECOND_WAITED");
+                    return;
+                }
+                saidLater(two[1], 300);
+            }
+        });
+        t.setDaemon(true);
+        t.start();
+    }
+
     private void saidLater(final String what, long delayMs) {
         handler.postDelayed(new Runnable() {
             public void run() {
@@ -527,13 +553,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // and looking successful is worse than asking (measured on the twenty composed requests, 15 December)
         // a yes to the question below runs the two requests one after the other, each through the same path a
         // spoken sentence takes, so nothing here is a second way of doing things (Ahmed's rule 1, 15 December)
+        if (pendingHalves != null && System.currentTimeMillis() - halvesAt > HALVES_TTL) {
+            // «تمام» after minutes is an answer to something else: the question has to run out
+            pendingHalves = null;
+        }
         if (pendingHalves != null) {
             final String[] two = pendingHalves;
             pendingHalves = null;
             if (Yes.of(said)) {
                 Speak.say(this, "ماشي — الأول: " + two[0]);
                 saidLater(two[0], 1200);
-                saidLater(two[1], 6000);
+                // the second waits for the first to finish: two timers were a race, and a first request that
+                // failed was never named (release review of 5.66, 15 December)
+                runSecondAfterFirst(two);
                 setNote("بنفذ: " + two[0] + "، وبعدها " + two[1]);
                 busy = false;
                 scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
@@ -556,6 +588,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 line = shaped;
             } else if (halves.size() == 2) {
                 pendingHalves = new String[]{halves.get(0), halves.get(1)};
+                halvesAt = System.currentTimeMillis();
                 line = "ده طلبين: الأول «" + halves.get(0) + "» والتاني «" + halves.get(1)
                         + "» — أعملهم واحد واحد؟";
             } else {
@@ -575,7 +608,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // «علّمني» is his press: the session he was offered starts, and nothing is watched before it
         if (teach.state() == Teach.ASKED && isTeachWord(said)) {
             if (teach.begin()) {
-                String line = "ماشي، أنا شايف الشاشة — دوس الزرار اللي بيدخل على " + Inside.sectionWord(teach.place());
+                // the honest line: nothing records the screen yet, and saying «أنا شايف الشاشة» was a promise the
+                // app did not keep (release review of 5.66, 15 December)
+                String line = "لسه مش بعرف أتعلم الشاشات — هجيبهالك قريب";
                 Trail.add(this, "تعليم: بدأ");
                 SafeLog.add("TEACH", "BEGIN");
                 setNote(line);

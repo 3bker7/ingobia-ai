@@ -16,7 +16,17 @@ public final class Wish {
 
     /** The words he puts in front of a request when he is asking rather than ordering. */
     static final String[] FRAME = {"أنا", "انا", "احنا", "إحنا", "عايز", "عاوز", "عايزة", "محتاج", "محتاجة",
-            "ممكن", "ينفع", "تقدر", "تقدري", "تقدرين"};
+            "ممكن", "ينفع", "تقدر", "تقدري", "تقدرين",
+            // what he opens a request with when he is being soft: «خلاص حط موعد»، «معلش حط منبه»
+            "خلاص", "معلش", "بس", "كمان", "طيب"};
+
+    /**
+     * What he adds after the request and before he stops: «بعد يومين عشان مش هعرف أفتكر», «لو ينفع», «من فضلك».
+     * The request is what comes before it, and reading the whole sentence is why the app asked for a time he had
+     * already given (the 590, 15 December: the alarm, calendar and search rows were asked like that).
+     */
+    static final String[] TAIL = {"عشان", "علشان", "مش هعرف", "لو ينفع", "لو سمحت", "من فضلك", "بعد اذنك",
+        "بعد إذنك"};
 
     /** The verbs the app already answers to, in the form it knows them. */
     static final String[] VERBS = {"شغل", "افتح", "اقفل", "قفل", "فكرني", "نبهني", "صحيني", "ذكرني", "سجل",
@@ -46,7 +56,18 @@ public final class Wish {
         }
         StringBuilder b = new StringBuilder();
         for (int j = i; j < t.length; j++) { if (b.length() > 0) b.append(' '); b.append(t[j]); }
-        return b.toString();
+        return b.toString().trim();
+    }
+
+    /** The request without the soft ending he adds after it. */
+    static String cut(String said) {
+        String n = said;
+        for (int i = 0; i < TAIL.length; i++) {
+            String w = NameSlot.norm(Normalize.of(TAIL[i]));
+            int at = (" " + n + " ").indexOf(" " + w + " ");
+            if (at > 1) n = (" " + n + " ").substring(0, at).trim();
+        }
+        return n.trim();
     }
 
     static boolean known(String w) {
