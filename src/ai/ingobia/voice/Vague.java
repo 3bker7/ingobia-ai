@@ -17,7 +17,8 @@ public final class Vague {
     /** The words that stand in for the thing he did not say. */
     static final String[] PLACEHOLDERS = {"حاجة", "حاجه", "حاجا", "حاجات", "شي", "شى", "شئ", "حاجة كده",
             "حد", "واحد", "حد ما", "برنامج", "التطبيق", "تطبيق", "برنامج كده",
-            "معاد", "ميعاد", "وقت", "مكان", "حاجة تانية", "تانية", "تاني"};
+            "معاد", "ميعاد", "وقت", "مكان", "حاجة تانية", "تانية", "تاني",
+            "تطبيقات", "برامج"};
 
     /** The verbs a request can start with, and the prepositions that carry no object of their own. */
     private static final String[] LEAD = {"ابحث", "دور", "شغل", "افتح", "كلم", "اتصل", "رن", "ابعت", "ابعث",

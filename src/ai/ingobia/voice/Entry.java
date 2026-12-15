@@ -24,6 +24,10 @@ public final class Entry {
         if (said == null) return null;
         String s = said.trim();
         if (s.length() == 0) return null;
+        // «أنا عايز تصحيني بكرة» is the request «صحيني بكرة»: the wish comes off at the door, before the
+        // parser and the model (measured on the second held-out set, 15 December)
+        String wish = Wish.request(s);
+        if (wish.length() > 0) s = wish;
         // a capability of the phone is the phone's answer, not the model's: «اطفي النور ده» and «torch on» were both
         // read correctly and then asked, because the parser said nothing and the model was not sure enough
         String cap = Utilities.capability(s);

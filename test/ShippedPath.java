@@ -100,6 +100,9 @@ public final class ShippedPath {
      * and writes into out[0] the text the app ends up understanding.
      */
     public static String act(String said, boolean correctorOn, boolean modelLive, String[] out) {
+        // the wish is not part of the request: «أنا عايز تصحيني بكرة» is «صحيني بكرة» from here on
+        String wish = Wish.request(said);
+        if (wish.length() > 0) said = wish;
         // the app's own rule, in the app's own place: a request this phone cannot carry out is answered, not acted on
         if (Cannot.is(said)) { out[0] = said; return "CANNOT"; }
         // the entry decision comes first, ahead of the parser and the model (Ahmed's rule, 15 December): a rule that
