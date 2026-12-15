@@ -128,6 +128,12 @@ public final class Loop {
      */
     public static Result walk(Hand hand, String goal, LinkStore store, BrainLog brain, int ver, String chain,
                               int maxPages) {
+        return walk(hand, goal, store, brain, ver, chain, maxPages, null);
+    }
+
+    /** The walk, with the presses that led nowhere remembered across runs. */
+    public static Result walk(Hand hand, String goal, LinkStore store, BrainLog brain, int ver, String chain,
+                              int maxPages, DeadEnds dead) {
         List<String> path = new ArrayList<String>();
         List<String> steps = new ArrayList<String>();
         String previous = "";
@@ -155,6 +161,8 @@ public final class Loop {
             for (int k = 0; k < seen.nodes.size(); k++) {
                 SafetyGate.Node n = seen.nodes.get(k);
                 if (Browsing.isShelf(n.label)) continue;   // a portal is a shelf, not a page about the subject
+                if (Browsing.isHome(n.label)) continue;    // going home is not going forward
+                if (dead != null && dead.known(seen.title, n.label)) continue;   // this press led nowhere last time
                 boolean seenAlready = false;
                 for (int v = 0; v < path.size(); v++) {
                     if (Browsing.samePage(n.label, path.get(v))) { seenAlready = true; break; }
@@ -185,7 +193,9 @@ public final class Loop {
                 break;
             }
             if (Browsing.samePage(now, seen.title)) {
-                steps.add("دوست على «" + t.step.step.plan.element + "» — والصفحة ماجاتش، فوقفت");
+                if (dead != null) dead.add(seen.title, t.step.step.plan.element);
+                steps.add("دوست على «" + t.step.step.plan.element + "» — والصفحة ماجاتش، فوقفت"
+                        + (dead == null ? "" : " (وهحفظ إن الدوسة دي مابتوصلش من هنا)"));
                 break;
             }
             steps.add("دوست على «" + t.step.step.plan.element + "» — والصفحة بقت: " + now);

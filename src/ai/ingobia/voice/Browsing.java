@@ -129,6 +129,22 @@ public final class Browsing {
         return false;
     }
 
+    /**
+     * Whether a control goes back to the front door rather than forward.
+     *
+     * <p>Measured 15 December: once the dead press was remembered, the walk picked «الرئيسية» instead and walked
+     * backwards to the home page. Going home is not progress toward a subject, and it is not a page about it either.
+     */
+    public static boolean isHome(String label) {
+        if (label == null) return false;
+        String l = label.replaceAll("[\u200e\u200f\u061c\u202a-\u202e]", "").trim();
+        String[] homes = {"الرئيسية", "الرئيسه", "الصفحة الرئيسية", "الصفحة الرئيسه", "الرئيسة", "home", "الصفحة الأولى"};
+        for (int i = 0; i < homes.length; i++) {
+            if (l.equalsIgnoreCase(homes[i])) return true;
+        }
+        return false;
+    }
+
     static boolean samePage(String label, String title) {
         String a = Walker.norm(label);
         String b = Walker.norm(title);
