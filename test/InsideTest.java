@@ -1,0 +1,59 @@
+import ai.ingobia.voice.Inside;
+import ai.ingobia.voice.KnownApps;
+import ai.ingobia.voice.Sections;
+
+/**
+ * A place inside an app, and who it is about.
+ *
+ * <p>Ahmed asked for it by name: «افتح ستوري عمر على الانستجرام» has an app, a section and a person in it, and the
+ * app was opening Instagram and dropping the other two. The three parts are read here, and the path is said back
+ * in his words before anything moves.
+ *
+ * <p>The guard is as important: a section with nobody in it is not a person, «ستوري» is not an app, and a
+ * sentence with no section comes back empty rather than guessed at.
+ */
+public class InsideTest {
+
+    static int bad = 0;
+    static Sections sec;
+
+    static void t(boolean c, String label) {
+        if (!c) bad++;
+        System.out.println((c ? "OK   " : "BAD  ") + label);
+    }
+
+    static Inside.Place p(String said) { return Inside.of(said, sec); }
+
+    public static void main(String[] a) throws Exception {
+        KnownApps.load("assets/apps.tsv");
+        sec = Sections.shipped();
+        t(sec != null && sec.size() >= 10, "the section table loaded: " + (sec == null ? 0 : sec.size()));
+
+        Inside.Place one = p("افتح ستوري عمر على الانستجرام");
+        t(one.section.equals("status"), "«ستوري» is the status section: " + one.section);
+        t(one.person.equals("عمر"), "and the person is عمر: «" + one.person + "»");
+        t(one.app.length() > 0, "and the app is named: «" + one.app + "»");
+
+        Inside.Place two = p("شوف بوست عمر");
+        t(two.section.equals("post"), "«بوست» is the post section: " + two.section);
+        t(two.person.equals("عمر"), "with عمر in it: «" + two.person + "»");
+
+        Inside.Place three = p("ابعت شات لمحمود على الواتساب");
+        t(three.section.equals("chat"), "«شات» is the chat section: " + three.section);
+        t(three.app.length() > 0, "on WhatsApp: «" + three.app + "»");
+
+        t(p("افتح الستوري").person.length() == 0, "a section with nobody in it has no person");
+        t(p("افتح الستوري").complete(), "but it is still a place");
+        t(!p("افتح الواتساب").complete(), "an app alone is not a place inside one");
+        t(p("الستوري").section.equals("status"), "the section word alone is read");
+        t(p("افتح الكاميرا").person.length() == 0, "no section, no person");
+
+        String say = Inside.readBack(one);
+        t(say.indexOf("أدخل") > 0 && say.indexOf("عمر") > 0 && say.indexOf("أكمّل") > 0,
+                "the path is said back in his words: " + say);
+        t(Inside.readBack(p("افتح الستوري")).indexOf("أدور على") < 0, "a person he did not name is not said");
+
+        System.out.println(bad == 0 ? "INSIDE: PASS" : "INSIDE: FAIL " + bad);
+        if (bad > 0) System.exit(1);
+    }
+}

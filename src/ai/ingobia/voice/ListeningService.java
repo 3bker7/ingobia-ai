@@ -486,6 +486,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // a place inside an app with a person in it: the path is said in his words and he decides, because a wrong
+        // step inside an app is his own account doing something he did not ask for (Ahmed, 15 December)
+        Inside.Place inside = Inside.of(said, Sections.shipped());
+        if (inside.needsPath(said)) {
+            String path = Inside.readBack(inside);
+            Trail.add(this, "جوه التطبيق: " + path);
+            SafeLog.add("INSIDE", inside.section);
+            setNote(path);
+            Notice.result(path);
+            Speak.say(this, path);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // a request this phone cannot carry out is answered, not acted on: «شغل الغسالة» opened an app with
         // that name and «ابعت فلوس لصاحبي» started a message (measured on the second held-out set, 15 December)
         if (Cannot.is(said)) {
