@@ -403,6 +403,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             heardWays.add(parsed);
             if (parsed.type != Command.UNKNOWN && chosen == null) chosen = parsed;
         }
+        // the entry decision, ahead of the parser's answer and ahead of the model (Ahmed's rule, 15 December):
+        // «شوف الواتساب» opens it and «شوف أخبار الأهلي» searches it, and the shipped app list decides which
+        Command fromEntry = Entry.command(cleanFirst.trim());
+        if (fromEntry != null) {
+            chosen = fromEntry;
+            Trail.add(this, "من الباب: " + fromEntry.typeName() + " «" + fromEntry.target + "»");
+            SafeLog.add("ENTRY", fromEntry.typeName());
+        }
         if (Ambiguity.conflicts(heardWays)) {
             Trail.add(this, "الصوت: أكتر من فهم — " + Ambiguity.describe(heardWays));
             setNote(Ambiguity.SAY);
@@ -714,6 +722,15 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Trail.add(ListeningService.this, shadow);
                 }
             } catch (Throwable ignored) { }
+            // the frame decides before the model: a sentence that opens with a reminder or a note verb is not an
+            // order, whatever verb sits inside it. Measured on this path, not on the function (15 December).
+            String frameIntent = Entry.intent(heardText);
+            if (frameIntent.length() > 0) {
+                fromModel = null;
+                answer = Assist.decide(frameIntent, heardText, System.currentTimeMillis());
+                Trail.add(this, "الإطار: " + frameIntent + " — مش أمر");
+                SafeLog.add("ENTRY", frameIntent);
+            }
             if (fromModel != null) {
                 // the model read the sentence as one request, but a second clause is sitting there
                 // unread: running this would do half of what he asked, so the whole sentence is refused

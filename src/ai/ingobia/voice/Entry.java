@@ -1,0 +1,57 @@
+package ai.ingobia.voice;
+
+/**
+ * The decision that comes before the parser and before the model.
+ *
+ * <p>Ahmed's rule, 15 December, after the shipped path was measured: a rule that lives only in the route function is
+ * not a rule the app has. Two of them were true on the function and absent on the path, because the parser answered
+ * first: a reminder that mentions sending became a send, and «شوف» never reached the route at all. So these two
+ * decisions sit at the entry, where nothing has answered yet.
+ *
+ * <p>Pure: no state beyond the shipped app list.
+ */
+public final class Entry {
+
+    private Entry() { }
+
+    /**
+     * The command the entry decides on its own, or null when it decides nothing.
+     *
+     * <p>«شوف الواتساب» opens WhatsApp and «شوف أخبار الأهلي» searches it, and the app list decides which - his
+     * correction of 15 December. The search carries the words he said, never the corrector's.
+     */
+    public static Command command(String said) {
+        if (said == null) return null;
+        String s = said.trim();
+        if (s.length() == 0) return null;
+        String view = IntentRoute.afterView(s);
+        if (view.length() == 0 || !KnownApps.loaded()) return null;
+        Command c = new Command();
+        c.raw = s;
+        if (KnownApps.names(view)) {
+            c.type = Command.OPEN_APP;
+            c.target = IntentRoute.stripTrailing(view);
+            return c;
+        }
+        c.type = Command.SEARCH_IN;
+        c.target = view;
+        return c;
+    }
+
+    /** Whether a reminder or a note verb opens the sentence, so nothing inside it is an order. */
+    public static boolean framed(String said) {
+        return IntentRoute.framed(said);
+    }
+
+    /** The intent the frame itself means: «فكرني…» is a reminder, «دوّن…» and «سجل…» are notes, else "". */
+    public static String intent(String said) {
+        if (!framed(said)) return "";
+        String n = NameSlot.norm(Normalize.of(said)).trim();
+        String[] notes = {"دون", "دوّن", "اكتب عندك", "سجل", "خلي بالك"};
+        for (int i = 0; i < notes.length; i++) {
+            String v = NameSlot.norm(Normalize.of(notes[i]));
+            if (n.equals(v) || n.startsWith(v + " ")) return "NOTE";
+        }
+        return "REMIND";
+    }
+}

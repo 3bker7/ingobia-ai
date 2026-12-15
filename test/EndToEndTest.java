@@ -1,0 +1,65 @@
+import ai.ingobia.voice.KnownApps;
+import ai.ingobia.voice.ShippedPath;
+import ai.ingobia.voice.Utilities;
+
+/**
+ * The order the app actually runs, on the sentences the rules are about.
+ *
+ * <p>Ahmed's rule, 15 December: a number measured on a function alone has no value. Two of the day's five rules were
+ * true on the function and absent here, because the parser answered first - a reminder that mentions sending became a
+ * send, and «شوف» never reached the route. So this runs the parser, the corrector, the model and the route in the
+ * shipped order, and every intent rule from now on has to pass it before it counts as done.
+ */
+public class EndToEndTest {
+
+    static int bad = 0;
+
+    static void t(boolean c, String label) {
+        if (!c) bad++;
+        System.out.println((c ? "ok   " : "FAIL ") + label);
+    }
+
+    public static void main(String[] a) throws Exception {
+        ShippedPath.load();
+        KnownApps.load("assets/apps.tsv");
+
+        String[][] rows = {
+                {"فكرني لما أوصل الشغل أكلم المدير", "REMIND"},
+                {"افتكرني أكلم المدير بكرة", "REMIND"},
+                {"نبهني أكلم المدير الصبح", "REMIND"},
+                {"فكرني أبعت للمدير الرسالة", "REMIND"},
+                {"فكرني بكرة الصبح آخد الدوا", "REMIND"},
+                {"دوّن عندي إني أكلم المدير بكرة", "NOTE"},
+                {"اطفي النور", "TORCH"},
+                {"ولع الكشاف", "TORCH"},
+                {"اقفل الكشاف", "TORCH"},
+                {"شغل النور ده", "TORCH"},
+                {"شوف الواتساب", "OPEN"},
+                {"شوف الواتساب ده", "OPEN"},
+                {"شوف أخبار الأهلي", "SEARCH"},
+                {"شوف الطقس بكرة", "SEARCH"},
+                {"كلم المدير", "CALL"},
+                {"اتصل بماما", "CALL"},
+                {"ابعت لماما إني جاي", "SEND"},
+                {"افتح الواتساب", "OPEN"},
+        };
+        for (int i = 0; i < rows.length; i++) {
+            String said = rows[i][0];
+            String want = rows[i][1];
+            String[] out = new String[1];
+            String acted = ShippedPath.act(said, true, true, out);
+            String heard = out[0] == null ? said : out[0];
+            t(want.equals(acted), "«" + said + "» -> " + acted + " (want " + want + "), heard «" + heard + "»");
+        }
+
+        t(Utilities.capability("اطفي النور").equals("TORCH_OFF"), "«اطفي النور» is off, not on");
+        t(Utilities.capability("ولع الكشاف").equals("TORCH_ON"), "«ولع الكشاف» is on, not off");
+
+        String[] out2 = new String[1];
+        ShippedPath.act("شوف الطقس بكرة", true, true, out2);
+        t("شوف الطقس بكرة".equals(out2[0]), "the sentence itself is what was read: «" + out2[0] + "»");
+
+        System.out.println(bad == 0 ? "PASS EndToEndTest" : "FAIL EndToEndTest: " + bad);
+        if (bad != 0) System.exit(1);
+    }
+}

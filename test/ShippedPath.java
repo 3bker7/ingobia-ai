@@ -99,7 +99,19 @@ public final class ShippedPath {
      * One sentence through the shipped order. Returns what the app acts on ("NOTHING" when it acts on nothing),
      * and writes into out[0] the text the app ends up understanding.
      */
-    static String act(String said, boolean correctorOn, boolean modelLive, String[] out) {
+    public static String act(String said, boolean correctorOn, boolean modelLive, String[] out) {
+        // the entry decision comes first, ahead of the parser and the model (Ahmed's rule, 15 December): a rule that
+        // lives only in the route function is not a rule the app has
+        Command fromEntry = Entry.command(said);
+        if (fromEntry != null) {
+            out[0] = said;
+            return fromEntry.type == Command.SEARCH_IN ? "SEARCH" : "OPEN";
+        }
+        String frameIntent = Entry.intent(said);
+        if (frameIntent.length() > 0) {
+            out[0] = said;
+            return frameIntent;
+        }
         Command local = CommandParser.parse(said);
         boolean confident = local != null && !freeTextNeedsModel(local);
         String heard = said;
@@ -185,13 +197,19 @@ public final class ShippedPath {
         return 2;
     }
 
-    public static void main(String[] a) throws Exception {
+    /** The switches, loaded once, for the tests that measure the path rather than a function. */
+    public static void load() throws Exception {
         TextEngine tier = TextEngine.load("assets/words-sorted.tsv", "assets/bigrams-sorted.tsv",
                 "assets/hot-words.tsv", "assets/hot-index.tsv");
         cor = Corrector.load("assets/lexicon-words.tsv", "assets/bigrams.tsv");
         cor.tier = tier;
         tr = new TrainedPath(IngobiaModel.load("assets/model.bin"));
         rules = new IntentModel(); rules.seed(1000L);
+        KnownApps.load("assets/apps.tsv");
+    }
+
+    public static void main(String[] a) throws Exception {
+        load();
 
         List<String> his = new ArrayList<String>();
         for (String line : Files.readAllLines(Paths.get("data/his-correct.tsv"), StandardCharsets.UTF_8)) {
