@@ -1,9 +1,10 @@
 {
- "versionCode": 95,
- "versionName": "5.63",
+ "versionCode": 96,
+ "versionName": "5.64",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "7f5976e3adaad08e194794cd1b26494b8d909e9208f889c53c05fdf19e5b3e30",
+ "sha256": "217801d241c8648591c26211c18d73c4509da46cd9178cc530210831889c3f67",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.63.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.62.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.61.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.60.apk",
@@ -43,5 +44,5 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "المشي في المتصفح بقى أسرع بكتير: مش بيدوس نفس اللينك مرتين، ولو صفحة رجّعته لحاجة قراها قبل كده بيروح للمصدر اللي بعده بدل ما يلف في نفس المكان. ولو الموقع نفسه مابيردّش، بيقول كده ويقف بدل ما يستنى."
+ "notes": "إنجوبيا بقت تفهم أمرك قبل ما تخمّن: «فكرني أبعت للمدير» بقت تذكير مش رسالة، و«شوف الواتساب» بتفتح الواتساب و«شوف أخبار الأهلي» بتدوّر عليها، والبحث بيدوّر بكلامك انت مش بكلام المصحح. والكشاف بيفتح ويقفل بأي طريقة تقولها، و«اطفي» لوحدها لسه بتسألك لأنها مش بتقول ناحية."
 }
