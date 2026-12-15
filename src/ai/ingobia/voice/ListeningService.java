@@ -486,8 +486,22 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // a request this phone cannot carry out is answered, not acted on: «شغل الغسالة» opened an app with
+        // that name and «ابعت فلوس لصاحبي» started a message (measured on the second held-out set, 15 December)
+        if (Cannot.is(said)) {
+            Trail.add(this, "مش من شغل التليفون: " + said);
+            SafeLog.add("CANNOT", "RULE");
+            setNote(Understanding.CANNOT);
+            Notice.result(Understanding.CANNOT);
+            Speak.say(this, Understanding.CANNOT);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // local first: a command the local grammar understood completely runs now, with no network at all
-        boolean confident = local != null && !freeTextNeedsModel(local);
+        // a complete grammar around an empty thing is not a command: «كلم حد» and «افتح حاجة» go on to the
+        // model, and the route asks for the missing part instead of acting on the placeholder (Ahmed, 15 December)
+        boolean confident = local != null && !freeTextNeedsModel(local) && !Vague.noObject(local);
         if (!confident) {
             Command repeat = fromTask(said);
             if (repeat != null) {

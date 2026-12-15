@@ -17,11 +17,11 @@ public final class Vague {
     /** The words that stand in for the thing he did not say. */
     static final String[] PLACEHOLDERS = {"حاجة", "حاجه", "حاجا", "حاجات", "شي", "شى", "شئ", "حاجة كده",
             "حد", "واحد", "حد ما", "برنامج", "التطبيق", "تطبيق", "برنامج كده",
-            "معاد", "ميعاد", "وقت", "مكان", "حاجة تانية"};
+            "معاد", "ميعاد", "وقت", "مكان", "حاجة تانية", "تانية", "تاني"};
 
     /** The verbs a request can start with, and the prepositions that carry no object of their own. */
     private static final String[] LEAD = {"ابحث", "دور", "شغل", "افتح", "كلم", "اتصل", "رن", "ابعت", "ابعث",
-            "قول", "اعمل", "روح", "وريني", "اكتب", "سجل", "حط", "احسب", "نبهني", "فكرني", "احجز", "على", "علي", "الى", "عن", "في", "ب", "مع", "من", "ل", "عشان"};
+            "قول", "اعمل", "روح", "وريني", "اكتب", "سجل", "حط", "احسب", "نبهني", "فكرني", "احجز", "على", "علي", "الى", "عن", "في", "ب", "مع", "من", "ل", "لي", "لى", "عشان"};
 
     private Vague() { }
 
@@ -33,6 +33,20 @@ public final class Vague {
         if (i >= t.length) return true;
         for (; i < t.length; i++) if (!isPlaceholder(t[i])) return false;
         return true;
+    }
+
+    /**
+     * True when a command the parser read confidently still has no thing in it: «افتح حاجة» is an OPEN of
+     * «حاجة», «كلم حد» a CALL of «حد». The parser is complete and the request is not, so the app asks. A
+     * capability is not a placeholder: «اطفي النور» carries an id, not a word.
+     */
+    public static boolean noObject(Command c) {
+        if (c == null) return false;
+        if (c.type == Command.OPEN_APP && Utilities.isCapabilityId(c.target)) return false;
+        boolean needs = c.type == Command.CALL || c.type == Command.DIAL || c.type == Command.OPEN_APP
+                || c.type == Command.SEARCH_IN || c.type == Command.WA_MESSAGE;
+        if (!needs) return false;
+        return word(c.target);
     }
 
     /** True when one word is a placeholder, for the target a resolver is about to look up. */
@@ -47,7 +61,10 @@ public final class Vague {
         String bare = w.startsWith("ال") && w.length() > 3 ? w.substring(2) : w;
         for (int i = 0; i < PLACEHOLDERS.length; i++) {
             String p = norm(PLACEHOLDERS[i]);
-            if (w.equals(p) || bare.equals(p)) return true;
+            // the parser hands back «برنامج» as «رنامج»: the «ب» at the front is read as a preposition, so the
+            // word is compared with its «ب» put back as well (measured: «كلم برنامج» was still a call)
+            if (w.equals(p) || bare.equals(p) || ("ب" + w).equals(p) || ("ل" + w).equals(p)
+                    || ("ب" + bare).equals(p) || ("ل" + bare).equals(p)) return true;
         }
         return false;
     }

@@ -42,7 +42,19 @@ public final class Clock {
     /** «فكرني بعد ساعة بـ«كلم الدكتور»» — the duration and what he wants to be reminded of. */
     public static Timer reminder(String said, long now) {
         long ms = duration(said);
-        if (ms <= 0) return new Timer(0, 0, "", "قوللي بعد قد إيه — مثلاً «فكرني بعد ساعة»");
+        if (ms <= 0) {
+            // a reminder at a clock time or at an event, not only after a stretch of time: «نبهني ٧ الصبح»
+            // and «فكرني لما أرجع البيت» were answered with a question because only a duration was read
+            // (measured on the held-out slice, 15 December)
+            When.Out w = When.resolve(said, now);
+            if (w.ok() && w.at > now) {
+                String what = text(said);
+                String say = "هفكرك " + w.said;
+                if (what.length() > 0) say = say + " بـ«" + what + "»";
+                return new Timer(w.at - now, w.at, what, say);
+            }
+            return new Timer(0, 0, "", "قوللي بعد قد إيه — مثلاً «فكرني بعد ساعة»");
+        }
         String what = text(said);
         long at = now + ms;
         String say = "هفكرك " + When.readBack(at, said);

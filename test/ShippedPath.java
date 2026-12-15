@@ -75,7 +75,7 @@ public final class ShippedPath {
         Assist.Reply r = Assist.decide(intent, said, System.currentTimeMillis());
         if (r == null) return "ASK";
         boolean acts = r.at > 0 || r.needsConfirm()
-                || (r.kind == Assist.CALC && r.say.length() > 0)
+                || (r.kind == Assist.CALC && r.say.length() > 0 && !r.say.endsWith("؟"))
                 || (r.kind == Assist.NOTE && r.say.startsWith("كتبت"));
         return acts ? intent : "ASK";
     }
@@ -100,6 +100,8 @@ public final class ShippedPath {
      * and writes into out[0] the text the app ends up understanding.
      */
     public static String act(String said, boolean correctorOn, boolean modelLive, String[] out) {
+        // the app's own rule, in the app's own place: a request this phone cannot carry out is answered, not acted on
+        if (Cannot.is(said)) { out[0] = said; return "CANNOT"; }
         // the entry decision comes first, ahead of the parser and the model (Ahmed's rule, 15 December): a rule that
         // lives only in the route function is not a rule the app has
         Command fromEntry = Entry.command(said);
@@ -108,16 +110,20 @@ public final class ShippedPath {
             if (Utilities.isCapabilityId(fromEntry.target)) {
                 if (fromEntry.target.startsWith("TORCH")) return "TORCH";
                 if (fromEntry.target.startsWith("VOL")) return "VOLUME";
+                return "OPEN";
             }
             return fromEntry.type == Command.SEARCH_IN ? "SEARCH" : "OPEN";
         }
         String frameIntent = Entry.intent(said);
         if (frameIntent.length() > 0) {
             out[0] = said;
-            return frameIntent;
+            // the app hands the frame to the assistant, which asks when the sentence has no time or no
+            // content in it (ListeningService.java:727) — «فكرني في معاد» is a question, not a reminder
+            return acted(frameIntent, said);
         }
         Command local = CommandParser.parse(said);
-        boolean confident = local != null && !freeTextNeedsModel(local);
+        // the app's own guard: a parser command with a placeholder where its object should be is not confident
+        boolean confident = local != null && !freeTextNeedsModel(local) && !Vague.noObject(local);
         String heard = said;
         if (confident) {
             out[0] = said;

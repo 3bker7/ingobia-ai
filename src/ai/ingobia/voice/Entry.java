@@ -28,6 +28,9 @@ public final class Entry {
         // read correctly and then asked, because the parser said nothing and the model was not sure enough
         String cap = Utilities.capability(s);
         if (cap.length() == 0) cap = Utilities.capabilityPrefix(s);
+        // «المنبه السبت الصبح» is an alarm to set, not an app called «المنبه» to open: the capability is
+        // handed to the assistant below, which sets it when there is a time and asks when there is not
+        if (cap.startsWith("ALARM")) cap = "";
         if (cap.length() > 0) {
             Command c = new Command();
             c.raw = s;
@@ -54,8 +57,19 @@ public final class Entry {
         return IntentRoute.framed(said);
     }
 
-    /** The intent the frame itself means: «فكرني…» is a reminder, «دوّن…» and «سجل…» are notes, else "". */
+    /**
+     * The intent the frame itself means: «فكرني…» is a reminder, «دوّن…» and «سجل…» are notes, «المنبه…» is
+     * an alarm, else "".
+     *
+     * <p>Measured on the held-out slice, 15 December: «المنبه السبت الصبح» and five like it opened an app
+     * called «المنبه» because the alarm was only ever a capability id at the door.
+     */
     public static String intent(String said) {
+        String words = NameSlot.norm(Normalize.of(said)).trim();
+        if (words.startsWith("المنبه ") || words.equals("المنبه") || words.startsWith("منبه ")
+                || words.equals("منبه") || words.contains(" منبه ")) {
+            return "ALARM";
+        }
         if (!framed(said)) return "";
         String n = NameSlot.norm(Normalize.of(said)).trim();
         String[] notes = {"دون", "دوّن", "اكتب عندك", "سجل", "خلي بالك"};

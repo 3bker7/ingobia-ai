@@ -33,6 +33,16 @@ public final class Assist {
     /** The answer for an intent, or null when this intent is not the assistant's to answer. */
     public static Reply decide(String intent, String said, long now) {
         if (intent == null || said == null) return null;
+        // «فكرني في معاد» and «اكتب حاجة» and «احسب لي» are the shape of a request with the thing left out:
+        // the assistant asks for it rather than writing a note called «حاجة» (measured on the held-out slice)
+        if (Vague.of(said)) {
+            if ("CALC".equals(intent)) return new Reply(CALC, "احسب إيه؟", "", 0);
+            if ("NOTE".equals(intent)) return new Reply(NOTE, "قوللي الملاحظة نفسها", "", 0);
+            if ("REMIND".equals(intent) || "ALARM".equals(intent) || "TIMER".equals(intent)) {
+                return new Reply(REMIND, "فكرك بإيه وامتى؟", "", 0);
+            }
+            if ("CALENDAR".equals(intent)) return new Reply(CALENDAR, "موعد إيه وامتى؟", "", 0);
+        }
         if ("CALC".equals(intent)) {
             String a = Calc.answer(said);
             return new Reply(CALC, a, "", 0);

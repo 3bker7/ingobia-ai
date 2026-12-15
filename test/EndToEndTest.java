@@ -24,10 +24,14 @@ public class EndToEndTest {
         KnownApps.load("assets/apps.tsv");
 
         String[][] rows = {
-                {"فكرني لما أوصل الشغل أكلم المدير", "REMIND"},
-                {"افتكرني أكلم المدير بكرة", "REMIND"},
+                // a reminder with nothing to fire at asks: «بكرة» with no hour, an event the app cannot
+                // watch, and no time at all. These three used to be expected to reach REMIND because the
+                // harness returned the frame without asking the assistant, which the app never did
+                // (measured 15 December, when the frame went through Assist on the path)
+                {"فكرني لما أوصل الشغل أكلم المدير", "ASK"},
+                {"افتكرني أكلم المدير بكرة", "ASK"},
                 {"نبهني أكلم المدير الصبح", "REMIND"},
-                {"فكرني أبعت للمدير الرسالة", "REMIND"},
+                {"فكرني أبعت للمدير الرسالة", "ASK"},
                 {"فكرني بكرة الصبح آخد الدوا", "REMIND"},
                 {"دوّن عندي إني أكلم المدير بكرة", "NOTE"},
                 {"اطفي النور", "TORCH"},

@@ -1,0 +1,71 @@
+package ai.ingobia.voice;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The held-out rows, through the order the app actually runs.
+ *
+ * <p>The rules-only number (729 of 1170) is a number about a component. This is the same slice through the parser, the
+ * corrector, the model and the route, which is what a press on his phone meets. Nothing here tunes anything.
+ */
+public class PathHeld {
+
+    static final class Row {
+        final String kind, intent, sentence;
+        Row(String k, String i, String s) { kind = k; intent = i; sentence = s; }
+    }
+
+    static List<Row> load(String path) throws Exception {
+        List<Row> out = new ArrayList<Row>();
+        for (String line : Files.readAllLines(Paths.get(path), StandardCharsets.UTF_8)) {
+            if (line.startsWith("#") || line.trim().length() == 0) continue;
+            String[] f = line.split("\t");
+            if (f.length < 3) continue;
+            out.add(new Row(f[0].trim(), f[1].trim(), f[2].trim()));
+        }
+        return out;
+    }
+
+    public static void main(String[] a) throws Exception {
+        ShippedPath.load();
+        // the file is an argument: the second seed's held-out set is measured on its own, and the
+        // first set stays as the "before" number
+        List<Row> held = load(a.length > 0 ? a[0] : "data/corpus/heldout.tsv");
+        Map<String, int[]> byKind = new LinkedHashMap<String, int[]>();
+        int right = 0, asked = 0, wrong = 0, n = 0;
+        StringBuilder bad = new StringBuilder();
+        String[] out = new String[1];
+        for (int i = 0; i < held.size(); i++) {
+            Row r = held.get(i);
+            if ("COMPOUND".equals(r.intent)) continue;
+            String got = ShippedPath.act(r.sentence, true, true, out);
+            int[] t = byKind.get(r.kind);
+            if (t == null) { t = new int[4]; byKind.put(r.kind, t); }
+            n++;
+            t[0]++;
+            if ("OTHER".equals(r.intent)) {
+                if ("OTHER".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || "NOTHING".equals(got)) { right++; t[1]++; }
+                else { wrong++; t[3]++; if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append("\n"); }
+                continue;
+            }
+            // an answer that is the intent is right, including "this phone cannot": the app saying "I cannot"
+            // to a request outside what it does is the correct answer, not a question
+            if (r.intent.equals(got)) { right++; t[1]++; }
+            else if ("NOTHING".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || got.length() == 0) { asked++; t[2]++; }
+            else { wrong++; t[3]++; if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append(" wanted ").append(r.intent).append("\n"); }
+        }
+        System.out.println("kind             rows   right  asked  wrong");
+        for (Map.Entry<String, int[]> e : byKind.entrySet()) {
+            int[] t = e.getValue();
+            System.out.println(String.format("%-16s %5d %7d %6d %6d", e.getKey(), t[0], t[1], t[2], t[3]));
+        }
+        System.out.println("THE FULL PATH, " + n + " held-out rows: " + right + " right, " + asked + " asked, " + wrong + " wrong");
+        if (bad.length() > 0) System.out.println("first wrong ones:\n" + bad);
+    }
+}
