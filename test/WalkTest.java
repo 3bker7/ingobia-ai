@@ -43,10 +43,12 @@ public class WalkTest {
         final List<Hand.Seen> screens = new ArrayList<Hand.Seen>();
         int at = 0;
         final List<String> pressed = new ArrayList<String>();
+        final java.util.Map<String, Integer> jump = new java.util.HashMap<String, Integer>();
         Script add(Hand.Seen s) { screens.add(s); return this; }
         public Seen read() { return screens.get(Math.min(at, screens.size() - 1)); }
         public boolean press(String label) {
             pressed.add(label);
+            if (jump.containsKey(label)) { at = jump.get(label); return true; }
             for (int i = 0; i < screens.size(); i++) {
                 if (screens.get(i).title.equals(label) || screens.get(i).title.contains(label)) {
                     at = i;
@@ -103,6 +105,21 @@ public class WalkTest {
         Loop.Result d = Loop.walk(dead, "الذكاء الاصطناعي", store, brain, 89, "walk-dead", 5);
         t(d.pages == 1, "a dead end reads one page: " + d.pages);
         t(d.answer.startsWith("قريت 1 صفحة"), "and says so plainly: " + d.answer);
+
+        // a download is a dead end, not the end of the walk: «تحميل الحلقة» opens a file, and a file is not a page.
+        // His decision, 15 December: go back to the results and open another source instead of stopping.
+        Script download = new Script()
+                .add(seen("ذكاء اصطناعي", "الذكاء الاصطناعي نتايج البحث.",
+                        link("مقالة أولى"), link("مقالة تانية")))
+                .add(seen("", "", link("تحميل")))
+                .add(seen("مقالة تانية", "الذكاء الاصطناعي في المقالة التانية كلام أوضح.", link("ذكاء اصطناعي")));
+        download.jump.put("مقالة أولى", 1);
+        Loop.Result dl = Loop.walk(download, "الذكاء الاصطناعي", store, brain, 89, "walk-download", 5);
+        t(download.pressed.contains("مقالة أولى"), "it opened the source that turned out to be a download: " + download.pressed);
+        t(download.pressed.contains("مقالة تانية"), "and opened another source instead of stopping: " + download.pressed);
+        t(!dl.answer.contains("ماعرفتش أقرا") && !dl.answer.contains("فوقفت"),
+                "it did not give up on the page that opened nothing: " + dl.answer);
+        t(dl.pages == 2, "the page that opened nothing was not counted as a page: pages=" + dl.pages);
 
         System.out.println(bad == 0 ? "PASS WalkTest" : "FAIL WalkTest: " + bad);
         if (bad != 0) System.exit(1);

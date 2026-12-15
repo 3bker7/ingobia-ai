@@ -167,6 +167,9 @@ public final class Loop {
         int next = 0;
         boolean atResults = false;
         String previous = "";
+        // presses that led nowhere on this run, so a page with a link that opens nothing readable is not pressed twice
+        // even when no DeadEnds store was handed in
+        List<String> noGood = new ArrayList<String>();
 
         while (pages < maxPages) {
             Hand.Seen seen = hand.read();
@@ -193,6 +196,7 @@ public final class Loop {
                 SafetyGate.Node n = seen.nodes.get(k);
                 if (Browsing.isShelf(n.label) || Browsing.isHome(n.label)) continue;
                 if (dead != null && dead.known(seen.title, n.label)) continue;
+                if (noGood.contains(seen.title + "\u0000" + n.label)) continue;
                 boolean seenAlready = false;
                 for (int v = 0; v < path.size(); v++) if (Browsing.samePage(n.label, path.get(v))) seenAlready = true;
                 if (seenAlready) continue;
@@ -210,7 +214,33 @@ public final class Loop {
                 Hand.Seen after = hand.read();
                 String now = after == null ? "" : after.title;
                 if (now.length() == 0) {
-                    steps.add("دوست على «" + t.step.step.plan.element + "» — وماعرفتش أقرا اللي بعدها، فوقفت");
+                    // a slow page is not a dead end: give it a second chance before judging it
+                    hand.settle(2500);
+                    after = hand.read();
+                    now = after == null ? "" : after.title;
+                }
+                if (now.length() == 0) {
+                    // his decision, 15 December: a press that lands on nothing to read is a dead end, not the end of the
+                    // walk. A download is the usual one - «تحميل الحلقة» opens a file, and a file is not a page. Go back
+                    // to the search results and open another source.
+                    if (dead != null) dead.add(seen.title, t.step.step.plan.element);
+                    noGood.add(seen.title + "\u0000" + t.step.step.plan.element);
+                    steps.add("دوست على «" + t.step.step.plan.element + "» — مافيش صفحة تتقرا بعدها (تحميل مثلًا)");
+                    boolean home = false;
+                    for (int k = 0; k < 3; k++) {
+                        if (!hand.back()) break;
+                        hand.settle(700);
+                        Hand.Seen b = hand.read();
+                        String landed = b == null ? "" : b.title;
+                        if (landed.length() == 0) continue;   // still nothing to read: go back again
+                        if (Browsing.samePage(landed, results)) { home = true; break; }
+                    }
+                    if (home) {
+                        atResults = true;
+                        steps.add("رجعت لنتايج البحث: «" + results + "»");
+                        continue;
+                    }
+                    steps.add("ومش قادر أرجع لنتايج البحث، فوقفت");
                     break;
                 }
                 boolean backwards = Browsing.isHome(now);
@@ -250,6 +280,7 @@ public final class Loop {
                 while (next < sources.size()) {
                     String candidate = sources.get(next++);
                     if (dead != null && dead.known(results, candidate)) continue;
+                    if (noGood.contains(results + "\u0000" + candidate)) continue;
                     pick = candidate;
                     break;
                 }
