@@ -25,6 +25,25 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     public static final String ACTION_STOP = "ai.ingobia.voice.STOP";
     /** The button in the notification: read the screen in front of him, without him saying a word. */
     public static final String ACTION_READ = "ai.ingobia.voice.READ";
+    /** The two halves of a compound request he was asked about, waiting for one yes. */
+    private static volatile String[] pendingHalves = null;
+
+    /** Hands a sentence to the one command path after a delay, the same way a confirmed one is handed over. */
+    private void saidLater(final String what, long delayMs) {
+        handler.postDelayed(new Runnable() {
+            public void run() {
+                try {
+                    android.content.Intent i = new android.content.Intent(ListeningService.this, ListeningService.class);
+                    i.setAction(ACTION_SAID);
+                    i.putExtra(EXTRA_SAID, what);
+                    startService(i);
+                } catch (Throwable t) {
+                    SafeLog.add("SAID", "FAILED", t.getClass().getSimpleName());
+                }
+            }
+        }, delayMs);
+    }
+
     /** A sentence he confirmed on the elder screen. It runs through the same path a spoken one takes. */
     public static final String ACTION_SAID = "ai.ingobia.voice.SAID";
     public static final String EXTRA_SAID = "said";
@@ -488,15 +507,31 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // two requests in one breath are refused before anything answers the first one: doing half of what he asked
         // and looking successful is worse than asking (measured on the twenty composed requests, 15 December)
+        // a yes to the question below runs the two requests one after the other, each through the same path a
+        // spoken sentence takes, so nothing here is a second way of doing things (Ahmed's rule 1, 15 December)
+        if (pendingHalves != null) {
+            final String[] two = pendingHalves;
+            pendingHalves = null;
+            if (Yes.of(said)) {
+                Speak.say(this, "ماشي — الأول: " + two[0]);
+                saidLater(two[0], 1200);
+                saidLater(two[1], 6000);
+                setNote("بنفذ: " + two[0] + "، وبعدها " + two[1]);
+                busy = false;
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return;
+            }
+        }
         if (Split.compound(said)) {
-            // a refusal he can use: the two requests named back to him, so saying them one at a time is easy.
-            // The execution of both on one yes is not built yet, and a question this app cannot act on would be
-            // a promise it breaks, so it names the parts and asks him to say them (Ahmed's rule 1, 15 December)
             java.util.List<String> halves = Split.parts(said);
-            String line = halves.size() == 2
-                    ? "ده طلبين: الأول «" + halves.get(0) + "» والتاني «" + halves.get(1)
-                      + "» — قولهم لي واحد واحد وأنا أنفذهم"
-                    : Split.ONE_AT_A_TIME;
+            String line;
+            if (halves.size() == 2) {
+                pendingHalves = new String[]{halves.get(0), halves.get(1)};
+                line = "ده طلبين: الأول «" + halves.get(0) + "» والتاني «" + halves.get(1)
+                        + "» — أعملهم واحد واحد؟";
+            } else {
+                line = Split.ONE_AT_A_TIME;
+            }
             Trail.add(this, "طلبين في نفس واحد — مش هعمل نصهم: " + halves.size());
             SafeLog.add("SPLIT", "REFUSED_AT_DOOR");
             setNote(line);
