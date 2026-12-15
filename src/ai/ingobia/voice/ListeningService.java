@@ -1519,7 +1519,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     /** True when the corrected sentence knows more words of the corpus than what he said did. */
     private static boolean better(Corrector cor, String before, String after) {
-        return known(cor, after) > known(cor, before);
+        // the app's own words count, not only the corpus: a repaired app name or day is a better sentence
+        return Better.better(cor, before, after);
     }
 
     private static int known(Corrector cor, String sentence) {

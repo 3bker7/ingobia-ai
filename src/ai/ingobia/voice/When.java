@@ -22,6 +22,21 @@ public final class When {
 
     private static final String[] DAYS = {"الاحد", "الاثنين", "الثلاثاء", "الاربع", "الخميس", "الجمعه", "السبت"};
 
+    /** The words that say when: a day, a part of the day, or "now". Asked by the repair, which needs to know
+     *  whether a corrected word is a time before it throws the correction away. */
+    private static final String[] WHEN_WORDS = {"بكره", "بكرة", "النهارده", "النهاردة", "حالا", "دلوقتي",
+            "الصبح", "الظهر", "الضهر", "العصر", "المغرب", "العشا", "بالليل", "الليل", "الفجر", "بعد", "الاسبوع",
+            "الشهر", "الجمعه", "الجمعة"};
+
+    /** Whether one word says when. */
+    public static boolean timeWord(String w) {
+        if (w == null || w.length() == 0) return false;
+        String n = NameSlot.norm(Normalize.of(w)).trim();
+        for (int i = 0; i < WHEN_WORDS.length; i++) if (n.equals(NameSlot.norm(Normalize.of(WHEN_WORDS[i])))) return true;
+        for (int i = 0; i < DAYS.length; i++) if (n.equals(NameSlot.norm(Normalize.of(DAYS[i])))) return true;
+        return false;
+    }
+
     /** Hours as he says them, 12-hour clock. */
     private static int hourWord(String w) {
         String[] words = {"اتناشر", "واحد", "اتنين", "تلاته", "اربعه", "خمسه", "سته", "سبعه", "تمانيه", "تسعه", "عشره", "حداشر", "اتناشر"};

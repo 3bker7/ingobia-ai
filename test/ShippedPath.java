@@ -142,7 +142,7 @@ public final class ShippedPath {
         if (Split.compound(said)) { out[0] = said; return "NOTHING"; }
         if (correctorOn && cor != null) {
             String fixed = cor.correct(said);
-            if (fixed != null && fixed.length() > 0 && known(fixed) > known(said)) heard = fixed;
+            if (fixed != null && fixed.length() > 0 && Better.better(cor, said, fixed)) heard = fixed;
         }
         // money, a booking or a purchase: a hard gate before any model is asked (ListeningService.java:618)
         if (MoneyGuard.is(heard)) { out[0] = heard; return "NOTHING"; }

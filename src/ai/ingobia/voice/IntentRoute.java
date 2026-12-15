@@ -199,6 +199,19 @@ public final class IntentRoute {
         return null;
     }
 
+    /** Whether one word is a verb the app answers to, in any of its verb tables. Asked by the repair. */
+    static boolean verb(String w) {
+        if (w == null || w.length() == 0) return false;
+        String n = NameSlot.norm(Normalize.of(w)).trim();
+        String[][] all = {CALL_VERBS, SEND_VERBS, Wish.VERBS};
+        for (int t = 0; t < all.length; t++) {
+            for (int i = 0; i < all[t].length; i++) {
+                if (n.equals(NameSlot.norm(Normalize.of(all[t][i])))) return true;
+            }
+        }
+        return false;
+    }
+
     /** The verbs that can carry a message. A sentence with none of them is not a message, whatever the model says. */
     static final String[] SEND_VERBS = {"ابعت", "ابعث", "ارسل", "أرسل", "رسل", "قول", "بلغ", "كلم", "send", "text",
             "tell", "message"};
