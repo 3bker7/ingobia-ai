@@ -692,13 +692,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 if (trainedDecides) {
                     // the trained model already decided this sentence above the floor: route on its reading
                     // and do not ask the older classifier the same question again
-                    fromModel = IntentRoute.from(tg.intent, heardText);
+                    fromModel = IntentRoute.from(tg.intent, heardText, heardAsHeard(heardText));
                     if (fromModel == null) answer = Assist.decide(tg.intent, heardText, System.currentTimeMillis());
                     Trail.add(ListeningService.this, "الموديل: " + tg.intent + " (" + Math.round(tg.score * 100) + "%)");
                     SafeLog.add("MODEL", tg.intent, Math.round(tg.score * 100) + "PCT");
                 } else if (modelLive() && g != null) {
                     if (g.sure()) {
-                        fromModel = IntentRoute.from(g.intent, heardText);
+                        fromModel = IntentRoute.from(g.intent, heardText, heardAsHeard(heardText));
                         if (fromModel == null) answer = Assist.decide(g.intent, heardText, System.currentTimeMillis());
                         Trail.add(ListeningService.this, "الموديل المحلي: " + g.intent + " (" + Math.round(g.score * 100) + "%)");
                         SafeLog.add("MODEL", g.intent, Math.round(g.score * 100) + "PCT");
@@ -772,7 +772,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             // enough to say («اكتب عندي...» is a note at 0.30, «احسبلي عشرين في تلاتة» is a sum at 0.30)
             String sig = Signal.intent(heardText);
             if (Signal.sure(sig)) {
-                Command fromSignal = IntentRoute.from(sig, heardText);
+                Command fromSignal = IntentRoute.from(sig, heardText, heardAsHeard(heardText));
                 if (fromSignal != null) {
                     Trail.add(this, "الإشارة: " + sig + " من الكلام نفسه");
                     SafeLog.add("SIGNAL", sig);

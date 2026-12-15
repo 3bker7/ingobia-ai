@@ -55,6 +55,18 @@ public class SeeTest {
             t("open".equals(kind(c)), "still opens: «" + plain[i] + "» -> " + kind(c));
         }
 
+        // what is searched is what he said: the corrector may fix the order so the intent is understood, and the
+        // search still carries his own words (Ahmed's rule, 15 December). Before this, none of the seven searches
+        // carried them - «الطقس» had become «القسم» and «الماتش» had become «التاتش».
+        for (int i = 0; i < subjects.length; i++) {
+            String heard = cor.correct(subjects[i]);
+            String h = heard == null ? subjects[i] : heard;
+            Command c = IntentRoute.from("OPEN", h, subjects[i]);
+            String want = subjects[i].substring(subjects[i].indexOf(' ') + 1).trim();
+            t(c != null && want.equals(c.target), "searched as he said it: «" + subjects[i] + "» -> «"
+                    + (c == null ? "" : c.target) + "»");
+        }
+
         KnownApps.reset();
         Command before = IntentRoute.from("OPEN", "شوف الواتساب");
         t(before != null && before.type == Command.OPEN_APP, "with no list loaded it does not become a search");

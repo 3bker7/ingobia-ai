@@ -123,6 +123,17 @@ public final class IntentRoute {
     }
 
     public static Command from(String intent, String said) {
+        return from(intent, said, said);
+    }
+
+    /**
+     * The same route, with the sentence as he actually said it.
+     *
+     * <p>Ahmed's rule, 15 December: the corrector works on the order, so the intent can be understood, and a search
+     * takes the original words. «شوف الطقس بكرة» became «شوف القسم بكره» - that is not a correction, it is sending him
+     * looking for a word he never said. A misspelling found as a misspelling is the lesser harm.
+     */
+    public static Command from(String intent, String said, String asHeard) {
         if (intent == null || said == null) return null;
         // the frame decides: a reminder that mentions calling someone is a reminder, not a call
         if (("CALL".equals(intent) || "SEND".equals(intent)) && framed(said)) return null;
@@ -157,7 +168,9 @@ public final class IntentRoute {
                     return c;
                 }
                 c.type = Command.SEARCH_IN;
-                c.target = view;
+                // his words, not the corrector's
+                String spoken = afterView(asHeard == null || asHeard.trim().length() == 0 ? said : asHeard);
+                c.target = spoken.length() > 0 ? spoken : view;
                 return c;
             }
             c.type = Command.OPEN_APP;
