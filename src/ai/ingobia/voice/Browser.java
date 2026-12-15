@@ -140,6 +140,15 @@ public final class Browser {
             // looking at a browser, and a package the caller hoped for would be a guess wearing a name
             Screen before = Live.read(svc, null);
             if (before == null) { stopped = "مش قادر أقرا الشاشة"; break; }
+            // the service is widened for the read, so the window in front may not be the browser at all: a link
+            // that opened another app, or an app he switched to mid-search. Reading it would put another app's
+            // screen in the memory, so the walk stops here and says which app it saw (review, 15 December)
+            if (!SafetyGate.browserPackage(before.pkg)) {
+                stopped = "خرجت من المتصفح — وقفت";
+                try { android.util.Log.i("INGOBIA_BROWSE", "left the browser: " + before.pkg); }
+                catch (Throwable ignored) { }
+                break;
+            }
             try { android.util.Log.i("INGOBIA_BROWSE", "page=" + before.pkg + " nodes=" + before.nodes.size()); }
             catch (Throwable ignored) { }
             if (before.pkg != null && before.pkg.length() > 0) pkg = before.pkg;

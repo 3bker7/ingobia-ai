@@ -75,8 +75,11 @@ public class SecScanTest {
         ok("and says the wider reading is the learning case",
                 desc.indexOf("\u0628\u064a\u062a\u0639\u0644\u0645") >= 0);
         ok("it no longer claims to act in any app", desc.indexOf("\u0623\u064a \u062a\u0637\u0628\u064a\u0642") < 0);
+        // the promise is the same and the words are his: the text now says nothing is sent or published without
+        // his confirmation, and that the browser reading stops when the search ends (review, 15 December)
         ok("and that nothing happens without his confirmation",
-                desc.indexOf("\u0644\u0645\u0627 \u062a\u0623\u0643\u062f\u0647") >= 0);
+                desc.indexOf("\u0644\u0645\u0627 \u062a\u0623\u0643\u062f\u0647") >= 0
+                        || desc.indexOf("\u062a\u0623\u0643\u064a\u062f\u0643") >= 0);
         ok("window content is still readable, which the routes need",
                 cfg.indexOf("canRetrieveWindowContent=\"true\"") >= 0);
 

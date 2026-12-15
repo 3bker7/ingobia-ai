@@ -58,16 +58,31 @@ public final class Vague {
         return true;
     }
 
-    static boolean isPlaceholder(String w) {
-        String bare = w.startsWith("ال") && w.length() > 3 ? w.substring(2) : w;
+    /**
+     * The placeholder words as the comparer needs them: normalised once, with the «ب» and «ل» the parser puts in
+     * front of them. It was computed inside the loop at first, and the ethics check - which asks this of every
+     * sentence - went from under a millisecond to 1.6 of them (EthicsTest caught it).
+     */
+    private static final java.util.Set<String> PLACE = build();
+
+    private static java.util.Set<String> build() {
+        java.util.Set<String> out = new java.util.HashSet<String>();
         for (int i = 0; i < PLACEHOLDERS.length; i++) {
             String p = norm(PLACEHOLDERS[i]);
-            // the parser hands back «برنامج» as «رنامج»: the «ب» at the front is read as a preposition, so the
-            // word is compared with its «ب» put back as well (measured: «كلم برنامج» was still a call)
-            if (w.equals(p) || bare.equals(p) || ("ب" + w).equals(p) || ("ل" + w).equals(p)
-                    || ("ب" + bare).equals(p) || ("ل" + bare).equals(p)) return true;
+            out.add(p);
+            out.add("ب" + p);
+            out.add("ل" + p);
         }
-        return false;
+        return out;
+    }
+
+    static boolean isPlaceholder(String w) {
+        if (PLACE.contains(w)) return true;
+        String bare = w.startsWith("ال") && w.length() > 3 ? w.substring(2) : w;
+        // the parser hands back «برنامج» as «رنامج»: the «ب» at the front is read as a preposition, so the
+        // word is compared with its «ب» put back as well (measured: «كلم برنامج» was still a call)
+        return PLACE.contains(bare) || PLACE.contains("ب" + w) || PLACE.contains("ل" + w)
+                || PLACE.contains("ب" + bare) || PLACE.contains("ل" + bare);
     }
 
     static boolean isLead(String w) {

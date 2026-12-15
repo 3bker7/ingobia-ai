@@ -103,6 +103,10 @@ public class WideTest {
         ok("and narrows in a finally, so no exit skips it",
                 at > 0 && runner.substring(at, at + 900).indexOf("finally") > 0
                         && runner.indexOf("setBrowsing(false)") > at);
+        String browser = read("src/ai/ingobia/voice/Browser.java");
+        int rd = browser.indexOf("Live.read(svc, null)");
+        ok("the browse loop stops when the app in front is not a browser",
+                rd > 0 && browser.indexOf("!SafetyGate.browserPackage(before.pkg)") > rd);
         String strings = read("res/values/strings.xml");
         ok("the permission text he reads is not WhatsApp only",
                 strings.indexOf("المتصفح") > 0 && strings.indexOf("نشر حالة واتساب") < 0);
