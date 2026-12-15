@@ -42,6 +42,26 @@ public class PhoneReportTest {
         String fell = PhoneReport.failed(new IllegalStateException("مفيش متصفح"));
         t(fell.contains("وقعت") && fell.contains("مفيش متصفح"), "a crash is named, not hidden: " + fell);
 
+        // what it did is on the screen, not only what it found: the report is the evidence
+        Loop.Result withSteps = result(3, "قريت 3 صفحة: أ ← ب ← ج");
+        java.util.List<String> steps = new java.util.ArrayList<String>();
+        steps.add("فتحت: أ");
+        steps.add("دوست على «ب» — والصفحة بقت: ب");
+        steps.add("دوست على «ج» — والصفحة ماجاتش، فوقفت");
+        try {
+            java.lang.reflect.Field f = Loop.Result.class.getDeclaredField("steps");
+            f.setAccessible(true);
+            @SuppressWarnings("unchecked")
+            java.util.List<String> target = (java.util.List<String>) f.get(withSteps);
+            target.addAll(steps);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
+        String withActions = PhoneReport.of(withSteps);
+        t(withActions.contains("اللي عملته"), "the report says what it did: " + withActions.contains("اللي عملته"));
+        t(withActions.contains("دوست على «ب»"), "and names what it pressed");
+        t(withActions.contains("الصفحة ماجاتش"), "and says when a press changed nothing");
+
         t(PhoneReport.noPermission().contains("قراية الشاشة"), "a missing permission is said in his words");
         t(PhoneReport.of(null).length() > 0, "no result at all still answers with a sentence");
 

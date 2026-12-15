@@ -22,6 +22,15 @@ public final class PhoneReport {
         if (r.answer != null && r.answer.length() > 0) {
             sb.append('\n').append(r.answer);
         }
+        // what it did, not only what it found: the photograph is evidence only if it shows the actions and what
+        // came back after each one
+        if (r.steps != null && !r.steps.isEmpty()) {
+            sb.append('\n').append("اللي عملته:");
+            int from = Math.max(0, r.steps.size() - 8);
+            for (int i = from; i < r.steps.size(); i++) {
+                sb.append('\n').append("• ").append(r.steps.get(i));
+            }
+        }
         return sb.toString();
     }
 

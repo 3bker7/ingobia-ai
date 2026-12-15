@@ -25,11 +25,19 @@ public final class Loop {
         public final int pages;
         public final int claims;
         public final String mode;
+        /** What it actually did, in his words, one line per action: what it opened, what it pressed, what changed. */
+        public final List<String> steps;
+
         Result(String answer, int pages, int claims, String mode) {
+            this(answer, pages, claims, mode, new ArrayList<String>());
+        }
+
+        Result(String answer, int pages, int claims, String mode, List<String> steps) {
             this.answer = answer == null ? "" : answer;
             this.pages = pages;
             this.claims = claims;
             this.mode = mode == null ? "" : mode;
+            this.steps = steps == null ? new ArrayList<String>() : steps;
         }
     }
 
@@ -62,6 +70,7 @@ public final class Loop {
         // answered from the list - pages=1 and the answer was the page title. So nothing counts as a claim until the
         // loop has actually gone into a result; what the list itself said is kept aside and only used, labelled as
         // the results page, when no result could be opened at all.
+        List<String> steps = new ArrayList<String>();
         List<Deep.Claim> fromList = new ArrayList<Deep.Claim>();
         boolean wentIn = false;
         String visited = "";
@@ -77,6 +86,7 @@ public final class Loop {
                         .read(seen.text).his(goal).version(ver)
                         .outcome(BrainStep.CONFIRMED, seen.signature));
             }
+            steps.add("فتحت: " + seen.title);
             List<Deep.Claim> here = Deep.claims(seen.text, seen.title, goal);
             if (wentIn) claims.addAll(here);
             else fromList.addAll(here);
@@ -85,7 +95,11 @@ public final class Loop {
             visited = seen.title;
             Browsing.Turn t = Browsing.step(seen.title, null, seen.text, seen.nodes, goal, seen.pkg, store);
             if (!t.step.go || t.step.step == null) break;
-            if (!hand.press(t.step.step.plan.element)) break;
+            if (!hand.press(t.step.step.plan.element)) {
+                steps.add("حاولت أدوس على «" + t.step.step.plan.element + "» — الدوسة مامشيتش");
+                break;
+            }
+            steps.add("دوست على «" + t.step.step.plan.element + "»");
             wentIn = true;
             hand.settle(1500);
             if (brain != null) {
@@ -100,7 +114,8 @@ public final class Loop {
             }
             claims = relabelled;
         }
-        return finish(claims, pages, Deep.DEEP, brain, goal, ver, chain, step);
+        Result out = finish(claims, pages, Deep.DEEP, brain, goal, ver, chain, step);
+        return new Result(out.answer, out.pages, out.claims, out.mode, steps);
     }
 
     /**
@@ -114,6 +129,7 @@ public final class Loop {
     public static Result walk(Hand hand, String goal, LinkStore store, BrainLog brain, int ver, String chain,
                               int maxPages) {
         List<String> path = new ArrayList<String>();
+        List<String> steps = new ArrayList<String>();
         String previous = "";
         List<Deep.Claim> claims = new ArrayList<Deep.Claim>();
         int step = 1;
@@ -131,6 +147,7 @@ public final class Loop {
                         .read(seen.text).his(goal).version(ver)
                         .outcome(BrainStep.CONFIRMED, seen.signature));
             }
+            steps.add("فتحت: " + seen.title);
             if (pages >= maxPages) break;
             // the way back is not the way forward: without this the walk ping-pongs between two pages that link to
             // each other, which is what the computer run did («تعلم الآلة» ← «تعلم الآلة الآلي» ← «تعلم الآلة»)
@@ -146,10 +163,32 @@ public final class Loop {
                 forward.add(n);
             }
             Browsing.Turn t = Browsing.step(seen.title, null, seen.text, forward, goal, seen.pkg, store);
-            if (!t.step.go || t.step.step == null) break;
-            if (!hand.press(t.step.step.plan.element)) break;
+            if (!t.step.go || t.step.step == null) {
+                // a stop is a fact about the page and it goes in the report: "nothing here was about the request"
+                // is a different thing from "it pressed and nothing happened", and he needs to see which
+                steps.add("وقفت في «" + seen.title + "»: " + (t.step.said == null || t.step.said.length() == 0
+                        ? "مالقيتش لينك أمشي منه" : t.step.said));
+                break;
+            }
+            if (!hand.press(t.step.step.plan.element)) {
+                steps.add("حاولت أدوس على «" + t.step.step.plan.element + "» — الدوسة مامشيتش، فوقفت");
+                break;
+            }
             previous = seen.title;
             hand.settle(1200);
+            // press, then look: a press that changed nothing is not a step, and saying it moved when it did not is
+            // the kind of quiet lie this report exists to prevent
+            Hand.Seen after = hand.read();
+            String now = after == null ? "" : after.title;
+            if (now.length() == 0) {
+                steps.add("دوست على «" + t.step.step.plan.element + "» — وماعرفتش أقرا اللي بعدها، فوقفت");
+                break;
+            }
+            if (Browsing.samePage(now, seen.title)) {
+                steps.add("دوست على «" + t.step.step.plan.element + "» — والصفحة ماجاتش، فوقفت");
+                break;
+            }
+            steps.add("دوست على «" + t.step.step.plan.element + "» — والصفحة بقت: " + now);
             if (brain != null) {
                 brain.add(new BrainStep(chain, step++, System.currentTimeMillis(), seen.pkg, seen.signature)
                         .chose(t.step.step.plan.element, t.step.step.plan.why).his(goal).version(ver));
@@ -166,7 +205,7 @@ public final class Loop {
                     .read(answer).outcome(pages > 1 ? BrainStep.CONFIRMED : BrainStep.FAILED, ""));
             brain.trim();
         }
-        return new Result(answer, pages, claims.size(), Deep.DEEP);
+        return new Result(answer, pages, claims.size(), Deep.DEEP, steps);
     }
 
     /** The conversation: the request typed into the assistant, its answer read as a source. */

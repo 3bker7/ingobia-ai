@@ -60,12 +60,13 @@ public final class WebHand implements Hand {
         if (label == null || label.length() == 0) return false;
         Link pick = null;
         List<Link> all = links();
+        String want = clean(label);
         for (int i = 0; i < all.size(); i++) {
-            if (WordMatch.is(all.get(i).label, label)) { pick = all.get(i); break; }
+            if (WordMatch.is(clean(all.get(i).label), want)) { pick = all.get(i); break; }
         }
         if (pick == null) {
             for (int i = 0; i < all.size(); i++) {
-                if (WordMatch.has(all.get(i).label, label)) { pick = all.get(i); break; }
+                if (WordMatch.has(clean(all.get(i).label), want)) { pick = all.get(i); break; }
             }
         }
         if (pick == null) return false;
@@ -131,9 +132,10 @@ public final class WebHand implements Hand {
         s = s.replaceAll("(?is)<script.*?</script>", " ");
         s = s.replaceAll("(?is)<style.*?</style>", " ");
         s = s.replaceAll("(?is)<!--.*?-->", " ");
-        // tables are the navigation boxes, the infobox and the footer of a Wikipedia page: they are not the page's
-        // writing, and leaving them in is what made the first computer answer a title and a row of spaces
-        s = s.replaceAll("(?is)<table.*?</table>", " ");
+        // the navigation boxes and the infobox are not the page's writing, and leaving them in is what made the first
+        // computer answer a title and a row of spaces. But not every table: httpbin's form IS a table, and stripping
+        // all of them turned a real form into «الشاشة فاضية» (measured 15 December). So only the boxes go.
+        s = s.replaceAll("(?is)<table[^>]*class=\"[^\"]*(navbox|infobox|vertical-navbox|metadata|sidebar)[^\"]*\".*?</table>", " ");
         s = s.replaceAll("(?is)<sup.*?</sup>", " ");
         s = s.replaceAll("(?s)<[^>]+>", " ");
         s = s.replace("&nbsp;", " ").replace("&amp;", "&").replace("&quot;", "\"")
@@ -161,6 +163,13 @@ public final class WebHand implements Hand {
             String href = m.group(1);
             String label = m.group(2).replaceAll("(?s)<[^>]+>", " ").replace("&nbsp;", " ").trim();
             label = label.replaceAll("\\s+", " ");
+            // «الصفحة الحالية, أخبار» is what a screen reader adds to the link you are already on: the words that
+            // matter are the ones after the comma, and pressing the whole thing pressed nothing (15 December)
+            if (label.startsWith("الصفحة الحالية")) {
+                int comma = label.indexOf(',');
+                if (comma < 0) comma = label.indexOf('،');
+                if (comma > 0) label = label.substring(comma + 1).trim();
+            }
             if (label.length() == 0 || label.length() > 80) continue;
             if (href.startsWith("#") || href.startsWith("javascript:")) continue;
             // the address says what the link is even when its words do not: a link to «بوابة:تعلم الآلة» can be
@@ -191,12 +200,44 @@ public final class WebHand implements Hand {
         return false;
     }
 
+    /** The words as a person reads them: no invisible marks, no runs of spaces. Two labels that look the same must
+     *  compare the same, or the loop decides on one string and presses with another. */
+    static String clean(String s) {
+        if (s == null) return "";
+        return s.replaceAll("[\u200e\u200f\u061c\u202a-\u202e]", "").replaceAll("\\s+", " ").trim();
+    }
+
     private String absolute(String href) {
         try {
-            return new URL(new URL(url), href).toString();
+            String full = new URL(new URL(url), href).toString();
+            return encodeNonAscii(full);
         } catch (Throwable t) {
-            return href;
+            return encodeNonAscii(href);
         }
+    }
+
+    /**
+     * Percent-encode everything outside ASCII in an address.
+     *
+     * <p>An Arabic site writes its links as «/Section/أخبار-الرياضة/298/1», and Java's URL refuses to open that:
+     * the press on Youm7 was reported as «الدوسة مامشيتش» while the truth was that the address was never valid
+     * (measured 15 December). The address is what it is; the way to fetch it is encoded.
+     */
+    static String encodeNonAscii(String s) {
+        if (s == null) return "";
+        StringBuilder sb = new StringBuilder(s.length() + 16);
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c < 0x80) {
+                sb.append(c);
+            } else {
+                byte[] bytes = String.valueOf(c).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                for (int b = 0; b < bytes.length; b++) {
+                    sb.append('%').append(String.format("%02X", bytes[b]));
+                }
+            }
+        }
+        return sb.toString();
     }
 
     private static String pick(String s, String re) {
