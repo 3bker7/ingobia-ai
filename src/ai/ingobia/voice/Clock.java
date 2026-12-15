@@ -49,6 +49,7 @@ public final class Clock {
             When.Out w = When.resolve(said, now);
             if (w.ok() && w.at > now) {
                 String what = text(said);
+                if (what.length() == 0) what = rest(said);
                 String say = "هفكرك " + w.said;
                 if (what.length() > 0) say = say + " بـ«" + what + "»";
                 return new Timer(w.at - now, w.at, what, say);
@@ -56,6 +57,7 @@ public final class Clock {
             return new Timer(0, 0, "", "قوللي بعد قد إيه — مثلاً «فكرني بعد ساعة»");
         }
         String what = text(said);
+        if (what.length() == 0) what = rest(said);
         long at = now + ms;
         String say = "هفكرك " + When.readBack(at, said);
         if (what.length() > 0) say = say + " بـ«" + what + "»";
@@ -110,6 +112,35 @@ public final class Clock {
             if (w.equals(NameSlot.norm(Normalize.of(words[i])))) return values[i];
         }
         return -1;
+    }
+
+    /**
+     * What he wants to be reminded of when he does not say «بـ»: «نبهني بعد نص ساعة طأفي النار» carries a request
+     * inside the frame, and it was dropped without a word - the reminder was set and the action inside it was lost.
+     * Anything after the time is the content, and it is named back to him before anything is set (his evaluation
+     * of the Muse file, 15 December).
+     */
+    static String rest(String said) {
+        if (said == null) return "";
+        String n = NameSlot.norm(said).trim();
+        if (n.length() == 0) return "";
+        String[] t = n.split("\\s+");
+        int last = -1;
+        for (int i = 0; i < t.length; i++) {
+            if (isTimeWord(t[i]) || count(t[i]) > 0) last = i;
+        }
+        if (last < 0 || last >= t.length - 1) return "";
+        StringBuilder b = new StringBuilder();
+        for (int i = last + 1; i < t.length; i++) { if (b.length() > 0) b.append(' '); b.append(t[i]); }
+        return b.toString().trim();
+    }
+
+    static boolean isTimeWord(String w) {
+        String[] words = {"ساعه", "ساعتين", "ساعات", "دقيقه", "دقايق", "دقيقتين", "نص", "ربع", "يوم", "يومين",
+            "ايام", "اسبوع", "اسبوعين", "الصبح", "الظهر", "العصر", "المغرب", "العشا", "الفجر", "بكره", "النهارده",
+            "دلوقتي", "حالا", "بعد", "بعدين"};
+        for (int i = 0; i < words.length; i++) if (w.equals(NameSlot.norm(Normalize.of(words[i])))) return true;
+        return false;
     }
 
     /** The words after «بـ» or «عن», which is what he wants to be reminded of. */
