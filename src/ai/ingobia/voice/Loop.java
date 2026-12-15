@@ -198,6 +198,17 @@ public final class Loop {
                         + (dead == null ? "" : " (وهحفظ إن الدوسة دي مابتوصلش من هنا)"));
                 break;
             }
+            // the destination decides, not the label: «BBC News, عربي» does not say «الرئيسية» and still lands there
+            boolean backwards = Browsing.isHome(now);
+            for (int v = 0; v < path.size(); v++) {
+                if (Browsing.samePage(now, path.get(v))) backwards = true;
+            }
+            if (backwards) {
+                if (dead != null) dead.add(seen.title, t.step.step.plan.element);
+                steps.add("دوست على «" + t.step.step.plan.element + "» — ووصلت لصفحة قريتها قبل كده (" + now
+                        + ")، فوقفت");
+                break;
+            }
             steps.add("دوست على «" + t.step.step.plan.element + "» — والصفحة بقت: " + now);
             if (brain != null) {
                 brain.add(new BrainStep(chain, step++, System.currentTimeMillis(), seen.pkg, seen.signature)
