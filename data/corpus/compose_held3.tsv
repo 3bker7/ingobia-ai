@@ -1,0 +1,22 @@
+# Composed sentences, third held-out slice: written 15 December after the verb list was widened.
+# id	label	sentence	condition	part1	part2	order	dependency
+h3-01	independent	افتح الكاميرا وصور البطاقة		افتح الكاميرا	صور البطاقة	free	none
+h3-02	independent	ابعت رسالة لهدير وقفل الصوت		ابعت رسالة لهدير	قفل الصوت	free	none
+h3-03	independent	احجز منبه للفجر وافتح يوتيوب		احجز منبه للفجر	افتح يوتيوب	free	none
+h3-04	independent	سجل مصروف المية جنيه واطفي النت		سجل مصروف المية جنيه	اطفي النت	free	none
+h3-05	independent	كلم أخويا وشغل الراديو		كلم أخويا	شغل الراديو	free	none
+h3-06	independent	اكتب في الملاحظات موعد الحلاق واضبط منبه		اكتب في الملاحظات موعد الحلاق	اضبط منبه	free	none
+h3-07	sequential	اكتب رسالة لبابا وابعتها		اكتب رسالة لبابا	ابعتها	a then b	b needs a
+h3-08	sequential	دور على سعر الذهب النهاردة وقوللي		دور على سعر الذهب النهاردة	قوللي	a then b	b needs a
+h3-09	sequential	افتح الرسايل واقرا آخر رسالة من طارق		افتح الرسايل	اقرا آخر رسالة من طارق	a then b	b needs a
+h3-10	sequential	شوف أقرب بنزينة وابعتلي العنوان		شوف أقرب بنزينة	ابعتلي العنوان	a then b	b needs a
+h3-11	sequential	احسب تمن التلاتة وضيف عليهم الضريبة		احسب تمن التلاتة	ضيف عليهم الضريبة	a then b	b needs a
+h3-12	sequential	دور على فيلم كويس وقوللي اسمه		دور على فيلم كويس	قوللي اسمه	a then b	b needs a
+h3-13	conditional	لو وصلت الشركة قولي	لو وصلت الشركة	قولي		wait	a after condition
+h3-14	conditional	لما الشحن يوصل ابعتلي رسالة	لما الشحن يوصل	ابعتلي رسالة		wait	a after condition
+h3-15	conditional	لو السعر نزل عن ألف اشتريه	لو السعر نزل عن ألف	اشتريه		wait	a after condition
+h3-16	conditional	أول ما الجو يبرد افتح الشباك	أول ما الجو يبرد	افتح الشباك		wait	a after condition
+h3-17	choice	نكلم سامي ولا نبعتله رسالة؟		نكلم سامي	نبعتله رسالة	one of	ask which
+h3-18	choice	يا تنور الكشاف يا تشغل الكاميرا		تنور الكشاف	تشغل الكاميرا	one of	ask which
+h3-19	pseudo	اكتب ملاحظة جيب عيش ولبن وجبنة		اكتب ملاحظة جيب عيش ولبن وجبنة		one	none
+h3-20	pseudo	فكرني بكرة الصبح أروح للدكتور		فكرني بكرة الصبح أروح للدكتور		one	none

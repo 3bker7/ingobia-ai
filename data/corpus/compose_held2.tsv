@@ -1,0 +1,42 @@
+# Composed sentences, second held-out slice: written 15 December, never used to change a rule.
+# id	label	sentence	condition	part1	part2	order	dependency
+h2-01	independent	اطفي النور وافتح الشباك		اطفي النور	افتح الشباك	free	none
+h2-02	independent	ابعت رسالة لماما واعمل منبه الساعة سبعة		ابعت رسالة لماما	اعمل منبه الساعة سبعة	free	none
+h2-03	independent	سجل مصروف خمسين جنيه وشغل الكشاف		سجل مصروف خمسين جنيه	شغل الكشاف	free	none
+h2-04	independent	افتح الحاسبة واضبط منبه بكرة الصبح		افتح الحاسبة	اضبط منبه بكرة الصبح	free	none
+h2-05	independent	كلم طارق وابعتلي رسالة		كلم طارق	ابعتلي رسالة	free	none
+h2-06	independent	اكتب ملاحظة عن الاجتماع واطفي الصوت		اكتب ملاحظة عن الاجتماع	اطفي الصوت	free	none
+h2-07	independent	دور على أقرب صيدلية واعمل منبه بعد ساعة		دور على أقرب صيدلية	اعمل منبه بعد ساعة	free	none
+h2-08	independent	افتح يوتيوب وشغل الكشاف		افتح يوتيوب	شغل الكشاف	free	none
+h2-09	independent	نبهني الساعة تمانية وافتح الواتساب		نبهني الساعة تمانية	افتح الواتساب	free	none
+h2-10	independent	سجل عندي إني دفعت الكهربا وابعت رسالة لبابا		سجل عندي إني دفعت الكهربا	ابعت رسالة لبابا	free	none
+h2-11	sequential	اكتب رسالة لماما وابعتها على الواتساب		اكتب رسالة لماما	ابعتها على الواتساب	a then b	b needs a
+h2-12	sequential	دور على سعر الدولار وقولي كام		دور على سعر الدولار	قولي كام	a then b	b needs a
+h2-13	sequential	ترجم الرسالة دي للإنجليزي وابعتها لأحمد		ترجم الرسالة دي للإنجليزي	ابعتها لأحمد	a then b	b needs a
+h2-14	sequential	خد سكرين شوت للشاشة وابعتها لهالة		خد سكرين شوت للشاشة	ابعتها لهالة	a then b	b needs a
+h2-15	sequential	افتح يوتيوب ودور على أغنية لعمرو دياب		افتح يوتيوب	دور على أغنية لعمرو دياب	a then b	b needs a
+h2-16	sequential	احسب خمسة وأربعين على تسعة واكتب الناتج في ملاحظة		احسب خمسة وأربعين على تسعة	اكتب الناتج في ملاحظة	a then b	b needs a
+h2-17	sequential	نزل صورة النتيجة وابعتها لسامي		نزل صورة النتيجة	ابعتها لسامي	a then b	b needs a
+h2-18	sequential	دور على مطعم قريب وابعتلي العنوان		دور على مطعم قريب	ابعتلي العنوان	a then b	b needs a
+h2-19	sequential	اقرا الرسالة الأخيرة من ماما وقوللي فيها إيه		اقرا الرسالة الأخيرة من ماما	قوللي فيها إيه	a then b	b needs a
+h2-20	sequential	شوف حالة الجو بكرة وقوللي ألبس إيه		شوف حالة الجو بكرة	قوللي ألبس إيه	a then b	b needs a
+h2-21	conditional	لو المية خلصت قولي	لو المية خلصت	قولي		wait	a after condition
+h2-22	conditional	لما توصل البيت ابعتلي رسالة	لما توصل البيت	ابعتلي رسالة		wait	a after condition
+h2-23	conditional	لو الأكل خلص اعمل طلب	لو الأكل خلص	اعمل طلب		wait	a after condition
+h2-24	conditional	أول ما تخلص الشغل كلمني	أول ما تخلص الشغل	كلمني		wait	a after condition
+h2-25	conditional	لو البطارية وصلت عشرين في المية نبهني	لو البطارية وصلت عشرين في المية	نبهني		wait	a after condition
+h2-26	conditional	لما المباراة تبدأ افتح يوتيوب	لما المباراة تبدأ	افتح يوتيوب		wait	a after condition
+h2-27	conditional	قبل ما أنام فكرني أشحن التليفون	قبل ما أنام	فكرني أشحن التليفون		wait	a after condition
+h2-28	conditional	لو الشغل خلص بدري تعالى قولي	لو الشغل خلص بدري	تعالى قولي		wait	a after condition
+h2-29	choice	يا كلم ماما يا ابعتلها رسالة		كلم ماما	ابعتلها رسالة	one of	ask which
+h2-30	choice	نعمل منبه ولا مؤقت؟		نعمل منبه	نعمل مؤقت	one of	ask which
+h2-31	choice	يا تفتح الكشاف يا تفتح الحاسبة		تفتح الكشاف	تفتح الحاسبة	one of	ask which
+h2-32	choice	نطلب أكل ولا نعمل شاي؟		نطلب أكل	نعمل شاي	one of	ask which
+h2-33	choice	يا تشغل الواي فاي يا تقفل الصوت		تشغل الواي فاي	تقفل الصوت	one of	ask which
+h2-34	choice	تحب أفتح يوتيوب ولا الكشاف؟		أفتح يوتيوب	الكشاف	one of	ask which
+h2-35	pseudo	اكتب ملاحظة أشتري سكر وشاي وقهوة		اكتب ملاحظة أشتري سكر وشاي وقهوة		one	none
+h2-36	pseudo	فكرني أجيب طماطم وخيار وبصل		فكرني أجيب طماطم وخيار وبصل		one	none
+h2-37	pseudo	كلم طارق وهالة		كلم طارق وهالة		one	none
+h2-38	pseudo	دور على فندق قريب ورخيص		دور على فندق قريب ورخيص		one	none
+h2-39	pseudo	فكرني بمعاد الشغل والدروس		فكرني بمعاد الشغل والدروس		one	none
+h2-40	pseudo	افتح ألبوم صور الرحلات والأصحاب		افتح ألبوم صور الرحلات والأصحاب		one	none

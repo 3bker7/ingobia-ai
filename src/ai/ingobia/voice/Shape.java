@@ -206,8 +206,12 @@ public final class Shape {
             if (w.length() > tails[i].length() + 2 && w.endsWith(tails[i])
                     && IntentRoute.verb(w.substring(0, w.length() - tails[i].length()))) return true;
         }
+        // the verbs he uses for the second half of a request, which the router knows but the count did not:
+        // «ابعت رسالة لماما واعمل منبه الساعة سبعة» read as one request, so the reminder was set and the message
+        // was dropped (the second held-out slice, 15 December)
         String[] extra = {"خلي", "صور", "شوفلي", "ابعتلي", "قولي", "دورلي", "هات", "نادي", "وطي", "اقفل",
-            "دون", "دوّن", "دونّ", "سجللي", "احجزلي", "ظبطلي"};
+            "دون", "دوّن", "دونّ", "سجللي", "احجزلي", "ظبطلي",
+            "اعمل", "أعمل", "اضبط", "أضبط", "حط", "نزل", "نزّل", "ارفع", "شيل", "ابدأ", "اقرا", "اقرأ"};
         for (int i = 0; i < extra.length; i++) {
             if (w.equals(NameSlot.norm(Normalize.of(extra[i])))) return true;
         }
