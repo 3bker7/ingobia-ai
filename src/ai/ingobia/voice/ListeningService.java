@@ -486,6 +486,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // two requests in one breath are refused before anything answers the first one: doing half of what he asked
+        // and looking successful is worse than asking (measured on the twenty composed requests, 15 December)
+        if (Split.compound(said)) {
+            Trail.add(this, "طلبين في نفس واحد — مش هعمل نصهم");
+            SafeLog.add("SPLIT", "REFUSED_AT_DOOR");
+            setNote(Split.ONE_AT_A_TIME);
+            Notice.result(Split.ONE_AT_A_TIME);
+            Speak.say(this, Split.ONE_AT_A_TIME);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // a place inside an app with a person in it: the path is said in his words and he decides, because a wrong
         // step inside an app is his own account doing something he did not ask for (Ahmed, 15 December)
         Inside.Place inside = Inside.of(said, Sections.shipped());

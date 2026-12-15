@@ -103,6 +103,10 @@ public final class ShippedPath {
         // the wish is not part of the request: «أنا عايز تصحيني بكرة» is «صحيني بكرة» from here on
         String wish = Wish.request(said);
         if (wish.length() > 0) said = wish;
+        // two requests in one breath are refused before anything answers the first one: the entry decision used to
+        // take the half it recognised and stop, so «شغل الكشاف واكتب ملاحظة» turned the torch on and dropped the
+        // note (measured on the twenty composed requests, 15 December: 13 of 20 did half and looked successful)
+        if (Split.compound(said)) { out[0] = said; return "NOTHING"; }
         // a place inside an app with a person in it: the app says the path in his words and asks before moving
         // (Ahmed, 15 December: «افتح ستوري عمر على الانستجرام» opened Instagram and dropped the section and the person)
         Inside.Place place = Inside.of(said, Sections.shipped());

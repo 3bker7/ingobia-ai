@@ -82,8 +82,11 @@ public final class Split {
             "وبعدها", "وبعدين ما", "بعد كده", "بعدها", "عقبها", "ثم"};
 
     /** The verbs that can start the second half of a compound request, glued to the «و». */
+    // the second half of a request can start with any verb the app answers to, not only the calling ones:
+    // «شغل الكشاف واكتب ملاحظة» turned the torch on and dropped the note because «واكتب» was not on this list
     private static final String[] VERBS = {"افتح", "ابعت", "كلم", "اتصل", "قول", "شغل", "دور", "انشر",
             "وريني", "ابحث", "رن", "فكرني", "نبهني", "اقول", "اكلم", "اعمل",
+            "اكتب", "سجل", "احسب", "حط", "خلي", "وطي", "اقفل", "طفي", "اطفي", "شوف", "ضيف", "صور", "ولع",
             "يفتح", "يبعت", "يكلم", "يتصل", "يقول", "يشغل", "يدور", "ينشر", "ينبه", "يحفظ",
             "بيفتح", "بيبعت", "بيكلم", "بيشغل", "بيدور", "بينبه", "بيحفظ",};
 
