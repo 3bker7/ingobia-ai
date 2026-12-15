@@ -40,7 +40,90 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     static final long HALVES_TTL = 30 * 1000L;
     private static volatile long halvesAt = 0;
 
+    /** The names read off the screen, waiting for him to say which of them are not buttons. */
+    private static volatile java.util.List<String> pendingNames = null;
+    private static volatile long namesAt = 0;
+    private static volatile String namesPkg = "";
+    private static volatile String namesTitle = "";
+    static final long NAMES_TTL = 60 * 1000L;
+
     /** Hands a sentence to the one command path after a delay, the same way a confirmed one is handed over. */
+    /** Reads the screen he is on and says the names, exactly as they are, before anything is kept. */
+    private void mapTheScreen() {
+        WhatsAppStatusService svc = WhatsAppStatusService.instance();
+        Screen sc = svc == null ? null : Live.read(svc, WhatsAppStatusService.lastFrontPkg());
+        if (sc == null || sc.nodes == null || sc.nodes.isEmpty()) { saidAndDone(Capture.NO_SCREEN); return; }
+        java.util.List<MapBuild.Captured> caps = new java.util.ArrayList<MapBuild.Captured>();
+        for (int i = 0; i < sc.nodes.size(); i++) {
+            Screen.Node n = sc.nodes.get(i);
+            if (n == null || !n.visible) continue;
+            String kind = n.password ? "SECRET" : n.editable ? "EDIT" : "CLICK";
+            caps.add(new MapBuild.Captured(n.text.length() > 0 ? n.text : n.desc, n.id, kind, n.password, n.desc));
+        }
+        java.util.List<String> names = ScreenNames.exact(caps);
+        if (names.size() < MapBuild.MIN_NODES) { saidAndDone(Capture.THIN); return; }
+        pendingNames = names;
+        namesAt = System.currentTimeMillis();
+        namesPkg = sc.pkg;
+        namesTitle = "";
+        Trail.add(this, "خريطة الشاشة: " + names.size() + " اسم");
+        SafeLog.add("MAP", "READ " + names.size());
+        saidAndDone(ScreenMap.askLine(names));
+    }
+
+    /**
+     * Whether what he said is an answer to «قوللي اللي مش زرار»: every part of it is one of the names he was shown,
+     * or he is saying that all of them are fine. Anything else is a different sentence, not an answer.
+     */
+    private boolean answersNames(String said) {
+        java.util.List<String> names = pendingNames;
+        if (names == null) return false;
+        String n = said == null ? "" : said.trim();
+        if (n.length() == 0) return false;
+        String flat = NameSlot.norm(Normalize.of(n)).trim();
+        String[] all = {"تمام", "مفيش", "كلهم", "كله", "ماشي", "ايوه", "أيوه", "اه", "آه"};
+        for (int i = 0; i < all.length; i++) {
+            if (flat.equals(NameSlot.norm(Normalize.of(all[i])).trim())) return true;
+        }
+        String[] parts = n.split("\\s+و\\s+|،|,");
+        for (int i = 0; i < parts.length; i++) {
+            String part = parts[i].trim();
+            if (part.length() == 0) continue;
+            if (!names.contains(part)) return false;
+        }
+        return true;
+    }
+
+    /** His answer to «قوللي اللي مش زرار»: the names he drops are dropped by their exact name, then it is saved. */
+    private void keepTheNames(String said) {
+        final java.util.List<String> names = pendingNames;
+        pendingNames = null;
+        java.util.List<String> notButtons = new java.util.ArrayList<String>();
+        String n = said == null ? "" : said.trim();
+        if (n.length() > 0) {
+            String[] parts = n.split("\\s+و\\s+|،|,");
+            for (int i = 0; i < parts.length; i++) if (parts[i].trim().length() > 0) notButtons.add(parts[i].trim());
+        }
+        java.util.List<String> kept = ScreenMap.keep(names, notButtons);
+        if (!ScreenMap.canSave(kept.size())) { saidAndDone(ScreenMap.saveLine(kept.size())); return; }
+        java.util.List<MapBuild.Captured> caps = new java.util.ArrayList<MapBuild.Captured>();
+        for (int i = 0; i < kept.size(); i++) caps.add(new MapBuild.Captured(kept.get(i), "", "CLICK"));
+        AppMap.Screen screen = Capture.shot(namesPkg, namesTitle, caps);
+        int saved = screen == null ? 0 : Maps.save(this, screen);
+        Trail.add(this, "خريطة الشاشة: حفظ " + saved);
+        SafeLog.add("MAP", "SAVED " + saved);
+        saidAndDone(saved > 0 ? ScreenMap.saveLine(kept.size()) : Capture.THIN);
+    }
+
+    /** One line out: the note, the notification, the voice, and the service ready for the next thing he says. */
+    private void saidAndDone(String line) {
+        setNote(line);
+        Notice.result(line);
+        Speak.say(this, line);
+        busy = false;
+        scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+    }
+
     /**
      * The second of two requests runs when the first has finished, not on a timer of its own. If the first is still
      * running after twenty seconds, the second does not start and he is told which one held it up.
@@ -571,6 +654,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                 return;
             }
+        }
+        // the button map: he asks what is on the screen, the app reads it and says the names before keeping any
+        // of them. Nothing is learned on its own and nothing is guessed (Ahmed, 15 December)
+        if (ScreenMap.asks(said)) {
+            mapTheScreen();
+            return;
+        }
+        if (pendingNames != null && System.currentTimeMillis() - namesAt <= NAMES_TTL) {
+            // only his answer to the question is eaten by it: a sentence about something else ends the question
+            // and goes on to be understood as what it is
+            if (answersNames(said)) { keepTheNames(said); return; }
+            pendingNames = null;
+        } else if (pendingNames != null) {
+            pendingNames = null;
         }
         // one request with a list inside it is one request: «اكتب ملاحظة اشتري لبن وعيش» is a note, not two
         // commands, and refusing it is as wrong as doing half of two (Shape, measured on the composed rows)
