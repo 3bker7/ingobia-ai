@@ -1,0 +1,107 @@
+package ai.ingobia.voice;
+
+/**
+ * Whether the thing a real-world verb is aimed at is known enough to act on.
+ *
+ * <p>His rule, 15 December: a verb that changes something in the world - a call, a message, a payment - does not
+ * run until what follows it resolves to a person he knows. «كلم المطر» made a call: the word after the verb was a
+ * thing, and the app acted anyway. What is not known is asked about - «تقصد مين؟» - and never guessed.
+ *
+ * <p>Anything about medicine, health or fire asks whatever else is true: those are the ones where a wrong action
+ * costs more than a question.
+ */
+public final class Target {
+
+    /** The people he names by their place in his life rather than by name. */
+    static final String[] KIN = {"ماما", "بابا", "ابويا", "أبويا", "امي", "أمي", "اخويا", "أخويا", "اختي",
+        "أختي", "مراتي", "جوزي", "ابني", "بنتي", "عمي", "عمتي", "خالي", "خالتي", "جدي", "جدتي", "صاحبي",
+        "صحبي", "ابن", "بنت", "ولادي", "اهلي", "أهلي"};
+
+    /**
+     * A person he names by their job: «كلم المدير» is a call to one of the people he has, and asking who he means
+     * every time is the app being useless rather than careful.
+     */
+    static final String[] ROLE = {"المدير", "مدير", "الدكتور", "دكتور", "الدكتوره", "المهندس", "البواب", "السواق",
+        "الجزار", "الصيدلي", "المحامي", "الاستاذ", "المعلم", "الكابتن", "الشيف", "السباك", "الكهربائي"};
+
+    /** Medicine, health and fire: a question here is always cheaper than a wrong action. */
+    static final String[] DANGER = {"دوا", "الدوا", "دواء", "الدواء", "علاج", "العلاج", "حقنه", "الحقنه",
+        "نار", "النار", "غاز", "الغاز", "بوتاجاز", "البوتاجاز", "سخان", "السخان", "كهربا", "الكهربا"};
+
+    /** The verbs that change something outside the phone. */
+    static final String[] REAL = {"اتصل", "كلم", "رن", "ابعت", "ابعث", "ارسل", "أرسل", "امسح", "ادفع", "حول",
+        "حوّل", "قول"};
+
+    /** What he hears when the app cannot place what the verb is aimed at. */
+    public static final String ASK_WHO = "تقصد مين؟ قوللي الاسم وأنا أعمله";
+
+    private Target() { }
+
+    /** Whether the app has to ask who he means before acting. */
+    public static boolean mustAsk(String said) {
+        if (said == null) return false;
+        String n = NameSlot.norm(Normalize.of(said)).trim();
+        if (n.length() == 0) return false;
+        String[] w = n.split("\\s+");
+        // a reminder about medicine is the reminder he asked for, not a dangerous action: «فكرني بكرة آخد الدوا»
+        String[] frames = {"فكرني", "فكرنى", "نبهني", "نبهنى", "ذكرني", "صحيني", "افتكرني"};
+        for (int i = 0; i < w.length && i < 3; i++) {
+            for (int j = 0; j < frames.length; j++) {
+                if (w[i].equals(NameSlot.norm(Normalize.of(frames[j])))) return false;
+            }
+        }
+        int verb = -1;
+        for (int i = 0; i < w.length; i++) {
+            for (int j = 0; j < REAL.length; j++) {
+                if (w[i].equals(NameSlot.norm(Normalize.of(REAL[j])))) { verb = i; break; }
+            }
+            if (verb >= 0) break;
+        }
+        if (verb < 0) return false;
+        String target = firstAfter(w, verb + 1);
+        if (target.length() == 0) return false;
+        if (danger(target)) return true;
+        // «بالدستور» is «الدستور» with the preposition glued on: the preposition is not part of the name
+        target = stripPrep(target);
+        // a name he says without «ال» is a person as far as the app can tell: «كلم محمود»
+        if (!target.startsWith("ال")) return false;
+        for (int i = 0; i < KIN.length; i++) {
+            if (target.equals(NameSlot.norm(Normalize.of(KIN[i])))) return false;
+        }
+        for (int i = 0; i < ROLE.length; i++) {
+            if (target.equals(NameSlot.norm(Normalize.of(ROLE[i])))) return false;
+        }
+        return true;
+    }
+
+    /** The first word after the verb that is not a preposition or a filler. */
+    static String firstAfter(String[] w, int from) {
+        String[] skip = {"على", "علي", "ل", "لـ", "في", "مع", "بـ", "ب", "عن", "الى", "إلى", "ده", "دي", "دلوقتي",
+            "حالا", "بكره", "بكرة", "النهارده", "بعد", "قبل"};
+        for (int i = from; i < w.length; i++) {
+            boolean isSkip = false;
+            for (int j = 0; j < skip.length; j++) if (w[i].equals(NameSlot.norm(Normalize.of(skip[j])))) isSkip = true;
+            if (!isSkip) return w[i];
+        }
+        return "";
+    }
+
+    /** The word with a glued preposition taken off: «بالدستور» is «الدستور», «لسيارة» is «سيارة». */
+    static String stripPrep(String w) {
+        // «بالدستور» is «ب» + «الدستور», and the «ال» belongs to the name
+        String b = NameSlot.norm(Normalize.of("ب")), l = NameSlot.norm(Normalize.of("ل"));
+        String al = NameSlot.norm(Normalize.of("ال"));
+        if (w.startsWith(b + al) && w.length() > 4) return w.substring(b.length());
+        if (w.startsWith(l + al) && w.length() > 4) return w.substring(l.length());
+        if (w.startsWith(b) && w.length() > 3) return w.substring(b.length());
+        if (w.startsWith(l) && w.length() > 3) return w.substring(l.length());
+        return w;
+    }
+
+    static boolean danger(String target) {
+        for (int i = 0; i < DANGER.length; i++) {
+            if (target.equals(NameSlot.norm(Normalize.of(DANGER[i])))) return true;
+        }
+        return false;
+    }
+}

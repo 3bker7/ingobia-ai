@@ -549,6 +549,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             Trail.add(this, "كلام مش طلب: " + cleanFirst.trim());
             SafeLog.add("TALK", "NOT_A_REQUEST");
         }
+        // a real-world verb aimed at something the app cannot place asks who he means: «كلم المطر» is not a call
+        // (measured on the word-swap rows, 15 December: 15 of 100 executed the meaning of the wrong word)
+        if (Target.mustAsk(cleanFirst.trim())) {
+            Trail.add(this, "هدف مش معروف: " + cleanFirst.trim());
+            SafeLog.add("TARGET", "ASK_WHO");
+            saidAndDone(Target.ASK_WHO);
+            return;
+        }
         // the entry decision, ahead of the parser's answer and ahead of the model (Ahmed's rule, 15 December):
         // «شوف الواتساب» opens it and «شوف أخبار الأهلي» searches it, and the shipped app list decides which
         Command fromEntry = talk ? null : Entry.command(cleanFirst.trim());

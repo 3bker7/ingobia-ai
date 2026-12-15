@@ -123,6 +123,8 @@ public final class ShippedPath {
         // all see «افتكرت أكلم المدير» and read CALL, so the sentence stops here (his evaluation of the Muse file)
         boolean talk = Talk.declarative(said);
         if (talk) { out[0] = said; return "NOTHING"; }
+        // a real-world verb with a target the app cannot place: «كلم المطر» is not a call, it is a question
+        if (Target.mustAsk(said)) { out[0] = said; return "NOTHING"; }
         Command fromEntry = Entry.command(said);
         if (fromEntry != null) {
             out[0] = said;
