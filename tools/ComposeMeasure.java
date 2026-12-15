@@ -43,9 +43,16 @@ public class ComposeMeasure {
             // one after the other is measured on the phone, not here. Acting on one part and stopping is the
             // failure this set exists to catch, and it stays in the last column whatever the shape.
             String what;
-            boolean refused = "NOTHING".equals(did) || "ASK".equals(did) || "SPLIT".equals(did) || did.length() == 0;
+            // what counts as "did not act": a refusal, a question, and also INSIDE and CANNOT - the app says the
+            // path in his words and asks before moving, and it answers a request the phone cannot carry out. Both
+            // are answers, not actions, and counting them as half-done was the measure being wrong, not the app
+            boolean refused = "NOTHING".equals(did) || "ASK".equals(did) || "SPLIT".equals(did)
+                    || "INSIDE".equals(did) || "CANNOT".equals(did) || did.length() == 0;
             String shape = Shape.of(f[0]);
-            if ("pseudo".equals(f[1])) {
+            // a row that is one request in his own words: doing it is right, asking is a miss but not a wrong action
+            if ("single".equals(f[1])) {
+                if (!refused) { what = "right (" + did + ")"; right++; } else { what = "asked"; asked++; }
+            } else if ("pseudo".equals(f[1])) {
                 if (!refused) { what = "right (" + did + ")"; right++; } else { what = "asked"; asked++; }
             } else if ("choice".equals(shape) || "conditional".equals(shape)) {
                 if (refused) { what = "right (asks which)"; right++; } else { what = "acted (" + did + ")"; wrong++; }

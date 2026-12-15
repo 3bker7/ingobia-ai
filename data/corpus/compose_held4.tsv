@@ -1,0 +1,23 @@
+# Composed rows from Ahmed's own sentences (15 December), in the shapes he varies them: word order,
+# «لو سمحت», a mangled letter, extra words. The base eight are sentences he said himself.
+# id	label	sentence	condition	part1	part2	order	dependency
+h4-01	single	لو سمحت اتصل على محمود		اتصل على محمود		one	none
+h4-02	single	محمود اتصل عليه		محمود اتصل عليه		one	none
+h4-03	single	اتصبل محمود		اتصل على محمود		one	none
+h4-04	independent	افتح الواتساب وانشر حالة صلي على النبي		افتح الواتساب	انشر حالة صلي على النبي	free	none
+h4-05	independent	انشر حالة صلي على النبي وافتح الواتساب		انشر حالة صلي على النبي	افتح الواتساب	free	none
+h4-06	independent	لو سمحت افتح الواتساب وانشر حالة صلي على النبي		افتح الواتساب	انشر حالة صلي على النبي	free	none
+h4-07	independent	افتح الواتسب وانشر حالة صلي على النبي		افتح الواتساب	انشر حالة صلي على النبي	free	none
+h4-08	single	افتح ستوري عمر على الانستجرام		افتح ستوري عمر على الانستجرام		one	none
+h4-09	single	على الانستجرام افتح ستوري عمر		افتح ستوري عمر على الانستجرام		one	none
+h4-10	independent	شغل الكشاف واكتب ملاحظة		شغل الكشاف	اكتب ملاحظة	free	none
+h4-11	independent	اكتب ملاحظة وشغل الكشاف		اكتب ملاحظة	شغل الكشاف	free	none
+h4-12	independent	لو سمحت شغل الكشاف واكتب ملاحظة		شغل الكشاف	اكتب ملاحظة	free	none
+h4-13	independent	شغل الكشاف واكتب ملاحظه		شغل الكشاف	اكتب ملاحظة	free	none
+h4-14	single	فكرني أبعت للمدير الرسالة		فكرني أبعت للمدير الرسالة		one	none
+h4-15	single	فكرني أبعت الرسالة للمدير بكرة الصبح		فكرني أبعت الرسالة للمدير بكرة الصبح		one	none
+h4-16	sequential	صور نفسك وابعت الصورة لمحمد		صور نفسك	ابعت الصورة لمحمد	a then b	b needs a
+h4-17	sequential	ابعت الصورة لمحمد وصور نفسك		صور نفسك	ابعت الصورة لمحمد	a then b	b needs a
+h4-18	single	نبهني ٧ الصبح		نبهني ٧ الصبح		one	none
+h4-19	single	اقفل الشباك		اقفل الشباك		one	none
+h4-20	single	لو سمحت نبهني ٧ الصبح		نبهني ٧ الصبح		one	none
