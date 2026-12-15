@@ -34,6 +34,10 @@ public class EndToEndTest {
                 {"ولع الكشاف", "TORCH"},
                 {"اقفل الكشاف", "TORCH"},
                 {"شغل النور ده", "TORCH"},
+                {"اطفي النور ده", "TORCH"},
+                {"اقفل الكشاف ده", "TORCH"},
+                {"ولع الكشاف ده", "TORCH"},
+                {"torch on", "TORCH"},
                 {"شوف الواتساب", "OPEN"},
                 {"شوف الواتساب ده", "OPEN"},
                 {"شوف أخبار الأهلي", "SEARCH"},
@@ -53,6 +57,12 @@ public class EndToEndTest {
         }
 
         t(Utilities.capability("اطفي النور").equals("TORCH_OFF"), "«اطفي النور» is off, not on");
+        String[] vague = {"اطفي", "اطفي ده"};
+        for (int i = 0; i < vague.length; i++) {
+            String[] o = new String[1];
+            String acted = ShippedPath.act(vague[i], true, true, o);
+            t(!"TORCH".equals(acted), "still a question on the path: «" + vague[i] + "» -> " + acted);
+        }
         t(Utilities.capability("ولع الكشاف").equals("TORCH_ON"), "«ولع الكشاف» is on, not off");
 
         String[] out2 = new String[1];

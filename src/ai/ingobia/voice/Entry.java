@@ -24,6 +24,17 @@ public final class Entry {
         if (said == null) return null;
         String s = said.trim();
         if (s.length() == 0) return null;
+        // a capability of the phone is the phone's answer, not the model's: «اطفي النور ده» and «torch on» were both
+        // read correctly and then asked, because the parser said nothing and the model was not sure enough
+        String cap = Utilities.capability(s);
+        if (cap.length() == 0) cap = Utilities.capabilityPrefix(s);
+        if (cap.length() > 0) {
+            Command c = new Command();
+            c.raw = s;
+            c.type = Command.OPEN_APP;
+            c.target = cap;
+            return c;
+        }
         String view = IntentRoute.afterView(s);
         if (view.length() == 0 || !KnownApps.loaded()) return null;
         Command c = new Command();

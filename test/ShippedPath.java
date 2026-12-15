@@ -105,6 +105,10 @@ public final class ShippedPath {
         Command fromEntry = Entry.command(said);
         if (fromEntry != null) {
             out[0] = said;
+            if (Utilities.isCapabilityId(fromEntry.target)) {
+                if (fromEntry.target.startsWith("TORCH")) return "TORCH";
+                if (fromEntry.target.startsWith("VOL")) return "VOLUME";
+            }
             return fromEntry.type == Command.SEARCH_IN ? "SEARCH" : "OPEN";
         }
         String frameIntent = Entry.intent(said);
