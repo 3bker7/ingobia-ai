@@ -19,6 +19,12 @@ public final class Limits {
     /** The whole walk, five pages or not. */
     public static final long WALK_MS = 120000L;
 
+    /** Waiting for an assistant's answer: read after each short step, and stop waiting after this. */
+    public static final long ANSWER_MS = 40000L;
+
+    /** One step of that wait. */
+    public static final long ANSWER_STEP_MS = 8000L;
+
     public final long pageMs;
     public final long walkMs;
 

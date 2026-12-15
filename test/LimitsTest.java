@@ -77,6 +77,47 @@ public class LimitsTest {
                 .add(seen("تنظيم الذكاء الاصطناعي", "التنظيم قواعد بتكتبها الدول للشركات."));
     }
 
+    /** A site that answers the first page and then nothing: every press lands on a screen with no title. */
+    static final class Deaf implements Hand {
+        final Hand.Seen first;
+        final Hand.Seen blank;
+        final List<String> pressed = new ArrayList<String>();
+        int at = 0;
+        Deaf(Hand.Seen first) {
+            this.first = first;
+            this.blank = seen("", "", link("تحميل"));
+        }
+        public Seen read() { return at == 0 ? first : blank; }
+        public boolean press(String label) { pressed.add(label); at = 1; return true; }
+        public boolean type(String label, String text) { return true; }
+        public boolean enter() { return true; }
+        public boolean back() { at = 0; return true; }
+        public void settle(long ms) { }
+    }
+
+    /** An assistant page: a field to type in, then an answer that arrives on the next reading. */
+    static final class Assistant implements Hand {
+        int reads = 0;
+        public Seen read() {
+            reads++;
+            if (reads <= 1) {
+                SafetyGate.Node f = new SafetyGate.Node();
+                f.clickable("", "اكتب سؤالك", "");
+                f.editable = true;
+                f.cls = "EditText";
+                List<SafetyGate.Node> one = new ArrayList<SafetyGate.Node>();
+                one.add(f);
+                return new Hand.Seen("com.android.chrome", "مساعد", "", "sig-assist", one, true);
+            }
+            return seen("مساعد", "الذكاء الاصطناعي فرع من علوم الحاسب يدرس الآلات الذكية.");
+        }
+        public boolean press(String label) { return true; }
+        public boolean type(String label, String text) { return true; }
+        public boolean enter() { return true; }
+        public boolean back() { return false; }
+        public void settle(long ms) { }
+    }
+
     static String steps(Loop.Result r) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < r.steps.size(); i++) sb.append(r.steps.get(i)).append(" | ");
@@ -118,6 +159,23 @@ public class LimitsTest {
         t(m.pages >= 1, "a hand that stops answering still comes back with a report: pages=" + m.pages);
         t(steps(m).contains("مارجعتش تتقرا") || steps(m).contains("مافيش صفحة تتقرا") || steps(m).contains("وقفت بعد"),
                 "and names why it stopped: " + steps(m));
+
+        // a site that answers once and then nothing: two presses with nothing back means the site is not answering
+        Deaf deaf = new Deaf(seen("ذكاء اصطناعي", "الذكاء الاصطناعي نتايج البحث.",
+                link("مقالة أولى"), link("مقالة تانية"), link("مقالة تالتة")));
+        long deafStart = System.currentTimeMillis();
+        Loop.Result dd = Loop.walk(deaf, "الذكاء الاصطناعي", store, brain, 89, "lim-deaf", 5, null);
+        long deafTook = System.currentTimeMillis() - deafStart;
+        t(steps(dd).contains("الموقع مابيردّش"), "a site that stops answering is named: " + steps(dd));
+        t(deaf.pressed.size() == 2, "and it stops after two dead presses, not five: " + deaf.pressed);
+        t(deafTook < 20000, "and it does not spend the walk's whole budget proving it: " + deafTook + " ms");
+
+        // the answer button: it stops waiting as soon as the answer is there, instead of one blind 45-second sleep
+        long fastStart = System.currentTimeMillis();
+        Loop.Result fr = Loop.fast(new Assistant(), "الذكاء الاصطناعي", null, 89, "lim-fast");
+        long fastTook = System.currentTimeMillis() - fastStart;
+        t(fastTook < 5000, "an answer that arrives early is not waited on: " + fastTook + " ms");
+        t(fr.answer != null && !fr.answer.contains("ماردّش"), "and it is the answer, not a give-up: " + fr.answer);
 
         // with the real ceilings a healthy walk is untouched
         Slow fine = chain(0);

@@ -149,6 +149,9 @@ public final class Loop {
         if (limits == null) limits = Limits.standard();
         long walkStart = System.currentTimeMillis();
         int nulls = 0;
+        // presses in a row that came back with nothing to read: one is a download or a bad link, two in a row means
+        // the site itself is not answering, and there is no point spending the walk's whole budget proving it
+        int noAnswer = 0;
         String here = "";
         List<String> path = new ArrayList<String>();
         List<String> steps = new ArrayList<String>();
@@ -260,8 +263,14 @@ public final class Loop {
                     // the page took longer than one page is allowed: a named dead end, not a wait
                     if (dead != null) dead.add(seen.title, t.step.step.plan.element);
                     noGood.add(seen.title + "\u0000" + t.step.step.plan.element);
+                    noAnswer++;
                     steps.add("الصفحة دي خدت " + Limits.seconds(System.currentTimeMillis() - pageStart)
                             + " ثانية — سبتها، هرجع لنتايج البحث");
+                    if (noAnswer >= 2) {
+                        steps.add("الموقع مابيردّش — مافيش صفحة بترجع، وقفت بعد "
+                                + Limits.seconds(System.currentTimeMillis() - walkStart) + " ثانية" + onPage(here));
+                        break;
+                    }
                     if (hand.back()) { atResults = true; continue; }
                     steps.add("ومش قادر أرجع لنتايج البحث، فوقفت");
                     break;
@@ -272,7 +281,13 @@ public final class Loop {
                     // to the search results and open another source.
                     if (dead != null) dead.add(seen.title, t.step.step.plan.element);
                     noGood.add(seen.title + "\u0000" + t.step.step.plan.element);
+                    noAnswer++;
                     steps.add("دوست على «" + t.step.step.plan.element + "» — مافيش صفحة تتقرا بعدها (تحميل مثلًا)");
+                    if (noAnswer >= 2) {
+                        steps.add("الموقع مابيردّش — مافيش صفحة بترجع، وقفت بعد "
+                                + Limits.seconds(System.currentTimeMillis() - walkStart) + " ثانية" + onPage(here));
+                        break;
+                    }
                     boolean home = false;
                     for (int k = 0; k < 3; k++) {
                         if (!hand.back()) break;
@@ -305,6 +320,7 @@ public final class Loop {
                     steps.add("ومش قادر أرجع لنتايج البحث، فوقفت");
                     break;
                 }
+                noAnswer = 0;
                 steps.add("دوست على «" + t.step.step.plan.element + "» — والصفحة بقت: " + now);
                 if (brain != null) {
                     brain.add(new BrainStep(chain, step++, System.currentTimeMillis(), seen.pkg, seen.signature)
@@ -347,6 +363,14 @@ public final class Loop {
                 String now = after == null ? "" : after.title;
                 if (now.length() == 0 || path.contains(now)) {
                     if (dead != null) dead.add(results, pick);
+                    if (now.length() == 0) {
+                        noAnswer++;
+                        if (noAnswer >= 2) {
+                            steps.add("الموقع مابيردّش — مافيش صفحة بترجع، وقفت بعد "
+                                    + Limits.seconds(System.currentTimeMillis() - walkStart) + " ثانية" + onPage(here));
+                            break;
+                        }
+                    }
                     steps.add("المصدر «" + pick + "» ماجابش صفحة جديدة — هجرب غيره");
                     if (!hand.back()) break;
                     atResults = true;
@@ -389,10 +413,22 @@ public final class Loop {
             hand.settle(800);
             // a send button if there is one, and Enter if there is not: the real assistant page has no button at all
             if (!hand.press(anyOf("إرسال", "Send", "بعت", "اسأل"))) hand.enter();
-            hand.settle(45000);
-            Hand.Seen after = hand.read();
+            // the answer arrives when it arrives: read after each short step and stop as soon as there is something,
+            // instead of one blind 45-second sleep with the screen standing still (his rule, 15 December)
+            Hand.Seen after = null;
+            List<Deep.Claim> here = new ArrayList<Deep.Claim>();
+            long answerStart = System.currentTimeMillis();
+            for (int wait = 0; wait < 8; wait++) {
+                hand.settle(Limits.ANSWER_STEP_MS);
+                Hand.Seen now = hand.read();
+                if (now != null) {
+                    after = now;
+                    here = Deep.claims(now.text, "مساعد بحث", goal);
+                    if (!here.isEmpty()) break;
+                }
+                if (Limits.standard().over(answerStart, Limits.ANSWER_MS)) break;
+            }
             if (after == null) break;
-            List<Deep.Claim> here = Deep.claims(after.text, "مساعد بحث", goal);
             if (!here.isEmpty()) {
                 claims.addAll(here);
                 if (brain != null) {
