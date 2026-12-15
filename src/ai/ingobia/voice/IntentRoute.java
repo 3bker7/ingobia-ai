@@ -76,8 +76,30 @@ public final class IntentRoute {
         return true;
     }
 
+    /**
+     * The verbs that open a reminder or a note. Mo's cycle 07, 15 December: «فكرني لما أوصل الشغل أكلم المدير» became a
+     * call, because «أكلم» alone decided. When one of these opens the sentence, the verb inside is the thing to
+     * remember, not an order to carry out now.
+     */
+    static final String[] FRAME_VERBS = {"فكرني", "فكرنى", "افتكرني", "افتكرنى", "نبهني", "نبهنى", "دون", "دوّن",
+            "اكتب عندك", "سجل", "خلي بالك", "ماتنساش", "ما تنساش", "افتكر"};
+
+    /** Whether the sentence opens with one of those verbs. */
+    static boolean framed(String said) {
+        String n = NameSlot.norm(Normalize.of(said)).trim();
+        if (n.length() == 0) return false;
+        for (int i = 0; i < FRAME_VERBS.length; i++) {
+            String v = NameSlot.norm(Normalize.of(FRAME_VERBS[i]));
+            if (v.length() == 0) continue;
+            if (n.equals(v) || n.startsWith(v + " ")) return true;
+        }
+        return false;
+    }
+
     public static Command from(String intent, String said) {
         if (intent == null || said == null) return null;
+        // the frame decides: a reminder that mentions calling someone is a reminder, not a call
+        if (("CALL".equals(intent) || "SEND".equals(intent)) && framed(said)) return null;
         Command c = new Command();
         c.raw = said;
         if ("TORCH".equals(intent)) {
