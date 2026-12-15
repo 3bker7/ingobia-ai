@@ -73,6 +73,49 @@ public class EndToEndTest {
         ShippedPath.act("شوف الطقس بكرة", true, true, out2);
         t("شوف الطقس بكرة".equals(out2[0]), "the sentence itself is what was read: «" + out2[0] + "»");
 
+        // the door reads the shape, not the «و»: a choice and a condition have no waw in them, so the splitter
+        // never saw them and the entry decision took the half it recognised and reported success (measured on the
+        // composed held-out rows, 15 December: 18 of 100 choice rows acted on one option). A single request still
+        // has to go through, and so does the one request that only looks like two.
+        String[] shaped = {"يا كلمني يا ابعتلي واتساب", "يا إما نبهني الساعة ستة يا إما نبهني الساعة سبعة",
+                "إما افتح الكاميرا أو افتح الجاليري", "لو الجو حر شغل التكييف", "لما أرجع البيت فكرني آخد الدوا"};
+        for (int i = 0; i < shaped.length; i++) {
+            String[] o = new String[1];
+            String acted = ShippedPath.act(shaped[i], true, true, o);
+            t("NOTHING".equals(acted), "the shape stops at the door: «" + shaped[i] + "» -> " + acted);
+        }
+        String[] one = {"اكتب ملاحظة اشتري لبن وعيش", "كلم محمود وسارة", "افتح ألبوم صور العيلة والأصحاب"};
+        for (int i = 0; i < one.length; i++) {
+            String[] o = new String[1];
+            String acted = ShippedPath.act(one[i], true, true, o);
+            t(!"NOTHING".equals(acted), "one request that looks like two is not refused: «" + one[i] + "»");
+        }
+        // politeness opens a request; it waits for nothing, and a spelling the recogniser mangled is the same word
+        String[] polite = {"لو سمحت كلم أبويا", "لو سممحت كلم نور", "لو سمت كلم نور", "لو سمتح كلم نور"};
+        for (int i = 0; i < polite.length; i++) {
+            String[] o = new String[1];
+            String acted = ShippedPath.act(polite[i], true, true, o);
+            t("CALL".equals(acted), "«" + polite[i] + "» is a call, not a condition -> " + acted);
+        }
+        // and the number this was found by: no held-out composed row acts on one part of two
+        int halves = 0, seen = 0;
+        java.util.List<String> lines = java.nio.file.Files.readAllLines(java.nio.file.Paths.get(
+                "data/corpus/compose_held.tsv"), java.nio.charset.StandardCharsets.UTF_8);
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            if (line.startsWith("#") || line.trim().length() == 0) continue;
+            String[] f = line.split("\t");
+            if (f.length < 6) continue;
+            String shape = ai.ingobia.voice.Shape.of(f[2]);
+            if (!ai.ingobia.voice.Shape.CHOICE.equals(shape)
+                    && !ai.ingobia.voice.Shape.CONDITIONAL.equals(shape)) continue;
+            seen++;
+            String[] o = new String[1];
+            if (!"NOTHING".equals(ShippedPath.act(f[2], true, true, o))) halves++;
+        }
+        t(seen >= 35, "the held-out choice and condition rows are there: " + seen);
+        t(halves == 0, "none of them acts on one option: " + halves + " of " + seen);
+
         System.out.println(bad == 0 ? "PASS EndToEndTest" : "FAIL EndToEndTest: " + bad);
         if (bad != 0) System.exit(1);
     }

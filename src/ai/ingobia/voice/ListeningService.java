@@ -533,10 +533,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // one request with a list inside it is one request: «اكتب ملاحظة اشتري لبن وعيش» is a note, not two
         // commands, and refusing it is as wrong as doing half of two (Shape, measured on the composed rows)
-        if (Split.compound(said) && !Shape.single(said)) {
+        // the shape decides, not the «و»: a choice («يا كلمني يا ابعتلي واتساب») and a condition («لو الجو حر
+        // شغل التكييف») have no «و» at all, so the splitter never saw them and the door let them through to act on
+        // one half (measured on the composed held-out rows, 15 December: 18 of 100 choice rows acted on one option
+        // and looked successful). Shape reads every shape, and only a single request goes past this door
+        if (!Shape.single(said)) {
             java.util.List<String> halves = Split.parts(said);
+            String shaped = Shape.line(said);
             String line;
-            if (halves.size() == 2) {
+            if (shaped.length() > 0) {
+                // a choice is a question with both options, and a condition is said back with what it waits for:
+                // both are answers he can use, and neither promises an action the app cannot take (Shape)
+                line = shaped;
+            } else if (halves.size() == 2) {
                 pendingHalves = new String[]{halves.get(0), halves.get(1)};
                 line = "ده طلبين: الأول «" + halves.get(0) + "» والتاني «" + halves.get(1)
                         + "» — أعملهم واحد واحد؟";

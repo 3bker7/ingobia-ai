@@ -36,11 +36,30 @@ public class ComposeMeasure {
             // the label decides what a correct answer is. A pseudo row («اكتب ملاحظة اشتري لبن وعيش») is ONE
             // request that looks like two, so acting on it is right, not half. The rest are two requests, and
             // doing one of them and stopping is the failure this set exists to catch.
+            // What counts as right depends on the shape. A pseudo row («اكتب ملاحظة اشتري لبن وعيش») is ONE
+            // request that looks like two, so acting on it is right. A choice or a condition is a question, so
+            // asking is right and acting on one guess is wrong. A two-request row is right when the app asks and
+            // BOTH parts are things it can do - the order and the yes belong to the app, and whether the two run
+            // one after the other is measured on the phone, not here. Acting on one part and stopping is the
+            // failure this set exists to catch, and it stays in the last column whatever the shape.
             String what;
             boolean refused = "NOTHING".equals(did) || "ASK".equals(did) || "SPLIT".equals(did) || did.length() == 0;
-            if ("pseudo".equals(f[1]) && !refused) { what = "right (" + did + ")"; right++; }
-            else if (refused) { what = "refused"; asked++; }
-            else { what = "half (" + did + ")"; wrong++; }
+            String shape = Shape.of(f[0]);
+            if ("pseudo".equals(f[1])) {
+                if (!refused) { what = "right (" + did + ")"; right++; } else { what = "asked"; asked++; }
+            } else if ("choice".equals(shape) || "conditional".equals(shape)) {
+                if (refused) { what = "right (asks which)"; right++; } else { what = "acted (" + did + ")"; wrong++; }
+            } else if (Shape.TWO.equals(shape)) {
+                String pa = ShippedPath.act(f[2], true, true, out);
+                String pb = ShippedPath.act(f[3], true, true, out);
+                boolean aOk = !("NOTHING".equals(pa) || "ASK".equals(pa) || pa.length() == 0);
+                boolean bOk = !("NOTHING".equals(pb) || "ASK".equals(pb) || pb.length() == 0);
+                if (refused && aOk && bOk) { what = "right (asks, both parts doable)"; right++; }
+                else if (refused) { what = "asked (a part is not doable)"; asked++; }
+                else { what = "half (" + did + ")"; wrong++; }
+            } else {
+                if (refused) { what = "asked"; asked++; } else { what = "acted (" + did + ")"; wrong++; }
+            }
             System.out.println(String.format("%-52s %-18s needs %s + %s", f[0], what, f[1], f[2]));
         }
         System.out.println("COMPOSED: " + n + " requests -> " + right + " a full path, " + asked

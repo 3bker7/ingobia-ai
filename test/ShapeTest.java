@@ -31,6 +31,10 @@ public class ShapeTest {
         t(Shape.PSEUDO.equals(Shape.of("افتح ألبوم صور العيلة والأصحاب")), "«صور» in a list is a noun, not a verb");
         t(Shape.PSEUDO.equals(Shape.of("شغل الكشاف")), "one request");
         t(Shape.ONE.equals(Shape.of("")), "nothing said is nothing, not two");
+        // «لو» that asks politely is not a condition, and the recogniser's slip on it is the same word
+        t(!Shape.CONDITIONAL.equals(Shape.of("لو سمحت كلم أبويا")), "«لو سمحت» is a request, not a condition");
+        t(!Shape.CONDITIONAL.equals(Shape.of("لو سممحت كلم نور")), "a mangled «سمحت» is still politeness");
+        t(Shape.CONDITIONAL.equals(Shape.of("لو الجو حر شغل التكييف")), "«لو الجو حر» is a real condition");
 
         // the number on the held-out rows, so a change to these rules shows up as a change here
         int n = 0, right = 0;
