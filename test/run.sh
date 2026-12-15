@@ -149,6 +149,7 @@ run LimitsTest 60
 run TorchTest 60
 run WhenEventTest 60
 run FrameTest 60
+run LightTest 60
 run LinksTest 60
 run LinkStoreTest 60
 run BrowsingTest 60

@@ -28,7 +28,9 @@ public class TextTierTest {
         System.out.println("TextEngine load: " + tierMs + " ms  words=" + e.wordCount() + " hot=" + e.hotCount()
                 + " indexKeys=" + e.indexKeys());
 
-        ok("the full lexicon is the shipped one", e.wordCount() == 16215);
+        // 16216, not 16215: «ولع» was added on 15 December for Mo's cycle 09, because the corrector was turning it
+        // into «قول» and the torch never heard him. A word added to the lexicon is a decision, and this is it.
+        ok("the full lexicon is the shipped one", e.wordCount() == 16216);
         ok("the hot slice is the one the generator wrote", e.hotCount() == 1298);
         ok("the hot slice is a small part of the lexicon", e.hotCount() * 4 < e.wordCount());
 
