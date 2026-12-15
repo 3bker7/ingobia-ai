@@ -179,7 +179,7 @@ public class MainActivity extends Activity {
      * <p>No key anywhere in this path. It opens the page as a person would, waits for the browser to be the app in
      * front, then reads and presses through the accessibility service the phone already has.
      */
-    private void runBrowseOnPhone(final TextView report) {
+    private void runBrowseOnPhone(final TextView report, final boolean walk) {
         report.setVisibility(View.VISIBLE);
         final WhatsAppStatusService svc = WhatsAppStatusService.instance();
         if (svc == null) {
@@ -220,9 +220,14 @@ public class MainActivity extends Activity {
                     if (!dir.exists()) dir.mkdirs();
                     LinkStore store = new LinkStore(new File(dir, "links.tsv"));
                     BrainLog brain = new BrainLog(new File(dir, "brain.jsonl"));
-                    Loop.Result r = Loop.walk(new AndroidHand(svc), goal, store, brain, 89,
-                            "phone-" + System.currentTimeMillis(), 5);
-                    out = PhoneReport.of(r);
+                    AndroidHand hand = new AndroidHand(svc);
+                    String chain = "phone-" + System.currentTimeMillis();
+                    // the same entry point the computer uses: Loop.run chooses the mode itself. The walk is the
+                    // level-one question ("can it keep moving"), so it is its own button.
+                    Loop.Result r = walk
+                            ? Loop.walk(hand, goal, store, brain, 89, chain, 5)
+                            : Loop.run(hand, goal, store, brain, 89, chain);
+                    out = walk ? PhoneReport.walk(r) : PhoneReport.of(r);
                 } catch (Throwable t) {
                     out = PhoneReport.failed(t);
                 }
@@ -367,10 +372,14 @@ public class MainActivity extends Activity {
         // No key, no emulator: the emulator's System UI hung before the app ever ran (14 December, two runs, zero
         // INGOBIA_BROWSE lines), so the only honest way to measure the phone is on the phone. The report says how
         // many pages it opened, what it ended with, and the error in plain words when it fails.
-        final TextView browseBtn = label("جرّب البحث على المتصفح", 16, SOFT, true);
+        final TextView browseBtn = label("اسأل على المتصفح (الحلقة كلها)", 16, SOFT, true);
         browseBtn.setGravity(Gravity.CENTER);
         browseBtn.setBackground(box(INK, 16, 0));
         root.addView(browseBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, dp(52), 0, 10));
+        final TextView walkBtn = label("امشي خمس صفحات", 15, INK, true);
+        walkBtn.setGravity(Gravity.CENTER);
+        walkBtn.setBackground(box(SOFT, 16, LINE));
+        root.addView(walkBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, dp(48), 0, 10));
         final TextView browseReport = label("", 15, INK, false);
         browseReport.setBackground(box(SOFT, 14, LINE));
         browseReport.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -379,7 +388,12 @@ public class MainActivity extends Activity {
         root.addView(browseReport, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 16));
         browseBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                runBrowseOnPhone(browseReport);
+                runBrowseOnPhone(browseReport, false);
+            }
+        });
+        walkBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                runBrowseOnPhone(browseReport, true);
             }
         });
 

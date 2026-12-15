@@ -28,13 +28,16 @@ public class PhoneReportTest {
     }
 
     public static void main(String[] a) {
-        String five = PhoneReport.of(result(5, "قريت 5 صفحة: أ ← ب ← ج ← د ← ه"));
+        String five = PhoneReport.walk(result(5, "قريت 5 صفحة: أ ← ب ← ج ← د ← ه"));
         t(five.contains("فتحت 5 صفحة"), "it says how many pages: " + five.split("\n")[0]);
         t(five.contains("قريت 5 صفحة"), "and carries the path it walked");
         t(!five.contains("مش نجاح"), "a five-page run is not called a failure");
 
-        String one = PhoneReport.of(result(1, "قريت 1 صفحة: أ"));
-        t(one.contains("مش نجاح"), "a one-page run says plainly that it is not a success: " + one);
+        String one = PhoneReport.walk(result(1, "قريت 1 صفحة: أ"));
+        t(one.contains("مش نجاح"), "a one-page walk says plainly that it is not a success: " + one);
+        String answered = PhoneReport.of(result(1, "الذكاء الاصطناعي فرع من علوم الحاسب."));
+        t(!answered.contains("مش نجاح"), "but an answer from one page is not called a failure: " + answered);
+        t(answered.contains("الوضع"), "and the report says which mode ran: " + answered.split("\n")[0]);
 
         String fell = PhoneReport.failed(new IllegalStateException("مفيش متصفح"));
         t(fell.contains("وقعت") && fell.contains("مفيش متصفح"), "a crash is named, not hidden: " + fell);
