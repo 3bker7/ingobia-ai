@@ -46,7 +46,40 @@ public final class Maps {
 
     public static int save(Context c, AppMap.Screen s) {
         if (!Learners.mayLearn("Maps.save")) return 0;           // row 19
-        return Learned.put(store(c), s);
+        int n = Learned.put(store(c), s);
+        // and in the one memory: a screen learned again for the same place replaces the old answer, so the app
+        // never carries two ways into the same screen (Memory, Ahmed 15 December)
+        try {
+            Memory m = memory(c);
+            m.correct("screen", s.pkg + ":" + s.title, s.signature, System.currentTimeMillis());
+            writeMemory(c, m);
+        } catch (Throwable t) {
+            Trail.add(c, "الذاكرة ماتحفظتش: " + t.getClass().getSimpleName());
+        }
+        return n;
+    }
+
+    /** The one memory: everything it learned about him and his apps, read back from its own file. */
+    public static Memory memory(Context c) {
+        try {
+            File f = new File(c.getFilesDir(), MEMORY_FILE);
+            if (!f.exists()) return new Memory();
+            return Memory.load(Io.readText(f));
+        } catch (Throwable t) {
+            return new Memory();
+        }
+    }
+
+    static final String MEMORY_FILE = "memory.tsv";
+
+    static void writeMemory(Context c, Memory m) {
+        try {
+            File f = new File(c.getFilesDir(), MEMORY_FILE);
+            java.io.FileOutputStream out = new java.io.FileOutputStream(f, false);
+            try { out.write(m.save().getBytes("UTF-8")); } finally { out.close(); }
+        } catch (Throwable t) {
+            Trail.add(c, "الذاكرة ماتكتبتش: " + t.getClass().getSimpleName());
+        }
     }
 
     public static List<AppMap.Screen> screens(Context c) { return Learned.screens(store(c)); }

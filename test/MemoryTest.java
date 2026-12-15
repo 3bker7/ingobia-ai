@@ -39,8 +39,15 @@ public class MemoryTest {
         Memory junk = Memory.load("junk\nx\ty\napp\twhatsapp\tواتساب\tnotanumber");
         t(junk.size() == 0, "a malformed line is dropped: " + junk.size());
 
+        // a screen learned again for the same place replaces the old way in
+        m.correct("screen", "com.whatsapp:الحالة", "sig-old", 100);
+        m.correct("screen", "com.whatsapp:الحالة", "sig-new", 200);
+        t(m.get("screen", "com.whatsapp:الحالة").equals("sig-new"), "the newest way into a screen wins");
+        t(m.of("screen").size() == 2, "one record per place, not one per learning: " + m.of("screen").size());
+
+        int before = m.size();
         m.put("app", "", "x", 300);
-        t(m.size() == 3, "a record with no key is not saved");
+        t(m.size() == before, "a record with no key is not saved");
         System.out.println(bad == 0 ? "MEMORY: PASS" : "MEMORY: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }
