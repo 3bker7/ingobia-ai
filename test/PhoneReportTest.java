@@ -1,4 +1,5 @@
 import ai.ingobia.voice.Loop;
+import ai.ingobia.voice.Pages;
 import ai.ingobia.voice.PhoneReport;
 
 /**
@@ -28,12 +29,16 @@ public class PhoneReportTest {
     }
 
     public static void main(String[] a) {
-        String five = PhoneReport.walk(result(5, "قريت 5 صفحة: أ ← ب ← ج ← د ← ه"));
-        t(five.contains("فتحت 5 صفحة"), "it says how many pages: " + five.split("\n")[0]);
-        t(five.contains("قريت 5 صفحة"), "and carries the path it walked");
+        String five = PhoneReport.walk(result(5, "قريت " + Pages.count(5) + ": أ ← ب ← ج ← د ← ه"));
+        t(five.contains("فتحت " + Pages.count(5)), "it says how many pages, in his words: " + five.split("\n")[0]);
+        t(five.contains("قريت " + Pages.count(5)), "and carries the path it walked");
         t(!five.contains("مش نجاح"), "a five-page run is not called a failure");
 
-        String one = PhoneReport.walk(result(1, "قريت 1 صفحة: أ"));
+        t(Pages.count(1).equals("صفحة واحدة") && Pages.count(2).equals("صفحتين")
+                && Pages.count(5).endsWith("صفحات") && Pages.count(12).endsWith("صفحة"),
+                "one page, two, five and twelve are each said right: " + Pages.count(12));
+
+        String one = PhoneReport.walk(result(1, "قريت " + Pages.count(1) + ": أ"));
         t(one.contains("مش نجاح"), "a one-page walk says plainly that it is not a success: " + one);
         String answered = PhoneReport.of(result(1, "الذكاء الاصطناعي فرع من علوم الحاسب."));
         t(!answered.contains("مش نجاح"), "but an answer from one page is not called a failure: " + answered);

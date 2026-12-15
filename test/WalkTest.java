@@ -104,7 +104,7 @@ public class WalkTest {
         Script dead = new Script().add(seen("ذكاء اصطناعي", "الذكاء الاصطناعي صفحة لوحدها مفيش منها حتة.", link("رجوع")));
         Loop.Result d = Loop.walk(dead, "الذكاء الاصطناعي", store, brain, 89, "walk-dead", 5);
         t(d.pages == 1, "a dead end reads one page: " + d.pages);
-        t(d.answer.startsWith("قريت 1 صفحة"), "and says so plainly: " + d.answer);
+        t(d.answer.startsWith("قريت " + ai.ingobia.voice.Pages.count(1)), "and says so plainly: " + d.answer);
 
         // a download is a dead end, not the end of the walk: «تحميل الحلقة» opens a file, and a file is not a page.
         // His decision, 15 December: go back to the results and open another source instead of stopping.

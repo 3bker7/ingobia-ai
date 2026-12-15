@@ -18,7 +18,7 @@ public final class PhoneReport {
         if (r == null) return "اللفة مارجعتش بأي نتيجة";
         StringBuilder sb = new StringBuilder();
         if (r.mode != null && r.mode.length() > 0) sb.append("الوضع: ").append(r.mode).append('\n');
-        sb.append("فتحت ").append(r.pages).append(" صفحة");
+        sb.append("فتحت ").append(Pages.count(r.pages));
         if (r.answer != null && r.answer.length() > 0) {
             sb.append('\n').append(r.answer);
         }

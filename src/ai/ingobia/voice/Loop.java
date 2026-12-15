@@ -391,7 +391,7 @@ public final class Loop {
             if (i > 0) sb.append(" ← ");
             sb.append(path.get(i));
         }
-        String answer = path.isEmpty() ? "مالقيتش صفحة أبدأ منها" : "قريت " + pages + " صفحة: " + sb;
+        String answer = path.isEmpty() ? "مالقيتش صفحة أبدأ منها" : "قريت " + Pages.count(pages) + ": " + sb;
         if (brain != null) {
             brain.add(new BrainStep(chain, step, System.currentTimeMillis(), "", "").his(goal).version(ver)
                     .read(answer).outcome(pages > 1 ? BrainStep.CONFIRMED : BrainStep.FAILED, ""));
