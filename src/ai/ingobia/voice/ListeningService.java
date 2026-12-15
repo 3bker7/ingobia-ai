@@ -489,11 +489,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // two requests in one breath are refused before anything answers the first one: doing half of what he asked
         // and looking successful is worse than asking (measured on the twenty composed requests, 15 December)
         if (Split.compound(said)) {
-            Trail.add(this, "طلبين في نفس واحد — مش هعمل نصهم");
+            // a refusal he can use: the two requests named back to him, so saying them one at a time is easy.
+            // The execution of both on one yes is not built yet, and a question this app cannot act on would be
+            // a promise it breaks, so it names the parts and asks him to say them (Ahmed's rule 1, 15 December)
+            java.util.List<String> halves = Split.parts(said);
+            String line = halves.size() == 2
+                    ? "ده طلبين: الأول «" + halves.get(0) + "» والتاني «" + halves.get(1)
+                      + "» — قولهم لي واحد واحد وأنا أنفذهم"
+                    : Split.ONE_AT_A_TIME;
+            Trail.add(this, "طلبين في نفس واحد — مش هعمل نصهم: " + halves.size());
             SafeLog.add("SPLIT", "REFUSED_AT_DOOR");
-            setNote(Split.ONE_AT_A_TIME);
-            Notice.result(Split.ONE_AT_A_TIME);
-            Speak.say(this, Split.ONE_AT_A_TIME);
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
             busy = false;
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;

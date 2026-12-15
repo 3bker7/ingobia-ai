@@ -53,7 +53,7 @@ public final class Split {
             // «واتساب» is a word, not «و» + «اتساب»: a waw that begins a word is a conjunction only when a
             // request verb follows it, which is how «واتساب واتصل على محمود» splits and «واتساب» stays whole
             if (!startsWithVerb(right)) continue;
-            if (known(left, read) && (known(right, read) || startsWithVerb(right))) {
+            if (leftIsRequest(left, read) && (known(right, read) || startsWithVerb(right))) {
                 out.addAll(parts(left, read, depth + 1));
                 out.addAll(parts(right, read, depth + 1));
                 return out;
@@ -65,7 +65,7 @@ public final class Split {
             while (at > 0) {
                 String left = s.substring(0, at).trim();
                 String right = s.substring(at + joiner.length() + 2).trim();
-                if (known(left, read) && (known(right, read) || startsWithVerb(right))) {
+                if (leftIsRequest(left, read) && (known(right, read) || startsWithVerb(right))) {
                     out.addAll(parts(left, read, depth + 1));
                     out.addAll(parts(right, read, depth + 1));
                     return out;
@@ -170,6 +170,19 @@ public final class Split {
             }
         }
         return false;
+    }
+
+    /**
+     * Whether the first half is a request the app can act on. It used to be "the parser knows it", and the parser
+     * does not know «صور نفسك» or «خلي الصوت واطي»: those are requests the app answers, and requiring the parser
+     * meant «صور نفسك وابعت الصورة لمحمد» could not be split, so it was refused whole and never composed
+     * (measured on the twenty composed requests, 15 December).
+     */
+    static boolean leftIsRequest(String text, Read read) {
+        if (text == null || text.trim().length() == 0) return false;
+        if (known(text, read)) return true;
+        if (!startsWithVerb(text)) return false;
+        return text.trim().split("\\s+").length >= 2;
     }
 
     static boolean startsWithVerb(String text) {
