@@ -159,20 +159,41 @@ public final class Shape {
         return true;
     }
 
+    /**
+     * A time phrase in front of the request: «بعد العشا دور على صيدلية قريبة وابعتلي العنوان» is two requests, and
+     * the first one starts after the time, so counting from the first word only found the second one and the
+     * sentence read as one request (measured on the 150 training rows, 15 December).
+     */
+    static final String[] TIME = {"بعد", "قبل", "مع", "يوم", "بكرة", "النهاردة", "الصبح", "بالليل", "بعدين",
+        "الليلة", "دلوقتي", "حالا", "الساعة"};
+
     /** How many request verbs the sentence has, counting the ones glued to a «و». */
     static int verbs(String n) {
         String[] w = n.split("\\s+");
+        int start = 0;
+        for (int i = 0; i < w.length && i < 3; i++) {
+            if (!time(w[i])) continue;
+            for (int j = i + 1; j < w.length && j < i + 4; j++) {
+                if (isVerb(w[j])) { start = j; break; }
+            }
+            break;
+        }
         int count = 0;
         for (int i = 0; i < w.length; i++) {
             String t = w[i];
             boolean glued = t.startsWith("و") && t.length() > 2;
             if (glued) t = t.substring(1);
-            // a request starts the sentence or follows the «و»: «صور» inside «ألبوم صور العيلة» is a noun, and
-            // counting it turned one request into two (measured on the held-out rows, 15 December)
-            if (i > 0 && !glued) continue;
+            // a request starts the sentence, or follows a time phrase, or follows the «و»: «صور» inside «ألبوم
+            // صور العيلة» is a noun, and counting it turned one request into two (measured on the held-out rows)
+            if (i > start && !glued) continue;
             if (isVerb(t)) count++;
         }
         return count;
+    }
+
+    static boolean time(String w) {
+        for (int i = 0; i < TIME.length; i++) if (w.equals(NameSlot.norm(Normalize.of(TIME[i])))) return true;
+        return false;
     }
 
     static boolean isVerb(String w) {
@@ -185,7 +206,8 @@ public final class Shape {
             if (w.length() > tails[i].length() + 2 && w.endsWith(tails[i])
                     && IntentRoute.verb(w.substring(0, w.length() - tails[i].length()))) return true;
         }
-        String[] extra = {"خلي", "صور", "شوفلي", "ابعتلي", "قولي", "دورلي", "هات", "نادي", "وطي", "اقفل"};
+        String[] extra = {"خلي", "صور", "شوفلي", "ابعتلي", "قولي", "دورلي", "هات", "نادي", "وطي", "اقفل",
+            "دون", "دوّن", "دونّ", "سجللي", "احجزلي", "ظبطلي"};
         for (int i = 0; i < extra.length; i++) {
             if (w.equals(NameSlot.norm(Normalize.of(extra[i])))) return true;
         }

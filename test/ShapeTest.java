@@ -35,6 +35,11 @@ public class ShapeTest {
         t(!Shape.CONDITIONAL.equals(Shape.of("لو سمحت كلم أبويا")), "«لو سمحت» is a request, not a condition");
         t(!Shape.CONDITIONAL.equals(Shape.of("لو سممحت كلم نور")), "a mangled «سمحت» is still politeness");
         t(Shape.CONDITIONAL.equals(Shape.of("لو الجو حر شغل التكييف")), "«لو الجو حر» is a real condition");
+        // «دون» is a request like «سجل», and a time phrase in front of the first request does not hide it:
+        // both read as one request before, and one half of two was acted on (the 150 training rows, 15 December)
+        t(Shape.TWO.equals(Shape.of("دون عندك معاد التحاليل وكلم الدكتور")), "«دون … وكلم» is two requests");
+        t(Shape.TWO.equals(Shape.of("بعد العشا دور على صيدلية قريبة وابعتلي العنوان")),
+                "a time phrase in front does not make two requests one");
 
         // the number on the held-out rows, so a change to these rules shows up as a change here
         int n = 0, right = 0;
