@@ -1,9 +1,10 @@
 {
- "versionCode": 94,
- "versionName": "5.62",
+ "versionCode": 95,
+ "versionName": "5.63",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "15f97033af31add03b650320afe1e753b661d0595c6c447d52775e52f91e3dc1",
+ "sha256": "7f5976e3adaad08e194794cd1b26494b8d909e9208f889c53c05fdf19e5b3e30",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.62.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.61.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.60.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.59.apk",
@@ -42,5 +43,5 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "المشي في المتصفح بقى مستحيل يعلّق. أي صفحة مابتردّش بيتساب بعد شوية، والجولة كلها ليها وقت. ولو وقف، بيقول وقف ليه وكام ثانية استنى وفي أنهي صفحة كان واقف — بدل ما الشاشة تفضل ساكتة. واللينك اللي بيفتح ملف بدل صفحة بقى بيتساب ويروح لمصدر تاني بدل ما يقف عنده."
+ "notes": "المشي في المتصفح بقى أسرع بكتير: مش بيدوس نفس اللينك مرتين، ولو صفحة رجّعته لحاجة قراها قبل كده بيروح للمصدر اللي بعده بدل ما يلف في نفس المكان. ولو الموقع نفسه مابيردّش، بيقول كده ويقف بدل ما يستنى."
 }
