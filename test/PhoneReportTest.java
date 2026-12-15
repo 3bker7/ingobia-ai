@@ -1,0 +1,48 @@
+import ai.ingobia.voice.Loop;
+import ai.ingobia.voice.PhoneReport;
+
+/**
+ * The words on the phone's screen after a browse run.
+ *
+ * <p>This is what he photographs, so it is held to three things: it says how far it got, it never calls a one-page
+ * run a success, and when it falls over it names the error instead of going quiet.
+ */
+public class PhoneReportTest {
+
+    static int bad = 0;
+
+    static void t(boolean c, String label) {
+        if (!c) bad++;
+        System.out.println((c ? "ok   " : "FAIL ") + label);
+    }
+
+    static Loop.Result result(int pages, String answer) {
+        try {
+            java.lang.reflect.Constructor<Loop.Result> c = Loop.Result.class
+                    .getDeclaredConstructor(String.class, int.class, int.class, String.class);
+            c.setAccessible(true);
+            return c.newInstance(answer, pages, 0, "عميق");
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static void main(String[] a) {
+        String five = PhoneReport.of(result(5, "قريت 5 صفحة: أ ← ب ← ج ← د ← ه"));
+        t(five.contains("فتحت 5 صفحة"), "it says how many pages: " + five.split("\n")[0]);
+        t(five.contains("قريت 5 صفحة"), "and carries the path it walked");
+        t(!five.contains("مش نجاح"), "a five-page run is not called a failure");
+
+        String one = PhoneReport.of(result(1, "قريت 1 صفحة: أ"));
+        t(one.contains("مش نجاح"), "a one-page run says plainly that it is not a success: " + one);
+
+        String fell = PhoneReport.failed(new IllegalStateException("مفيش متصفح"));
+        t(fell.contains("وقعت") && fell.contains("مفيش متصفح"), "a crash is named, not hidden: " + fell);
+
+        t(PhoneReport.noPermission().contains("قراية الشاشة"), "a missing permission is said in his words");
+        t(PhoneReport.of(null).length() > 0, "no result at all still answers with a sentence");
+
+        System.out.println(bad == 0 ? "PASS PhoneReportTest" : "FAIL PhoneReportTest: " + bad);
+        if (bad != 0) System.exit(1);
+    }
+}

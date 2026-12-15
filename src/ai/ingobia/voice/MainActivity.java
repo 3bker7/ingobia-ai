@@ -168,6 +168,75 @@ public class MainActivity extends Activity {
         return p;
     }
 
+
+    /**
+     * The browsing loop, run from this screen on this phone.
+     *
+     * <p>What it is for: the loop has been measured on a computer and never on a phone, and the emulator is not a
+     * phone - its System UI hung before the app ran. So the phone runs it, and puts the result on the screen where
+     * it can be photographed: how many pages it opened, what it ended with, and the failure in plain words.
+     *
+     * <p>No key anywhere in this path. It opens the page as a person would, waits for the browser to be the app in
+     * front, then reads and presses through the accessibility service the phone already has.
+     */
+    private void runBrowseOnPhone(final TextView report) {
+        report.setVisibility(View.VISIBLE);
+        final WhatsAppStatusService svc = WhatsAppStatusService.instance();
+        if (svc == null) {
+            report.setText(PhoneReport.noPermission());
+            return;
+        }
+        final String goal = "الذكاء الاصطناعي";
+        report.setText("بفتح المتصفح وأبدأ...");
+        boolean opened = false;
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://ar.wikipedia.org/w/index.php?search=" + Uri.encode(goal)));
+            i.setPackage("com.android.chrome");
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+            opened = true;
+        } catch (Throwable t) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://ar.wikipedia.org/")));
+                opened = true;
+            } catch (Throwable t2) {
+                report.setText("مفيش متصفح على التليفون");
+            }
+        }
+        if (!opened) return;
+        new Thread(new Runnable() {
+            public void run() {
+                // the browser has to be the app in front before a single node is read: the first device attempt read
+                // the launcher and called it a page
+                for (int i = 0; i < 30; i++) {
+                    String front = Live.foreground(svc);
+                    if (front != null && front.toLowerCase(java.util.Locale.ROOT).contains("chrome")) break;
+                    try { Thread.sleep(1000); } catch (InterruptedException e) { break; }
+                }
+                String out;
+                try {
+                    File dir = new File(getFilesDir(), "browse");
+                    if (!dir.exists()) dir.mkdirs();
+                    LinkStore store = new LinkStore(new File(dir, "links.tsv"));
+                    BrainLog brain = new BrainLog(new File(dir, "brain.jsonl"));
+                    Loop.Result r = Loop.walk(new AndroidHand(svc), goal, store, brain, 89,
+                            "phone-" + System.currentTimeMillis(), 5);
+                    out = PhoneReport.of(r);
+                } catch (Throwable t) {
+                    out = PhoneReport.failed(t);
+                }
+                final String text = out;
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        report.setText(text);
+                        setStatus(text);
+                    }
+                });
+            }
+        }).start();
+    }
+
     private View buildUi() {
         ScrollView sc = new ScrollView(this);
         scroll = sc;
@@ -293,6 +362,26 @@ public class MainActivity extends Activity {
         });
 
         root.addView(row, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 16));
+
+        // The loop on this phone, with a report he can photograph.
+        // No key, no emulator: the emulator's System UI hung before the app ever ran (14 December, two runs, zero
+        // INGOBIA_BROWSE lines), so the only honest way to measure the phone is on the phone. The report says how
+        // many pages it opened, what it ended with, and the error in plain words when it fails.
+        final TextView browseBtn = label("جرّب البحث على المتصفح", 16, SOFT, true);
+        browseBtn.setGravity(Gravity.CENTER);
+        browseBtn.setBackground(box(INK, 16, 0));
+        root.addView(browseBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, dp(52), 0, 10));
+        final TextView browseReport = label("", 15, INK, false);
+        browseReport.setBackground(box(SOFT, 14, LINE));
+        browseReport.setPadding(dp(14), dp(12), dp(14), dp(12));
+        browseReport.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+        browseReport.setVisibility(View.GONE);
+        root.addView(browseReport, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 16));
+        browseBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                runBrowseOnPhone(browseReport);
+            }
+        });
 
         // language
         LinearLayout langRow = new LinearLayout(this);
