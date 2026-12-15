@@ -313,6 +313,13 @@ public final class TextEngine {
         for (String d : deletes(t)) {
             List<String> b = index.get(d);
             if (b != null) c.addAll(b);
+            // and the delete itself, when it is a word of the hot tier. The index maps a delete-key to the words
+            // it came from, so a word is never found through its own delete: «اللمنبه» lost a doubled letter and
+            // became «المنبه», and that candidate was never generated for any token longer than five letters.
+            // Measured on the second held-out set, 15 December: 128 of 148 one-letter sentences were left alone.
+            // except for a token the curated list already names as corpus damage: those have a two-edit target
+            // («واتسب» is «واتساب»), and a one-edit truncation («واتس») must not take their place
+            if (!Untrusted.has(t) && hot.containsKey(d) && !pronounTail(t, d)) c.add(d);
         }
         if (t.length() <= SHORT) {
             for (String v : editOne(t)) if (hot.containsKey(v)) c.add(v);
@@ -341,6 +348,18 @@ public final class TextEngine {
         }
         lastCandidates = out.size();
         return out;
+    }
+
+    /**
+     * True when the shorter word is the token with a pronoun or possessive on the end: «واتسابو» is «واتساب» said
+     * with «و» at the end, not a doubled letter. Those words come through whole (HisSpellingTest holds it), and
+     * only the doubled and dropped letters are the repair's business.
+     */
+    static boolean pronounTail(String t, String shorter) {
+        if (t.length() != shorter.length() + 1) return false;
+        if (!t.startsWith(shorter)) return false;
+        char last = t.charAt(t.length() - 1);
+        return last == 'و' || last == 'ه' || last == 'ي' || last == 'ك' || last == 'ة' || last == 'ا';
     }
 
     /** The top few by a cheap score, then the whole sentence scored properly. Deterministic on ties. */

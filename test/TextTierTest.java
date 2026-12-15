@@ -80,6 +80,14 @@ public class TextTierTest {
         System.out.println("same answer as the flat corrector on " + same + " of " + HEARD.length);
         ok("the tiered engine agrees with the flat one on most of the sample", same >= HEARD.length - 2);
 
+        // a word one letter from a known word is a candidate again. The index maps a delete-key to the words it
+        // came from, so a word was never found through its own delete: «اللمنبه» could not reach «المنبه», and
+        // 128 of 148 one-letter sentences on the second held-out set were left exactly as heard (15 December)
+        ok("a doubled letter is repaired to the word", "المنبه بعد يومين".equals(e.correct("اللمنبه بعد يومين")));
+        ok("and so is a doubled letter inside a time word",
+                e.correct("صحيلي الأحد الجاي بدل السساعة").indexOf("الساعه") > 0);
+        ok("a word with no neighbour is left alone", "بعد يومين".equals(e.correct("بعد يومين")));
+
         System.out.println("TextTierTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
