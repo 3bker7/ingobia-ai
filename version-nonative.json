@@ -1,9 +1,10 @@
 {
- "versionCode": 93,
- "versionName": "5.61",
+ "versionCode": 94,
+ "versionName": "5.62",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative.apk",
- "sha256": "0357738ebba2d44af364b3830c764c84bbea71eded2e47b0e8856c8834cc209b",
+ "sha256": "16e686febbe2419edd5235f53e3b51783e799465e993533c634c40c81ba86ccd",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative-5.61.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative-5.49.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative-5.48.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-nonative-5.47.apk"

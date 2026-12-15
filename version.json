@@ -1,9 +1,10 @@
 {
- "versionCode": 93,
- "versionName": "5.61",
+ "versionCode": 94,
+ "versionName": "5.62",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "6d4f29239d14af359930ada88bc8b83cd95dd2201655c39b0bbf518294f77560",
+ "sha256": "15f97033af31add03b650320afe1e753b661d0595c6c447d52775e52f91e3dc1",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.61.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.60.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.59.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.58.apk",
@@ -41,5 +42,5 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "شاشة الكبير اتقفلت على أي برنامج تاني على التليفون. قبل كده أي برنامج كان يقدر يفتحها ويكتب كلام من عنده جوه الشكل اللي هي بتطمنه عليه — يعني يقدر يقول لوالدك «اتبعتت الرسالة» وهي مابعتتش. الكلام اللي من برّه اتشال في 5.56، والنسخة دي بتقفل الشاشة نفسها: الأيقونة بقت بتدخل من باب صغير مابيقراش حاجة ومابيرسمش حاجة، والشاشة وراه مقفولة. وده اتأكد على جهاز: الأيقونة فتحت البرنامج والشاشة مقفولة."
+ "notes": "المشي في المتصفح بقى مستحيل يعلّق. أي صفحة مابتردّش بيتساب بعد شوية، والجولة كلها ليها وقت. ولو وقف، بيقول وقف ليه وكام ثانية استنى وفي أنهي صفحة كان واقف — بدل ما الشاشة تفضل ساكتة. واللينك اللي بيفتح ملف بدل صفحة بقى بيتساب ويروح لمصدر تاني بدل ما يقف عنده."
 }
