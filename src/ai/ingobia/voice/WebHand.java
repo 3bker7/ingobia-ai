@@ -26,6 +26,7 @@ public final class WebHand implements Hand {
     private static final String UA = "Mozilla/5.0 (X11; Linux x86_64) Ingobia/1.0";
 
     private String url;
+    private final java.util.List<String> history = new ArrayList<String>();
     private String html = "";
     private String lastTitle = "";
 
@@ -70,8 +71,14 @@ public final class WebHand implements Hand {
             }
         }
         if (pick == null) return false;
+        String from = url;
         url = absolute(pick.href);
-        return fetch();
+        if (fetch()) {
+            history.add(from);
+            return true;
+        }
+        url = from;
+        return false;
     }
 
     @Override
@@ -79,6 +86,13 @@ public final class WebHand implements Hand {
         // on the computer the search box is the address of a search: no field to fill, a URL to build
         if (text == null || text.length() == 0) return false;
         url = "https://ar.wikipedia.org/w/index.php?search=" + encode(text);
+        return fetch();
+    }
+
+    @Override
+    public boolean back() {
+        if (history.isEmpty()) return false;
+        url = history.remove(history.size() - 1);
         return fetch();
     }
 

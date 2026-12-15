@@ -136,85 +136,150 @@ public final class Loop {
                               int maxPages, DeadEnds dead) {
         List<String> path = new ArrayList<String>();
         List<String> steps = new ArrayList<String>();
-        String previous = "";
         List<Deep.Claim> claims = new ArrayList<Deep.Claim>();
         int step = 1;
         int pages = 0;
-        for (int i = 0; i < maxPages; i++) {
+
+        Hand.Seen first = hand.read();
+        if (first == null) return new Result("مفيش صفحة أبدأ منها", 0, 0, Deep.DEEP, steps);
+        if (!first.page) return new Result("المتصفح مافتحش — مش هقرا شاشة مش صفحة", 0, 0, Deep.DEEP, steps);
+        String results = first.title;
+        // the sources the results page offers, in the order it offered them
+        List<String> sources = new ArrayList<String>();
+        for (int i = 0; i < first.nodes.size(); i++) {
+            SafetyGate.Node n = first.nodes.get(i);
+            if (n == null || !n.clickable || n.label.length() == 0) continue;
+            if (Browsing.isShelf(n.label) || Browsing.isHome(n.label)) continue;
+            if (dead != null && dead.known(results, n.label)) continue;
+            if (!sources.contains(n.label)) sources.add(n.label);
+        }
+        // the page it started on is a page it read: on Wikipedia the search lands on the article itself, and calling
+        // that zero pages was the first thing the rewrite got wrong
+        path.add(first.title);
+        pages = 1;
+        steps.add("فتحت: " + first.title);
+        claims.addAll(Deep.claims(first.text, first.title, goal));
+        if (brain != null) {
+            brain.add(new BrainStep(chain, step++, System.currentTimeMillis(), first.pkg, first.signature)
+                    .read(first.text).his(goal).version(ver)
+                    .outcome(BrainStep.CONFIRMED, first.signature));
+        }
+        int next = 0;
+        boolean atResults = false;
+        String previous = "";
+
+        while (pages < maxPages) {
             Hand.Seen seen = hand.read();
             if (seen == null) break;
-            if (!seen.page) return new Result("المتصفح مافتحش — مش هقرا شاشة مش صفحة", pages, 0, Deep.DEEP);
-            if (path.contains(seen.title)) break;              // the same page twice is not further
-            path.add(seen.title);
-            pages++;
-            claims.addAll(Deep.claims(seen.text, seen.title, goal));
-            if (brain != null) {
-                brain.add(new BrainStep(chain, step++, System.currentTimeMillis(), seen.pkg, seen.signature)
-                        .read(seen.text).his(goal).version(ver)
-                        .outcome(BrainStep.CONFIRMED, seen.signature));
+            if (!seen.page) return new Result("المتصفح مافتحش — مش هقرا شاشة مش صفحة", pages, 0, Deep.DEEP, steps);
+
+            if (!atResults && !seen.title.equals(results)) {
+                if (path.contains(seen.title)) break;          // the same page twice is not further
+                path.add(seen.title);
+                pages++;
+                steps.add("فتحت: " + seen.title);
+                claims.addAll(Deep.claims(seen.text, seen.title, goal));
+                if (brain != null) {
+                    brain.add(new BrainStep(chain, step++, System.currentTimeMillis(), seen.pkg, seen.signature)
+                            .read(seen.text).his(goal).version(ver)
+                            .outcome(BrainStep.CONFIRMED, seen.signature));
+                }
+                if (pages >= maxPages) break;
             }
-            steps.add("فتحت: " + seen.title);
-            if (pages >= maxPages) break;
-            // the way back is not the way forward: without this the walk ping-pongs between two pages that link to
-            // each other, which is what the computer run did («تعلم الآلة» ← «تعلم الآلة الآلي» ← «تعلم الآلة»)
+
+            // one: a link about the request on this page
             List<SafetyGate.Node> forward = new ArrayList<SafetyGate.Node>();
             for (int k = 0; k < seen.nodes.size(); k++) {
                 SafetyGate.Node n = seen.nodes.get(k);
-                if (Browsing.isShelf(n.label)) continue;   // a portal is a shelf, not a page about the subject
-                if (Browsing.isHome(n.label)) continue;    // going home is not going forward
-                if (dead != null && dead.known(seen.title, n.label)) continue;   // this press led nowhere last time
+                if (Browsing.isShelf(n.label) || Browsing.isHome(n.label)) continue;
+                if (dead != null && dead.known(seen.title, n.label)) continue;
                 boolean seenAlready = false;
-                for (int v = 0; v < path.size(); v++) {
-                    if (Browsing.samePage(n.label, path.get(v))) { seenAlready = true; break; }
-                }
+                for (int v = 0; v < path.size(); v++) if (Browsing.samePage(n.label, path.get(v))) seenAlready = true;
                 if (seenAlready) continue;
                 forward.add(n);
             }
             Browsing.Turn t = Browsing.step(seen.title, null, seen.text, forward, goal, seen.pkg, store);
-            if (!t.step.go || t.step.step == null) {
-                // a stop is a fact about the page and it goes in the report: "nothing here was about the request"
-                // is a different thing from "it pressed and nothing happened", and he needs to see which
-                steps.add("وقفت في «" + seen.title + "»: " + (t.step.said == null || t.step.said.length() == 0
-                        ? "مالقيتش لينك أمشي منه" : t.step.said));
-                break;
+            if (t.step.go && t.step.step != null) {
+                if (!hand.press(t.step.step.plan.element)) {
+                    steps.add("حاولت أدوس على «" + t.step.step.plan.element + "» — الدوسة مامشيتش، فوقفت");
+                    break;
+                }
+                previous = seen.title;
+                atResults = false;
+                hand.settle(1200);
+                Hand.Seen after = hand.read();
+                String now = after == null ? "" : after.title;
+                if (now.length() == 0) {
+                    steps.add("دوست على «" + t.step.step.plan.element + "» — وماعرفتش أقرا اللي بعدها، فوقفت");
+                    break;
+                }
+                boolean backwards = Browsing.isHome(now);
+                for (int v = 0; v < path.size(); v++) if (Browsing.samePage(now, path.get(v))) backwards = true;
+                if (backwards) {
+                    if (dead != null) dead.add(seen.title, t.step.step.plan.element);
+                    // his decision, 15 December: a source that brings you back where you were is finished with, and
+                    // the walk returns to the search results for another source instead of stopping here
+                    steps.add("دوست على «" + t.step.step.plan.element + "» — ووصلت لصفحة قريتها قبل كده (" + now + ")");
+                    if (hand.back()) {
+                        atResults = true;
+                        steps.add("رجعت لنتايج البحث: «" + results + "»");
+                        continue;
+                    }
+                    steps.add("ومش قادر أرجع لنتايج البحث، فوقفت");
+                    break;
+                }
+                steps.add("دوست على «" + t.step.step.plan.element + "» — والصفحة بقت: " + now);
+                if (brain != null) {
+                    brain.add(new BrainStep(chain, step++, System.currentTimeMillis(), seen.pkg, seen.signature)
+                            .chose(t.step.step.plan.element, t.step.step.plan.why).his(goal).version(ver));
+                }
+                continue;
             }
-            if (!hand.press(t.step.step.plan.element)) {
-                steps.add("حاولت أدوس على «" + t.step.step.plan.element + "» — الدوسة مامشيتش، فوقفت");
-                break;
+
+            // two: nothing here about the request - go back to the results and open another source
+            if (!atResults && hand.back()) {
+                atResults = true;
+                steps.add("مالقيتش لينك عن الموضوع في «" + seen.title + "» — رجعت لنتايج البحث");
+                // a source that brought nothing is remembered as blocked
+                if (dead != null && !seen.title.equals(results)) dead.add(results, seen.title);
+                continue;
             }
-            previous = seen.title;
-            hand.settle(1200);
-            // press, then look: a press that changed nothing is not a step, and saying it moved when it did not is
-            // the kind of quiet lie this report exists to prevent
-            Hand.Seen after = hand.read();
-            String now = after == null ? "" : after.title;
-            if (now.length() == 0) {
-                steps.add("دوست على «" + t.step.step.plan.element + "» — وماعرفتش أقرا اللي بعدها، فوقفت");
-                break;
+            // on the page it started from there is nowhere back to go: the sources themselves are the next step
+            if (atResults || seen.title.equals(results)) {
+                String pick = "";
+                while (next < sources.size()) {
+                    String candidate = sources.get(next++);
+                    if (dead != null && dead.known(results, candidate)) continue;
+                    pick = candidate;
+                    break;
+                }
+                if (pick.length() == 0) {
+                    steps.add("خلصت المصادر اللي عندي — مش هلف على نفسي");
+                    break;
+                }
+                if (!hand.press(pick)) {
+                    steps.add("حاولت أفتح مصدر «" + pick + "» — الدوسة مامشيتش");
+                    if (dead != null) dead.add(results, pick);
+                    continue;
+                }
+                steps.add("فتحت مصدر من نتايج البحث: «" + pick + "»");
+                atResults = false;
+                hand.settle(1200);
+                Hand.Seen after = hand.read();
+                String now = after == null ? "" : after.title;
+                if (now.length() == 0 || path.contains(now)) {
+                    if (dead != null) dead.add(results, pick);
+                    steps.add("المصدر «" + pick + "» ماجابش صفحة جديدة — هجرب غيره");
+                    if (!hand.back()) break;
+                    atResults = true;
+                    continue;
+                }
+                continue;
             }
-            if (Browsing.samePage(now, seen.title)) {
-                if (dead != null) dead.add(seen.title, t.step.step.plan.element);
-                steps.add("دوست على «" + t.step.step.plan.element + "» — والصفحة ماجاتش، فوقفت"
-                        + (dead == null ? "" : " (وهحفظ إن الدوسة دي مابتوصلش من هنا)"));
-                break;
-            }
-            // the destination decides, not the label: «BBC News, عربي» does not say «الرئيسية» and still lands there
-            boolean backwards = Browsing.isHome(now);
-            for (int v = 0; v < path.size(); v++) {
-                if (Browsing.samePage(now, path.get(v))) backwards = true;
-            }
-            if (backwards) {
-                if (dead != null) dead.add(seen.title, t.step.step.plan.element);
-                steps.add("دوست على «" + t.step.step.plan.element + "» — ووصلت لصفحة قريتها قبل كده (" + now
-                        + ")، فوقفت");
-                break;
-            }
-            steps.add("دوست على «" + t.step.step.plan.element + "» — والصفحة بقت: " + now);
-            if (brain != null) {
-                brain.add(new BrainStep(chain, step++, System.currentTimeMillis(), seen.pkg, seen.signature)
-                        .chose(t.step.step.plan.element, t.step.step.plan.why).his(goal).version(ver));
-            }
+            steps.add("وقفت في «" + seen.title + "»: مفيش لينك أمشي منه ومش قادر أرجع");
+            break;
         }
+
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < path.size(); i++) {
             if (i > 0) sb.append(" ← ");

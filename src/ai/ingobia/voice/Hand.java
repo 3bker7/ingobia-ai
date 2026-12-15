@@ -52,6 +52,15 @@ public interface Hand {
     boolean type(String label, String text);
 
     /**
+     * Go back the way a person does: to the page before this one.
+     *
+     * <p>His decision, 15 December: when a site runs out of links about the subject, the walk goes back to the search
+     * results and opens another source - it does not dig deeper into the same site. On the phone that is the back
+     * button; on the computer it is the previous address.
+     */
+    boolean back();
+
+    /**
      * Press the keyboard's Enter where the caret is.
      *
      * <p>Measured on the real assistant page, 14 December 23:24: the composer has no send button at all - the only

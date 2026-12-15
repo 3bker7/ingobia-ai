@@ -141,6 +141,7 @@ run LoopTest 60
 run WalkTest 60
 run PhoneReportTest 60
 run DeadEndsTest 60
+run IntentVerbTest 60
 run LinksTest 60
 run LinkStoreTest 60
 run BrowsingTest 60

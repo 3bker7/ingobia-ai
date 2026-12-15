@@ -75,6 +75,15 @@ public final class AndroidHand implements Hand {
     }
 
     @Override
+    public boolean back() {
+        try {
+            return svc.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    @Override
     public boolean enter() {
         Screen sc = Live.read(svc, null);
         if (sc == null) return false;

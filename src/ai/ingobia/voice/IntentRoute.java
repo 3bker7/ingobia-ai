@@ -92,6 +92,12 @@ public final class IntentRoute {
             if (cap.length() > 0) { c.type = Command.OPEN_APP; c.target = cap; return c; }
             // «افتح برنامج» names no program: the question is the answer, not opening an app called «برنامج»
             if (Vague.of(said)) return null;
+            // «هاتلي محمود على التليفون» is a call, not an app: the model said OPEN and there is no app in it
+            if (hasVerb(said, CALL_VERBS)) {
+                c.type = Command.CALL;
+                c.target = afterVerb(said, CALL_VERBS, name(said));
+                return usableTarget(c) ? c : null;
+            }
             c.type = Command.OPEN_APP;
             c.target = said.trim();
             return c;
@@ -99,10 +105,13 @@ public final class IntentRoute {
         if ("STATUS".equals(intent)) { c.type = Command.WA_STATUS; c.text = said.trim(); return c; }
         // the resolver wants the name, not the whole sentence: the parser already knows how to pull it out
         if ("CALL".equals(intent)) {
+            if (!hasVerb(said, CALL_VERBS)) return null;   // «وصلت البيت» is not a call
             if (endsOnPreposition(said)) return null;
-            c.type = Command.CALL; c.target = name(said); return usableTarget(c) ? c : null;
+            c.type = Command.CALL; c.target = afterVerb(said, CALL_VERBS, name(said));
+            return usableTarget(c) ? c : null;
         }
         if ("SEND".equals(intent)) {
+            if (!hasVerb(said, SEND_VERBS)) return null;   // a statement is not a message
             if (endsOnPreposition(said)) return null;
             c.type = Command.WA_MESSAGE; c.target = name(said); c.text = ""; return usableTarget(c) ? c : null;
         }
@@ -113,6 +122,83 @@ public final class IntentRoute {
         }
         // CALC, ALARM, TIMER, REMIND, NOTE and CALENDAR are answered by Assist, not by a Command type.
         return null;
+    }
+
+    /** The verbs that can carry a message. A sentence with none of them is not a message, whatever the model says. */
+    static final String[] SEND_VERBS = {"ابعت", "ابعث", "ارسل", "أرسل", "رسل", "قول", "بلغ", "كلم", "send", "text",
+            "tell", "message"};
+
+    /** The verbs that can carry a call. */
+    static final String[] CALL_VERBS = {"اتصل", "كلم", "رن", "هاتلي", "هاتلى", "call", "phone", "ring", "dial"};
+
+    /**
+     * Whether the sentence itself has the verb the intent needs.
+     *
+     * <p>Muse's rule, cycle 03, relayed 15 December: a person-directed intent needs its own verb in the sentence.
+     * Without it the model read five plain statements as messages - «إني جاي»، «إني وصلت»، «أنا جاي»، «وصلت البيت»،
+     * «جاي في الطريق» - and the app would have started a message to somebody about them.
+     *
+     * <p>Matched by stem, not by exact word, because he says «أكلم» and «كلم» and «هاتلي» and «هاتلى».
+     */
+    static boolean hasVerb(String said, String[] verbs) {
+        String s = NameSlot.norm(Normalize.of(said == null ? "" : said));
+        if (s.length() == 0) return false;
+        String[] words = s.split("\\s+");
+        for (int i = 0; i < words.length; i++) {
+            String w = words[i];
+            for (int v = 0; v < verbs.length; v++) {
+                String verb = NameSlot.norm(Normalize.of(verbs[v]));
+                if (verb.length() == 0) continue;
+                if (w.equals(verb)) return true;
+                // «أكلم» and «كلم» and «هاتلي» and «هاتلى»: the stem is what carries the verb
+                String stem = Links.stem(w);
+                if (stem.length() >= 3 && stem.equals(Links.stem(verb))) return true;
+                // «أكلم» is «كلم» with the imperfect prefix he speaks with: the prefix is not part of the verb
+                String bare = bareVerb(w);
+                if (bare.length() >= 3 && bare.equals(verb)) return true;
+                if (bare.length() >= 3 && Links.stem(bare).equals(Links.stem(verb))) return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The name after the verb, when the whole sentence came back as the name.
+     *
+     * <p>«هاتلي محمود على التليفون» gave a contact called «هاتلي محمود على التليفون»: the parser had nothing, so the
+     * cleaned sentence became the name and the verb went with it. The person is what is left after the verb.
+     */
+    static String afterVerb(String said, String[] verbs, String fallback) {
+        String s = (said == null ? "" : said).trim();
+        // the parser already found the name: «اتصل على محمود» gave «محمود», and taking it apart again would give
+        // «على محمود» and break a case that worked
+        if (fallback != null && fallback.trim().length() > 0 && !fallback.trim().equals(s)) return fallback;
+        String[] words = s.split("\\s+");
+        if (words.length < 2) return fallback;
+        int at = -1;
+        for (int i = 0; i < words.length && at < 0; i++) {
+            if (hasVerb(words[i], verbs)) at = i;      // «عايز أكلم ابني»: the verb is not always the first word
+        }
+        if (at < 0 || at + 1 >= words.length) return fallback;
+        StringBuilder sb = new StringBuilder();
+        for (int i = at + 1; i < words.length; i++) {
+            if (i > at + 1) sb.append(' ');
+            sb.append(words[i]);
+        }
+        String rest = sb.toString().trim();
+        // «محمود على التليفون»: the device is where the call goes, not part of the name
+        rest = rest.replaceAll("\\s+(على|علي|فى|في)\\s+(التليفون|الموبايل|المحمول|الخط)\\s*$", "").trim();
+        return rest.length() == 0 ? "" : NameSlot.clean(rest);
+    }
+
+    /** The word without the prefix he speaks verbs with: «أكلم» → «كلم»، «هاتلي» → «هاتلي». */
+    static String bareVerb(String w) {
+        if (w == null || w.length() < 4) return w == null ? "" : w;
+        char c = w.charAt(0);
+        if (c == 'ا' || c == 'أ' || c == 'إ' || c == 'آ' || c == 'ي' || c == 'ت' || c == 'ن') {
+            return w.substring(1);
+        }
+        return w;
     }
 
     /** The name inside the sentence: what the parser extracts when it can, else the cleaned sentence. */

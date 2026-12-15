@@ -220,12 +220,14 @@ public class MainActivity extends Activity {
                     if (!dir.exists()) dir.mkdirs();
                     LinkStore store = new LinkStore(new File(dir, "links.tsv"));
                     BrainLog brain = new BrainLog(new File(dir, "brain.jsonl"));
+                    // the same memory the computer run uses: a press that led nowhere is not pressed again
+                    DeadEnds dead = new DeadEnds(new File(dir, "dead.tsv"));
                     AndroidHand hand = new AndroidHand(svc);
                     String chain = "phone-" + System.currentTimeMillis();
                     // the same entry point the computer uses: Loop.run chooses the mode itself. The walk is the
                     // level-one question ("can it keep moving"), so it is its own button.
                     Loop.Result r = walk
-                            ? Loop.walk(hand, goal, store, brain, 89, chain, 5)
+                            ? Loop.walk(hand, goal, store, brain, 89, chain, 5, dead)
                             : Loop.run(hand, goal, store, brain, 89, chain);
                     out = walk ? PhoneReport.walk(r) : PhoneReport.of(r);
                 } catch (Throwable t) {

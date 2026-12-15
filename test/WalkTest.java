@@ -57,6 +57,7 @@ public class WalkTest {
         }
         public boolean type(String label, String text) { return true; }
         public boolean enter() { return true; }
+        public boolean back() { if (at > 0) { at--; return true; } return false; }
         public void settle(long ms) { }
     }
 

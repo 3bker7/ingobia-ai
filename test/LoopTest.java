@@ -63,6 +63,7 @@ public class LoopTest {
         }
         public boolean type(String label, String text) { typed.add(label + "=" + text); return true; }
         public boolean enter() { entered++; return true; }
+        public boolean back() { if (at > 0) { at--; return true; } return false; }
         public void settle(long ms) { }
     }
 
@@ -115,6 +116,7 @@ public class LoopTest {
             public boolean press(String label) { return false; }   // there is no button to press
             public boolean type(String label, String text) { typedNoButton.add(text); return true; }
             public boolean enter() { entered[0]++; return true; }
+            public boolean back() { return false; }
             public void settle(long ms) { }
         };
         Loop.Result nb = Loop.fast(noButton, "اشرحلي يعني إيه تعلم الآلة", brain, 89, "chain-nobutton");
