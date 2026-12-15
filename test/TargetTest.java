@@ -30,7 +30,7 @@ public class TargetTest {
         // with a list of names the app can tell a person from a thing by name, not only by «ال»
         try {
             ai.ingobia.voice.Target.load(new String(java.nio.file.Files.readAllBytes(
-                    java.nio.file.Paths.get("assets/known-names.tsv")), "UTF-8"));
+                    java.nio.file.Paths.get("tools/names-placeholder.tsv")), "UTF-8"));
         } catch (Throwable ignored) { }
         t(ai.ingobia.voice.Target.known() > 5, "the names list is there: " + ai.ingobia.voice.Target.known());
         t(!Target.mustAsk("كلم محمود"), "a name in the list is a person");

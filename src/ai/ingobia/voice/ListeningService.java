@@ -162,6 +162,31 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }, delayMs);
     }
 
+    /**
+     * The names on his own phone, read on the phone and kept on the phone. The app ships with no names in it: every
+     * person who installs it has their own, and nothing about them leaves the device (Ahmed, 15 December - the app
+     * is for everybody, not for him). With the permission closed there is no list, and the narrower rule stays.
+     */
+    private void loadNames() {
+        try {
+            java.util.List<Contacts.P> people = Contacts.all(this);
+            if (people == null || people.isEmpty()) {
+                SafeLog.add("NAMES", "NONE");
+                return;
+            }
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < people.size() && i < 2000; i++) {
+                Contacts.P p = people.get(i);
+                if (p == null || p.name == null || p.name.trim().length() == 0) continue;
+                b.append(p.name.trim()).append('\n');
+            }
+            Target.load(b.toString());
+            SafeLog.add("NAMES", String.valueOf(Target.known()));
+        } catch (Throwable ignored) {
+            SafeLog.add("NAMES", "FAILED");
+        }
+    }
+
     /** A sentence he confirmed on the elder screen. It runs through the same path a spoken one takes. */
     public static final String ACTION_SAID = "ai.ingobia.voice.SAID";
     public static final String EXTRA_SAID = "said";
@@ -269,6 +294,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 // the parser needs the app names before the first sentence, not after it: a bare name is a command
                 try { Apps.prewarm(ListeningService.this); } catch (Throwable ignored) { }
                 try { corrector(); } catch (Throwable ignored) { }
+                try { loadNames(); } catch (Throwable ignored) { }
             }
         }, "ingobia-warm").start();
     }
@@ -731,12 +757,34 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             String path = Inside.readBack(inside);
             // the app has no map of this app's screens yet, so it says the path and then offers to be taught,
             // rather than promising a walk it cannot make
-            // no map for this place: with a network it says it will look the way up and keep it, without one it
-            // says what is missing, and it never invents the way (Stuck, Ahmed 15 December)
+            // the first source is the screen in front of him: if the word he asked for is a button on it, the app
+            // has its answer and nothing else is needed. Then him, and only then the network - which answers about
+            // an app in general and not about this screen (Sources, Ahmed 15 December)
             boolean online = false;
             try { online = Net.online(this); } catch (Throwable ignored) { }
-            teach.ask(inside.app, Inside.sectionWord(inside.section));
-            String said2 = path + " — " + Stuck.line(online, false);
+            String want = Inside.sectionWord(inside.section);
+            boolean onScreen = false;
+            try {
+                WhatsAppStatusService svc = WhatsAppStatusService.instance();
+                Screen sc = svc == null ? null : Live.read(svc, WhatsAppStatusService.lastFrontPkg());
+                if (sc != null && sc.nodes != null) {
+                    java.util.List<MapBuild.Captured> caps = new java.util.ArrayList<MapBuild.Captured>();
+                    for (int i = 0; i < sc.nodes.size(); i++) {
+                        Screen.Node n = sc.nodes.get(i);
+                        if (n == null || !n.visible) continue;
+                        caps.add(new MapBuild.Captured(n.text, n.id, n.editable ? "EDIT" : "CLICK", n.password, n.desc));
+                        if (n.clickable && (n.text.trim().equals(want) || n.desc.trim().equals(want))) onScreen = true;
+                    }
+                    if (onScreen) {
+                        // the screen answered: the names on it are kept, and the walk is not invented
+                        AppMap.Screen learned = Capture.shot(sc.pkg, "", caps);
+                        if (learned != null) Maps.save(this, learned);
+                        SafeLog.add("SOURCE", "SCREEN");
+                    }
+                }
+            } catch (Throwable ignored) { }
+            if (!onScreen) teach.ask(inside.app, want);
+            String said2 = path + " — " + Sources.line(onScreen, false, online, false);
             Trail.add(this, "جوه التطبيق: " + said2);
             SafeLog.add("INSIDE", inside.section);
             setNote(said2);
