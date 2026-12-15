@@ -17,7 +17,7 @@ public class FrameTest {
         System.out.println((c ? "ok   " : "FAIL ") + label);
     }
 
-    public static void main(String[] a) {
+    public static void main(String[] a) throws Exception {
         String[] framed = {
                 "فكرني لما أوصل الشغل أكلم المدير",
                 "فكرني أكلم المدير بكرة",
@@ -47,6 +47,17 @@ public class FrameTest {
         for (int i = 0; i < sends.length; i++) {
             Command c = IntentRoute.from("SEND", sends[i]);
             t(c != null && c.type == Command.WA_MESSAGE, "still a message: «" + sends[i] + "»");
+        }
+
+        // the same sentences through the corrector first, because that is the order the app runs: a rule that only
+        // holds on the bare sentence is a fix that looks done and is not (Ahmed's rule, 15 December)
+        ai.ingobia.voice.Corrector cor = ai.ingobia.voice.Corrector.load(
+                "assets/lexicon-words.tsv", "assets/bigrams.tsv");
+        for (int i = 0; i < framed.length; i++) {
+            String heard = cor.correct(framed[i]);
+            String h = heard == null ? framed[i] : heard;
+            t(IntentRoute.from("CALL", h) == null && IntentRoute.from("SEND", h) == null,
+                    "through the corrector too: «" + framed[i] + "» -> «" + h + "»");
         }
 
         System.out.println(bad == 0 ? "PASS FrameTest" : "FAIL FrameTest: " + bad);

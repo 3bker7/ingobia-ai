@@ -96,6 +96,32 @@ public final class IntentRoute {
         return false;
     }
 
+    /** The words after «شوف» or «أشوف» when the sentence opens with one, else empty. */
+    static String afterView(String said) {
+        String n = NameSlot.norm(Normalize.of(said)).trim();
+        String[] openers = {"شوف", "اشوف", "أشوف", "تشوف", "نشوف"};
+        for (int i = 0; i < openers.length; i++) {
+            String v = NameSlot.norm(Normalize.of(openers[i]));
+            if (n.equals(v)) return "";
+            if (n.startsWith(v + " ")) {
+                String rest = said.trim();
+                int cut = rest.indexOf(' ');
+                return cut > 0 ? rest.substring(cut + 1).trim() : "";
+            }
+        }
+        return "";
+    }
+
+    /** «الواتساب ده» is «الواتساب»: a pointing word at the end is not part of the name. */
+    static String stripTrailing(String s) {
+        String out = s.trim();
+        String[] tail = {" ده", " دي", " دول", " بتاع الشغل", " بتاعي", " بتاعتي"};
+        for (int i = 0; i < tail.length; i++) {
+            if (out.endsWith(tail[i])) { out = out.substring(0, out.length() - tail[i].length()).trim(); break; }
+        }
+        return out;
+    }
+
     public static Command from(String intent, String said) {
         if (intent == null || said == null) return null;
         // the frame decides: a reminder that mentions calling someone is a reminder, not a call
@@ -119,6 +145,20 @@ public final class IntentRoute {
                 c.type = Command.CALL;
                 c.target = afterVerb(said, CALL_VERBS, name(said));
                 return usableTarget(c) ? c : null;
+            }
+            // «شوف» + an app opens it, «شوف» + a subject searches it. Ahmed's correction, 15 December: «شوف
+            // الواتساب» means open WhatsApp; he had said the opposite and corrected himself. The app list decides,
+            // and before it is loaded nothing here changes, so a missing list cannot turn an app into a search.
+            String view = afterView(said);
+            if (view.length() > 0 && KnownApps.loaded()) {
+                if (KnownApps.names(view)) {
+                    c.type = Command.OPEN_APP;
+                    c.target = stripTrailing(view);
+                    return c;
+                }
+                c.type = Command.SEARCH_IN;
+                c.target = view;
+                return c;
             }
             c.type = Command.OPEN_APP;
             c.target = said.trim();
