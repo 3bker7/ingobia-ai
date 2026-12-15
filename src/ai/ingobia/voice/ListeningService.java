@@ -731,8 +731,12 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             String path = Inside.readBack(inside);
             // the app has no map of this app's screens yet, so it says the path and then offers to be taught,
             // rather than promising a walk it cannot make
+            // no map for this place: with a network it says it will look the way up and keep it, without one it
+            // says what is missing, and it never invents the way (Stuck, Ahmed 15 December)
+            boolean online = false;
+            try { online = Net.online(this); } catch (Throwable ignored) { }
             teach.ask(inside.app, Inside.sectionWord(inside.section));
-            String said2 = path + " — بس " + teach.askLine();
+            String said2 = path + " — " + Stuck.line(online, false);
             Trail.add(this, "جوه التطبيق: " + said2);
             SafeLog.add("INSIDE", inside.section);
             setNote(said2);
