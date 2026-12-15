@@ -25,6 +25,15 @@ public final class Shape {
 
     private Shape() { }
 
+    /**
+     * Whether a sentence with two request verbs is really one request: a list inside it («اكتب ملاحظة اشتري لبن
+     * وعيش»), two people in one call («كلم محمود وسارة»), or a name with a «و» in it. Those must not be refused
+     * as two requests - refusing one request is as wrong as doing half of two.
+     */
+    public static boolean single(String said) {
+        return PSEUDO.equals(of(said));
+    }
+
     /** Which shape this sentence is. */
     public static String of(String said) {
         if (said == null) return ONE;

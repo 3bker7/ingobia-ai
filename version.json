@@ -1,9 +1,10 @@
 {
- "versionCode": 97,
- "versionName": "5.65",
+ "versionCode": 98,
+ "versionName": "5.66",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "dedb272adecf48b692d6e2333a7b5ec5bdbbf7953ce0531230582400d7cf3f92",
+ "sha256": "f8ec10f92cfcbe050e2a8656da82d85bfb82a0ab999480b875f7554a8378cce4",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.65.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.64.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.63.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.62.apk",
@@ -45,5 +46,5 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "إنجوبيا بقت تقرا الشاشة في المتصفح وهي بتدوّر لك، وبقت تقول «مش بعرف أعمل ده» للحاجة اللي مش من شغلها بدل ما تنفّذها، والمنبه بيتظبط مش بيتفتح، والطلب المهذّب («أنا عايز تصحيني بكرة») بقى ينفّذ زي الأمر."
+ "notes": "إنجوبيا بقت تفهم الطلب المركّب: «شغل الكشاف واكتب ملاحظة» مابقتش تنفّذ نصه وتسيبه — بتقولك الطلبين وتسألك، ولو قلت آه بتنفذهم ورا بعض. والمصحح بقى يلقط الحرف الناقص والمضاعف اللي كان بيضيّعه، و«ستوري عمر على الانستجرام» بقت تعرف إنها تطبيق وقسم وشخص، والتطبيق بيقولك الطريق قبل ما يتحرك."
 }

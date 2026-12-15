@@ -531,7 +531,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 return;
             }
         }
-        if (Split.compound(said)) {
+        // one request with a list inside it is one request: «اكتب ملاحظة اشتري لبن وعيش» is a note, not two
+        // commands, and refusing it is as wrong as doing half of two (Shape, measured on the composed rows)
+        if (Split.compound(said) && !Shape.single(said)) {
             java.util.List<String> halves = Split.parts(said);
             String line;
             if (halves.size() == 2) {
