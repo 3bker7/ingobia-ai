@@ -35,6 +35,28 @@ public final class Target {
     /** What he hears when the app cannot place what the verb is aimed at. */
     public static final String ASK_WHO = "تقصد مين؟ قوللي الاسم وأنا أعمله";
 
+    /** The people the app can place by name, loaded from the names file. Empty means it has no list. */
+    private static java.util.Set<String> people = null;
+
+    /**
+     * Loads the names the app can place. In the app this is his contacts; in the measurement it is a list of the
+     * names that repeat in his speech, and the report says which one it was (Ahmed, 15 December).
+     */
+    public static void load(String text) {
+        java.util.Set<String> set = new java.util.HashSet<String>();
+        if (text != null) {
+            String[] lines = text.split("\n");
+            for (int i = 0; i < lines.length; i++) {
+                String line = lines[i].trim();
+                if (line.length() == 0 || line.startsWith("#")) continue;
+                set.add(NameSlot.norm(Normalize.of(line)).trim());
+            }
+        }
+        people = set;
+    }
+
+    public static int known() { return people == null ? 0 : people.size(); }
+
     private Target() { }
 
     /** Whether the app has to ask who he means before acting. */
@@ -63,14 +85,21 @@ public final class Target {
         if (danger(target)) return true;
         // «بالدستور» is «الدستور» with the preposition glued on: the preposition is not part of the name
         target = stripPrep(target);
-        // a name he says without «ال» is a person as far as the app can tell: «كلم محمود»
-        if (!target.startsWith("ال")) return false;
+        // a name he says without «ال» is a person as far as the app can tell: «كلم محمود» - unless there is a list
+        // of names, and the word is not in it: «ابعت لسيارة رسالة» is not a person.
+        if (!target.startsWith("ال")) {
+            if (people == null) return false;
+            return !people.contains(target);
+        }
         for (int i = 0; i < KIN.length; i++) {
             if (target.equals(NameSlot.norm(Normalize.of(KIN[i])))) return false;
         }
         for (int i = 0; i < ROLE.length; i++) {
             if (target.equals(NameSlot.norm(Normalize.of(ROLE[i])))) return false;
         }
+        // with a list of names, a name he has is a person and anything else is not: «كلم المطر» asks, «كلم محمود»
+        // does not. Without a list the app can only go by the word itself, so the question stays for «ال» only.
+        if (people != null && people.contains(target)) return false;
         return true;
     }
 

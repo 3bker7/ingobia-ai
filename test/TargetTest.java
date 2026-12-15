@@ -27,6 +27,15 @@ public class TargetTest {
         t(!Target.mustAsk(""), "nothing said is nothing");
         t(!Target.mustAsk("اتصل بالدكتور"), "a person named by their job is a person: «الدكتور»");
         t(!Target.mustAsk("كلم المدير"), "and so is «المدير»");
+        // with a list of names the app can tell a person from a thing by name, not only by «ال»
+        try {
+            ai.ingobia.voice.Target.load(new String(java.nio.file.Files.readAllBytes(
+                    java.nio.file.Paths.get("assets/known-names.tsv")), "UTF-8"));
+        } catch (Throwable ignored) { }
+        t(ai.ingobia.voice.Target.known() > 5, "the names list is there: " + ai.ingobia.voice.Target.known());
+        t(!Target.mustAsk("كلم محمود"), "a name in the list is a person");
+        t(Target.mustAsk("كلم المطر"), "a thing is still a question");
+        t(Target.mustAsk("ابعت لسيارة رسالة"), "and a thing without «ال» too, once there is a list to check against");
         System.out.println(bad == 0 ? "TARGET: PASS" : "TARGET: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }
