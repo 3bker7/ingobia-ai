@@ -1,0 +1,89 @@
+package ai.ingobia.voice;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * «إعدادات AI», the six rows of the design, described once so the screen and a test read the same thing.
+ *
+ * <p>Every row says what it really is. A row whose switch the app honours is a switch; a row the app cannot
+ * change yet is a status that shows what happens today, because a control that does nothing is a lie he will
+ * find out about later (his rule: no control that changes nothing).
+ */
+public final class AiSettingsPlan {
+
+    public static final int CHIP = 0;     // a few named values, one at a time
+    public static final int TOGGLE = 1;   // on or off, and the app obeys it
+    public static final int STATUS = 2;   // the truth today; not a control until the app can honour a change
+
+    public static final class Row {
+        public final String id;
+        public final String label;
+        public final int kind;
+        public final String value;
+
+        Row(String id, String label, int kind, String value) {
+            this.id = id; this.label = label; this.kind = kind; this.value = value;
+        }
+    }
+
+    /** What the screen shows right now. */
+    public static final class State {
+        public String name = "إنجوبيا";
+        public String engine = EnginePick.VOSK;
+        public boolean learn = true;
+        public boolean speak = true;
+        public int permissionsGranted = 0;
+        public int permissionsAll = 0;
+    }
+
+    public static final String R_NAME = "name";
+    public static final String R_EAR = "ear";
+    public static final String R_LEARN = "learn";
+    public static final String R_ASK = "ask";
+    public static final String R_SPEAK = "speak";
+    public static final String R_ALONE = "alone";
+
+    private AiSettingsPlan() {
+    }
+
+    public static String engineWords(String engine) {
+        if (EnginePick.GOOGLE.equals(engine)) return "جوجل";
+        if (EnginePick.WHISPER.equals(engine)) return "ويسبر";
+        return "حزمة إنجوبيا";
+    }
+
+    public static List<Row> rows(State s) {
+        if (s == null) s = new State();
+        List<Row> r = new ArrayList<Row>();
+        r.add(new Row(R_NAME, "اسم النداء", CHIP, "يا " + s.name));
+        r.add(new Row(R_EAR, "طريقة السماع", CHIP, engineWords(s.engine)));
+        r.add(new Row(R_LEARN, "يتعلم من كلامي", TOGGLE, s.learn ? "شغال" : "مقفول"));
+        // the app asks before anything that sends, publishes or calls, and there is no setting that turns that
+        // off: he said so himself (16 December). So this row shows the truth instead of offering a switch.
+        r.add(new Row(R_ASK, "يسألني قبل ما ينفذ", STATUS, "دايمًا"));
+        r.add(new Row(R_SPEAK, "يتكلم بصوت", TOGGLE, s.speak ? "شغال" : "مقفول"));
+        r.add(new Row(R_ALONE, "المسموح له لوحده", STATUS, s.permissionsGranted + " من " + s.permissionsAll + " إذن"));
+        return r;
+    }
+
+    /** What the ask row means, said aloud when he presses it. */
+    public static final String ASK_MEANING = "دايمًا بسأل قبل البعت والنشر والاتصال، ومفيش زرار يقفل السؤال ده";
+
+    /** The next value when he taps a chip row; null when the row is not a chip. */
+    public static String nextEngine(String engine) {
+        if (EnginePick.GOOGLE.equals(engine)) return EnginePick.VOSK;
+        if (EnginePick.VOSK.equals(engine)) return EnginePick.GOOGLE;
+        return EnginePick.VOSK;
+    }
+
+    /** The name as he says it, cleaned: one line, no spaces around it, never empty. */
+    public static String cleanName(String said) {
+        if (said == null) return "";
+        String t = said.trim().replace('\n', ' ').replace('\r', ' ');
+        while (t.indexOf("  ") >= 0) t = t.replace("  ", " ");
+        if (t.startsWith("يا ")) t = t.substring(3).trim();
+        if (t.length() > 20) t = t.substring(0, 20).trim();
+        return t;
+    }
+}

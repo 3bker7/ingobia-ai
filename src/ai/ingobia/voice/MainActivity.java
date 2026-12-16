@@ -308,6 +308,20 @@ public class MainActivity extends Activity {
         header.addView(tryBtn, tbp);
         root.addView(header, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
         root.addView(label("إعدادات إنجوبيا", 28, INK, true));
+        // «إعدادات AI»: the design's six rows, one press from here (16 December)
+        TextView aiBtn = label("إعدادات AI ›", 20, INK, true);
+        aiBtn.setPadding(dp(16), dp(12), dp(16), dp(12));
+        aiBtn.setBackground(box(0xFFFFFDF8, 16, 1));
+        aiBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try { startActivity(new Intent(MainActivity.this, AiSettingsPage.class)); }
+                catch (Throwable t) { setStatus("مش قادر أفتح الإعدادات"); }
+            }
+        });
+        LinearLayout.LayoutParams abp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        abp.bottomMargin = dp(12);
+        root.addView(aiBtn, abp);
         TextView sub = label("كل حاجة تقنية هنا — الشاشة الأساسية للكلام بس", 14, MUTED, false);
         sub.setPadding(0, dp(4), 0, dp(16));
         root.addView(sub);

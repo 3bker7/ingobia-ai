@@ -38,6 +38,12 @@ public class WorldScreen extends Activity {
     }
 
     private View build() {
+        ScrollView scroll = buildCol();
+        Home.face(scroll, false);
+        return scroll;
+    }
+
+    private ScrollView buildCol() {
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(CREAM);
         LinearLayout col = new LinearLayout(this);

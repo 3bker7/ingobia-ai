@@ -93,6 +93,8 @@ public final class Speak {
     public static long lastSaidAt() { return lastSaidAt; }
 
     public static void say(Context c, String rawText) {
+        // «يتكلم بصوت» in «إعدادات AI»: when it is off the app says nothing aloud, and the words stay on screen
+        if (c != null && !AiSettings.speak(c)) return;
         lastSaidAt = System.currentTimeMillis();
         if (rawText == null || rawText.trim().length() == 0) return;
         // a question spoken is a turn he has to answer: the attempt counter takes it here, because this is the one

@@ -217,7 +217,19 @@ public class Home extends Activity implements VoiceEngine.Listener {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             strip.restore();
         } catch (Throwable ignored) { }
+        face(wrap, false);
         return wrap;
+    }
+
+
+    /** The design's Arabic face on every piece of text in this view tree. */
+    static void face(View v, boolean heavy) {
+        if (v instanceof android.widget.TextView) {
+            Typefaces.apply((android.widget.TextView) v, heavy);
+        } else if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) face(g.getChildAt(i), heavy);
+        }
     }
 
     private View screen() {
@@ -231,7 +243,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
         root.setPadding(dp(20), dp(28), dp(20), dp(28));
 
         final TextView title = new TextView(this);
-        title.setText("إنجوبيا");
+        title.setText(HomePlan.TITLE);
         title.setTextSize(34);
         title.setTextColor(INK);
         title.setGravity(Gravity.CENTER);
@@ -254,7 +266,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
 
         micLabel = new TextView(this);
         // the design's words (Ahmed, 16 December): the button under the circle says what to do, not what it is
-        micLabel.setText("اضغط واتكلم");
+        micLabel.setText(HomePlan.MIC);
         micLabel.setTextSize(30);
         micLabel.setTextColor(INK);
         micLabel.setGravity(Gravity.CENTER);
@@ -298,14 +310,23 @@ public class Home extends Activity implements VoiceEngine.Listener {
         nlp.bottomMargin = dp(10);
         root.addView(notice, nlp);
 
+        // the design's second line, and it never changes: it is what teaches him he can call the app by name
+        TextView sub = new TextView(this);
+        sub.setText(HomePlan.callLine(AiSettings.name(this)));
+        sub.setTextSize(20);
+        sub.setTextColor(0xFF6E655A);
+        sub.setGravity(Gravity.CENTER);
+        sub.setPadding(0, dp(6), 0, dp(4));
+        root.addView(sub);
+
         status = new TextView(this);
-        // the second line of the design, in his words; runtime messages replace it while the app is working
-        status.setText("أو قول يا إنجوبيا");
-        status.setTextSize(20);
+        // the working line: it says what the app is doing, and it sits under the two buttons, small
+        status.setText("");
+        status.setTextSize(15);
         status.setTextColor(0xFF6E655A);
         status.setGravity(Gravity.CENTER);
         status.setPadding(0, dp(6), 0, dp(10));
-        root.addView(status);
+
 
         action = new TextView(this);
         // the speech pack, and the only thing on this screen that needs the internet on an app that promises
@@ -351,7 +372,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
         TextView enter = new TextView(this);
         // his two places, in his words: «ادخل» holds everything he can control and change, and «عالم إنجوبيا»
         // holds the sections. Two, not three - a third place is the beginning of a menu he did not ask for.
-        enter.setText("ادخل");
+        enter.setText(HomePlan.ENTER);
         enter.setTextSize(30);
         enter.setTextColor(0xFFFFFFFF);
         enter.setGravity(Gravity.CENTER);
@@ -368,7 +389,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
         root.addView(enter, elp);
 
         TextView world = new TextView(this);
-        world.setText("عالم إنجوبيا");
+        world.setText(HomePlan.WORLD);
         world.setTextSize(30);
         world.setTextColor(INK);
         world.setGravity(Gravity.CENTER);
@@ -384,10 +405,15 @@ public class Home extends Activity implements VoiceEngine.Listener {
             public void onClick(View v) { startActivity(new Intent(Home.this, WorldScreen.class)); }
         });
         root.addView(world, wlp);
+        // the pack line and the working line live here, under his two places, small (Ahmed, 16 December)
+        LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        statusLp.topMargin = dp(14);
+        root.addView(status, statusLp);
 
         // «جرّب حركة»: the smallest honest place to watch a routine run - one tap, and the report says what happened
         TextView tryIt = new TextView(this);
-        tryIt.setText("جرّب حركة");
+        tryIt.setText(HomePlan.TRY_IT);
         tryIt.setTextSize(20);
         tryIt.setTextColor(0xFF141414);
         tryIt.setGravity(Gravity.CENTER);
@@ -691,7 +717,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
         // screen and the number of bytes on disk are the same number
         // the pack is downloaded from «ادخل», not from the microphone screen: the design has the microphone and his
         // two places and nothing else (Ahmed, 16 December). The line points at where the download lives now.
-        setStatus("نزّل الصوت من «ادخل» — مرة واحدة بس");
+        setStatus(HomePlan.PACK_LINE);
         if (action != null) action.setVisibility(View.GONE);
         if (stop != null) stop.setVisibility(View.GONE);
         Speak.say(this, "الحزمة مية وأربعة ميجا، مرة واحدة بس");
