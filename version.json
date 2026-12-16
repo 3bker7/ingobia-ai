@@ -1,9 +1,10 @@
 {
- "versionCode": 105,
- "versionName": "5.73",
+ "versionCode": 106,
+ "versionName": "5.74",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "5ad4f0815e4b0691157da6e0b69e66f6a06deca90af45a6e25e9dd50d3482ab2",
+ "sha256": "ed5512bae5d604f70bbba7d40f8f2b23de0600984d85519fef1d66ac49c49b8b",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.73.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.72.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.71.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.70.apk",
@@ -53,12 +54,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "اسم النداء بقى هو اللي التطبيق بيرد عليه فعلًا: غيّره في «إعدادات AI» وهو يسمعك.",
+ "notes": "التحديث بقى صغير: البرنامج بينزّل اللي اتغير بس (٦٠٠ كيلو بدل ١٥ ميجا)، ولو أي حاجة مش مظبوطة بينزّل النسخة كاملة.",
  "patch": {
-  "fromCode": 104,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/104-105.bin",
-  "sha256": "13ff8ad2fbd95298c559869b4065d2326b4efb6843fa8448eb6ffbad4be6ac9e",
-  "size": 600810,
-  "resultSha256": "5ad4f0815e4b0691157da6e0b69e66f6a06deca90af45a6e25e9dd50d3482ab2"
+  "fromCode": 105,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/105-106.bin",
+  "sha256": "06b3eb432554ed71647633f5d97dc1a70753b105a13cdc02bde429349320f591",
+  "size": 606600,
+  "resultSha256": "ed5512bae5d604f70bbba7d40f8f2b23de0600984d85519fef1d66ac49c49b8b"
  }
 }
