@@ -66,6 +66,14 @@ public final class SpendChat {
         return "في سطر ناقص — كمّله وأنا أسجله";
     }
 
+    /**
+     * More than one record needs a look before it is written (Ahmed, 16 December): a sentence with three expenses
+     * is three rows, and he sees them and presses «سجلهم» rather than finding them in the ledger later.
+     */
+    public static boolean needsPreview(Records.Plan plan) {
+        return plan != null && plan.lines.size() > 1;
+    }
+
     /** «سجلت» - and only after the rows are really written. */
     public static String saved(int count) {
         if (count <= 0) return "مفيش حاجة اتسجلت — جرّب تاني";

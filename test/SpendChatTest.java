@@ -71,6 +71,16 @@ public final class SpendChatTest {
         ok("nothing written is not a success", !SpendChat.saved(0).startsWith("سجلت"));
         ok("and it says nothing landed: " + SpendChat.saved(0), SpendChat.saved(0).indexOf("مفيش") >= 0);
 
+        // --- a list is shown before it is written, a single record is not (Ahmed, 16 December)
+        SpendChat.Turn list = SpendChat.turn("انا دفعت ٢٠ مواصلات ٢٦ أكل ٤٠ شحن", "");
+        ok("three records are previewed first", SpendChat.needsPreview(list.plan));
+        ok("and the preview numbers every line: " + list.plan.describe(),
+                list.plan.describe().indexOf("1)") >= 0 && list.plan.describe().split("\n").length == 3);
+        SpendChat.Turn one = SpendChat.turn("دفعت 20 مواصلات", "");
+        ok("one record is written straight away", !SpendChat.needsPreview(one.plan));
+        ok("nothing to write means nothing to preview", !SpendChat.needsPreview(null));
+        ok("and an empty plan is not a preview either", !SpendChat.needsPreview(new Records.Plan()));
+
         System.out.println("SpendChatTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

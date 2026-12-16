@@ -25,6 +25,8 @@ public final class SpendChatPage extends Activity {
     private static final int BORDER = 0xFFDED4C3;
     private static final int CARD = 0xFFFFFDF8;
 
+    private VoiceEngine voice;
+    private TextView micBtn;
     private LinearLayout turns;
     private ScrollView scroll;
     private EditText input;
@@ -114,10 +116,123 @@ public final class SpendChatPage extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         sendLp.leftMargin = dp(8);
         row.addView(send, sendLp);
+
+        // the microphone sits in the same bar, and what it hears lands in the box first: he sees what was heard
+        // and can fix it before anything is written (Ahmed, 16 December)
+        micBtn = new TextView(this);
+        micBtn.setText("مايك");
+        micBtn.setTextSize(16);
+        micBtn.setTextColor(INK);
+        micBtn.setGravity(Gravity.CENTER);
+        GradientDrawable mb = new GradientDrawable();
+        mb.setShape(GradientDrawable.RECTANGLE);
+        mb.setCornerRadius(dp(18));
+        mb.setColor(0xFFFFFDF8);
+        mb.setStroke(dp(1), BORDER);
+        micBtn.setBackground(mb);
+        micBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { toggleMic(); }
+        });
+        micBtn.setPadding(dp(12), dp(8), dp(12), dp(8));
+        LinearLayout.LayoutParams micLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(56));
+        micLp.leftMargin = dp(8);
+        row.addView(micBtn, micLp);
         col.addView(row, new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         Home.face(col, false);
         return col;
+    }
+
+    /** The microphone in the chat: what he says becomes the same turn a typed sentence makes. */
+    private void toggleMic() {
+        if (voice == null) {
+            voice = new VoiceEngine(this, new VoiceEngine.Listener() {
+                public void onListening(final boolean listening) {
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            micBtn.setText(listening ? "بسمعك" : "مايك");
+                        }
+                    });
+                }
+                public void onResults(final List<String> candidates) {
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            micBtn.setText("مايك");
+                            if (candidates == null || candidates.isEmpty()) { say(SpendChat.HEARD_NOTHING, false); return; }
+                            // his words land in the box: he reads them, fixes them if the ear got them wrong, and
+                            // only then does «سجل» write anything
+                            input.setText(candidates.get(0));
+                            input.setSelection(input.getText() == null ? 0 : input.getText().length());
+                            input.requestFocus();
+                        }
+                    });
+                }
+                public void onProblem(final String message) {
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            micBtn.setText("مايك");
+                            say(message, false);
+                        }
+                    });
+                }
+                public void onPartial(String text) { }
+                public void onStage(String stage) { }
+            });
+            voice.setLanguage("ar-EG");
+        }
+        voice.start();
+    }
+
+    /** One spoken or typed sentence, handled exactly the same way. */
+    private void take(String said) {
+        if (said == null || said.trim().length() == 0) { say(SpendChat.HEARD_NOTHING, false); return; }
+        say(said, true);
+        SpendChat.Turn turn = SpendChat.turn(said, ledgerLine());
+        if (!turn.saves()) { say(turn.reply, false); return; }
+        if (SpendChat.needsPreview(turn.plan)) {
+            // a list is shown before it is written: the lines, then one press
+            say(turn.plan.describe(), false);
+            offerSave(turn.plan);
+            return;
+        }
+        say(press.run(turn.plan, "spend-chat", RecordStore.of(this)), false);
+    }
+
+    /** The one press that writes a list he has just seen. */
+    private void offerSave(final Records.Plan plan) {
+        final TextView save = new TextView(this);
+        save.setText("سجلهم");
+        save.setTextSize(18);
+        save.setTextColor(0xFFFFFFFF);
+        save.setGravity(Gravity.CENTER);
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.RECTANGLE);
+        g.setCornerRadius(dp(18));
+        g.setColor(INK);
+        save.setBackground(g);
+        save.setPadding(dp(22), dp(10), dp(22), dp(10));
+        save.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                save.setEnabled(false);
+                say(press.run(plan, "spend-chat", RecordStore.of(SpendChatPage.this)), false);
+                save.setVisibility(View.GONE);
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(8);
+        lp.gravity = Gravity.START;
+        turns.addView(save, lp);
+        Home.face(save, false);
+        scroll.post(new Runnable() {
+            public void run() { scroll.fullScroll(View.FOCUS_DOWN); }
+        });
+    }
+
+    @Override protected void onPause() {
+        super.onPause();
+        try { if (voice != null) voice.stop(); } catch (Throwable ignored) { }
     }
 
     /** One turn: his words, then either a question, what is recorded, or «سجلت» after the write. */
@@ -125,12 +240,7 @@ public final class SpendChatPage extends Activity {
         String said = input.getText() == null ? "" : input.getText().toString().trim();
         if (said.length() == 0) { say(SpendChat.HEARD_NOTHING, false); return; }
         input.setText("");
-        say(said, true);
-        SpendChat.Turn turn = SpendChat.turn(said, ledgerLine());
-        if (!turn.saves()) { say(turn.reply, false); return; }
-        // the rows are written here, and only what the store really took is counted
-        String result = press.run(turn.plan, "spend-chat", RecordStore.of(this));
-        say(result, false);
+        take(said);
     }
 
     /** What is already recorded, in one line, for «مصاريفي كام». */
