@@ -379,6 +379,25 @@ public class Home extends Activity implements VoiceEngine.Listener {
         });
         root.addView(world, wlp);
 
+        // «جرّب حركة»: the smallest honest place to watch a routine run - one tap, and the report says what happened
+        TextView tryIt = new TextView(this);
+        tryIt.setText("جرّب حركة");
+        tryIt.setTextSize(20);
+        tryIt.setTextColor(0xFF141414);
+        tryIt.setGravity(Gravity.CENTER);
+        GradientDrawable tg = new GradientDrawable();
+        tg.setShape(GradientDrawable.RECTANGLE);
+        tg.setCornerRadius(dp(20));
+        tg.setColor(0xFFF6F0E4);
+        tg.setStroke(dp(2), 0xFF141414);
+        tryIt.setBackground(tg);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(72));
+        tlp.topMargin = dp(10);
+        tryIt.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(Home.this, TryRoutine.class)); }
+        });
+        root.addView(tryIt, tlp);
+
         heard = new TextView(this);
         heard.setText("");
         heard.setTextSize(22);

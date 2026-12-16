@@ -52,6 +52,13 @@
             android:name=".ElderActivity"
             android:label="إنجوبيا"
             android:exported="false" />
+        <!-- «جرّب حركة»: one tap runs a whole routine on a screen inside the app and shows the report. It exists so
+             the engine that plays a skill sheet can be watched working, not only measured on a computer. -->
+        <activity
+            android:name=".TryRoutine"
+            android:label="جرّب حركة"
+            android:exported="false" />
+
         <!-- «عالم إنجوبيا»: the sections. Nothing here writes; a row is corrected from the list it opens. -->
         <activity
             android:name=".WorldScreen"
