@@ -66,9 +66,13 @@ public final class Compose {
          * does not refuse the flow, it just cannot vouch for it.
          */
         public boolean usable(long now, int installedVersion) {
-            if (!usable(now)) return false;
-            if (versionCode <= 0 || installedVersion <= 0) return true;
-            return versionCode == installedVersion;
+            // The version of Ingobia is not what makes a learned flow safe. The flow already carries the screen it
+            // was learned on, and sameScreen() refuses one whose screen has moved, which is the real guard: an app
+            // update that changes nothing on the other app's screen changed nothing about the flow. Refusing by
+            // version alone meant every update made the app look like it had forgotten everything (Ahmed, the
+            // report of 16 December). The migration is this line: flows already stored with an old versionCode
+            // come back as usable, and nothing is rewritten in the file.
+            return usable(now);
         }
 
         /** Whether the screen in front of the phone is still the one this flow was learned on. */

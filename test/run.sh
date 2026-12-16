@@ -110,6 +110,7 @@ run TimingTest 6
 run FirstRunTest 6
 run AbiTest 6
 run EarTest 6
+run EarWireTest 6
 run CloudTextTest 8
 run DeviceTest 10
 run SkelTest 8

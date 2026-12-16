@@ -77,3 +77,4 @@ src/ai/ingobia/voice/VoskEngine.java Android only: needs org.vosk (app-libs/vosk
 src/ai/ingobia/voice/ConfirmNames.java Android only: needs android.app.Activity
 src/ai/ingobia/voice/NameSave.java Android only: needs android.content.Context
 src/ai/ingobia/voice/TryRoutine.java Android only: needs android.app.Activity
+src/ai/ingobia/voice/GoogleEar.java Android only: needs android.speech.SpeechRecognizer

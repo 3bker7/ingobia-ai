@@ -21,6 +21,9 @@ import java.util.List;
  */
 public class ListeningService extends Service implements VoiceEngine.Listener {
 
+    /** The phone's recogniser while it is hearing him, null the rest of the time. */
+    private android.speech.SpeechRecognizer phoneEar;
+
     /**
      * Whether he turned always-on listening on himself. The microphone never opens on its own: this is the only record
      * of his choice, and everything that could open it without a press asks here first (the boot, the restart, the
@@ -349,7 +352,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         setKeep(this, true);
         if (!VoiceEngine.whisperUsable(this) && !Apps.localEngineActive(this)) {
-            lastLine = "محتاج الحزمة";
+            // the line names the ear that will actually hear him instead of only saying the pack is missing
+            lastLine = GoogleEar.available(this) ? Ear.name(Ear.PHONE) : "محتاج الحزمة";
         }
         startForeground(NOTE_ID, notification(lastLine));
         running = true;
@@ -394,6 +398,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         running = false;
         runningFlag = false;
         handler.removeCallbacksAndMessages(null);
+        if (phoneEar != null) { GoogleEar.stop(phoneEar); phoneEar = null; }
         if (engine != null) engine.destroy();
         if (local != null) { local.close(); local = null; VoskEngine.closeModel(); }
         super.onDestroy();
@@ -405,12 +410,47 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (!running || busy) return;
         if (SpeechGate.muted()) { scheduleRetry(SpeechGate.remainingMs() + 200L); return; }
         if (Apps.localEngineActive(this)) { listenLocally(); return; }
+        // the pack is the ear; when it is not on this phone, the phone's own recogniser hears him, and the screen
+        // says which one it is before it does (Ahmed, 16 December: «سماعة جوجل كاحتياطي»)
+        if (!VoiceEngine.whisperUsable(this) && GoogleEar.available(this)) { listenWithPhone(); return; }
         try {
             engine.start();
             sessionAtStart = engine.session();
         } catch (Throwable t) {
             scheduleRetry(2500);
         }
+    }
+
+    /**
+     * The phone's own recogniser, used only when the pack is not on this phone. It asks for the offline engine and
+     * tells him which ear is hearing him before it starts, because a recogniser that needs the network sends his
+     * voice off the phone and that is his to know, not to discover.
+     */
+    private void listenWithPhone() {
+        if (busy) return;
+        busy = true;
+        final boolean onDevice = GoogleEar.onDevice(this);
+        setNote(Ear.said(Ear.PHONE, onDevice));
+        phoneEar = GoogleEar.start(this, "ar-EG", new GoogleEar.Heard() {
+            public void onText(String text, boolean dev) {
+                busy = false;
+                GoogleEar.stop(phoneEar);
+                phoneEar = null;
+                java.util.List<String> one = new java.util.ArrayList<String>();
+                one.add(text);
+                onResults(one);
+            }
+            public void onProblem(String why) {
+                busy = false;
+                GoogleEar.stop(phoneEar);
+                phoneEar = null;
+                setNote(why);
+                scheduleRetry(1500);
+            }
+            public void onPartial(String text) {
+                if (text != null && text.trim().length() > 0) setNote("بسمع: " + text.trim());
+            }
+        });
     }
 
     /** The same local engine the microphone button uses, so always-on listening hears the same way. */

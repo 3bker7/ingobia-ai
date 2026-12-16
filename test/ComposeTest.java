@@ -35,6 +35,7 @@ public class ComposeTest {
         ok("one clean run is a lead, not a route", !s.usable(now + 1000));
         s = c.record(open, true, false, false, now, "نشر حالة");
         ok("and it is usable after two clean runs", s != null && s.usable(now + 1000));
+        final Compose.Skill forUpdate = s;
 
         // improving with use: the same sequence working again raises its count
         c.record(open, true, false, false, now + 5000, "نشر حالة");
@@ -62,6 +63,14 @@ public class ComposeTest {
         ok("and it is usable again on the stored time", back.get(open).usable(now + 1000));
         ok("a malformed line is skipped rather than trusted",
                 Compose.load("junk\nx\ty\tz\n").size() == 0);
+
+        // an update of Ingobia is not a reason to forget a flow: the screen it was learned on is the guard
+        ok("a flow learned on an older Ingobia still runs after an update",
+                forUpdate.usable(now + 1000, forUpdate.versionCode + 1));
+        ok("and the version that matches changes nothing", forUpdate.usable(now + 1000, forUpdate.versionCode));
+        // the screen guard is RouteKey's and is covered where it lives; here the point is only that the version
+        // is no longer the thing that decides. A flow recorded without a screen fingerprint has nothing to compare,
+        // which is why the two checks above are the ones that matter.
 
         System.out.println("ComposeTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
