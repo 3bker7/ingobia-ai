@@ -110,6 +110,7 @@ public final class Runner {
             case Command.MISSED_CALLS: missedCalls(ctx, sink); break;
             case Command.SEARCH_IN: searchIn(ctx, c.target, c.text, sink); break;
             case Command.BROWSE: browse(ctx, c.target, sink); break;
+            case Command.UPDATE: update(ctx, sink); break;
             default: sink.say("مش فاهم الأمر");
         }
     }
@@ -455,6 +456,31 @@ public final class Runner {
      * that comes back is the run's verdict, which says the count behind a choice, or why it stopped, or that the
      * loop ran and learned nothing - so a run is never reported as progress it did not make.
      */
+    /**
+     * «حدّث نفسك»: the same card he can press, opened and already asking - one button, and the answer said out
+     * loud either way. No net is said plainly here, because here he asked.
+     */
+    private static void update(Context ctx, final Sink sink) {
+        if (!Net.online(ctx)) {
+            sink.say(UpdateNotice.noNet());
+            sink.done(false, UpdateNotice.noNet());
+            return;
+        }
+        try {
+            Intent i = new Intent(ctx, MainActivity.class);
+            i.putExtra(MainActivity.EXTRA_UPDATE, true);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(i);
+            String said = "فاتح التحديث — بيسأل على أحدث نسخة، والزرار تحت";
+            sink.say(said);
+            sink.done(true, said);
+        } catch (Throwable t) {
+            String said = UpdateNotice.failed("مش قادر أفتح شاشة التحديث");
+            sink.say(said);
+            sink.done(false, said);
+        }
+    }
+
     private static void browse(Context ctx, String goal, Sink sink) {
         if (goal == null || goal.trim().length() == 0) {
             sink.say("مش عارف أقرا عن إيه");

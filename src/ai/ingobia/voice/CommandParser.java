@@ -133,6 +133,17 @@ public final class CommandParser {
             return c;
         }
 
+        // updating the app itself: «حدّث نفسك», «فيه تحديث؟», «نزّل التحديث». «حدّثني عن …» is asking to be told
+        // about something, so a sentence with «عن» in it is never an update unless it says the word itself.
+        boolean updWord = find(ts, 0, "تحديث", "التحديث", "update") >= 0;
+        boolean updVerb = find(ts, 0, "حدث", "حدّث", "حدثي", "حدّثي", "نزل", "اعمل", "عمل") >= 0;
+        boolean updSelf = find(ts, 0, "نفسك", "البرنامج", "برنامج", "التطبيق", "تطبيق", "انجوبيا", "إنجوبيا", "ingobia") >= 0;
+        boolean aboutSomething = find(ts, 0, "عن", "about") >= 0;
+        if (updWord || (updVerb && updSelf && !aboutSomething)) {
+            c.type = Command.UPDATE;
+            return c;
+        }
+
         int searchIdx = find(ts, 0, "دور", "ابحث", "بحث", "search", "find");
         int inIdx = find(ts, 0, "في", "جوه", "داخل", "in", "inside");
         if (searchIdx >= 0 && inIdx > searchIdx) {

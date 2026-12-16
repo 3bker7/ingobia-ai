@@ -26,6 +26,9 @@ import java.util.List;
 
 public class MainActivity extends Activity {
 
+    /** «حدّث نفسك» by voice: the same card, opened already asking. */
+    public static final String EXTRA_UPDATE = "update";
+
     private static final int CREAM = 0xFFF6F0E4;
     private static final int INK = 0xFF141414;
     private static final int MUTED = 0xFF7A7364;
@@ -54,6 +57,8 @@ public class MainActivity extends Activity {
     private LinearLayout packCardRef;
     private ScrollView scroll;
     private TextView listenButton;
+    private TextView updateBtn;
+    private TextView updateInfo;
     private TextView talkButton;
     private TextView micLine;
     private EditText input;
@@ -89,6 +94,11 @@ public class MainActivity extends Activity {
             new android.os.Handler(getMainLooper()).postDelayed(new Runnable() {
                 public void run() { runCommand(raw); }
             }, 1500);
+        }
+        // «حدّث نفسك» by voice lands here: the same card, already asking, and it says what it found
+        if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_UPDATE, false)
+                && updateBtn != null && updateInfo != null) {
+            checkUpdate(updateBtn, updateInfo);
         }
         setStatus("جاهز");
         updateEngine();
@@ -807,11 +817,13 @@ public class MainActivity extends Activity {
         verView.setPadding(0, dp(4), 0, dp(10));
         upCard.addView(verView);
         final TextView upBtn = label("حدّث البرنامج", 15, SOFT, true);
+        updateBtn = upBtn;
         upBtn.setGravity(Gravity.CENTER);
         upBtn.setBackground(box(INK, 14, 0));
         upBtn.setPadding(dp(14), dp(12), dp(14), dp(12));
         upCard.addView(upBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
         final TextView upInfo = label("", 12, MUTED, false);
+        updateInfo = upInfo;
         upInfo.setPadding(0, dp(8), 0, 0);
         upCard.addView(upInfo);
         upBtn.setOnClickListener(new View.OnClickListener() {

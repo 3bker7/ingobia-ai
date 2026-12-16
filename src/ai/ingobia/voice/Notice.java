@@ -92,6 +92,7 @@ public final class Notice {
             case Command.LAST_CALL: what = "آخر مكالمة"; break;
             case Command.MISSED_CALLS: what = "المكالمات اللي فاتت"; break;
             case Command.SEARCH_IN: what = with(c, "بحث في "); break;
+            case Command.UPDATE: what = "تحديث البرنامج"; break;
             default: what = "";
         }
         what = oneLine(what);
