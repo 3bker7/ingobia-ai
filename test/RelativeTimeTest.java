@@ -1,0 +1,48 @@
+import ai.ingobia.voice.Assist;
+import ai.ingobia.voice.When;
+
+/**
+ * A relative time is a time: «بعد تلات ساعات» lands three hours from now, and the app says the exact clock time back.
+ *
+ * <p>Ahmed, 16 December: «الوقت موجود في الجملة، والسؤال هنا مش أمان، ده تعطيل». The one condition he added is that the
+ * resolved moment is read back, so a wrong guess is one word away from being fixed.
+ */
+public class RelativeTimeTest {
+
+    static int bad = 0;
+
+    static void t(boolean c, String label) {
+        if (!c) bad++;
+        System.out.println((c ? "ok   " : "FAIL ") + label);
+    }
+
+    public static void main(String[] a) {
+        long now = 1797414000000L;      // a fixed moment, so the test does not depend on the clock
+        When.Out three = When.resolve("حطلي موعد بعد تلات ساعات", now);
+        t(three.ok(), "«بعد تلات ساعات» resolves instead of asking: " + three.why);
+        t(three.at == now + 3L * 60 * 60 * 1000, "and it lands exactly three hours out");
+        t(three.said.length() > 0 && three.said.indexOf("الساعة") > 0, "and the moment is read back in words: «" + three.said + "»");
+
+        When.Out half = When.resolve("حطلي موعد بعد نص ساعة", now);
+        t(half.ok() && half.at == now + 30L * 60 * 1000, "«بعد نص ساعة» is half an hour out");
+
+        When.Out two = When.resolve("ذكرني بعد ساعتين", now);
+        t(two.ok() && two.at == now + 2L * 60 * 60 * 1000, "«بعد ساعتين» is two hours out");
+
+        // what has no time in it still asks: the rule did not become a guess
+        When.Out none = When.resolve("حطلي موعد", now);
+        t(!none.ok(), "with no time at all it still asks");
+        t(none.why.indexOf("الساعة كام") > 0, "and asks the same question: «" + none.why + "»");
+
+        // an absolute time is untouched by the new rule
+        When.Out abs = When.resolve("حطلي موعد بكرة ٥ العصر", now);
+        t(abs.ok() && abs.at > now, "an absolute time still resolves the way it did");
+
+        // and the sentence he hears carries the moment, not just the words he said
+        Assist.Reply r = Assist.decide("CALENDAR", "حطلي موعد بعد تلات ساعات", now);
+        t(r.confirm.length() > 0 && r.confirm.indexOf("الساعة") > 0, "the confirmation says the clock time: «" + r.confirm + "»");
+        t(r.needsConfirm(), "and it is a confirmation, not a silent write");
+        System.out.println(bad == 0 ? "RELATIVE: PASS" : "RELATIVE: FAIL " + bad);
+        if (bad > 0) System.exit(1);
+    }
+}

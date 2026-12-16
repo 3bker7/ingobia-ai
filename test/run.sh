@@ -151,6 +151,7 @@ run AppCloseTest 90
 run VerbFormsTest 90
 run MicTest 60
 run LeadTest 90
+run RelativeTimeTest 60
 run LoopTest 60
 run WalkTest 60
 run PhoneReportTest 60

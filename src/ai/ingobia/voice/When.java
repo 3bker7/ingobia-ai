@@ -128,6 +128,14 @@ public final class When {
             if (ev >= 0) hour = Integer.parseInt(EVENTS[ev][1]);
         }
         if (hour < 0) {
+            // a relative time is a time: «بعد تلات ساعات» is three hours from now, and asking for the hour is a delay,
+            // not a safety (Ahmed, 16 December: «الوقت موجود في الجملة، والسؤال هنا مش أمان، ده تعطيل»). The exact
+            // clock time is read back, so a wrong moment is one word away from being fixed
+            long dur = Clock.duration(said);
+            if (dur > 0) {
+                long at = now + dur;
+                return new Out(at, "", readBack(at, said));
+            }
             // his words, and the one thing the sentence did not say
             return new Out(0, "يعني الساعة كام تقريبًا؟", "");
         }
