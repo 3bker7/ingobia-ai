@@ -40,15 +40,30 @@ public final class Lead {
     static final String[] TAILS = {"من فضلك", "لو سمحت", "لو ينفع", "بعد اذنك", "بعد إذنك",
         "بسرعة", "بسرعه", "حالا", "حالًا", "دلوقتي", "دلوقت"};
 
-    /** For the measurement only: the sentence with a softener off the end. */
+    /**
+     * The sentence with the softeners off the end. It goes round until nothing more comes off: «ابحث عن ورشة حالا لو
+     * ينفع» has two of them, and one pass left it silent (measured 16 December).
+     */
     public static String tail(String s) {
+        String out = s == null ? "" : s.trim();
+        for (int pass = 0; pass < 4; pass++) {
+            String cut = tailOnce(out);
+            if (cut.equals(out)) break;
+            out = cut;
+        }
+        return out;
+    }
+
+    static String tailOnce(String s) {
         String n = Cover.norm(s == null ? "" : s);
         for (int i = 0; i < TAILS.length; i++) {
             String f = Cover.norm(TAILS[i]);
             if (f.length() == 0 || n.length() <= f.length()) continue;
             if (!n.endsWith(f)) continue;
             if (n.charAt(n.length() - f.length() - 1) != ' ') continue;
-            return s.substring(0, s.length() - TAILS[i].length()).trim();
+            String rest = s.substring(0, s.length() - TAILS[i].length()).trim();
+            if (rest.split("\\s+").length < 2) return s;
+            return rest;
         }
         return s;
     }
