@@ -1,9 +1,10 @@
 {
- "versionCode": 99,
- "versionName": "5.67",
+ "versionCode": 100,
+ "versionName": "5.68",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "354bd36b1b9ab13e5578841b010c3c8e44e33f49caa67759e2998fe2f697cf43",
+ "sha256": "190f1a8c106f65f624e12b5e5419d3d069cd7e043e053cc55786be2ee477c8f6",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.67.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.66.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.65.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.64.apk",
@@ -47,5 +48,5 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "إنجوبيا بقت تفرق بين اللي هو بيقوله واللي هو بيطلبه: «افتكرت أكلم المدير» مابقتش تعمل مكالمة. والاختيار («يا كلمني يا ابعتلي») والشرط («لو الجو حر شغل التكييف») بقوا يسألوا بدل ما ينفذوا نص الطلب. و«لو سمحت» بقت طلب مش شرط. وسؤال «أعملهم واحد واحد؟» بقى له وقت وبينتهي، و«آه بس لأ» مابقتش آه. والطلب التاني في الطلبين بقى يستنى الأول يخلص. والوقت النسبي («بعد تلات ساعات»، «بعد يومين») بقى بيتقرا."
+ "notes": "إنجوبيا بقت تتعلم لوحدها: لما تشوف شاشة مش عارفها، تبص عليها الأول، وبعدها تسألك مرة، وبعدها تدور على النت — ومابتنفذش حاجة مش متأكدة. وكل حاجة اتعلمتها عنك وعن تطبيقاتك بقت في مكان واحد، وأي معلومة تتغير بتتصلح لوحدها. وأسماء الناس بتتجاب من تليفونك إنت، مش من جوه التطبيق."
 }

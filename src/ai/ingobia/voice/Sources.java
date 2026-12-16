@@ -13,13 +13,13 @@ package ai.ingobia.voice;
 public final class Sources {
 
     /** The screen in front of him showed the way: nothing else is needed. */
-    public static final String FROM_SCREEN = "شفتها على الشاشة — بحفظ الطريق ده";
+    public static final String FROM_SCREEN = "بصيت على الشاشة ولقيت الزرار — بحفظ الطريق ده";
 
     /** It could not tell, so he is asked once, and what he shows is kept. */
-    public static final String ASK_HIM = "مش متأكد من الشاشة دي — دوس إنت على الزرار اللي بيدخل عليها وأنا أحفظه";
+    public static final String ASK_HIM = "سألتك المرة دي — دوس إنت على الزرار اللي بيدخل عليها وأنا أحفظه، ومش هسأل تاني";
 
     /** The network found something certain. */
-    public static final String FROM_NET = "دورت على النت ولقيت الطريق — بحفظه";
+    public static final String FROM_NET = "دورت على النت ولقيت الطريق — حفظته";
 
     /** The network answered, but not with anything it can trust. */
     public static final String NET_UNSURE = "دورت على النت وماجاش حاجة مؤكدة — دوس إنت الزرار وأنا أحفظه";
