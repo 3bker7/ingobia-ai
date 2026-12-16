@@ -1,9 +1,10 @@
 {
- "versionCode": 108,
- "versionName": "5.76",
+ "versionCode": 109,
+ "versionName": "5.77",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "3dc6c2c5fc5358d89ef68fdc9fbeaa684b794fdfd41c5899d53cc48769051f66",
+ "sha256": "6f0fa655de8e2cc0c329c37083674c16cefdb1ce571d3c14aae433d2471e55bf",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.76.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.75.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.73.apk",
@@ -56,12 +57,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفتح الملف الشخصي جوه البرنامج اللي تقوله عليه — بيدوس عليه بنفسه، ولو مش لاقيه على الشاشة بيقولك وقف عند إيه بدل ما يفضل واقف ساكت.",
+ "notes": "بقى يسأل على التحديث لوحده أول ما تفتحه، ويقولك عليه على كارت واحد بزرار واحد، وينزّل التحديث الصغير ويثبّته، ولو التحديث ماحصلش يقولك. وكمان تقدر تقوله «حدّث نفسك».",
  "patch": {
-  "fromCode": 107,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/107-108.bin",
-  "sha256": "6617c5d84f21ed73320cd104e12ec2d7a4da881bf26c5b7d60a2c4e2e31385ab",
-  "size": 615582,
-  "resultSha256": "3dc6c2c5fc5358d89ef68fdc9fbeaa684b794fdfd41c5899d53cc48769051f66"
+  "fromCode": 108,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/108-109.bin",
+  "sha256": "9efce39bd8dc8f5a6cd39089cdd197898ea0b6ec4b03171f2705009eef54254e",
+  "size": 614625,
+  "resultSha256": "6f0fa655de8e2cc0c329c37083674c16cefdb1ce571d3c14aae433d2471e55bf"
  }
 }
