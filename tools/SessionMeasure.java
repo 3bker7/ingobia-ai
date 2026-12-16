@@ -28,7 +28,7 @@ public class SessionMeasure {
         String path = a.length > 0 ? a[0] : "data/corpus/heldout_seed2.tsv";
         List<String> lines = Files.readAllLines(Paths.get(path), StandardCharsets.UTF_8);
         int[] atTurn = new int[4];      // 1, 2, 3 turns, and abandoned
-        int n = 0, wrong = 0;
+        int n = 0, wrong = 0, cannotCount = 0, askedAsDesigned = 0;
         String[] out = new String[1];
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);
@@ -39,18 +39,28 @@ public class SessionMeasure {
             if ("COMPOUND".equals(intent)) continue;
             n++;
             boolean acted = false;
+            boolean cannot = false;
             for (int turn = 1; turn <= 3; turn++) {
                 String got = ShippedPath.act(said, true, true, out);
                 if (got == null) got = "";
-                boolean nothing = "NOTHING".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || got.length() == 0;
+                // «مش قادر» is an answer, not silence: the app said what it cannot do, and he knows where he stands.
+                // Counting it as a request that went nowhere was making the session number look worse than it is
+                if ("CANNOT".equals(got)) { cannot = true; break; }
+                boolean nothing = "NOTHING".equals(got) || "ASK".equals(got) || got.length() == 0;
                 if (!nothing) { atTurn[turn]++; acted = true; break; }
             }
-            if (!acted) atTurn[0]++;   // still asking after three: he gave up
+            // a row whose whole request is incomplete is supposed to end in a question: that is the app working, not
+            // the person leaving (the corpus marks these rows ASK)
+            if (cannot) cannotCount++;
+            else if (!acted && "ASK".equals(intent)) askedAsDesigned++;
+            else if (!acted) atTurn[0]++;   // still asking after three: he gave up
         }
         System.out.println("SESSIONS, " + n + " rows from " + path + " (written sentences, no voice):");
         System.out.println("  acted on the first thing he said : " + pct(atTurn[1], n) + " (" + atTurn[1] + " of " + n + ")");
         System.out.println("  acted after he repeated it once  : " + pct(atTurn[2], n) + " (" + atTurn[2] + " of " + n + ")");
         System.out.println("  acted after repeating it twice  : " + pct(atTurn[3], n) + " (" + atTurn[3] + " of " + n + ")");
+        System.out.println("  told him it cannot, in words   : " + pct(cannotCount, n) + " (" + cannotCount + " of " + n + ")");
+        System.out.println("  asked, and the row is a question: " + pct(askedAsDesigned, n) + " (" + askedAsDesigned + " of " + n + ")");
         System.out.println("  still asking after three (gone) : " + pct(atTurn[0], n) + " (" + atTurn[0] + " of " + n + ")");
     }
 

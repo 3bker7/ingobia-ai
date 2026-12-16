@@ -104,6 +104,9 @@ public final class ShippedPath {
      * and writes into out[0] the text the app ends up understanding.
      */
     public static String act(String said, boolean correctorOn, boolean modelLive, String[] out) {
+        // the app's door: the five families' verbs the recogniser misheard are put back before anything reads the
+        // sentence (16 December, the bot's split of its own voice failures)
+        said = VerbFix.fix(said);
         String first = actOnce(said, correctorOn, modelLive, out);
         // the same retry the app does: a softener at the end comes off only when the sentence as heard led nowhere
         if ("NOTHING".equals(first)) {

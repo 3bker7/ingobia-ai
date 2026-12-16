@@ -166,8 +166,11 @@ public final class Entry {
         // «حطلي موعد ٦ المغرب» and «موعد بعد يومين» are appointments: the word and a time he named are enough.
         // Only when no reminder or note verb opened the sentence: «فكرني بالميعاد يوم الأحد» is still a reminder,
         // and taking it here cost eight rows on the full path (Muse's five families, 16 December)
+        // a day is enough to make it an appointment: the hour is asked for when he did not say it
+        boolean dayWord = plain.indexOf("يوم") >= 0 || plain.indexOf("بكره") >= 0 || plain.indexOf("بكرة") >= 0
+                || plain.indexOf("النهارده") >= 0 || plain.indexOf("النهاردة") >= 0 || plain.indexOf("الجاي") >= 0;
         if (!framed(said) && (plain.indexOf("ميعاد") >= 0 || plain.indexOf("موعد") >= 0)
-                && (When.clockHour(plain) >= 0 || plain.indexOf("يوم") >= 0)) return "CALENDAR";
+                && (When.clockHour(plain) >= 0 || dayWord)) return "CALENDAR";
         if (!framed(said)) return "";
         String n = NameSlot.norm(Normalize.of(said)).trim();
         // «نبهني ٧ الصبح» is an alarm, not a reminder: a clock hour he named is a time to be woken at (Muse's five

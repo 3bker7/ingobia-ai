@@ -1,0 +1,58 @@
+import ai.ingobia.voice.ShippedPath;
+import ai.ingobia.voice.VerbFix;
+
+/**
+ * الأفعال اللي التفريغ بيسمعها غلط، والجدول المحدود اللي بيرجّعها.
+ *
+ * <p>المصدر: تقسيم البوت لفشل الصوت الحقيقي (١٦ ديسمبر): ١٠ من ٣١ فشل كانوا الكلمة بتتسمع كلمة تانية من نفس عيلة الأفعال.
+ * الجدول **محدود** على أفعال الخمس عائلات، واللي مش فيه مابيتلمسش — وده الفرق بينه وبين المصحح العام اللي بيضر.
+ */
+public class VerbFixTest {
+
+    static int bad = 0;
+
+    static void t(boolean c, String label) {
+        if (!c) bad++;
+        System.out.println((c ? "ok   " : "FAIL ") + label);
+    }
+
+    static String act(String s) {
+        String[] out = new String[1];
+        return ShippedPath.act(s, true, true, out);
+    }
+
+    public static void main(String[] a) throws Exception {
+        ShippedPath.load();
+
+        // الخمس أشكال اللي البوت سمعها، وكل واحد لازم يوصل لعائلته
+        t("ALARM".equals(act("حتى منبه ٧ الصبح")), "«حتى منبه ٧ الصبح» is an alarm: " + act("حتى منبه ٧ الصبح"));
+        t("ALARM".equals(act("خطة منبه ٧ الصبح")), "«خطة منبه ٧ الصبح» is an alarm: " + act("خطة منبه ٧ الصبح"));
+        t("ALARM".equals(act("ندهني ٧ الصبح")), "«ندهني ٧ الصبح» is an alarm: " + act("ندهني ٧ الصبح"));
+        t("ALARM".equals(act("صحيح اني ٧ الصبح")), "«صحيح اني ٧ الصبح» is an alarm: " + act("صحيح اني ٧ الصبح"));
+        t("CALENDAR".equals(act("حطم عادوا ٦ المغرب")), "«حطم عادوا ٦ المغرب» is an appointment: "
+                + act("حطم عادوا ٦ المغرب"));
+        // and with a day but no hour it asks for the hour, which is the rule for every day without an hour
+        t("ASK".equals(act("حطم عادوا بكرة")), "«حطم عادوا بكرة» asks for the hour: " + act("حطم عادوا بكرة"));
+
+        // والنص نفسه اتصلح
+        t(VerbFix.fix("حتى منبه ٧ الصبح").startsWith("حط منبه"), "the words are put back: "
+                + VerbFix.fix("حتى منبه ٧ الصبح"));
+
+        // واللي مش في الجدول مابيتلمسش: «حتى» في كلامه العادي، و«صحيح» لوحدها
+        t("حتى الآن".equals(VerbFix.fix("حتى الآن")), "«حتى الآن» is untouched: " + VerbFix.fix("حتى الآن"));
+        t("صحيح".equals(VerbFix.fix("صحيح")), "and «صحيح» alone is untouched: " + VerbFix.fix("صحيح"));
+        t("الكلام ده صحيح".equals(VerbFix.fix("الكلام ده صحيح")), "and a sentence with «صحيح» inside it: "
+                + VerbFix.fix("الكلام ده صحيح"));
+        // ومابيلمسش جوه كلمة أطول
+        t("ندهنيك".equals(VerbFix.fix("ندهنيك")), "a longer word is not rewritten: " + VerbFix.fix("ندهنيك"));
+
+        // والجملة العادية مابتتغيرش خالص
+        String[] plain = {"افتح واتساب", "كلم ماما", "نبهني ٧ الصبح", "حط منبه ٨ الصبح", "فكرني بعد ساعة"};
+        for (int i = 0; i < plain.length; i++) {
+            t(plain[i].equals(VerbFix.fix(plain[i])), "untouched: " + plain[i]);
+        }
+
+        System.out.println(bad == 0 ? "VERBFIX: PASS" : "VERBFIX: FAIL " + bad);
+        if (bad > 0) System.exit(1);
+    }
+}
