@@ -817,6 +817,37 @@ public class MainActivity extends Activity {
         upBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { checkUpdate(upBtn, upInfo); }
         });
+        // the app asks on its own, without waiting to be asked: the update is said on the card he already sees,
+        // and it asks again while it is running, never on a timer of its own
+        final String installSaid = UpdateState.verify(this);
+        if (installSaid.length() > 0) upInfo.setText(installSaid);
+        if (UpdateState.due(this)) {
+            new Thread(new Runnable() {
+                public void run() {
+                    if (!Net.online(MainActivity.this)) return;   // no net on open is not news he needs
+                    UpdateState.checked(MainActivity.this, System.currentTimeMillis());
+                    Updater.check(new Updater.Check() {
+                        public void onResult(final int code, final String name, final String url,
+                                             final String notes, final String sha) {
+                            runOnUiThread(new Runnable() {
+                                public void run() {
+                                    int mine = Updater.versionCode(MainActivity.this);
+                                    if (code <= mine) return;         // nothing newer: the card says nothing new
+                                    upInfo.setText(UpdateNotice.banner(name, code));
+                                    upBtn.setText("نزّل التحديث");
+                                    upBtn.setEnabled(true);
+                                }
+                            });
+                        }
+
+                        public void onError(final String message) {
+                            // the silent check on open says nothing when it fails: no net on open is not news,
+                            // and the card he presses himself still says everything plainly
+                        }
+                    });
+                }
+            }).start();
+        }
         root.addView(upCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 16));
 
         // ---- the first two minutes: three items, each read from what the app can see, never from a button
@@ -1448,7 +1479,7 @@ public class MainActivity extends Activity {
 
     private void checkUpdate(final TextView btn, final TextView info) {
         if (!Net.online(this)) {
-            info.setText("مفيش نت دلوقتي — التحديث محتاج نت، والبرنامج شغال من غيره");
+            info.setText(UpdateNotice.noNet());
             return;
         }
         btn.setEnabled(false);
@@ -1459,12 +1490,13 @@ public class MainActivity extends Activity {
                     public void run() {
                         int mine = Updater.versionCode(MainActivity.this);
                         if (code <= mine) {
-                            info.setText("عندك أحدث نسخة: " + Updater.versionName(MainActivity.this) + " (" + mine + ")");
+                            info.setText(UpdateNotice.upToDate(Updater.versionName(MainActivity.this)));
                             btn.setEnabled(true);
                             return;
                         }
-                        info.setText("عندك " + Updater.versionName(MainActivity.this) + " (" + mine + ")، فيه " + name + " (" + code + ")");
+                        info.setText(UpdateNotice.banner(name, code));
                         btn.setEnabled(true);
+                        UpdateState.setPending(MainActivity.this, code, name);
                         downloadAndInstall(btn, info, url, sha);
                     }
                 });

@@ -1,0 +1,43 @@
+import ai.ingobia.voice.UpdateNotice;
+
+/** Every sentence about an update has a fact behind it: the version on the phone, the site, or the install. */
+public final class UpdateNoticeTest {
+
+    static int pass = 0, fail = 0;
+
+    static void ok(String what, boolean b) {
+        if (b) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what);
+    }
+
+    public static void main(String[] a) {
+        ok("a newer version is said with its number: " + UpdateNotice.banner("5.76", 108),
+                UpdateNotice.banner("5.76", 108).contains("5.76") && UpdateNotice.banner("5.76", 108).contains("تحديث"));
+        ok("with no name it still names something", UpdateNotice.banner("", 108).contains("108"));
+        ok("up to date is said, never silence: " + UpdateNotice.upToDate("5.76"),
+                UpdateNotice.upToDate("5.76").contains("أحدث نسخة") && UpdateNotice.upToDate("5.76").contains("5.76"));
+        ok("no net is not a failure of the app", UpdateNotice.noNet().contains("مفيش نت")
+                && UpdateNotice.noNet().contains("شغال"));
+
+        // --- after the install: the phone's own version against the one that was downloaded
+        ok("a landed install says nothing at all", UpdateNotice.afterInstall(108, "5.76", 108, "5.76").equals(""));
+        ok("a newer phone than the target is fine too", UpdateNotice.afterInstall(108, "5.76", 109, "5.77").equals(""));
+        String mismatch = UpdateNotice.afterInstall(108, "5.76", 107, "5.75");
+        ok("a mismatch names both versions: " + mismatch,
+                mismatch.contains("5.76") && mismatch.contains("5.75") && mismatch.contains("ماحصلش"));
+        ok("no install was started, nothing is claimed", UpdateNotice.afterInstall(0, "", 107, "5.75").equals(""));
+
+        ok("a failure carries its reason", UpdateNotice.failed("البصمة مش مطابقة").contains("البصمة مش مطابقة"));
+        ok("a failure with no reason still says the update did not happen",
+                UpdateNotice.failed("").contains("ماحصلش"));
+
+        // --- when to ask again
+        ok("never asked before means ask now", UpdateNotice.due(0, 1000));
+        ok("asked a minute ago means do not ask", !UpdateNotice.due(1000, 1000 + 60 * 1000));
+        ok("asked six hours ago means ask", UpdateNotice.due(1000, 1000 + UpdateNotice.EVERY_MS));
+
+        System.out.println("UpdateNoticeTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}
