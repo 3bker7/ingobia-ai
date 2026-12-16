@@ -338,6 +338,7 @@ run BackToAppTest 60
 run IdleTest 60
 run StatusGuardTest 60
 run AppNameTest 60
+run StatusWordsTest 60
 run SettingsSafeTest 3
 run PartNameTest 2
 run AppTermsTest 2

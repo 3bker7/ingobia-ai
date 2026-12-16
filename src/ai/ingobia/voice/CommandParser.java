@@ -30,7 +30,10 @@ public final class CommandParser {
             "open", "launch", "start", "run"};
     private static final String[] CONNECTORS = {"علي", "لي", "ل", "ب", "با", "مع", "ع", "في", "الي", "رقم", "لو", "بالرقم", "الرقم", "للرقم",
             "to", "the", "a", "an", "on", "for", "please"};
-    private static final String[] STATUS_WORDS = {"حاله", "حالتي", "ستوري", "ستاتس", "ستاتوس", "ستات", "status", "story"};
+    // «الحالة» with the article is how he actually says it, and an exact match on «حاله» alone missed it: the
+    // sentence fell through to the generic path, opened WhatsApp and stopped on the status screen (16 December)
+    private static final String[] STATUS_WORDS = {"حاله", "الحاله", "حالتي", "الحالتي", "ستوري", "الستوري",
+            "ستاتس", "الستاتس", "ستاتوس", "الستاتوس", "ستات", "الستات", "status", "story"};
     private static final String[] WA_WORDS = {"واتس", "واتساب", "وتساب", "الواتس", "الواتساب", "whatsapp", "whats", "wa"};
     private static final String[] PUBLISH_WORDS = {"انشر", "انزل", "نشر", "حط", "ارفع", "post", "publish", "upload"};
     private static final String[] MSG_TRIGGERS = {"رساله", "مسج", "ابعت", "بعت", "بلغ", "قول", "send", "message", "tell", "text"};
@@ -75,6 +78,9 @@ public final class CommandParser {
             if (w.equals(x)) return true;
             // tolerate the Arabic conjunction "و" / "ف" glued to the front of a word
             if (w.length() > 3 && (w.charAt(0) == 'و' || w.charAt(0) == 'ف') && w.substring(1).equals(x)) return true;
+            // and the definite article: «الحالة» is «حالة» with «ال» in front, and the same is true of every list
+            // here. Word identity is kept - it is a whole word on both sides, never a substring.
+            if (w.length() > x.length() && w.startsWith("ال") && w.substring(2).equals(x)) return true;
         }
         return false;
     }
