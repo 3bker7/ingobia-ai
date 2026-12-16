@@ -952,6 +952,82 @@ public class WhatsAppStatusService extends AccessibilityService {
     }
 
     /**
+     * Types into the field in front, found by being editable rather than by an id the map named.
+     *
+     * <p>A search field on an app nobody has taught has no learned id, and refusing to type until a map exists
+     * would mean the person he named is never reached. The package is still checked first: nothing is typed into
+     * an app that is not the one he said. Returns "" when the words went in, otherwise the sentence he hears.
+     */
+    public String typeIntoField(String expectedPkg, String text) {
+        if (expectedPkg == null || expectedPkg.length() == 0 || text == null || text.trim().length() == 0) {
+            return Typing.NO_FIELD;
+        }
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) return "مفيش شاشة قدامي";
+        String pkg = root.getPackageName() == null ? "" : root.getPackageName().toString();
+        if (!pkg.equals(expectedPkg)) return "البرنامج اللي قدامي مش اللي كنت متوقعه";
+        AccessibilityNodeInfo field = firstEditable(root);
+        if (field == null) return Typing.NO_FIELD;
+        try { field.performAction(AccessibilityNodeInfo.ACTION_FOCUS); } catch (Throwable ignored) { }
+        android.os.Bundle args = new android.os.Bundle();
+        args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
+        boolean ok = false;
+        try { ok = field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args); } catch (Throwable ignored) { }
+        Trail.add(this, "كتبت الاسم في الحقل: " + (ok ? "تم" : "فشل"));
+        return ok ? "" : "مقدرتش أكتب الاسم في البحث";
+    }
+
+    /** The first editable node on the screen, bounded so a huge tree cannot hold the walk. */
+    private AccessibilityNodeInfo firstEditable(AccessibilityNodeInfo root) {
+        java.util.ArrayList<AccessibilityNodeInfo> q = new java.util.ArrayList<AccessibilityNodeInfo>();
+        q.add(root);
+        int guard = 0;
+        while (!q.isEmpty() && guard++ < 3000) {
+            AccessibilityNodeInfo n = q.remove(0);
+            if (n == null) continue;
+            boolean ed = false;
+            try { ed = n.isEditable(); } catch (Throwable ignored) { }
+            if (!ed) {
+                try {
+                    CharSequence cn = n.getClassName();
+                    ed = cn != null && cn.toString().contains("EditText");
+                } catch (Throwable ignored) { }
+            }
+            if (ed) return n;
+            for (int i = 0; i < n.getChildCount(); i++) {
+                AccessibilityNodeInfo ch = n.getChild(i);
+                if (ch != null) q.add(ch);
+            }
+        }
+        return null;
+    }
+
+    /** The rows on the screen in front, as the destination chooser sees them. */
+    public java.util.List<Dest.Cand> cands() {
+        java.util.List<Dest.Cand> out = new java.util.ArrayList<Dest.Cand>();
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) return out;
+        java.util.ArrayList<AccessibilityNodeInfo> q = new java.util.ArrayList<AccessibilityNodeInfo>();
+        q.add(root);
+        int guard = 0;
+        while (!q.isEmpty() && guard++ < 3000) {
+            AccessibilityNodeInfo n = q.remove(0);
+            if (n == null) continue;
+            CharSequence tx = n.getText(), dc = n.getContentDescription();
+            String id = n.getViewIdResourceName();
+            boolean click = false;
+            try { click = n.isClickable(); } catch (Throwable ignored) { }
+            out.add(new Dest.Cand(id == null ? "" : id, tx == null ? "" : tx.toString(),
+                    dc == null ? "" : dc.toString(), "", "", click, -1));
+            for (int i = 0; i < n.getChildCount(); i++) {
+                AccessibilityNodeInfo ch = n.getChild(i);
+                if (ch != null) q.add(ch);
+            }
+        }
+        return out;
+    }
+
+    /**
      * What the dictionary says about reading this app's screen on this phone: read it, read it with
      * doubt, or do not read it. The app's own name is used when the caller does not have it, and whether
      * the app carries a Flutter runtime is checked here because it is the one generic condition that can

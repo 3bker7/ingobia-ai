@@ -209,6 +209,8 @@ public final class Runner {
     private static void open(Context ctx, Command cmd, String name, Sink sink) {
         if (name == null || name.trim().length() == 0) { sink.say("مفيش اسم تطبيق"); return; }
         // «افتح الملف الشخصي جوه فيسبوك»: a place inside an app, not a second app - opened and then pressed
+        String[] chat = PersonAsk.of(name);
+        if (chat != null) { openChat(ctx, chat[0], chat[1], sink); return; }
         String[] place = ProfileTap.splitDest(name);
         if (place != null) { openPlace(ctx, place[0], place[1], sink); return; }
         if (ProfileTarget.is(name)) { sink.say(ProfileTap.needApp()); return; }
@@ -264,6 +266,27 @@ public final class Runner {
      * <p>«فتحت» is not a proof and neither is a press that never happened: the sentence that comes back is the
      * walk's own, or the place it stopped at.
      */
+    /** A person by name inside an app: open, search, type, press - and say where it stopped if it did. */
+    private static void openChat(final Context ctx, final String appName, final String person, final Sink sink) {
+        sink.say(PersonAsk.line(person, appName));
+        sink.log("شات جوه برنامج: " + person + " في " + appName);
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                String why = PersonRun.run(ctx, appName, person, true);
+                if (why.length() == 0) {
+                    String done = PersonAsk.reached(person, appName);
+                    sink.say(done);
+                    sink.done(true, done);
+                    return;
+                }
+                sink.say(why);
+                sink.done(false, why);
+            }
+        });
+        t.setDaemon(true);
+        t.start();
+    }
+
     private static void openPlace(final Context ctx, final String appName, final String dest, final Sink sink) {
         sink.say(ProfileTap.planLine(dest, appName));
         sink.log("بروفايل جوه برنامج: " + appName);
