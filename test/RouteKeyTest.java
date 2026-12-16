@@ -51,15 +51,14 @@ public class RouteKeyTest {
         ok("a different screen is refused", !RouteKey.sameScreen(learned, other));
         ok("an empty screen is refused", !RouteKey.sameScreen(learned, new ArrayList<String>()));
 
-        // --- the key carries the version, and a version change is visible in it
-        String k1 = RouteKey.key("com.whatsapp", 100, learned);
-        String k2 = RouteKey.key("com.whatsapp", 101, learned);
-        ok("a new version is a new key", !k1.equals(k2));
-        ok("the version reads back", RouteKey.versionIn(k1) == 100);
-        ok("another app is another key", !k1.equals(RouteKey.key("com.facebook.katana", 100, learned)));
+        // --- the key is the app and the screen, and nothing else (one rule of trust, 16 December)
+        String k1 = RouteKey.key("com.whatsapp", learned);
+        ok("another app is another key", !k1.equals(RouteKey.key("com.facebook.katana", learned)));
+        ok("another screen is another key", !k1.equals(RouteKey.key("com.whatsapp", other)));
+        ok("the same app and screen are the same key", k1.equals(RouteKey.key("com.whatsapp", learned)));
 
         // --- confidence: only complete clean replays raise it
-        RouteKey.Trust t = new RouteKey.Trust(0, 100);
+        RouteKey.Trust t = new RouteKey.Trust(0);
         ok("nothing run yet cannot run", !t.mayRun(true));
         t.clean();
         ok("one clean run is not enough", !t.mayRun(true));
@@ -75,8 +74,8 @@ public class RouteKeyTest {
         t.clean();
         t.clean();
         ok("and it can be earned again", t.mayRun(true));
-        t.versionChanged(101);
-        ok("a version change takes it to nothing", !t.mayRun(true) && t.runs() == 0 && t.version() == 101);
+        t.screenChanged();
+        ok("a screen change takes it to nothing", !t.mayRun(true) && t.runs() == 0);
 
         // --- the flow store: a flow walked once is a lead, twice is a route
         long now = 1765584000000L;

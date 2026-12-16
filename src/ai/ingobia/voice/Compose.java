@@ -60,7 +60,7 @@ public final class Compose {
             // front is known: refusing here as well would make every flow recorded without a fingerprint unusable
             // in the unit tests, which measure the counters, not the press
             if (now - lastOkMs > DECAY_MS) return false;
-            return new RouteKey.Trust(cleanRuns, versionCode).mayRun(true);
+            return new RouteKey.Trust(cleanRuns).mayRun(true);
         }
 
         /**

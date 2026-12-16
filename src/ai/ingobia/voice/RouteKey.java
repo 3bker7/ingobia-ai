@@ -76,23 +76,17 @@ public final class RouteKey {
         return false;
     }
 
-    /** The key a route is stored under: the app, the version it was learned on, and the screen it starts on. */
-    public static String key(String pkg, int versionCode, List<String> fingerprint) {
+    /**
+     * The key a route is stored under: the app and the screen it starts on, and nothing else.
+     *
+     * <p>The version of Ingobia used to be part of this key, and that made two different rules of trust live side
+     * by side: a key that moved on every update, and a screen check that is the thing that actually protects him.
+     * There is one rule now (review of 16 December): the screen is the identity of a route, so the screen is what
+     * the key carries. A screen that changes is a new key, and the old confidence does not follow it.
+     */
+    public static String key(String pkg, List<String> fingerprint) {
         String p = pkg == null ? "" : pkg.trim();
-        return p + "@" + versionCode + "#" + Signature.of(p, fingerprint);
-    }
-
-    /** The version part alone, so a caller can tell a version change from a screen change. */
-    public static int versionIn(String key) {
-        if (key == null) return -1;
-        int at = key.indexOf('@');
-        int hash = key.indexOf('#');
-        if (at < 0 || hash < at) return -1;
-        try {
-            return Integer.parseInt(key.substring(at + 1, hash));
-        } catch (NumberFormatException e) {
-            return -1;
-        }
+        return p + "#" + Signature.of(p, fingerprint);
     }
 
     /** How much two screens share: the intersection over the union, so both a lost and a new control count. */
@@ -117,20 +111,16 @@ public final class RouteKey {
     /**
      * The confidence in a route. Every change goes through here, so the rule is in one place and a caller cannot
      * quietly raise it: only a complete clean run raises it, any unverified step lowers it, and a correction or a
-     * version change puts it back to nothing.
+     * change of the screen puts it back to nothing.
      */
     public static final class Trust {
         private int runs;
-        private int version;
 
-        public Trust(int runs, int version) {
+        public Trust(int runs) {
             this.runs = Math.max(0, runs);
-            this.version = version;
         }
 
         public int runs() { return runs; }
-
-        public int version() { return version; }
 
         /** A complete clean replay. */
         public void clean() { runs++; }
@@ -141,8 +131,8 @@ public final class RouteKey {
         /** He corrected it: what was learned is not what he meant. */
         public void corrected() { runs = 0; }
 
-        /** The app updated: the screen may be the same shape and is not the same screen. */
-        public void versionChanged(int now) { version = now; runs = 0; }
+        /** The screen changed: the same shape is not the same screen, so what was learned there is worth nothing. */
+        public void screenChanged() { runs = 0; }
 
         /** Whether the route may be offered, and even then it only runs by his press. */
         public boolean mayRun(boolean hisPress) { return hisPress && runs >= NEEDED_RUNS; }

@@ -27,7 +27,15 @@ public final class Assist {
         Reply(int kind, String say, String confirm, long at) {
             this.kind = kind; this.say = say; this.confirm = confirm; this.at = at;
         }
-        public boolean needsConfirm() { return confirm.length() > 0; }
+        /**
+         * Whether he must approve it first. The kind decides, not whether a sentence happens to be sitting in the
+         * field: a calculation or a reading is an answer, and an answer is never a commitment. Only the four kinds
+         * that create something on his phone ask him first (review of 16 December, item 4).
+         */
+        public boolean needsConfirm() {
+            if (confirm.length() == 0) return false;
+            return kind == ALARM || kind == TIMER || kind == REMIND || kind == CALENDAR || kind == NOTE;
+        }
     }
 
     /** The answer for an intent, or null when this intent is not the assistant's to answer. */
