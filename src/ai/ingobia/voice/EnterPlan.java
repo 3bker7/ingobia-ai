@@ -1,0 +1,62 @@
+package ai.ingobia.voice;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * «ادخل»: the four cards of the design, described once so the screen and a test read the same thing.
+ *
+ * <p>Every card says what is true now and gives him one press to do something about it: which ear is listening
+ * and a way to switch it, which version is on the phone and a way to get the new one, what was heard last and a
+ * way to see it, and whether the app is in order and a way into everything he can change.
+ */
+public final class EnterPlan {
+
+    public static final String TITLE = "ادخل";
+    public static final String CAP_EAR = "السماع";
+    public static final String CAP_UPDATE = "التحديث";
+    public static final String CAP_LAST = "اللي سمعته آخر مرة";
+    public static final String CAP_CHECK = "فحص التطبيق";
+
+    public static final String ACT_EAR = "بدّل السماعة";
+    public static final String ACT_UPDATE = "حدّث";
+    public static final String ACT_LAST = "وريني";
+    public static final String ACT_CHECK = "تفاصيل ›";
+
+    public static final String ALL_FINE = "كل حاجة تمام";
+    public static final String PACK_MISSING = "الحزمة مش نازلة";
+    public static final String NOTHING_HEARD = "لسه ماسمعتش حاجة";
+
+    private EnterPlan() {
+    }
+
+    public static final class Card {
+        public final String cap;
+        public final String value;
+        public final String action;
+        public final boolean strong;   // a filled black pill, or a quiet arrow
+
+        Card(String cap, String value, String action, boolean strong) {
+            this.cap = cap; this.value = value; this.action = action; this.strong = strong;
+        }
+    }
+
+    /** What the four cards show right now. */
+    public static final class State {
+        public String engine = EnginePick.VOSK;
+        public String version = "";
+        public String lastHeard = "";
+        public boolean packReady = true;
+    }
+
+    public static List<Card> cards(State s) {
+        if (s == null) s = new State();
+        List<Card> c = new ArrayList<Card>();
+        c.add(new Card(CAP_EAR, AiSettingsPlan.engineWords(s.engine), ACT_EAR, true));
+        c.add(new Card(CAP_UPDATE, s.version.length() == 0 ? "" : "الإصدار " + s.version, ACT_UPDATE, true));
+        String last = s.lastHeard == null ? "" : s.lastHeard.trim();
+        c.add(new Card(CAP_LAST, last.length() == 0 ? NOTHING_HEARD : last, ACT_LAST, true));
+        c.add(new Card(CAP_CHECK, s.packReady ? ALL_FINE : PACK_MISSING, ACT_CHECK, false));
+        return c;
+    }
+}

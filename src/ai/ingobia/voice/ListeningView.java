@@ -103,10 +103,14 @@ public final class ListeningView extends FrameLayout {
 
     /** What he heard so far, letter by letter, and what was understood once the sentence resolves. */
     public void heard(String sentence, String resolved) {
+        heard(sentence, resolved, "");
+    }
+
+    public void heard(String sentence, String resolved, String breakdown) {
         boolean any = ListeningPlan.showsSentence(sentence);
         live.setText(any ? ListeningPlan.live(sentence) : "");
         live.setVisibility(any ? View.VISIBLE : View.GONE);
-        String line = ListeningPlan.understood(sentence, resolved);
+        String line = ListeningPlan.understood(sentence, resolved, breakdown);
         understood.setText(line);
         understood.setVisibility(line.length() > 0 ? View.VISIBLE : View.GONE);
     }

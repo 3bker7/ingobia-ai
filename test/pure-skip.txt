@@ -83,3 +83,4 @@ src/ai/ingobia/voice/AiSettings.java Android only: reads and writes the app pref
 src/ai/ingobia/voice/AiSettingsPage.java Android only: needs android.app.Activity
 src/ai/ingobia/voice/SwitchView.java Android only: draws with android.graphics
 src/ai/ingobia/voice/ListeningView.java Android only: builds views and draws with android.graphics
+src/ai/ingobia/voice/EnterScreen.java Android only: needs android.app.Activity

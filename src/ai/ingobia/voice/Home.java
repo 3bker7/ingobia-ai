@@ -395,7 +395,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
         LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(84));
         elp.topMargin = dp(14);
         enter.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { startActivity(new Intent(Home.this, MainActivity.class)); }
+            public void onClick(View v) { startActivity(new Intent(Home.this, EnterScreen.class)); }
         });
         root.addView(enter, elp);
 
@@ -614,6 +614,13 @@ public class Home extends Activity implements VoiceEngine.Listener {
     }
 
     public void onResults(List<String> candidates) {
+        // the listening screen shows what he said, and «فهمت» only when the app repaired or added something
+        if (listenView != null && candidates != null && !candidates.isEmpty()) {
+            String said0 = candidates.get(0);
+            String fixed = said0;
+            try { fixed = VerbFix.fix(said0); } catch (Throwable ignored) { }
+            listenView.heard(said0, fixed);
+        }
         if (candidates == null || candidates.isEmpty()) {
             setStatus("مش سامعك");
             return;

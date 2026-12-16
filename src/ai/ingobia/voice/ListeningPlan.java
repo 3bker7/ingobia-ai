@@ -24,12 +24,39 @@ public final class ListeningPlan {
         return t + CURSOR;
     }
 
-    /** «فهمت: …» with his own words, and nothing at all while there is nothing understood. */
-    public static String understood(String sentence, String resolved) {
-        String s = sentence == null ? "" : sentence.trim();
-        String r = resolved == null ? "" : resolved.trim();
-        if (s.length() == 0 || r.length() == 0) return "";
-        return "فهمت: " + s;
+    /**
+     * «فهمت: …» - and only when the understanding is not the same words he already sees.
+     *
+     * <p>Ahmed, 16 December: the big line and «فهمت» said the same sentence twice, and that looks wrong. So the
+     * line appears only when the app understood something more or repaired something: a corrected sentence, or
+     * what it broke the sentence into (the act, who, what, when). When the understanding is his own sentence
+     * word for word, the screen stays quiet.
+     */
+    public static String understood(String sentence, String resolved, String breakdown) {
+        String s = flat(sentence);
+        String r = flat(resolved);
+        String b = flat(breakdown);
+        if (s.length() == 0) return "";
+        // only his own language: an intent name is not something he can read
+        if (b.length() > 0 && !b.equals(s) && hasArabic(b)) return "فهمت: " + b;
+        if (r.length() > 0 && !r.equals(s) && hasArabic(r)) return "فهمت: " + r;
+        return "";
+    }
+
+    static boolean hasArabic(String t) {
+        for (int i = 0; i < t.length(); i++) {
+            char c = t.charAt(i);
+            if (c >= 0x0600 && c <= 0x06FF) return true;
+        }
+        return false;
+    }
+
+    /** The same words with one space between them, so a difference is a real difference. */
+    static String flat(String v) {
+        if (v == null) return "";
+        String t = v.trim().replace('\n', ' ').replace('\r', ' ');
+        while (t.indexOf("  ") >= 0) t = t.replace("  ", " ");
+        return t;
     }
 
     /** True when the screen should show a sentence at all: an empty box is not a listening screen. */

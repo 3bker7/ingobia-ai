@@ -1,0 +1,68 @@
+import ai.ingobia.voice.EnterPlan;
+import ai.ingobia.voice.EnginePick;
+import java.util.List;
+
+/**
+ * «ادخل»: four cards, each saying what is true now and giving one press to do something about it.
+ */
+public final class EnterPlanTest {
+
+    static int pass = 0, fail = 0;
+
+    static void ok(String what, boolean b) {
+        if (b) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what);
+    }
+
+    public static void main(String[] a) {
+        EnterPlan.State s = new EnterPlan.State();
+        s.engine = EnginePick.VOSK;
+        s.version = "5.71";
+        s.lastHeard = "ابعت رسالة لأمي «وصلت البيت»";
+        s.packReady = true;
+        List<EnterPlan.Card> c = EnterPlan.cards(s);
+
+        ok("four cards, as the design: " + c.size(), c.size() == 4);
+        ok("the ear is first", EnterPlan.CAP_EAR.equals(c.get(0).cap));
+        ok("then the update", EnterPlan.CAP_UPDATE.equals(c.get(1).cap));
+        ok("then what was heard last", EnterPlan.CAP_LAST.equals(c.get(2).cap));
+        ok("then the check", EnterPlan.CAP_CHECK.equals(c.get(3).cap));
+
+        ok("the ear says which one is listening", "حزمة إنجوبيا".equals(c.get(0).value));
+        ok("and gives one press to switch it", EnterPlan.ACT_EAR.equals(c.get(0).action));
+        ok("the update says the version on the phone: " + c.get(1).value, "الإصدار 5.71".equals(c.get(1).value));
+        ok("and gives one press to get the new one", EnterPlan.ACT_UPDATE.equals(c.get(1).action));
+        ok("the last words are his own sentence", s.lastHeard.equals(c.get(2).value));
+        ok("and one press shows them", EnterPlan.ACT_LAST.equals(c.get(2).action));
+        ok("the check says the app is in order when the voice is on the phone",
+                EnterPlan.ALL_FINE.equals(c.get(3).value));
+        ok("and its press is the quiet way into everything else", EnterPlan.ACT_CHECK.equals(c.get(3).action));
+
+        // --- a missing voice pack is said plainly, not hidden behind "كل حاجة تمام"
+        s.packReady = false;
+        List<EnterPlan.Card> missing = EnterPlan.cards(s);
+        ok("a missing pack is named: " + missing.get(3).value, EnterPlan.PACK_MISSING.equals(missing.get(3).value));
+        ok("and it is not the all-fine line", !EnterPlan.ALL_FINE.equals(missing.get(3).value));
+
+        // --- nothing heard yet is said, not left as an empty card
+        s.packReady = true;
+        s.lastHeard = "";
+        List<EnterPlan.Card> empty = EnterPlan.cards(s);
+        ok("nothing heard yet is said in words", EnterPlan.NOTHING_HEARD.equals(empty.get(2).value));
+        s.lastHeard = "   ";
+        ok("and spaces are nothing", EnterPlan.NOTHING_HEARD.equals(EnterPlan.cards(s).get(2).value));
+
+        // --- the three pills are filled and the way into the details is quiet, as the design draws them
+        ok("the ear, the update and the last words are filled buttons",
+                c.get(0).strong && c.get(1).strong && c.get(2).strong);
+        ok("the details one is a quiet arrow", !c.get(3).strong);
+
+        // --- a version we do not know is not shown as a number
+        s.version = "";
+        ok("no version means no invented number", EnterPlan.cards(s).get(1).value.length() == 0);
+
+        System.out.println("EnterPlanTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}
