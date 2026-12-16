@@ -27,14 +27,37 @@ public final class Lead {
      * only when the sentence as heard leads nowhere - and that is its own row.
      */
     public static String strip(String said) {
+        return strip(said, "");
+    }
+
+    /** The same, and his chosen name in front is taken off like the app's own name. */
+    public static String strip(String said, String chosen) {
         if (said == null) return "";
         String s = said.trim();
+        String mine = AiSettingsPlan.cleanName(chosen);
+        if (mine.length() > 1) s = dropName(s, mine);
         for (int pass = 0; pass < 3; pass++) {
             String cut = once(s);
             if (cut.equals(s)) break;
             s = cut;
         }
         return s;
+    }
+
+    /** «يا أحمد» in front of a sentence that still says something is not part of the request. */
+    static String dropName(String said, String name) {
+        String n = Cover.norm(said);
+        String want = Cover.norm(name);
+        if (want.length() == 0) return said;
+        String withYa = Cover.norm("يا " + name);
+        int cut = -1;
+        if (n.startsWith(withYa + " ")) cut = ("يا " + name).length();
+        else if (n.startsWith(want + " ")) cut = name.length();
+        if (cut < 0 || said.length() <= cut) return said;
+        String rest = said.substring(cut).trim();
+        // the name on its own is him calling, not a request: nothing is taken off
+        if (rest.split("\\s+").length < 1) return said;
+        return rest;
     }
 
     static final String[] TAILS = {"من فضلك", "لو سمحت", "لو ينفع", "بعد اذنك", "بعد إذنك",

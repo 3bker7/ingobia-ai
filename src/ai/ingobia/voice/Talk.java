@@ -54,6 +54,11 @@ public final class Talk {
     private Talk() { }
 
     public static boolean declarative(String said) {
+        return declarative(said, "");
+    }
+
+    /** The same, with the name he chose: calling the app by name is a request whatever else is in the sentence. */
+    public static boolean declarative(String said, String chosen) {
         if (said == null) return false;
         String n = NameSlot.norm(Normalize.of(said)).trim();
         if (n.length() == 0) return false;
@@ -61,6 +66,9 @@ public final class Talk {
         // «كنت عايز أكلم سارة»: the wish is in his past, so it is not a request now
         for (int i = 0; i < WAS.length; i++) if (padded.indexOf(" " + NameSlot.norm(Normalize.of(WAS[i])) + " ") >= 0) return true;
         for (int i = 0; i < CALLED.length; i++) if (padded.indexOf(" " + NameSlot.norm(Normalize.of(CALLED[i])) + " ") >= 0) return false;
+        // and the name he chose in «إعدادات AI» counts as calling the app
+        String mine = NameSlot.norm(Normalize.of(AiSettingsPlan.cleanName(chosen)));
+        if (mine.length() > 1 && padded.indexOf(" " + mine + " ") >= 0) return false;
         // the phrases that are his past whatever the first word is: «اتصل بي» opens with a verb and is still
         // something that happened to him
         for (int i = 0; i < PAST_PHRASE.length; i++) {

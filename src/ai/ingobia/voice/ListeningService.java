@@ -636,13 +636,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         awaiting = false;
         Command chosen = null;
-        String cleanFirst = Waw.maybe(Lead.strip(stripWake(heard)));
+        String cleanFirst = Waw.maybe(Lead.strip(stripWake(heard), AiSettings.name(this)));
         // every alternative the recogniser offered is parsed, and if two of them would do different things
         // it asks instead of trusting the first: the same sentence heard two ways is an ambiguity, not a
         // reason to pick. With one hypothesis, which is the local engine today, this changes nothing.
         java.util.List<Command> heardWays = new java.util.ArrayList<Command>();
         for (int i = 0; i < candidates.size(); i++) {
-            String clean = Waw.maybe(Lead.strip(stripWake(candidates.get(i))));
+            String clean = Waw.maybe(Lead.strip(stripWake(candidates.get(i)), AiSettings.name(this)));
             Command parsed = CommandParser.parse(clean);
             heardWays.add(parsed);
             if (parsed.type != Command.UNKNOWN && chosen == null) chosen = parsed;
@@ -650,7 +650,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // talk is not a request: «افتكرت أكلم المدير» is him saying he remembered, and it made a call (his
         // evaluation of the Muse file, 15 December). A sentence about what he did or will do goes to the
         // assistant, and neither the entry decision nor the parser's answer is used for it
-        boolean talk = Talk.declarative(cleanFirst.trim());
+        boolean talk = Talk.declarative(cleanFirst.trim(), AiSettings.name(this));
         if (talk) {
             chosen = null;
             Trail.add(this, "كلام مش طلب: " + cleanFirst.trim());
@@ -2099,29 +2099,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     }
 
     private boolean hasWake(String text) {
-        String n = ArabicText.normText(text);
-        for (int i = 0; i < WAKE.length; i++) {
-            if (n.contains(WAKE[i])) return true;
-        }
-        return false;
+        return WakeName.has(text, AiSettings.name(this));
     }
 
     private String stripWake(String text) {
-        if (text == null) return "";
-        String n = ArabicText.normText(text);
-        int cut = -1;
-        for (int i = 0; i < WAKE.length; i++) {
-            int at = n.indexOf(WAKE[i]);
-            if (at >= 0) {
-                cut = at + WAKE[i].length();
-                break;
-            }
-        }
-        if (cut < 0) return text.trim();
-        ArabicText.Norm norm = ArabicText.norm(text);
-        if (cut >= norm.map.length) return "";
-        int rawCut = norm.map[cut];
-        return text.substring(Math.min(rawCut, text.length())).trim();
+        return WakeName.strip(text, AiSettings.name(this));
     }
 
     private void vibrate() {
