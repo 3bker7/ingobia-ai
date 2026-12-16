@@ -37,7 +37,8 @@ public final class Lead {
         return s;
     }
 
-    static final String[] TAILS = {"من فضلك", "لو سمحت", "لو ينفع", "بعد اذنك", "بعد إذنك"};
+    static final String[] TAILS = {"من فضلك", "لو سمحت", "لو ينفع", "بعد اذنك", "بعد إذنك",
+        "بسرعة", "بسرعه", "حالا", "حالًا", "دلوقتي", "دلوقت"};
 
     /** For the measurement only: the sentence with a softener off the end. */
     public static String tail(String s) {
