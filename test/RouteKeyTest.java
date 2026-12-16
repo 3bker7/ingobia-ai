@@ -87,7 +87,10 @@ public class RouteKeyTest {
         ok("walked once it is not usable", !once.usable(now, 100));
         Compose.Skill twice = c.record(steps, true, false, false, now, "نشر حالة", 100, learned);
         ok("walked twice it is usable", twice != null && twice.usable(now, 100));
-        ok("but not on another version of the app", !twice.usable(now, 101));
+        // changed on 16 December, from the review report: the version of Ingobia is not the guard, the screen the
+        // flow was learned on is. A flow that worked twice keeps working after an update instead of the app looking
+        // like it forgot everything. The screen guard is checked right below.
+        ok("and it keeps working after an update of Ingobia", twice.usable(now, 101));
         ok("and not when it is stale", !twice.usable(now + Compose.DECAY_MS + 1000L, 100));
 
         // --- the version and the screen survive being saved and loaded

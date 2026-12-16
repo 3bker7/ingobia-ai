@@ -65,8 +65,11 @@ public class TeachTest {
         try { svc = new String(Files.readAllBytes(new File("src/ai/ingobia/voice/ListeningService.java").toPath()),
                 Charset.forName("UTF-8")); } catch (Throwable ignored) { }
         t(svc.indexOf("teach.ask(inside.app") > 0, "the offer is made when a place is asked for");
-        t(svc.indexOf("isTeachWord(said)") > 0 && svc.indexOf("teach.begin()") > 0,
-                "and his word is the only thing that starts the session");
+        // 16 December: the press no longer opens a session that records nothing. What must hold is that the word
+        // is recognised only after the app asked, and that the press is answered with the truth rather than with a
+        // session that promises work.
+        t(svc.indexOf("isTeachWord(said)") > 0, "his word is recognised");
+        t(svc.indexOf("لسه مش بعرف أتعلم الشاشات") > 0, "and the press is answered with the truth");
         t(svc.indexOf("Teach.ASKED && isTeachWord") > 0, "the word only counts after the app asked");
         System.out.println(bad == 0 ? "TEACH: PASS" : "TEACH: FAIL " + bad);
         if (bad > 0) System.exit(1);

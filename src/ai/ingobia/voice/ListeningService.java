@@ -794,9 +794,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // step inside an app is his own account doing something he did not ask for (Ahmed, 15 December)
         // «علّمني» is his press: the session he was offered starts, and nothing is watched before it
         if (teach.state() == Teach.ASKED && isTeachWord(said)) {
-            if (teach.begin()) {
-                // the honest line: nothing records the screen yet, and saying «أنا شايف الشاشة» was a promise the
-                // app did not keep (release review of 5.66, 15 December)
+            // a session that records nothing is not started at all (review of 16 December, item 1): «علّمني» used
+            // to open a session, say it could not learn, and leave the session open - a state that promises work.
+            // Now the press is answered with the truth and the session stays closed until recording exists.
+            {
                 String line = "لسه مش بعرف أتعلم الشاشات — هجيبهالك قريب";
                 Trail.add(this, "تعليم: بدأ");
                 SafeLog.add("TEACH", "BEGIN");
