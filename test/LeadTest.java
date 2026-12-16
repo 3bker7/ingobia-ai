@@ -29,6 +29,13 @@ public class LeadTest {
         String[] out = new String[1];
         t("CALL".equals(ShippedPath.act("طب كلم ماما", true, true, out)), "«طب كلم ماما» is a call");
         t("OPEN".equals(ShippedPath.act("بص افتح واتساب", true, true, out)), "«بص افتح واتساب» opens it");
+        // the end of the sentence: taken off only when the sentence as heard led nowhere
+        t("ابحث عن ورشة".equals(Lead.tail("ابحث عن ورشة من فضلك")), "the softener at the end comes off");
+        t("كلم ماما".equals(Lead.tail("كلم ماما")), "and a sentence with nothing at the end is untouched");
+        t("SEARCH".equals(ShippedPath.act("ابحث عن ورشة من فضلك", true, true, out)),
+                "«ابحث عن ورشة من فضلك» searches, through the same retry the app runs");
+        t("ALARM".equals(ShippedPath.act("تقدر تصححيني ٦ المغرب من فضلك", true, true, out)),
+                "and a row where the softener is what makes it a request still sets the alarm");
         System.out.println(bad == 0 ? "LEAD: PASS" : "LEAD: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }

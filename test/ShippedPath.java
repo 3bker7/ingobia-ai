@@ -101,6 +101,19 @@ public final class ShippedPath {
      * and writes into out[0] the text the app ends up understanding.
      */
     public static String act(String said, boolean correctorOn, boolean modelLive, String[] out) {
+        String first = actOnce(said, correctorOn, modelLive, out);
+        // the same retry the app does: a softener at the end comes off only when the sentence as heard led nowhere
+        if ("NOTHING".equals(first)) {
+            String bare = Lead.tail(said);
+            if (bare.length() > 0 && !bare.equals(said)) {
+                String second = actOnce(bare, correctorOn, modelLive, out);
+                if (!"NOTHING".equals(second)) return second;
+            }
+        }
+        return first;
+    }
+
+    static String actOnce(String said, boolean correctorOn, boolean modelLive, String[] out) {
         // the wish is not part of the request: «أنا عايز تصحيني بكرة» is «صحيني بكرة» from here on
         // a «و» stuck to the front of the first word is not a second request: the shape door used to refuse the
         // whole sentence as two requests, so «وافتح واتساب» went silent (measured 16 December: 7 of 10)

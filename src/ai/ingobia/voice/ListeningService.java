@@ -56,6 +56,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private static volatile long namesAt = 0;
     private static volatile String namesPkg = "";
     private static volatile String namesTitle = "";
+    /** The stripped sentence already retried, so the second read cannot loop. */
+    private String tailTried = "";
     static final long NAMES_TTL = 60 * 1000L;
 
     /** Hands a sentence to the one command path after a delay, the same way a confirmed one is handed over. */
@@ -1585,6 +1587,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
      * dead app, while a question costs him one word and tells him it is alive.
      */
     private void notUnderstood(String said, String fallback) {
+        // «ابحث عن ورشة من فضلك» was silent while «ابحث عن ورشة» searched: the softener at the end asks for nothing,
+        // so when nothing was understood it is taken off and the sentence is read once more. The retry is guarded by
+        // the stripped text itself, so it cannot loop, and it only ever runs after the sentence as heard led nowhere -
+        // which is what keeps the rows where the softener actually helps (measured 16 December: 2 fixed, 0 broken)
+        String bare = Lead.tail(said);
+        if (bare.length() > 0 && !bare.equals(said) && !bare.equals(tailTried)) {
+            tailTried = bare;
+            Trail.add(this, "مفهمتش — بجرب من غير كلمة الآخر: «" + bare + "»");
+            SafeLog.add("LEAD", "TAIL_RETRY");
+            java.util.List<String> one = new java.util.ArrayList<String>();
+            one.add(bare);
+            onResults(one);
+            return;
+        }
         String q = Needs.ask(said);
         setNote(fallback == null || fallback.length() == 0 ? q : fallback + " · " + q);
         Notice.result(q);

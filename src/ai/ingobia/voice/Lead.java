@@ -37,6 +37,21 @@ public final class Lead {
         return s;
     }
 
+    static final String[] TAILS = {"من فضلك", "لو سمحت", "لو ينفع", "بعد اذنك", "بعد إذنك"};
+
+    /** For the measurement only: the sentence with a softener off the end. */
+    public static String tail(String s) {
+        String n = Cover.norm(s == null ? "" : s);
+        for (int i = 0; i < TAILS.length; i++) {
+            String f = Cover.norm(TAILS[i]);
+            if (f.length() == 0 || n.length() <= f.length()) continue;
+            if (!n.endsWith(f)) continue;
+            if (n.charAt(n.length() - f.length() - 1) != ' ') continue;
+            return s.substring(0, s.length() - TAILS[i].length()).trim();
+        }
+        return s;
+    }
+
     static String once(String s) {
         String n = Cover.norm(s);
         for (int i = 0; i < FILLERS.length; i++) {
