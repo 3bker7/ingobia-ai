@@ -1380,13 +1380,15 @@ public class MainActivity extends Activity {
                 new android.app.AlertDialog.Builder(MainActivity.this)
                         .setTitle("امسح كل اللي اتعلمه؟")
                         .setTitle("امسح كل اللي اتعلمه؟")
-                        .setMessage("هيمسح الشاشات اللي اتعلمها، والدروس اللي اتعلمها من أوامرك، والموديل المحلي. مش هيتمسح أي حاجة من برامجك.")
+                        .setMessage("هيمسح الشاشات اللي اتعلمها، والدروس اللي اتعلمها من أوامرك، والموديل المحلي، والذكريات اللي قلتله يحفظها. مش هيتمسح أي حاجة من برامجك.")
                         .setPositiveButton("امسح", new android.content.DialogInterface.OnClickListener() {
                             public void onClick(android.content.DialogInterface d, int w) {
                                 Maps.wipe(MainActivity.this);
                                 Lessons.wipe(MainActivity.this);
+                                // his own memories go with the rest: a wipe that leaves them is a promise broken
+                                int factsGone = FactsFile.wipe(MainActivity.this);
                                 getSharedPreferences("ingobia", MODE_PRIVATE).edit().remove("intent_model").commit();
-                                setStatus("اتمسح كل اللي اتعلمه");
+                                setStatus(Facts.erased(factsGone));
                                 Trail.add(MainActivity.this, "المستخدم مسح كل اللي اتعلمه");
                             }
                         })

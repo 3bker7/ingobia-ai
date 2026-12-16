@@ -142,6 +142,16 @@ public final class Facts {
     public static String nothingAbout(String topic) { return "مفيش حاجة محفوظة عن " + clean(topic); }
     public static String nothingKept() { return "مفيش حاجة محفوظة عندي لسه"; }
 
+    /**
+     * What «امسح كل اللي اتعلمه» says about his own memories: how many went, and when they could not be removed
+     * that is said too - a button that promises to erase everything and leaves his words behind is a broken promise.
+     */
+    public static String erased(int count) {
+        if (count < 0) return "الشاشات والدروس والموديل اتمسحوا، بس مش قادر أمسح الذكريات — جرب تاني";
+        if (count == 0) return "اتمسح: الشاشات والدروس والموديل — ومفيش ذكريات كانت محفوظة";
+        return "اتمسح: الشاشات والدروس والموديل، و" + count + " حاجة كنت قايلها";
+    }
+
     private static String clean(String s) {
         return s == null ? "" : s.replace('\n', ' ').replace('\t', ' ').trim().replaceAll("\\s+", " ");
     }

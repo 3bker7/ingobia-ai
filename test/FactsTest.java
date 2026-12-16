@@ -73,6 +73,13 @@ public final class FactsTest {
         Command open = CommandParser.parse("افتح يوتيوب");
         ok("and the other commands are still themselves", open != null && open.type == Command.OPEN_APP);
 
+        // --- «امسح كل اللي اتعلمه» says exactly what went, his memories included
+        ok("the wipe names his memories: " + Facts.erased(3),
+                Facts.erased(3).contains("3") && Facts.erased(3).contains("كنت قايلها"));
+        ok("nothing was kept, and that is said too", Facts.erased(0).contains("مفيش ذكريات"));
+        ok("a wipe that could not remove them says so instead of pretending: " + Facts.erased(-1),
+                Facts.erased(-1).contains("مش قادر") && Facts.erased(-1).contains("جرب تاني"));
+
         System.out.println("FactsTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

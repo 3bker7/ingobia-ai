@@ -24,6 +24,18 @@ public final class FactsFile {
         try { return Facts.decode(Io.readText(f)); } catch (Throwable t) { return null; }
     }
 
+    /**
+     * Deletes everything he told the app to keep. Returns how many facts were erased, or -1 when the file is still
+     * there - the caller says that instead of reporting an erase that did not happen.
+     */
+    public static int wipe(Context c) {
+        Facts f = load(c);
+        int n = f == null ? 0 : f.facts.size();
+        File file = new File(c.getFilesDir(), NAME);
+        if (!file.exists()) return n;
+        return file.delete() ? n : -1;
+    }
+
     public static boolean save(Context c, Facts facts) {
         File f = new File(c.getFilesDir(), NAME);
         File tmp = new File(f.getParentFile(), NAME + ".new");
