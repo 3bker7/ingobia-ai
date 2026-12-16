@@ -129,6 +129,12 @@ public class AttemptsTest {
         t(r3.contains("فشلت بعد ما بدأت") && r3.contains("بدأت من غير دليل") && r3.contains("٩٠ ثانية"),
                 "the four outcomes are four numbers: " + r3);
         t(r3.contains("من ٥ طلب"), "with one denominator for all of them: " + r3);
+        // دليل الفتح: الحزمة اللي قدامي هي اللي طلبتها، والفراغ مش نجاح
+        t(ai.ingobia.voice.Launcher.opened("com.whatsapp", "com.whatsapp"), "the front package is the one asked for");
+        t(ai.ingobia.voice.Launcher.opened("com.whatsapp", "com.whatsapp."), "and a trailing dot is the same package");
+        t(!ai.ingobia.voice.Launcher.opened("", "com.whatsapp"), "an empty front is not a success");
+        t(!ai.ingobia.voice.Launcher.opened("com.facebook.katana", "com.whatsapp"), "another app is not a success");
+        t(!ai.ingobia.voice.Launcher.opened(null, "com.whatsapp"), "and nothing seen at all is not a success");
         System.out.println(bad == 0 ? "ATTEMPTS: PASS" : "ATTEMPTS: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }

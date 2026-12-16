@@ -27,6 +27,17 @@ public final class Launcher {
 
     public final List<Item> items = new ArrayList<Item>();
 
+    /**
+     * هل التطبيق اللي قدامي هو اللي طلبت فتحه؟ الأسماء بتتكتب بشكلين (الاسم اللي في القائمة والحزمة نفسها)، فالمقارنة
+     * بتقبل الاتنين، ومابتعتبرش الفراغ نجاح. الدليل على الفتح هو ده، مش إن startActivity اتنفذت (16 ديسمبر).
+     */
+    public static boolean opened(String front, String pkg) {
+        if (front == null || pkg == null) return false;
+        String f = front.trim(), p = pkg.trim();
+        if (f.length() == 0 || p.length() == 0) return false;
+        return f.equals(p) || f.startsWith(p + ".") || p.startsWith(f + ".");
+    }
+
     public static Launcher parse(String text) {
         Launcher l = new Launcher();
         if (text == null) return l;

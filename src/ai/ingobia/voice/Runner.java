@@ -253,15 +253,37 @@ public final class Runner {
         Speak.say(ctx, "مش لاقي تطبيق اسمه " + name);
     }
 
-    private static void launch(Context ctx, AppIndex.Hit h, String name, Sink sink) {
+    private static void launch(final Context ctx, final AppIndex.Hit h, final String name, final Sink sink) {
         try {
             ctx.startActivity(h.intent);
             sink.say("فتحت " + h.label);
             sink.log("فتحت تطبيق: " + h.label);
+            // «فتحت» is what the app did, not what happened: the proof is which package is in front a moment later,
+            // the same rule the routine engine uses (16 December: a call is not a proof)
+            MAIN.postDelayed(new Runnable() {
+                public void run() {
+                    String front = WhatsAppStatusService.lastFrontPkg();
+                    boolean ok = Launcher.opened(front, pkgOf(h.intent));
+                    sink.done(ok, ok ? "التطبيق في المقدمة: " + h.label : "التطبيق ماجاش في المقدمة");
+                }
+            }, 1200);
         } catch (Throwable t) {
             sink.say("مش قادر أفتح «" + name + "»");
+            sink.done(false, "مش قادر أفتح «" + name + "»");
         }
     }
+
+    /** The package an intent is going to open, or "" when the intent does not say. */
+    static String pkgOf(Intent i) {
+        if (i == null) return "";
+        try {
+            if (i.getComponent() != null && i.getComponent().getPackageName() != null) return i.getComponent().getPackageName();
+            if (i.getPackage() != null) return i.getPackage();
+        } catch (Throwable ignored) { }
+        return "";
+    }
+
+
 
     private static void status(Context ctx, String text, String raw, final Sink sink) {
         if (text == null || text.trim().length() == 0) { sink.say("مفيش نص"); return; }
