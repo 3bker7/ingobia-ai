@@ -133,7 +133,7 @@ public final class IntentModel {
             {"REMIND", "فكرني|ذكرني|فكرني بكرة|فكرني بعدين|ابقا فكرني|ابقى فكرني|خليك فاكر|مهمه|مهمة"},
             // the polite imperative he actually says: «تقدر تصحيني ٧ الصبح» was refused because only
             // «صحيلي» was taught (plan row 64). The form after normalisation is its own word.
-            {"ALARM", "نبهني|صحيلي|صحيني|تصحيني"},
+            {"ALARM", "نبهني|صحيلي|صحيني|تصحيني|اصحى|أصحى"},
             {"TIMER", "مؤقت|العداد"},
             {"CALC", "الحاسبة|كام"},
             {"STATUS", "حالة|ستوري|انشر"},
@@ -213,7 +213,7 @@ public final class IntentModel {
 
     /** The verbs that open a command, and the time words that can open one instead. Order matters. */
     private static final String[] VERBS = {"اتصل", "كلم", "رن", "ابعت", "بعت", "قول", "انشر", "افتح", "شغل", "ادخل",
-            "احسب", "نبهني", "صحيلي", "مؤقت", "فكرني", "ذكرني", "اكتب", "سجل", "اقرا", "ضيف", "اعمل", "علي", "وطي",
+            "احسب", "نبهني", "صحيلي", "اصحى", "أصحى", "مؤقت", "فكرني", "ذكرني", "اكتب", "سجل", "اقرا", "ضيف", "اعمل", "علي", "وطي",
             "اسكت", "زود", "قلل", "طفي", "اقفل", "دور", "ابحث", "عايز"};
     private static final String[] TIMEWORDS = {"بكرة", "بكره", "بعد", "الساعه", "الساعة", "الصبح", "العصر", "بالليل", "النهارده", "الخميس", "الجمعه"};
 

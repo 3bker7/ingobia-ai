@@ -28,7 +28,7 @@ public final class Needs {
         boolean send = has(t, "ابعت", "ابعث", "ابعتله", "ابعتلها", "ارسل", "رسالة");
         boolean open = has(t, "افتح", "افتحه", "افتحها", "افتحلي", "شغل", "شغله", "شغلها", "وريني");
         boolean search = has(t, "دور", "ابحث", "بحث");
-        boolean alarm = has(t, "منبه", "نبهني", "صحيني", "نبه");
+        boolean alarm = has(t, "منبه", "نبهني", "صحيني", "صحيلي", "اصحى", "أصحى", "نبه");
         boolean remind = has(t, "فكرني", "ذكرني", "افتكرني");
         boolean note = has(t, "اكتب", "سجل", "سجلها");
         boolean calc = has(t, "احسب", "احسبلي", "كام");

@@ -36,7 +36,7 @@ public final class Talk {
     /** What he is doing now. */
     static final String[] PRESENT = {"بكلم", "ببعت", "بيبعت", "بيبعث", "بفتح", "بشغل", "بحسب", "بسجل",
         "بيبعتلي", "بتبعتلي", "بيبعثلي", "بشحن", "بفكر",
-        "بيكلم", "بيفتح", "بيشغل", "بفكر"};
+        "بيكلم", "بيفتح", "بيشغل", "بفكر", "بصحي", "بصحى", "بصحي انا", "بصحي أنا"};
 
     /** What makes a sentence a request even when a past or a future word is in it. */
     static final String[] ASKS = {"عايز", "عاوز", "محتاج", "ممكن", "تقدر", "ينفع", "فكرني", "نبهني",

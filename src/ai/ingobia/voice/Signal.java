@@ -28,7 +28,7 @@ public final class Signal {
         // for December came back as a multiplication. A money sentence is never a sum.
         if (numbers(t) >= 2 && !moneyish(t)
                 && has(t, "احسب", "احسبلي", "كام", "زايد", "ناقص", "في", "ضرب", "قسمة", "مجموع")) return "CALC";
-        if (has(t, "منبه", "نبهني", "نبهنى", "صحيني", "صحّيني", "نبه")) return "ALARM";
+        if (has(t, "منبه", "نبهني", "نبهنى", "صحيني", "صحّيني", "صحيلي", "اصحى", "أصحى", "نبه")) return "ALARM";
         if (has(t, "فكرني", "ذكرني", "افتكرني", "تنساني", "تنسيش", "فكرنى")) return "REMIND";
         if (has(t, "اكتب", "سجل", "سجلها", "دون", "اكتبلي")) return "NOTE";
         if (has(t, "الكشاف", "الفلاش", "الفلاشة", "النور", "الكشافه")) {

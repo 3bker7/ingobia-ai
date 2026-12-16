@@ -80,7 +80,7 @@ public final class AskRule {
             {"افتح", "OPEN"}, {"شغل", "OPEN"}, {"افتحلي", "OPEN"}, {"شغللي", "OPEN"}, {"وريني", "OPEN"},
             {"انشر", "STATUS"}, {"دور", "SEARCH"}, {"ابحث", "SEARCH"}, {"دورلي", "SEARCH"},
             {"ابحثلي", "SEARCH"},
-            {"نبه", "ALARM"}, {"نبهني", "ALARM"}, {"صحيني", "ALARM"}, {"صحيلي", "ALARM"},
+            {"نبه", "ALARM"}, {"نبهني", "ALARM"}, {"صحيني", "ALARM"}, {"صحيلي", "ALARM"}, {"اصحى", "ALARM"}, {"أصحى", "ALARM"},
             {"فكر", "REMIND"}, {"فكرني", "REMIND"}, {"ذكرني", "REMIND"},
             {"اكتب", "NOTE"}, {"سجل", "NOTE"}, {"اكتبلي", "NOTE"}, {"سجلها", "NOTE"}, {"سجللي", "NOTE"},
             // «دوّن» is how he says "write it down", and it was not a verb the app knew: «دوّن عندك إني سددت القسط»
