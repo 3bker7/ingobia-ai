@@ -18,6 +18,10 @@ public class BootReceiver extends BroadcastReceiver {
         if (!boot && !replaced) return;
         // the phone may be a different phone, or the same one after an Android upgrade: ask again
         Profile.current(c);
+        // and only if he turned always-on on himself: a press-and-hold session is not a standing permission to
+        // listen after the phone restarts (measured 16 December: the engine made a command out of 48 of 80 clips of
+        // ordinary speech, so an open microphone is a real risk, not a tidy default)
+        if (!Mic.listening(ListeningService.continuousOn(c), false)) return;
         if (!ListeningService.shouldKeep(c)) return;
         try {
             Intent s = new Intent(c, ListeningService.class);

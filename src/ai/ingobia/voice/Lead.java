@@ -1,0 +1,48 @@
+package ai.ingobia.voice;
+
+/**
+ * A word in front that carries nothing: «خلاص ابحث عن ورشة» is the request «ابحث عن ورشة».
+ *
+ * <p>Measured, 16 December: 65 of the 175 rows the app still asked about began with a filler word - «خلاص»، «معلش»،
+ * «طب»، «بص» - and with it in front the app did nothing at all. Silence is the worst answer, and the word in front
+ * carries no meaning, so it comes off before anything reads the sentence.
+ *
+ * <p>Two guards: only the front of the sentence is touched, and only when a request is left behind. «خلاص» on its own
+ * is him closing a subject, and nothing here turns that into work.
+ */
+public final class Lead {
+
+    /** Words he puts in front of a request without adding anything to it. */
+    static final String[] FILLERS = {"خلاص", "معلش", "طب", "بص", "طيب", "كده", "يعني", "لو سمحت", "من فضلك",
+        "لو ينفع", "بعد اذنك", "بعد إذنك", "يا انجوبيا", "انجوبيا", "يا انجوبيه", "يا انجوبية"};
+
+    private Lead() { }
+
+    /** The sentence with the words in front taken off, when a request is left behind. */
+    public static String strip(String said) {
+        if (said == null) return "";
+        String s = said.trim();
+        for (int pass = 0; pass < 3; pass++) {
+            String cut = once(s);
+            if (cut.equals(s)) break;
+            s = cut;
+        }
+        return s;
+    }
+
+    static String once(String s) {
+        String n = Cover.norm(s);
+        for (int i = 0; i < FILLERS.length; i++) {
+            String f = Cover.norm(FILLERS[i]);
+            if (f.length() == 0 || n.length() <= f.length()) continue;
+            if (!n.startsWith(f)) continue;
+            char after = n.charAt(f.length());
+            if (after != ' ') continue;
+            String rest = s.substring(FILLERS[i].length()).trim();
+            // a filler with nothing behind it is not a request: he is closing a subject, not asking
+            if (rest.split("\\s+").length < 2) return s;
+            return rest;
+        }
+        return s;
+    }
+}

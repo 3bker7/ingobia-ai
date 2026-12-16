@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -56,6 +57,8 @@ public class MainActivity extends Activity {
     private LinearLayout packCardRef;
     private ScrollView scroll;
     private TextView listenButton;
+    private TextView talkButton;
+    private TextView micLine;
     private EditText input;
     private String language = "ar-EG";
 
@@ -94,7 +97,8 @@ public class MainActivity extends Activity {
         setStatus("جاهز");
         updateEngine();
         checkKeyDot(keyDot);
-        if (listenButton != null) listenButton.setText(ListeningService.isRunning() ? "وقّف السماع الدائم" : "شغّل السماع الدائم");
+        if (listenButton != null) listenButton.setText(Mic.continuousLabel(continuousOn()));
+        if (micLine != null) micLine.setText(Mic.openLine(continuousOn(), false));
     }
 
     /**
@@ -429,7 +433,26 @@ public class MainActivity extends Activity {
         engineView.setPadding(0, 0, 0, 12);
         root.addView(engineView);
 
-        listenButton = label("شغّل السماع الدائم", 15, SOFT, true);
+        // the microphone is closed until he presses: «اتكلم» is the only way in, and letting go closes it again
+        talkButton = label(Mic.HOLD, 24, SOFT, true);
+        talkButton.setGravity(Gravity.CENTER);
+        talkButton.setBackground(box(INK, 20, 0));
+        talkButton.setPadding(dp(12), dp(28), dp(12), dp(28));
+        talkButton.setOnTouchListener(new View.OnTouchListener() {
+            public boolean onTouch(View v, MotionEvent e) {
+                int what = e.getAction();
+                if (what == MotionEvent.ACTION_DOWN) { startTalk(); return true; }
+                if (what == MotionEvent.ACTION_UP || what == MotionEvent.ACTION_CANCEL) { stopTalk(); return true; }
+                return false;
+            }
+        });
+        root.addView(talkButton, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 8));
+
+        micLine = label(Mic.openLine(false, false), 13, MUTED, false);
+        micLine.setPadding(0, 0, 0, 12);
+        root.addView(micLine);
+
+        listenButton = label(Mic.continuousLabel(false), 15, SOFT, true);
         listenButton.setGravity(Gravity.CENTER);
         listenButton.setBackground(box(INK, 16, 0));
         listenButton.setPadding(dp(12), dp(14), dp(12), dp(14));
@@ -445,7 +468,11 @@ public class MainActivity extends Activity {
                 toggleListening();
             }
         });
-        root.addView(listenButton, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 16));
+        root.addView(listenButton, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 6));
+
+        TextView micWarn = label(Mic.WARN, 12, MUTED, false);
+        micWarn.setPadding(0, 0, 0, 16);
+        root.addView(micWarn);
 
         // examples
         root.addView(label("أمثلة — دوس على أي واحد", 13, MUTED, true));
@@ -1451,12 +1478,50 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Whether he turned always-on listening on himself. Off until he says so. */
+    private boolean continuousOn() {
+        return ListeningService.continuousOn(this);
+    }
+
+    private void setContinuous(boolean on) {
+        getSharedPreferences("ingobia", MODE_PRIVATE).edit().putBoolean("continuous_on", on).apply();
+        if (listenButton != null) listenButton.setText(Mic.continuousLabel(on));
+        if (micLine != null) micLine.setText(Mic.openLine(on, false));
+    }
+
+    /** He pressed «اتكلم»: the microphone opens for as long as he holds it. */
+    private void startTalk() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            setStatus(Mic.NEED_PERMISSION);
+            askPermissions();
+            return;
+        }
+        Intent i = new Intent(this, ListeningService.class);
+        i.setAction(ListeningService.ACTION_START);
+        try {
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+            if (micLine != null) micLine.setText(Mic.openLine(continuousOn(), true));
+            setStatus(Mic.openLine(continuousOn(), true));
+        } catch (Throwable t) {
+            setStatus("مش قادر أفتح المايك");
+        }
+    }
+
+    /** He let go: the microphone closes. */
+    private void stopTalk() {
+        if (continuousOn()) return;                 // always-on is his choice and it outlives the press
+        Intent i = new Intent(this, ListeningService.class);
+        i.setAction(ListeningService.ACTION_STOP);
+        try { startService(i); } catch (Throwable ignored) { }
+        if (micLine != null) micLine.setText(Mic.openLine(false, false));
+    }
+
     private void toggleListening() {
-        if (ListeningService.isRunning()) {
+        if (continuousOn()) {
+            setContinuous(false);
             Intent i = new Intent(this, ListeningService.class);
             i.setAction(ListeningService.ACTION_STOP);
             startService(i);
-            listenButton.setText("شغّل السماع الدائم");
             setStatus("وقفت السماع الدائم");
             return;
         }
@@ -1469,8 +1534,8 @@ public class MainActivity extends Activity {
         i.setAction(ListeningService.ACTION_START);
         try {
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
-            listenButton.setText("وقّف السماع الدائم");
-            setStatus("السماع الدائم شغال — قول «يا إنجوبيا» وبعدها أمرك");
+            setContinuous(true);
+            setStatus("السماع الدائم شغال — قول «يا إنجوبيا» وبعدها أمرك. " + Mic.WARN);
             appendLog("سماع دائم: شغال");
         } catch (Throwable t) {
             setStatus("مش قادر أشغّل السماع الدائم");

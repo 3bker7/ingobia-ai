@@ -21,6 +21,17 @@ import java.util.List;
  */
 public class ListeningService extends Service implements VoiceEngine.Listener {
 
+    /**
+     * Whether he turned always-on listening on himself. The microphone never opens on its own: this is the only record
+     * of his choice, and everything that could open it without a press asks here first (the boot, the restart, the
+     * screen's button).
+     */
+    public static boolean continuousOn(android.content.Context c) {
+        if (c == null) return false;
+        return c.getSharedPreferences("ingobia", android.content.Context.MODE_PRIVATE)
+                .getBoolean("continuous_on", false);
+    }
+
     public static final String ACTION_START = "ai.ingobia.voice.START";
     public static final String ACTION_STOP = "ai.ingobia.voice.STOP";
     /** The button in the notification: read the screen in front of him, without him saying a word. */
@@ -556,13 +567,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         awaiting = false;
         Command chosen = null;
-        String cleanFirst = Waw.maybe(stripWake(heard));
+        String cleanFirst = Waw.maybe(Lead.strip(stripWake(heard)));
         // every alternative the recogniser offered is parsed, and if two of them would do different things
         // it asks instead of trusting the first: the same sentence heard two ways is an ambiguity, not a
         // reason to pick. With one hypothesis, which is the local engine today, this changes nothing.
         java.util.List<Command> heardWays = new java.util.ArrayList<Command>();
         for (int i = 0; i < candidates.size(); i++) {
-            String clean = Waw.maybe(stripWake(candidates.get(i)));
+            String clean = Waw.maybe(Lead.strip(stripWake(candidates.get(i))));
             Command parsed = CommandParser.parse(clean);
             heardWays.add(parsed);
             if (parsed.type != Command.UNKNOWN && chosen == null) chosen = parsed;
@@ -661,7 +672,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             }
         }
         // the same joined «و», in case it arrived through the correction or the wake strip
-        work = Waw.maybe(work);
+        work = Waw.maybe(Lead.strip(work));
         final String said = work;
         if (said.length() == 0) {
             awaiting = true;
