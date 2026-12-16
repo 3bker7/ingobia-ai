@@ -149,18 +149,44 @@ public final class VoskPack {
             return;
         }
 
-        File unpacked = new File(root, "vosk");
+        // Unpacked beside the model, not over it: a half-unpacked tree written straight into «vosk» would leave
+        // the engine reading a model that is missing files, and the phone would look like it lost its ear
+        // (review of 16 December). The new tree is swapped in only when it is whole.
+        File unpacked = new File(root, "vosk.new");
+        File live = new File(root, "vosk");
+        deleteTree(unpacked);
         progress(p, "فك", 1, "بنفك الحزمة");
-        if (!unzip(c, zip, unpacked, p)) { done(p, false, "فك الحزمة فشل"); return; }
+        if (!unzip(c, zip, unpacked, p)) {
+            deleteTree(unpacked);
+            done(p, false, "فك الحزمة فشل — والموديل القديم زي ما هو");
+            return;
+        }
         zip.delete();                                  // the unpacked model is what we keep
         log(c, "اتفكت الحزمة، مسحنا الملف المضغوط");
 
         File model = findModel(unpacked, 0);
-        if (model == null) { done(p, false, "الحزمة اتفكت بس الموديل مش جواها"); return; }
+        if (model == null) {
+            deleteTree(unpacked);
+            done(p, false, "الحزمة اتفكت بس الموديل مش جواها — والموديل القديم زي ما هو");
+            return;
+        }
+        // the swap: the old tree goes and the whole new one takes its name in one move
+        deleteTree(live);
+        if (!unpacked.renameTo(live)) { done(p, false, "مش قادر أحط الموديل الجديد في مكانه"); return; }
+        model = findModel(live, 0);
+        if (model == null) { done(p, false, "الموديل الجديد مش مقروء بعد ما اتحط"); return; }
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_DIR, model.getAbsolutePath()).commit();
         log(c, "الموديل جاهز في " + model.getAbsolutePath());
         progress(p, "فك", 100, "خلصنا");
         done(p, true, "الحزمة جاهزة");
+    }
+
+    /** Deletes a folder and everything under it. Used only for a half-unpacked tree that never became the model. */
+    private static void deleteTree(File f) {
+        if (f == null || !f.exists()) return;
+        File[] kids = f.listFiles();
+        if (kids != null) for (int i = 0; i < kids.length; i++) deleteTree(kids[i]);
+        f.delete();
     }
 
     /** The exception's own words, when it has any, for the trail. Never a secret on this path. */
