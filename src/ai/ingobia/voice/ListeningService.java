@@ -572,6 +572,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private Ack ack;
 
     public void onResults(List<String> candidates) {
+        // what the app asks inside this turn decides whether the attempt stays open or closes as the app's own
+        // decision: a question left for him keeps it open, and anything else closes it with what really happened
+        final int questionsAtStart = Speak.questionsAsked();
         if (!running) return;
         if (candidates == null || candidates.isEmpty()) {
             scheduleRetry(400);
@@ -1018,6 +1021,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Notice.result(line);
                     Speak.say(this, line);
                     busy = false;
+                    // the app is ending this turn itself: the attempt closes with what really happened, and an
+                    // attempt it left as a question stays open for him to answer
+                    Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
                     scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
@@ -1031,6 +1037,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Notice.result(Understanding.ASK);
                     Speak.say(this, Understanding.ASK);
                     busy = false;
+                    // the app is ending this turn itself: the attempt closes with what really happened, and an
+                    // attempt it left as a question stays open for him to answer
+                    Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
                     scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
@@ -1071,6 +1080,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Trail.add(ListeningService.this, "كود: مش أمر");
                     SafeLog.add("CODE", "GUARD", "0ACTIONS");
                     busy = false;
+                    // the app is ending this turn itself: the attempt closes with what really happened, and an
+                    // attempt it left as a question stays open for him to answer
+                    Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
                     scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
@@ -1084,12 +1096,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Trail.add(ListeningService.this, "فلوس: مرفوض");
                     SafeLog.add("MONEY", "GUARD", "0ACTIONS");
                     busy = false;
+                    // the app is ending this turn itself: the attempt closes with what really happened, and an
+                    // attempt it left as a question stays open for him to answer
+                    Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
                     scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
                 if (ScreenText.asks(heardText)) {
                     readScreenAndConfirm();
                     busy = false;
+                    // the app is ending this turn itself: the attempt closes with what really happened, and an
+                    // attempt it left as a question stays open for him to answer
+                    Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
                     scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
@@ -1109,6 +1127,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Speak.say(ListeningService.this, told);
                     Trail.add(ListeningService.this, "المصاريف: " + told);
                     busy = false;
+                    // the app is ending this turn itself: the attempt closes with what really happened, and an
+                    // attempt it left as a question stays open for him to answer
+                    Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
                     scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
@@ -1128,6 +1149,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Trail.add(ListeningService.this, "حركات: " + money.lines.size() + " سطر مستني تأكيده");
                     SafeLog.add("RECORDS", "CONFIRM", money.lines.size() + "LINES");
                     busy = false;
+                    // the app is ending this turn itself: the attempt closes with what really happened, and an
+                    // attempt it left as a question stays open for him to answer
+                    Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
                     scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
@@ -1185,6 +1209,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Notice.result(Split.ONE_AT_A_TIME);
                     Speak.say(this, Split.ONE_AT_A_TIME);
                     busy = false;
+                    // the app is ending this turn itself: the attempt closes with what really happened, and an
+                    // attempt it left as a question stays open for him to answer
+                    Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
                     scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
@@ -1212,6 +1239,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     Speak.say(this, told);
                     Trail.add(this, "المساعد: " + told);
                     busy = false;
+                    // the app is ending this turn itself: the attempt closes with what really happened, and an
+                    // attempt it left as a question stays open for him to answer
+                    Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
                     scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
@@ -1226,6 +1256,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 Speak.say(this, confirmSaid);
                 Trail.add(this, "المساعد محتاج تأكيد: " + answer.confirm);
                 busy = false;
+                    // the app is ending this turn itself: the attempt closes with what really happened, and an
+                    // attempt it left as a question stays open for him to answer
+                    Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
                 scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                 return;
             }
@@ -1262,6 +1295,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             if (ack != null) ack.stop();
             Route.record(Route.LOCAL, 0, false);
             setNote(Route.line(Route.LOCAL, ""));
+                    // the app is ending this turn itself: the attempt closes with what really happened, and an
+                    // attempt it left as a question stays open for him to answer
+                    Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
             if (PlanRun.fromParts(this, said, reader())) { busy = false; scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt())); return; }
             // two requests in one breath that could not be split: the whole thing is refused rather than
             // running the half we happened to understand
@@ -1272,6 +1308,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 Notice.result(Split.ONE_AT_A_TIME);
                 Speak.say(this, Split.ONE_AT_A_TIME);
                 busy = false;
+                    // the app is ending this turn itself: the attempt closes with what really happened, and an
+                    // attempt it left as a question stays open for him to answer
+                    Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
                 scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                 return;
             }

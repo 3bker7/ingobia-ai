@@ -89,8 +89,12 @@ public final class Speak {
 
     /** When the app last spoke: a retry that would otherwise hear its own voice waits for this to clear. */
     private static volatile long lastSaidAt = 0L;
+    private static volatile int questions = 0;
 
     public static long lastSaidAt() { return lastSaidAt; }
+
+    /** How many questions the app has asked out loud, so a turn can tell whether it left him a question. */
+    public static int questionsAsked() { return questions; }
 
     public static void say(Context c, String rawText) {
         // «يتكلم بصوت» in «إعدادات AI»: when it is off the app says nothing aloud, and the words stay on screen
@@ -100,7 +104,7 @@ public final class Speak {
         // a question spoken is a turn he has to answer: the attempt counter takes it here, because this is the one
         // place every question leaves the app through (Muse's session measure, 16 December)
         String trimmed = rawText.trim();
-        if (trimmed.endsWith("؟") || trimmed.endsWith("?")) Attempts.asked(lastSaidAt);
+        if (trimmed.endsWith("؟") || trimmed.endsWith("?")) { questions++; Attempts.asked(lastSaidAt); }
         String text = Say.safe(rawText);
         init(c);
         if (broken) { SpeechGate.endSpeaking(1200); return; }

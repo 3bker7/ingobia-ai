@@ -32,6 +32,9 @@ public final class Attempts {
     // «بدأ» مش «نجح»: الأمر اللي بدأ وفشل أو اتلغى أو التطبيق مافتحش بيتسجل «بدأ ومكملش»، مش نجاح
     private static int firstTime, secondTime, later, gaveUp, tiring;
     private static int startedCount, successCount, startedNotFinished, unproven;
+    // requests the app itself ended before doing anything: it asked, it refused, or it found nothing. Counting
+    // them as «ساب» blamed him for the app's own decision (16 December).
+    private static int turnedDown;
 
     /** Where the counters live between runs: the phone's own file, or nothing in a test. */
     public interface Saver {
@@ -53,22 +56,23 @@ public final class Attempts {
 
     /** One line, numbers only, so a broken file can never be read as something else. */
     public static synchronized String dump() {
-        return "attempts1|" + firstTime + "|" + secondTime + "|" + later + "|" + gaveUp + "|" + tiring
-                + "|" + startedCount + "|" + successCount + "|" + startedNotFinished + "|" + unproven;
+        return "attempts2|" + firstTime + "|" + secondTime + "|" + later + "|" + gaveUp + "|" + tiring
+                + "|" + startedCount + "|" + successCount + "|" + startedNotFinished + "|" + unproven
+                + "|" + turnedDown;
     }
 
     /** Reads a line written by {@link #dump()}; anything else is ignored and changes nothing. */
     public static synchronized void load(String line) {
         if (line == null) return;
         String[] p = line.trim().split("\\|");
-        if (p.length != 10 || !"attempts1".equals(p[0])) return;
-        int[] v = new int[9];
-        for (int i = 0; i < 9; i++) {
+        if (p.length != 11 || !"attempts2".equals(p[0])) return;
+        int[] v = new int[10];
+        for (int i = 0; i < 10; i++) {
             try { v[i] = Integer.parseInt(p[i + 1]); } catch (Exception e) { return; }
             if (v[i] < 0) return;
         }
         firstTime = v[0]; secondTime = v[1]; later = v[2]; gaveUp = v[3]; tiring = v[4];
-        startedCount = v[5]; successCount = v[6]; startedNotFinished = v[7]; unproven = v[8];
+        startedCount = v[5]; successCount = v[6]; startedNotFinished = v[7]; unproven = v[8]; turnedDown = v[9];
     }
 
     private static void persist() {
@@ -131,6 +135,23 @@ public final class Attempts {
     /** أمر بدأ وخلص من غير دليل إنه نجح: بيتسجل «بدأ ومكملش». */
     public static synchronized void notFinished(long now) { finished(now, false); }
 
+    /**
+     * نهاية الدور من ناحية التطبيق: يا إما سأله سؤال ولسه مستني (يفضل مفتوح، والمؤقت بيقفله «ساب» لو ماردش)،
+     * يا إما خلّص الدور من غير ما يبدأ حاجة — وده بيتحسب «وقف عند التطبيق» مش «ساب».
+     */
+    public static synchronized void ended(long now, boolean asked) {
+        if (open == null) return;
+        if (asked) {
+            open.lastAt = now;
+            persist();
+            return;
+        }
+        if (open.started) startedNotFinished++;
+        else turnedDown++;
+        open = null;
+        persist();
+    }
+
     /** عدّى وقت من غير رد على السؤال: الطلب خلص بالسكوت. */
     public static synchronized void check(long now) {
         if (open != null && now - open.lastAt >= TTL_MS) {
@@ -149,7 +170,7 @@ public final class Attempts {
      * عدّى ٩٠ ثانية على سؤال من غير رد (قاعدتنا إحنا)، ومش بتتجمع مع رقم التخلي بتاع البوت (١٠ دقايق).
      */
     public static synchronized String report() {
-        int all = successCount + startedNotFinished + unproven + gaveUp;
+        int all = successCount + startedNotFinished + unproven + gaveUp + turnedDown;
         if (all == 0 && startedCount == 0) return "لسه مفيش طلبات";
         // commands that started and never closed: the counter says what it knows and not more
         if (all == 0) return "بدأت " + arabic(startedCount) + " طلب ولسه مفيش نتيجة متأكدة "
@@ -161,6 +182,7 @@ public final class Attempts {
         b.append(" · فشلت بعد ما بدأت ").append(pct(startedNotFinished, all));
         b.append(" · بدأت من غير دليل ").append(pct(unproven, all));
         b.append(" · ساب السؤال (٩٠ ثانية من غير رد) ").append(pct(gaveUp, all));
+        b.append(" · وقف عند التطبيق قبل ما يبدأ ").append(pct(turnedDown, all));
         b.append(" (من ").append(arabic(all)).append(" طلب)");
         // وأمانة: لو مفيش ولا نجاح متأكد، الرقم بيقول كده بدل ما يقول صفر نجاح كأنه حكم على التطبيق
         if (successCount == 0 && startedCount > 0) b.append(" — لسه مفيش دليل نجاح متوصل، فالأرقام دي بدايات مش نتايج");
@@ -191,10 +213,11 @@ public final class Attempts {
     public static synchronized void reset() {
         open = null;
         firstTime = 0; secondTime = 0; later = 0; gaveUp = 0; tiring = 0;
-        startedCount = 0; successCount = 0; startedNotFinished = 0; unproven = 0;
+        startedCount = 0; successCount = 0; startedNotFinished = 0; unproven = 0; turnedDown = 0;
         persist();
     }
 
     public static synchronized int gaveUpCount() { return gaveUp; }
+    public static synchronized int turnedDownCount() { return turnedDown; }
     public static synchronized int tiringCount() { return tiring; }
 }
