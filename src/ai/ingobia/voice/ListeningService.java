@@ -1192,50 +1192,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             runCommand(local);
             return;
         }
-        String path = Route.pick(cloudOn(), KeyRing.key(this).length() > 0, Net.online(this));
-        if (Route.CLOUD.equals(path)) {
-            if (ack != null) ack.stop();
-            setNote("بيسأل الموديل…");
-            busy = true;
-            final long t0 = System.currentTimeMillis();
-            final java.util.concurrent.atomic.AtomicBoolean settled = new java.util.concurrent.atomic.AtomicBoolean(false);
-            final Handler timer = new Handler(Looper.getMainLooper());
-            final Runnable fallbackRun = new Runnable() {
-                public void run() {
-                    if (!settled.compareAndSet(false, true)) return;
-                    int ms = (int) (System.currentTimeMillis() - t0);
-                    Route.record(Route.LOCAL, ms, true);
-                    busy = false;
-                    if (local != null) { setNote(Route.fellBack(ms)); runCommand(local); }
-                    else tryRoute(said, Route.fellBack(ms) + " · مفهمتش: " + heard);
-                }
-            };
-            timer.postDelayed(fallbackRun, Route.CLOUD_TIMEOUT_MS);
-            BrainRun.ask(this, said, new BrainRun.Report() {
-                public void onStep(String line) { if (!settled.get()) setNote(line); }
-                public void onDone(String message) {
-                    if (!settled.compareAndSet(false, true)) return;
-                    timer.removeCallbacks(fallbackRun);
-                    int ms = (int) (System.currentTimeMillis() - t0);
-                    Route.record(Route.CLOUD, ms, false);
-                    setNote(Route.line(Route.CLOUD, providerName()) + " · " + message);
-                    busy = false;
-                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
-                }
-            }, new BrainRun.Fallback() {
-                public void run(String why) {
-                    if (!settled.compareAndSet(false, true)) return;
-                    timer.removeCallbacks(fallbackRun);
-                    int ms = (int) (System.currentTimeMillis() - t0);
-                    Route.record(Route.LOCAL, ms, true);
-                    busy = false;
-                    String line = whyLine(why);
-                    if (local != null) { setNote(line); runCommand(local); }
-                    else tryRoute(said, line + " · مفهمتش: " + heard);
-                }
-            });
-            return;
-        }
+        // no cloud model, at all: his sentence is understood by the app's own brain or it is not understood, and
+        // then the app asks. The cloud path (BrainRun -> Cloud.chat) was removed on 16 December by his decision:
+        // no off-the-shelf model in anything we build.
         // no cloud: the local answer is the answer, whether it understood or not
         Route.record(Route.LOCAL, 0, false);
         if (local == null) { tryRoute(said, Route.line(Route.LOCAL, "") + " · مفهمتش: " + heard); return; }

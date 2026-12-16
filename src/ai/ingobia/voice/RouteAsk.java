@@ -44,46 +44,10 @@ public final class RouteAsk {
                     String prompt = RoutePrompt.build(said, goal, pkg, now);
                     SafeLog.add("ROUTE", "ASK", key);
                     Trail.add(c, "بسأل الموديل يخطط الشاشة: " + key);
-                    String model = c.getSharedPreferences("ingobia", Context.MODE_PRIVATE)
-                            .getString("cloud_model", "");
-                    String providerId = c.getSharedPreferences("ingobia", Context.MODE_PRIVATE)
-                            .getString("cloud_provider", "groq");
-                    String base = c.getSharedPreferences("ingobia", Context.MODE_PRIVATE)
-                            .getString("cloud_base", "");
-                    String apiKey = KeyRing.key(c);
-                    if (model.length() == 0 || !Providers.canCall(apiKey)) {
-                        refuse(c, back, model.length() == 0
-                                ? "مفيش موديل متظبط — هفتحلك الإعدادات تظبطه"
-                                : "مفيش مفتاح — الخطة السحابية محتاجة مفتاح، هفتحلك الإعدادات تزقه", "NO_KEY");
-                        return;
-                    }
-                    Cloud.Result r = Cloud.chat(c, Providers.resolve(providerId, base), model, apiKey, prompt);
-                    if (!r.ok) {
-                        // a refused key and a broken provider are two different problems and he is told which
-                        String fail = r.rejected() ? "BAD_KEY" : "PROVIDER";
-                        note(pkg, now, fail);
-                        refuse(c, back, r.rejected()
-                                ? "المزوّد رفض المفتاح — المفتاح نفسه مش النت"
-                                : "المزوّد مردّش: " + r.text, fail);
-                        return;
-                    }
-                    plan = RoutePlan.parse(r.text);
-                    if (plan == null) {
-                        note(pkg, now, "MALFORMED");
-                        refuse(c, back, "الخطة اللي رجعت مش مظبوطة — مش هنفذ حاجة", "MALFORMED");
-                        return;
-                    }
-                    RouteGate.Verdict v = RouteGate.check(plan, pkg, now);
-                    if (!v.ok) {
-                        note(pkg, now, v.why);
-                        refuse(c, back, v.said, v.why);
-                        return;
-                    }
-                    // one line per cloud plan: what was asked, what came back, what the phone accepted
-                    SafeLog.add("ROUTE", "OK", key + " " + plan.steps.size() + "S");
-                    Trail.add(c, "خطة من السحابة: " + plan.steps.size() + " خطوة، وعدت الفحص");
-                    plan.skelDigest = key;
-                    if (back != null) back.planned(plan);
+                    // there is no cloud model any more: a screen plan that the app cannot read itself is refused
+                    // in his words instead of being asked of somebody else's model (16 December)
+                    refuse(c, back, "الشاشة دي محتاجة خطة، والتطبيق مابيعرفهاش لوحده — هسيبها ومش هخمن", "NO_MODEL");
+                    return;
                 } catch (Throwable e) {
                     note(pkg, now, "THREW");
                     refuse(c, back, "حصلت مشكلة وأنا بخطط — مش هنفذ حاجة", "THREW");

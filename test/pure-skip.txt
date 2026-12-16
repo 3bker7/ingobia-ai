@@ -7,7 +7,6 @@ src/ai/ingobia/voice/AppIndex.java Android only: needs android.content.Context
 src/ai/ingobia/voice/Apps.java Android only: needs android.content.Context
 src/ai/ingobia/voice/AssistRun.java Android only: needs android.app.Activity
 src/ai/ingobia/voice/BootReceiver.java Android only: needs android.content.BroadcastReceiver
-src/ai/ingobia/voice/BrainRun.java Android only: needs android.content.Context
 src/ai/ingobia/voice/Browser.java Android only: needs android.accessibilityservice.AccessibilityService
 src/ai/ingobia/voice/CalendarWrite.java Android only: needs android.content.ContentValues
 src/ai/ingobia/voice/CallerAnnouncer.java Android only: needs android.content.BroadcastReceiver
@@ -16,7 +15,6 @@ src/ai/ingobia/voice/ChooseApp.java Android only: needs android.app.Activity
 src/ai/ingobia/voice/ChooseContact.java Android only: needs android.app.Activity
 src/ai/ingobia/voice/ChooseNext.java Android only: needs android.app.Activity
 src/ai/ingobia/voice/ChooseTap.java Android only: needs android.app.Activity
-src/ai/ingobia/voice/Cloud.java Android only: needs android.content.Context
 src/ai/ingobia/voice/ConfirmAssist.java Android only: needs android.app.Activity
 src/ai/ingobia/voice/ConfirmCall.java Android only: needs android.Manifest
 src/ai/ingobia/voice/ConfirmPlan.java Android only: needs android.app.Activity
