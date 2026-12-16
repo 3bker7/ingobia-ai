@@ -48,6 +48,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     static final long NAMES_TTL = 60 * 1000L;
 
     /** Hands a sentence to the one command path after a delay, the same way a confirmed one is handed over. */
+
     /** Reads the screen he is on and says the names, exactly as they are, before anything is kept. */
     private void mapTheScreen() {
         WhatsAppStatusService svc = WhatsAppStatusService.instance();
@@ -785,6 +786,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             } catch (Throwable ignored) { }
             if (!onScreen) teach.ask(inside.app, want);
             String said2 = path + " — " + Sources.line(onScreen, false, online, false);
+            if (!onScreen && online && Route.lookupAllowed(lookupOn())) {
+                // the network is the last thing tried, on a thread of its own so the app never waits on it, and
+                // only an answer that names the app, names the place and says what to press is used (Find)
+                findInBackground(inside.app, want);
+            }
             Trail.add(this, "جوه التطبيق: " + said2);
             SafeLog.add("INSIDE", inside.section);
             setNote(said2);
@@ -2095,4 +2101,35 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             if (nm != null) nm.notify(NOTE_ID, notification(line));
         } catch (Throwable ignored) { }
     }
+    /**
+     * The last source: a search on the network, off the main thread, used only when the answer is certain. What it
+     * finds is kept in the one memory, so the next time it does not have to look at all.
+     */
+    private void findInBackground(final String app, final String place) {
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                try {
+                    Search.Result r = Search.lookup(ListeningService.this, Find.query(app, place));
+                    String answer = r == null ? "" : r.said;
+                    boolean certain = Find.certain(answer, app, place);
+                    SafeLog.add("FIND", certain ? "CERTAIN" : "UNSURE");
+                    String line = Sources.line(false, false, true, certain);
+                    if (certain) {
+                        try {
+                            Memory m = Maps.memory(ListeningService.this);
+                            m.correct("screen", Find.key(app, place), answer, System.currentTimeMillis());
+                            Maps.writeMemory(ListeningService.this, m);
+                        } catch (Throwable ignored) { }
+                    }
+                    setNote(line);
+                    Speak.say(ListeningService.this, line);
+                } catch (Throwable t2) {
+                    SafeLog.add("FIND", "FAILED");
+                }
+            }
+        });
+        t.setDaemon(true);
+        t.start();
+    }
+
 }
