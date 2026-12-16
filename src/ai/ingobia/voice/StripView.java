@@ -122,7 +122,9 @@ public class StripView extends FrameLayout {
     public void restore() {
         int screenH = getResources().getDisplayMetrics().heightPixels;
         int saved = prefs().getInt(Strip.KEY_Y, -1);
-        place(saved < 0 ? screenH - dp(230) - stripH - dp(28) : saved);
+        // the first-run place leaves room for the message field and the system bar under it: with 28dp of
+        // clearance the strip sat on top of them (review of 16 December, item 7)
+        place(saved < 0 ? screenH - dp(230) - stripH - dp(120) : saved);
     }
 
     private SharedPreferences prefs() {

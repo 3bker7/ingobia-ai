@@ -241,7 +241,9 @@ public final class SafetyGate {
         if (n.inForm) return "IN_FORM";
         if (n.inConfirm) return "IN_CONFIRMATION";
         if (n.destructiveContext) return "DESTRUCTIVE_CONTEXT";
-        int risk = needNav ? risk(n) : riskConfirmed(n);
+        // the package in front is what makes a link in a browser page a navigation rather than an unknown press;
+        // calling risk(n) without it left that rule unreachable (review of 16 December, item 9)
+        int risk = needNav ? risk(n, foregroundPkg) : riskConfirmed(n);
         if (risk >= R2) return risk == R3 ? "RISK_R3" : "RISK_R2";
         if (needNav && n.navScore < NAV_MIN) return "LOW_NAV_SCORE";
         return "";

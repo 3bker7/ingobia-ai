@@ -170,6 +170,15 @@ public class SafetyTest {
         ok("an observed route is the one that needs the confirmation", RouteState.needsConfirmation(RouteState.OBSERVED));
         ok("a confirmed route needs it too", RouteState.needsConfirmation(RouteState.CONFIRMED));
 
+        // the package in front reaches the risk rule: a link in a browser is a navigation, and the rule that says
+        // so was unreachable while refuse() called risk(n) with no package (review of 16 December, item 9)
+        String gate = "";
+        try { gate = new String(java.nio.file.Files.readAllBytes(
+                java.nio.file.Paths.get("src/ai/ingobia/voice/SafetyGate.java")),
+                java.nio.charset.StandardCharsets.UTF_8); } catch (Throwable ignored) { }
+        ok("the gate hands the app in front to the risk rule", gate.indexOf("risk(n, foregroundPkg)") > 0);
+        ok("and it no longer calls the package-blind one on that path", gate.indexOf("needNav ? risk(n) :") < 0);
+
         System.out.println("SafetyTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
