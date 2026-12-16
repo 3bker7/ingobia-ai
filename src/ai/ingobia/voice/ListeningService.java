@@ -1639,8 +1639,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                                 installedVersion(ListeningService.this, pkg), said, System.currentTimeMillis());
                         // the screen has to still be the screen the flow was learned on: a route learned on a
                         // screen that has since changed would press whatever now sits in that place
-                        if (mine.ok() && !RouteKey.sameScreen(mine.screen,
-                                WhatsAppStatusService.screenFingerprint()) && !mine.screen.isEmpty()) {
+                        // a flow with no fingerprint cannot say which screen it belongs to, so it is treated as
+                        // having moved rather than skipping the check (review of 16 December: the empty case used
+                        // to pass the whole guard and press its coordinates on whatever was in front)
+                        if (mine.ok() && (mine.screen.isEmpty() || !RouteKey.sameScreen(mine.screen,
+                                WhatsAppStatusService.screenFingerprint()))) {
                             String moved = "الشاشة اتغيرت عن اللي اتعلمت عليها المسار ده — مش هدوس في مكانها، خليه يتعلمه من جديد";
                             setNote(moved);
                             Notice.failed(moved);

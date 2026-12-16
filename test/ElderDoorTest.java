@@ -42,7 +42,9 @@ public class ElderDoorTest {
         int dt = manifest.indexOf("android:name=\".ElderDoor\"");
         String doorBlock = dt < 0 ? "" : manifest.substring(dt, Math.min(manifest.length(), dt + 300));
         t(dt > 0, "the door is in the manifest");
-        t(doorBlock.contains("android:exported=\"true\""), "the door is the way in from the icon");
+        // 16 December: the door is not open to other apps any more; the icon goes to Home, and the elder
+        // screen is reached from inside the app
+        t(doorBlock.contains("android:exported=\"false\""), "the door is closed to other apps");
         t(doorBlock.contains("Theme.NoDisplay"), "the door draws nothing of its own");
         t(door.contains("ElderActivity.intent(this)"), "the door opens the elder screen");
         t(!door.contains("getStringExtra") && !door.contains("getIntent()") && !door.contains("getData()"),

@@ -8,6 +8,11 @@ public class ComposeTest {
 
     static int pass = 0, fail = 0;
 
+    static String read(String p) {
+        try { return new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(p)),
+                java.nio.charset.StandardCharsets.UTF_8); } catch (Throwable t) { return ""; }
+    }
+
     static void ok(String what, boolean b) {
         if (b) { pass++; return; }
         fail++;
@@ -35,7 +40,12 @@ public class ComposeTest {
         ok("one clean run is a lead, not a route", !s.usable(now + 1000));
         s = c.record(open, true, false, false, now, "نشر حالة");
         ok("and it is usable after two clean runs", s != null && s.usable(now + 1000));
-        final Compose.Skill forUpdate = s;
+        // a flow that carries the screen it was learned on, so the update question is about the version alone.
+        // Its own Compose, because recording again here would raise this one's count and change what follows.
+        Compose upd = new Compose();
+        java.util.List<String> learnedOn = java.util.Arrays.asList("واتساب", "زر الإرسال");
+        upd.record(open, true, false, false, now, "نشر حالة", 77, learnedOn);
+        final Compose.Skill forUpdate = upd.record(open, true, false, false, now, "نشر حالة", 77, learnedOn);
 
         // improving with use: the same sequence working again raises its count
         c.record(open, true, false, false, now + 5000, "نشر حالة");
@@ -71,6 +81,12 @@ public class ComposeTest {
         // the screen guard is RouteKey's and is covered where it lives; here the point is only that the version
         // is no longer the thing that decides. A flow recorded without a screen fingerprint has nothing to compare,
         // which is why the two checks above are the ones that matter.
+
+        // a flow with no screen fingerprint is refused where the press happens, because only there is the screen
+        // in front known (16 December). That guard is in ListeningService and is checked by name here.
+        String svc = read("src/ai/ingobia/voice/ListeningService.java");
+        ok("a flow with no fingerprint is treated as moved, not as passing",
+                svc.indexOf("mine.screen.isEmpty() || !RouteKey.sameScreen") > 0);
 
         System.out.println("ComposeTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

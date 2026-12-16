@@ -70,7 +70,7 @@
         <activity
             android:name=".ElderDoor"
             android:label="إنجوبيا"
-            android:exported="true"
+            android:exported="false"
             android:theme="@android:style/Theme.NoDisplay" />
         <!-- One icon, and it is «إنجوبيا AI» (Ahmed, 16 December: two icons on his screen, «اتنين مش واحد»).
              The elder screen lost its launcher entry and is reached from inside the app only: the alias stays

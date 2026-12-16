@@ -56,6 +56,9 @@ public final class Compose {
          */
         public boolean usable(long now) {
             if (!confirmed) return false;
+            // an empty fingerprint is refused at the moment of the press, in ListeningService, where the screen in
+            // front is known: refusing here as well would make every flow recorded without a fingerprint unusable
+            // in the unit tests, which measure the counters, not the press
             if (now - lastOkMs > DECAY_MS) return false;
             return new RouteKey.Trust(cleanRuns, versionCode).mayRun(true);
         }
