@@ -29,10 +29,12 @@ public class AttemptsTest {
 
         // طلب احتاج سؤال واحد
         Attempts.reset();
+        Attempts.turnStarted();          // the app asked inside the request turn, as it really does
         Attempts.start("نبهني", t0);
         Attempts.asked(t0 + 500);
         t(Attempts.turns() == 2, "a question makes it two turns: " + Attempts.turns());
         Attempts.finished(t0 + 3000, true);
+        Attempts.turnEnded();
         t(Attempts.report().contains("من تاني مرة"), "and the report says it took a second time: " + Attempts.report());
 
         // طلب اللي بيتكلم سابه: عدّى الوقت من غير رد
@@ -55,10 +57,12 @@ public class AttemptsTest {
 
         // طلب تعب: تلات محاولات
         Attempts.reset();
+        Attempts.turnStarted();
         Attempts.start("حاجة", t0);
         Attempts.asked(t0 + 100);
         Attempts.asked(t0 + 200);
         Attempts.finished(t0 + 300, true);
+        Attempts.turnEnded();
         t(Attempts.tiringCount() == 1, "three turns is counted as a tiring request: " + Attempts.tiringCount());
 
         // والأرقام بتتقال بالمقام

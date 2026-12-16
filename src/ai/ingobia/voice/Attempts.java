@@ -28,6 +28,10 @@ public final class Attempts {
 
     private static Open open = null;
 
+    // whether a request turn is running right now: a question asked inside it is about that request. A question
+    // the app says at any other time (a notice, another screen talking) is not his attempt at anything.
+    private static int turnsRunning = 0;
+
     // العدادات: كلها تبدأ من صفر مع كل تشغيل، ومفيش أرقام بتتخزن على التليفون.
     // «بدأ» مش «نجح»: الأمر اللي بدأ وفشل أو اتلغى أو التطبيق مافتحش بيتسجل «بدأ ومكملش»، مش نجاح
     private static int firstTime, secondTime, later, gaveUp, tiring;
@@ -96,9 +100,26 @@ public final class Attempts {
         persist();
     }
 
+    /** A request turn starts: from here until {@link #turnEnded} the app's questions are about this request. */
+    public static synchronized void turnStarted() {
+        turnsRunning++;
+    }
+
+    public static synchronized void turnEnded() {
+        if (turnsRunning > 0) turnsRunning--;
+    }
+
+    /** True only inside a request turn. */
+    public static synchronized boolean inTurn() {
+        return turnsRunning > 0;
+    }
+
     /** التطبيق سأل عن حاجة ناقصة: المحاولة زادت، والساعة بقت من دلوقتي. */
     public static synchronized void asked(long now) {
         if (open == null) return;
+        // a question outside the request turn is not part of this attempt: it is the app talking about something
+        // else, and counting it would say he needed a second try for something he never asked twice
+        if (turnsRunning == 0) return;
         open.turns++;
         open.lastAt = now;
         persist();
@@ -212,6 +233,7 @@ public final class Attempts {
 
     public static synchronized void reset() {
         open = null;
+        turnsRunning = 0;
         firstTime = 0; secondTime = 0; later = 0; gaveUp = 0; tiring = 0;
         startedCount = 0; successCount = 0; startedNotFinished = 0; unproven = 0; turnedDown = 0;
         persist();

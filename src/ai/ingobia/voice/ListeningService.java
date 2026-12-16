@@ -575,6 +575,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // what the app asks inside this turn decides whether the attempt stays open or closes as the app's own
         // decision: a question left for him keeps it open, and anything else closes it with what really happened
         final int questionsAtStart = Speak.questionsAsked();
+        // the turn is the unit: a question asked inside it belongs to his request, one asked outside does not
+        Attempts.turnStarted();
+        try {
         if (!running) return;
         if (candidates == null || candidates.isEmpty()) {
             scheduleRetry(400);
@@ -1325,6 +1328,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (local == null) { tryRoute(said, Route.line(Route.LOCAL, "") + " · مفهمتش: " + heard); return; }
         setNote(Route.line(Route.LOCAL, ""));
         runCommand(local);
+        } finally {
+            // the turn is over: a question asked after this is not part of his request
+            Attempts.turnEnded();
+        }
     }
 
     /**
