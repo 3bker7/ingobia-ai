@@ -306,6 +306,14 @@ public final class CommandParser {
         }
         String name = n.rawSlice(c.raw, ts.get(i).s, ts.get(ts.size() - 1).e).trim();
         name = name.replaceAll("\\s+(برنامج|التطبيق|تطبيق|ابليكيشن)$", "").trim();
+        // «شغل المؤقت ساعتين» sets a timer, it does not open an app called «مؤقت»: a length in the sentence is the
+        // difference, and without it the assistant asks for the length (Muse's timer family, 16 December)
+        String normName = NameSlot.norm(c.raw);
+        if ((normName.indexOf("مؤقت") >= 0 || normName.indexOf("موقت") >= 0) && Clock.duration(c.raw) > 0) {
+            c.type = Command.UNKNOWN;
+            c.target = "";
+            return;
+        }
         c.type = Command.OPEN_APP;
         // «شغل النور» is the torch, not an app called النور: the same shape as «يوتيوب» alone, from the other side.
         // The capability is what the executor acts on, and it is what the intent path would have said anyway.

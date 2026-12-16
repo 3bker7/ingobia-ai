@@ -78,6 +78,11 @@ public class VerbFormsTest {
         // a sum the calculator cannot do is a question, not an answer
         t(!"CALC".equals(act("احسب 25 في")), "«احسب 25 في» does not count as answered: " + act("احسب 25 في"));
         t(!"CALC".equals(act("كام 100 على صفر")), "and neither does «كام 100 على صفر»: " + act("كام 100 على صفر"));
+        // «شغل المؤقت ساعتين» sets a timer, it does not open an app called «مؤقت» (Muse's timer family, 16 December)
+        t("TIMER".equals(act("شغل المؤقت ساعتين")), "«شغل المؤقت ساعتين» is a timer: " + act("شغل المؤقت ساعتين"));
+        // without a length «شغل المؤقت» is a request to open the clock app, and that is a different sentence
+        t("OPEN".equals(act("شغل المؤقت")) || "ASK".equals(act("شغل المؤقت")),
+                "«شغل المؤقت» with no length is not a timer: " + act("شغل المؤقت"));
         System.out.println(bad == 0 ? "VERBFORMS: PASS" : "VERBFORMS: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }

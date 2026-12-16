@@ -147,6 +147,10 @@ public final class IntentRoute {
             return c;
         }
         if ("OPEN".equals(intent)) {
+            // «شغل المؤقت ساعتين» is a timer to set, not an app called «مؤقت» to open: a length in the sentence is
+            // the difference, and the assistant asks when the length is missing (Muse's timer family, 16 December)
+            String norm = NameSlot.norm(said);
+            if ((norm.indexOf("مؤقت") >= 0 || norm.indexOf("موقت") >= 0) && Clock.duration(said) > 0) return null;
             String cap = Utilities.capability(said);
             if (cap.length() > 0) { c.type = Command.OPEN_APP; c.target = cap; return c; }
             // «افتح برنامج» names no program: the question is the answer, not opening an app called «برنامج»
