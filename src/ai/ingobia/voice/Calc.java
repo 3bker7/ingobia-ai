@@ -39,6 +39,41 @@ public final class Calc {
         }
     }
 
+    /**
+     * A sentence that is only numbers and operators, so it is a calculation even with no verb in it: «٥٢ زايد ٣٨» and
+     * «٣ في ٧» and «٢٥٠٠ على ٥» were refused for having no verb while the answer was sitting right there. Money is
+     * never a sum: «فاتورة الكهربا ٣٠٠ في شهر ١٢» is a bill, not a multiplication.
+     */
+    public static boolean isSum(String said) {
+        if (said == null || said.length() == 0) return false;
+        // the cheap gate first: this runs on every sentence that reaches the frame, and the normalising pass below
+        // cost the basics 30 ms a sentence (OfflineTest, 16 December: 532 ms against a 500 ms ceiling)
+        // two digits at least, counted on the sentence as it is: most commands have none and stop here
+        int digits = 0;
+        for (int i = 0; i < said.length(); i++) {
+            char c = said.charAt(i);
+            if ((c >= '0' && c <= '9') || (c >= 0x0660 && c <= 0x0669)) digits++;
+        }
+        if (digits < 2) return false;
+        String[] quick = {"في ", "على ", "زايد", "ناقص", "زائد", "ضرب", "قسم", "+", "-", "×", "÷"};
+        boolean hasOp = false;
+        for (int i = 0; i < quick.length; i++) if (said.indexOf(quick[i]) >= 0) { hasOp = true; break; }
+        if (!hasOp) return false;
+        String s = Numbers.digits(said);
+        String[] money = {"جنيه", "جنية", "فاتوره", "فاتورة", "دفعت", "سعر", "بكام", "قرض", "قسط", "مرتب", "ايراد"};
+        for (int i = 0; i < money.length; i++) if (s.indexOf(money[i]) >= 0) return false;
+        int nums = 0;
+        String[] tok = s.trim().split("\\s+");
+        for (int i = 0; i < tok.length; i++) {
+            String t = tok[i].replaceAll("[^0-9.]", "");
+            if (t.length() > 0 && t.matches("[0-9.]+")) nums++;
+        }
+        if (nums < 2) return false;
+        String[] ops = {" في ", " على ", " زايد ", " ناقص ", " زائد ", "ضرب", "قسمه", "قسمة", "+", "-", "×", "÷"};
+        for (int i = 0; i < ops.length; i++) if (s.indexOf(ops[i]) >= 0) return true;
+        return false;
+    }
+
     /** The sentence to say: the number in Arabic digits, or that it did not understand. */
     public static String answer(String said) {
         BigDecimal v = value(said);
@@ -95,11 +130,16 @@ public final class Calc {
                 {" ناقص ", " - "}, {" ناقصه ", " - "}, {" سالب ", " - "}, {" طرح ", " - "},
                 {" في ", " * "}, {" ضرب ", " * "}, {" مضروب في ", " * "}, {" × ", " * "},
                 {" علي ", " / "}, {" تقسيم ", " / "}, {" مقسوم علي ", " / "}, {" ÷ ", " / "},
+                {" قسمه ", " / "}, {" قسمة ", " / "},
                 {" تربيع ", " ^ 2 "}, {" اس 2 ", " ^ 2 "}, {" ^ ", " ^ "},
                 {" جذر ", " sqrt "}, {" الجذر التربيعي ", " sqrt "}
         };
         for (int i = 0; i < ops.length; i++) s = s.replace(ops[i][0], ops[i][1]);
-        String[] drop = {" احسب ", " كام ", " يساوي ", " كم ", " الناتج ", " = ", " باين ", " ايه "};
+        // the verb he opens with is not part of the sum, and neither is the softening around it: «اضرب ١٢ في ١٢» and
+        // «عايز أعرف ١٥ في المية من ٤٠٠» were refused while the arithmetic was sitting in them (16 December)
+        String[] drop = {" احسب ", " كام ", " يساوي ", " كم ", " الناتج ", " = ", " باين ", " ايه ",
+                " اضرب ", " اقسم ", " اطرح ", " اجمع ", " احسبلي ", " احسبلى ", " قولي ", " قوللي ",
+                " عايز اعرف ", " عايز أعرف ", " تقريبا ", " تقريبًا ", " من فضلك ", " لو سمحت "};
         for (int i = 0; i < drop.length; i++) s = s.replace(drop[i], " ");
         return s.trim().replaceAll("\\s+", " ");
     }

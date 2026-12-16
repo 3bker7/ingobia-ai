@@ -54,6 +54,19 @@ public class VerbFormsTest {
         t("ALARM".equals(act("نبهني بعد 8 ساعات")), "and «نبهني بعد 8 ساعات»: " + act("نبهني بعد 8 ساعات"));
         String rem2 = act("نبهني بعد ساعة أدفع الكهربا");
         t("REMIND".equals(rem2), "«نبهني بعد ساعة أدفع الكهربا» stays a reminder: " + rem2);
+        // a sum with no verb in it is still a sum, and a bill is never one (Muse's calculator family, 16 December)
+        t("CALC".equals(act("52 زايد 38")), "«52 زايد 38» is a calculation: " + act("52 زايد 38"));
+        t("CALC".equals(act("3 في 7")), "and «3 في 7»: " + act("3 في 7"));
+        String bill = act("فاتورة الكهربا 300 في شهر 12");
+        t(!"CALC".equals(bill), "«فاتورة الكهربا 300 في شهر 12» is not a multiplication: " + bill);
+        t("CALC".equals(act("اضرب 12 في 12")), "«اضرب 12 في 12» is a calculation: " + act("اضرب 12 في 12"));
+        t("١٤٤".equals(ai.ingobia.voice.Calc.answer("اضرب 12 في 12")) || "144".equals(ai.ingobia.voice.Calc.answer("اضرب 12 في 12")),
+                "and the answer is 144: " + ai.ingobia.voice.Calc.answer("اضرب 12 في 12"));
+        t("٦٠".equals(ai.ingobia.voice.Calc.answer("عايز اعرف 15 في المية من 400"))
+                        || "60".equals(ai.ingobia.voice.Calc.answer("عايز اعرف 15 في المية من 400")),
+                "«15 في المية من 400» is 60: " + ai.ingobia.voice.Calc.answer("عايز اعرف 15 في المية من 400"));
+        t("١٢٥".equals(ai.ingobia.voice.Calc.answer("500 قسمة 4")) || "125".equals(ai.ingobia.voice.Calc.answer("500 قسمة 4")),
+                "and «500 قسمة 4» is 125: " + ai.ingobia.voice.Calc.answer("500 قسمة 4"));
         System.out.println(bad == 0 ? "VERBFORMS: PASS" : "VERBFORMS: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }

@@ -110,6 +110,8 @@ public final class Entry {
         // the five families' own verbs are read here, before the frame gate: «اضرب ١٢ في ١٢» is a calculation and
         // «اكتب ميعاد…» is an appointment, and neither is a frame verb (Muse's five families, 16 December)
         String plain = Cover.norm(said);
+        // numbers and operators with no verb at all are still a calculation (Muse's calculator family, 16 December)
+        if (Calc.isSum(said)) return "CALC";
         String[] calc = {"اضرب", "اقسم", "اطرح", "اجمع", "احسب", "احسبلي", "احسبلى"};
         for (int i = 0; i < calc.length; i++) {
             if (plain.startsWith(Cover.norm(calc[i]) + " ") && hasDigit(plain)) return "CALC";
