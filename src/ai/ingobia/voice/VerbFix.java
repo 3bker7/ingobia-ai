@@ -22,16 +22,45 @@ public final class VerbFix {
             {"فكرني منبه", "فكرني"}, {"احسب لي", "احسبلي"}
     };
 
+    /** Whether the table is applied. Off only in a measurement, so «before» and «after» are the same code. */
+    public static boolean enabled = true;
+
     private VerbFix() { }
+
+    /**
+     * الأفعال اللي التفريغ بيكرر أول حرفها («ككلم»، «ششغل»، «ااحسب»). مابيتلمسش أي كلمة تانية: لازم الباقي يكون فعل
+     * معروف من قايمة صغيرة، عشان كلمة زي «ممنوع» تفضل زي ما هي.
+     */
+    private static final String[] VERBS = {"كلم", "شغل", "احسب", "افتح", "ابعت", "بعت", "فكرني", "ذكرني",
+            "نبهني", "صحيني", "حط", "ضيف", "سجل", "اقرا", "نبه", "اقفل", "اطفي", "قول", "اتصل", "رن", "دور"};
 
     /** الجملة بعد ما الأفعال اللي التفريغ سمعها غلط بترجع لشكلها. اللي مش في الجدول مابيتلمسش. */
     public static String fix(String said) {
         if (said == null || said.length() == 0) return "";
+        if (!enabled) return said;
         String out = said;
         for (int i = 0; i < PAIRS.length; i++) {
             out = replace(out, PAIRS[i][0], PAIRS[i][1]);
         }
-        return out;
+        return undouble(out);
+    }
+
+    /** «ككلم» ← «كلم»: أول حرف مكرر على فعل معروف بس. */
+    static String undouble(String said) {
+        String[] t = said.trim().split("\\s+");
+        boolean changed = false;
+        for (int i = 0; i < t.length; i++) {
+            if (t[i].length() > 2 && t[i].charAt(0) == t[i].charAt(1)) {
+                String bare = t[i].substring(1);
+                for (int j = 0; j < VERBS.length; j++) {
+                    if (bare.equals(VERBS[j])) { t[i] = bare; changed = true; break; }
+                }
+            }
+        }
+        if (!changed) return said;
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < t.length; i++) { if (i > 0) b.append(' '); b.append(t[i]); }
+        return b.toString();
     }
 
     /** A whole-word replacement: «حتى» inside «حتى الآن» is the same word, but a substring of a longer word is not. */

@@ -32,6 +32,12 @@ public final class Clock {
         if (n.contains("بدري") || n.contains("بدرى") || n.contains("متأخر")) {
             return new Alarm(0, "بدري يعني الساعة كام؟");
         }
+        // «حط منبه الصبح» names no hour at all: eight is a guess, and the app asks instead of guessing. The parts
+        // that mean one hour to people (الفجر، قبل النوم) keep their hour (the alarm family, 16 December)
+        if (When.clockHour(n) < 0 && hasDayPart(n) && !n.contains("الفجر") && !n.contains("قبل النوم")
+                && !n.contains("قبل ما انام") && !n.contains(" بعد ")) {
+            return new Alarm(0, "الصبح يعني الساعة كام؟");
+        }
         // an hour with no part of the day is two different hours: «٤ ونص» is four in the morning or four in the
         // afternoon, and the app asks instead of picking one (the same family)
         if (When.clockHour(n) >= 0 && !hasDayPart(n) && !n.contains(" بعد ") && !n.contains(" بكره")

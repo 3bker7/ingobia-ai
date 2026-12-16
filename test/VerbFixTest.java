@@ -52,6 +52,24 @@ public class VerbFixTest {
             t(plain[i].equals(VerbFix.fix(plain[i])), "untouched: " + plain[i]);
         }
 
+        // the whole misheard corpus, as a gate: 37 sentences written the way the recogniser writes them
+        java.util.List<String> rows = java.nio.file.Files.readAllLines(
+                java.nio.file.Paths.get("data/corpus/misheard.tsv"), java.nio.charset.StandardCharsets.UTF_8);
+        int n = 0, wrong = 0;
+        StringBuilder missed = new StringBuilder();
+        for (int i = 0; i < rows.size(); i++) {
+            String line = rows.get(i);
+            if (line.startsWith("#") || line.trim().length() == 0) continue;
+            String[] f = line.split("\t");
+            if (f.length < 3) continue;
+            n++;
+            String said = f[1].trim(), want = f[2].trim();
+            String got = act(said);
+            boolean nothing = "NOTHING".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || got.length() == 0;
+            boolean ok = "ASK".equals(want) ? nothing : want.equals(got);
+            if (!ok) { wrong++; missed.append(" ").append(said).append(" -> ").append(got).append(" wanted ").append(want); }
+        }
+        t(wrong == 0, "every misheard sentence reaches its family or asks (" + n + " rows)" + missed);
         System.out.println(bad == 0 ? "VERBFIX: PASS" : "VERBFIX: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }

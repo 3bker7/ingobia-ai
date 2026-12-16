@@ -27,14 +27,21 @@ public class VerbFormsTest {
         t("CALL".equals(act("ترن على هدير")), "«ترن على هدير» is a call");
         t("CALL".equals(act("رن على هدير")), "and «رن على هدير» still is");
         t("CALL".equals(act("كلم هدير")), "and «كلم هدير» still is");
-        t("ALARM".equals(act("عايز أصحى السبت الصبح")), "«عايز أصحى السبت الصبح» is an alarm");
+        // the verb form is what this file is about; the hour is a separate decision, and since 16 December a day
+        // with no hour asks for it, so a question is the right answer here too
+        String sun = act("عايز أصحى السبت الصبح");
+        t("ALARM".equals(sun) || "ASK".equals(sun), "«عايز أصحى السبت الصبح» is an alarm, or asks for its hour: " + sun);
         // and the guard that makes it safe: a story about himself is not a request
         String story = act("أنا بصحى الصبح بدري");
         t(!"ALARM".equals(story), "«أنا بصحى الصبح بدري» does not set an alarm: " + story);
         String story2 = act("أنا بصحى الساعة ستة كل يوم");
         t(!"ALARM".equals(story2), "«أنا بصحى الساعة ستة كل يوم» does not set an alarm: " + story2);
-        t("ALARM".equals(act("صحيني السبت الصبح")), "and «صحيني السبت الصبح» still is");
-        t("ALARM".equals(act("صحيلي السبت الصبح")), "and «صحيلي السبت الصبح» still is");
+        String sat = act("صحيني السبت الصبح");
+        t("ALARM".equals(sat) || "ASK".equals(sat), "and «صحيني السبت الصبح» still is: " + sat);
+        String sat2 = act("صحيلي السبت الصبح");
+        t("ALARM".equals(sat2) || "ASK".equals(sat2), "and «صحيلي السبت الصبح» still is: " + sat2);
+        // and with the hour said, it sets the alarm
+        t("ALARM".equals(act("صحيني السبت الصبح ٧")), "and with an hour it sets it: " + act("صحيني السبت الصبح ٧"));
         // a sentence that only mentions waking up is not an alarm
         String talk = act("أنا بصحى الصبح بدري");
         t(!"ALARM".equals(talk), "«أنا بصحى الصبح بدري» does not set an alarm: " + talk);
