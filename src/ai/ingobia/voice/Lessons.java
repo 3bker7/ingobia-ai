@@ -51,8 +51,22 @@ public final class Lessons {
     public static boolean success(Context c, String phrase, String intent, String target, String screen, String app) {
         if (phrase == null || phrase.trim().length() == 0 || intent == null || intent.length() == 0) return true;
         Lesson l = book(c);
-        l.success(phrase, intent, target, screen, app, System.currentTimeMillis());
-        return save(c, l);
+        long now = System.currentTimeMillis();
+        l.success(phrase, intent, target, screen, app, now);
+        boolean kept = save(c, l);
+        // and in the one memory: the phrase he said is one record, and saying it again with a different intent
+        // replaces the old answer instead of leaving two (Memory, Ahmed 15 December)
+        if (kept) {
+            try {
+                Memory m = Maps.memory(c);
+                m.correct("phrase", phrase.trim(), intent, now);
+                if (app != null && app.trim().length() > 0) m.correct("app", app.trim(), intent, now);
+                Maps.writeMemory(c, m);
+            } catch (Throwable t) {
+                Trail.add(c, "الذاكرة ماتحفظتش: " + t.getClass().getSimpleName());
+            }
+        }
+        return kept;
     }
 
     /** The per-label review for one app, while charging: marks what is gone, deletes nothing. */

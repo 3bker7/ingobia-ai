@@ -72,7 +72,7 @@ public final class Maps {
 
     static final String MEMORY_FILE = "memory.tsv";
 
-    static void writeMemory(Context c, Memory m) {
+    public static void writeMemory(Context c, Memory m) {
         try {
             File f = new File(c.getFilesDir(), MEMORY_FILE);
             java.io.FileOutputStream out = new java.io.FileOutputStream(f, false);
