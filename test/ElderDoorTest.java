@@ -50,8 +50,16 @@ public class ElderDoorTest {
         t(!door.contains("setContentView"), "the door draws nothing");
 
         // the single icon: exactly one activity in the whole manifest carries the launcher category
+        // count the launcher entries inside activity and activity-alias blocks only: the <queries> block at the
+        // top of the manifest names the same category to ask the system a question, and counting it would say
+        // the app has two icons when it has one
         int filters = 0, scan = 0;
-        while ((scan = manifest.indexOf("android.intent.category.LAUNCHER", scan)) >= 0) { filters++; scan += 10; }
+        while ((scan = manifest.indexOf("<activity", scan)) >= 0) {
+            int close = manifest.indexOf("</activity", scan);
+            if (close < 0) break;
+            if (manifest.substring(scan, close).contains("android.intent.category.LAUNCHER")) filters++;
+            scan = close;
+        }
         t(filters == 1, "the one launcher entry in the app belongs to Home");
         int home = manifest.indexOf("android:name=\".Home\"");
         t(home > 0, "and Home is the screen it opens");
