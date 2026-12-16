@@ -82,6 +82,21 @@ public final class Corrector {
         return n == null ? 0 : n.intValue();
     }
 
+    /**
+     * Whether this word is one of his own words, as the corpus has it.
+     *
+     * <p>Why it is here: a name the recogniser mangled («الديسوكرد») and a real word of his («اخبار») look the same to a
+     * letter-distance test, so the distance alone opened the wrong app for «أشوف أخبار الأهلي» (measured 16 December).
+     * The vocabulary is what tells them apart.
+     */
+    public boolean known(String w) {
+        if (w == null) return false;
+        String n = IngobiaModel.norm(w);
+        if (n.length() == 0) return false;
+        Integer c = uni.get(n);
+        return c != null && c >= 3;
+    }
+
     public String correct(String sentence) {
         if (tier != null) {
             try {

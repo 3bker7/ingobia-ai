@@ -586,7 +586,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // the entry decision, ahead of the parser's answer and ahead of the model (Ahmed's rule, 15 December):
         // «شوف الواتساب» opens it and «شوف أخبار الأهلي» searches it, and the shipped app list decides which
-        Command fromEntry = talk ? null : Entry.command(cleanFirst.trim());
+        Command fromEntry = talk ? null : Entry.command(cleanFirst.trim(), corrector());
         if (fromEntry != null) {
             chosen = fromEntry;
             Trail.add(this, "من الباب: " + fromEntry.typeName() + " «" + fromEntry.target + "»");

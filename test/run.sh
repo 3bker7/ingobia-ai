@@ -147,6 +147,7 @@ run CoverTest 60
 run CoverageTest 60
 run ConfirmTest 60
 run WawTest 60
+run AppCloseTest 90
 run LoopTest 60
 run WalkTest 60
 run PhoneReportTest 60

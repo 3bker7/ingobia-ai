@@ -21,6 +21,14 @@ public final class Entry {
      * correction of 15 December. The search carries the words he said, never the corrector's.
      */
     public static Command command(String said) {
+        return command(said, null);
+    }
+
+    /**
+     * The same decision, with his own vocabulary at hand: a word the recogniser mangled into the name of an app he
+     * ships opens that app, and a real word of his («اخبار»، «الجو») is a subject to search, never an app.
+     */
+    public static Command command(String said, Corrector known) {
         if (said == null) return null;
         String s = said.trim();
         if (s.length() == 0) return null;
@@ -50,6 +58,22 @@ public final class Entry {
             c.type = Command.OPEN_APP;
             c.target = IntentRoute.stripTrailing(view);
             return c;
+        }
+        // a name the recogniser mangled by a letter or two is still the app, and not a subject to search the web for -
+        // but only when the word is not one of his own words (measured 16 December: distance alone opened an app for
+        // «أشوف أخبار الأهلي»)
+        if (known != null) {
+            String first = view.trim();
+            int sp = first.indexOf(' ');
+            if (sp > 0) first = first.substring(0, sp);
+            if (first.length() > 0 && !known.known(first)) {
+                String near = KnownApps.close(first);
+                if (near.length() > 0) {
+                    c.type = Command.OPEN_APP;
+                    c.target = near;
+                    return c;
+                }
+            }
         }
         c.type = Command.SEARCH_IN;
         c.target = view;

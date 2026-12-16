@@ -128,7 +128,7 @@ public final class ShippedPath {
         if (talk) { out[0] = said; return "NOTHING"; }
         // a real-world verb with a target the app cannot place: «كلم المطر» is not a call, it is a question
         if (Target.mustAsk(said)) { out[0] = said; return "NOTHING"; }
-        Command fromEntry = Entry.command(said);
+        Command fromEntry = Entry.command(said, cor);
         if (fromEntry != null) {
             out[0] = said;
             if (Utilities.isCapabilityId(fromEntry.target)) {

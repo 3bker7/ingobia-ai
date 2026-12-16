@@ -20,6 +20,8 @@ import java.util.Set;
 public final class KnownApps {
 
     private static Set<String> names;
+    /** One name per app, the name the list itself gives it: what a mangled name is corrected to. */
+    private static java.util.List<String> canon;
 
     private KnownApps() { }
 
@@ -32,6 +34,7 @@ public final class KnownApps {
     /** Load from an open stream, for the tests. */
     public static synchronized void load(InputStream in) throws IOException {
         Set<String> set = new HashSet<String>();
+        java.util.LinkedHashSet<String> one = new java.util.LinkedHashSet<String>();
         BufferedReader r = new BufferedReader(new InputStreamReader(in, "UTF-8"));
         String line;
         while ((line = r.readLine()) != null) {
@@ -42,9 +45,13 @@ public final class KnownApps {
                 String w = key(cells[i]);
                 if (w.length() > 0) set.add(w);
             }
+            // the app's own name is the second column; the rest are the variants he says it by
+            String own = ScreenNames.trimSpace(cells[1]);
+            if (key(own).length() > 0) one.add(own);
         }
         r.close();
         names = set;
+        canon = new java.util.ArrayList<String>(one);
     }
 
     /** Whether the shipped list is loaded. Before it is, nothing may be called a subject either. */
@@ -63,6 +70,58 @@ public final class KnownApps {
             if (names.contains(sb.toString())) return true;
         }
         return false;
+    }
+
+    /**
+     * The name of the shipped app this word is one or two letters away from, or "" when nothing is that close, when
+     * two apps are equally close, or when the word is too short to be a mangled name.
+     *
+     * <p>The recogniser mangles a name it has never heard - «الدديسكورد»، «الدسكورد»، «الديسوكرد» - and the app then
+     * searched the web for a name it ships. The answer is the app's own name, so what comes back is a name the list
+     * itself recognises, and it is compared against one name per app so the variants of the same app cannot tie with
+     * each other. The caller must also know the word is not one of his own words: distance alone said «أخبار» was one
+     * letter from an app name.
+     */
+    public static String close(String said) {
+        if (names == null || canon == null) return "";
+        String w = key(said);
+        if (w.length() == 0) return "";
+        String[] tok = w.split("\\s+");
+        if (tok.length == 0) return "";
+        String word = tok[0];
+        if (word.length() < 5) return "";
+        String bare = word.startsWith("ال") && word.length() > 5 ? word.substring(2) : word;
+        String best = "";
+        int bestD = 3, ties = 0;
+        for (int i = 0; i < canon.size(); i++) {
+            String own = canon.get(i);
+            String n = key(own);
+            if (n.length() < 4) continue;
+            String nb = n.startsWith("ال") && n.length() > 5 ? n.substring(2) : n;
+            int d = Math.min(dist(word, nb), dist(bare, nb));
+            if (d < bestD) { bestD = d; best = own; ties = 0; }
+            else if (d == bestD) ties++;
+        }
+        if (bestD > 2 || ties > 0) return "";
+        return best;
+    }
+
+    /** How many letters have to change for one word to become the other. */
+    public static int dist(String a, String b) {
+        int[] prev = new int[b.length() + 1];
+        int[] cur = new int[b.length() + 1];
+        for (int j = 0; j <= b.length(); j++) prev[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            cur[0] = i;
+            for (int j = 1; j <= b.length(); j++) {
+                int cost = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+                int v = Math.min(prev[j] + 1, cur[j - 1] + 1);
+                v = Math.min(v, prev[j - 1] + cost);
+                cur[j] = v;
+            }
+            int[] t = prev; prev = cur; cur = t;
+        }
+        return prev[b.length()];
     }
 
     static String key(String s) {
