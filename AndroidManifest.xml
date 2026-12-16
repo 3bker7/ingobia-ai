@@ -72,16 +72,14 @@
             android:label="إنجوبيا"
             android:exported="true"
             android:theme="@android:style/Theme.NoDisplay" />
+        <!-- One icon, and it is «إنجوبيا AI» (Ahmed, 16 December: two icons on his screen, «اتنين مش واحد»).
+             The elder screen lost its launcher entry and is reached from inside the app only: the alias stays
+             so the door keeps a name to start, and it is not exported any more because nothing outside needs it. -->
         <activity-alias
             android:name=".ElderIcon"
             android:targetActivity=".ElderDoor"
             android:label="إنجوبيا بسيطة"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
+            android:exported="false" />
 
         <activity
             android:name=".Home"

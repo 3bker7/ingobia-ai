@@ -49,9 +49,20 @@ public class ElderDoorTest {
                 "the door reads nothing, so nothing it shows can be written by another app");
         t(!door.contains("setContentView"), "the door draws nothing");
 
+        // the single icon: exactly one activity in the whole manifest carries the launcher category
+        int filters = 0, at = 0;
+        while ((at = manifest.indexOf("android.intent.category.LAUNCHER", at)) >= 0) { filters++; at += 10; }
+        t(filters == 1, "the one launcher entry in the app belongs to Home");
+        int home = manifest.indexOf("android:name=\".Home\"");
+        t(home > 0, "and Home is the screen it opens");
+
         int alias = manifest.indexOf("android:name=\".ElderIcon\"");
         String aliasBlock = alias < 0 ? "" : manifest.substring(alias, Math.min(manifest.length(), alias + 400));
-        t(alias > 0 && aliasBlock.contains("android.intent.category.LAUNCHER"), "the icon is still a launcher entry");
+        // 16 December: one icon only, and it is «إنجوبيا AI». The elder alias lost its launcher entry and is
+        // reached from inside the app; the launcher entry that must exist is Home's, and it is checked below.
+        t(alias > 0 && !aliasBlock.contains("android.intent.category.LAUNCHER"),
+                "the elder screen is not a second icon on his screen");
+        t(aliasBlock.contains("android:exported=\"false\""), "and nothing outside can start it");
         boolean throughDoor = aliasBlock.contains("android:targetActivity=\".ElderDoor\"");
         boolean direct = aliasBlock.contains("android:targetActivity=\".ElderActivity\"");
         t(throughDoor || direct, "the icon points at the elder screen, directly or through the door");
