@@ -94,6 +94,8 @@ public final class Deep {
     public static List<Claim> claims(String pageText, String title, String goal) {
         List<Claim> out = new ArrayList<Claim>();
         if (pageText == null || goal == null) return out;
+        // the page's markup never reaches a sentence he reads, whoever handed the text over
+        pageText = Html.strip(pageText);
         String[] want = Walker.norm(goal).split(" ");
         // A sentence ends at a full stop or at the end of a line, and it has to look like one: the first computer run
         // answered with «ذكاء اصطناعي - ويكيبيديا» and then the page's own menu, because a run of chrome long enough
@@ -111,7 +113,7 @@ public final class Deep {
                 if (WordMatch.has(s, w)) hits++;
             }
             if (hits == 0) continue;
-            out.add(new Claim(s, title));
+            out.add(new Claim(shorten(s), title));
         }
         return out;
     }
@@ -124,17 +126,27 @@ public final class Deep {
      * cannot check.
      */
     public static String answer(List<Claim> claims) {
+        return answer(claims, MAX_ANSWER_CLAIMS);
+    }
+
+    /** The most sentences an answer may carry: five read out loud is an answer, fifteen is a lecture. */
+    public static final int MAX_ANSWER_CLAIMS = 5;
+
+    /** The same, with a ceiling on how many sentences he hears. */
+    public static String answer(List<Claim> claims, int most) {
         if (claims == null || claims.isEmpty()) {
             return "دوّرت ومالقيتش حاجة أجاوب بيها — مش هألّف إجابة";
         }
         StringBuilder sb = new StringBuilder();
         List<String> sources = new ArrayList<String>();
-        for (int i = 0; i < claims.size(); i++) {
+        int n = Math.min(claims.size(), most <= 0 ? MAX_ANSWER_CLAIMS : most);
+        for (int i = 0; i < n; i++) {
             Claim c = claims.get(i);
             if (i > 0) sb.append(' ');
             sb.append(c.sentence);
             if (c.source.length() > 0 && !sources.contains(c.source)) sources.add(c.source);
         }
+        if (claims.size() > n) sb.append(" (وفي ").append(Records.arabic(claims.size() - n)).append(" جملة تانية من الصفحات)");
         sb.append(" (المصدر: ");
         for (int i = 0; i < sources.size(); i++) {
             if (i > 0) sb.append(" · ");
@@ -142,5 +154,47 @@ public final class Deep {
         }
         sb.append(')');
         return sb.toString();
+    }
+
+    /**
+     * The answer of a walk: what the pages said, then the path it walked.
+     *
+     * <p>The walk used to answer with the page titles alone, which is a table of contents - he asked about
+     * something and got a list of places instead of what they said (measured on the live web, 17 December:
+     * 5 pages, 15 sentences read, and the answer named the titles only). The sentences come first, each with the
+     * page it came from; the path follows, because the path is what he can check.
+     */
+    public static String walked(List<String> path, int pages, List<Claim> claims) {
+        StringBuilder sb = new StringBuilder();
+        boolean any = claims != null && !claims.isEmpty();
+        // the count comes first: how far it got is the first thing he can check, then what it found
+        sb.append("قريت ").append(Pages.count(pages));
+        if (any) {
+            sb.append(". ").append(answer(claims));
+        } else {
+            sb.append(" ومالقيتش فيهم حاجة أجاوب بيها");
+        }
+        if (path != null && !path.isEmpty()) {
+            sb.append("\nالطريق: ");
+            for (int i = 0; i < path.size(); i++) {
+                if (i > 0) sb.append(" ← ");
+                sb.append(path.get(i));
+            }
+        }
+        return sb.toString();
+    }
+
+    /** The longest a sentence he hears may be: a paragraph read out loud is not an answer. */
+    public static final int MAX_SENTENCE = 220;
+
+    /** The sentence cut to what a person would say, at a full stop or a word, never mid-word. */
+    static String shorten(String s) {
+        String t = s == null ? "" : s.trim();
+        if (t.length() <= MAX_SENTENCE) return t;
+        String head = t.substring(0, MAX_SENTENCE);
+        int stop = Math.max(head.lastIndexOf('.'), Math.max(head.lastIndexOf('؟'), head.lastIndexOf('!')));
+        if (stop > 80) return head.substring(0, stop + 1);
+        int space = head.lastIndexOf(' ');
+        return (space > 80 ? head.substring(0, space) : head) + "…";
     }
 }

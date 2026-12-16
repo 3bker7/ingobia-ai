@@ -391,7 +391,9 @@ public final class Loop {
             if (i > 0) sb.append(" ← ");
             sb.append(path.get(i));
         }
-        String answer = path.isEmpty() ? "مالقيتش صفحة أبدأ منها" : "قريت " + Pages.count(pages) + ": " + sb;
+        // what the pages said, then the way it went: titles alone are a table of contents, not an answer
+        String answer = path.isEmpty() ? "مالقيتش صفحة أبدأ منها"
+                : Deep.walked(path, pages, claims);
         if (brain != null) {
             brain.add(new BrainStep(chain, step, System.currentTimeMillis(), "", "").his(goal).version(ver)
                     .read(answer).outcome(pages > 1 ? BrainStep.CONFIRMED : BrainStep.FAILED, ""));
