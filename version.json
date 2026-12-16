@@ -1,9 +1,10 @@
 {
- "versionCode": 111,
- "versionName": "5.79",
+ "versionCode": 112,
+ "versionName": "5.80",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "37f9e14965d2f47c269df7ee43d842b0c138810190dd007218fd82b1a4e1a630",
+ "sha256": "c5fa0dd30aad7cd7d78d652bbd874436558dd84cadf68464dd9f707f6863870d",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.79.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.78.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.77.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.76.apk",
@@ -59,12 +60,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفتكر اللي تقوله: «افتكر إن …» يحفظها، و«فاكر إيه عن …» يقولك. وزرار «امسح كل اللي اتعلمه» بقى يمسح الحاجات دي كمان، ويقولك اتمسح إيه بالظبط.",
+ "notes": "لما تدوّر على حاجة على النت، بقى يجاوبك بالكلام اللي في الصفحات مش بأسمائها، من غير كود صفحة، وفي كام جملة تعرف تسمعهم.",
  "patch": {
-  "fromCode": 110,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/110-111.bin",
-  "sha256": "836c6e178e2fc660ef26d2467d88910192af89d8d977c6553c605d55d6b492cd",
-  "size": 623082,
-  "resultSha256": "37f9e14965d2f47c269df7ee43d842b0c138810190dd007218fd82b1a4e1a630"
+  "fromCode": 111,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/111-112.bin",
+  "sha256": "0880228018dcb8e5a471313aa757bfab8d6a706a9f80fa9ecefd97615765c045",
+  "size": 621395,
+  "resultSha256": "c5fa0dd30aad7cd7d78d652bbd874436558dd84cadf68464dd9f707f6863870d"
  }
 }
