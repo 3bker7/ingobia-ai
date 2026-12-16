@@ -121,6 +121,13 @@ public final class Split {
         for (int i = 1; i < s.length(); i++) {
             if (s.charAt(i) != 'و') continue;
             if (!Character.isWhitespace(s.charAt(i - 1))) continue;
+            // a «و» stuck to the next word is a joiner only when a request stands complete in front of it: a
+            // preposition cannot end a request, so «ابحث عن ورشة قريبة» is one search and not two requests (measured
+            // 16 December: reading the «و» in «ورشة» as a joiner refused the sentence and 18 rows said nothing)
+            if (i + 1 < s.length() && !Character.isWhitespace(s.charAt(i + 1))) {
+                String before = s.substring(0, i).trim();
+                if (endsOpen(before)) continue;
+            }
             String rest = s.substring(i + 1).trim();
             if (rest.length() == 0) continue;
             int words = 0;
@@ -130,6 +137,21 @@ public final class Split {
                 if (!inWord) { words++; inWord = true; }
             }
             if (words >= 2) return true;
+        }
+        return false;
+    }
+
+    /** The words a request cannot end on: what comes after them belongs to the same request. */
+    static final String[] OPEN_END = {"عن", "على", "علي", "في", "من", "الى", "إلى", "مع", "عشان", "علشان",
+        "لـ", "بـ", "و"};
+
+    static boolean endsOpen(String before) {
+        if (before.length() == 0) return true;
+        String[] tok = before.split("\\s+");
+        if (tok.length == 0) return true;
+        String last = Cover.norm(tok[tok.length - 1]);
+        for (int i = 0; i < OPEN_END.length; i++) {
+            if (last.equals(Cover.norm(OPEN_END[i]))) return true;
         }
         return false;
     }

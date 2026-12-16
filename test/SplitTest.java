@@ -24,6 +24,12 @@ public class SplitTest {
 
         List<String> half = Split.parts("شغل الفيسبوك وادخل على صفحتي الشخصية");
         t(half.size() == 1, "split: a half the app cannot do keeps the sentence whole -> " + half);
+        // a «و» that begins a word is not a joiner: «ورشة» is a word, and reading its first letter as a joiner
+        // refused the whole sentence - «ابحث عن ورشة قريبة» said nothing at all (measured 16 December: 18 rows)
+        t(!Split.secondClause("ابحث عن ورشة قريبة"), "«ورشة» is not a joiner");
+        t(!Split.secondClause("دور على ورشة حواليا"), "and neither is it in a longer sentence");
+        t(Split.secondClause("كلم ماما و ابعت رسالة"), "a «و» standing on its own is still a joiner");
+        t(Split.secondClause("شغل النور و بعدين اقفل الباب"), "and so is one with a word after it");
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
     }
