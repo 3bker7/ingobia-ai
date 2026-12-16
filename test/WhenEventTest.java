@@ -73,6 +73,34 @@ public class WhenEventTest {
         When.Out quiet = When.resolve("فكرني لما أرجع البيت", now());
         t(quiet.why.contains("الساعة كام"), "and it asks for the hour in his words: «" + quiet.why + "»");
 
+        // the hour as he says it, with the minutes in it (Muse's five families, 16 December: «ستة ونص» and
+        // «عشرة إلا ربع» and «التالتة العصر» all had a time and none of them became an hour)
+        long t0 = now();
+        String six = ai.ingobia.voice.Numbers.digits("ستة ونص");
+        t(When.clockHour(six) == 6, "«ستة ونص» names six: " + When.clockHour(six));
+        When.Out sixHalf = When.resolve(six, t0);
+        java.util.Calendar c6 = java.util.Calendar.getInstance();
+        c6.setTimeInMillis(sixHalf.at);
+        t(c6.get(java.util.Calendar.HOUR_OF_DAY) == 6 && c6.get(java.util.Calendar.MINUTE) == 30,
+                "and it lands on six thirty: " + c6.get(java.util.Calendar.HOUR_OF_DAY) + ":"
+                        + c6.get(java.util.Calendar.MINUTE));
+        String quarter = ai.ingobia.voice.Numbers.digits("عشرة إلا ربع");
+        t(When.clockHour(quarter) == 9, "«عشرة إلا ربع» names nine: " + When.clockHour(quarter));
+        When.Out q = When.resolve(quarter, t0);
+        java.util.Calendar cq = java.util.Calendar.getInstance();
+        cq.setTimeInMillis(q.at);
+        t(cq.get(java.util.Calendar.HOUR_OF_DAY) == 9 && cq.get(java.util.Calendar.MINUTE) == 45,
+                "and it lands on nine forty five: " + cq.get(java.util.Calendar.HOUR_OF_DAY) + ":"
+                        + cq.get(java.util.Calendar.MINUTE));
+        t(When.clockHour("التالتة العصر") == 3, "«التالتة العصر» names three: " + When.clockHour("التالتة العصر"));
+        When.Out three = When.resolve("التالتة العصر", t0);
+        java.util.Calendar c3 = java.util.Calendar.getInstance();
+        c3.setTimeInMillis(three.at);
+        t(c3.get(java.util.Calendar.HOUR_OF_DAY) == 15, "and it lands on three in the afternoon: "
+                + c3.get(java.util.Calendar.HOUR_OF_DAY));
+        // a duration is a duration: «بعد ساعة» is one hour from now, not a quarter of one
+        long hourAway = When.resolve("بعد ساعة", t0).at - t0;
+        t(Math.abs(hourAway - 3600000L) < 60000L, "«بعد ساعة» is an hour from now: " + (hourAway / 60000L) + " minutes");
         System.out.println(bad == 0 ? "PASS WhenEventTest" : "FAIL WhenEventTest: " + bad);
         if (bad != 0) System.exit(1);
     }

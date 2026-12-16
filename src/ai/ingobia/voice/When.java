@@ -41,7 +41,17 @@ public final class When {
     private static int hourWord(String w) {
         String[] words = {"اتناشر", "واحد", "اتنين", "تلاته", "اربعه", "خمسه", "سته", "سبعه", "تمانيه", "تسعه", "عشره", "حداشر", "اتناشر"};
         for (int i = 1; i < words.length; i++) if (NameSlot.norm(words[i]).equals(w)) return i == 12 ? 12 : i;
+        // the hour as he says it with the day part: «التالتة العصر» is three, «السادسة الصبح» is six (Muse's five
+        // families, 16 December: the sentence had a time and no hour came out of it)
+        String[] ord = {"", "الاولانيه", "التانيه", "التالته", "الرابعه", "الخامسه", "السادسه", "السابعه",
+                "التامنه", "التاسعه", "العاشره", "الحداشر", "الاتناشر"};
+        for (int i = 1; i < ord.length; i++) if (NameSlot.norm(ord[i]).equals(w)) return i;
         return -1;
+    }
+
+    /** The minutes a fraction of an hour means: 0.5 is thirty, 0.75 is forty five. */
+    private static int minutesOf(double frac) {
+        return (int) Math.round(frac * 60.0);
     }
 
     /**
@@ -77,7 +87,13 @@ public final class When {
         String s = " " + NameSlot.norm(said) + " ";
         String[] tok = s.trim().split("\\s+");
         for (int i = 0; i < tok.length; i++) {
-            String digits = latinDigits(tok[i]);
+            String t = tok[i];
+            String digits = latinDigits(t);
+            if (t.contains(".") && digits.length() > 0) {
+                double d = Double.parseDouble(t.replaceAll("[^0-9.]", ""));
+                if (d >= 1 && d <= 24) return (int) d;                       // «٩٫٧٥» is nine and three quarters
+                if (d > 0 && d < 1) continue;                                // a bare fraction, no hour in it
+            }
             if (digits.length() > 0 && digits.indexOf(':') < 0) {
                 try {
                     int v = Integer.parseInt(digits);
@@ -85,6 +101,8 @@ public final class When {
                 } catch (Exception ignored) { }
             }
             if (digits.indexOf(':') > 0) return 0;      // «٧:٣٠» is a clock time too
+            int hw = hourWord(t);
+            if (hw > 0) return hw;                       // «التالتة العصر» is three o'clock
         }
         return -1;
     }
@@ -111,6 +129,16 @@ public final class When {
         for (int i = 0; i < tok.length; i++) {
             String t = tok[i];
             String digits = latinDigits(t);
+            if (t.contains(".") && digits.length() > 0) {
+                // the number layer writes «عشرة إلا ربع» as 9.75 and «ستة ونص» as 6 then 0.5: the whole part is the
+                // hour and the fraction is the minutes, and a bare 0.5 belongs to the hour said before it
+                String plain = t.replaceAll("[^0-9.]", "");
+                double d = Double.parseDouble(plain);
+                int h = (int) d;
+                if (h > 0 && h <= 24) { hour = h; minute = minutesOf(d - h); }
+                else if (d > 0 && d < 1) minute = minutesOf(d);
+                continue;
+            }
             if (digits.length() > 0) {
                 if (t.contains(":")) {
                     String[] hm = digits.split(":");
@@ -124,6 +152,10 @@ public final class When {
                 int hw = hourWord(t);
                 if (hw > 0) hour = hw;
             }
+            // «ستة ونص» is six thirty and «سبعة والربع» is seven fifteen, in his words
+            if (t.equals("ونص") || t.equals("والنص") || t.equals("ونصف")) minute = 30;
+            if (t.equals("والربع") || t.equals("وربع")) minute = 15;
+            if (t.equals("والربع") || t.equals("وربع") || t.equals("ونص") || t.equals("والنص")) continue;
             if (t.contains("دقيقه") || t.contains("دقايق") || t.contains("دقيقة")) {
                 String d = latinDigits(t);
                 if (d.length() > 0 && i > 0) {
