@@ -1070,7 +1070,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             // the frame decides before the model: a sentence that opens with a reminder or a note verb is not an
             // order, whatever verb sits inside it. Measured on this path, not on the function (15 December).
             // a sentence about what he did or will do is not a frame either: «افتكرت أكلم المدير» has no request
-            String frameIntent = talk ? "" : Entry.intent(heardText);
+            // the frame is read from the sentence as it was heard, not from the corrected one: the corrector is
+            // trained on ordinary talk and turns command words into life words («سترمي» → ستوري), so a verb it
+            // repaired is not evidence about what he said (the bot, 16 December: the same order lifted its rows)
+            String frameIntent = talk ? "" : Entry.intent(heardAsHeard);
             if (frameIntent.length() > 0) {
                 fromModel = null;
                 answer = Assist.decide(frameIntent, heardText, System.currentTimeMillis());

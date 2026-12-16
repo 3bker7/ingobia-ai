@@ -67,18 +67,33 @@ public final class Clock {
     /** The duration in a sentence: «١٠ دقايق»، «ساعتين»، «نص ساعة»، «بعد ٣ ساعات». */
     public static long duration(String said) {
         String s = " " + NameSlot.norm(said) + " ";
+        // «ساعة إلا ربع» is three quarters of an hour: the «إلا» takes from the unit in front of it. The number layer
+        // has usually turned the words into a «-0.25» token by the time this runs, so both shapes are read here.
+        // (the bot's parser, 16 December: ours said a whole hour where its said forty five minutes)
+        double off = 0;
+        java.util.regex.Matcher offm = java.util.regex.Pattern
+                .compile("(?:الا|إلا)\\s+(ربع|تلت|نص)|-0\\.(25|5|3333|333)").matcher(s);
+        if (offm.find()) {
+            String w = offm.group(1) == null ? "" : offm.group(1);
+            String d = offm.group(2) == null ? "" : offm.group(2);
+            off = w.equals("ربع") || "25".equals(d) ? 0.25
+                    : w.equals("تلت") || "3333".equals(d) || "333".equals(d) ? 1.0 / 3.0 : 0.5;
+        }
         if (s.contains(" نص ساعه ") || s.contains(" نص ساعة ")) return 30L * 60 * 1000;
         if (s.contains(" ربع ساعه ") || s.contains(" ربع ساعة ")) return 15L * 60 * 1000;
-        if (s.contains(" ساعتين ")) return 2L * 60 * 60 * 1000;
+        if (s.contains(" ساعتين ") || s.contains(" ساعتين ") || s.contains(" ساعتين")) {
+            if (off > 0) return hours(2 - off);
+            return 2L * 60 * 60 * 1000;
+        }
         // the pairs he says without a number: «بعد يومين», «بعد أسبوعين»
         if (s.contains(" يومين ")) return 2 * 24L * 60 * 60 * 1000;
         if (s.contains(" بعد يوم ") || s.endsWith(" بعد يوم")) return 24L * 60 * 60 * 1000;
         if (s.contains(" بعد اسبوع ") || s.contains(" بعد أسبوع ")) return 7 * 24L * 60 * 60 * 1000;
         if (s.contains(" اسبوعين ") || s.contains(" أسبوعين ")) return 14 * 24L * 60 * 60 * 1000;
-        long n = -1;
+        double n = -1;
         String[] tok = s.trim().split("\\s+");
         for (int i = 0; i < tok.length; i++) {
-            long v = count(tok[i]);
+            double v = countOf(tok[i]);
             if (v > 0) {
                 n = v;
                 // the unit is the word after the number
@@ -87,15 +102,33 @@ public final class Clock {
                 // doubling is how the recogniser writes it, so the stem decides and not the whole word
                 // «دقيقة»، «دقايق»، «دقييقة»، «دقاييق»: the recogniser doubles a letter and the corrector picks the
                 // plural, so the stem decides and not the whole word
-                if (unit.contains("دقي") || unit.contains("دقا")) return n * 60L * 1000;
-                if (unit.contains("ثاني") || unit.contains("ثواني")) return n * 1000L;
-                if (unit.contains("ساع") || unit.contains("ساعت")) return n * 60L * 60 * 1000;
-                if (unit.contains("يوم") || unit.contains("ايام") || unit.contains("أيام")) return n * 24L * 60 * 60 * 1000;
-                if (unit.contains("اسبوع") || unit.contains("أسبوع")) return n * 7 * 24L * 60 * 60 * 1000;
+                if (unit.contains("دقي") || unit.contains("دقا")) return Math.round((v - off) * 60.0) * 1000L;
+                if (unit.contains("ثاني") || unit.contains("ثواني")) return Math.round((v - off) * 1000.0);
+                if (unit.contains("ساع") || unit.contains("ساعت")) return hours(v - off);
+                if (unit.contains("يوم") || unit.contains("ايام") || unit.contains("أيام")) return Math.round((v - off) * 24.0 * 60.0) * 60L * 1000;
+                if (unit.contains("اسبوع") || unit.contains("أسبوع")) return Math.round((v - off) * 7.0 * 24.0 * 60.0) * 60L * 1000;
             }
-            if (tok[i].contains("ساعه") || tok[i].contains("ساعة")) return 60L * 60 * 1000;
+            if (tok[i].contains("ساعه") || tok[i].contains("ساعة")) return off > 0 ? hours(1 - off) : 60L * 60 * 1000;
         }
         return -1;
+    }
+
+    /**
+     * The count in front of a unit, decimals included: the number layer writes «نص ساعة» as «0.5 ساعة» and «ساعة إلا
+     * ربع» as a fraction, and reading «0.5» as five hours was the shape of the old bug.
+     */
+    static double countOf(String w) {
+        if (w == null) return -1;
+        if (w.indexOf('.') >= 0) {
+            try { return Double.parseDouble(w.replaceAll("[^0-9.]", "")); } catch (Throwable ignored) { return -1; }
+        }
+        long v = count(w);
+        return v > 0 ? v : -1;
+    }
+
+    /** A number of hours as milliseconds, rounded to the minute. */
+    static long hours(double h) {
+        return Math.round(h * 60.0) * 60L * 1000;
     }
 
     /**

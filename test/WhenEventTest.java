@@ -101,6 +101,18 @@ public class WhenEventTest {
         // a duration is a duration: «بعد ساعة» is one hour from now, not a quarter of one
         long hourAway = When.resolve("بعد ساعة", t0).at - t0;
         t(Math.abs(hourAway - 3600000L) < 60000L, "«بعد ساعة» is an hour from now: " + (hourAway / 60000L) + " minutes");
+        // «ساعة إلا ربع» is three quarters of an hour: the «إلا» takes from the unit in front of it, and it is read
+        // after the number layer has already written it as a «-0.25» token (the bot's parser, 16 December)
+        long threeQuarters = ai.ingobia.voice.Clock.duration(ai.ingobia.voice.Numbers.digits("بعد ساعة إلا ربع"));
+        t(Math.abs(threeQuarters - 45L * 60000L) < 1000L, "«بعد ساعة إلا ربع» is 45 minutes: " + (threeQuarters / 60000L));
+        long plainHour = ai.ingobia.voice.Clock.duration(ai.ingobia.voice.Numbers.digits("بعد ساعة"));
+        t(Math.abs(plainHour - 60L * 60000L) < 1000L, "and «بعد ساعة» is still 60: " + (plainHour / 60000L));
+        long twoLess = ai.ingobia.voice.Clock.duration(ai.ingobia.voice.Numbers.digits("بعد ساعتين إلا ربع"));
+        t(Math.abs(twoLess - 105L * 60000L) < 1000L, "«بعد ساعتين إلا ربع» is 105 minutes: " + (twoLess / 60000L));
+        long half = ai.ingobia.voice.Clock.duration(ai.ingobia.voice.Numbers.digits("بعد نص ساعة"));
+        t(Math.abs(half - 30L * 60000L) < 1000L, "and «بعد نص ساعة» is still 30: " + (half / 60000L));
+        long threeH = ai.ingobia.voice.Clock.duration(ai.ingobia.voice.Numbers.digits("بعد ٣ ساعات"));
+        t(Math.abs(threeH - 180L * 60000L) < 1000L, "and «بعد ٣ ساعات» is still 180: " + (threeH / 60000L));
         System.out.println(bad == 0 ? "PASS WhenEventTest" : "FAIL WhenEventTest: " + bad);
         if (bad != 0) System.exit(1);
     }
