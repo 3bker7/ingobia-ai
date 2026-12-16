@@ -24,6 +24,11 @@ public final class ProfileRun {
 
     /** "" when the profile was reached, otherwise the sentence to say. Blocks; call it off the main thread. */
     public static String run(Context c, String appName, boolean confirmed) {
+        return run(c, appName, Dest.PROFILE, confirmed);
+    }
+
+    /** The same for any place inside the app: the profile, the chat list. */
+    public static String run(Context c, String appName, String dest, boolean confirmed) {
         if (c == null) return ProfileTap.stopped(appName, "مفيش تطبيق");
         String name = appName == null ? "" : appName.trim();
         if (name.length() == 0) return ProfileTap.needApp();
@@ -50,23 +55,23 @@ public final class ProfileRun {
         }
         if (svc == null) return ProfileTap.needService();
         // a route it already knows is walked; only with no route at all does it learn one, and it says so
-        int state = Routes.state(c, pkg, Dest.PROFILE);
+        int state = Routes.state(c, pkg, dest);
         if (!RouteState.usable(state) && WhatsAppStatusService.selfExploreOn(c)) {
-            String why = explore(svc, pkg, h.label, c);
+            String why = explore(svc, pkg, h.label, dest, c);
             if (why.length() > 0) return ProfileTap.stopped(name, why);
         }
-        String walked = walk(svc, pkg, h.label, name, confirmed);
+        String walked = walk(svc, pkg, h.label, name, dest, confirmed);
         if (walked.length() == 0) return "";
-        if (walked.startsWith("OK:")) return ProfileTap.reached(name, walked.substring(3));
-        return ProfileTap.stopped(name, walked);
+        if (walked.startsWith("OK:")) return ProfileTap.reachedFor(dest, name, walked.substring(3));
+        return ProfileTap.stoppedFor(dest, name, walked);
     }
 
     /** Learns a way to the profile first; "" when it learned one, otherwise the reason. */
-    private static String explore(WhatsAppStatusService svc, String pkg, String label, Context c) {
+    private static String explore(WhatsAppStatusService svc, String pkg, String label, String dest, Context c) {
         final CountDownLatch latch = new CountDownLatch(1);
         final boolean[] ok = {false};
         final String[] why = {""};
-        svc.selfExplore(pkg, label, Dest.PROFILE, new WhatsAppStatusService.Callback() {
+        svc.selfExplore(pkg, label, dest, new WhatsAppStatusService.Callback() {
             public void onStep(String message) { }
             public void onDone(boolean good, String message) { ok[0] = good; why[0] = message == null ? "" : message; latch.countDown(); }
         });
@@ -77,11 +82,12 @@ public final class ProfileRun {
     }
 
     /** "OK:<what the walk said>" or the sentence saying why it stopped. */
-    private static String walk(WhatsAppStatusService svc, String pkg, String label, String appName, boolean confirmed) {
+    private static String walk(WhatsAppStatusService svc, String pkg, String label, String appName, String dest,
+                               boolean confirmed) {
         final CountDownLatch latch = new CountDownLatch(1);
         final boolean[] ok = {false};
         final String[] said = {""};
-        svc.walk(pkg, Dest.PROFILE, ProfileTarget.NAME, confirmed, new WhatsAppStatusService.Callback() {
+        svc.walk(pkg, dest, Dest.name(dest), confirmed, new WhatsAppStatusService.Callback() {
             public void onStep(String message) { }
             public void onDone(boolean good, String message) { ok[0] = good; said[0] = message == null ? "" : message; latch.countDown(); }
         });

@@ -81,6 +81,27 @@ public final class ProfileTapTest {
         ok("and a stop with no reason still names the place",
                 ProfileTap.stopped("فيسبوك لايت", "").indexOf("مالقيتوش على الشاشة") >= 0);
 
+        // --- the same path for the chat list, and for a place with no app named
+        String[] chat = ProfileTap.splitDest("المحادثات جوه فيسبوك");
+        ok("the chat list inside an app is read apart",
+                chat != null && chat[0].equals("فيسبوك") && chat[1].equals(ai.ingobia.voice.Dest.CHAT));
+        String[] chat2 = ProfileTap.splitDest("الشات في انستجرام");
+        ok("«الشات» is the same place", chat2 != null && chat2[1].equals(ai.ingobia.voice.Dest.CHAT));
+        String[] prof = ProfileTap.splitDest("الملف الشخصي جوه فيسبوك");
+        ok("the profile still reads as the profile", prof != null && prof[1].equals(ai.ingobia.voice.Dest.PROFILE));
+        ok("a place with no app named is not a split", ProfileTap.splitDest("المحادثات") == null);
+        ok("a plain app name is not a place", ProfileTap.splitDest("فيسبوك") == null);
+        ok("«الرئيسية» is not a place the app knows", ProfileTap.splitDest("الرئيسية جوه فيسبوك") == null);
+
+        // --- the three sentences, for a place that is not the profile
+        ok("the line names the place and the app: " + ProfileTap.planLine(ai.ingobia.voice.Dest.CHAT, "فيسبوك"),
+                ProfileTap.planLine(ai.ingobia.voice.Dest.CHAT, "فيسبوك").contains("المحادثات")
+                        && ProfileTap.planLine(ai.ingobia.voice.Dest.CHAT, "فيسبوك").contains("فيسبوك"));
+        ok("reaching the chat list says so: " + ProfileTap.reachedFor(ai.ingobia.voice.Dest.CHAT, "فيسبوك", ""),
+                ProfileTap.reachedFor(ai.ingobia.voice.Dest.CHAT, "فيسبوك", "").contains("المحادثات"));
+        ok("stopping says where: " + ProfileTap.stoppedFor(ai.ingobia.voice.Dest.CHAT, "فيسبوك", "مالقيتوش"),
+                ProfileTap.stoppedFor(ai.ingobia.voice.Dest.CHAT, "فيسبوك", "مالقيتوش").contains("وقفت عند"));
+
         System.out.println("ProfileTapTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

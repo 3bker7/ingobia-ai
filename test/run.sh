@@ -342,6 +342,7 @@ run StatusWordsTest 60
 run ProfileTapTest 60
 run UpdateNoticeTest 60
 run UpdateWordsTest 60
+run DestPlacesTest 60
 run SettingsSafeTest 3
 run PartNameTest 2
 run AppTermsTest 2

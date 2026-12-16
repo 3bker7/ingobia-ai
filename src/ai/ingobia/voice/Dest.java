@@ -15,6 +15,8 @@ import java.util.List;
 public final class Dest {
 
     public static final String PROFILE = "profile", SEARCH = "search", COMPOSE = "compose";
+    /** The chat list inside an app, and a person by the name he said: the other two places he asks for. */
+    public static final String CHAT = "chat", PERSON = "person";
 
     public static final String AMBIGUOUS = "لقيت أكتر من مكان ممكن يكون كذا، ومش قادر أحدد الصح بأمان";
 
@@ -100,7 +102,10 @@ public final class Dest {
             // search
             {SEARCH, "search", "بحث", "ابحث", "دور"},
             // compose: writing something new, never pressing send
-            {COMPOSE, "compose", "newpost", "status", "ستوري", "حالة", "منشور", "بوست"}
+            {COMPOSE, "compose", "newpost", "status", "ستوري", "حالة", "منشور", "بوست"},
+            // the chat list: a different place from writing something, and the two must never be each other
+            {CHAT, "chat", "chats", "messages", "messenger", "محادثات", "المحادثات", "شات", "الشات",
+                    "رسائل", "الرسائل", "دردشة", "الدردشة"}
     };
 
     /** Score one candidate for one destination: id suffix first, then description, then text, then class. */
@@ -244,6 +249,57 @@ public final class Dest {
         if (PROFILE.equals(dest)) return "الملف الشخصي";
         if (SEARCH.equals(dest)) return "البحث";
         if (COMPOSE.equals(dest)) return "الكتابة";
+        if (CHAT.equals(dest)) return "المحادثات";
+        if (PERSON.equals(dest)) return "الشخص";
         return "الحاجة اللي طلبتها";
+    }
+
+    /**
+     * The person he named, among the rows on the screen: exact name first, then a row that carries it.
+     *
+     * <p>Two rows carrying the same name are AMBIGUOUS with the same sentence a tie gets anywhere else - a wrong
+     * person in a social app is not a small mistake - and the tie-break order is the one this class already uses.
+     */
+    public static Pick findNamed(List<Cand> nodes, String name) {
+        String want = name == null ? "" : NameSlot.norm(Normalize.of(name)).trim();
+        if (nodes == null || nodes.isEmpty() || want.length() == 0) {
+            return new Pick(null, false, "مفيش حاجة على الشاشة دي تشبه " + (want.length() == 0 ? "الشخص" : want));
+        }
+        Cand best = null;
+        int bestScore = 0;
+        for (int i = 0; i < nodes.size(); i++) {
+            int sc = scoreName(nodes.get(i), want);
+            if (sc <= bestScore) continue;
+            best = nodes.get(i);
+            bestScore = sc;
+        }
+        if (best == null || bestScore < MIN) return new Pick(null, false, "مش لاقي «" + want + "» على الشاشة دي");
+        List<Cand> top = new ArrayList<Cand>();
+        for (int i = 0; i < nodes.size(); i++) if (scoreName(nodes.get(i), want) == bestScore) top.add(nodes.get(i));
+        if (top.size() == 1) return new Pick(top.get(0), false, "", bestScore >= 90 ? C_LABEL : C_PARTIAL);
+        Cand survivor = top.get(0);
+        for (int i = 1; i < top.size(); i++) {
+            if (closer(survivor, top.get(i), PERSON, 4) == null) return new Pick(null, true, AMBIGUOUS, C_LABEL);
+            survivor = closer(survivor, top.get(i), PERSON, 4);
+        }
+        return new Pick(survivor, false, "", C_LABEL);
+    }
+
+    /** A name is exact when the whole label or description is it, and partial only as a whole word inside it. */
+    static int scoreName(Cand c, String want) {
+        if (c == null || want.length() == 0) return 0;
+        String label = NameSlot.norm(Normalize.of(c.label));
+        String desc = NameSlot.norm(Normalize.of(c.desc));
+        if (label.equals(want)) return 95;
+        if (desc.equals(want)) return 92;
+        if (wordInside(label, want) || wordInside(desc, want)) return 80;
+        return 0;
+    }
+
+    /** The name as whole words inside a longer label, never a piece of a word: «سيد» is not inside «سيدة». */
+    static boolean wordInside(String text, String want) {
+        if (text == null || text.length() == 0 || want.length() == 0) return false;
+        String padded = " " + text + " ";
+        return padded.contains(" " + want + " ");
     }
 }

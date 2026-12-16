@@ -209,8 +209,8 @@ public final class Runner {
     private static void open(Context ctx, Command cmd, String name, Sink sink) {
         if (name == null || name.trim().length() == 0) { sink.say("مفيش اسم تطبيق"); return; }
         // «افتح الملف الشخصي جوه فيسبوك»: a place inside an app, not a second app - opened and then pressed
-        String[] place = ProfileTap.split(name);
-        if (place != null) { openPlace(ctx, place[0], sink); return; }
+        String[] place = ProfileTap.splitDest(name);
+        if (place != null) { openPlace(ctx, place[0], place[1], sink); return; }
         if (ProfileTarget.is(name)) { sink.say(ProfileTap.needApp()); return; }
         // the dictionary first: exact name, then a near name, then what is installed — and it says why
         AppDictionary.Answer known = Apps.resolve(ctx, name);
@@ -264,14 +264,14 @@ public final class Runner {
      * <p>«فتحت» is not a proof and neither is a press that never happened: the sentence that comes back is the
      * walk's own, or the place it stopped at.
      */
-    private static void openPlace(final Context ctx, final String appName, final Sink sink) {
-        sink.say(ProfileTap.line(appName));
+    private static void openPlace(final Context ctx, final String appName, final String dest, final Sink sink) {
+        sink.say(ProfileTap.planLine(dest, appName));
         sink.log("بروفايل جوه برنامج: " + appName);
         Thread t = new Thread(new Runnable() {
             public void run() {
-                String why = ProfileRun.run(ctx, appName, true);
+                String why = ProfileRun.run(ctx, appName, dest, true);
                 if (why.length() == 0) {
-                    String done = ProfileTap.reached(appName, "");
+                    String done = ProfileTap.reachedFor(dest, appName, "");
                     sink.say(done);
                     sink.done(true, done);
                     return;

@@ -114,4 +114,66 @@ public final class ProfileTap {
     public static String needService() {
         return "محتاج إذن الوصول عشان أدوس جوه البرنامج — افتح إنجوبيا وشغّله";
     }
+
+    /** The chat list, in the words he uses for it. */
+    static final String[] CHAT_WORDS = {"المحادثات", "محادثات", "الشات", "شات", "الرسائل", "رسائل",
+            "الدردشة", "دردشة", "chats", "chat", "messages"};
+
+    /** Which place inside the app these words name, or "" when they name none of them. */
+    public static String destOf(String words) {
+        if (words == null) return "";
+        if (ProfileTarget.is(words)) return Dest.PROFILE;
+        String t = NameSlot.norm(Normalize.of(words)).trim();
+        for (int i = 0; i < CHAT_WORDS.length; i++) {
+            if (t.equals(NameSlot.norm(Normalize.of(CHAT_WORDS[i])))) return Dest.CHAT;
+        }
+        return "";
+    }
+
+    /**
+     * The same split as {@link #split}, but answering which place: {app, dest}. Null when the sentence is not
+     * «place inside app», so every other app name behaves exactly as before.
+     */
+    public static String[] splitDest(String said) {
+        if (said == null) return null;
+        String t = said.trim().replaceAll("\\s+", " ");
+        if (t.length() == 0) return null;
+        String[] words = t.split(" ");
+        for (int take = Math.min(3, words.length - 1); take >= 1; take--) {
+            StringBuilder head = new StringBuilder();
+            for (int i = 0; i < take; i++) { if (i > 0) head.append(' '); head.append(words[i]); }
+            String dest = destOf(head.toString());
+            if (dest.length() == 0) continue;
+            if (words.length <= take + 1) return null;
+            String connector = words[take];
+            boolean inside = false;
+            for (int i = 0; i < IN.length; i++) if (IN[i].equals(connector)) inside = true;
+            if (!inside) return null;
+            StringBuilder app = new StringBuilder();
+            for (int i = take + 1; i < words.length; i++) { if (app.length() > 0) app.append(' '); app.append(words[i]); }
+            String a = app.toString().trim();
+            return a.length() == 0 ? null : new String[]{a, dest};
+        }
+        return null;
+    }
+
+    /** The line before it happens: which place, in which app. */
+    public static String planLine(String dest, String appName) {
+        return "هيفتح " + Dest.name(dest) + " في " + (appName == null ? "البرنامج" : appName.trim());
+    }
+
+    /** What he hears when any place inside an app was reached. */
+    public static String reachedFor(String dest, String appName, String walkSaid) {
+        String place = Dest.name(dest);
+        String w = walkSaid == null ? "" : walkSaid.trim();
+        String base = "فتحت " + place + " في " + (appName == null ? "البرنامج" : appName.trim());
+        return w.length() == 0 ? base : base + " — " + w;
+    }
+
+    /** What he hears when the place could not be pressed. */
+    public static String stoppedFor(String dest, String appName, String why) {
+        String place = Dest.name(dest);
+        String w = why == null || why.trim().length() == 0 ? "مالقيتوش على الشاشة" : why.trim();
+        return "وقفت عند " + place + " في " + (appName == null ? "البرنامج" : appName.trim()) + " — " + w;
+    }
 }
