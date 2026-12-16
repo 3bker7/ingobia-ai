@@ -41,7 +41,6 @@ public class MainActivity extends Activity {
     private boolean logOpen;
     private TextView permView;
     private LinearLayout permRows;
-    private TextView langButton;
     private TextView engineView;
     private TextView settingsView;
     private final java.util.ArrayList<TextView> permStates = new java.util.ArrayList<TextView>();
@@ -58,7 +57,6 @@ public class MainActivity extends Activity {
     private TextView talkButton;
     private TextView micLine;
     private EditText input;
-    private String language = "ar-EG";
 
     public static MainActivity live;
 
@@ -365,32 +363,10 @@ public class MainActivity extends Activity {
             }
         });
 
-        // language
-        LinearLayout langRow = new LinearLayout(this);
-        langRow.setOrientation(LinearLayout.HORIZONTAL);
-        langRow.setGravity(Gravity.CENTER_VERTICAL);
-        langRow.addView(label("لغة السماع:", 13, MUTED, false));
-        langButton = label("عربي", 13, INK, true);
-        langButton.setGravity(Gravity.CENTER);
-        langButton.setBackground(box(SOFT, 12, LINE));
-        langButton.setPadding(dp(14), dp(8), dp(14), dp(8));
-        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        llp.leftMargin = dp(8);
-        langRow.addView(langButton, llp);
-        langButton.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                if (language.equals("ar-EG")) {
-                    language = "en-US";
-                    langButton.setText("English");
-                } else {
-                    language = "ar-EG";
-                    langButton.setText("عربي");
-                }
-                appendLog("لغة السماع: " + (language.equals("ar-EG") ? "عربي" : "English"));
-            }
-        });
-        root.addView(langRow, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 6));
-
+        // the «لغة السماع» button was here: it flipped its own label and nothing else - the engine is Arabic and
+        // read a hard-coded «ar-EG», so the button was a promise with nothing behind it (review of 16 December,
+        // item 2). It is gone rather than wired: the pack on this phone only hears Arabic, and offering English
+        // would be a second promise the app cannot keep.
         engineView = label("", 12, MUTED, false);
         engineView.setPadding(0, 0, 0, 12);
         root.addView(engineView);
