@@ -40,6 +40,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
     private TextView micLabel;
     private TextView stopBtn;
     private MicView mic;
+    private ListeningView listenView;
     private VoiceEngine voice;
     private boolean listening;
     private long lastTap;
@@ -216,6 +217,16 @@ public class Home extends Activity implements VoiceEngine.Listener {
             wrap.addView(strip, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             strip.restore();
+        } catch (Throwable ignored) { }
+        try {
+            // the design's listening screen: it appears over the first screen the moment the microphone opens
+            // and goes away when it stops, so there are two screens instead of one crowded one (16 December)
+            listenView = new ListeningView(this, new View.OnClickListener() {
+                public void onClick(View v) { stopNow(); }
+            });
+            listenView.setVisibility(View.GONE);
+            wrap.addView(listenView, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         } catch (Throwable ignored) { }
         face(wrap, false);
         return wrap;
@@ -454,6 +465,13 @@ public class Home extends Activity implements VoiceEngine.Listener {
 
     // ---------- listening ----------
 
+    /** The listening screen shows while the microphone is open, with what he heard so far. */
+    private void showListening(boolean on) {
+        if (listenView == null) return;
+        listenView.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (on) listenView.heard("", "");
+    }
+
     private void toggleListen() {
         long now = System.currentTimeMillis();
         if (now - lastTap < 800) return;
@@ -463,6 +481,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
             listening = false;
             micLabel.setText("اتكلم");
             setStatus("واقف");
+            showListening(false);
             return;
         }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -553,6 +572,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
     /** Always gets the screen back, whatever the engine is doing. */
     private void stopNow() {
         try { if (voice != null) voice.stop(); } catch (Throwable ignored) { }
+        showListening(false);
         listening = false;
         setStatus("واقف");
         if (micLabel != null) micLabel.setText("اتكلم");
@@ -561,7 +581,10 @@ public class Home extends Activity implements VoiceEngine.Listener {
         Trail.add(this, "المستخدم دوس «وقف»");
     }
 
-    public void onPartial(String text) { heard.setText(text); }
+    public void onPartial(String text) {
+        heard.setText(text);
+        if (listenView != null) listenView.heard(text, "");
+    }
 
     public void onProblem(String message) {
         setStatus(shortLine(message));
