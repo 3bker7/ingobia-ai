@@ -50,6 +50,13 @@ public class TimeMomentTest {
             if (pass) ok++; else bad++;
             if (!pass) System.out.println("FAIL «" + said + "» -> " + got + " والمطلوب " + want);
         }
+        // a day with no hour is asked about, and the question carries the hour the app would use, so one «آه» is
+        // enough and nothing is guessed (Ahmed, 16 December)
+        When.Out sunday = When.resolve("الأحد الجاي", at);
+        t(sunday.at == 0 && sunday.why.contains("٨ الصبح"),
+                "«الأحد الجاي» asks with the hour it would use: «" + sunday.why + "»");
+        When.Out withHour = When.resolve("الأحد الجاي الساعة ١٠ الصبح", at);
+        t(withHour.at > 0, "and «الأحد الجاي الساعة ١٠ الصبح» is not asked about");
         System.out.println("TIME MOMENT: " + ok + " right, " + bad + " wrong of " + rows + " rows (" + deferred + " مؤجل)");
         System.out.println(bad == 0 ? "PASS TimeMomentTest" : "FAIL TimeMomentTest: " + bad);
         if (bad != 0) System.exit(1);

@@ -199,9 +199,11 @@ public final class When {
         // a weekday he named is a time: «الأحد الجاي» gets the morning hour the app already uses for «الصبح», and the
         // moment is read back so a wrong hour is one word away (Ahmed, 16 December: a time in the sentence must not
         // turn into a question). A bare «بكرة» with no part of day still asks - the old rule and its tests stand
+        // a day with no hour is not given one silently: the app says the hour it would use and he answers with one
+        // press (Ahmed, 16 December: «يوم الحد» and «الأحد الجاي» are the same question, and guessing an hour is the
+        // thing that must not happen)
         if (hour < 0 && weekday >= 0 && Clock.duration(said) <= 0) {
-            hour = 8;
-            minute = 0;
+            return new Out(0, "يعني " + said.trim() + " الساعة ٨ الصبح؟", "");
         }
         if (hour < 0) {
             // a relative time is a time: «بعد تلات ساعات» is three hours from now, and asking for the hour is a delay,

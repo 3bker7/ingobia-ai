@@ -50,10 +50,14 @@ public class RelativeTimeTest {
         String[] out = new String[1];
         t("TIMER".equals(ai.ingobia.voice.ShippedPath.act("عايز مؤقت ١٠٠ دقييقة", true, true, out)),
                 "«عايز مؤقت ١٠٠ دقييقة» is a timer");
-        // a day he named is a time too: «الأحد الجاي» lands in the morning and the hour is said back
+        // a day he named with no hour is asked about, with the hour the app would use in the question: guessing an
+        // hour is what must not happen (Ahmed, 16 December; this used to resolve to the morning on its own)
         When.Out sunday = When.resolve("ذكرني الأحد الجاي آخد الدوا", now);
-        t(sunday.ok(), "a named day resolves instead of asking: " + sunday.why);
-        t(sunday.said.indexOf("٨:٠٠ ص") > 0, "and the morning hour is read back: «" + sunday.said + "»");
+        t(!sunday.ok(), "a named day with no hour is asked about, not given one: " + sunday.why);
+        t(sunday.why.indexOf("٨ الصبح") > 0, "and the question carries the hour it would use: «" + sunday.why + "»");
+        // and when he says the hour, it resolves
+        When.Out told = When.resolve("ذكرني الأحد الجاي الساعة ٨ الصبح آخد الدوا", now);
+        t(told.ok(), "and with an hour said it resolves: " + told.said);
         // a bare «بكرة» with no part of day still asks: the old rule stands, and its own tests hold it
         When.Out tomorrow = When.resolve("فكرني بكرة آخد الدوا", now);
         t(!tomorrow.ok(), "a bare «بكرة» still asks instead of guessing an hour");
