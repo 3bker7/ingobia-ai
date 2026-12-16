@@ -556,13 +556,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         awaiting = false;
         Command chosen = null;
-        String cleanFirst = stripWake(heard);
+        String cleanFirst = Waw.maybe(stripWake(heard));
         // every alternative the recogniser offered is parsed, and if two of them would do different things
         // it asks instead of trusting the first: the same sentence heard two ways is an ambiguity, not a
         // reason to pick. With one hypothesis, which is the local engine today, this changes nothing.
         java.util.List<Command> heardWays = new java.util.ArrayList<Command>();
         for (int i = 0; i < candidates.size(); i++) {
-            String clean = stripWake(candidates.get(i));
+            String clean = Waw.maybe(stripWake(candidates.get(i)));
             Command parsed = CommandParser.parse(clean);
             heardWays.add(parsed);
             if (parsed.type != Command.UNKNOWN && chosen == null) chosen = parsed;
@@ -660,6 +660,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 work = corr.rest;
             }
         }
+        // the same joined «و», in case it arrived through the correction or the wake strip
+        work = Waw.maybe(work);
         final String said = work;
         if (said.length() == 0) {
             awaiting = true;

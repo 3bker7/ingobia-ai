@@ -102,6 +102,9 @@ public final class ShippedPath {
      */
     public static String act(String said, boolean correctorOn, boolean modelLive, String[] out) {
         // the wish is not part of the request: «أنا عايز تصحيني بكرة» is «صحيني بكرة» from here on
+        // a «و» stuck to the front of the first word is not a second request: the shape door used to refuse the
+        // whole sentence as two requests, so «وافتح واتساب» went silent (measured 16 December: 7 of 10)
+        said = Waw.maybe(said);
         String wish = Wish.request(said);
         if (wish.length() > 0) said = wish;
         // two requests in one breath are refused before anything answers the first one: the entry decision used to
