@@ -9,6 +9,7 @@ import ai.ingobia.voice.When;
  */
 public class RelativeTimeTest {
 
+
     static int bad = 0;
 
     static void t(boolean c, String label) {
@@ -16,7 +17,8 @@ public class RelativeTimeTest {
         System.out.println((c ? "ok   " : "FAIL ") + label);
     }
 
-    public static void main(String[] a) {
+    public static void main(String[] a) throws Exception {
+        ai.ingobia.voice.ShippedPath.load();
         long now = 1797414000000L;      // a fixed moment, so the test does not depend on the clock
         When.Out three = When.resolve("حطلي موعد بعد تلات ساعات", now);
         t(three.ok(), "«بعد تلات ساعات» resolves instead of asking: " + three.why);
@@ -42,6 +44,12 @@ public class RelativeTimeTest {
         Assist.Reply r = Assist.decide("CALENDAR", "حطلي موعد بعد تلات ساعات", now);
         t(r.confirm.length() > 0 && r.confirm.indexOf("الساعة") > 0, "the confirmation says the clock time: «" + r.confirm + "»");
         t(r.needsConfirm(), "and it is a confirmation, not a silent write");
+        // the recogniser doubles a letter and the corrector picks the plural: the unit is still minutes
+        t(ai.ingobia.voice.Clock.duration("١٠٠ دقييقة") == 100L * 60 * 1000, "«١٠٠ دقييقة» is a hundred minutes");
+        t(ai.ingobia.voice.Clock.duration("١٠٠ دقاييق") == 100L * 60 * 1000, "and so is the plural the corrector picks");
+        String[] out = new String[1];
+        t("TIMER".equals(ai.ingobia.voice.ShippedPath.act("عايز مؤقت ١٠٠ دقييقة", true, true, out)),
+                "«عايز مؤقت ١٠٠ دقييقة» is a timer");
         System.out.println(bad == 0 ? "RELATIVE: PASS" : "RELATIVE: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }

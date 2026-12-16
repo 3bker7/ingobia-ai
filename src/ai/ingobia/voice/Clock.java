@@ -83,7 +83,11 @@ public final class Clock {
                 n = v;
                 // the unit is the word after the number
                 String unit = i + 1 < tok.length ? tok[i + 1] : "";
-                if (unit.contains("دقيق") || unit.contains("دقايق")) return n * 60L * 1000;
+                // «دقايق» and the mangled «دقاييق» are the same unit: the corrector picks the plural and the
+                // doubling is how the recogniser writes it, so the stem decides and not the whole word
+                // «دقيقة»، «دقايق»، «دقييقة»، «دقاييق»: the recogniser doubles a letter and the corrector picks the
+                // plural, so the stem decides and not the whole word
+                if (unit.contains("دقي") || unit.contains("دقا")) return n * 60L * 1000;
                 if (unit.contains("ثاني") || unit.contains("ثواني")) return n * 1000L;
                 if (unit.contains("ساع") || unit.contains("ساعت")) return n * 60L * 60 * 1000;
                 if (unit.contains("يوم") || unit.contains("ايام") || unit.contains("أيام")) return n * 24L * 60 * 60 * 1000;
