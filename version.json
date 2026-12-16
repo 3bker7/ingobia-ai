@@ -1,9 +1,10 @@
 {
- "versionCode": 109,
- "versionName": "5.77",
+ "versionCode": 110,
+ "versionName": "5.78",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "6f0fa655de8e2cc0c329c37083674c16cefdb1ce571d3c14aae433d2471e55bf",
+ "sha256": "f559f3794866772242001ec6b9c21e9172ec7e184dddfff595590b24e2fdcfac",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.77.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.76.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.75.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk",
@@ -57,12 +58,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يسأل على التحديث لوحده أول ما تفتحه، ويقولك عليه على كارت واحد بزرار واحد، وينزّل التحديث الصغير ويثبّته، ولو التحديث ماحصلش يقولك. وكمان تقدر تقوله «حدّث نفسك».",
+ "notes": "بقى يعرف يفتح حتت جوه البرامج نفسه: قائمة المحادثات، ويجيب شات حد بالاسم جوه البرنامج، والملف الشخصي — بيدوس بنفسه، ولو مش لاقي حاجة بيقولك وقف عند إيه.",
  "patch": {
-  "fromCode": 108,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/108-109.bin",
-  "sha256": "9efce39bd8dc8f5a6cd39089cdd197898ea0b6ec4b03171f2705009eef54254e",
-  "size": 614625,
-  "resultSha256": "6f0fa655de8e2cc0c329c37083674c16cefdb1ce571d3c14aae433d2471e55bf"
+  "fromCode": 109,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/109-110.bin",
+  "sha256": "5ccedc6ab0982120e13b121847247594452f5a2cf58dd55e3f7644e79492c1c1",
+  "size": 618018,
+  "resultSha256": "f559f3794866772242001ec6b9c21e9172ec7e184dddfff595590b24e2fdcfac"
  }
 }
