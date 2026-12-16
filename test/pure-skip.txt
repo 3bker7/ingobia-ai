@@ -90,3 +90,4 @@ src/ai/ingobia/voice/StatusDump.java Android only: walks an AccessibilityNodeInf
 src/ai/ingobia/voice/ProfileRun.java	needs Context and the accessibility service: it opens the app and presses inside it
 src/ai/ingobia/voice/UpdateState.java	needs Context: it keeps the install record and the last check time
 src/ai/ingobia/voice/PersonRun.java	needs Context and the accessibility service: it opens the app, types the name and presses the row
+src/ai/ingobia/voice/FactsFile.java	needs Context: writes his facts into the app folder the safe way

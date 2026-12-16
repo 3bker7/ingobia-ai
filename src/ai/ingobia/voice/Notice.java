@@ -93,6 +93,8 @@ public final class Notice {
             case Command.MISSED_CALLS: what = "المكالمات اللي فاتت"; break;
             case Command.SEARCH_IN: what = with(c, "بحث في "); break;
             case Command.UPDATE: what = "تحديث البرنامج"; break;
+            case Command.REMEMBER: what = "حاجة تحفظها"; break;
+            case Command.RECALL: what = "اللي فاكره"; break;
             default: what = "";
         }
         what = oneLine(what);

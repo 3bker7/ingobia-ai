@@ -111,6 +111,8 @@ public final class Runner {
             case Command.SEARCH_IN: searchIn(ctx, c.target, c.text, sink); break;
             case Command.BROWSE: browse(ctx, c.target, sink); break;
             case Command.UPDATE: update(ctx, sink); break;
+            case Command.REMEMBER: remember(ctx, c.text, sink); break;
+            case Command.RECALL: recall(ctx, c.text, sink); break;
             default: sink.say("مش فاهم الأمر");
         }
     }
@@ -479,6 +481,45 @@ public final class Runner {
      * that comes back is the run's verdict, which says the count behind a choice, or why it stopped, or that the
      * loop ran and learned nothing - so a run is never reported as progress it did not make.
      */
+    /** «افتكر إن …»: his words are written before they are said back, and a failed write says so. */
+    private static void remember(Context ctx, String text, Sink sink) {
+        String body = Facts.body(text);
+        if (body.length() == 0) { sink.say(Facts.nothingToKeep()); return; }
+        Facts f = FactsFile.load(ctx);
+        if (f == null) {
+            String m = "مش قادر أقرا اللي محفوظ عندك — مأضفتش حاجة عشان مايضيعش اللي عندك";
+            sink.say(m);
+            sink.done(false, m);
+            return;
+        }
+        f.remember(body, System.currentTimeMillis());
+        String said = FactsFile.save(ctx, f) ? Facts.kept(body) : Facts.notSaved();
+        sink.say(said);
+        sink.log(said);
+        sink.done(FactsFile.load(ctx) != null, said);
+    }
+
+    /** «فاكر إيه عن …»: answered from what was kept, and an empty answer is a sentence, never silence. */
+    private static void recall(Context ctx, String topic, Sink sink) {
+        Facts f = FactsFile.load(ctx);
+        if (f == null) { sink.say("مش قادر أقرا اللي محفوظ عندك — جرب تاني"); return; }
+        String said;
+        if (f.empty()) {
+            said = Facts.nothingKept();
+        } else if (topic == null || topic.trim().length() == 0) {
+            java.util.List<String> last = f.recent(5);
+            StringBuilder sb = new StringBuilder("فاكر: ");
+            for (int i = 0; i < last.size(); i++) { if (i > 0) sb.append("، "); sb.append(last.get(i)); }
+            said = sb.toString();
+        } else {
+            String hit = f.recall(topic);
+            said = hit.length() > 0 ? Facts.about(topic, hit) : Facts.nothingAbout(topic);
+        }
+        sink.say(said);
+        sink.log(said);
+        sink.done(true, said);
+    }
+
     /**
      * «حدّث نفسك»: the same card he can press, opened and already asking - one button, and the answer said out
      * loud either way. No net is said plainly here, because here he asked.

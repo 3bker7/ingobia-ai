@@ -133,6 +133,22 @@ public final class CommandParser {
             return c;
         }
 
+        // his own memory: «افتكر إن الشقة رقم سبعة» keeps it, «فاكر إيه عن الشقة» asks for it back. The word
+        // that makes it memory has to be there, so an ordinary question is never read as one.
+        int rememberIdx = find(ts, 0, "افتكر", "احفظ", "خليك");
+        boolean aboutWord = find(ts, 0, "عن") >= 0;
+        if (rememberIdx >= 0 && find(ts, 0, "إن", "ان", "اني", "إني") >= 0 && Facts.body(c.raw).length() > 0) {
+            c.type = Command.REMEMBER;
+            c.text = Facts.body(c.raw);
+            return c;
+        }
+        int recallIdx = find(ts, 0, "فاكر", "افتكر", "محفوظ");
+        if (recallIdx >= 0 && (find(ts, 0, "ايه", "إيه", "ايوه", "عن") >= 0 || ts.size() <= 3)) {
+            c.type = Command.RECALL;
+            c.text = Facts.topic(c.raw);
+            return c;
+        }
+
         // updating the app itself: «حدّث نفسك», «فيه تحديث؟», «نزّل التحديث». «حدّثني عن …» is asking to be told
         // about something, so a sentence with «عن» in it is never an update unless it says the word itself.
         boolean updWord = find(ts, 0, "تحديث", "التحديث", "update") >= 0;
