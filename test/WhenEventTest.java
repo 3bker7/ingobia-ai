@@ -113,6 +113,21 @@ public class WhenEventTest {
         t(Math.abs(half - 30L * 60000L) < 1000L, "and «بعد نص ساعة» is still 30: " + (half / 60000L));
         long threeH = ai.ingobia.voice.Clock.duration(ai.ingobia.voice.Numbers.digits("بعد ٣ ساعات"));
         t(Math.abs(threeH - 180L * 60000L) < 1000L, "and «بعد ٣ ساعات» is still 180: " + (threeH / 60000L));
+        // «بعد ٨ ساعات» is eight hours from now, not eight o'clock: a count after «بعد» is a length
+        long eight = When.resolve("بعد ٨ ساعات", t0).at - t0;
+        t(Math.abs(eight - 8L * 3600000L) < 60000L, "«بعد ٨ ساعات» is eight hours from now: " + (eight / 3600000L) + "h");
+        long tenMin = When.resolve("بعد ١٠ دقايق", t0).at - t0;
+        t(Math.abs(tenMin - 10L * 60000L) < 60000L, "and «بعد ١٠ دقايق» is ten minutes: " + (tenMin / 60000L));
+        // «مؤقت» opens a length the same way «بعد» does
+        long timer = When.resolve("مؤقت ١٠ دقايق", t0).at - t0;
+        t(Math.abs(timer - 10L * 60000L) < 60000L, "«مؤقت ١٠ دقايق» is ten minutes from now: " + (timer / 60000L));
+        long less = When.resolve("بعد ٨ ساعات إلا ربع", t0).at - t0;
+        t(Math.abs(less - 465L * 60000L) < 60000L, "and «بعد ٨ ساعات إلا ربع» is 465 minutes: " + (less / 60000L));
+        // and a clock hour after «بعد» is still a clock hour: «بعد بكرة الصبح» is the morning
+        When.Out tm = When.resolve("بكرة الصبح", t0);
+        java.util.Calendar ct = java.util.Calendar.getInstance();
+        ct.setTimeInMillis(tm.at);
+        t(ct.get(java.util.Calendar.HOUR_OF_DAY) == 8, "«بكرة الصبح» still lands on eight: " + ct.get(java.util.Calendar.HOUR_OF_DAY));
         System.out.println(bad == 0 ? "PASS WhenEventTest" : "FAIL WhenEventTest: " + bad);
         if (bad != 0) System.exit(1);
     }

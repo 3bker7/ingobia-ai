@@ -123,6 +123,15 @@ public final class When {
         }
         boolean next = s.contains(" الجاي ") || s.contains(" الجايه ") || s.contains(" القادم ");
 
+        // «بعد ٨ ساعات» is eight hours from now, not eight o'clock: when «بعد» is followed by a number and a unit the
+        // number is a count of that unit, and reading it as an hour put the alarm at eight in the morning
+        if (afterUnit(s)) {
+            long d = Clock.duration(said);
+            if (d > 0) {
+                long at = now + d;
+                return new Out(at, "", readBack(at, said));
+            }
+        }
         int hour = -1, minute = 0;
         // a digit hour, with optional minutes
         String[] tok = s.trim().split("\\s+");
@@ -214,6 +223,24 @@ public final class When {
         String say = readBack(at, said);
         if (ev >= 0) say = say + " — " + EVENTS[ev][2] + ". لو عايز وقت تاني قوللي";
         return new Out(at, "", say);
+    }
+
+    /** Whether the sentence says «بعد» and then a number and a unit of time: a length, not a clock hour. */
+    static boolean afterUnit(String s) {
+        String[] t = s.trim().split("\\s+");
+        for (int i = 0; i < t.length - 1; i++) {
+            // «بعد» and «مؤقت» both open a length, not a clock hour: the bot's parser, 16 December
+            if (!"بعد".equals(t[i]) && !"مؤقت".equals(t[i]) && !"موقت".equals(t[i])
+                    && !"مؤقتا".equals(t[i]) && !"موقتا".equals(t[i])) continue;
+            for (int j = i + 1; j < t.length && j <= i + 2; j++) if (isUnit(t[j])) return true;
+        }
+        return false;
+    }
+
+    static boolean isUnit(String w) {
+        return w.indexOf("ساع") >= 0 || w.indexOf("دقي") >= 0 || w.indexOf("دقا") >= 0
+                || w.indexOf("يوم") >= 0 || w.indexOf("اسبوع") >= 0 || w.indexOf("أسبوع") >= 0
+                || w.indexOf("ثاني") >= 0 || w.indexOf("ثواني") >= 0;
     }
 
     static String latinDigits(String t) {
