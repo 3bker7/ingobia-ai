@@ -21,14 +21,17 @@ public final class Attempts {
         final String key;
         final long startedAt;
         int turns;
+        boolean started;
         long lastAt;
         Open(String k, long now) { key = k; startedAt = now; lastAt = now; turns = 1; }
     }
 
     private static Open open = null;
 
-    // العدادات: كلها تبدأ من صفر مع كل تشغيل، ومفيش أرقام بتتخزن على التليفون
+    // العدادات: كلها تبدأ من صفر مع كل تشغيل، ومفيش أرقام بتتخزن على التليفون.
+    // «بدأ» مش «نجح»: الأمر اللي بدأ وفشل أو اتلغى أو التطبيق مافتحش بيتسجل «بدأ ومكملش»، مش نجاح
     private static int firstTime, secondTime, later, gaveUp, tiring;
+    private static int startedCount, successCount, startedNotFinished;
 
     private Attempts() { }
 
@@ -50,15 +53,34 @@ public final class Attempts {
         open.lastAt = now;
     }
 
-    /** الطلب اتنفذ. */
-    public static synchronized void acted(long now) {
+    /** التنفيذ بدأ. ده مش نجاح: النجاح بيتسجل لما النتيجة تتحقق. */
+    public static synchronized void started(long now) {
         if (open == null) return;
-        if (open.turns <= 1) firstTime++;
-        else if (open.turns == 2) secondTime++;
-        else later++;
-        if (open.turns >= TIRING) tiring++;
+        open.started = true;
+        open.lastAt = now;
+        startedCount++;
+    }
+
+    /**
+     * النتيجة اتأكدت. ok = الحاجة اتعملت فعلًا؛ وغير كده «بدأ ومكملش»: التأكيد اتلغى، أو الصلاحية فشلت، أو التطبيق
+     * مافتحش. الرقم اللي بيهم اللي بيتكلم هو ده، مش إن الكود اشتغل.
+     */
+    public static synchronized void finished(long now, boolean ok) {
+        if (open == null) return;
+        if (ok) {
+            if (open.turns <= 1) firstTime++;
+            else if (open.turns == 2) secondTime++;
+            else later++;
+            if (open.turns >= TIRING) tiring++;
+            successCount++;
+        } else {
+            startedNotFinished++;
+        }
         open = null;
     }
+
+    /** أمر بدأ وخلص من غير دليل إنه نجح: بيتسجل «بدأ ومكملش». */
+    public static synchronized void notFinished(long now) { finished(now, false); }
 
     /** عدّى وقت من غير رد على السؤال: الطلب خلص بالسكوت. */
     public static synchronized void check(long now) {
@@ -72,15 +94,31 @@ public final class Attempts {
 
     public static synchronized int turns() { return open == null ? 0 : open.turns; }
 
-    /** الأرقام بكلامه، وكل رقم معاه مقامه. */
+    /**
+     * الأرقام بكلامه، وكل رقم معاه مقامه، و**مفيش جمع بين رقمين مختلفين**: «اتعملت» مش «بدأت»، و«ساب» هنا معناه
+     * عدّى ٩٠ ثانية على سؤال من غير رد (قاعدتنا إحنا)، ومش بتتجمع مع رقم التخلي بتاع البوت (١٠ دقايق).
+     */
     public static synchronized String report() {
-        int done = firstTime + secondTime + later;
-        int all = done + gaveUp;
-        if (all == 0) return "لسه مفيش طلبات";
-        return "من أول مرة " + pct(firstTime, all) + "، ومن تاني مرة " + pct(secondTime, all)
-                + "، وبعد كده " + pct(later, all) + "، وساب " + pct(gaveUp, all)
-                + " (من " + arabic(all) + " طلب)";
+        int all = successCount + startedNotFinished + gaveUp;
+        if (all == 0 && startedCount == 0) return "لسه مفيش طلبات";
+        // commands that started and never closed: the counter says what it knows and not more
+        if (all == 0) return "بدأت " + arabic(startedCount) + " طلب ولسه مفيش نتيجة متأكدة "
+                + "(النجاح لسه مش متوصل بدليل)";
+        StringBuilder b = new StringBuilder();
+        b.append("اتعملت من أول مرة ").append(pct(firstTime, all))
+                .append("، ومن تاني مرة ").append(pct(secondTime, all))
+                .append("، وبعد كده ").append(pct(later, all));
+        b.append(" · بدأت ومكملتش ").append(pct(startedNotFinished, all));
+        b.append(" · ساب السؤال (٩٠ ثانية من غير رد) ").append(pct(gaveUp, all));
+        b.append(" (من ").append(arabic(all)).append(" طلب)");
+        // وأمانة: لو مفيش ولا نجاح متأكد، الرقم بيقول كده بدل ما يقول صفر نجاح كأنه حكم على التطبيق
+        if (successCount == 0 && startedCount > 0) b.append(" — لسه مفيش دليل نجاح متوصل، فالأرقام دي بدايات مش نتايج");
+        return b.toString();
     }
+
+    public static synchronized int successCount() { return successCount; }
+    public static synchronized int startedNotFinishedCount() { return startedNotFinished; }
+    public static synchronized int startedCount() { return startedCount; }
 
     static String pct(int part, int whole) {
         if (whole == 0) return "٠٪";
@@ -101,6 +139,7 @@ public final class Attempts {
     public static synchronized void reset() {
         open = null;
         firstTime = 0; secondTime = 0; later = 0; gaveUp = 0; tiring = 0;
+        startedCount = 0; successCount = 0; startedNotFinished = 0;
     }
 
     public static synchronized int gaveUpCount() { return gaveUp; }

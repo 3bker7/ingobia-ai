@@ -1927,9 +1927,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     private void run(final Command c) {
         busy = true;
-        // the request he made is being carried out: that closes the attempt counter for it (Muse's session
-        // measure, 16 December - the sentence was counted, the session never was)
-        Attempts.acted(System.currentTimeMillis());
+        // the command is STARTING, not succeeding: the counter's success side waits for the result to be proven -
+        // a confirmation cancelled, a permission refused or an app that did not open all count as «started and did
+        // not finish» (16 December, and the same rule the routine engine already uses: a call is not a proof)
+        Attempts.started(System.currentTimeMillis());
         vibrate();
         Notice.running(c);
         // who the message is for, resolved against the real contacts before anything runs. The parser takes

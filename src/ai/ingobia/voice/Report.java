@@ -49,6 +49,11 @@ public final class Report {
         public String firstRun = "";
         public String dictionary = "";
         /**
+         * What a request cost him in turns: how many were done on the first thing he said, and how many he gave up
+         * on. The sentence was always counted; the session never was (Muse's review, 16 December).
+         */
+        public String attempts = "";
+        /**
          * The codes and states the app recorded for itself (SafeLog). Not his log: that one stays on his
          * screen, because it carries his words and the names he spoke.
          */
@@ -75,6 +80,7 @@ public final class Report {
         sb.append("أسامي استخدمها التطبيق: ").append(Calc.toArabicDigits("" + f.namesKnown)).append('\n');
         sb.append("الشاشات المتعلمة: ").append(Calc.toArabicDigits("" + f.screensMapped)).append('\n');
         sb.append("سطور اللوج: ").append(Calc.toArabicDigits("" + f.logLines)).append('\n');
+        if (f.attempts != null && f.attempts.length() > 0) sb.append("الطلبات: ").append(f.attempts).append('\n');
         if (f.dictionary != null && f.dictionary.length() > 0) sb.append(f.dictionary).append('\n');
         sb.append("آخر ").append(Calc.toArabicDigits("" + LOG_LINES)).append(" سطر (كودات):\n");
         java.util.List<String> events = f.events == null ? new java.util.ArrayList<String>() : f.events;

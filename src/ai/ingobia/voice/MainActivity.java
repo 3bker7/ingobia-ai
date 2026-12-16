@@ -2725,6 +2725,8 @@ public class MainActivity extends Activity {
             f.screensMapped = Maps.count(this);
             f.logLines = SafeLog.count();
             f.dictionary = Dicts.state();
+            // how many requests were done on the first thing he said, and how many he gave up on
+            f.attempts = Attempts.report();
             f.events = SafeLog.lines(Report.LOG_LINES);
             f.knownNames = NameBook.all();
         } catch (Throwable t) {

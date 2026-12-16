@@ -34,6 +34,7 @@ public class ReportTest {
         f.screensMapped = 12;
         f.logLines = 7;
         f.dictionary = "القاموس: 272 صف (0 مرفوض) — 6 موثّق، 24 مجتمع، 242 من ذاكرة موديل — بيفتح 0، بيساعد بس 205";
+        f.attempts = "من أول مرة ٧٦٪، ومن تاني مرة ١٢٪، وبعد كده ٢٪، وساب ١٠٪ (من ٢٤١ طلب)";
         java.util.List<String> events = new java.util.ArrayList<String>();
         for (int i = 1; i <= 25; i++) events.add("CODE_" + i + " · STEP_" + i);
         // the two shapes that used to carry a person, now impossible by construction: an Arabic token is
@@ -118,7 +119,10 @@ public class ReportTest {
         System.out.println("---- sample report: TEST DATA, NOT A RESULT. The failing line inside is a fixture. ----");
         System.out.println(r);
         System.out.println("---- end ----");
-        System.out.println("ReportTest: " + pass + " passed, " + fail + " failed");
+                // the report carries what a request cost him, with its denominator (Muse, 16 December)
+        ok("the report says what a request cost him", has(Report.build(sample()), "من أول مرة"));
+        ok("and it carries the denominator", has(Report.build(sample()), "من ٢٤١ طلب"));
+System.out.println("ReportTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
 }
