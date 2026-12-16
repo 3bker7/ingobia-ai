@@ -1,9 +1,10 @@
 {
- "versionCode": 112,
- "versionName": "5.80",
+ "versionCode": 113,
+ "versionName": "5.81",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "c5fa0dd30aad7cd7d78d652bbd874436558dd84cadf68464dd9f707f6863870d",
+ "sha256": "5c99032cef3f8a1478e9f5c101df5c334f3c3364afb44ab02243d578ba2ab52f",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.80.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.79.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.78.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.77.apk",
@@ -60,12 +61,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "لما تدوّر على حاجة على النت، بقى يجاوبك بالكلام اللي في الصفحات مش بأسمائها، من غير كود صفحة، وفي كام جملة تعرف تسمعهم.",
+ "notes": "المايك بقى يقفل فعلًا أول ما تسيب زرار «اتكلم»، ومفيش حاجة بتفتحه بعد كده غير إنك تدوس تاني أو تشغّل السماع الدائم بنفسك.",
  "patch": {
-  "fromCode": 111,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/111-112.bin",
-  "sha256": "0880228018dcb8e5a471313aa757bfab8d6a706a9f80fa9ecefd97615765c045",
-  "size": 621395,
-  "resultSha256": "c5fa0dd30aad7cd7d78d652bbd874436558dd84cadf68464dd9f707f6863870d"
+  "fromCode": 112,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/112-113.bin",
+  "sha256": "9d23da84eed824913c8ce1136db58e0b635222f000bf52274c9288f4f9ad2023",
+  "size": 627829,
+  "resultSha256": "5c99032cef3f8a1478e9f5c101df5c334f3c3364afb44ab02243d578ba2ab52f"
  }
 }
