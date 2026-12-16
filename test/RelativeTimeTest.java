@@ -50,6 +50,15 @@ public class RelativeTimeTest {
         String[] out = new String[1];
         t("TIMER".equals(ai.ingobia.voice.ShippedPath.act("عايز مؤقت ١٠٠ دقييقة", true, true, out)),
                 "«عايز مؤقت ١٠٠ دقييقة» is a timer");
+        // a day he named is a time too: «الأحد الجاي» lands in the morning and the hour is said back
+        When.Out sunday = When.resolve("ذكرني الأحد الجاي آخد الدوا", now);
+        t(sunday.ok(), "a named day resolves instead of asking: " + sunday.why);
+        t(sunday.said.indexOf("٨:٠٠ ص") > 0, "and the morning hour is read back: «" + sunday.said + "»");
+        // a bare «بكرة» with no part of day still asks: the old rule stands, and its own tests hold it
+        When.Out tomorrow = When.resolve("فكرني بكرة آخد الدوا", now);
+        t(!tomorrow.ok(), "a bare «بكرة» still asks instead of guessing an hour");
+        When.Out morning = When.resolve("فكرني بكرة الصبح آخد الدوا", now);
+        t(morning.ok() && morning.said.indexOf("٨:٠٠ ص") > 0, "and «بكرة الصبح» resolves: «" + morning.said + "»");
         System.out.println(bad == 0 ? "RELATIVE: PASS" : "RELATIVE: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }
