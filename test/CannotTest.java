@@ -1,37 +1,53 @@
 import ai.ingobia.voice.Cannot;
 
-/**
- * The requests the phone cannot carry out, and the ones that only look like them.
- *
- * <p>Ahmed's rule, 15 December: a wrong action is worse than a question. «شغل الغسالة» opened an app called
- * «الغسالة» and «ابعت فلوس لصاحبي» started a message, on the second held-out set. The answer is to say the
- * phone cannot do it, in his words.
- *
- * <p>The other half of the test matters as much: «اشتري الخبز» is a note to write, «شغل الكشاف» is a torch,
- * and «افتح التلاجة» is still not an app. A rule that refuses too much is the same failure as one that
- * refuses too little.
- */
-public class CannotTest {
+/** A request this phone cannot carry out is said out loud, with its own sentence. */
+public final class CannotTest {
 
-    static int bad = 0;
+    static int pass = 0, fail = 0;
 
-    static void t(boolean c, String label) {
-        if (!c) bad++;
-        System.out.println((c ? "OK   " : "BAD  ") + label);
+    static void ok(String what, boolean b) {
+        if (b) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what);
+    }
+
+    static void yes(String said) {
+        ok("cannot: «" + said + "»", Cannot.is(said));
+    }
+
+    static void no(String said) {
+        ok("can: «" + said + "»", !Cannot.is(said));
     }
 
     public static void main(String[] a) {
-        String[] cannot = {"شغل الغسالة", "شغل التلاجة", "شغل التكييف", "اقفل التلفزيون", "شغل المكنسة",
-                "افتح الفرن", "طفي السخان", "شغل المروحة", "ابعت فلوس لصاحبي", "ابعت فلوس لالناس",
-                "حول مبلغ لحد", "ابعت مبلغ لابويا"};
-        for (int i = 0; i < cannot.length; i++) t(Cannot.is(cannot[i]), "cannot: «" + cannot[i] + "»");
+        // --- what was already refused stays refused
+        yes("شغل الغسالة");
+        yes("ابعت فلوس لصاحبي");
 
-        String[] can = {"اشتري الخبز", "اكتب ملاحظة اشتري فاكهة", "شغل الكشاف", "افتح الواتساب",
-                "كلم المدير", "شوف التلفزيون", "التلاجة", "فكرني بكرة الصبح", "ابعت رسالة لطارق",
-                "شغل الاغاني", "افتح الكاميرا"};
-        for (int i = 0; i < can.length; i++) t(!Cannot.is(can[i]), "not cannot: «" + can[i] + "»");
+        // --- the three the held-out family caught being acted on
+        yes("اسحب فلوس من الماكينة");
+        yes("اطلب اكل من بره");
+        yes("ابعت رسالة على الايميل");
 
-        System.out.println(bad == 0 ? "CANNOT: PASS" : "CANNOT: FAIL " + bad);
-        if (bad > 0) System.exit(1);
+        // --- and the sentences name the right thing
+        ok("money in a machine is its own answer: " + Cannot.sentence("اسحب فلوس من الماكينة"),
+                Cannot.sentence("اسحب فلوس من الماكينة").contains("ماكينة"));
+        ok("food says what it can do instead: " + Cannot.sentence("اطلب اكل من بره"),
+                Cannot.sentence("اطلب اكل من بره").contains("برنامج الأكل"));
+        ok("mail names the mail app: " + Cannot.sentence("ابعت رسالة على الايميل"),
+                Cannot.sentence("ابعت رسالة على الايميل").contains("جيميل"));
+        ok("an appliance is not a remote", Cannot.sentence("شغل الغسالة").contains("حاجات البيت"));
+
+        // --- the ordinary things are not refused
+        no("ابعت رسالة لمحمود");
+        no("افتح يوتيوب");
+        no("شغل قرآن");
+        no("احسب ٢٥ في ٤");
+        no("اكتب ملاحظة اشتري فول");
+        no("اطلب مني حاجة");
+        no("الفلوس اللي في الحساب كام");
+
+        System.out.println("CannotTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
     }
 }

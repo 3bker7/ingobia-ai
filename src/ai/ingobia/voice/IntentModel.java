@@ -380,6 +380,9 @@ public final class IntentModel {
 
     /** The same, with the speech repair switched off, so its effect can be measured rather than assumed. */
     public Guess classify(String phrase, long now, boolean repair) {
+        // a request this phone cannot carry out is answered as itself, before any scoring: «اسحب فلوس من
+        // الماكينة» was classified as a sum and «اطلب اكل من بره» as a search (third held-out family, 17 Dec)
+        if (Cannot.is(phrase)) return new Guess("CANNOT", 1.0, 0);
         List<String> feats = features(phrase, repair ? repairVocabulary() : null);
         if (feats.isEmpty()) return new Guess("", 0, 0);
         String best = "", second = "";

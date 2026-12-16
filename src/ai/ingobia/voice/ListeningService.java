@@ -938,9 +938,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (Cannot.is(said)) {
             Trail.add(this, "مش من شغل التليفون: " + said);
             SafeLog.add("CANNOT", "RULE");
-            setNote(Understanding.CANNOT);
-            Notice.result(Understanding.CANNOT);
-            Speak.say(this, Understanding.CANNOT);
+            String cannotSaid = Cannot.sentence(said);
+            setNote(cannotSaid);
+            Notice.result(cannotSaid);
+            Speak.say(this, cannotSaid);
             busy = false;
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
