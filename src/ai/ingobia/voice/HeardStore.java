@@ -29,6 +29,20 @@ public final class HeardStore {
 
     public static void save(Context c) {
         try { prefs(c).edit().putString(KEY, Heard.encode()).apply(); } catch (Throwable ignored) { }
+        // and in the one memory: what he said and what it understood, so a correction is one answer per phrase and
+        // not a second one beside the first (Memory, Ahmed 15 December). Nothing here leaves the phone either.
+        try {
+            Memory m = Maps.memory(c);
+            java.util.List<Heard.Entry> all = Heard.all();
+            for (int i = 0; i < all.size(); i++) {
+                Heard.Entry e = all.get(i);
+                if (e == null || e.said.trim().length() == 0) continue;
+                m.correct("heard", e.said.trim(), e.understood, System.currentTimeMillis());
+            }
+            Maps.writeMemory(c, m);
+        } catch (Throwable t) {
+            Trail.add(c, "الذاكرة ماتحفظتش: " + t.getClass().getSimpleName());
+        }
     }
 
     public static void clear(Context c) {
