@@ -12,7 +12,7 @@ public final class IntentRoute {
 
     /** The command the model's intent implies for this sentence, or null when it implies nothing safe. */
     /** The words that are the verb itself: a target made of one of these is the model talking to itself. */
-    static final String[] VERB_WORDS = {"ابعت", "ابعث", "اتصل", "كلم", "رن", "قول", "افتح", "شغل", "دور",
+    static final String[] VERB_WORDS = {"ابعت", "ابعث", "اتصل", "كلم", "رن", "ترن", "ترني", "قول", "افتح", "شغل", "دور",
             "انشر", "ارسل", "ابعتلى", "كلمنى", "اتصل ب"};
 
     /** A pronoun is not a person: «كلمها» has nobody in it the app can look up. */
@@ -217,7 +217,7 @@ public final class IntentRoute {
             "tell", "message"};
 
     /** The verbs that can carry a call. */
-    static final String[] CALL_VERBS = {"اتصل", "كلم", "رن", "هاتلي", "هاتلى", "call", "phone", "ring", "dial"};
+    static final String[] CALL_VERBS = {"اتصل", "كلم", "رن", "ترن", "ترني", "هاتلي", "هاتلى", "call", "phone", "ring", "dial"};
 
     /**
      * Whether the sentence itself has the verb the intent needs.

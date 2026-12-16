@@ -21,7 +21,7 @@ public final class CommandParser {
         NAMES = names == null ? AppNames.empty() : names;
     }
 
-    private static final String[] CALL_WORDS = {"اتصل", "اتصلي", "اتصال", "كلم", "كلمي", "رن", "رني", "كلمه", "اتصلو", "رنو",
+    private static final String[] CALL_WORDS = {"اتصل", "اتصلي", "اتصال", "كلم", "كلمي", "رن", "رني", "ترن", "ترني", "اترن", "كلمه", "اتصلو", "رنو",
             "call", "dial", "ring", "phone"};
     // «شغللي» is how he asks for something to be played or opened, and it was not a verb at all: the sentence
     // fell through to the model, which read it as a search and went looking for «القرآن» inside an app instead
