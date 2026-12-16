@@ -347,6 +347,7 @@ run PersonAskTest 60
 run FactsTest 60
 run WalkAnswerTest 60
 run HtmlTest 60
+run MicGateTest 60
 run SettingsSafeTest 3
 run PartNameTest 2
 run AppTermsTest 2

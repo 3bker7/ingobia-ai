@@ -355,6 +355,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         try { Notice.voiceAvailable(Speak.hasArabic(this)); } catch (Throwable ignored) { }
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
             setKeep(this, false);
+            // he let go: the microphone closes here, not only when the process happens to die. Before this the
+            // service kept its own «running» true, and a retry after a finished turn opened the ear again with
+            // nobody holding the button (17 December)
+            running = false;
+            runningFlag = false;
+            if (engine != null) { try { engine.stop(); } catch (Throwable ignored) { } }
+            if (local != null) { try { local.close(); } catch (Throwable ignored) { } local = null; }
+            if (phoneEar != null) { try { GoogleEar.stop(phoneEar); } catch (Throwable ignored) { } phoneEar = null; }
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -454,6 +462,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     private void listen() {
         if (!running || busy) return;
+        // the one gate: nothing is heard unless he is holding the button, or unless he turned always-on on himself
+        if (!Mic.mayOpen(continuousOn(this), running)) return;
         if (SpeechGate.muted()) { scheduleRetry(SpeechGate.remainingMs() + 200L); return; }
         if (Apps.localEngineActive(this)) { listenLocally(); return; }
         // the pack is the ear; when it is not on this phone, the phone's own recogniser hears him, and the screen

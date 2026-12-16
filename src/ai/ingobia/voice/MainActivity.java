@@ -1163,7 +1163,8 @@ public class MainActivity extends Activity {
         Intent i = new Intent(this, ListeningService.class);
         i.setAction(ListeningService.ACTION_STOP);
         try { startService(i); } catch (Throwable ignored) { }
-        if (micLine != null) micLine.setText(Mic.openLine(false, false));
+        // the line says what just happened - the ear closed - instead of the standing instruction
+        if (micLine != null) micLine.setText(Mic.closedLine());
     }
 
     private void toggleListening() {

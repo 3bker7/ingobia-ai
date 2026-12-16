@@ -53,4 +53,21 @@ public final class Mic {
         if (ONCE.equals(mode(continuousOn, pressed))) return "سامع — اتكلم وسيب الزرار لما تخلص";
         return "مش سامع حاجة — دوس «اتكلم» واتكلم";
     }
+
+    /**
+     * Whether the engine may be opened right now, from the two facts the service actually holds: he turned always-on
+     * on himself, and the service was started (a press) and has not been told to stop.
+     *
+     * <p>17 December: letting go of «اتكلم» called stopSelf but left the service's own «running» true, so a retry
+     * after a finished turn could open the microphone again with nobody holding the button. The gate is read here,
+     * in one place, so a path that opens the engine without a press is refused rather than trusted.
+     */
+    public static boolean mayOpen(boolean continuousOn, boolean serviceRunning) {
+        return listening(continuousOn, serviceRunning);
+    }
+
+    /** What the line says when he lets go. */
+    public static String closedLine() {
+        return "قفلت المايك — مش سامع حاجة";
+    }
 }
