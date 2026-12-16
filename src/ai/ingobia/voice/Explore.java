@@ -45,6 +45,9 @@ public final class Explore {
             "ارسال", "إرسال", "ابعت", "send", "نشر", "انشر", "post", "publish", "شراء", "اشتري", "buy",
             "موافق", "اوافق", "أوافق", "تمام", "ok", "allow", "اسمح", "السماح", "accept", "confirm",
             "تأكيد", "تاكيد", "دفع", "pay", "اشترك", "subscribe", "تسجيل خروج", "logout",
+            // a call commits too: pressing «اتصال» dials the number on the screen, and a saved route that ends on
+            // that button is the call itself (review of 16 December: it was passing the gate as an ordinary step)
+            "اتصال", "إتصال", "call", "dial", "اتصل",
             // the words a page puts on the last button of a destructive flow. An ordinary-looking «متابعة» at the
             // end of a delete or a purchase is the press that commits it, so they are confirm-alone words.
             "متابعة", "استمرار", "حسنا", "حسناً", "نعم", "يلا", "continue", "next", "submit", "agree", "yes",

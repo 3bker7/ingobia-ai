@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.ViewGroup;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -38,6 +39,7 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
     private static final int REQ_MIC = 71;
 
     /** The button as it is drawn: bigger than the minimum the rules allow, because the pictures asked for it. */
+    /** The smallest a button may be; it grows past this when his text size is larger, instead of clipping. */
     private static final int BUTTON_DP = 88;
 
     /**
@@ -78,7 +80,13 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
         col.addView(primary);
         col.addView(space(16));
         col.addView(secondary);
-        setContentView(col);
+        // the screen scrolls: at the system's largest text size the confirm button was pushed off the bottom and
+        // the big screen had no way to reach it (review of 16 December, item 3)
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.setBackgroundColor(Color.parseColor("#101820"));
+        scroll.setFillViewport(true);
+        scroll.addView(col, new android.widget.FrameLayout.LayoutParams(-1, -2));
+        setContentView(scroll);
         show(elder.home());
         // the device run photographs the confirmation and the result without a microphone: the same two calls the
         // service makes, from an intent, and nothing else is reachable this way
@@ -236,7 +244,9 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
         bg.setStroke(dp(2), Color.parseColor("#8FA6B8"));
         bg.setCornerRadius(dp(18));
         t.setBackground(bg);
-        t.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(BUTTON_DP)));
+        t.setMinHeight(dp(BUTTON_DP));
+        t.setPadding(dp(12), dp(18), dp(12), dp(18));
+        t.setLayoutParams(new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT));
         return t;
     }
 
@@ -249,7 +259,9 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
         bg.setColor(Color.parseColor(color));
         bg.setCornerRadius(dp(18));
         t.setBackground(bg);
-        t.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(BUTTON_DP)));
+        t.setMinHeight(dp(BUTTON_DP));
+        t.setPadding(dp(12), dp(18), dp(12), dp(18));
+        t.setLayoutParams(new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT));
         return t;
     }
 

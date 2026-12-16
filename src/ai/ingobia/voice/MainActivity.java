@@ -310,7 +310,9 @@ public class MainActivity extends Activity {
 
         input = new EditText(this);
         input.setHint("أو اكتب الأمر هنا");
-        input.setTextSize(15);
+        // the settings text was the smallest in the app (review of 16 December): it reads at the same size as the
+        // rest of the screen now
+        input.setTextSize(20);
         input.setTextColor(INK);
         input.setHintTextColor(0xFF9C9584);
         input.setBackground(box(SOFT, 16, LINE));
@@ -619,7 +621,7 @@ public class MainActivity extends Activity {
         searchCard.addView(searchWhat);
         final android.widget.EditText tavilyField = new android.widget.EditText(this);
         tavilyField.setHint("مفتاح Tavily (اختياري)");
-        tavilyField.setTextSize(12);
+        tavilyField.setTextSize(18);
         tavilyField.setInputType(android.text.InputType.TYPE_CLASS_TEXT
                 | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
         tavilyField.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
