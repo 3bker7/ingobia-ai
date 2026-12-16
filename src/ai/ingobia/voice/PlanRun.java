@@ -73,9 +73,16 @@ public final class PlanRun {
                     if (why.length() > 0) return new Out(null, why, null, a);
                 }
             } else if (Action.OPEN.equals(a.verb) || Action.SEARCH.equals(a.verb) || Action.PUBLISH_POST.equals(a.verb)) {
+                // «الصفحة الشخصية» is a place inside an app: looking for a program with that name found none,
+                // and the sentence now says what it is instead of pretending the program is missing
+                if (Action.OPEN.equals(a.verb) && ProfileTarget.is(a.target)) {
+                    return new Out(null, ProfileTarget.sentence(a.target), null, a);
+                }
                 AppDictionary.Answer an = Apps.resolve(c, a.target);
                 if (an == null || !an.opens()) {
-                    return new Out(null, "مش لاقي برنامج «" + a.target + "»", null, a);
+                    // the name it looked for travels with the sentence: «قولي اسمه زي ما هو على الشاشة»
+                    return new Out(null, "مش لاقي برنامج اسمه «" + a.target
+                            + "» — قولي اسمه زي ما هو على الشاشة", null, a);
                 }
                 resolved = an.key;
                 name = an.label;

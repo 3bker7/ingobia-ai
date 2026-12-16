@@ -82,6 +82,11 @@ public final class AppIndex {
      * Short names are not guessed at: two letters apart on a four-letter name is a different app.
      * A long name may be a prefix of what is installed, or one or two letters off.
      */
+    /** The package the table gives this name, or "". The table itself lives in AppTable, which is pure. */
+    public static String knownPkg(String name) {
+        return AppTable.pkgFor(name);
+    }
+
     public static boolean matches(String name, String said) {
         if (name == null || said == null) return false;
         String a = ArabicText.normText(name).trim();
