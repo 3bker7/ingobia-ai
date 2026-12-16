@@ -80,6 +80,15 @@ public final class Entry {
         return c;
     }
 
+    static boolean hasDigit(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= '0' && c <= '9') return true;
+            if (c >= 0x0660 && c <= 0x0669) return true;
+        }
+        return false;
+    }
+
     /** Whether a reminder or a note verb opens the sentence, so nothing inside it is an order. */
     public static boolean framed(String said) {
         return IntentRoute.framed(said);
@@ -98,8 +107,33 @@ public final class Entry {
                 || words.equals("منبه") || words.contains(" منبه ")) {
             return "ALARM";
         }
+        // the five families' own verbs are read here, before the frame gate: «اضرب ١٢ في ١٢» is a calculation and
+        // «اكتب ميعاد…» is an appointment, and neither is a frame verb (Muse's five families, 16 December)
+        String plain = Cover.norm(said);
+        String[] calc = {"اضرب", "اقسم", "اطرح", "اجمع", "احسب", "احسبلي", "احسبلى"};
+        for (int i = 0; i < calc.length; i++) {
+            if (plain.startsWith(Cover.norm(calc[i]) + " ") && hasDigit(plain)) return "CALC";
+        }
+        // «نبهني ٧ الصبح» is an alarm, not a reminder: a time he named to be woken at. Read on the sentence as it
+        // came, because the engine's normaliser takes the «ني» off «نبهني». «نبهني بعد ساعة أدفع الكهربا» keeps its
+        // reminder: what follows the time is something to be reminded of, so the time is not the whole request.
+        // (Muse's five families, 16 December: eight rows in the alarm family came back as reminders)
+        String rawSaid = said.trim();
+        if (rawSaid.startsWith("نبهني ") || rawSaid.startsWith("نبهنى ")) {
+            String rest = rawSaid.substring(6).trim();
+            if (Clock.duration(rest) <= 0 && When.clockHour(rest) >= 0) return "ALARM";
+            if (Clock.duration(rest) > 0 && rest.split("\\s+").length <= 3) return "ALARM";
+        }
+        // «حطلي موعد ٦ المغرب» and «موعد بعد يومين» are appointments: the word and a time he named are enough.
+        // Only when no reminder or note verb opened the sentence: «فكرني بالميعاد يوم الأحد» is still a reminder,
+        // and taking it here cost eight rows on the full path (Muse's five families, 16 December)
+        if (!framed(said) && (plain.indexOf("ميعاد") >= 0 || plain.indexOf("موعد") >= 0)
+                && (When.clockHour(plain) >= 0 || plain.indexOf("يوم") >= 0)) return "CALENDAR";
         if (!framed(said)) return "";
         String n = NameSlot.norm(Normalize.of(said)).trim();
+        // «نبهني ٧ الصبح» is an alarm, not a reminder: a clock hour he named is a time to be woken at (Muse's five
+        // families, 16 December - eight rows in the alarm family were reminders). «نبهني بعد ساعة أدفع الكهربا»
+        // keeps its reminder, because what follows it is something to be reminded of, not an hour to wake at.
         String[] notes = {"دون", "دوّن", "اكتب عندك", "سجل", "خلي بالك"};
         for (int i = 0; i < notes.length; i++) {
             String v = NameSlot.norm(Normalize.of(notes[i]));

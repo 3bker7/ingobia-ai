@@ -31,7 +31,7 @@ public final class Needs {
         boolean alarm = has(t, "منبه", "نبهني", "صحيني", "صحيلي", "اصحى", "أصحى", "نبه");
         boolean remind = has(t, "فكرني", "ذكرني", "افتكرني");
         boolean note = has(t, "اكتب", "سجل", "سجلها");
-        boolean calc = has(t, "احسب", "احسبلي", "كام");
+        boolean calc = has(t, "احسب", "احسبلي", "كام", "اضرب", "اقسم", "اطرح", "اجمع");
         boolean post = has(t, "بوست", "حالة");
         if (call) return "أكلم مين؟";
         if (send) return "أبعت لمين، وأقول إيه؟";

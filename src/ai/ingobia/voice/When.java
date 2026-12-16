@@ -72,6 +72,23 @@ public final class When {
         return -1;
     }
 
+    /** The hour a sentence names, or -1 when it names none: «٧ الصبح» is 7, «بعد ساعة» is no hour at all. */
+    public static int clockHour(String said) {
+        String s = " " + NameSlot.norm(said) + " ";
+        String[] tok = s.trim().split("\\s+");
+        for (int i = 0; i < tok.length; i++) {
+            String digits = latinDigits(tok[i]);
+            if (digits.length() > 0 && digits.indexOf(':') < 0) {
+                try {
+                    int v = Integer.parseInt(digits);
+                    if (v >= 0 && v <= 24) return v;
+                } catch (Exception ignored) { }
+            }
+            if (digits.indexOf(':') > 0) return 0;      // «٧:٣٠» is a clock time too
+        }
+        return -1;
+    }
+
     public static Out resolve(String said, long now) {
         String s = " " + NameSlot.norm(said) + " ";
         Calendar c = Calendar.getInstance();
