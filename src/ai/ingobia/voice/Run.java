@@ -28,6 +28,7 @@ public final class Run {
 
     private final List<At> log = new ArrayList<At>();
     private boolean stopped;
+    private boolean evidence;
 
     /** A step went through. */
     public void done(int n) {
@@ -35,21 +36,46 @@ public final class Run {
         log.add(new At(n, DONE, ""));
     }
 
-    /** The run stops here, and the reason is the real one the screen gave. */
+    /**
+     * The run stops here, and the reason is the real one - the screen's words, or the vault's: «كلمة السر اتغيرت» or
+     * «الخزنة مقفولة». Never a silent stop.
+     */
     public void stop(int n, String why) {
         if (stopped) return;
         log.add(new At(n, STOPPED, why == null ? "" : why));
         stopped = true;
     }
 
-    /** A step that needs him: a password, or a choice only he can make. */
+    /**
+     * A step that needs him after all - a choice only he can make. A password is not one of these: the engine knows
+     * what the step is and the vault gives it the value (Ahmed, 16 December).
+     */
     public void waitForHim(int n, String why) {
         if (stopped) return;
         log.add(new At(n, WAITING_HIM, why == null ? "" : why));
         stopped = true;
     }
 
+    /** The success marker was seen on the screen at the end: the run did the job and can prove it. */
+    public void sawEvidence() { evidence = true; }
+
     public boolean stopped() { return stopped; }
+
+    /**
+     * The outcome in the schema the report uses: a finished run with no proof is <em>completed, not successful</em>,
+     * which is the difference this whole file exists to keep.
+     */
+    public String outcome() {
+        At stop = null, wait = null;
+        for (int i = 0; i < log.size(); i++) {
+            At a = log.get(i);
+            if (STOPPED.equals(a.what)) stop = a;
+            else if (WAITING_HIM.equals(a.what)) wait = a;
+        }
+        if (stop != null) return Proof.FAILED_AT + stop.n;
+        if (wait != null) return Proof.STOPPED_AT + wait.n;
+        return evidence ? Proof.SUCCESS : Proof.NO_EVIDENCE;
+    }
     public int lastDone() { return log.isEmpty() ? 0 : log.get(log.size() - 1).n; }
 
     /** The steps that were in the sheet and were never reached, by their numbers. */

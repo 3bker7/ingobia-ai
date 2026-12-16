@@ -25,7 +25,7 @@ public class RunTest {
     static final String SHEET =
             "skill\tرفع فاتورة\napp\tcom.example.portal\n"
             + "step\t1\tTAP\tدخول\tviewId:btnLogin\n"
-            + "step\t2\tTYPE\tخانة السر\tviewId:edPass\tsecret\n"
+            + "step\t2\tTYPE\tخانة السر\tviewId:edPass\tvault:portal-pass\n"
             + "step\t3\tTYPE\tخانة الرقم\tviewId:edNo\tvar:number\n"
             + "step\t4\tTAP\tحفظ\tviewId:btnSave\n"
             + "step\t5\tCHECK\tتم الحفظ\n"
@@ -51,12 +51,20 @@ public class RunTest {
                 "the report says what it did, where it stopped, why, and what it left");
         t(stuck.lastDone() == 4, "the last step it touched is the one it stopped at: " + stuck.lastDone());
 
-        // a password: it waits for him, and the run ends there
+        // a password is a step like the others: the vault gives it the value and the run carries on
         Run secret = new Run();
-        secret.done(1);
-        secret.waitForHim(2, "ده سر، اكتبه إنت");
-        eq("عملت ١، واستنيتك في ٢ لأن ده سر، اكتبه إنت. ماعملتش ٣ و٤ و٥", secret.line(sheet.steps),
-                "a secret step waits for him and says so");
+        secret.done(1); secret.done(2); secret.done(3); secret.done(4); secret.done(5);
+        t(!secret.stopped(), "a password step does not stop the run");
+        // and when the vault cannot answer, the report says the real reason, never a silent stop
+        Run vaultLocked = new Run();
+        vaultLocked.done(1);
+        vaultLocked.stop(2, "الخزنة مقفولة");
+        eq("عملت ١، ووقفت في ٢ لأن الخزنة مقفولة. ماعملتش ٣ و٤ و٥", vaultLocked.line(sheet.steps),
+                "a locked vault is said in his words");
+        Run changed = new Run();
+        changed.done(1);
+        changed.stop(2, "كلمة السر اتغيرت");
+        t(changed.line(sheet.steps).indexOf("كلمة السر اتغيرت") > 0, "and so is a changed password");
 
         // nothing at all
         Run none = new Run();
@@ -65,6 +73,14 @@ public class RunTest {
         // the numbers are the sheet's own, so «وقفت في ٤» means step 4 of the sheet
         List<Integer> left = stuck.notReached(sheet.steps);
         t(left.size() == 1 && left.get(0) == 5, "the step never reached is named by its number: " + left);
+        // the outcome schema: finished without proof is not success
+        Run proved = new Run();
+        for (int i = 0; i < sheet.steps.size(); i++) proved.done(sheet.steps.get(i).n);
+        t(ai.ingobia.voice.Proof.NO_EVIDENCE.equals(proved.outcome()), "every step done, no marker seen: completed, not successful");
+        proved.sawEvidence();
+        t(ai.ingobia.voice.Proof.SUCCESS.equals(proved.outcome()), "with the marker seen it is a success");
+        t((ai.ingobia.voice.Proof.FAILED_AT + 4).equals(stuck.outcome()), "a failed step is named in the outcome: " + stuck.outcome());
+        t((ai.ingobia.voice.Proof.FAILED_AT + 2).equals(vaultLocked.outcome()), "a locked vault is a failure at that step: " + vaultLocked.outcome());
         System.out.println(bad == 0 ? "RUN: PASS" : "RUN: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }

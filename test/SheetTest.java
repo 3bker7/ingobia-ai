@@ -20,7 +20,7 @@ public class SheetTest {
             + "skill\tرفع فاتورة\n"
             + "app\tcom.example.portal\n"
             + "step\t1\tTAP\tدخول\tviewId:btnLogin\tx:540\ty:1200\twait:1500\n"
-            + "step\t2\tTYPE\tخانة السر\tviewId:edPass\tsecret\twait:400\n"
+            + "step\t2\tTYPE\tخانة السر\tviewId:edPass\tvault:portal-pass\twait:400\n"
             + "step\t3\tREAD\tرقم الفاتورة\tviewId:tvNo\tvar:number\twait:300\n"
             + "success\tنص:تم الحفظ بنجاح\n"
             + "onmiss\tASK\n";
@@ -36,6 +36,11 @@ public class SheetTest {
         t(r.steps.get(0).waitMs == 1500, "and how long he waited there");
         t(r.steps.get(0).x == 540 && r.steps.get(0).y == 1200, "and where he pressed, as the last resort");
         t(r.steps.get(1).secret, "the password step is marked secret");
+        t("portal-pass".equals(r.steps.get(1).vault), "and it names the vault entry, not the value: " + r.steps.get(1).vault);
+        t(!Sheet.parse("skill\tx\napp\ta\nstep\t1\tTYPE\tسر\tviewId:z\tsecret\nsuccess\tنص:تم\n").ok(),
+                "a secret step that does not say where the value comes from is refused");
+        t(!Sheet.parse("skill\tx\napp\ta\nstep\t1\tTYPE\tسر\tviewId:z\tvalue:1234\nsuccess\tنص:تم\n").ok(),
+                "a value written into the sheet is refused: a sheet is not a place for a secret");
         t("number".equals(r.steps.get(2).var), "a read fills the variable it names");
         t(r.success.indexOf("تم الحفظ") > 0, "the success marker is the one recorded: " + r.success);
 

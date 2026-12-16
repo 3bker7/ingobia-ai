@@ -30,13 +30,23 @@ public final class Sheet {
         public final String label;      // the words on the screen, exactly as they were
         public final String viewId;     // the identity that survives a move
         public final String var;        // what a READ fills, or what a TYPE writes
-        public final boolean secret;    // never written, never stored: the run stops here and waits for him
+        /**
+         * A step that types a secret. It is recorded and understood like any other step - the engine knows it is
+         * "type the password into this field" - but the value itself is never in the sheet: the sheet names a vault
+         * entry and the phone's own encrypted store holds the value (Ahmed, 16 December).
+         */
+        public final boolean secret;
+        public final String vault;      // the vault entry this step types, never the value
         public final long waitMs;       // how long the routine waited here when he did it
         public final int x, y;          // the last resort, and only as a hint
+        public final List<Proof.Cond> post;   // what has to be true for this step to count as done
 
-        Step(int n, String kind, String label, String viewId, String var, boolean secret, long waitMs, int x, int y) {
+        Step(int n, String kind, String label, String viewId, String var, boolean secret, String vault,
+             long waitMs, int x, int y, List<Proof.Cond> post) {
             this.n = n; this.kind = kind; this.label = label; this.viewId = viewId; this.var = var;
-            this.secret = secret; this.waitMs = waitMs; this.x = x; this.y = y;
+            this.secret = secret; this.vault = vault == null ? "" : vault;
+            this.waitMs = waitMs; this.x = x; this.y = y;
+            this.post = post == null ? new ArrayList<Proof.Cond>() : post;
         }
 
         public String toString() {
@@ -101,7 +111,8 @@ public final class Sheet {
                 continue;
             }
             String label = f[3].trim();
-            String viewId = "", var = "";
+            String viewId = "", var = "", vault = "";
+            List<Proof.Cond> post = new ArrayList<Proof.Cond>();
             boolean secret = false;
             long wait = 0;
             int x = -1, y = -1;
@@ -110,21 +121,38 @@ public final class Sheet {
                 if (cell.startsWith("viewId:")) viewId = cell.substring(7);
                 else if (cell.startsWith("var:")) var = cell.substring(4);
                 else if ("secret".equals(cell)) secret = true;
+                else if (cell.startsWith("vault:")) { vault = cell.substring(6); secret = true; }
+                else if (cell.startsWith("value:")) {
+                    // a value written into the sheet is a secret in plain text: the sheet is refused, not repaired
+                    if (why.length() == 0) why = "خطوة " + n + " فيها قيمة مكتوبة في الورقة — الأسرار بتتخزن في خزنة مش في الورقة";
+                }
                 else if (cell.startsWith("wait:")) { try { wait = Long.parseLong(cell.substring(5)); } catch (Exception e) { wait = 0; } }
                 else if (cell.startsWith("x:")) { try { x = Integer.parseInt(cell.substring(2)); } catch (Exception e) { x = -1; } }
                 else if (cell.startsWith("y:")) { try { y = Integer.parseInt(cell.substring(2)); } catch (Exception e) { y = -1; } }
+                else if (cell.startsWith("post:")) {
+                    String c2 = cell.substring(5);
+                    int colon = c2.indexOf(':');
+                    if (colon > 0) post.add(new Proof.Cond(c2.substring(0, colon), c2.substring(colon + 1)));
+                    else if (why.length() == 0) why = "شرط خطوة " + n + " مش مفهوم: «" + c2 + "»";
+                }
             }
             // a step with nothing to find it by cannot be replayed: the words on the screen or the view's own id
             if (label.length() == 0 && viewId.length() == 0) {
                 if (why.length() == 0) why = "خطوة " + n + " مفيهاش لا اسم ولا معرّف";
                 continue;
             }
-            steps.add(new Step(n, what, label, viewId, var, secret, wait, x, y));
+            if (secret && "TYPE".equals(what) && vault.length() == 0 && why.length() == 0) {
+                why = "خطوة السر " + n + " مش بتقول بتاخد القيمة منين (vault:)";
+            }
+            steps.add(new Step(n, what, label, viewId, var, secret, vault, wait, x, y, post));
             if (steps.size() > MAX_STEPS) { why = "الورقة طويلة أكتر من " + MAX_STEPS + " خطوة"; break; }
         }
         if (why.length() == 0 && name.length() == 0) why = "الورقة من غير اسم";
         if (why.length() == 0 && steps.isEmpty()) why = "الورقة مفيهاش خطوات";
-        if (why.length() == 0 && success.length() == 0) why = "الورقة مفيهاش علامة نجاح — مش هعرف أعرف إنها نجحت";
+        if (why.length() == 0) {
+            String bad = Proof.markerProblem(success);
+            if (bad.length() > 0) why = bad;
+        }
         return new Read(name, app, steps, success, onMiss, why);
     }
 }
