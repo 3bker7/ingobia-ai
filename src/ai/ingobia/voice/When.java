@@ -22,6 +22,7 @@ public final class When {
 
     private static final String[] DAYS = {"الاحد", "الاثنين", "الثلاثاء", "الاربع", "الخميس", "الجمعه", "السبت"};
 
+
     /** The words that say when: a day, a part of the day, or "now". Asked by the repair, which needs to know
      *  whether a corrected word is a time before it throws the correction away. */
     private static final String[] WHEN_WORDS = {"بكره", "بكرة", "النهارده", "النهاردة", "حالا", "دلوقتي",
@@ -121,8 +122,18 @@ public final class When {
         for (int i = 0; i < DAYS.length; i++) {
             if (s.contains(" " + DAYS[i] + " ")) { weekday = i + 1; break; }
         }
+
         boolean next = s.contains(" الجاي ") || s.contains(" الجايه ") || s.contains(" القادم ");
 
+        // a date written as a month name is not read yet, and reading its number as an hour is worse than asking:
+        // «٢٠ ديسمبر» came back as eight in the evening today, which is a wrong moment he would never catch
+        String[] months = {"يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر",
+                "اكتوبر", "نوفمبر", "ديسمبر"};
+        for (int i = 0; i < months.length; i++) {
+            if (s.contains(" " + months[i] + " ")) {
+                return new Out(0, "أنهي يوم بالظبط؟ قولي التاريخ وأنا أظبطه", "");
+            }
+        }
         // «بعد ٨ ساعات» is eight hours from now, not eight o'clock: when «بعد» is followed by a number and a unit the
         // number is a count of that unit, and reading it as an hour put the alarm at eight in the morning
         if (afterUnit(s)) {

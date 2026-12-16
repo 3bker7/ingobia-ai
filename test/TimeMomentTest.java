@@ -1,0 +1,72 @@
+import ai.ingobia.voice.Clock;
+import ai.ingobia.voice.Numbers;
+import ai.ingobia.voice.When;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Calendar;
+import java.util.List;
+
+/**
+ * اللحظة اللي التطبيق بيرجّعها، مش نوع الطلب: من ١٦ ديسمبر ٢٠٢٦ الساعة ١:٠٠ م.
+ *
+ * <p>الـ٥٩٠ والخمس عائلات بيقيسوا نوع الطلب (حسبة، منبه، ميعاد) ومابيقيسوش الوقت اللي بيرجع. فساعتين كانوا
+ * بيعدّوا وهما غلط: «بعد ٨ ساعات» كانت ترجع ٨ الصبح، و«بعد ساعة إلا ربع» ساعة كاملة. الملف ده بيحرس اللحظة:
+ * كل سطر فيه جملة والوقت أو المدة المطلوبة، والفحص بيسقط لو أي سطر «مطلوب» ماطابقش.
+ */
+public class TimeMomentTest {
+
+    static int bad = 0, ok = 0, deferred = 0;
+
+    static void t(boolean c, String label) {
+        if (!c) bad++;
+        System.out.println((c ? "ok   " : "FAIL ") + label);
+    }
+
+    public static void main(String[] a) throws Exception {
+        // الوقت اللي الملف اتبنى عليه: الأربع ١٦ ديسمبر ٢٠٢٦، ١:٠٠ م بتوقيت القاهرة
+        Calendar now = Calendar.getInstance(java.util.TimeZone.getTimeZone("Africa/Cairo"));
+        now.clear();
+        now.set(2026, Calendar.DECEMBER, 16, 13, 0, 0);
+        long at = now.getTimeInMillis();
+        List<String> lines = Files.readAllLines(Paths.get("data/corpus/time.tsv"), StandardCharsets.UTF_8);
+        int rows = 0;
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            if (line.startsWith("#") || line.trim().length() == 0) continue;
+            String[] f = line.split("\t");
+            if (f.length < 4) continue;
+            rows++;
+            String kind = f[0].trim(), said = f[1].trim(), want = f[2].trim(), status = f[3].trim();
+            String got = measure(said, kind, at);
+            boolean pass = want.equals(got);
+            if ("مؤجل".equals(status)) {
+                deferred++;
+                if (!pass) System.out.println("مؤجل «" + said + "» -> " + got + " والمطلوب " + want);
+                else System.out.println("مؤجل بقى شغال «" + said + "» -> " + got);
+                continue;
+            }
+            if (pass) ok++; else bad++;
+            if (!pass) System.out.println("FAIL «" + said + "» -> " + got + " والمطلوب " + want);
+        }
+        System.out.println("TIME MOMENT: " + ok + " right, " + bad + " wrong of " + rows + " rows (" + deferred + " مؤجل)");
+        System.out.println(bad == 0 ? "PASS TimeMomentTest" : "FAIL TimeMomentTest: " + bad);
+        if (bad != 0) System.exit(1);
+    }
+
+    /** الوقت أو المدة اللي بترجع من الجملة، بصيغة الملف. */
+    static String measure(String said, String kind, long at) {
+        String digits = Numbers.digits(said);
+        if ("مدة".equals(kind)) {
+            long d = Clock.duration(digits);
+            return String.valueOf(d <= 0 ? -1 : d / 60000L);
+        }
+        When.Out w = When.resolve(digits, at);
+        if (w == null || w.at <= 0) return "ASK";
+        Calendar c = Calendar.getInstance(java.util.TimeZone.getTimeZone("Africa/Cairo"));
+        c.setTimeInMillis(w.at);
+        return String.format("%04d-%02d-%02d %02d:%02d", c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1,
+                c.get(Calendar.DAY_OF_MONTH), c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE));
+    }
+}

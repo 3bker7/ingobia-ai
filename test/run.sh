@@ -168,6 +168,7 @@ run IntentVerbTest 60
 run LimitsTest 60
 run TorchTest 60
 run WhenEventTest 60
+run TimeMomentTest 60
 run FrameTest 60
 run LightTest 60
 run SeeTest 60

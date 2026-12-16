@@ -85,7 +85,9 @@ public final class Clock {
             if (off > 0) return hours(2 - off);
             return 2L * 60 * 60 * 1000;
         }
-        // the pairs he says without a number: «بعد يومين», «بعد أسبوعين»
+        // the pairs he says without a number: «بعد دقيقتين», «بعد يومين», «بعد أسبوعين»
+        if (s.contains(" دقيقتين ") || s.contains(" دقيقتين")) return 2L * 60 * 1000;
+        if (s.contains(" ثانيتين ")) return 2L * 1000;
         if (s.contains(" يومين ")) return 2 * 24L * 60 * 60 * 1000;
         if (s.contains(" بعد يوم ") || s.endsWith(" بعد يوم")) return 24L * 60 * 60 * 1000;
         if (s.contains(" بعد اسبوع ") || s.contains(" بعد أسبوع ")) return 7 * 24L * 60 * 60 * 1000;
@@ -108,7 +110,12 @@ public final class Clock {
                 if (unit.contains("يوم") || unit.contains("ايام") || unit.contains("أيام")) return Math.round((v - off) * 24.0 * 60.0) * 60L * 1000;
                 if (unit.contains("اسبوع") || unit.contains("أسبوع")) return Math.round((v - off) * 7.0 * 24.0 * 60.0) * 60L * 1000;
             }
-            if (tok[i].contains("ساعه") || tok[i].contains("ساعة")) return off > 0 ? hours(1 - off) : 60L * 60 * 1000;
+            if (tok[i].contains("ساعه") || tok[i].contains("ساعة")) {
+                // «ساعة ونص»: the half comes after the unit, and the number layer writes it as a «0.5» of its own
+                double half = 0;
+                if (i + 1 < tok.length && (tok[i + 1].equals("0.5") || tok[i + 1].equals("ونص") || tok[i + 1].equals("والنص"))) half = 0.5;
+                return hours(1 + half - off);
+            }
         }
         return -1;
     }
