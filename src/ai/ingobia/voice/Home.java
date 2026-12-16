@@ -250,8 +250,9 @@ public class Home extends Activity implements VoiceEngine.Listener {
         root.addView(mic, mlp);
 
         micLabel = new TextView(this);
-        micLabel.setText("اتكلم");
-        micLabel.setTextSize(26);
+        // the design's words (Ahmed, 16 December): the button under the circle says what to do, not what it is
+        micLabel.setText("اضغط واتكلم");
+        micLabel.setTextSize(30);
         micLabel.setTextColor(INK);
         micLabel.setGravity(Gravity.CENTER);
         micLabel.setPadding(0, dp(6), 0, dp(20));
@@ -295,8 +296,10 @@ public class Home extends Activity implements VoiceEngine.Listener {
         root.addView(notice, nlp);
 
         status = new TextView(this);
-        status.setText("جاهز");
-        status.setTextSize(28);
+        // the second line of the design, in his words; runtime messages replace it while the app is working
+        status.setText("أو قول يا إنجوبيا");
+        status.setTextSize(20);
+        status.setTextColor(0xFF6E655A);
         status.setTextColor(INK);
         status.setGravity(Gravity.CENTER);
         status.setPadding(0, dp(6), 0, dp(10));
@@ -319,6 +322,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
         action.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startPackDownload(); }
         });
+        // the pack lives in «ادخل» now: the home screen is the microphone and his two places, nothing else
         action.setVisibility(View.GONE);
         root.addView(action, alp);
 
@@ -339,20 +343,20 @@ public class Home extends Activity implements VoiceEngine.Listener {
         });
         stop.setVisibility(View.GONE);
         dlRow.addView(stop, new LinearLayout.LayoutParams(0, dp(84), 1f));
+        dlRow.setVisibility(View.GONE);
         root.addView(dlRow);
 
         TextView enter = new TextView(this);
         // his two places, in his words: «ادخل» holds everything he can control and change, and «عالم إنجوبيا»
         // holds the sections. Two, not three - a third place is the beginning of a menu he did not ask for.
         enter.setText("ادخل");
-        enter.setTextSize(24);
-        enter.setTextColor(INK);
+        enter.setTextSize(30);
+        enter.setTextColor(0xFFFFFFFF);
         enter.setGravity(Gravity.CENTER);
         GradientDrawable eg = new GradientDrawable();
         eg.setShape(GradientDrawable.RECTANGLE);
-        eg.setCornerRadius(dp(20));
-        eg.setColor(0xFFFFFFFF);
-        eg.setStroke(dp(2), 0xFF141414);
+        eg.setCornerRadius(dp(22));
+        eg.setColor(INK);
         enter.setBackground(eg);
         LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(84));
         elp.topMargin = dp(14);
@@ -363,14 +367,14 @@ public class Home extends Activity implements VoiceEngine.Listener {
 
         TextView world = new TextView(this);
         world.setText("عالم إنجوبيا");
-        world.setTextSize(24);
+        world.setTextSize(30);
         world.setTextColor(INK);
         world.setGravity(Gravity.CENTER);
         GradientDrawable wg = new GradientDrawable();
         wg.setShape(GradientDrawable.RECTANGLE);
-        wg.setCornerRadius(dp(20));
-        wg.setColor(0xFFFFFFFF);
-        wg.setStroke(dp(2), 0xFF141414);
+        wg.setCornerRadius(dp(22));
+        wg.setColor(0xFFFFFDF8);
+        wg.setStroke(dp(1), 0xFFDED4C3);
         world.setBackground(wg);
         LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(84));
         wlp.topMargin = dp(10);
