@@ -1216,21 +1216,6 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     /** The switch he can turn off: off means local only, whatever the network says. */
     /**
-     * Off unless he turned it on. The brief is that nothing leaves the phone except in the moments he approves,
-     * and a switch that starts open is not approval: on a fresh install this used to send the sentence to a
-     * server the first time the local parse was not sure, which is the silent network fallback he ruled out.
-     */
-    private boolean cloudOn() {
-        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("cloud_route_on", false);
-    }
-
-    private String providerName() {
-        String id = getSharedPreferences("ingobia", MODE_PRIVATE).getString("cloud_provider", "groq");
-        Providers.Provider p = Providers.byId(id);
-        return p == null ? "" : p.label;
-    }
-
-    /**
      * The reason the model did not answer, said as what actually happened. Only the watchdog is a delay;
      * a refused key or a reply that made no sense are different facts and get different words.
      */

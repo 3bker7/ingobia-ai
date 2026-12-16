@@ -31,7 +31,6 @@ src/ai/ingobia/voice/Flavour.java Android only: needs android.content.Context
 src/ai/ingobia/voice/HeardStore.java Android only: needs android.content.Context
 src/ai/ingobia/voice/Home.java Android only: needs android.Manifest
 src/ai/ingobia/voice/InstallReceiver.java Android only: needs android.content.BroadcastReceiver
-src/ai/ingobia/voice/KeyRing.java Android only: needs android.content.Context
 src/ai/ingobia/voice/KeyVault.java Android only: needs android.content.Context
 src/ai/ingobia/voice/Later.java Android only: needs android.os.Handler
 src/ai/ingobia/voice/LearnedPage.java Android only: needs android.app.Activity

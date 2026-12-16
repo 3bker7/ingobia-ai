@@ -120,8 +120,8 @@ public final class Search {
         conn.setReadTimeout(8000);
         conn.setRequestProperty("User-Agent", SearchAsk.UA);
         // the same rule as the cloud call: a body that is not text JSON never leaves this app
-        if (!Providers.isTextJson(body)) throw new IllegalArgumentException("الجسم مش نص JSON");
-        conn.setRequestProperty("Content-Type", Providers.CONTENT_TYPE);
+        if (!textJson(body)) throw new IllegalArgumentException("الجسم مش نص JSON");
+        conn.setRequestProperty("Content-Type", CONTENT_TYPE);
         conn.setDoOutput(true);
         OutputStream out = conn.getOutputStream();
         try { out.write(body.getBytes("UTF-8")); } finally { out.close(); }
@@ -148,4 +148,19 @@ public final class Search {
             try { in.close(); } catch (Throwable ignored) { }
         }
     }
+    /** The search sends JSON text and nothing else: a body that looks like media is refused here. */
+    static final String CONTENT_TYPE = "application/json";
+
+    static boolean textJson(String body) {
+        if (body == null) return false;
+        String t = body.trim();
+        if (t.length() < 2 || t.charAt(0) != '{' || t.charAt(t.length() - 1) != '}') return false;
+        String[] refused = {"data:", "base64", "/9j/", "iVBORw0KGgo", "RIFF", "OggS", "ID3", "#!AMR",
+                "multipart", "boundary", "content-disposition", "content-type:", "audio/", "image/",
+                "video/", "application/octet-stream"};
+        String low = t.toLowerCase();
+        for (int i = 0; i < refused.length; i++) if (low.indexOf(refused[i].toLowerCase()) >= 0) return false;
+        return true;
+    }
+
 }

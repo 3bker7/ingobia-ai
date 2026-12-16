@@ -47,8 +47,6 @@ public class MainActivity extends Activity {
     private final java.util.ArrayList<TextView> permStates = new java.util.ArrayList<TextView>();
     private final java.util.ArrayList<String> permKeys = new java.util.ArrayList<String>();
     private TextView settingsMsg;
-    private TextView cloudMsgView;
-    private LinearLayout keysBox;
     private TextView packView;
     private TextView packBtn;
     private TextView modelState;
@@ -96,7 +94,6 @@ public class MainActivity extends Activity {
         }
         setStatus("جاهز");
         updateEngine();
-        checkKeyDot(keyDot);
         if (listenButton != null) listenButton.setText(Mic.continuousLabel(continuousOn()));
         if (micLine != null) micLine.setText(Mic.openLine(continuousOn(), false));
     }
@@ -260,28 +257,11 @@ public class MainActivity extends Activity {
         root.setPadding(dp(18), dp(26), dp(18), dp(34));
         sc.addView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // the header: a dot that says whether the saved key really works, and the switch for the route
+        // the header: the lookup switch and the log button. The key dot and the online-route switch went with
+        // the model (Ahmed, 16 December): there is no key and no route to show.
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        final TextView dot = label("●", 20, MUTED, true);
-        keyDot = dot;
-        dot.setPadding(0, 0, dp(8), 0);
-        header.addView(dot);
-        header.addView(label("المفتاح", 13, MUTED, false), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        final TextView routeSwitch = label(cloudRouteOn() ? "الطريق الأونلاين: مفتوح" : "الطريق الأونلاين: مقفول", 13, SOFT, true);
-        routeSwitch.setPadding(dp(10), dp(6), dp(10), dp(6));
-        routeSwitch.setBackground(box(INK, 10, 0));
-        routeSwitch.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                boolean now = !cloudRouteOn();
-                getSharedPreferences("ingobia", MODE_PRIVATE).edit().putBoolean("cloud_route_on", now).commit();
-                routeSwitch.setText(now ? "الطريق الأونلاين: مفتوح" : "الطريق الأونلاين: مقفول");
-                setStatus(now ? Route.ON_SAID : Route.OFF_SAID);
-                checkKeyDot(dot);
-            }
-        });
-        header.addView(routeSwitch);
         // the lookup's own switch, next to the route's: a question may go to the internet, and the moment he
         // wants it to stop, this is the switch that stops it. It is not hidden in a submenu.
         final TextView lookupSwitch = label(lookupOn() ? "البحث على النت: مفتوح" : "البحث على النت: مقفول",
@@ -1163,41 +1143,9 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** The engine card asks the system about the recogniser, which costs time: it runs off the screen. */
-    private String keyDotWhy = "المفتاح: لسه ماشفناه";
-    private TextView keyDot;
-
-    private boolean cloudRouteOn() {
-        return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("cloud_route_on", false);
-    }
-
     /** On unless he turned it off: the lookup has its own switch so nothing leaves the phone unseen. */
     private boolean lookupOn() {
         return getSharedPreferences("ingobia", MODE_PRIVATE).getBoolean("lookup_on", true);
-    }
-
-    /**
-     * One cheap call decides the dot: the model list, not a chat. On open and after a key is saved only.
-     * The dot is neutral until the answer lands, so the screen never waits for it.
-     */
-    void checkKeyDot(final TextView dot) {
-        if (dot == null) return;
-        if (!Net.online(this)) {
-            chip(dot, "المفتاح: مفيش نت", MUTED);
-            return;
-        }
-        long okAt = getSharedPreferences("ingobia", MODE_PRIVATE).getLong("key_ok_at", 0);
-        // the cloud model is gone: there is no key to show and nothing to probe
-        chip(dot, "الموديل السحابي اتشال", MUTED);
-
-    }
-
-    /** The chip says its state in words, not only in colour, so it reads without a tap. */
-    private void chip(TextView v, String words, int color) {
-        if (v == null) return;
-        keyDotWhy = words.replace("المفتاح: ", "");
-        v.setText(words);
-        v.setTextColor(color);
     }
 
     private void updateEngine() {
@@ -1455,83 +1403,6 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) { }
     }
 
-    /** One line about the key in use, said the same way wherever it is asked. */
-    private String cloudSummary() {
-        Keys.Entry e = KeyRing.selected(this);
-        if (e != null) {
-            if (KeyRing.key(this).length() == 0)
-                return "المفتاح «" + e.label + "» مش مقروء — امسحه والزق واحد تاني";
-            return "المفتاح المستخدم: " + e.label + " · " + Keys.providerName(e.provider);
-        }
-        if (KeyRing.invalidated(this)) return "المفتاح اتلغى على الجهاز — الزقه تاني";
-        if (KeyVault.has(this)) return "فيه مفتاح متخزن مشفر";
-        return "مفيش مفتاح";
-    }
-
-    /** The saved keys: what each one is called, which provider, the tail of it, and which one is in use. */
-    private void renderKeys() {
-        if (keysBox == null) return;
-        keysBox.removeAllViews();
-        java.util.List<Keys.Entry> list = KeyRing.all(this);
-        if (list.size() == 0) {
-            keysBox.addView(label("مفيش مفاتيح متخزنة — الزق واحد فوق", 12, MUTED, false));
-            return;
-        }
-        final String sel = KeyRing.selectedId(this);
-        for (int i = 0; i < list.size(); i++) {
-            final Keys.Entry e = list.get(i);
-            final boolean on = e.id.equals(sel);
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            TextView name = label((on ? "● " : "○ ") + KeyRing.rowText(this, e), 12, on ? INK : MUTED, on);
-            name.setPadding(dp(8), dp(10), dp(8), dp(10));
-            name.setBackground(box(on ? SOFT : 0x00000000, 10, on ? INK : LINE));
-            name.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    if (!KeyRing.select(MainActivity.this, e.id)) return;
-                    if (cloudMsgView != null) cloudMsgView.setText(cloudSummary());
-                    checkKeyDot(keyDot);
-                    renderKeys();
-                }
-            });
-            row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            TextView del = label("حذف", 12, 0xFFB3261E, true);
-            del.setPadding(dp(12), dp(10), dp(4), dp(10));
-            del.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    KeyRing.delete(MainActivity.this, e.id);
-                    if (cloudMsgView != null) cloudMsgView.setText(cloudSummary());
-                    checkKeyDot(keyDot);
-                    renderKeys();
-                }
-            });
-            row.addView(del);
-            keysBox.addView(row, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(6)));
-        }
-        TextView wipeAll = label("امسح كل المفاتيح", 12, 0xFFB3261E, true);
-        wipeAll.setPadding(dp(8), dp(10), dp(8), dp(10));
-        wipeAll.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                new android.app.AlertDialog.Builder(MainActivity.this)
-                        .setTitle("امسح كل المفاتيح؟")
-                        .setMessage("هيمسح " + KeyRing.all(MainActivity.this).size() + " مفتاح من التليفون، ومش هينفع أرجعهم.")
-                        .setPositiveButton("امسح الكل", new android.content.DialogInterface.OnClickListener() {
-                            public void onClick(android.content.DialogInterface d, int w) {
-                                KeyRing.wipeAll(MainActivity.this);
-                                if (cloudMsgView != null) cloudMsgView.setText(cloudSummary());
-                                checkKeyDot(keyDot);
-                                renderKeys();
-                                Trail.add(MainActivity.this, "المستخدم مسح كل المفاتيح");
-                            }
-                        })
-                        .setNegativeButton("إلغاء", null)
-                        .show();
-            }
-        });
-        keysBox.addView(wipeAll);
-    }
-
     private void appendLog(String s) {
         LogBook.add(s);
         renderLog();
@@ -1776,22 +1647,6 @@ public class MainActivity extends Activity {
             appendLog("خطأ في زرار الحزمة: " + m);
             setStatus("زرار الحزمة وقع — " + m);
         }
-    }
-
-    /** The provider the buttons and the base field describe right now. */
-    private static Providers.Provider provider(String id, String base) {
-        // one normalisation, shared with the tests and with every other caller
-        return Providers.resolve(id, base);
-    }
-
-    /** Saves what he typed so the rest of the app uses it, not only the screen that is open. */
-    private void saveCloud(String id, String base, String model) {
-        android.content.SharedPreferences.Editor e = getSharedPreferences("ingobia", MODE_PRIVATE).edit();
-        e.putString("cloud_provider", base != null && base.trim().length() > 0 ? "custom" : id);
-        if (base != null) e.putString("cloud_base", Providers.normalizeBase(base));
-        e.remove("key_ok_at");      // whatever was proven green was proven with the old settings
-        if (model != null && model.trim().length() > 0) e.putString("cloud_model", model.trim());
-        e.commit();
     }
 
     /** Deletes a folder and everything under it. Used only by the button that says it will. */

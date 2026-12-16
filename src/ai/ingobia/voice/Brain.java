@@ -15,6 +15,9 @@ import java.util.List;
  */
 public final class Brain {
 
+    /** How many app names one answer may carry. */
+    static final int APP_NAME_CAP = 8;
+
     /** The only verbs a model may ask for. Everything else is refused. */
     private static final String[] ALLOWED = {
         Action.CALL, Action.OPEN, Action.STATUS, Action.SEND, Action.SEARCH, Action.ASK, Action.SAY
@@ -210,13 +213,13 @@ public final class Brain {
 
     /**
      * The apps clause: a few names, or a count, or nothing. Never the list - what he has installed is his,
-     * and CloudApps decides per call how much of it a question actually needs.
+     * and the cap decides per call how much of it a question actually needs.
      */
     static String appsClause(List<String> appNames, int appCount) {
         if (appNames != null && !appNames.isEmpty()) {
             StringBuilder sb = new StringBuilder("البرامج على التليفون: ");
             int n = 0;
-            for (int i = 0; i < appNames.size() && n < CloudApps.MAX; i++) {
+            for (int i = 0; i < appNames.size() && n < APP_NAME_CAP; i++) {
                 String l = appNames.get(i);
                 if (l == null || l.trim().length() == 0) continue;
                 if (n > 0) sb.append("، ");
@@ -257,7 +260,7 @@ public final class Brain {
         if (appNames != null && !appNames.isEmpty()) {
             StringBuilder ap = new StringBuilder("البرامج المتاحة: ");
             int n = 0;
-            for (int i = 0; i < appNames.size() && n < CloudApps.MAX; i++) {
+            for (int i = 0; i < appNames.size() && n < APP_NAME_CAP; i++) {
                 String l = appNames.get(i);
                 if (l == null || l.trim().length() == 0) continue;
                 if (n > 0) ap.append("، ");

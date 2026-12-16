@@ -38,10 +38,18 @@ public class CloudTextTest {
             if (pending.contains(files[i].getName())) { waiting++; continue; }
             scanned++;
             String src = new String(Files.readAllBytes(files[i].toPath()), StandardCharsets.UTF_8);
+            // word identity, not substring: «bigramKeys.» is not «Keys.», and a guard that cannot tell them
+            // apart reports a failure the code does not have
+            String code = src.replaceAll("//[^\n]*", " ").replaceAll("/\\*[\\s\\S]*?\\*/", " ");
             for (int k = 0; k < banned.length; k++) {
-                if (src.indexOf(banned[k]) >= 0) {
-                    ok("no model path left in " + files[i].getName() + " (" + banned[k] + ")", false);
+                String b = banned[k];
+                boolean hit;
+                if (b.endsWith(".")) {
+                    hit = java.util.regex.Pattern.compile("(?<![A-Za-z0-9_])" + java.util.regex.Pattern.quote(b)).matcher(code).find();
+                } else {
+                    hit = code.indexOf(b) >= 0;
                 }
+                if (hit) ok("no model path left in " + files[i].getName() + " (" + b + ")", false);
             }
         }
         ok("every source file was read", scanned > 50);

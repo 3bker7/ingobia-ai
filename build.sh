@@ -56,7 +56,7 @@ rm -rf build
 mkdir -p build/gen build/classes build/dex
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml -A assets build/res.zip \
-  --java build/gen --min-sdk-version 28 --target-sdk-version 34 --version-code 102 --version-name 5.70
+  --java build/gen --min-sdk-version 28 --target-sdk-version 34 --version-code 103 --version-name 5.71
 javac --release 11 -encoding UTF-8 -classpath "$JAR:app-libs/vosk-classes.jar:app-libs/jna-classes.jar:app-libs/tess-classes.jar" -d build/classes $(find src build/gen -name '*.java')
 "$BT/d8" --release --min-api 24 --lib "$JAR" --output build/dex $(find build/classes -name '*.class') app-libs/vosk-classes.jar app-libs/jna-classes.jar app-libs/tess-classes.jar
 cp build/base.apk build/app-unsigned.apk
@@ -74,11 +74,24 @@ else
   done
 fi
 "$BT/zipalign" -f -p 4 build/app-unsigned.apk build/app-aligned.apk
+# the key never gets made here. It was made here once, on 13 December, in a fresh build folder that had no
+# keystore in it - and every phone on 5.45 or older could not install anything after that (the certificate
+# changed at 5.46: 93ba16ef... before, 603b2bd5... after). A missing key is a build that stops, not a key
+# that gets born: see docs/SIGNING.md.
 if [ ! -f keystore.jks ]; then
-  keytool -genkeypair -keystore keystore.jks -alias ingobiaai -keyalg RSA -keysize 2048 \
-    -validity 10950 -storepass ingobia2026 -keypass ingobia2026 \
-    -dname "CN=Ingobia AI, OU=Ingobia, O=Ingobia, L=Cairo, C=EG"
+  echo "STOP: keystore.jks is not here." >&2
+  echo "This build signs with the app's one key, and that key is not created by a build." >&2
+  echo "Get it from the private repo 3bker7/Ingobia-Signing-Key and put it next to build.sh." >&2
+  echo "A new key would change the certificate and lock out every phone that already has the app." >&2
+  exit 3
 fi
+GOT="$(keytool -list -v -keystore keystore.jks -storepass ingobia2026 2>/dev/null | grep -m1 'SHA256:' | sed 's/.*SHA256: *//' | tr -d ':' | tr -d ' ' | tr 'a-f' 'A-F')"
+case "$GOT" in
+  603B2BD51E3AF2179A2860E1E787609F6C7A52E2BD27E7C712B0F3CDEDB2FF6D) ;;
+  *) echo "STOP: the keystore here is not the app's key ($GOT)." >&2
+     echo "Signing with it would lock out every phone that already has the app. See docs/SIGNING.md." >&2
+     exit 4 ;;
+esac
 "$BT/apksigner" sign --ks keystore.jks --ks-pass pass:ingobia2026 --key-pass pass:ingobia2026 \
   --out "$OUT" build/app-aligned.apk
 "$BT/apksigner" verify --print-certs "$OUT" | head -4

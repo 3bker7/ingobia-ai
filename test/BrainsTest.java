@@ -68,7 +68,7 @@ public class BrainsTest {
                 Route.line(Route.CLOUD, "").indexOf("بالموديل") >= 0
                         && Route.line(Route.CLOUD, "").indexOf("()") < 0);
         ok("the service puts that line on the screen on the local path", listen.indexOf("Route.line(Route.LOCAL") > 0);
-        ok("and on the cloud path", listen.indexOf("Route.line(Route.CLOUD") > 0);
+        ok("and there is no cloud path left to put a line for", listen.indexOf("Route.line(Route.CLOUD") < 0);
 
         // --- 4) any missing fact returns to the local brain, nothing to set up again
         ok("his switch off means the local brain", Route.LOCAL.equals(Route.pick(false, true, true)));
@@ -86,27 +86,20 @@ public class BrainsTest {
         ok("and the brain cannot be seen from inside it: no Route reference in Brain at all",
                 brain.indexOf("Route.") < 0);
 
-        // --- one executor per kind of action
-        int planRunCalls = count(brainRun, "PlanRun.run(") + count(confirmPlan, "PlanRun.run(");
+        // --- one executor per kind of action, and the model runner is not one of them
+        int planRunCalls = count(confirmPlan, "PlanRun.run(") + count(confirmRoute, "PlanRun.run(");
         ok("the command executor is called from his confirmation screen", confirmPlan.indexOf("PlanRun.run(") > 0);
-        ok("and from the one-step path only", brainRun.indexOf("PlanRun.run(") > 0);
-        ok("and from nowhere else", planRunCalls == 2);
-        ok("the one-step path asks the verb gate first",
-                brainRun.indexOf("Brain.needsConfirm") > 0
-                        && brainRun.indexOf("Brain.needsConfirm") < brainRun.indexOf("PlanRun.run("));
-        ok("anything else goes to the confirmation screen", brainRun.indexOf("PlanRun.show") > 0);
+        ok("and from nowhere else", planRunCalls == 1);
         ok("a tap runs from his route confirmation only", count(confirmRoute, ".tapIn(") == 1);
 
-        // --- 2) the cloud is an option, and it fails in plain words instead of going quiet
-        ok("no model configured says so", ask.indexOf("مفيش موديل متظبط") > 0);
-        ok("no key says so", ask.indexOf("مفيش مفتاح") > 0);
-        ok("the answer is parsed before anything is reported as a plan",
-                ask.indexOf("RoutePlan.parse") > 0
-                        && ask.indexOf("RoutePlan.parse") < ask.indexOf("planned(plan)"));
-
-        // --- the switch itself is his, on both screens, off by default is not the rule: it is visible
-        ok("the service reads the brain switch", listen.indexOf("cloud_route_on") > 0);
-        ok("the screen shows the same switch", main.indexOf("cloud_route_on") > 0);
+        // --- 2) the cloud is not an option any more: the runner is gone and no switch is read (Ahmed, 16 December)
+        ok("the model runner is gone", brainRun.length() == 0);
+        ok("and the cloud call is gone", read("src/ai/ingobia/voice/Cloud.java").length() == 0);
+        ok("the screen does not offer to ask a model", ask.indexOf("اسأل الموديل") < 0 && main.indexOf("اسأل الموديل") < 0);
+        ok("no screen or service reads a cloud switch",
+                listen.indexOf("cloud_route_on") < 0 && main.indexOf("cloud_route_on") < 0);
+        ok("a sentence it cannot plan is refused in plain words, not guessed",
+                ask.indexOf("هسيبها ومش هخمن") > 0);
 
         // --- and the one place the rule is not kept yet is written down where the next run will read it
         String doc = read("docs/BRAINS.md");

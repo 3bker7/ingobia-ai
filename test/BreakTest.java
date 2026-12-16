@@ -4,9 +4,7 @@ import ai.ingobia.voice.Gate;
 import ai.ingobia.voice.IntentModel;
 import ai.ingobia.voice.IntentRoute;
 import ai.ingobia.voice.Normalize;
-import ai.ingobia.voice.CloudApps;
 import ai.ingobia.voice.Command;
-import ai.ingobia.voice.Providers;
 import ai.ingobia.voice.RouteGate;
 import ai.ingobia.voice.RoutePlan;
 import ai.ingobia.voice.RoutePrompt;
@@ -225,31 +223,8 @@ public class BreakTest {
 
     // ---- 5. the disclosure rules ----
     static void disclosure() {
-        // a cloud body may only ever be text JSON
-        String clean = Providers.chatBody("m", "كلام المستخدم: «مين رئيس مصر»", false);
-        holds("a clean body is allowed", Providers.isTextJson(clean));
-        String[] sneaky = {
-                "{\"m\":\"data:audio/wav;base64,AAA\"}",
-                "{\"m\":\"/9j/4AAQSkZJRgABAQ\"}",
-                "{\"m\":\"iVBORw0KGgoAAAANSUhEUg\"}",
-                "{\"m\":\"--boundary-1234\"}",
-                "{\"file\":\"content://media/external/audio/1\"}",
-                "{\"m\":\"application/octet-stream\"}",
-                "not json at all"
-        };
-        for (int i = 0; i < sneaky.length; i++) holds("a media-shaped body: " + sneaky[i], !Providers.isTextJson(sneaky[i]));
-
-        // his app list cannot be pulled out of the app in any shape
-        List<String> apps = new ArrayList<String>(Arrays.asList(
-                "واتساب", "فيسبوك", "يوتيوب", "مشغل الفيديو", "الكاميرا", "الرسائل", "الجاليري", "كروم",
-                "الخرايط", "الآلة الحاسبة", "المنبه", "التقويم", "البريد", "المتجر", "الملاحظات", "الموسيقى",
-                "التليفون", "التحويل", "الأخبار", "الطقس", "تليجرام", "انستجرام", "تيك توك", "سناب"));
-        CloudApps.Out named = CloudApps.choose("افتح واتساب", apps);
-        holds("an app named in the sentence sends no list", named.kind == CloudApps.NONE);
-        CloudApps.Out none = CloudApps.choose("افتح الحاجة اللي بتشغل الفيديو", apps);
-        holds("only the fitting names go", none.labels.size() <= CloudApps.MAX);
-        CloudApps.Out nothing = CloudApps.choose("اعمل الحاجة اللي بتعمل حاجة", apps);
-        holds("nothing fitting sends a count, not names", nothing.kind == CloudApps.COUNT && nothing.labels.isEmpty());
+        // (the cloud body and the app-list chooser were checked here; both classes are gone with the model,
+        // 16 December — the guard that replaced them is CloudTextTest: no model path in the sources at all)
         // and a screen's own text cannot ride along in a planning request
         List<Skel.Raw> raws = new ArrayList<Skel.Raw>();
         raws.add(new Skel.Raw("android.widget.TextView", "title", 0, 0, 100, 100, false, false, false,

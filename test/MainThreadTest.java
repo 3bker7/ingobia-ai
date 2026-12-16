@@ -34,6 +34,9 @@ public class MainThreadTest {
     };
 
     static String read(String path) throws IOException {
+        // a file that is gone reads as empty: the tests that name a deleted class are asking «is it gone»,
+        // and a missing file is the answer, not a crash
+        if (!new java.io.File(path).exists()) return "";
         return new String(Files.readAllBytes(Paths.get(path)), Charset.forName("UTF-8"));
     }
 
@@ -141,10 +144,9 @@ public class MainThreadTest {
                 has(later, "newSingleThreadExecutor"));
         ok("and it has a way back to the drawing thread", has(later, "MAIN.post("));
 
-        // ---- the cloud call was already off the drawing thread ---------------------------------------
-        String ask = body(brainRun, "public static void ask(final Context c, final String said, final Report r, final Fallback fallback)");
-        ok("the model is asked on its own thread, not on the one that draws",
-                has(ask, "new Thread(") && has(ask, "t.start()"));
+        // ---- there is no model call to take off the drawing thread any more (16 December) -------------
+        ok("the model runner is not in the app, so nothing of it runs on any thread",
+                brainRun.length() == 0);
 
         // ---- and the one place that still does app work on a screen tap, named so it cannot hide --------
         String chooseContact = read("src/ai/ingobia/voice/ChooseContact.java");

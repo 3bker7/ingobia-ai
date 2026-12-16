@@ -1,9 +1,10 @@
 {
- "versionCode": 102,
- "versionName": "5.70",
+ "versionCode": 103,
+ "versionName": "5.71",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "7649c7cb2e4e759f4e47809438720180c0b46a67a0803d10536b9092be572c90",
+ "sha256": "0afa203366bf54e0d46ba88bf2e543f338591e0d992665860da533dfac865947",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.70.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.69.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.68.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.67.apk",
@@ -50,5 +51,5 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "إنجوبيا بقت تتعلم لوحدها: لما تشوف شاشة مش عارفها، تبص عليها الأول، وبعدها تسألك مرة، وبعدها تدور على النت — ومابتنفذش حاجة مش متأكدة. وكل حاجة اتعلمتها عنك وعن تطبيقاتك بقت في مكان واحد، وأي معلومة تتغير بتتصلح لوحدها. وأسماء الناس بتتجاب من تليفونك إنت، مش من جوه التطبيق."
+ "notes": "التطبيق مابقاش فيه أي موديل ذكاء اصطناعي: العقل كله جوّه التليفون، ومفيش حاجة بتطلع لموديل. لما مش فاهم، بيسأل بدل ما يخمّن."
 }

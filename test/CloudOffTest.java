@@ -50,13 +50,12 @@ public class CloudOffTest {
         // --- the default in the code is shut, in both places that read it
         String listen = read("src/ai/ingobia/voice/ListeningService.java");
         String main = read("src/ai/ingobia/voice/MainActivity.java");
-        ok("the service reads the switch as off by default",
-                listen.indexOf("getBoolean(\"cloud_route_on\", false)") >= 0);
-        ok("the screen reads the switch as off by default",
-                main.indexOf("getBoolean(\"cloud_route_on\", false)") >= 0);
-        ok("no place still defaults it to on",
-                listen.indexOf("getBoolean(\"cloud_route_on\", true)") < 0
-                        && main.indexOf("getBoolean(\"cloud_route_on\", true)") < 0);
+        // the switch itself is gone with the model (Ahmed, 16 December): there is nothing to default
+        ok("no screen or service reads a cloud switch any more",
+                listen.indexOf("cloud_route_on") < 0 && main.indexOf("cloud_route_on") < 0);
+        ok("and there is no model runner left to switch on",
+                !new java.io.File("src/ai/ingobia/voice/BrainRun.java").exists()
+                        && !new java.io.File("src/ai/ingobia/voice/Cloud.java").exists());
 
         // --- and opening it says what it costs
         ok("the on sentence says his sentence leaves the phone",
