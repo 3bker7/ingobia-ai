@@ -29,6 +29,21 @@ public final class Resume {
         return remoteTotal <= 0 || remoteTotal == expected;
     }
 
+    /** How many tries one press gets before the app says the network will not carry it. */
+    public static final int MAX_TRIES = 3;
+
+    /**
+     * After a connection dropped in the middle: continue from the last byte, or stop?
+     *
+     * <p>Continue while there are tries left and the last try actually moved the file. A try that arrived
+     * nothing means the network is down, not that it is slow, and pressing on only burns his battery.
+     */
+    public static boolean retry(int triesSoFar, long gainedThisTry, boolean cancelled) {
+        if (cancelled) return false;
+        if (gainedThisTry <= 0) return false;
+        return triesSoFar + 1 < MAX_TRIES;
+    }
+
     /** Progress total: the size the server sent, or the size we know when it sent none (-1). */
     public static long totalForProgress(long contentLength, long already, long expected) {
         if (contentLength > 0) return already + contentLength;

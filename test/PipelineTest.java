@@ -88,6 +88,15 @@ public class PipelineTest {
         ok(!Resume.sameFile(30000000L, 32152673L), "different total restarts");
         ok(Resume.totalForProgress(-1, 0, 32152673L) == 32152673L, "no length header: total is the known size");
         ok(Resume.totalForProgress(-1, 5000, 32152673L) == 32152673L, "no length header, half done: total is the known size");
+
+        // --- a connection that drops in the middle continues from the last byte, and a dead one does not
+        ok(Resume.MAX_TRIES == 3, "one press gets three tries");
+        ok(Resume.retry(0, 5_000_000L, false), "a try that moved the file is continued");
+        ok(Resume.retry(1, 1L, false), "and so is the second");
+        ok(!Resume.retry(2, 5_000_000L, false), "the third try is the last");
+        ok(!Resume.retry(0, 0L, false),
+                "a try that arrived nothing is not continued: the network is down, not slow");
+        ok(!Resume.retry(0, 5_000_000L, true), "stopping on purpose never continues");
         ok(Resume.totalForProgress(100, 20, 32152673L) == 120L, "length header wins");
 
         System.out.println("--- a permission answer only runs its own command");

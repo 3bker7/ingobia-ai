@@ -129,8 +129,9 @@ public final class Pack {
         }
         File part = new File(target.getAbsolutePath() + ".part");
         cancelled = false;
-        for (int attempt = 0; attempt < 2; attempt++) {
+        for (int attempt = 0; attempt < Resume.MAX_TRIES; attempt++) {
             long have = part.exists() ? part.length() : 0L;
+            long before = have;
             HttpURLConnection conn = null;
             try {
                 conn = (HttpURLConnection) new URL(URL).openConnection();
@@ -163,7 +164,16 @@ public final class Pack {
                 if (newTag != null && newTag.trim().length() > 0) {
                     prefs(c).edit().putString(KEY_TAG, newTag).commit();
                 }
-                stream(c, conn, part, have, target, dir, p);
+                int outcome = stream(c, conn, part, have, target, dir, p);
+                if (outcome == DONE) return;
+                if (outcome == CANCELLED) return;
+                // the connection dropped in the middle: the bytes that arrived are already in the .part file,
+                // so the next try asks for the rest instead of starting again
+                long gained = (part.exists() ? part.length() : 0L) - before;
+                if (Resume.retry(attempt, gained, cancelled)) continue;
+                p.onDone(false, "الشبكة قطعت " + (gained > 0
+                        ? "— نزّل " + (part.length() / (1024 * 1024)) + " من 30.7 ميجا، وكمّلت لما يكون فيه نت"
+                        : "من غير ما تنزل حاجة — جرب لما يكون فيه نت"));
                 return;
             } catch (SecurityException se) {
                 p.onDone(false, "أندرويد رافض الشبكة للبرنامج: " + se.getClass().getSimpleName());
@@ -172,7 +182,10 @@ public final class Pack {
                 p.onDone(false, "مفيش نت أو الاسم مش بيتحل (UnknownHostException)");
                 return;
             } catch (java.net.SocketException se) {
-                p.onDone(false, "الشبكة اتقفلت في وش البرنامج: " + (se.getMessage() == null ? "SocketException" : se.getMessage()));
+                long gained = (part.exists() ? part.length() : 0L) - before;
+                if (Resume.retry(attempt, gained, cancelled)) continue;
+                p.onDone(false, "الشبكة اتقفلت في وش البرنامج: " + (se.getMessage() == null ? "SocketException" : se.getMessage())
+                        + " — نزّل " + (part.length() / (1024 * 1024)) + " من 30.7 ميجا");
                 return;
             } catch (java.io.FileNotFoundException fnf) {
                 p.onDone(false, "الرابط مش موجود على السيرفر (404)");
@@ -188,8 +201,10 @@ public final class Pack {
         p.onDone(false, "الملف اللي على السيرفر اتغير وأنا بنزّل — هينزل من الأول");
     }
 
+    private static final int DONE = 0, DROPPED = 1, CANCELLED = 2, REFUSED = 3;
+
     /** Copies the body into the .part file, then only renames it when the whole size arrived. */
-    private static void stream(Context c, HttpURLConnection conn, File part, long have,
+    private static int stream(Context c, HttpURLConnection conn, File part, long have,
                                File target, File dir, Progress p) throws Exception {
         long total = Resume.totalForProgress(conn.getContentLength(), have, EXPECTED_BYTES);
         InputStream in = conn.getInputStream();
@@ -204,7 +219,7 @@ public final class Pack {
                 out.close();
                 in.close();
                 p.onDone(false, "وقفت — الملف محفوظ وهيكمل من نفس المكان");
-                return;
+                return CANCELLED;
             }
             out.write(buf, 0, n);
             done += n;
@@ -218,23 +233,24 @@ public final class Pack {
         in.close();
         long got = part.length();
         if (got < EXPECTED_BYTES - 1024) {
-            p.onDone(false, "الملف نزل ناقص (" + (got / (1024 * 1024)) + " من 30.7 ميجا) — هيكمل من نفس المكان");
-            return;
+            // the body ended early: keep the bytes and let the caller continue from here
+            return DROPPED;
         }
         if (!hashMatches(part)) {
             // a download that arrived damaged can never become right: drop it, keep everything else
             part.delete();
             p.onDone(false, "الملف نزل بايظ (البصمة مش مطابقة) — جرب تنزله تاني");
-            return;
+            return REFUSED;
         }
         // no delete first: on this filesystem the rename replaces the old file in one step, so a good
         // copy that is already on the phone is never lost to a failed save
         if (!part.renameTo(target)) {
             p.onDone(false, "مش قادر أحفظ الحزمة في " + dir.getAbsolutePath());
-            return;
+            return REFUSED;
         }
         prefs(c).edit().remove(KEY_TAG).commit();
         p.onProgress(target.length(), target.length());
         p.onDone(true, "الحزمة جاهزة (" + (target.length() / (1024 * 1024)) + " ميجا)");
+        return DONE;
     }
 }
