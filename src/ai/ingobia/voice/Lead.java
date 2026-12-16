@@ -18,7 +18,14 @@ public final class Lead {
 
     private Lead() { }
 
-    /** The sentence with the words in front taken off, when a request is left behind. */
+    /**
+     * The sentence with the words in front taken off, when a request is left behind.
+     *
+     * <p>Measured 16 December, and this is why the end of the sentence is not touched: stripping a softener from the end
+     * («من فضلك»، «لو سمحت») fixes «ابحث عن ورشة من فضلك» and costs five rows on the second held-out set (428 right
+     * became 423), so it is a net loss and it is not shipped. The end needs the same rule the «و» got - take it off
+     * only when the sentence as heard leads nowhere - and that is its own row.
+     */
     public static String strip(String said) {
         if (said == null) return "";
         String s = said.trim();
