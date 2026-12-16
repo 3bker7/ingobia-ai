@@ -297,24 +297,42 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     /** The live service, so a result that arrives on another screen can still teach the one model. */
     private static ListeningService live;
 
-    /** Every 15 seconds, while a question is open: has he walked away from it? */
+    /**
+     * While a question is open: has he walked away from it?
+     *
+     * <p>It runs only when there is something to wait for, and it stops itself the moment the question closes.
+     * The first version posted itself for ever, every 15 seconds, day and night - 240 wakeups an hour with
+     * nothing to do, which is exactly the phone getting heavy that he felt after installing 5.74 (Ahmed,
+     * 16 December).
+     */
     private final Runnable abandonTick = new Runnable() {
         public void run() {
+            boolean waiting;
             try {
-                if (Attempts.waiting()) Attempts.check(System.currentTimeMillis());
-            } catch (Throwable ignored) { }
-            handler.postDelayed(this, 15000);
+                waiting = Attempts.waiting();
+                if (waiting) Attempts.check(System.currentTimeMillis());
+                waiting = Attempts.waiting();
+            } catch (Throwable t) {
+                waiting = false;
+            }
+            // the question closed (or there was none): nothing more to watch, so nothing more is scheduled
+            if (waiting) handler.postDelayed(this, 15000);
         }
     };
+
+    /** One wake only when a question opens, and only if it is not already watching. */
+    private void watchForAbandon() {
+        try {
+            handler.removeCallbacks(abandonTick);
+            if (Attempts.waiting()) handler.postDelayed(abandonTick, 15000);
+        } catch (Throwable ignored) { }
+    }
 
     @Override public void onCreate() {
         super.onCreate();
         live = this;
         // the attempt counters live on the phone, so a restart does not reset them (16 December)
         Attempts.attach(new AttemptsFile(this));
-        // and the «ساب» clock runs here, in the service, not only when he speaks again: a question he walked away
-        // from has to close on its own after 90 seconds, or the counter says he is still being asked
-        handler.postDelayed(abandonTick, 15000);
         engine = new VoiceEngine(this, this);
         engine.setLanguage("ar-EG");
         createChannel();
@@ -409,6 +427,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     }
 
     @Override public void onDestroy() {
+        try { handler.removeCallbacks(abandonTick); } catch (Throwable ignored) { }
         if (live == this) live = null;
         running = false;
         runningFlag = false;
@@ -953,6 +972,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             long attemptNow = System.currentTimeMillis();
             Attempts.check(attemptNow);
             Attempts.start(said, attemptNow);
+            // the «ساب» clock starts with the question and stops when it closes: no timer runs on an idle phone
+            watchForAbandon();
             // one command, one declared budget: what it may spend on reads, on gestures and in total, before it
             // starts acting. Running out is a refusal with a sentence, not another attempt.
             Budget.beginCommand(System.currentTimeMillis(), 4, 6, 8000L);

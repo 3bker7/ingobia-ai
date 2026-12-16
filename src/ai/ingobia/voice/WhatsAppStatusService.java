@@ -625,6 +625,9 @@ public class WhatsAppStatusService extends AccessibilityService {
         sizeLine = "";
         sizeControlBounds.setEmpty();
         deadline = System.currentTimeMillis() + 25000L;
+        flowStart = System.currentTimeMillis();
+        triesInStep = 0;
+        lastPhase = "";
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, 400);
     }
@@ -675,8 +678,16 @@ public class WhatsAppStatusService extends AccessibilityService {
                             busy = false;
                             if (!running) return;
                             if (adv) deadline = System.currentTimeMillis() + 12000L;
-                            if (System.currentTimeMillis() > deadline) {
-                                finish(false, failReason());
+                            // a step that keeps saying «advanced» without changing anything used to reset the
+                            // deadline for ever: two limits end it, and the sentence names where it stopped
+                            String phase = (typed ? "t" : "-") + (entered ? "e" : "-") + (sent ? "s" : "-")
+                                    + (sizing == StatusSize.DONE ? "z" : "-") + navigated;
+                            if (!phase.equals(lastPhase)) { lastPhase = phase; triesInStep = 0; }
+                            triesInStep++;
+                            long elapsed = System.currentTimeMillis() - flowStart;
+                            if (System.currentTimeMillis() > deadline
+                                    || StatusGuard.giveUp(triesInStep, elapsed)) {
+                                finish(false, StatusGuard.sentence(lastNote, typed));
                                 return;
                             }
                             // paced like the message flow: a step that advanced is looked at again at once,
@@ -709,6 +720,10 @@ public class WhatsAppStatusService extends AccessibilityService {
         }
         if (cb != null) cb.onDone(ok, line);
     }
+
+    private long flowStart = 0L;
+    private int triesInStep = 0;
+    private String lastPhase = "";
 
     private void note(String s) {
         lastNote = s;
@@ -1582,25 +1597,44 @@ public class WhatsAppStatusService extends AccessibilityService {
             // not give up a size costs two looks and not the post.
             if (sizing != StatusSize.DONE) return stepSize(root);
             AccessibilityNodeInfo send = find(root,
-                    new String[]{"إرسال", "Send", "نشر", "Post"},
-                    new String[]{"إرسال", "Send", "نشر", "Post"},
-                    new String[]{"send", "post"}, null);
+                    new String[]{"إرسال", "ارسال", "Send", "نشر", "Post"},
+                    new String[]{"إرسال", "ارسال", "Send", "نشر", "Post", "إرسال الحالة", "Send status"},
+                    new String[]{"send", "post", "send_button", "btn_send", "status_send", "send_status"}, null);
             if (send != null && click(send)) {
                 sent = true;
                 sentAt = System.currentTimeMillis();
                 note("دست إرسال");
                 return true;
             }
+            // the composer's send is an icon on many versions: no text, no description, only an id
+            AccessibilityNodeInfo icon = findBySendId(root);
+            if (icon != null && click(icon)) {
+                sent = true;
+                sentAt = System.currentTimeMillis();
+                note("دست زرار الإرسال (أيقونة)");
+                return true;
+            }
+            // nothing to press: say what was on the screen once, so the next version can match it
+            if (typed) note("كتبت النص ومش لاقي زر الإرسال — " + clickables());
             return false;
         }
 
         AccessibilityNodeInfo textEntry = find(root,
-                new String[]{"نص", "Text", "اكتب", "كتابة"},
-                new String[]{"نص", "Text", "اكتب نص", "Text status"},
-                new String[]{"text_status", "status_text", "text_btn"}, null);
+                new String[]{"نص", "Text", "اكتب", "كتابة", "حالة نصية", "Text status"},
+                new String[]{"نص", "Text", "اكتب نص", "Text status", "حالة نصية"},
+                new String[]{"text_status", "status_text", "text_btn", "status_text_button",
+                        "text_status_button", "status_composer"}, null);
         if (textEntry != null && click(textEntry)) {
             entered = true;          // we are inside the status flow now, and only now
             note("اخترت حالة نصية");
+            return true;
+        }
+        // the pencil on the status screen is an icon on both WhatsApp and WhatsApp Business: it carries no words,
+        // and it is where the flow really starts (Ahmed, 16 December: it stopped right here)
+        AccessibilityNodeInfo pencil = findByStatusId(root);
+        if (pencil != null && click(pencil)) {
+            entered = true;
+            note("دست القلم في شاشة الحالة");
             return true;
         }
 
@@ -1625,6 +1659,60 @@ public class WhatsAppStatusService extends AccessibilityService {
         return false;
     }
 
+    /**
+     * The send icon: a clickable node whose id mentions «send», anywhere on the screen. It is the one shape the
+     * labelled search misses on the versions where the button carries no words (Ahmed, 16 December).
+     */
+    private AccessibilityNodeInfo findBySendId(AccessibilityNodeInfo root) {
+        if (root == null) return null;
+        java.util.ArrayDeque<AccessibilityNodeInfo> q = new java.util.ArrayDeque<AccessibilityNodeInfo>();
+        q.add(root);
+        AccessibilityNodeInfo best = null;
+        int guard = 0;
+        while (!q.isEmpty() && guard++ < 4000) {
+            AccessibilityNodeInfo n = q.poll();
+            if (n == null) continue;
+            String id = "";
+            try { id = n.getViewIdResourceName() == null ? "" : n.getViewIdResourceName().toLowerCase(); } catch (Throwable ignored) { }
+            if (id.indexOf("send") >= 0 && n.isClickable()) best = n;
+            for (int i = 0; i < n.getChildCount(); i++) {
+                AccessibilityNodeInfo c = n.getChild(i);
+                if (c != null) q.add(c);
+            }
+        }
+        return best;
+    }
+
+    /**
+     * The pencil: a clickable node whose id mentions the status composer, the pencil or a floating button on the
+     * status screen. On the versions we have seen the button has no text at all, so the id is the only handle.
+     */
+    private AccessibilityNodeInfo findByStatusId(AccessibilityNodeInfo root) {
+        if (root == null) return null;
+        String[] want = {"status_fab", "fab", "status_pencil", "pencil", "status_button", "new_status",
+                "add_status", "my_status", "status_compose", "compose"};
+        java.util.ArrayDeque<AccessibilityNodeInfo> q = new java.util.ArrayDeque<AccessibilityNodeInfo>();
+        q.add(root);
+        AccessibilityNodeInfo best = null;
+        int guard = 0;
+        while (!q.isEmpty() && guard++ < 4000) {
+            AccessibilityNodeInfo n = q.poll();
+            if (n == null) continue;
+            String id = "";
+            try { id = n.getViewIdResourceName() == null ? "" : n.getViewIdResourceName().toLowerCase(); } catch (Throwable ignored) { }
+            if (n.isClickable()) {
+                for (int i = 0; i < want.length; i++) {
+                    if (id.indexOf(want[i]) >= 0) { best = n; break; }
+                }
+            }
+            for (int i = 0; i < n.getChildCount(); i++) {
+                AccessibilityNodeInfo c = n.getChild(i);
+                if (c != null) q.add(c);
+            }
+        }
+        return best;
+    }
+
     private void launchWhatsApp() {
         try {
             Intent i = getPackageManager().getLaunchIntentForPackage("com.whatsapp");
@@ -1636,6 +1724,8 @@ public class WhatsAppStatusService extends AccessibilityService {
     }
 
     private String failReason() {
+        // the whole tree goes to a file he can send us: names and ids only, never his words
+        try { StatusDump.save(this, getRootInActiveWindow(), lastNote); } catch (Throwable ignored) { }
         String seen = visibleLabels();
         String where = lastNote.length() == 0 ? "أول ما بدأت" : ("بعد «" + lastNote + "»");
         String base;

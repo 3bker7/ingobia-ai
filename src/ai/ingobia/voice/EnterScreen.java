@@ -89,6 +89,75 @@ public final class EnterScreen extends Activity {
         return sc;
     }
 
+    /** The voice pack: one big button while it is missing, and a plain «نازلة ✓» once it is on the phone. */
+    private View packBlock() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        final boolean ready = Pack.ready(this);
+        final TextView line = new TextView(this);
+        line.setText(EnterPlan.packLine(ready));
+        line.setTextSize(15);
+        line.setTextColor(MUTED);
+        box.addView(line);
+        final TextView progress = new TextView(this);
+        progress.setTextSize(15);
+        progress.setTextColor(MUTED);
+        box.addView(progress);
+        String label = EnterPlan.packButton(ready);
+        if (label.length() == 0) return box;
+        final TextView dl = new TextView(this);
+        dl.setText(label);
+        dl.setTextSize(22);
+        dl.setTextColor(0xFFFFFFFF);
+        dl.setGravity(Gravity.CENTER);
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.RECTANGLE);
+        g.setCornerRadius(dp(22));
+        g.setColor(INK);
+        dl.setBackground(g);
+        dl.setPadding(dp(18), dp(14), dp(18), dp(14));
+        final TextView size = new TextView(this);
+        size.setText(EnterPlan.packSize(Pack.EXPECTED_BYTES));
+        size.setTextSize(14);
+        size.setTextColor(MUTED);
+        dl.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                dl.setEnabled(false);
+                dl.setText("بينزّل...");
+                new Thread(new Runnable() {
+                    public void run() {
+                        Pack.download(EnterScreen.this, new Pack.Progress() {
+                            public void onProgress(final long done, final long total) {
+                                runOnUiThread(new Runnable() {
+                                    public void run() {
+                                        int pct = total > 0 ? (int) (done * 100 / total) : 0;
+                                        progress.setText(pct + "٪ · " + (done / (1024 * 1024)) + " من "
+                                                + Math.max(1, total / (1024 * 1024)) + " ميجا");
+                                    }
+                                });
+                            }
+                            public void onDone(final boolean ok, final String message) {
+                                runOnUiThread(new Runnable() {
+                                    public void run() {
+                                        cards();
+                                        if (!ok) Speak.say(EnterScreen.this, message);
+                                    }
+                                });
+                            }
+                        });
+                    }
+                }).start();
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(10);
+        box.addView(dl, lp);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = dp(6);
+        box.addView(size, slp);
+        return box;
+    }
+
     private void cards() {
         while (col.getChildCount() > 1) col.removeViewAt(col.getChildCount() - 1);
         for (EnterPlan.Card c : EnterPlan.cards(state())) col.addView(card(c));
@@ -121,6 +190,8 @@ public final class EnterScreen extends Activity {
 
         row.addView(button(c));
         TextView value = new TextView(this);
+        // the ear card carries the way to get the voice: it was buried in the old settings screen and he could
+        // not find it at all (Ahmed, 16 December)
         value.setText(c.value);
         value.setTextSize(22);
         value.setTextColor(INK);
@@ -131,6 +202,11 @@ public final class EnterScreen extends Activity {
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT);
         rlp.topMargin = dp(8);
         card.addView(row, rlp);
+        if (EnterPlan.CAP_EAR.equals(c.cap)) {
+            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT);
+            plp.topMargin = dp(12);
+            card.addView(packBlock(), plp);
+        }
         return card;
     }
 

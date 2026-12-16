@@ -62,6 +62,18 @@ public final class EnterPlanTest {
         s.version = "";
         ok("no version means no invented number", EnterPlan.cards(s).get(1).value.length() == 0);
 
+        // --- the voice pack: a button while it is missing, and nothing to press once it is on the phone
+        ok("no pack means a button that says what it does",
+                EnterPlan.PACK_BUTTON.equals(EnterPlan.packButton(false)));
+        ok("with the pack there is no button at all: a press that does nothing is a lie",
+                EnterPlan.packButton(true).length() == 0);
+        ok("the line says the pack is missing", EnterPlan.packLine(false).equals(EnterPlan.PACK_MISSING));
+        ok("and says it is there when it is", EnterPlan.packLine(true).equals(EnterPlan.PACK_DONE));
+        ok("the size is the real size, in megabytes and what it needs",
+                EnterPlan.packSize(32152673L).indexOf("30.7 ميجا") >= 0
+                        && EnterPlan.packSize(32152673L).indexOf("إنترنت") >= 0);
+        ok("an unknown size says nothing instead of a wrong number", EnterPlan.packSize(0).length() == 0);
+
         System.out.println("EnterPlanTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

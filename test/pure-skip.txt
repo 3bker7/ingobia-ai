@@ -86,3 +86,4 @@ src/ai/ingobia/voice/ListeningView.java Android only: builds views and draws wit
 src/ai/ingobia/voice/EnterScreen.java Android only: needs android.app.Activity
 src/ai/ingobia/voice/AttemptsFile.java Android only: writes the counters into the app folder
 src/ai/ingobia/voice/SpendChatPage.java Android only: needs android.app.Activity
+src/ai/ingobia/voice/StatusDump.java Android only: walks an AccessibilityNodeInfo tree

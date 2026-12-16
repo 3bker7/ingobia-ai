@@ -27,6 +27,16 @@ public class ConfirmStatus extends Activity {
     public static final String EXTRA_RAW = "raw";
     private boolean posted;
 
+    /** Bring the app back in front of whatever it had to open, so the result is seen and not only heard. */
+    private void comeBack() {
+        try {
+            Intent i = new Intent(this, Home.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                    | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(i);
+        } catch (Throwable ignored) { }
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         // one press, one post: the payload comes out of a token that can be taken exactly once, so a rotation
@@ -127,6 +137,9 @@ public class ConfirmStatus extends Activity {
                         else Notice.failed(message);
                         Speak.say(ConfirmStatus.this, message);
                         Trail.add(ConfirmStatus.this, "حالة: " + message);
+                        // he was left looking at WhatsApp with the result spoken behind him and the app nowhere
+                        // (Ahmed, 16 December). The result belongs on Ingobia's own screen, so it comes forward.
+                        comeBack();
                         finish();
                     }
                 });
