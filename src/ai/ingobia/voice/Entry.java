@@ -89,6 +89,24 @@ public final class Entry {
         return false;
     }
 
+    /** Whether the sentence is made of time words only, with nothing to be reminded of inside it. */
+    static boolean onlyTimeWords(String said) {
+        String[] time = {"بكره", "بكرة", "غدا", "الصبح", "صباح", "الظهر", "الضهر", "العصر", "المغرب", "بالليل",
+                "الليل", "بالعشا", "العشا", "الفجر", "بدري", "بدرى", "النهارده", "النهاردة", "الساعه", "الساعة",
+                "يوم", "الحد", "الاحد", "الاتنين", "التلات", "الاربع", "الخميس", "الجمعه", "السبت", "الجاي",
+                "الجايه", "ونص", "الا", "ربع", "دلوقتي", "حالا", "بعد", "تاني", "تانى"};
+        String[] t = NameSlot.norm(Normalize.of(said)).trim().split("\\s+");
+        for (int i = 0; i < t.length; i++) {
+            if (t[i].length() == 0) continue;
+            boolean known = false;
+            for (int j = 0; j < time.length; j++) {
+                if (t[i].equals(NameSlot.norm(Normalize.of(time[j])))) { known = true; break; }
+            }
+            if (!known && !When.isUnit(t[i])) return false;
+        }
+        return true;
+    }
+
     /** Whether a reminder or a note verb opens the sentence, so nothing inside it is an order. */
     public static boolean framed(String said) {
         return IntentRoute.framed(said);
@@ -123,7 +141,15 @@ public final class Entry {
         String rawSaid = said.trim();
         if (rawSaid.startsWith("نبهني ") || rawSaid.startsWith("نبهنى ")) {
             String rest = rawSaid.substring(6).trim();
-            if (Clock.duration(rest) <= 0 && When.clockHour(rest) >= 0) return "ALARM";
+            // the hour comes first: «الساعة ٧ الصبح» carries the word «ساعة», which the duration reader takes as an
+            // hour of length, so asking about a duration first sent «نبهني الساعة ٧ الصبح يوم الحد» back as a
+            // reminder. A part of the day is a time too: «نبهني بكرة الصبح بدري» is a time to be woken at.
+            boolean part = rest.contains("الصبح") || rest.contains("صباح") || rest.contains("الظهر")
+                    || rest.contains("العصر") || rest.contains("المغرب") || rest.contains("بالليل")
+                    || rest.contains("الليل");
+            // a part of the day is a time only when it is all there is: «نبهني بكرة الصبح بدري» is a time to be woken
+            // at, and «نبهني أكلم المدير الصبح» is a reminder with a morning in it
+            if (When.clockHour(rest) >= 0 || (part && onlyTimeWords(rest))) return "ALARM";
             if (Clock.duration(rest) > 0 && rest.split("\\s+").length <= 3) return "ALARM";
         }
         // «حطلي موعد ٦ المغرب» and «موعد بعد يومين» are appointments: the word and a time he named are enough.

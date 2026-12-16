@@ -128,6 +128,19 @@ public class WhenEventTest {
         java.util.Calendar ct = java.util.Calendar.getInstance();
         ct.setTimeInMillis(tm.at);
         t(ct.get(java.util.Calendar.HOUR_OF_DAY) == 8, "«بكرة الصبح» still lands on eight: " + ct.get(java.util.Calendar.HOUR_OF_DAY));
+        // an alarm asks when the sentence does not settle the hour (Muse's alarm family, 16 December)
+        ai.ingobia.voice.Assist.Reply bare = ai.ingobia.voice.Assist.decide("ALARM", "نبهني 4 ونص", t0);
+        t(bare != null && bare.at == 0, "«نبهني 4 ونص» asks which four it is: " + (bare == null ? "" : bare.say));
+        ai.ingobia.voice.Assist.Reply early = ai.ingobia.voice.Assist.decide("ALARM", "نبهني بكرة الصبح بدري", t0);
+        t(early != null && early.at == 0, "«بكرة الصبح بدري» asks what early means: " + (early == null ? "" : early.say));
+        ai.ingobia.voice.Assist.Reply two = ai.ingobia.voice.Assist.decide("ALARM", "حط منبه 8 الصبح وواحد تاني 9", t0);
+        t(two != null && two.at == 0, "two alarms in one sentence ask: " + (two == null ? "" : two.say));
+        // and noon is noon
+        ai.ingobia.voice.Assist.Reply noon = ai.ingobia.voice.Assist.decide("ALARM", "صحيني ١٢ الظهر", t0);
+        java.util.Calendar cn = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Africa/Cairo"));
+        cn.setTimeInMillis(noon == null ? 0 : noon.at);
+        t(noon != null && noon.at > 0 && cn.get(java.util.Calendar.HOUR_OF_DAY) == 12,
+                "«صحيني ١٢ الظهر» is noon: " + (noon == null ? "" : String.valueOf(cn.get(java.util.Calendar.HOUR_OF_DAY))));
         System.out.println(bad == 0 ? "PASS WhenEventTest" : "FAIL WhenEventTest: " + bad);
         if (bad != 0) System.exit(1);
     }

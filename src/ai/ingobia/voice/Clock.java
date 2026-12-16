@@ -26,6 +26,23 @@ public final class Clock {
 
     /** «نبهني ٧ الصبح» — or a refusal when the hour was never said. */
     public static Alarm alarm(String said, long now) {
+        String n = NameSlot.norm(said);
+        // «بدري» is not a time: it is his word for an hour he has in mind and has not said (Muse's alarm family,
+        // 16 December: «نبهني بكرة الصبح بدري» was set at eight on a guess)
+        if (n.contains("بدري") || n.contains("بدرى") || n.contains("متأخر")) {
+            return new Alarm(0, "بدري يعني الساعة كام؟");
+        }
+        // an hour with no part of the day is two different hours: «٤ ونص» is four in the morning or four in the
+        // afternoon, and the app asks instead of picking one (the same family)
+        if (When.clockHour(n) >= 0 && !hasDayPart(n) && !n.contains(" بعد ") && !n.contains(" بكره")
+                && !n.contains(" بكرة") && !n.contains(" النهارده") && !n.contains(" النهاردة")) {
+            return new Alarm(0, "الساعة " + When.clockHour(n) + " الصبح ولا بالليل؟");
+        }
+        // two alarms in one breath is two requests: «حط منبه ٨ الصبح وواحد تاني ٩» set only the second one and said
+        // nothing about the first (Muse's alarm family, 16 December)
+        if ((n.contains("تاني") || n.contains("تانى") || n.contains("واحد كمان")) && countHours(n) >= 2) {
+            return new Alarm(0, "منبهين في جملة واحدة — قوللي كل منبه لوحده");
+        }
         When.Out w = When.resolve(said, now);
         if (!w.ok()) return new Alarm(0, w.why);
         return new Alarm(w.at, "المنبه اتظبط على " + When.readBack(w.at, said));
@@ -131,6 +148,27 @@ public final class Clock {
         }
         long v = count(w);
         return v > 0 ? v : -1;
+    }
+
+    /** How many clock hours the sentence names, so two of them can be told apart from one. */
+    static int countHours(String n) {
+        int count = 0;
+        String[] t = n.trim().split("\\s+");
+        for (int i = 0; i < t.length; i++) {
+            String d = When.latinDigits(t[i]);
+            if (d.length() > 0 && d.indexOf(':') < 0) {
+                try { int v = Integer.parseInt(d); if (v >= 0 && v <= 24) count++; } catch (Exception ignored) { }
+            }
+        }
+        return count;
+    }
+
+    /** Whether the sentence names the part of the day the hour belongs to. */
+    static boolean hasDayPart(String n) {
+        String[] parts = {"الصبح", "صباح", "الظهر", "الضهر", "العصر", "المغرب", "بالليل", "الليل", "بالعشا",
+                "العشا", "الفجر"};
+        for (int i = 0; i < parts.length; i++) if (n.contains(parts[i])) return true;
+        return false;
     }
 
     /** A number of hours as milliseconds, rounded to the minute. */

@@ -186,7 +186,9 @@ public final class When {
         }
         int part = partOfDay(s);
         if (hour > 0 && hour <= 12 && part >= 0) {
-            if (part == 0 || part == 1) hour = hour == 12 ? 0 : hour;          // morning and noon
+            // noon is twelve, not midnight: «صحيني ١٢ الظهر» was set to 00:00 (the alarm family, 16 December)
+            if (part == 0) hour = hour == 12 ? 0 : hour;                        // morning
+            else if (part == 1) hour = hour;                                    // noon
             else hour = hour == 12 ? 12 : hour + 12;                            // afternoon, evening, night
         } else if (hour == -1 && part >= 0) {
             hour = part == 0 ? 8 : part == 1 ? 12 : part == 2 ? 15 : part == 3 ? 18 : 21;
