@@ -192,13 +192,13 @@ public final class ShippedPath {
         if (decides) {
             // a second clause the app cannot read, sitting beside a request it can: refused whole
             if (Split.secondClause(said)) return "NOTHING";
-            return acted(tg.intent, said);
+            return acted(tg.intent, heard);
         }
         if (modelLive) {
             IntentModel.Guess g = rules.classify(target, 1000L);
             if (g.sure()) {
                 if (Split.secondClause(said)) return "NOTHING";
-                return g.intent == null || g.intent.length() == 0 ? "NOTHING" : acted(g.intent, said);
+                return g.intent == null || g.intent.length() == 0 ? "NOTHING" : acted(g.intent, heard);
             }
         }
         return "NOTHING";
