@@ -438,6 +438,9 @@ public final class Records {
                 cat.append(tok[j]);
                 if (cat.length() > 40) break;
             }
+            // the name can come BEFORE the amount: «ضيف فاتورة الكهربا ٣٠٠» names the bill before its number,
+            // and a bill with no name is a row he cannot recognise later (16 December)
+            if (cat.length() == 0) cat.append(nameBefore(tok, i));
             if (cat.length() > 0) pairs++;
             // the kind comes from the words nearest this amount, never from the sentence: «فاتورة الكهربا ٣٠٠
             // ودفعت ٢٠ مواصلات» is a bill of 300 and a ride of 20, and one kind for the sentence made the ride
@@ -467,6 +470,24 @@ public final class Records {
         Plan p = new Plan(said);
         for (int i = 0; i < out.size(); i++) p.add(out.get(i));
         return p;
+    }
+
+    /**
+     * The words that name this record when they sit in front of the amount: «فاتورة الكهربا ٣٠٠» and
+     * «قسط التلاجة ٥٠٠». It stops at a verb, another amount, or the kind word itself.
+     */
+    static String nameBefore(String[] tok, int at) {
+        StringBuilder b = new StringBuilder();
+        for (int i = at - 1; i >= 0; i--) {
+            String t = tok[i];
+            if (amountOf(t) >= 0) break;
+            if (in(VERBS, bare(t))) break;
+            if (in(BILL_WORDS, t) || in(INSTALLMENT_WORDS, t) || in(MONEY, t)) break;
+            if (in(GLUE, t) || in(WHEN_WORDS, t)) continue;
+            b.insert(0, b.length() == 0 ? t : t + " ");
+            if (b.length() > 40) break;
+        }
+        return b.toString().trim();
     }
 
     /**

@@ -102,6 +102,28 @@ public class WorldScreen extends Activity {
             grid.addView(row, rl);
         }
         col.addView(grid);
+
+        // under the money squares, the way to say what he spent: the chat that understands and records it
+        TextView chat = new TextView(this);
+        chat.setText("اكتب لي اللي دفعته");
+        chat.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        chat.setTextColor(INK);
+        chat.setGravity(Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable cb = new android.graphics.drawable.GradientDrawable();
+        cb.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        cb.setCornerRadius(dp(22));
+        cb.setColor(0xFFFFFDF8);
+        cb.setStroke(dp(1), 0xFFDED4C3);
+        chat.setBackground(cb);
+        chat.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try { startActivity(new android.content.Intent(WorldScreen.this, SpendChatPage.class)); }
+                catch (Throwable t) { }
+            }
+        });
+        LinearLayout.LayoutParams chatLp = new LinearLayout.LayoutParams(-1, dp(84));
+        chatLp.topMargin = dp(16);
+        col.addView(chat, chatLp);
         return scroll;
     }
 
