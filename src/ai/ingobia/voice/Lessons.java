@@ -98,6 +98,21 @@ public final class Lessons {
         save(c, l);
     }
 
+    /**
+     * The intent a correction taught for exactly this sentence, or "" when there is none.
+     *
+     * <p>He taught it once with «اتعلمت غلط»; before this, the lesson was written and nothing read it, so the same
+     * sentence failed the same way the next time (review of 16 December). The match is the whole sentence, folded
+     * the same way the store folds it, so a lesson never reaches a sentence he did not correct.
+     */
+    public static String taughtIntent(Context c, String said) {
+        if (said == null || said.trim().length() == 0) return "";
+        Lesson l = book(c);
+        Lesson.Entry e = l.best(said);
+        if (e == null || e.state == Lesson.STALE || e.intent == null) return "";
+        return e.intent;
+    }
+
     /** The most recently taught phrase, which is the one a correction is about. */
     public static String lastPhrase(Context c) {
         Lesson l = book(c);

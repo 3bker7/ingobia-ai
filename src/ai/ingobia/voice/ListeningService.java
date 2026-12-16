@@ -1124,6 +1124,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             // trained on ordinary talk and turns command words into life words («سترمي» → ستوري), so a verb it
             // repaired is not evidence about what he said (the bot, 16 December: the same order lifted its rows)
             String frameIntent = talk ? "" : Entry.intent(heardAsHeard);
+            // a correction he taught for exactly this sentence is used before any guess: the lesson was written
+            // and nothing read it, so the same sentence failed the same way twice (review of 16 December)
+            if (frameIntent.length() == 0 && !talk) frameIntent = Lessons.taughtIntent(this, heardAsHeard);
             if (frameIntent.length() > 0) {
                 fromModel = null;
                 answer = Assist.decide(frameIntent, heardText, System.currentTimeMillis());

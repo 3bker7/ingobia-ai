@@ -98,6 +98,16 @@ public class LessonTest {
         // ---- the review path cannot act: the only thing it takes is facts, the only thing it returns is marks ----
         eq("review returns a count, nothing else", "" + (r.review(true, null, now + 20) >= 0), "true");
 
+        // ---- the correction is read back for exactly the sentence he corrected (16 December) ----
+        Lesson read = new Lesson();
+        read.correction("شغل الموقت تلاتين دقيقة", "TIMER", now);
+        Lesson.Entry taught = read.best("شغل الموقت تلاتين دقيقة");
+        eq("the corrected sentence carries the intent he taught", taught == null ? "" : taught.intent, "TIMER");
+        eq("a sentence he never corrected carries nothing", "" + (read.best("افتح واتساب") == null), "true");
+        Lesson.Entry stale = read.best("شغل الموقت تلاتين دقيقة");
+        if (stale != null) stale.state = Lesson.STALE;
+        eq("a stale lesson is not used", "" + (read.best("شغل الموقت تلاتين دقيقة") == null), "true");
+
         System.out.println("LessonTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
