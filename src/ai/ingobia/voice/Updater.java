@@ -81,6 +81,23 @@ public final class Updater {
         }
     }
 
+    /** The patch published for the version on his phone, when there is one. */
+    public static final class Patch {
+        public final int fromCode;
+        public final String url;
+        public final String sha256;
+        public final String resultSha256;
+
+        Patch(int fromCode, String url, String sha256, String resultSha256) {
+            this.fromCode = fromCode; this.url = url; this.sha256 = sha256; this.resultSha256 = resultSha256;
+        }
+    }
+
+    private static volatile Patch lastPatch;
+
+    /** The patch from the last check, or null when the server listed none. */
+    public static Patch lastPatch() { return lastPatch; }
+
     public static void check(final Check cb) {
         new Thread(new Runnable() {
             public void run() {
@@ -102,6 +119,14 @@ public final class Updater {
                     while ((n = in.read(b)) > 0) bo.write(b, 0, n);
                     in.close();
                     JSONObject o = new JSONObject(new String(bo.toByteArray(), "UTF-8"));
+                    lastPatch = null;
+                    try {
+                        JSONObject pt = o.optJSONObject("patch");
+                        if (pt != null) {
+                            lastPatch = new Patch(pt.optInt("fromCode", 0), pt.optString("url", ""),
+                                    pt.optString("sha256", ""), pt.optString("resultSha256", ""));
+                        }
+                    } catch (Throwable ignored) { }
                     cb.onResult(o.optInt("versionCode", 0), o.optString("versionName", ""),
                             o.optString("apk", ""), o.optString("notes", ""), o.optString("sha256", ""));
                 } catch (Throwable t) {
@@ -111,6 +136,65 @@ public final class Updater {
                 }
             }
         }).start();
+    }
+
+    /** Where the patch is written while it downloads. */
+    public static File patchFile(Context c) {
+        File dir = new File(c.getFilesDir(), "updates");
+        if (!dir.exists()) dir.mkdirs();
+        return new File(dir, "ingobia-patch.bin");
+    }
+
+    /**
+     * Rebuilds the new version from the app already installed and the patch. Returns null on success, or the
+     * reason in his words - and on any failure nothing is left behind that could be installed by mistake.
+     */
+    public static String buildFromPatch(Context c, File patch, String resultSha) {
+        File copy = null;
+        try {
+            android.content.pm.ApplicationInfo ai = c.getPackageManager().getApplicationInfo(c.getPackageName(), 0);
+            String installed = ai == null ? null : ai.sourceDir;
+            if (installed == null) return "مش لاقي النسخة اللي على التليفون";
+            File dir = new File(c.getFilesDir(), "updates");
+            if (!dir.exists()) dir.mkdirs();
+            copy = new File(dir, "installed.apk");
+            copyFile(new File(installed), copy);
+            File out = apkFile(c);
+            if (out.exists() && !out.delete()) return "مش قادر أفضّي مكان النسخة الجديدة";
+            String why = Delta.applyToFile(copy, patch, out);
+            if (why.length() > 0) {
+                if (out.exists()) out.delete();
+                return why;
+            }
+            String got = sha256(out);
+            if (resultSha == null || resultSha.trim().length() == 0 || !resultSha.trim().equalsIgnoreCase(got)) {
+                // a rebuilt file whose hash is not the published one is not the new version
+                out.delete();
+                return "النسخة اللي طلعت من الباتش مش مطابقة — هنزّل النسخة كاملة";
+            }
+            return null;
+        } catch (Throwable t) {
+            return "الباتش ماقدرش يشتغل: " + t.getClass().getSimpleName();
+        } finally {
+            if (copy != null && copy.exists()) copy.delete();
+            if (patch != null && patch.exists()) patch.delete();
+        }
+    }
+
+    /** Copies one file to another, so the patch reads a stable copy and never the running app. */
+    static void copyFile(File from, File to) throws java.io.IOException {
+        java.io.FileInputStream in = new java.io.FileInputStream(from);
+        java.io.FileOutputStream out = new java.io.FileOutputStream(to);
+        try {
+            byte[] buf = new byte[64 * 1024];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            out.flush();
+            out.getFD().sync();
+        } finally {
+            try { in.close(); } catch (Throwable ignored) { }
+            try { out.close(); } catch (Throwable ignored) { }
+        }
     }
 
     public static File apkFile(Context c) {

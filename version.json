@@ -53,5 +53,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "اسم النداء بقى هو اللي التطبيق بيرد عليه فعلًا: غيّره في «إعدادات AI» وهو يسمعك."
+ "notes": "اسم النداء بقى هو اللي التطبيق بيرد عليه فعلًا: غيّره في «إعدادات AI» وهو يسمعك.",
+ "patch": {
+  "fromCode": 104,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/104-105.bin",
+  "sha256": "13ff8ad2fbd95298c559869b4065d2326b4efb6843fa8448eb6ffbad4be6ac9e",
+  "size": 600810,
+  "resultSha256": "5ad4f0815e4b0691157da6e0b69e66f6a06deca90af45a6e25e9dd50d3482ab2"
+ }
 }

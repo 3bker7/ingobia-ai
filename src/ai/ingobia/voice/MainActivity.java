@@ -1490,7 +1490,61 @@ public class MainActivity extends Activity {
         }
         btn.setEnabled(false);
         btn.setText("بينزّل...");
-        info.setText("بيجيب النسخة الجديدة...");
+        // a small patch from the version on the phone first; the whole file is always the way back
+        final Updater.Patch pt = Updater.lastPatch();
+        final String pick = PatchPick.choose(Updater.versionCode(this), pt == null ? 0 : pt.fromCode, pt != null);
+        if (PatchPick.PATCH.equals(pick)) {
+            info.setText("بيجيب التحديث الصغير...");
+            new Thread(new Runnable() {
+                public void run() {
+                    Updater.download(MainActivity.this, pt.url, new Updater.Progress() {
+                        public void onProgress(final long done, final long total) {
+                            runOnUiThread(new Runnable() {
+                                public void run() {
+                                    int pct = total > 0 ? (int) (done * 100 / total) : 0;
+                                    info.setText("بيجيب التحديث الصغير... " + pct + "%");
+                                }
+                            });
+                        }
+                        public void onDone(final boolean ok, final String message) {
+                            String whyNot = message;
+                            if (ok) {
+                                // the patch file itself is checked before it is used: a damaged patch must never
+                                // be allowed to write anything
+                                java.io.File pf = Updater.patchFile(MainActivity.this);
+                                String got = Updater.sha256(pf);
+                                if (pt.sha256 == null || pt.sha256.trim().length() == 0
+                                        || !pt.sha256.trim().equalsIgnoreCase(got)) {
+                                    if (pf.exists()) pf.delete();
+                                    whyNot = "الباتش نزل بايظ (البصمة مش مطابقة)";
+                                }
+                            }
+                            final String built = (ok && "".equals(whyNot))
+                                    ? Updater.buildFromPatch(MainActivity.this, Updater.patchFile(MainActivity.this), pt.resultSha256)
+                                    : whyNot;
+                            runOnUiThread(new Runnable() {
+                                public void run() {
+                                    if (built == null) {
+                                        afterDownload(btn, info, sha);
+                                        return;
+                                    }
+                                    // the patch did not work: the whole file, and say so plainly
+                                    info.setText(PatchPick.PATCH_FAILED);
+                                    btn.setEnabled(false);
+                                    downloadFull(btn, info, url, sha);
+                                }
+                            });
+                        }
+                    });
+                }
+            }).start();
+            return;
+        }
+        downloadFull(btn, info, url, sha);
+    }
+
+    /** The whole file: the way back whenever the small one cannot be used. */
+    private void downloadFull(final TextView btn, final TextView info, final String url, final String sha) {
         new Thread(new Runnable() {
             public void run() {
                 Updater.download(MainActivity.this, url, new Updater.Progress() {
@@ -1511,38 +1565,43 @@ public class MainActivity extends Activity {
                                     btn.setEnabled(true);
                                     return;
                                 }
-                                info.setText("بيتحقق من الملف...");
-                                final java.io.File apk = Updater.apkFile(MainActivity.this);
-                                new Thread(new Runnable() {
-                                    public void run() {
-                                        final String bad = Updater.verifyApk(MainActivity.this, apk, sha);
-                                        runOnUiThread(new Runnable() {
-                                            public void run() {
-                                                if (bad != null) {
-                                                    info.setText("الملف اللي نزل مش سليم — " + bad + ". هفتحلك لينك التحميل بالمتصفح");
-                                                    btn.setText("نزّل من المتصفح");
-                                                    btn.setEnabled(true);
-                                                    openBrowserDownload();
-                                                    return;
-                                                }
-                                                info.setText("بيجهّز التثبيت...");
-                                                String problem = Updater.install(MainActivity.this, apk);
-                                                if (problem == null) {
-                                                    info.setText("خلص — اسمح بالتركيب من الشاشة اللي هتظهر");
-                                                    btn.setText("حدّث البرنامج");
-                                                    btn.setEnabled(true);
-                                                } else {
-                                                    info.setText("مش قادر أحدّث من جوه — " + problem + ". هفتحلك لينك التحميل بالمتصفح");
-                                                    btn.setText("نزّل من المتصفح");
-                                                    btn.setEnabled(true);
-                                                    openBrowserDownload();
-                                                }
-                                            }
-                                        });
-                                    }
-                                }).start();
+                                afterDownload(btn, info, sha);
                             }
                         });
+                    }
+                });
+            }
+        }).start();
+    }
+
+    /** One place that checks the file and hands it to the installer, whichever way it arrived. */
+    private void afterDownload(final TextView btn, final TextView info, final String sha) {
+        info.setText("بيتحقق من الملف...");
+        final java.io.File apk = Updater.apkFile(MainActivity.this);
+        new Thread(new Runnable() {
+            public void run() {
+                final String bad = Updater.verifyApk(MainActivity.this, apk, sha);
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        if (bad != null) {
+                            info.setText("الملف اللي نزل مش سليم — " + bad + ". هفتحلك لينك التحميل بالمتصفح");
+                            btn.setText("نزّل من المتصفح");
+                            btn.setEnabled(true);
+                            openBrowserDownload();
+                            return;
+                        }
+                        info.setText("بيجهّز التثبيت...");
+                        String problem = Updater.install(MainActivity.this, apk);
+                        if (problem == null) {
+                            info.setText("خلص — اسمح بالتركيب من الشاشة اللي هتظهر");
+                            btn.setText("حدّث البرنامج");
+                            btn.setEnabled(true);
+                        } else {
+                            info.setText("مش قادر أحدّث من جوه — " + problem + ". هفتحلك لينك التحميل بالمتصفح");
+                            btn.setText("نزّل من المتصفح");
+                            btn.setEnabled(true);
+                            openBrowserDownload();
+                        }
                     }
                 });
             }
