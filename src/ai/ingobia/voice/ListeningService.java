@@ -70,6 +70,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         Trail.add(this, "خريطة الشاشة: " + names.size() + " اسم");
         SafeLog.add("MAP", "READ " + names.size());
         saidAndDone(ScreenMap.askLine(names));
+        // the eye version of the same question: the names listed, he ticks what is not a button, and the voice answer
+        // still works - whichever he uses, the screen is saved through NameSave and the same floor
+        ConfirmNames.ask(this, names, sc.pkg, "");
     }
 
     /**
@@ -107,10 +110,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         java.util.List<String> kept = ScreenMap.keep(names, notButtons);
         if (!ScreenMap.canSave(kept.size())) { saidAndDone(ScreenMap.saveLine(kept.size())); return; }
-        java.util.List<MapBuild.Captured> caps = new java.util.ArrayList<MapBuild.Captured>();
-        for (int i = 0; i < kept.size(); i++) caps.add(new MapBuild.Captured(kept.get(i), "", "CLICK"));
-        AppMap.Screen screen = Capture.shot(namesPkg, namesTitle, caps);
-        int saved = screen == null ? 0 : Maps.save(this, screen);
+        int saved = NameSave.save(this, kept, namesPkg, namesTitle);
         Trail.add(this, "خريطة الشاشة: حفظ " + saved);
         SafeLog.add("MAP", "SAVED " + saved);
         saidAndDone(saved > 0 ? ScreenMap.saveLine(kept.size()) : Capture.THIN);

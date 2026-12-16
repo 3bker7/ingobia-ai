@@ -77,3 +77,5 @@ src/ai/ingobia/voice/Wa.java Android only: needs android.content.Context
 src/ai/ingobia/voice/WhatsAppStatusService.java Android only: needs android.accessibilityservice.AccessibilityService
 src/ai/ingobia/voice/WorldScreen.java Android only: needs android.app.Activity
 src/ai/ingobia/voice/VoskEngine.java Android only: needs org.vosk (app-libs/vosk-classes.jar), the offline recogniser
+src/ai/ingobia/voice/ConfirmNames.java Android only: needs android.app.Activity
+src/ai/ingobia/voice/NameSave.java Android only: needs android.content.Context
