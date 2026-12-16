@@ -33,6 +33,49 @@ public final class Attempts {
     private static int firstTime, secondTime, later, gaveUp, tiring;
     private static int startedCount, successCount, startedNotFinished, unproven;
 
+    /** Where the counters live between runs: the phone's own file, or nothing in a test. */
+    public interface Saver {
+        void save(String line);
+        String load();
+    }
+
+    private static Saver saver;
+
+    /**
+     * The counters are kept on the phone, not only in memory: a counter that starts from zero on every run cannot
+     * tell him whether the app is getting better (16 December).
+     */
+    public static synchronized void attach(Saver s) {
+        saver = s;
+        if (s == null) return;
+        try { load(s.load()); } catch (Throwable ignored) { }
+    }
+
+    /** One line, numbers only, so a broken file can never be read as something else. */
+    public static synchronized String dump() {
+        return "attempts1|" + firstTime + "|" + secondTime + "|" + later + "|" + gaveUp + "|" + tiring
+                + "|" + startedCount + "|" + successCount + "|" + startedNotFinished + "|" + unproven;
+    }
+
+    /** Reads a line written by {@link #dump()}; anything else is ignored and changes nothing. */
+    public static synchronized void load(String line) {
+        if (line == null) return;
+        String[] p = line.trim().split("\\|");
+        if (p.length != 10 || !"attempts1".equals(p[0])) return;
+        int[] v = new int[9];
+        for (int i = 0; i < 9; i++) {
+            try { v[i] = Integer.parseInt(p[i + 1]); } catch (Exception e) { return; }
+            if (v[i] < 0) return;
+        }
+        firstTime = v[0]; secondTime = v[1]; later = v[2]; gaveUp = v[3]; tiring = v[4];
+        startedCount = v[5]; successCount = v[6]; startedNotFinished = v[7]; unproven = v[8];
+    }
+
+    private static void persist() {
+        if (saver == null) return;
+        try { saver.save(dump()); } catch (Throwable ignored) { }
+    }
+
     private Attempts() { }
 
     /**
@@ -46,6 +89,7 @@ public final class Attempts {
             else gaveUp++;
         }
         open = new Open(said == null ? "" : said.trim(), now);
+        persist();
     }
 
     /** التطبيق سأل عن حاجة ناقصة: المحاولة زادت، والساعة بقت من دلوقتي. */
@@ -53,6 +97,7 @@ public final class Attempts {
         if (open == null) return;
         open.turns++;
         open.lastAt = now;
+        persist();
     }
 
     /** التنفيذ بدأ. ده مش نجاح: النجاح بيتسجل لما النتيجة تتحقق. */
@@ -61,6 +106,7 @@ public final class Attempts {
         open.started = true;
         open.lastAt = now;
         startedCount++;
+        persist();
     }
 
     /**
@@ -79,6 +125,7 @@ public final class Attempts {
             startedNotFinished++;
         }
         open = null;
+        persist();
     }
 
     /** أمر بدأ وخلص من غير دليل إنه نجح: بيتسجل «بدأ ومكملش». */
@@ -89,6 +136,7 @@ public final class Attempts {
         if (open != null && now - open.lastAt >= TTL_MS) {
             gaveUp++;
             open = null;
+            persist();
         }
     }
 
@@ -144,6 +192,7 @@ public final class Attempts {
         open = null;
         firstTime = 0; secondTime = 0; later = 0; gaveUp = 0; tiring = 0;
         startedCount = 0; successCount = 0; startedNotFinished = 0; unproven = 0;
+        persist();
     }
 
     public static synchronized int gaveUpCount() { return gaveUp; }

@@ -297,9 +297,24 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     /** The live service, so a result that arrives on another screen can still teach the one model. */
     private static ListeningService live;
 
+    /** Every 15 seconds, while a question is open: has he walked away from it? */
+    private final Runnable abandonTick = new Runnable() {
+        public void run() {
+            try {
+                if (Attempts.waiting()) Attempts.check(System.currentTimeMillis());
+            } catch (Throwable ignored) { }
+            handler.postDelayed(this, 15000);
+        }
+    };
+
     @Override public void onCreate() {
         super.onCreate();
         live = this;
+        // the attempt counters live on the phone, so a restart does not reset them (16 December)
+        Attempts.attach(new AttemptsFile(this));
+        // and the «ساب» clock runs here, in the service, not only when he speaks again: a question he walked away
+        // from has to close on its own after 90 seconds, or the counter says he is still being asked
+        handler.postDelayed(abandonTick, 15000);
         engine = new VoiceEngine(this, this);
         engine.setLanguage("ar-EG");
         createChannel();
