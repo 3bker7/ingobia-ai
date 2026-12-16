@@ -67,6 +67,11 @@ public class VerbFormsTest {
                 "«15 في المية من 400» is 60: " + ai.ingobia.voice.Calc.answer("عايز اعرف 15 في المية من 400"));
         t("١٢٥".equals(ai.ingobia.voice.Calc.answer("500 قسمة 4")) || "125".equals(ai.ingobia.voice.Calc.answer("500 قسمة 4")),
                 "and «500 قسمة 4» is 125: " + ai.ingobia.voice.Calc.answer("500 قسمة 4"));
+        // «على» is written «علي» after the normaliser, and it was missing from the operator words (16 December)
+        t("CALC".equals(act("1 على 8")), "«1 على 8» is a calculation: " + act("1 على 8"));
+        t("CALC".equals(act("كم 180 على 3")), "and «كم 180 على 3»: " + act("كم 180 على 3"));
+        t("٦٠".equals(ai.ingobia.voice.Calc.answer("كم 180 على 3")) || "60".equals(ai.ingobia.voice.Calc.answer("كم 180 على 3")),
+                "and its answer is 60: " + ai.ingobia.voice.Calc.answer("كم 180 على 3"));
         System.out.println(bad == 0 ? "VERBFORMS: PASS" : "VERBFORMS: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }

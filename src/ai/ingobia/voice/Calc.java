@@ -54,8 +54,11 @@ public final class Calc {
             char c = said.charAt(i);
             if ((c >= '0' && c <= '9') || (c >= 0x0660 && c <= 0x0669)) digits++;
         }
-        if (digits < 2) return false;
-        String[] quick = {"في ", "على ", "زايد", "ناقص", "زائد", "ضرب", "قسم", "+", "-", "×", "÷"};
+        // one number is a sum when the operation is written on it: «الجذر التربيعي ٨١»
+        if (digits < 2) return said.indexOf("جذر") >= 0;
+        // «علي» is how the normaliser writes «على», and it was missing: «١ على ٨» and «٢٥٠٠ على ٥» were refused
+        // while «٥٢ زايد ٣٨» passed (16 December)
+        String[] quick = {"في ", "على ", "علي ", "زايد", "ناقص", "زائد", "ضرب", "قسم", "+", "-", "×", "÷"};
         boolean hasOp = false;
         for (int i = 0; i < quick.length; i++) if (said.indexOf(quick[i]) >= 0) { hasOp = true; break; }
         if (!hasOp) return false;
@@ -68,8 +71,9 @@ public final class Calc {
             String t = tok[i].replaceAll("[^0-9.]", "");
             if (t.length() > 0 && t.matches("[0-9.]+")) nums++;
         }
-        if (nums < 2) return false;
-        String[] ops = {" في ", " على ", " زايد ", " ناقص ", " زائد ", "ضرب", "قسمه", "قسمة", "+", "-", "×", "÷"};
+        if (nums < 2 && s.indexOf("جذر") < 0) return false;
+        String[] ops = {" في ", " على ", " علي ", " زايد ", " ناقص ", " زائد ", "ضرب", "قسمه", "قسمة", "جذر",
+                "+", "-", "×", "÷"};
         for (int i = 0; i < ops.length; i++) if (s.indexOf(ops[i]) >= 0) return true;
         return false;
     }
@@ -139,7 +143,8 @@ public final class Calc {
         // «عايز أعرف ١٥ في المية من ٤٠٠» were refused while the arithmetic was sitting in them (16 December)
         String[] drop = {" احسب ", " كام ", " يساوي ", " كم ", " الناتج ", " = ", " باين ", " ايه ",
                 " اضرب ", " اقسم ", " اطرح ", " اجمع ", " احسبلي ", " احسبلى ", " قولي ", " قوللي ",
-                " عايز اعرف ", " عايز أعرف ", " تقريبا ", " تقريبًا ", " من فضلك ", " لو سمحت "};
+                " عايز اعرف ", " عايز أعرف ", " تقريبا ", " تقريبًا ", " من فضلك ", " لو سمحت ",
+                " لو ", " يبقي ", " يبقى ", " يعني "};
         for (int i = 0; i < drop.length; i++) s = s.replace(drop[i], " ");
         return s.trim().replaceAll("\\s+", " ");
     }
