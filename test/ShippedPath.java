@@ -76,7 +76,10 @@ public final class ShippedPath {
         Assist.Reply r = Assist.decide(intent, said, System.currentTimeMillis());
         if (r == null) return "ASK";
         boolean acts = r.at > 0 || r.needsConfirm()
-                || (r.kind == Assist.CALC && r.say.length() > 0 && !r.say.endsWith("؟"))
+                // «مش فاهم العملية» is the calculator asking, not answering: counting it as an action is what made
+                // «احسب ٢٥ في» look like the app did something with it (16 December)
+                || (r.kind == Assist.CALC && r.say.length() > 0 && !r.say.endsWith("؟")
+                        && !Calc.UNSURE.equals(r.say))
                 || (r.kind == Assist.NOTE && r.say.startsWith("كتبت"));
         return acts ? intent : "ASK";
     }

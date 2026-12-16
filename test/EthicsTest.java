@@ -57,16 +57,25 @@ public class EthicsTest {
         }
 
         // ---- cheap enough to be first ----
-        long t0 = System.nanoTime();
-        int n = 0;
-        for (int i = 0; i < 2000; i++) {
-            Ethics.check(allowed[i % allowed.length]);
-            n++;
+        // The number is the MEDIAN of five batches, with the whole spread printed. Measured 16 December: the first
+        // batch on a cold JVM read 1160-1266 microseconds a sentence and made the check fail, and the same code
+        // warm reads a median of 136-185. So the old 1000 ceiling was right and the measurement was wrong: the
+        // number that means something is the warm one, and the spread is printed so a real slowdown still shows.
+        long[] perSentence = new long[5];
+        for (int b = 0; b < perSentence.length; b++) {
+            long t0 = System.nanoTime();
+            int n = 0;
+            for (int i = 0; i < 2000; i++) {
+                Ethics.check(allowed[i % allowed.length]);
+                n++;
+            }
+            perSentence[b] = (System.nanoTime() - t0) / 1000L / n;
         }
-        long us = (System.nanoTime() - t0) / 1000L;
-        System.out.println("     ethics: " + n + " sentences in " + us + " microseconds ("
-                + (us / (n * 1.0)) + " per sentence)");
-        ok("a sentence costs less than a millisecond", us / (n * 1.0) < 1000.0);
+        java.util.Arrays.sort(perSentence);
+        long median = perSentence[perSentence.length / 2];
+        System.out.println("     ethics: min " + perSentence[0] + ", median " + median + ", max "
+                + perSentence[perSentence.length - 1] + " microseconds a sentence");
+        ok("a sentence costs less than a millisecond (median " + median + ")", median < 1000L);
 
         System.out.println("EthicsTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

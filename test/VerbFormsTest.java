@@ -72,6 +72,12 @@ public class VerbFormsTest {
         t("CALC".equals(act("كم 180 على 3")), "and «كم 180 على 3»: " + act("كم 180 على 3"));
         t("٦٠".equals(ai.ingobia.voice.Calc.answer("كم 180 على 3")) || "60".equals(ai.ingobia.voice.Calc.answer("كم 180 على 3")),
                 "and its answer is 60: " + ai.ingobia.voice.Calc.answer("كم 180 على 3"));
+        // the timer is the assistant's, and a bare «مؤقت» asks for its length (Muse's timer family, 16 December)
+        // the right answer to a bare «مؤقت» is the question «قوللي المدة», not opening an app called «مؤقت»
+        t("ASK".equals(act("مؤقت")), "a bare «مؤقت» asks for its length instead of opening an app: " + act("مؤقت"));
+        // a sum the calculator cannot do is a question, not an answer
+        t(!"CALC".equals(act("احسب 25 في")), "«احسب 25 في» does not count as answered: " + act("احسب 25 في"));
+        t(!"CALC".equals(act("كام 100 على صفر")), "and neither does «كام 100 على صفر»: " + act("كام 100 على صفر"));
         System.out.println(bad == 0 ? "VERBFORMS: PASS" : "VERBFORMS: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }

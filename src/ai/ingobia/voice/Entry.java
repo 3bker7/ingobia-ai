@@ -43,6 +43,12 @@ public final class Entry {
         // «المنبه السبت الصبح» is an alarm to set, not an app called «المنبه» to open: the capability is
         // handed to the assistant below, which sets it when there is a time and asks when there is not
         if (cap.startsWith("ALARM")) cap = "";
+        // and the same for the timer: «شغل المؤقت ساعتين» sets a timer and «مؤقت» alone asks for its length, instead of
+        // opening an app called «مؤقت» (Muse's timer family, 16 December)
+        if (cap.startsWith("TIMER")) cap = "";
+        // and a sentence about the timer with a length in it is a timer to set, not an app to open: «شغل المؤقت
+        // ساعتين» opened the clock instead of counting two hours (Muse's timer family, 16 December)
+        if ((s.indexOf("مؤقت") >= 0 || s.indexOf("موقت") >= 0) && Clock.duration(s) > 0) return null;
         if (cap.length() > 0) {
             Command c = new Command();
             c.raw = s;
@@ -128,6 +134,11 @@ public final class Entry {
         // the five families' own verbs are read here, before the frame gate: «اضرب ١٢ في ١٢» is a calculation and
         // «اكتب ميعاد…» is an appointment, and neither is a frame verb (Muse's five families, 16 December)
         String plain = Cover.norm(said);
+        // a bare «مؤقت» is a timer with its length left out, and the app asks for the length instead of opening an app
+        // called «مؤقت». Only the bare word: reading every «مؤقت» here takes the sentence as it was heard, before the
+        // corrector, and a mangled unit («١١ دققيقة») then asks where the corrected path sets it (measured, 16 December:
+        // six timer rows of the 590 moved from right to asked)
+        if (plain.equals("مؤقت") || plain.equals("موقت") || plain.equals("مؤقتا") || plain.equals("موقتا")) return "TIMER";
         // numbers and operators with no verb at all are still a calculation (Muse's calculator family, 16 December)
         if (Calc.isSum(said)) return "CALC";
         String[] calc = {"اضرب", "اقسم", "اطرح", "اجمع", "احسب", "احسبلي", "احسبلى"};
