@@ -31,11 +31,26 @@ public class YesTest {
         try { svc = new String(Files.readAllBytes(new File("src/ai/ingobia/voice/ListeningService.java").toPath()),
                 Charset.forName("UTF-8")); } catch (Throwable ignored) { }
         t(svc.indexOf("pendingHalves = new String[]{") > 0, "the two halves are kept for one answer");
-        t(svc.indexOf("if (Yes.of(said))") > 0, "and the answer is read by this rule");
+        // 16 December: the answer is read by this rule, and by the stricter one when a half sends or calls
+        t(svc.indexOf("if (commits ? Yes.commit(said) : Yes.of(said))") > 0,
+                "and the answer is read by this rule");
         t(svc.indexOf("saidLater(two[0]") > 0 && svc.indexOf("saidLater(two[1]") > 0,
                 "a yes runs both, in order");
         t(svc.indexOf("ACTION_SAID") > 0 && svc.indexOf("private void saidLater(") > 0,
                 "through the same command path a spoken sentence takes");
+        // ---- a send, a publish or a call needs an explicit yes (Ahmed, 16 December) ----
+        t(Yes.commit("آه"), "«آه» sends");
+        t(Yes.commit("أيوه"), "«أيوه» sends");
+        t(Yes.commit("نعم"), "«نعم» sends");
+        t(Yes.commit("ينفع"), "«ينفع» sends");
+        t(!Yes.commit("تمام"), "«تمام» does not send");
+        t(!Yes.commit("ماشي"), "«ماشي» does not send");
+        t(!Yes.commit("طيب"), "«طيب» does not send");
+        t(!Yes.commit("أوكي"), "«أوكي» does not send");
+        t(!Yes.commit("آه بس لأ"), "«آه بس لأ» does not send");
+        t(Yes.ASK_AGAIN.indexOf("آه") > 0, "and the question it asks again says what to say");
+        t(svc.indexOf("commitsSomething(") > 0 && svc.indexOf("Yes.commit(said)") > 0,
+                "the service asks for the explicit yes when a half sends or calls");
         System.out.println(bad == 0 ? "YES: PASS" : "YES: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }

@@ -406,6 +406,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     @Override public IBinder onBind(Intent i) { return null; }
 
+    /** True when this half of a two-request sentence sends, publishes or calls: the yes for it must be explicit. */
+    private static boolean commitsSomething(String said) {
+        try {
+            Command c = CommandParser.parse(said);
+            if (c == null) return false;
+            return c.type == Command.CALL || c.type == Command.DIAL
+                    || c.type == Command.WA_MESSAGE || c.type == Command.WA_STATUS;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     private void listen() {
         if (!running || busy) return;
         if (SpeechGate.muted()) { scheduleRetry(SpeechGate.remainingMs() + 200L); return; }
@@ -732,8 +744,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         if (pendingHalves != null) {
             final String[] two = pendingHalves;
+            // a send, a publish or a call inside the two asks for an explicit yes: «تمام» is not «ابعت»
+            boolean commits = commitsSomething(two[0]) || commitsSomething(two[1]);
+            if (commits && !Yes.commit(said) && Yes.of(said)) {
+                // he agreed in a word that is not explicit: ask again rather than send on it
+                setNote(Yes.ASK_AGAIN);
+                Notice.waiting();
+                Speak.say(this, Yes.ASK_AGAIN);
+                halvesAt = System.currentTimeMillis();
+                busy = false;
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return;
+            }
             pendingHalves = null;
-            if (Yes.of(said)) {
+            if (commits ? Yes.commit(said) : Yes.of(said)) {
                 Speak.say(this, "ماشي — الأول: " + two[0]);
                 saidLater(two[0], 1200);
                 // the second waits for the first to finish: two timers were a race, and a first request that
@@ -840,7 +864,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     }
                 }
             } catch (Throwable ignored) { }
-            if (!onScreen) teach.ask(inside.app, want);
+            // «علّمني» is not offered any more: nothing records a screen yet, and a button that says it will teach
+            // and then says it cannot is a promise the app does not keep (Ahmed, 16 December). The line below still
+            // tells him the truth about where the answer came from.
+
             String said2 = path + " — " + Sources.line(onScreen, false, online, false);
             if (!onScreen && online && Route.lookupAllowed(lookupOn())) {
                 // the network is the last thing tried, on a thread of its own so the app never waits on it, and

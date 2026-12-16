@@ -292,6 +292,20 @@ public class MainActivity extends Activity {
             }
         });
         header.addView(logBtn, lbp);
+        // «جرّب حركة» left the home screen with the new design, so its way in lives here (16 December)
+        TextView tryBtn = label("جرّب حركة", 13, SOFT, true);
+        tryBtn.setPadding(dp(10), dp(6), dp(10), dp(6));
+        tryBtn.setBackground(box(INK, 10, 0));
+        LinearLayout.LayoutParams tbp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tbp.leftMargin = dp(8);
+        tryBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try { startActivity(new Intent(MainActivity.this, TryRoutine.class)); }
+                catch (Throwable t) { setStatus("مش قادر أفتح الشاشة"); }
+            }
+        });
+        header.addView(tryBtn, tbp);
         root.addView(header, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
         root.addView(label("إعدادات إنجوبيا", 28, INK, true));
         TextView sub = label("كل حاجة تقنية هنا — الشاشة الأساسية للكلام بس", 14, MUTED, false);

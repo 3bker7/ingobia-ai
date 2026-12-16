@@ -64,7 +64,9 @@ public class TeachTest {
         String svc = "";
         try { svc = new String(Files.readAllBytes(new File("src/ai/ingobia/voice/ListeningService.java").toPath()),
                 Charset.forName("UTF-8")); } catch (Throwable ignored) { }
-        t(svc.indexOf("teach.ask(inside.app") > 0, "the offer is made when a place is asked for");
+        // 16 December: the offer is gone until real learning exists - a button that promises teaching and cannot
+        // deliver is exactly what Ahmed asked to remove
+        t(svc.indexOf("teach.ask(inside.app") < 0, "no «علّمني» offer is made");
         // 16 December: the press no longer opens a session that records nothing. What must hold is that the word
         // is recognised only after the app asked, and that the press is answered with the truth rather than with a
         // session that promises work.

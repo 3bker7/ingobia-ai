@@ -210,6 +210,9 @@ public class Home extends Activity implements VoiceEngine.Listener {
         try {
             StripView strip = new StripView(this);
             this.strip = strip;
+            // inside Ingobia's own screens the strip is hidden: the design has the microphone and his two places
+            // and nothing else. It still floats over other apps, which is what it is for (Ahmed, 16 December).
+            strip.setVisibility(View.GONE);
             wrap.addView(strip, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             strip.restore();
@@ -300,7 +303,6 @@ public class Home extends Activity implements VoiceEngine.Listener {
         status.setText("أو قول يا إنجوبيا");
         status.setTextSize(20);
         status.setTextColor(0xFF6E655A);
-        status.setTextColor(INK);
         status.setGravity(Gravity.CENTER);
         status.setPadding(0, dp(6), 0, dp(10));
         root.addView(status);
@@ -400,6 +402,9 @@ public class Home extends Activity implements VoiceEngine.Listener {
         tryIt.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(Home.this, TryRoutine.class)); }
         });
+        // the design's home screen is the microphone and his two places: «جرّب حركة» stays a screen but is not a
+        // third button on this one (Ahmed, 16 December). It is reached from «ادخل».
+        tryIt.setVisibility(View.GONE);
         root.addView(tryIt, tlp);
 
         heard = new TextView(this);
@@ -684,12 +689,10 @@ public class Home extends Activity implements VoiceEngine.Listener {
         boolean partial = have > 0;
         // the same measured figure the first-run card carries, counted in decimal megabytes so the number on
         // screen and the number of bytes on disk are the same number
-        setStatus(partial ? ("نزّل " + (have / 1000000) + " من " + PackRules.MB_LINE + " — هيكمّل")
-                : "الحزمة " + PackRules.MB_LINE + " — مرة واحدة بس");
-        if (action != null) {
-            action.setText(partial ? "كمّل" : "نزّل");
-            action.setVisibility(View.VISIBLE);
-        }
+        // the pack is downloaded from «ادخل», not from the microphone screen: the design has the microphone and his
+        // two places and nothing else (Ahmed, 16 December). The line points at where the download lives now.
+        setStatus("نزّل الصوت من «ادخل» — مرة واحدة بس");
+        if (action != null) action.setVisibility(View.GONE);
         if (stop != null) stop.setVisibility(View.GONE);
         Speak.say(this, "الحزمة مية وأربعة ميجا، مرة واحدة بس");
     }

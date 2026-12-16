@@ -16,7 +16,37 @@ public final class Yes {
     static final String[] NO = {"لأ", "لا", "مش", "بلاش", "بعدين", "بعد", "بعدين", "لاحقا", "لاحقًا", "استنى",
         "مش دلوقتي", "مش حالا"};
 
+    /**
+     * The yes a send, a publish or a call needs: an explicit word and nothing else. «تمام» and «ماشي» are how he
+     * agrees with a fact; they are not how he says «send it» (Ahmed, 16 December).
+     */
+    static final String[] EXPLICIT = {"آه", "أه", "اه", "أيوه", "ايوه", "أيوة", "ايوة", "أيوا", "نعم", "ينفع"};
+
+    /** Said when the answer to a committing question is not one of the explicit words. */
+    public static final String ASK_AGAIN = "أأكد؟ قول آه";
+
     private Yes() { }
+
+    /** True only for an explicit yes: the word a send, a publish or a call may run on. */
+    public static boolean commit(String said) {
+        if (said == null) return false;
+        String n = NameSlot.norm(Normalize.of(said)).trim();
+        if (n.length() == 0) return false;
+        String[] t = n.split("\\s+");
+        if (t.length > 3) return false;
+        boolean word = false;
+        for (int i = 0; i < EXPLICIT.length; i++) {
+            if (n.equals(NameSlot.norm(Normalize.of(EXPLICIT[i])).trim())) word = true;
+            else if (t.length > 0 && t[0].equals(NameSlot.norm(Normalize.of(EXPLICIT[i])).trim())) word = true;
+        }
+        if (!word) return false;
+        for (int j = 1; j < t.length; j++) {
+            for (int k = 0; k < NO.length; k++) {
+                if (t[j].equals(NameSlot.norm(Normalize.of(NO[k])).trim())) return false;
+            }
+        }
+        return true;
+    }
 
     /** Whether what he said is a yes. */
     public static boolean of(String said) {

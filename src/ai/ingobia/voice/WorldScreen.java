@@ -56,8 +56,8 @@ public class WorldScreen extends Activity {
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30);
         title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
-        head.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
         head.addView(roundBack());
+        head.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
         col.addView(head, new LinearLayout.LayoutParams(-1, -2));
 
         // the eight squares: money first on the right, then the apps, then the two tools
@@ -66,12 +66,16 @@ public class WorldScreen extends Activity {
 
         LinearLayout grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.VERTICAL);
-        grid.setPadding(0, dp(26), 0, 0);
+        grid.setPadding(0, dp(22), 0, 0);
+        // the right-hand column of the design, then the left: مصاريفي is top-right, فواتيري top-left. The pairs are
+        // written in that order because the render showed the layout direction not reversing the row.
+        // mirrored to the design: the render showed the first entry landing on the left, so the right-hand column
+        // of the design is written second here. Right-hand column: مصاريفي، أقساطي، واتساب، الوقت.
         String[][] tiles = {
-            {"مصاريفي", "wallet"}, {"فواتيري", "bill"},
-            {"أقساطي", "cal"}, {"يوتيوب", "play"},
-            {"واتساب", "chat"}, {"فيسبوك", "face"},
-            {"الوقت", "clock"}, {"حاسبة", "calc"},
+            {"فواتيري", "bill"}, {"مصاريفي", "wallet"},
+            {"يوتيوب", "play"}, {"أقساطي", "cal"},
+            {"فيسبوك", "face"}, {"واتساب", "chat"},
+            {"حاسبة", "calc"}, {"الوقت", "clock"},
         };
         for (int i = 0; i < tiles.length; i += 2) {
             LinearLayout row = new LinearLayout(this);
@@ -82,13 +86,13 @@ public class WorldScreen extends Activity {
                 View card = card(name, icon, new View.OnClickListener() {
                     public void onClick(View v) { go(name, icon, bills, wallet, inst); }
                 });
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(150), 1f);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(113), 1f);
                 lp.leftMargin = dp(6);
                 lp.rightMargin = dp(6);
                 row.addView(card, lp);
             }
             LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
-            rl.topMargin = dp(12);
+            rl.topMargin = dp(10);
             grid.addView(row, rl);
         }
         col.addView(grid);
