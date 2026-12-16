@@ -2,7 +2,11 @@ package ai.ingobia.voice;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.util.TypedValue;
@@ -12,20 +16,20 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.List;
 
 /**
- * «عالم إنجوبيا»: the sections, and nothing he can change.
+ * «عالم إنجوبيا»: the eight sections in big squares, a thin line icon and a big name, nothing else.
  *
- * <p>He asked for two places on the twelfth: «ادخل» holds everything he can control and change, «عالم إنجوبيا»
- * holds all the sections. This is the second one, and the rule that keeps it the second one is that nothing here
- * writes: every row opens a list he can read, and the list is where a row is corrected or removed.
- *
- * <p>The sections are in Sections2, in his words, with the rule that decides which stored row belongs to which
- * section - so the screen and the test that checks the rule cannot disagree.
+ * <p>The design is Ahmed's, 16 December: cream #F6F2EA, black #17130F, big Arabic type, wide spacing, no shadows
+ * and no extra colours. The rule from the twelfth still holds: nothing here writes. A money square opens the list
+ * of its own rows, and a square that names another app opens that app.
  */
 public class WorldScreen extends Activity {
+
+    private static final int CREAM = 0xFFF6F2EA, INK = 0xFF17130F, CARD = 0xFFFFFDF8, LINE = 0xFFE4DCCB;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -35,67 +39,212 @@ public class WorldScreen extends Activity {
 
     private View build() {
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Color.parseColor("#101418"));
+        scroll.setBackgroundColor(CREAM);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(dp(20), dp(28), dp(20), dp(24));
+        col.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        col.setPadding(dp(20), dp(30), dp(20), dp(28));
         scroll.addView(col, new ViewGroup.LayoutParams(-1, -2));
 
+        // the title row: the name, and one round way back on the far side
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
         title.setText("عالم إنجوبيا");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(26);
+        title.setTextColor(INK);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30);
+        title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
-        col.addView(title);
+        head.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
+        head.addView(roundBack());
+        col.addView(head, new LinearLayout.LayoutParams(-1, -2));
 
-        TextView sub = new TextView(this);
-        sub.setText("الأقسام");
-        sub.setTextColor(Color.parseColor("#B8BEC6"));
-        sub.setTextSize(18);
-        sub.setGravity(Gravity.CENTER);
-        sub.setPadding(0, dp(6), 0, dp(14));
-        col.addView(sub);
-
-        // the unknown section appears only when it holds something: a heading for rows we did not understand
-        // is honest when it is there and noise when it is always there
+        // the eight squares: money first on the right, then the apps, then the two tools
         List<Sections2.Section> shown = Sections2.shown(Records.Ledger.of(RecordStore.read(this)).lines);
-        for (int i = 0; i < shown.size(); i++) {
-            final Sections2.Section s = shown.get(i);
-            col.addView(button(s.name + " — " + s.what, new View.OnClickListener() {
-                public void onClick(View v) {
-                    startActivity(RecordList.intent(WorldScreen.this, s.key));
-                }
-            }));
-        }
+        String bills = keyFor(shown, "فواتير"), wallet = keyFor(shown, "مصاريف"), inst = keyFor(shown, "أقساط");
 
-        col.addView(button("كل الحركات", new View.OnClickListener() {
-            public void onClick(View v) {
-                startActivity(RecordList.intent(WorldScreen.this));
+        LinearLayout grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        grid.setPadding(0, dp(26), 0, 0);
+        String[][] tiles = {
+            {"مصاريفي", "wallet"}, {"فواتيري", "bill"},
+            {"أقساطي", "cal"}, {"يوتيوب", "play"},
+            {"واتساب", "chat"}, {"فيسبوك", "face"},
+            {"الوقت", "clock"}, {"حاسبة", "calc"},
+        };
+        for (int i = 0; i < tiles.length; i += 2) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            for (int k = i; k < i + 2 && k < tiles.length; k++) {
+                final String name = tiles[k][0], icon = tiles[k][1];
+                View card = card(name, icon, new View.OnClickListener() {
+                    public void onClick(View v) { go(name, icon, bills, wallet, inst); }
+                });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(150), 1f);
+                lp.leftMargin = dp(6);
+                lp.rightMargin = dp(6);
+                row.addView(card, lp);
             }
-        }));
-
+            LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
+            rl.topMargin = dp(12);
+            grid.addView(row, rl);
+        }
+        col.addView(grid);
         return scroll;
     }
 
-    private View button(String text, View.OnClickListener click) {
-        TextView t = new TextView(this);
-        t.setText(text);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        t.setTextColor(Color.parseColor("#101418"));
-        t.setGravity(Gravity.CENTER);
+    /** Which square opens which list, in his words. */
+    private static String keyFor(List<Sections2.Section> shown, String word) {
+        for (int i = 0; i < shown.size(); i++) {
+            if (shown.get(i).name.indexOf(word) >= 0) return shown.get(i).key;
+        }
+        return "";
+    }
+
+    private void go(String name, String icon, String bills, String wallet, String inst) {
+        String key = "";
+        if ("فواتيري".equals(name)) key = bills;
+        else if ("مصاريفي".equals(name)) key = wallet;
+        else if ("أقساطي".equals(name)) key = inst;
+        if (key.length() > 0) { startActivity(RecordList.intent(this, key)); return; }
+        String pkg = "";
+        if ("واتساب".equals(name)) pkg = "com.whatsapp";
+        else if ("فيسبوك".equals(name)) pkg = "com.facebook.katana";
+        else if ("يوتيوب".equals(name)) pkg = "com.google.android.youtube";
+        else if ("حاسبة".equals(name)) pkg = "com.google.android.calculator";
+        else if ("الوقت".equals(name)) pkg = "com.google.android.deskclock";
+        Intent launch = pkg.length() == 0 ? null : getPackageManager().getLaunchIntentForPackage(pkg);
+        if (launch != null) { try { startActivity(launch); return; } catch (Throwable t) { } }
+        // a square that cannot do its job says so instead of going quiet
+        Toast.makeText(this, "«" + name + "» مش لاقي تطبيقه على التليفون ده", Toast.LENGTH_LONG).show();
+    }
+
+    private View card(String name, String icon, View.OnClickListener click) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER);
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.RECTANGLE);
-        bg.setCornerRadius(dp(18));
-        bg.setColor(0xFFFFFFFF);
+        bg.setCornerRadius(dp(22));
+        bg.setColor(CARD);
+        bg.setStroke(dp(1), LINE);
+        box.setBackground(bg);
+        box.setOnClickListener(click);
+        box.addView(new LineIcon(this, icon), new LinearLayout.LayoutParams(dp(46), dp(46)));
+        TextView t = new TextView(this);
+        t.setText(name);
+        t.setTextColor(INK);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 23);
+        t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, dp(12), 0, 0);
+        box.addView(t);
+        return box;
+    }
+
+    private View roundBack() {
+        TextView t = new TextView(this);
+        t.setText("‹");
+        t.setTextColor(INK);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+        t.setGravity(Gravity.CENTER);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.OVAL);
+        bg.setColor(CARD);
+        bg.setStroke(dp(1), LINE);
         t.setBackground(bg);
-        t.setOnClickListener(click);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(80));
-        lp.topMargin = dp(10);
-        t.setLayoutParams(lp);
+        t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { finish(); } });
+        t.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
         return t;
     }
 
     private int dp(int v) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
+    }
+
+    /** The eight marks, drawn as one thin black line: no image files, no colour, no fill. */
+    static final class LineIcon extends View {
+        private final String kind;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        LineIcon(android.content.Context c, String kind) {
+            super(c);
+            this.kind = kind;
+            p.setStyle(Paint.Style.STROKE);
+            p.setColor(INK);
+            p.setStrokeWidth(dp(2.2f));
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeJoin(Paint.Join.ROUND);
+        }
+
+        private float dp(float v) {
+            return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight(), x = w * 0.16f, y = h * 0.16f, rw = w * 0.68f, rh = h * 0.68f;
+            RectF box = new RectF(x, y, x + rw, y + rh);
+            if ("wallet".equals(kind)) {
+                c.drawRoundRect(box, dp(5), dp(5), p);
+                c.drawLine(x, y + rh * 0.34f, x + rw, y + rh * 0.34f, p);
+                c.drawCircle(x + rw * 0.74f, y + rh * 0.64f, dp(2.2f), p);
+            } else if ("bill".equals(kind)) {
+                Path path = new Path();
+                path.moveTo(x, y);
+                path.lineTo(x + rw, y);
+                path.lineTo(x + rw, y + rh);
+                for (int i = 1; i <= 6; i++) {
+                    float px = x + rw - (rw / 6f) * i;
+                    path.lineTo(px, y + rh - (i % 2 == 0 ? dp(6) : 0));
+                }
+                path.close();
+                c.drawPath(path, p);
+                c.drawLine(x + rw * 0.22f, y + rh * 0.34f, x + rw * 0.78f, y + rh * 0.34f, p);
+                c.drawLine(x + rw * 0.22f, y + rh * 0.56f, x + rw * 0.6f, y + rh * 0.56f, p);
+            } else if ("cal".equals(kind)) {
+                c.drawRoundRect(box, dp(4), dp(4), p);
+                c.drawLine(x, y + rh * 0.3f, x + rw, y + rh * 0.3f, p);
+                c.drawLine(x + rw * 0.3f, y - dp(3), x + rw * 0.3f, y + dp(6), p);
+                c.drawLine(x + rw * 0.7f, y - dp(3), x + rw * 0.7f, y + dp(6), p);
+                c.drawCircle(x + rw * 0.5f, y + rh * 0.62f, dp(3.2f), p);
+            } else if ("play".equals(kind)) {
+                c.drawRoundRect(box, dp(9), dp(9), p);
+                Path tri = new Path();
+                tri.moveTo(x + rw * 0.42f, y + rh * 0.33f);
+                tri.lineTo(x + rw * 0.42f, y + rh * 0.67f);
+                tri.lineTo(x + rw * 0.68f, y + rh * 0.5f);
+                tri.close();
+                c.drawPath(tri, p);
+            } else if ("chat".equals(kind)) {
+                c.drawCircle(w / 2f, h / 2f - dp(1), w * 0.34f, p);
+                Path tail = new Path();
+                tail.moveTo(w * 0.3f, h * 0.72f);
+                tail.lineTo(w * 0.2f, h * 0.86f);
+                tail.lineTo(w * 0.38f, h * 0.8f);
+                c.drawPath(tail, p);
+                c.drawCircle(w * 0.42f, h * 0.46f, dp(1.6f), p);
+                c.drawCircle(w * 0.5f, h * 0.46f, dp(1.6f), p);
+                c.drawCircle(w * 0.58f, h * 0.46f, dp(1.6f), p);
+            } else if ("face".equals(kind)) {
+                c.drawCircle(w / 2f, h / 2f, w * 0.34f, p);
+                c.drawLine(w * 0.54f, h * 0.66f, w * 0.54f, h * 0.36f, p);
+                c.drawLine(w * 0.54f, h * 0.36f, w * 0.44f, h * 0.36f, p);
+                c.drawLine(w * 0.54f, h * 0.5f, w * 0.68f, h * 0.5f, p);
+            } else if ("calc".equals(kind)) {
+                c.drawRoundRect(box, dp(5), dp(5), p);
+                c.drawLine(x + rw * 0.2f, y + rh * 0.26f, x + rw * 0.8f, y + rh * 0.26f, p);
+                for (int row = 0; row < 2; row++) {
+                    for (int col = 0; col < 3; col++) {
+                        c.drawCircle(x + rw * (0.28f + col * 0.22f), y + rh * (0.52f + row * 0.22f), dp(2f), p);
+                    }
+                }
+            } else {
+                c.drawCircle(w / 2f, h / 2f, w * 0.34f, p);
+                c.drawLine(w / 2f, h * 0.3f, w / 2f, h / 2f, p);
+                c.drawLine(w / 2f, h / 2f, w * 0.66f, h * 0.58f, p);
+            }
+        }
     }
 }
