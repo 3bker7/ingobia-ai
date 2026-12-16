@@ -1,9 +1,10 @@
 {
- "versionCode": 106,
- "versionName": "5.74",
+ "versionCode": 107,
+ "versionName": "5.75",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "ed5512bae5d604f70bbba7d40f8f2b23de0600984d85519fef1d66ac49c49b8b",
+ "sha256": "a83b52655e3bed46771da5d530d27cf7a14cbd9ac4287ef8878278aa22031471",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.73.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.72.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.71.apk",
@@ -54,12 +55,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "التحديث بقى صغير: البرنامج بينزّل اللي اتغير بس (٦٠٠ كيلو بدل ١٥ ميجا)، ولو أي حاجة مش مظبوطة بينزّل النسخة كاملة.",
+ "notes": "التليفون بقى خفيف تاني (المؤقت اللي كان بيصحّي المعالج كل ١٥ ثانية اتشال)، ونشر الحالة بقى يتفهم ويمشي لحد الآخر، والشات اللي يسجل مصاريفك جوه عالم إنجوبيا.",
  "patch": {
-  "fromCode": 105,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/105-106.bin",
-  "sha256": "06b3eb432554ed71647633f5d97dc1a70753b105a13cdc02bde429349320f591",
-  "size": 606600,
-  "resultSha256": "ed5512bae5d604f70bbba7d40f8f2b23de0600984d85519fef1d66ac49c49b8b"
+  "fromCode": 106,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/106-107.bin",
+  "sha256": "304784537c35ff921666e7578825c3075d60c2467d789a59012b0034d9d64f02",
+  "size": 614274,
+  "resultSha256": "a83b52655e3bed46771da5d530d27cf7a14cbd9ac4287ef8878278aa22031471"
  }
 }
