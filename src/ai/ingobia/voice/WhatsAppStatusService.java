@@ -904,6 +904,8 @@ public class WhatsAppStatusService extends AccessibilityService {
     private long walkStartedAt;
     private long lastPressAt = -1;
     private int walkRetries;
+    // the numbers of this walk, counted as it goes, said at the end in his words
+    private Coverage walkCover = new Coverage();
     private AppMap walkMap;
 
     /** The map as it stands on this phone, or an empty one when nothing has been captured yet. */
@@ -1308,6 +1310,7 @@ public class WhatsAppStatusService extends AccessibilityService {
         walkStartedAt = System.currentTimeMillis();
         lastPressAt = -1;
         walkRetries = 0;
+        walkCover = new Coverage();
         handler.post(new Runnable() { public void run() { walkTick(pkg, goal, said, cb); } });
     }
 
@@ -1328,6 +1331,7 @@ public class WhatsAppStatusService extends AccessibilityService {
             nodes.add(new AppMap.Node(c.label, c.id, c.kind, ""));
         }
         String sig = Signature.of(now, Signature.anchors(nodes));
+        walkCover.saw(sig);
         long sincePress = lastPressAt < 0 ? -1 : System.currentTimeMillis() - lastPressAt;
         long stepElapsed = System.currentTimeMillis() - walkStartedAt;
         Walk.Decision d = Walk.decide(walkMap, goal, said, now, sig, sincePress, stepElapsed, walkRetries);
@@ -1353,6 +1357,7 @@ public class WhatsAppStatusService extends AccessibilityService {
                 return;
             }
             boolean ok = target.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+            if (ok) walkCover.pressed(d.node.label, d.node.kind);
             lastPressAt = System.currentTimeMillis();
             note(ok ? "دست على «" + d.node.label + "»" : "مقدرتش أدوس");
             handler.postDelayed(new Runnable() { public void run() { walkTick(pkg, goal, said, cb); } }, Walk.SETTLE_MS);
@@ -1369,13 +1374,18 @@ public class WhatsAppStatusService extends AccessibilityService {
             walking = false;
             // one more observation of this route, in its own session, so it can become confirmed
             Routes.observe(this, pkg, goal);
-            cb.onDone(true, "وصلت");
+            String tally = walkCover.line();
+            Trail.add(this, "المشي: " + tally);
+            cb.onDone(true, "وصلت — " + tally);
             return;
         }
         // ASK: the two real choices, on the screen, never a silent stop
         walking = false;
-        ChooseNext.ask(this, d.say, pkg);
-        cb.onDone(false, d.say);
+        walkCover.stopped(d.node == null ? "" : d.node.label, d.node == null ? "" : d.node.kind);
+        String tally = walkCover.line();
+        Trail.add(this, "المشي: " + tally);
+        ChooseNext.ask(this, d.say + " — " + tally, pkg);
+        cb.onDone(false, d.say + " — " + tally);
     }
 
     private AccessibilityNodeInfo findOne(AccessibilityNodeInfo root, String label) {
