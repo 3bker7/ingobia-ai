@@ -855,6 +855,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             String heardText = said;
             // kept before any correction: the sentence the recogniser delivered is the only one that may be learned
             heardAsHeard = said;
+            // a session is not a sentence: the attempt counter opens here and closes when the command runs or when
+            // the question runs out of time (Muse's session measure, 16 December)
+            long attemptNow = System.currentTimeMillis();
+            Attempts.check(attemptNow);
+            Attempts.start(said, attemptNow);
             // one command, one declared budget: what it may spend on reads, on gestures and in total, before it
             // starts acting. Running out is a refusal with a sentence, not another attempt.
             Budget.beginCommand(System.currentTimeMillis(), 4, 6, 8000L);
@@ -1922,6 +1927,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     private void run(final Command c) {
         busy = true;
+        // the request he made is being carried out: that closes the attempt counter for it (Muse's session
+        // measure, 16 December - the sentence was counted, the session never was)
+        Attempts.acted(System.currentTimeMillis());
         vibrate();
         Notice.running(c);
         // who the message is for, resolved against the real contacts before anything runs. The parser takes

@@ -95,6 +95,10 @@ public final class Speak {
     public static void say(Context c, String rawText) {
         lastSaidAt = System.currentTimeMillis();
         if (rawText == null || rawText.trim().length() == 0) return;
+        // a question spoken is a turn he has to answer: the attempt counter takes it here, because this is the one
+        // place every question leaves the app through (Muse's session measure, 16 December)
+        String trimmed = rawText.trim();
+        if (trimmed.endsWith("؟") || trimmed.endsWith("?")) Attempts.asked(lastSaidAt);
         String text = Say.safe(rawText);
         init(c);
         if (broken) { SpeechGate.endSpeaking(1200); return; }
