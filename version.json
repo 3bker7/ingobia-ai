@@ -1,9 +1,10 @@
 {
- "versionCode": 100,
- "versionName": "5.68",
+ "versionCode": 101,
+ "versionName": "5.69",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "190f1a8c106f65f624e12b5e5419d3d069cd7e043e053cc55786be2ee477c8f6",
+ "sha256": "7d9631ab797b645a12000e56e3bc8efa429c15e4754705441d8a9c8b96b1e6b4",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.68.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.67.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.66.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.65.apk",
