@@ -78,6 +78,11 @@ public final class Walk {
             return new Decision(ASK, null,
                     "الخطوة اتأخرت مرتين — " + CHOICE_RETRY + " ولا " + CHOICE_OPEN + "؟", "STEP_STUCK");
         }
+        // a reading walk presses what opens and closes only: anything with an effect, a field, or a name it does
+        // not know is where it stops - and a stop is the rule working, not a failure
+        if (!Cover.mayPress(node.label, node.kind)) {
+            return new Decision(ASK, null, Cover.stopLine(node.label, node.kind), "COVER_STOP_" + Cover.verdict(node.label, node.kind));
+        }
         return new Decision(PRESS, node, "", "PRESS");
     }
 
