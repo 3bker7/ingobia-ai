@@ -141,6 +141,7 @@ run BrainLogTest 60
 run DeepTest 60
 run MemoryTest 60
 run FindTest 60
+run MapReadTest 60
 run LoopTest 60
 run WalkTest 60
 run PhoneReportTest 60
