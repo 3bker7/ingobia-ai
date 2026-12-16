@@ -374,7 +374,10 @@ public final class PlanRun {
                 public void onDone(boolean good, String message) { code[0] = message; latch.countDown(); }
             });
             try { latch.await(35, java.util.concurrent.TimeUnit.SECONDS); }
-            catch (InterruptedException e) { return TYPED_NOT_SENT; }
+            catch (InterruptedException e) { Attempts.finished(System.currentTimeMillis(), false); return TYPED_NOT_SENT; }
+            // the send is the one place the app knows the outcome for certain: "SENT" or it is not done, and the
+            // attempt counter closes on that and not on the call having been made (16 December)
+            Attempts.finished(System.currentTimeMillis(), "SENT".equals(code[0]));
             if ("SENT".equals(code[0])) { lastSent = SendWords.sentTo(s.name); return null; }
             if ("NOBUTTON".equals(code[0])) return NO_SEND_BUTTON;
             // "TYPED" is the only case where something really was typed. Anything else the service says is its
@@ -393,6 +396,7 @@ public final class PlanRun {
                 public void onStep(String message) { Trail.add(ctx, "الحالة: " + message); }
                 public void onDone(boolean good, String message) { ok[0] = good; latch.countDown(); }
             });
+            Attempts.finished(System.currentTimeMillis(), ok[0]);
             try { latch.await(30, java.util.concurrent.TimeUnit.SECONDS); }
             catch (InterruptedException e) { return "اتقطعت"; }
             return ok[0] ? null : "الحالة ماتنشرتش";

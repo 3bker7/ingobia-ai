@@ -40,8 +40,9 @@ public final class Attempts {
      */
     public static synchronized void start(String said, long now) {
         if (open != null) {
-            if (now - open.lastAt >= TTL_MS) gaveUp++;
-            else if (open.turns >= 1) gaveUp++;      // ساب السؤال وبدأ طلب تاني
+            // اللي بدأ ومحدش أكد نتيجته = «بدأ ومكملش»، واللي سأل وماردش = «ساب». الاتنين مش حاجة واحدة
+            if (open.started) startedNotFinished++;
+            else gaveUp++;
         }
         open = new Open(said == null ? "" : said.trim(), now);
     }

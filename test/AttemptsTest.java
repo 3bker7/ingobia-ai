@@ -111,6 +111,14 @@ public class AttemptsTest {
         Attempts.started(t0 + 100);
         t(Attempts.report().contains("مفيش نتيجة متأكدة"), "the report admits when no success proof is wired: "
                 + Attempts.report());
+        // أمر بدأ ومحدش أكد نتيجته: «بدأ ومكملش»، مش «ساب السؤال»
+        Attempts.reset();
+        Attempts.start("ابعت لمحمود", t0);
+        Attempts.started(t0 + 100);
+        Attempts.start("افتح واتساب", t0 + 5000);
+        t(Attempts.startedNotFinishedCount() == 1, "a started command that never closed counts as started-not-finished: "
+                + Attempts.startedNotFinishedCount());
+        t(Attempts.gaveUpCount() == 0, "and it is not counted as giving up on a question: " + Attempts.gaveUpCount());
         System.out.println(bad == 0 ? "ATTEMPTS: PASS" : "ATTEMPTS: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }
