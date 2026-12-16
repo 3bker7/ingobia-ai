@@ -207,6 +207,10 @@ public final class Runner {
 
     private static void open(Context ctx, Command cmd, String name, Sink sink) {
         if (name == null || name.trim().length() == 0) { sink.say("مفيش اسم تطبيق"); return; }
+        // «افتح الملف الشخصي جوه فيسبوك»: a place inside an app, not a second app - opened and then pressed
+        String[] place = ProfileTap.split(name);
+        if (place != null) { openPlace(ctx, place[0], sink); return; }
+        if (ProfileTarget.is(name)) { sink.say(ProfileTap.needApp()); return; }
         // the dictionary first: exact name, then a near name, then what is installed — and it says why
         AppDictionary.Answer known = Apps.resolve(ctx, name);
         if (known != null && known.opens()) {
@@ -251,6 +255,32 @@ public final class Runner {
         }
         sink.say("مش لاقي تطبيق اسمه " + name);
         Speak.say(ctx, "مش لاقي تطبيق اسمه " + name);
+    }
+
+    /**
+     * Opens the app and presses the profile inside it, off the main thread, and says what happened either way.
+     *
+     * <p>«فتحت» is not a proof and neither is a press that never happened: the sentence that comes back is the
+     * walk's own, or the place it stopped at.
+     */
+    private static void openPlace(final Context ctx, final String appName, final Sink sink) {
+        sink.say(ProfileTap.line(appName));
+        sink.log("بروفايل جوه برنامج: " + appName);
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                String why = ProfileRun.run(ctx, appName, true);
+                if (why.length() == 0) {
+                    String done = ProfileTap.reached(appName, "");
+                    sink.say(done);
+                    sink.done(true, done);
+                    return;
+                }
+                sink.say(why);
+                sink.done(false, why);
+            }
+        });
+        t.setDaemon(true);
+        t.start();
     }
 
     private static void launch(final Context ctx, final AppIndex.Hit h, final String name, final Sink sink) {

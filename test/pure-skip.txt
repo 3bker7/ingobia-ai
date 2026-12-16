@@ -87,3 +87,4 @@ src/ai/ingobia/voice/EnterScreen.java Android only: needs android.app.Activity
 src/ai/ingobia/voice/AttemptsFile.java Android only: writes the counters into the app folder
 src/ai/ingobia/voice/SpendChatPage.java Android only: needs android.app.Activity
 src/ai/ingobia/voice/StatusDump.java Android only: walks an AccessibilityNodeInfo tree
+src/ai/ingobia/voice/ProfileRun.java	needs Context and the accessibility service: it opens the app and presses inside it

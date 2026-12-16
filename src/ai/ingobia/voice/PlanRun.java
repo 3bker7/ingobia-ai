@@ -48,6 +48,9 @@ public final class PlanRun {
     public static Out prepare(Context c, Brain.Proposal p) {
         List<Action> steps = p.steps.isEmpty()
                 ? java.util.Collections.singletonList(p.action) : p.steps;
+        // «افتح فيسبوك وافتح الملف الشخصي» is one visit: the profile is folded into the app it lives in, so the
+        // plan opens the app once and presses the profile instead of looking for a second program
+        steps = ProfileTap.merge(steps);
         Plan plan = new Plan();
         for (int i = 0; i < steps.size(); i++) {
             Action a = steps.get(i);
@@ -87,7 +90,10 @@ public final class PlanRun {
                 resolved = an.key;
                 name = an.label;
             }
-            plan.add(new Plan.Step(a, name, number, Actions.describe(a, name, number)));
+            String line = Actions.describe(a, name, number);
+            String place = ProfileTap.lineFor(name, a);
+            if (place.length() > 0) line = place;
+            plan.add(new Plan.Step(a, name, number, line));
         }
         return new Out(plan, "", null, null);
     }
@@ -334,6 +340,13 @@ public final class PlanRun {
     private static String one(Context c, Plan.Step s, String confirmationId) {
         Action a = s.action;
         if (Action.OPEN.equals(a.verb)) {
+            // the app opens and the profile is pressed inside it: the press is the step, not the launch
+            if (Dest.PROFILE.equals(a.arg(0))) {
+                String why = ProfileRun.run(c, a.target, true);
+                if (why.length() > 0) return why;
+                lastSent = ProfileTap.reached(s.name, "");
+                return null;
+            }
             AppIndex.Hit h = AppIndex.hitFor(c, a.target, s.name);
             if (h == null) return "مش لاقي البرنامج";
             try {
