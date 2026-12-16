@@ -80,7 +80,7 @@ public class AttemptsTest {
         t(Attempts.successCount() == 0, "a command that started and failed is not a success");
         t(Attempts.startedNotFinishedCount() == 1, "it is counted as started and not finished: "
                 + Attempts.startedNotFinishedCount());
-        t(Attempts.report().contains("بدأت ومكملتش"), "and the report says so: " + Attempts.report());
+        t(Attempts.report().contains("فشلت بعد ما بدأت"), "and the report says so: " + Attempts.report());
 
         Attempts.reset();
         Attempts.start("افتح واتساب", t0);
@@ -103,7 +103,7 @@ public class AttemptsTest {
         Attempts.check(t0 + 3 + Attempts.TTL_MS);
         String r2 = Attempts.report();
         t(r2.contains("٩٠ ثانية"), "the give-up rule is named with its own number: " + r2);
-        t(r2.contains("بدأت ومكملتش"), "and the started-not-finished number stands on its own: " + r2);
+        t(r2.contains("فشلت بعد ما بدأت"), "and the failed-after-starting number stands on its own: " + r2);
 
         // وأمانة: لو النجاح مش متوصل بدليل، التقرير بيقول كده بدل ما يبان كأن التطبيق فشل في كل حاجة
         Attempts.reset();
@@ -116,9 +116,19 @@ public class AttemptsTest {
         Attempts.start("ابعت لمحمود", t0);
         Attempts.started(t0 + 100);
         Attempts.start("افتح واتساب", t0 + 5000);
-        t(Attempts.startedNotFinishedCount() == 1, "a started command that never closed counts as started-not-finished: "
-                + Attempts.startedNotFinishedCount());
+        t(Attempts.unprovenCount() == 1, "a started command with no verdict counts as started-with-no-proof: "
+                + Attempts.unprovenCount());
         t(Attempts.gaveUpCount() == 0, "and it is not counted as giving up on a question: " + Attempts.gaveUpCount());
+        // أربع حالات، أربع أرقام، مفيش جمع بينهم
+        Attempts.reset();
+        Attempts.start("أ", t0); Attempts.finished(t0 + 1, true);            // نجحت
+        Attempts.start("ب", t0 + 2); Attempts.started(t0 + 3); Attempts.finished(t0 + 4, false);  // فشلت بعد ما بدأت
+        Attempts.start("ج", t0 + 5); Attempts.started(t0 + 6); Attempts.start("د", t0 + 7);       // بدأت من غير دليل
+        Attempts.start("هـ", t0 + 8); Attempts.asked(t0 + 9); Attempts.check(t0 + 9 + Attempts.TTL_MS); // ساب
+        String r3 = Attempts.report();
+        t(r3.contains("فشلت بعد ما بدأت") && r3.contains("بدأت من غير دليل") && r3.contains("٩٠ ثانية"),
+                "the four outcomes are four numbers: " + r3);
+        t(r3.contains("من ٥ طلب"), "with one denominator for all of them: " + r3);
         System.out.println(bad == 0 ? "ATTEMPTS: PASS" : "ATTEMPTS: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }

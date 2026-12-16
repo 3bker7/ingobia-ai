@@ -77,6 +77,9 @@ public final class Runner {
                 MAIN.post(new Runnable() { public void run() { sink.log(line); } });
             }
             public void done(final boolean ok, final String message) {
+                // every command reports its own verdict here, so this is the one place the attempt counter learns
+                // whether the request was carried out or only started (16 December: a call is not a proof)
+                Attempts.finished(System.currentTimeMillis(), ok);
                 MAIN.post(new Runnable() { public void run() { sink.done(ok, message); } });
             }
             public void handed(final String message) {
@@ -88,6 +91,8 @@ public final class Runner {
                 try {
                     runNow(ctx, c, ui);
                 } catch (Throwable t) {
+                    // a command that threw did not finish, whatever it looked like from the outside
+                    Attempts.finished(System.currentTimeMillis(), false);
                     ui.say("حصل خطأ وأنا بنفّذ الأمر");
                 }
             }

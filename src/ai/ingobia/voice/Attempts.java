@@ -31,7 +31,7 @@ public final class Attempts {
     // العدادات: كلها تبدأ من صفر مع كل تشغيل، ومفيش أرقام بتتخزن على التليفون.
     // «بدأ» مش «نجح»: الأمر اللي بدأ وفشل أو اتلغى أو التطبيق مافتحش بيتسجل «بدأ ومكملش»، مش نجاح
     private static int firstTime, secondTime, later, gaveUp, tiring;
-    private static int startedCount, successCount, startedNotFinished;
+    private static int startedCount, successCount, startedNotFinished, unproven;
 
     private Attempts() { }
 
@@ -40,8 +40,9 @@ public final class Attempts {
      */
     public static synchronized void start(String said, long now) {
         if (open != null) {
-            // اللي بدأ ومحدش أكد نتيجته = «بدأ ومكملش»، واللي سأل وماردش = «ساب». الاتنين مش حاجة واحدة
-            if (open.started) startedNotFinished++;
+            // تلات حالات مختلفة، وكل واحدة ليها رقمها: اللي بدأ ومحدش أكد نتيجته (مفيش دليل متوصل)، واللي سأل
+            // وماردش (ساب)، واللي فشل بعد ما بدأ (اتأكد إنه ماحصلش) — دول مش حاجة واحدة
+            if (open.started) unproven++;
             else gaveUp++;
         }
         open = new Open(said == null ? "" : said.trim(), now);
@@ -100,7 +101,7 @@ public final class Attempts {
      * عدّى ٩٠ ثانية على سؤال من غير رد (قاعدتنا إحنا)، ومش بتتجمع مع رقم التخلي بتاع البوت (١٠ دقايق).
      */
     public static synchronized String report() {
-        int all = successCount + startedNotFinished + gaveUp;
+        int all = successCount + startedNotFinished + unproven + gaveUp;
         if (all == 0 && startedCount == 0) return "لسه مفيش طلبات";
         // commands that started and never closed: the counter says what it knows and not more
         if (all == 0) return "بدأت " + arabic(startedCount) + " طلب ولسه مفيش نتيجة متأكدة "
@@ -109,7 +110,8 @@ public final class Attempts {
         b.append("اتعملت من أول مرة ").append(pct(firstTime, all))
                 .append("، ومن تاني مرة ").append(pct(secondTime, all))
                 .append("، وبعد كده ").append(pct(later, all));
-        b.append(" · بدأت ومكملتش ").append(pct(startedNotFinished, all));
+        b.append(" · فشلت بعد ما بدأت ").append(pct(startedNotFinished, all));
+        b.append(" · بدأت من غير دليل ").append(pct(unproven, all));
         b.append(" · ساب السؤال (٩٠ ثانية من غير رد) ").append(pct(gaveUp, all));
         b.append(" (من ").append(arabic(all)).append(" طلب)");
         // وأمانة: لو مفيش ولا نجاح متأكد، الرقم بيقول كده بدل ما يقول صفر نجاح كأنه حكم على التطبيق
@@ -119,6 +121,7 @@ public final class Attempts {
 
     public static synchronized int successCount() { return successCount; }
     public static synchronized int startedNotFinishedCount() { return startedNotFinished; }
+    public static synchronized int unprovenCount() { return unproven; }
     public static synchronized int startedCount() { return startedCount; }
 
     static String pct(int part, int whole) {
@@ -140,7 +143,7 @@ public final class Attempts {
     public static synchronized void reset() {
         open = null;
         firstTime = 0; secondTime = 0; later = 0; gaveUp = 0; tiring = 0;
-        startedCount = 0; successCount = 0; startedNotFinished = 0;
+        startedCount = 0; successCount = 0; startedNotFinished = 0; unproven = 0;
     }
 
     public static synchronized int gaveUpCount() { return gaveUp; }
