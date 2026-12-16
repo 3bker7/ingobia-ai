@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    --cream:#F6F2EA; --ink:#17130F; --line:#DED4C3; --muted:#6E655A; --white:#FFFFFF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:2340px}
+  body{background:var(--cream);color:var(--ink);font-family:"Noto Sans Arabic",sans-serif;direction:rtl;overflow:hidden;position:relative;display:flex;flex-direction:column}
+
+  .status{height:104px;display:flex;align-items:center;justify-content:space-between;padding:0 72px;color:var(--muted);font-size:30px;font-weight:500}
+  .status .icons{display:flex;align-items:center;gap:14px}
+  .status .icons svg{display:block}
+
+  .brand{margin-top:44px;text-align:center;font-size:40px;font-weight:700;letter-spacing:.5px;color:var(--ink)}
+
+  .hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .micwrap{position:relative;width:660px;height:660px;display:flex;align-items:center;justify-content:center}
+  .ring{position:absolute;border-radius:50%;border:2px solid rgba(23,19,15,.09)}
+  .r1{width:520px;height:520px}
+  .r2{width:660px;height:660px;border-color:rgba(23,19,15,.055)}
+  .mic{position:relative;width:400px;height:400px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 18px 44px rgba(23,19,15,.16)}
+  .mic svg{display:block}
+  .hint{margin-top:64px;font-size:54px;font-weight:600;color:var(--ink)}
+  .sub{margin-top:18px;font-size:36px;font-weight:400;color:var(--muted)}
+
+  .entries{padding:0 72px 118px;display:flex;flex-direction:column;gap:28px}
+  .entry{height:168px;border-radius:44px;display:flex;align-items:center;justify-content:center;font-size:62px;font-weight:600}
+  .entry.primary{background:var(--ink);color:var(--cream)}
+  .entry.soft{background:var(--white);border:2px solid var(--line);color:var(--ink)}
+
+  .navpill{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);width:300px;height:9px;border-radius:5px;background:rgba(23,19,15,.20)}
+</style>
+</head>
+<body>
+  <div class="status">
+    <div>17:35</div>
+    <div class="icons">
+      <svg width="34" height="24" viewBox="0 0 34 24" fill="none" stroke="#6E655A" stroke-width="2.4" stroke-linecap="round"><path d="M3 20v-4M11 20v-8M19 20v-13M27 20v-17"/></svg>
+      <svg width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="#6E655A" stroke-width="2.4" stroke-linecap="round"><path d="M2 9c7-6 19-6 26 0M6 14c5-4 13-4 18 0M11 19c2.5-2 5.5-2 8 0"/></svg>
+      <svg width="44" height="24" viewBox="0 0 44 24" fill="none"><rect x="1" y="2" width="34" height="20" rx="6" stroke="#6E655A" stroke-width="2.2"/><rect x="5" y="6" width="24" height="12" rx="3" fill="#6E655A"/><path d="M39 8v8" stroke="#6E655A" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+
+  <div class="brand">إنجوبيا</div>
+
+  <div class="hero">
+    <div class="micwrap">
+      <div class="ring r2"></div>
+      <div class="ring r1"></div>
+      <div class="mic">
+        <svg width="182" height="182" viewBox="0 0 24 24" fill="none" stroke="#F6F2EA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="2.6" width="6" height="11" rx="3"/>
+          <path d="M5.5 11.2a6.5 6.5 0 0 0 13 0"/>
+          <path d="M12 17.8V21"/>
+        </svg>
+      </div>
+    </div>
+    <div class="hint">اضغط واتكلم</div>
+    <div class="sub">أو قول يا إنجوبيا</div>
+  </div>
+
+  <div class="entries">
+    <div class="entry primary">ادخل</div>
+    <div class="entry soft">عالم إنجوبيا</div>
+  </div>
+
+  <div class="navpill"></div>
+</body>
+</html>

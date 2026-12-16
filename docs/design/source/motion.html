@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{--cream:#F6F2EA;--ink:#17130F;--line:#DED4C3;--muted:#6E655A;--white:#FFFFFF}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:2340px}
+  body{background:var(--cream);color:var(--ink);font-family:"Noto Sans Arabic",sans-serif;direction:rtl;overflow:hidden;position:relative;display:flex;flex-direction:column}
+
+  .status{height:104px;display:flex;align-items:center;justify-content:space-between;padding:0 72px;color:var(--muted);font-size:30px;font-weight:500}
+  .status .icons{display:flex;align-items:center;gap:14px}
+
+  header{margin-top:20px;padding:0 60px;display:flex;align-items:center;justify-content:space-between;height:120px}
+  .back{width:96px;height:96px;border-radius:50%;background:var(--white);border:2px solid var(--line);display:flex;align-items:center;justify-content:center}
+  h1{font-size:60px;font-weight:700}
+
+  .list{flex:1;padding:30px 60px 0;display:flex;flex-direction:column;gap:22px}
+  .card{flex:1;background:var(--white);border:2px solid var(--line);border-radius:36px;padding:0 40px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+  .txt{display:flex;flex-direction:column;gap:10px}
+  .t{font-size:40px;font-weight:600;line-height:1.35}
+  .s{font-size:31px;font-weight:400;color:var(--muted);line-height:1.4}
+  .chip{flex:0 0 auto;background:var(--cream);border-radius:34px;padding:14px 28px;font-size:32px;font-weight:600;color:var(--ink);white-space:nowrap}
+
+  .note{margin:34px 60px 118px;background:var(--ink);color:var(--cream);border-radius:36px;padding:34px 42px;font-size:33px;line-height:1.6}
+
+  .navpill{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);width:300px;height:9px;border-radius:5px;background:rgba(23,19,15,.20)}
+</style>
+</head>
+<body>
+  <div class="status">
+    <div>17:35</div>
+    <div class="icons">
+      <svg width="34" height="24" viewBox="0 0 34 24" fill="none" stroke="#6E655A" stroke-width="2.4" stroke-linecap="round"><path d="M3 20v-4M11 20v-8M19 20v-13M27 20v-17"/></svg>
+      <svg width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="#6E655A" stroke-width="2.4" stroke-linecap="round"><path d="M2 9c7-6 19-6 26 0M6 14c5-4 13-4 18 0M11 19c2.5-2 5.5-2 8 0"/></svg>
+      <svg width="44" height="24" viewBox="0 0 44 24" fill="none"><rect x="1" y="2" width="34" height="20" rx="6" stroke="#6E655A" stroke-width="2.2"/><rect x="5" y="6" width="24" height="12" rx="3" fill="#6E655A"/><path d="M39 8v8" stroke="#6E655A" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+
+  <header>
+    <div class="back">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#17130F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </div>
+    <h1>الحركات</h1>
+    <div style="width:96px"></div>
+  </header>
+
+  <div class="list">
+
+    <div class="card">
+      <div class="txt">
+        <div class="t">المايك بينبض مع الصوت</div>
+        <div class="s">يكبر 8% مع كل كلمة مسموعة ويرجع</div>
+      </div>
+      <div class="chip">120 مللي</div>
+    </div>
+
+    <div class="card">
+      <div class="txt">
+        <div class="t">حلقة بتطلع من المايك</div>
+        <div class="s">تطلع لـ 140% وتختفي، حلقة كل 300 مللي</div>
+      </div>
+      <div class="chip">900 مللي</div>
+    </div>
+
+    <div class="card">
+      <div class="txt">
+        <div class="t">الكلام بيتكتب</div>
+        <div class="s">الكلمة الجديدة تظهر مكانها على طول</div>
+      </div>
+      <div class="chip">90 مللي</div>
+    </div>
+
+    <div class="card">
+      <div class="txt">
+        <div class="t">سطر «فهمت»</div>
+        <div class="s">يظهر تحت الكلام بعد آخر كلمة بـ 120 مللي</div>
+      </div>
+      <div class="chip">180 مللي</div>
+    </div>
+
+    <div class="card">
+      <div class="txt">
+        <div class="t">دخول الصفحات</div>
+        <div class="s">الصفحة تطلع من تحت 24 بكسل مع تلاشي</div>
+      </div>
+      <div class="chip">220 مللي</div>
+    </div>
+
+    <div class="card">
+      <div class="txt">
+        <div class="t">النتايج واحدة واحدة</div>
+        <div class="s">كل سطر يظهر بعد اللي قبله بـ 60 مللي</div>
+      </div>
+      <div class="chip">180 مللي</div>
+    </div>
+
+    <div class="card">
+      <div class="txt">
+        <div class="t">ضغطة أي زرار</div>
+        <div class="s">يصغر 2% ويرجع مكانه</div>
+      </div>
+      <div class="chip">90 مللي</div>
+    </div>
+
+    <div class="card">
+      <div class="txt">
+        <div class="t">الخروج من المايك للنتيجة</div>
+        <div class="s">الدايرة تصغر لـ 88% وتختفي</div>
+      </div>
+      <div class="chip">200 مللي</div>
+    </div>
+
+  </div>
+
+  <div class="note">مفيش حركة أطول من 300 مللي، ومفيش حاجة بتتحرك مرتين. الحركة بتبان مرة واحدة وبتهدى. ولو التليفون بطيء، الحركة تقصر لـ 60% من وقتها بدل ما تتشال.</div>
+
+  <div class="navpill"></div>
+</body>
+</html>
