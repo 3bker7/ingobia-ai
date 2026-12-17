@@ -1271,14 +1271,21 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 if (trainedDecides) {
                     // the trained model already decided this sentence above the floor: route on its reading
                     // and do not ask the older classifier the same question again
-                    fromModel = IntentRoute.from(tg.intent, heardText, heardAsHeard(heardText));
-                    if (fromModel == null) answer = Assist.decide(tg.intent, heardText, System.currentTimeMillis());
+                    // three narrow rules (owner's decision, 17 December): a search needs a search word, a sum
+                    // needs an operation, opening needs an app by its whole name - «قهوة الصبح أحسن من المسا»
+                    // opened a search, «تلاتة وأربعة» was worked out, «بابا قال لي حاجة زي دي» opened an app
+                    if (Goal.enough(tg.intent, heardText)) {
+                        fromModel = IntentRoute.from(tg.intent, heardText, heardAsHeard(heardText));
+                        if (fromModel == null) answer = Assist.decide(tg.intent, heardText, System.currentTimeMillis());
+                    }
                     Trail.add(ListeningService.this, "الموديل: " + tg.intent + " (" + Math.round(tg.score * 100) + "%)");
                     SafeLog.add("MODEL", tg.intent, Math.round(tg.score * 100) + "PCT");
                 } else if (modelLive() && g != null) {
                     if (g.sure()) {
-                        fromModel = IntentRoute.from(g.intent, heardText, heardAsHeard(heardText));
-                        if (fromModel == null) answer = Assist.decide(g.intent, heardText, System.currentTimeMillis());
+                        if (Goal.enough(g.intent, heardText)) {
+                            fromModel = IntentRoute.from(g.intent, heardText, heardAsHeard(heardText));
+                            if (fromModel == null) answer = Assist.decide(g.intent, heardText, System.currentTimeMillis());
+                        }
                         Trail.add(ListeningService.this, "الموديل المحلي: " + g.intent + " (" + Math.round(g.score * 100) + "%)");
                         SafeLog.add("MODEL", g.intent, Math.round(g.score * 100) + "PCT");
                     } else {

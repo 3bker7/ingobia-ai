@@ -34,10 +34,15 @@ public final class GoalTest {
         ok("«٢٥ زايد ٣٨» is a sum", Goal.enough("CALC", "٢٥ زايد ٣٨"));
         ok("«افتح واتساب» opens an app", Goal.enough("OPEN", "افتح واتساب"));
         ok("«الواتساب» alone is an app", Goal.enough("OPEN", "الواتساب"));
-        ok("a call needs a person", Goal.enough("CALL", "كلم محمود"));
-        ok("a call with no one in it has no goal", !Goal.enough("CALL", "اتصل"));
-        ok("an alarm needs a time", Goal.enough("ALARM", "نبهني ٧ الصبح"));
-        ok("an alarm with no time has no goal", !Goal.enough("ALARM", "المنبه"));
+        // three narrow rules, not a general one (owner's decision, 17 December): a call and an alarm are left
+        // alone by this class - the rule for them is the app's own reader, and a gate here cost real requests
+        ok("a call is not this rule's business", Goal.enough("CALL", "كلم محمود"));
+        ok("an alarm is not this rule's business", Goal.enough("ALARM", "نبهني ٧ الصبح"));
+        ok("«٥٢ زايد ٣٨» is a sum even with no verb: it has an operation", Goal.enough("CALC", "٥٢ زايد ٣٨"));
+        ok("«كام ١٥ ناقص ٣» is a sum", Goal.enough("CALC", "كام ١٥ ناقص ٣"));
+        ok("a question mark makes it a sum", Goal.enough("CALC", "٤٥ ناقص ٥؟"));
+        ok("an app name inside a word is not an app", !Goal.enough("OPEN", "قال لي حاجة زي دي"));
+        ok("a search with no search word is not a search", !Goal.enough("SEARCH", "الصيدلية القريبة"));
         ok("a family this rule does not know is left alone", Goal.enough("NOTE", "اكتب ملاحظة اشتري فاكهة"));
         ok("an empty sentence has no goal and no crash", !Goal.enough("SEARCH", ""));
 

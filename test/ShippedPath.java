@@ -68,6 +68,9 @@ public final class ShippedPath {
      * app said "say the rest", which is the right answer for a request with nothing in it.
      */
     static String acted(String intent, String said) {
+        // three narrow rules (owner's decision, 17 December): a search needs a search word, a sum needs an
+        // operation or a calculation word, opening needs an app by its whole name
+        if (!Goal.enough(intent, said)) return "NOTHING";
         Command c = IntentRoute.from(intent, said);
         if (c != null) {
             // a command of the phone is run by the phone (Capability, 17 December): a switch is the switch, a
