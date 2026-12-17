@@ -1,9 +1,10 @@
 {
- "versionCode": 116,
- "versionName": "5.84",
+ "versionCode": 117,
+ "versionName": "5.85",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "e2d660325f76bdd83e2b0de4dab78bec53328c996e6a62cc1e779fff5260fad4",
+ "sha256": "90618ecf91d4665b1859418190645fc45d11c33f13f1db97917ed7e2cdd548af",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.84.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.83.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.82.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.81.apk",
@@ -64,12 +65,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفهم جمل فيها أكتر من طلب زي «اكتب في الملاحظات أكلم صاحب الشغل» — أول كلمة في الجملة هي اللي بتحدد الطلب.",
+ "notes": "بقى يفرق بين «ذكرني» و«كلم» و«احسب» و«عداد» صح — الكلمة اللي أول الجملة بتحدد الطلب لو كانت ماتعنيش غير حاجة واحدة.",
  "patch": {
-  "fromCode": 115,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/115-116.bin",
-  "sha256": "8275e99e57c6ab98d01bedf99b5d300867665d1c87f783e52598fbc83c70c9a5",
-  "size": 626955,
-  "resultSha256": "e2d660325f76bdd83e2b0de4dab78bec53328c996e6a62cc1e779fff5260fad4"
+  "fromCode": 116,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/116-117.bin",
+  "sha256": "00652483f50c7981fa67f2589a05b8e848d826e5b8eeac1fced6c051884955cd",
+  "size": 626883,
+  "resultSha256": "90618ecf91d4665b1859418190645fc45d11c33f13f1db97917ed7e2cdd548af"
  }
 }
