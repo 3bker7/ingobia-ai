@@ -1,9 +1,10 @@
 {
- "versionCode": 128,
- "versionName": "5.96",
+ "versionCode": 129,
+ "versionName": "5.97",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "873fa8c2578997d58a72cb542c4efe0c63c49834beccf1db007a7a6733dd24a3",
+ "sha256": "1938faa03b8892ecb48ba0d22e486932fe5a87e188bee128aa42a57d084d8de4",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.96.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.95.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.94.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.93.apk",
@@ -76,12 +77,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يسأل «مين؟» و«إمتى؟» لما تقول «رن على حد» أو «فكرني في معاد» بدل ما يعمل حاجة من عنده.",
+ "notes": "بقى يفهم «ضيف ملاحظة كذا» و«قول لنور إن الموعد اتأجل» و«حط منبه ٦ المغرب» و«ارفع الصوت» و«انزل حالة».",
  "patch": {
-  "fromCode": 127,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/127-128.bin",
-  "sha256": "3a2b2d6a2a08f7980ae4ceddfcd01cc3cc391fc67a77803e4eb525c69445b21e",
-  "size": 631689,
-  "resultSha256": "873fa8c2578997d58a72cb542c4efe0c63c49834beccf1db007a7a6733dd24a3"
+  "fromCode": 128,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/128-129.bin",
+  "sha256": "79a93964b476ad5638ed53fc3909103f518ea44e10b1b165a6e508d1acc0a3db",
+  "size": 631173,
+  "resultSha256": "1938faa03b8892ecb48ba0d22e486932fe5a87e188bee128aa42a57d084d8de4"
  }
 }
