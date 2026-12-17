@@ -52,6 +52,9 @@ public final class RecipientRuleTest {
         ok("a pronoun is a person he already named", ShippedPath.isPerson("قولهم اني جاي"));
         ok("a mangled family word is still his family", ShippedPath.isPerson("مرراتي"));
 
+        // the parser drops the «ب» of «بابا» and hands back «ابا»
+        ok("«كلم بابا» is a call even though the parser hands back «ابا»", ShippedPath.isPerson("ابا"));
+
         System.out.println("RecipientRuleTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

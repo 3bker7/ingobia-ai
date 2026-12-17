@@ -124,6 +124,9 @@ public final class ShippedPath {
             if (t.equals(p) || t.startsWith(p + " ") || t.endsWith(" " + p) || t.indexOf(" " + p + " ") >= 0) return true;
             // the recogniser's mangled name: «مرراتي» is «مراتي» one letter away
             if (t.length() >= 4 && p.length() >= 4 && Names.dist(t, p) <= 1) return true;
+            // the parser drops the «ب» of «بابا» and hands back «ابا»: a name that ends the contact's name
+            // is that contact (measured 17 December: «كلم بابا» became a question)
+            if (t.length() >= 3 && p.endsWith(t)) return true;
         }
         return false;
     }
