@@ -440,6 +440,11 @@ public final class IntentModel {
         }
         // the two-word shape: «حط منبه …»، «ضيف ملاحظة …»، «قول لـ<a name> …» - the verb leads and the word after
         // it is what makes it that request (measured 17 December, eighteen held-out «short» rows refused whole)
+        // one letter damaged on one of the few words that decide the request: «النبه» for «المنبه»، «ضيف ماحظة»
+        if (g.intent.length() == 0) {
+            String close = Close.of(phrase);
+            if (close.length() > 0) g = new Guess(close, g.score > 0 ? g.score : ONE_WORD, 0);
+        }
         if (g.intent.length() == 0) {
             String form = VerbForm.of(phrase);
             if (form.length() > 0) g = new Guess(form, g.score > 0 ? g.score : ONE_WORD, 0);
