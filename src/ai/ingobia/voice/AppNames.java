@@ -47,6 +47,8 @@ public final class AppNames {
         public boolean asking() { return ambiguous.length > 0; }
     }
 
+    private final Map<String, Hit> byBare = new HashMap<>();
+    private final java.util.Set<String> bareBlocked = new java.util.HashSet<>();
     private final Map<String, Hit> byVariant = new HashMap<String, Hit>();
     private final Map<String, String[]> ambiguous = new HashMap<String, String[]>();
 
@@ -81,6 +83,9 @@ public final class AppNames {
                 a.byVariant.put(fold(f[5]), h);
                 a.byVariant.put(fold(f[1]), h);
                 a.byVariant.put(fold(f[2]), h);
+                a.putBare(fold(f[5]), h);
+                a.putBare(fold(f[1]), h);
+                a.putBare(fold(f[2]), h);
             }
         } finally { r.close(); }
         try {
@@ -103,6 +108,33 @@ public final class AppNames {
 
     public int size() { return byVariant.size(); }
 
+    /**
+     * The same name with the long vowels ا و ي taken out, so «بينتريست» finds «بنترست»: he says the vowels, the
+     * table writes the name the way the shop writes it. Built at load and only kept when one app owns the shape, so
+     * it narrows a search rather than guessing between apps (measured 17 December).
+     */
+    private void putBare(String folded, Hit h) {
+        String b = bare(folded);
+        if (b.length() < 2) return;
+        if (bareBlocked.contains(b)) return;
+        Hit old = byBare.get(b);
+        if (old == null) { byBare.put(b, h); return; }
+        String a1 = old.pkg.length() > 0 ? old.pkg : old.arabic;
+        String a2 = h.pkg.length() > 0 ? h.pkg : h.arabic;
+        if (!a1.equals(a2)) { byBare.remove(b); bareBlocked.add(b); }   // two apps share the shape, so it answers nothing
+    }
+
+    /** The letters that carry the vowels in a written name, taken out. */
+    static String bare(String folded) {
+        StringBuilder b = new StringBuilder(folded.length());
+        for (int i = 0; i < folded.length(); i++) {
+            char c = folded.charAt(i);
+            if (c == '\u0627' || c == '\u0648' || c == '\u064A') continue;
+            b.append(c);
+        }
+        return b.toString();
+    }
+
     /** The app he meant, or an answer that asks, or nothing found at all. */
     public Answer find(String said) {
         if (said == null) return new Answer(null, null);
@@ -111,6 +143,8 @@ public final class AppNames {
         if (could != null) return new Answer(null, could);
         Hit h = byVariant.get(key);
         if (h != null) return new Answer(h, null);
+        Hit sameShape = bareBlocked.contains(bare(key)) ? null : byBare.get(bare(key));
+        if (sameShape != null) return new Answer(sameShape, null);
         // a name the recogniser cut short: واتس is واتساب with the end missing. Only when exactly one app's name
         // starts with what he said, so this narrows a search rather than guessing between apps.
         Hit cut = prefix(key);
