@@ -394,6 +394,8 @@ public final class IntentModel {
     public Guess classify(String phrase, long now, boolean repair) {
         // a lead word that can only be one thing decides on its own: «ذكرني …» is a reminder even when it names
         // someone to call, and no scoring should turn it into a call
+        // «الستوري بتاعت التليجرام» names a part of an app: it is the app he wants opened, not a post
+        if (Section.app(phrase).length() > 0) return new Guess("OPEN", 1.0, 0);
         String only = LeadVerb.only(phrase);
         if (only.length() > 0) return new Guess(only, 1.0, 0);
         Guess g = classifyCore(phrase, now, repair);
