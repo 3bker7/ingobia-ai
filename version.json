@@ -1,9 +1,10 @@
 {
- "versionCode": 131,
- "versionName": "5.99",
+ "versionCode": 132,
+ "versionName": "6.00",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "fe45f80e3457ddd02efedd9ff4c52ceeec1cb66b03e0c0e4729e2584e62ff9a5",
+ "sha256": "21eec46b80ff4f8836cef3f0c104607228ef3a8aa34264cec757ac7d6eb8b1ae",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.99.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.98.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.97.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.96.apk",
@@ -79,12 +80,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفهم الطلب لما تقول «حالا لو ينفع» في آخره، بدل ما الكلمتين دول يغيّروا اللي إنت عايزه.",
+ "notes": "بقى يفهم الكلمة لو حرف واحد فيها اتكسر: «النبه» بدل «المنبه»، «ضيف ماحظة» بدل «ملاحظة»، «الوت واطي» بدل «الصوت واطي».",
  "patch": {
-  "fromCode": 130,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/130-131.bin",
-  "sha256": "407b58ca0c2dcd4ad7d476efed01904f7ec45ed588d75670714de4a2c29a7063",
-  "size": 631661,
-  "resultSha256": "fe45f80e3457ddd02efedd9ff4c52ceeec1cb66b03e0c0e4729e2584e62ff9a5"
+  "fromCode": 131,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/131-132.bin",
+  "sha256": "e4c5ba5197d10b0b9adf5ff6f6ed19cb9558b7f4ad476885cd5dc2cf4af933dd",
+  "size": 633911,
+  "resultSha256": "21eec46b80ff4f8836cef3f0c104607228ef3a8aa34264cec757ac7d6eb8b1ae"
  }
 }
