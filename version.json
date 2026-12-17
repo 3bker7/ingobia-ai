@@ -1,9 +1,10 @@
 {
- "versionCode": 144,
- "versionName": "6.12",
+ "versionCode": 145,
+ "versionName": "6.13",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "3afd5c2d3300ced3845d4813ca43315a0a0026cf2af5e46a9b610e2bbfdc55fc",
+ "sha256": "86eae3a9496959f3d37849bfe3e1227bd28d79e1c1e66762a7b65742a75cd974",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.12.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.11.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.10.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.09.apk",
@@ -92,12 +93,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "الصوت بقى يتنفذ على طول: «الصوت واطي» بيرفع، و«الصوت عالي» بيوطّي، و«ارفع الصوت» و«نزل الصوت» و«عايز الصوت عالي» و«خلي الصوت واطي» كلهم بينفذوا خطوة واحدة. و«الصوت كام» لسه سؤال بيتجاوب من التليفون. ولو الصوت على الآخر أو على الصفر، بيقولك الحقيقة بدل ما يعديها.",
+ "notes": "«افتح البحث في التليجرام» بقى يفتح البرنامج ويدوس على البحث بتاعه، بدل ما يقول «مفيش كلمة للبحث» ويقف. ولو قلت كلمة تبحث عنها («بحث في التليجرام عن حلاق») بيفضل بحث عادي والكلمة بتتحفظ.",
  "patch": {
-  "fromCode": 143,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/143-144.bin",
-  "sha256": "afc1a93f026b341e4785280183df3ec446e6a421a18a962113e24e759a5dfe9e",
-  "size": 638276,
-  "resultSha256": "3afd5c2d3300ced3845d4813ca43315a0a0026cf2af5e46a9b610e2bbfdc55fc"
+  "fromCode": 144,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/144-145.bin",
+  "sha256": "a42ac571518375f87ac1b2ffa96e885b9578da489e88cb74487de1b665bf7ad4",
+  "size": 640499,
+  "resultSha256": "86eae3a9496959f3d37849bfe3e1227bd28d79e1c1e66762a7b65742a75cd974"
  }
 }
