@@ -1,9 +1,10 @@
 {
- "versionCode": 147,
- "versionName": "6.15",
+ "versionCode": 148,
+ "versionName": "6.16",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "4a143a24c5ec0b8158655b444aa29de6328f0dd24bdecb8805c21db98c5f1bed",
+ "sha256": "1380da368922df45ba977a6f770dd313756af93dd7983dcfc26422d102a8717a",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.15.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.14.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.13.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.12.apk",
@@ -95,12 +96,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يقولك هو فين في الطلب من شريط الحالة: بتفكر، بتنفذ، بتتأكد، وخلصت أو مقدرتش. والمراحل بتتفتح وتتقفل من الشغل نفسه، مش من مؤقت.",
+ "notes": "بقى يفهم الأرقام بالكلام في الحساب: «مية» و«تمانين» و«ستميه». و«اطرح ٤٥ من ١٠٠» بقت طرح. والميعاد بقى ميعاد حتى لو قلت «اكتب معاد…»، و«فكرني بالميعاد» بيفضل تذكير.",
  "patch": {
-  "fromCode": 146,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/146-147.bin",
-  "sha256": "60e58f3ed947a9109e19e75fe9c077f30474317cda684b29873248b7c8deb90a",
-  "size": 640477,
-  "resultSha256": "4a143a24c5ec0b8158655b444aa29de6328f0dd24bdecb8805c21db98c5f1bed"
+  "fromCode": 147,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/147-148.bin",
+  "sha256": "cb064dbfd49b25ec8c681bc5900c946a876ace6e35d9bbd1e7e965c745b823bb",
+  "size": 640143,
+  "resultSha256": "1380da368922df45ba977a6f770dd313756af93dd7983dcfc26422d102a8717a"
  }
 }
