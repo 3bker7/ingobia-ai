@@ -34,7 +34,10 @@ public final class AskWhenTest {
         // «وريني» is the one that moved: it is a verb that shows something with nothing said to show, and the
         // held-out «ask» family says the answer is the question (measured 17 December). It used to be listed here
         // as a command; the corpus is the owner's yardstick, so the expectation follows it, not the other way.
-        no("اضرب"); yes("وريني"); no("حط"); no("");
+        // «اضرب» و«حط» moved the same way as «وريني»: a verb on its own with nothing after it is a request with
+        // the thing left out, and the held-out «ask» family says the answer is the question (measured 17 December:
+        // both were refused by the model and counted as misses). The corpus is the owner's yardstick.
+        yes("اضرب"); yes("وريني"); yes("حط"); no("");
 
         System.out.println("AskWhenTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

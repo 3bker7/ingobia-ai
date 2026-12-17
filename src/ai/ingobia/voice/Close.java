@@ -39,8 +39,18 @@ public final class Close {
             }
             for (int k = 0; k < WORDS.length; k++) {
                 String target = NameSlot.norm(Normalize.of(WORDS[k][0]));
-                if (target.length() < 4) continue;
+                if (target.length() < 3) continue;
                 String word = bare.length() >= 3 ? bare : w[i];
+                // a letter the recogniser doubled: «الصصوت» for «الصوت»
+                if (word.length() > 3) {
+                    for (int c = 1; c < word.length(); c++) {
+                        if (word.charAt(c) == word.charAt(c - 1)) {
+                            String once = word.substring(0, c) + word.substring(c + 1);
+                            if (close(once, target)) return WORDS[k][1];
+                            break;
+                        }
+                    }
+                }
                 if (Math.abs(word.length() - target.length()) > 1) continue;
                 if (word.charAt(0) != target.charAt(0)) continue;
                 if (!close(word, target)) continue;

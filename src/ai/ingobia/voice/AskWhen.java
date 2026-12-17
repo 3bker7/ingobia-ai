@@ -27,6 +27,8 @@ public final class AskWhen {
         if (t.length == 0 || t[0].length() == 0) return false;
         // «وريني» on its own is a verb that shows something with nothing to show: it is a question too
         if (t.length == 1 && contains(SHOW, t[0])) return true;
+        // «اضرب» و«حط» on their own: the verb is there and the thing is not
+        if (t.length == 1 && contains(VERBS, bare(t[0]))) return true;
         boolean hasVerb = false;
         for (int i = 0; i < t.length; i++) if (contains(VERBS, bare(t[i]))) { hasVerb = true; break; }
         if (!hasVerb) return false;

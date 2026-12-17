@@ -470,7 +470,9 @@ public final class IntentModel {
             }
         }
         if (AskWhen.sure(phrase) && (g.score <= ONE_WORD || AskWhen.namesNoThing(phrase))) {
-            return new Guess("ASK", 1.0, 0);
+            // a question is a weaker claim than a command: it says the sentence is not understood, and scoring it
+            // at certainty moved the calibrated threshold to 0.9 and filtered answers that were right (17 December)
+            return new Guess("ASK", g.score > 0 ? Math.min(g.score, ONE_WORD) : ONE_WORD, 0);
         }
         // a request with a time to come in it is not a request to do it now (owner decision, 17 December): the app
         // says it cannot act at a time to come and offers to do it now, instead of calling or sending at the wrong
@@ -562,6 +564,18 @@ public final class IntentModel {
             }
             if (net > bestNet || (net == bestNet && t > bestT)) { bestNet = net; bestT = t; }
         }
+        // a threshold that would refuse an answer the fit counted as right is not calibrated: on a small fit set
+        // where every row is confident, every threshold ties and the highest wins - and that silenced answers that
+        // were right (measured 17 December: 0.9 refused «الرسايل» and «الكاميرا», which the same model answered at
+        // 0.5). So the chosen threshold may not go above the weakest right answer in the fit.
+        threshold = bestT;
+        double weakestRight = 1.0;
+        for (int i = 0; i < heldOut.size(); i++) {
+            Guess g = classify(heldOut.get(i)[0], now);
+            if (g.intent.length() == 0 || !heldOut.get(i)[1].equals(g.intent)) continue;
+            if (g.score < weakestRight) weakestRight = g.score;
+        }
+        if (bestT > weakestRight) bestT = Math.max(0.30, weakestRight - 0.01);
         threshold = bestT;
         return bestT;
     }

@@ -29,6 +29,8 @@ public final class VerbForm {
         String[] w = NameSlot.norm(Normalize.of(said)).trim().split("\\s+");
         if (w.length < 2) return "";
         String one = bare(w[0]), two = bare(w[1]);
+        // «خلاص قول لـهدير …»: «خلاص» is a word he starts with and it is not part of the request
+        if (isFiller(one) && w.length > 2) { one = bare(w[1]); two = bare(w[2]); }
         for (int i = 0; i < TABLE.length; i++) {
             if (one.equals(bare(NameSlot.norm(Normalize.of(TABLE[i][0]))))
                     && two.equals(bare(NameSlot.norm(Normalize.of(TABLE[i][1]))))) return TABLE[i][2];
@@ -38,6 +40,13 @@ public final class VerbForm {
             return "SEND";
         }
         return "";
+    }
+
+    static final String[] FILLER = {"خلاص", "طيب", "تمام", "كده", "بس", "يلا", "دلوقتي"};
+
+    static boolean isFiller(String w) {
+        for (int i = 0; i < FILLER.length; i++) if (FILLER[i].equals(w)) return true;
+        return false;
     }
 
     static String bare(String w) {
