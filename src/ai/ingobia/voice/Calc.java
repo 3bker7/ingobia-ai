@@ -143,6 +143,21 @@ public final class Calc {
      * «مية وستين» is 160 and «خمسه وأربعين» is 45 - and only a run of number words joined by «و» is joined; every
      * other «و» stays the addition it was.
      */
+    /**
+     * Whether one word is a number he says («مية»، «تمانين»، «ستميه»), with the «و» the recogniser glues in front
+     * of it («وعشرين») counted as part of the number.
+     *
+     * <p>Two other rules ask this: the signal, so a sentence whose numbers are all words is still a sum, and the
+     * splitter, so the «و» inside a number is not read as a second request (Muse's forty lines, 17 December).
+     */
+    public static boolean isSpoken(String w) {
+        if (w == null) return false;
+        String t = NameSlot.norm(Normalize.of(w));
+        if (t.length() == 0) return false;
+        if (SPOKEN_MAP.containsKey(t)) return true;
+        return t.length() > 1 && t.charAt(0) == 'و' && SPOKEN_MAP.containsKey(t.substring(1));
+    }
+
     static String spoken(String s) {
         if (s == null || s.length() == 0) return s;
         String[] t = s.split(" ");

@@ -60,9 +60,14 @@ public final class Signal {
             // the digits on his keyboard are Arabic-Indic: «احسب ٢٠ في ٣» was not seen as a sum at all
             for (int j = 0; j < t[i].length(); j++) if (Normalize.digit(t[i].charAt(j))) digit = true;
             if (digit) { n++; continue; }
+            boolean word = false;
             for (int k = 0; k < NUMBER_WORDS.length; k++) {
-                if (t[i].equals(NameSlot.norm(Normalize.of(NUMBER_WORDS[k])))) { n++; break; }
+                if (t[i].equals(NameSlot.norm(Normalize.of(NUMBER_WORDS[k])))) { word = true; break; }
             }
+            // «خمسينه»، «ستميه»: the numbers the calculator knows and this list does not. Without this a sentence
+            // made only of spoken numbers had no numbers in it at all (Muse's forty lines, 17 December)
+            if (!word && Calc.isSpoken(t[i])) word = true;
+            if (word) n++;
         }
         return n;
     }

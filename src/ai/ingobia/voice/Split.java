@@ -145,6 +145,10 @@ public final class Split {
             if (i + 1 < s.length() && !Character.isWhitespace(s.charAt(i + 1))) {
                 String before = s.substring(0, i).trim();
                 if (endsOpen(before)) continue;
+                // a «و» glued to a number is part of the number: «اتنين وعشرين» is 22, not a second request. The
+                // calculator's own table decides what a spoken number is, so the two cannot disagree
+                String glued = s.substring(i + 1).split("\\s+")[0];
+                if (Calc.isSpoken(glued)) continue;
             }
             String rest = s.substring(i + 1).trim();
             if (rest.length() == 0) continue;

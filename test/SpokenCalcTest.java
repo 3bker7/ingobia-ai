@@ -38,11 +38,10 @@ public class SpokenCalcTest {
 
         // ---- the whole path acts on them, which is what his press meets
         String[] out = new String[1];
-        // the two rows that still refuse are refused by the shape door, not by the calculator: «حساب اتنين وعشرين في
-        // ثلاثه» and «خمسينه في الميه من ستميه» carry a «و» that the splitter reads as a second request. The
-        // calculator answers both (the checks above), so the gap is the splitter and it is the next row - it is
-        // named here rather than hidden by leaving the rows out of the list.
-        String[] rows = {"كم ميه وستين على أربعة", "تسعه وتلاتين زايد واحد وستين", "سبعه في تمانيه كم"};
+        // all five, including the two whose «و» the splitter used to read as a second request: a «و» glued to a
+        // number is part of the number (Split asks Calc.isSpoken), so «اتنين وعشرين» is 22 and the sum runs
+        String[] rows = {"كم ميه وستين على أربعة", "تسعه وتلاتين زايد واحد وستين", "سبعه في تمانيه كم",
+                "حساب اتنين وعشرين في ثلاثه", "خمسينه في الميه من ستميه"};
         int acted = 0;
         StringBuilder missed = new StringBuilder();
         for (int i = 0; i < rows.length; i++) {
