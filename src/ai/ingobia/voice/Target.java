@@ -64,6 +64,10 @@ public final class Target {
         if (said == null) return false;
         String n = NameSlot.norm(Normalize.of(said)).trim();
         if (n.length() == 0) return false;
+        // «كلم الرقم ٠١٠٠١٢٣٤٥٦٧»: the word after the verb is «الرقم» and the digits are the number itself, so
+        // the target is a phone number and not a thing the app cannot place (17 December). Narrow on purpose: a
+        // sentence with digits in it is not automatically a call - that reading cost 26 held-out rows.
+        if (NumberWord(n)) return false;
         String[] w = n.split("\\s+");
         // a reminder about medicine is the reminder he asked for, not a dangerous action: «فكرني بكرة آخد الدوا»
         String[] frames = {"فكرني", "فكرنى", "نبهني", "نبهنى", "ذكرني", "صحيني", "افتكرني"};
@@ -101,6 +105,21 @@ public final class Target {
         // does not. Without a list the app can only go by the word itself, so the question stays for «ال» only.
         if (people != null && people.contains(target)) return false;
         return true;
+    }
+
+    /** The sentence is «<verb> الرقم <digits>»: the number word followed by the number. */
+    static boolean NumberWord(String n) {
+        String d = Numbers.digits(n);
+        String[] w = d.trim().split("\\s+");
+        String[] number = {"الرقم", "رقم", "نمرة", "نمره", "النمرة"};
+        for (int i = 0; i + 1 < w.length; i++) {
+            for (int j = 0; j < number.length; j++) {
+                if (!w[i].equals(NameSlot.norm(Normalize.of(number[j])))) continue;
+                String next = w[i + 1].replaceAll("[^0-9]", "");
+                if (next.length() >= 7) return true;
+            }
+        }
+        return false;
     }
 
     /** The first word after the verb that is not a preposition or a filler. */

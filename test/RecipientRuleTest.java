@@ -55,6 +55,10 @@ public final class RecipientRuleTest {
         // the parser drops the «ب» of «بابا» and hands back «ابا»
         ok("«كلم بابا» is a call even though the parser hands back «ابا»", ShippedPath.isPerson("ابا"));
 
+        // «كلم الرقم ٠١٠٠١٢٣٤٥٦٧»: the digits are the address, and the word «الرقم» is not a thing it cannot place
+        ok("a phone number after «الرقم» is a call", !ai.ingobia.voice.Target.mustAsk("كلم الرقم ٠١٠٠١٢٣٤٥٦٧"));
+        ok("a number on its own is not a call to nowhere", !ai.ingobia.voice.Target.mustAsk("كلم ٠١٠٠١٢٣٤٥٦٧"));
+
         System.out.println("RecipientRuleTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
