@@ -1,9 +1,10 @@
 {
- "versionCode": 137,
- "versionName": "6.05",
+ "versionCode": 138,
+ "versionName": "6.06",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "e5c68d27ed46e6e943413c5574bc40eb3406d7439d3f5f1b062773a7c47d0540",
+ "sha256": "8a2dcd604c1467a51a3f163f1fe9cbab605f8750cb52ce9e0dcfc50aad31bd96",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.05.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.04.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.03.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.02.apk",
@@ -85,12 +86,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى ما ينفّذش حاجة في وقت جاي: «كلم طارق بكرة» مش هيتصل بيه دلوقتي. وسؤال «الفلاش مفتوح» بقى يسأل عن الحالة بدل ما يولّع الفلاش. و«عايز الصوت عالي» بقى يرفع الصوت مش يقولك الصوت كام.",
+ "notes": "بقى يسأل «إمتى؟» لما تقول «فكرني في معاد»، و«أشوف إيه؟» لما تقول «وريني» لوحدها — بدل ما يعمل حاجة من عنده.",
  "patch": {
-  "fromCode": 136,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/136-137.bin",
-  "sha256": "a6d7ebe049a1772a4ea8a8c3443e0db3ed3ca03822c20c632d5cfc79f6c034b9",
-  "size": 633192,
-  "resultSha256": "e5c68d27ed46e6e943413c5574bc40eb3406d7439d3f5f1b062773a7c47d0540"
+  "fromCode": 137,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/137-138.bin",
+  "sha256": "ac7dba25dea8d78fbf7671f2965e097e3a17c7f69fe55c244ab24c226ba421f1",
+  "size": 632783,
+  "resultSha256": "8a2dcd604c1467a51a3f163f1fe9cbab605f8750cb52ce9e0dcfc50aad31bd96"
  }
 }
