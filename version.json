@@ -1,9 +1,10 @@
 {
- "versionCode": 126,
- "versionName": "5.94",
+ "versionCode": 127,
+ "versionName": "5.95",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "0f8ab3176962791a4f10802f669bd68c79ad97db00f4e3708abe0b82795888a0",
+ "sha256": "150c6651661b90d568e569526b09d119e6d102f1ba5fe84a426af811de486ad0",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.94.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.93.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.92.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.91.apk",
@@ -74,12 +75,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يقولك إنه مش بيعرف يفتح برنامج أو يرن على حد في وقت جاي، ويسألك تعمله دلوقتي بدل ما ينفّذ في الوقت الغلط.",
+ "notes": "بقى يقولك على طول إنه مش بيعرف يحجز أو يشتري أو يدفع أو يشحن أو يطلب عربية أو يبعت طرد أو يحوّل رصيد، بدل ما يفضل ساكت أو يكتبها ملاحظة.",
  "patch": {
-  "fromCode": 125,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/125-126.bin",
-  "sha256": "669036a7ecf8300eb5bee959666ab87af4567cb5daa7ce494b3d5899c834cc23",
-  "size": 626802,
-  "resultSha256": "0f8ab3176962791a4f10802f669bd68c79ad97db00f4e3708abe0b82795888a0"
+  "fromCode": 126,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/126-127.bin",
+  "sha256": "c3f59c9942429da00979367e09d91287208abbd99d74faf14b94433604dd7464",
+  "size": 629433,
+  "resultSha256": "150c6651661b90d568e569526b09d119e6d102f1ba5fe84a426af811de486ad0"
  }
 }
