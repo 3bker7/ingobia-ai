@@ -1,9 +1,10 @@
 {
- "versionCode": 136,
- "versionName": "6.04",
+ "versionCode": 137,
+ "versionName": "6.05",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "51d34e5ddb8ed583f4766bb3e93e367c9ef9fd4ac4e3dd442a98e7b384585f35",
+ "sha256": "e5c68d27ed46e6e943413c5574bc40eb3406d7439d3f5f1b062773a7c47d0540",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.04.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.03.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.02.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.01.apk",
@@ -84,12 +85,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفهم «النبه» و«المشنبه» و«المنهب» على إنها «المنبه»، و«شغلزليها» على إنها «افتحها».",
+ "notes": "بقى ما ينفّذش حاجة في وقت جاي: «كلم طارق بكرة» مش هيتصل بيه دلوقتي. وسؤال «الفلاش مفتوح» بقى يسأل عن الحالة بدل ما يولّع الفلاش. و«عايز الصوت عالي» بقى يرفع الصوت مش يقولك الصوت كام.",
  "patch": {
-  "fromCode": 135,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/135-136.bin",
-  "sha256": "116435ddfafc5f9e11c3f4936204decc08465e2e784e2c94fbfbbb0a2d7beef3",
-  "size": 631427,
-  "resultSha256": "51d34e5ddb8ed583f4766bb3e93e367c9ef9fd4ac4e3dd442a98e7b384585f35"
+  "fromCode": 136,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/136-137.bin",
+  "sha256": "a6d7ebe049a1772a4ea8a8c3443e0db3ed3ca03822c20c632d5cfc79f6c034b9",
+  "size": 633192,
+  "resultSha256": "e5c68d27ed46e6e943413c5574bc40eb3406d7439d3f5f1b062773a7c47d0540"
  }
 }
