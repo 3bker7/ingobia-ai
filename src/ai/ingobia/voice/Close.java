@@ -19,7 +19,8 @@ public final class Close {
 
     /** A word that decides the sentence, and what the sentence is when it is there. */
     static final String[][] WORDS = {
-            {"منبه", "ALARM"}, {"تذكرني", "REMIND"}, {"فكرني", "REMIND"}, {"احسبلي", "CALC"},
+            {"منبه", "ALARM"}, {"نبه", "ALARM"}, {"تذكرني", "REMIND"}, {"فكرني", "REMIND"}, {"احسبلي", "CALC"},
+            {"ابحث", "SEARCH"}, {"دورلي", "SEARCH"}, {"شغليها", "OPEN"},
             {"ادخل", "OPEN"},
             {"انزل", "STATUS"}, {"ارفع", "VOLUME"}, {"وطي", "VOLUME"}, {"الصوت", "VOLUME"},
             {"ملاحظه", "NOTE"}
@@ -36,7 +37,7 @@ public final class Close {
                 if (w[i].length() < 3) continue;
                 if (Math.abs(w[i].length() - target.length()) > 1) continue;
                 if (w[i].charAt(0) != target.charAt(0)) continue;
-                if (dist(w[i], target) > 1) continue;
+                if (!close(w[i], target)) continue;
                 // «الصوت» and «ارفع» only mean volume together, and «انزل» only with a status
                 if ("VOLUME".equals(WORDS[k][1]) && !volume(w)) continue;
                 if ("STATUS".equals(WORDS[k][1]) && !has(w, "حاله") && !has(w, "ستوري")) continue;
@@ -61,6 +62,21 @@ public final class Close {
         String t = NameSlot.norm(Normalize.of(target));
         for (int i = 0; i < w.length; i++) if (w[i].equals(t)) return true;
         return false;
+    }
+
+    /**
+     * One letter wrong, including two letters the recogniser put the other way round: «المنهب» for «المنبه»،
+     * «الوصت» for «الصوت». A swap is one mistake to a person and two to a plain edit distance, so it is counted
+     * as one here (measured 17 December: the swapped rows were the ones still refused).
+     */
+    static boolean close(String a, String b) {
+        if (dist(a, b) <= 1) return true;
+        if (a.length() != b.length() || a.length() < 3) return false;
+        int i = 0;
+        while (i < a.length() && a.charAt(i) == b.charAt(i)) i++;
+        if (i + 1 >= a.length()) return false;
+        if (a.charAt(i) != b.charAt(i + 1) || a.charAt(i + 1) != b.charAt(i)) return false;
+        return a.substring(i + 2).equals(b.substring(i + 2));
     }
 
     static int dist(String a, String b) {
