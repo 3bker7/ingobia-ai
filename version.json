@@ -1,9 +1,10 @@
 {
- "versionCode": 141,
- "versionName": "6.09",
+ "versionCode": 142,
+ "versionName": "6.10",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "7690397ff456e622372658d98c21fcb4d80751f46711319c7ac835386df8974f",
+ "sha256": "9973075401aa2d4b87d8324b12a26c0b3097089f0c3e70a16d6f0b5ef10f23cf",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.09.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.08.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.07.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.06.apk",
@@ -89,12 +90,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يتعلم أي شاشة تفتحها قدامه، مش بس اللي فيها الكلمة اللي سألت عليها. كل مرة بتوريه شاشة، الخريطة بتكبر.",
+ "notes": "بقى يفهم «اضرب» و«حط» لوحدهم على إنهم طلب ناقص ويسأل، و«وريني الجروبات في …»، و«خلاص قول لـ…»، والكلمة اللي حرف فيها اتكرر أو اتبدل. وبقى ما يسكتش على جملة كان عارفها صح.",
  "patch": {
-  "fromCode": 140,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/140-141.bin",
-  "sha256": "48307739100bccc857e6c17f387f0260876d8279f297626097d4c3999e55c66c",
-  "size": 634558,
-  "resultSha256": "7690397ff456e622372658d98c21fcb4d80751f46711319c7ac835386df8974f"
+  "fromCode": 141,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/141-142.bin",
+  "sha256": "bb60f11d9db213cdddc6eaf8e05179af2cddc6f8c88ea29abcc71d55acf5293c",
+  "size": 638680,
+  "resultSha256": "9973075401aa2d4b87d8324b12a26c0b3097089f0c3e70a16d6f0b5ef10f23cf"
  }
 }
