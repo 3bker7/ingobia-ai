@@ -11,7 +11,7 @@ public final class Split {
 
     /** The joiners he actually says, longest first so «وبعدين» is not read as «و». */
     private static final String[] JOINERS = {"وبعد كده", "وعقب كده", "وعقبها", "وبعدها", "وبعدين ما",
-            "وبعدين", "بعد كده", "بعدها", "عقبها", "بعد ما", "بعدين", "ثم", "و"};
+            "وبعدين", "وكمان", "بعد كده", "بعدها", "عقبها", "بعد ما", "بعدين", "ثم", "و"};
 
     /**
      * How one half is recognised as a command. The app passes a reader that asks the parser first and the
@@ -61,6 +61,21 @@ public final class Split {
         }
         for (int j = 0; j < JOINERS.length; j++) {
             String joiner = JOINERS[j];
+            // the joiner can open the sentence: «بعد ما تفتح الانستجرام دور على فطار» is two requests with the
+            // first one introduced, and looking only for « بعد ما » in the middle missed all six of them
+            if (s.startsWith(joiner + " ")) {
+                String firstHalf = s.substring(joiner.length()).trim();
+                for (int k = 0; k < firstHalf.length() - 1; k++) {
+                    if (firstHalf.charAt(k) != ' ') continue;
+                    String a = firstHalf.substring(0, k).trim();
+                    String b = firstHalf.substring(k + 1).trim();
+                    if (a.length() > 0 && b.length() > 0 && startsWithVerb(a) && (known(b, read) || startsWithVerb(b))) {
+                        out.addAll(parts(a, read, depth + 1));
+                        out.addAll(parts(b, read, depth + 1));
+                        return out;
+                    }
+                }
+            }
             int at = s.indexOf(" " + joiner + " ");
             while (at > 0) {
                 String left = s.substring(0, at).trim();
@@ -88,6 +103,9 @@ public final class Split {
             "وريني", "ابحث", "رن", "فكرني", "نبهني", "اقول", "اكلم", "اعمل",
             "اكتب", "سجل", "احسب", "حط", "خلي", "وطي", "اقفل", "طفي", "اطفي", "شوف", "ضيف", "صور", "ولع",
             "يفتح", "يبعت", "يكلم", "يتصل", "يقول", "يشغل", "يدور", "ينشر", "ينبه", "يحفظ",
+            // the ت-form: «بعد ما تفتح فيسبوك لايت دور على سوبر ماركت» was left whole because «تفتح» was not a
+            // verb this list knew (measured 17 December)
+            "تفتح", "تبعت", "تكلم", "تتصل", "تقول", "تشغل", "تدور", "تنشر", "تنبه", "تحفظ",
             "بيفتح", "بيبعت", "بيكلم", "بيشغل", "بيدور", "بينبه", "بيحفظ",};
 
     /**
@@ -181,6 +199,9 @@ public final class Split {
             "وريني", "ابحث", "رن", "فكرني", "نبهني", "اقول", "اكلم", "اعمل", "ضيف", "اكتب", "سجل", "احسب",
             "علي", "وطي", "مؤقت", "هات", "نادي", "افتحلي", "شغللي", "ابعتلي", "قولي", "دورلي", "طفي",
             "يفتح", "يبعت", "يكلم", "يتصل", "يقول", "يشغل", "يدور", "ينشر", "ينبه", "يحفظ",
+            // the ت-form: «بعد ما تفتح فيسبوك لايت دور على سوبر ماركت» was left whole because «تفتح» was not a
+            // verb this list knew (measured 17 December)
+            "تفتح", "تبعت", "تكلم", "تتصل", "تقول", "تشغل", "تدور", "تنشر", "تنبه", "تحفظ",
             "بيفتح", "بيبعت", "بيكلم", "بيشغل", "بيدور", "بينبه", "بيحفظ",};
 
     /** Whether any word in this text is one of the verbs a request starts with. */
