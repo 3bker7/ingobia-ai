@@ -1,9 +1,10 @@
 {
- "versionCode": 113,
- "versionName": "5.81",
+ "versionCode": 114,
+ "versionName": "5.82",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "5c99032cef3f8a1478e9f5c101df5c334f3c3364afb44ab02243d578ba2ab52f",
+ "sha256": "955cd23263404460c469dadf554167884fad32d5d54428e019d71f6d75fffcef",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.81.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.80.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.79.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.78.apk",
@@ -61,12 +62,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "المايك بقى يقفل فعلًا أول ما تسيب زرار «اتكلم»، ومفيش حاجة بتفتحه بعد كده غير إنك تدوس تاني أو تشغّل السماع الدائم بنفسك.",
+ "notes": "بقى يسألك عن الحاجة الناقصة بدل ما يعمل حاجة غلط: «افتح البرنامج» يرد «أفتح إيه؟»، و«كلم حد» يقولك تكلم مين — والأوامر العادية مابتتحولش سؤال.",
  "patch": {
-  "fromCode": 112,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/112-113.bin",
-  "sha256": "9d23da84eed824913c8ce1136db58e0b635222f000bf52274c9288f4f9ad2023",
-  "size": 627829,
-  "resultSha256": "5c99032cef3f8a1478e9f5c101df5c334f3c3364afb44ab02243d578ba2ab52f"
+  "fromCode": 113,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/113-114.bin",
+  "sha256": "78ad2237dc835ed46a9516bcde1b5d78db1fd6779c9d00ff63d49f87c2c733a0",
+  "size": 622798,
+  "resultSha256": "955cd23263404460c469dadf554167884fad32d5d54428e019d71f6d75fffcef"
  }
 }
