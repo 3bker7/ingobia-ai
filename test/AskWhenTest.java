@@ -31,7 +31,10 @@ public final class AskWhenTest {
         no("افتح يوتيوب"); no("كلم محمود"); no("ابعت رسالة لمحمود"); no("احسب ٢٥ في ٤"); no("شغل قرآن");
         no("فكرني بعد ساعة"); no("نبهني ٧ الصبح"); no("حط مؤقت ١٠ دقايق"); no("اكتب ملاحظة اشتري فول");
         no("ايه أحسن موبايل في السعر ده"); no("الستوري بتاعت الواتساب"); no("افتح الواتساب وابعت لمحمود");
-        no("اضرب"); no("وريني"); no("حط"); no("");
+        // «وريني» is the one that moved: it is a verb that shows something with nothing said to show, and the
+        // held-out «ask» family says the answer is the question (measured 17 December). It used to be listed here
+        // as a command; the corpus is the owner's yardstick, so the expectation follows it, not the other way.
+        no("اضرب"); yes("وريني"); no("حط"); no("");
 
         System.out.println("AskWhenTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

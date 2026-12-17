@@ -402,8 +402,11 @@ public final class IntentModel {
         // someone to call, and no scoring should turn it into a call
         // «الستوري بتاعت التليجرام» names a part of an app: it is the app he wants opened, not a post
         if (Section.app(phrase).length() > 0) return new Guess("OPEN", 1.0, 0);
+        // a lead word that can only be one thing decides on its own - unless the sentence names no thing at all:
+        // «فكرني في معاد» is a reminder with an empty time, and the answer is the question, not a reminder at
+        // midnight (measured 17 December, the «ask» family)
         String only = LeadVerb.only(phrase);
-        if (only.length() > 0) return new Guess(only, 1.0, 0);
+        if (only.length() > 0 && !AskWhen.namesNoThing(phrase)) return new Guess(only, 1.0, 0);
         Guess g = classifyCore(phrase, now, repair);
         // the words he adds after the request («وقولي لما يرد»، «من التليفون ده»، «من فضلك») are taken off and the
         // sentence read again - but only when the sentence as heard led nowhere, the same retry the app already

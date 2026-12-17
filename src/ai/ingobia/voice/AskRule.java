@@ -312,6 +312,10 @@ public final class AskRule {
 
     /** True when the request names the action and not the thing it acts on. */
     public static boolean needsAsk(String sentence) {
+        // «فكرني في معاد» names a time with a word that is not one: the model was sure it was a reminder and the
+        // slot was never filled (measured 17 December, the «ask» family). The same vague-placeholder rule the
+        // classifier uses settles it here, before the verb's own needs are looked at.
+        if (AskWhen.namesNoThing(sentence)) return true;
         List<String> toks = fold(sentence);
         for (int i = 0; i < toks.size(); i++) {
             String t = toks.get(i);
