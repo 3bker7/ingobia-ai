@@ -90,6 +90,16 @@ public final class Attempts {
      * طلب جديد. لو كان فيه طلب مفتوح لسه بيسأل، ده تخلي: اللي بيتكلم ماردش على السؤال وبدأ من الأول.
      */
     public static synchronized void start(String said, long now) {
+        // the same request said again after a question is the SAME request, not a new one: counting it as new
+        // closed the first as «ساب» and counted one request twice (measured 17 December: 1 of 1 abandoned in the
+        // simulation, when nothing had been abandoned). Only inside the wait, and only before anything started.
+        String key = said == null ? "" : said.trim();
+        if (open != null && !open.started && key.equals(open.key) && now - open.lastAt <= TTL_MS) {
+            open.turns++;
+            open.lastAt = now;
+            persist();
+            return;
+        }
         if (open != null) {
             // تلات حالات مختلفة، وكل واحدة ليها رقمها: اللي بدأ ومحدش أكد نتيجته (مفيش دليل متوصل)، واللي سأل
             // وماردش (ساب)، واللي فشل بعد ما بدأ (اتأكد إنه ماحصلش) — دول مش حاجة واحدة
@@ -196,13 +206,18 @@ public final class Attempts {
         // commands that started and never closed: the counter says what it knows and not more
         if (all == 0) return "بدأت " + arabic(startedCount) + " طلب ولسه مفيش نتيجة متأكدة "
                 + "(النجاح لسه مش متوصل بدليل)";
+        // owner review, 17 December: the numbers first, in the first line of the report, with the raw count beside
+        // every percentage - so the first thing read on the report screen is how many requests there were
         StringBuilder b = new StringBuilder();
-        b.append("اتعملت من أول مرة ").append(pct(firstTime, all))
-                .append("، ومن تاني مرة ").append(pct(secondTime, all))
-                .append("، وبعد كده ").append(pct(later, all));
-        b.append(" · فشلت بعد ما بدأت ").append(pct(startedNotFinished, all));
-        b.append(" · بدأت من غير دليل ").append(pct(unproven, all));
-        b.append(" · ساب السؤال (٩٠ ثانية من غير رد) ").append(pct(gaveUp, all));
+        b.append("الطلبات: ").append(arabic(all)).append(" · من أول مرة ").append(arabic(firstTime))
+                .append(" · بعد سؤال ").append(arabic(secondTime + later))
+                .append(" · ساب ").append(arabic(gaveUp)).append("\n");
+        b.append("اتعملت من أول مرة ").append(pct(firstTime, all)).append(" (").append(arabic(firstTime)).append(")")
+                .append("، ومن تاني مرة ").append(pct(secondTime, all)).append(" (").append(arabic(secondTime)).append(")")
+                .append("، وبعد كده ").append(pct(later, all)).append(" (").append(arabic(later)).append(")");
+        b.append(" · فشلت بعد ما بدأت ").append(pct(startedNotFinished, all)).append(" (").append(arabic(startedNotFinished)).append(")");
+        b.append(" · بدأت من غير دليل ").append(pct(unproven, all)).append(" (").append(arabic(unproven)).append(")");
+        b.append(" · ساب السؤال (٩٠ ثانية من غير رد) ").append(pct(gaveUp, all)).append(" (").append(arabic(gaveUp)).append(")");
         b.append(" · وقف عند التطبيق قبل ما يبدأ ").append(pct(turnedDown, all));
         b.append(" (من ").append(arabic(all)).append(" طلب)");
         // وأمانة: لو مفيش ولا نجاح متأكد، الرقم بيقول كده بدل ما يقول صفر نجاح كأنه حكم على التطبيق

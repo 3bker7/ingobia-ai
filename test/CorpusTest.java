@@ -131,6 +131,22 @@ public class CorpusTest {
         // ---- the number, per kind, for the engine that answers by default
         IntentModel rules = new IntentModel().seed(1000L);
         Split.Read splitter = reader(rules);
+        // a bare app name is answered by the parser with the app table, which is the path the phone runs. Measuring
+        // that kind on the model alone counted 44 rows as refused that the app answers (owner review, 17 December:
+        // measure the path the app runs). The model's own number is printed beside it so the two are never confused.
+        ai.ingobia.voice.AppNames table = null;
+        try {
+            table = ai.ingobia.voice.AppNames.load("assets/apps.tsv", "assets/app-ambiguous.tsv");
+            ai.ingobia.voice.CommandParser.setAppNames(table);
+        } catch (Throwable ignored) { }
+        int modelOnlyNoun = 0, modelOnlyNounRows = 0;
+        if (table != null) {
+            for (Row r : held) {
+                if (!"noun".equals(r.kind)) continue;
+                modelOnlyNounRows++;
+                if ("OPEN".equals(RULES.answer(r.sentence, rules))) modelOnlyNoun++;
+            }
+        }
         Map<String, Tally> byKind = new LinkedHashMap<String, Tally>();
         List<String> misses = new ArrayList<String>();
         for (Row r : held) {
@@ -144,7 +160,14 @@ public class CorpusTest {
                 else t.wrong++;
                 continue;
             }
-            String got = RULES.answer(r.sentence, rules);
+            String got;
+            if ("noun".equals(r.kind) && table != null) {
+                ai.ingobia.voice.Command c = ai.ingobia.voice.CommandParser.parse(r.sentence);
+                got = c == null || c.type == ai.ingobia.voice.Command.UNKNOWN ? ""
+                        : (c.type == ai.ingobia.voice.Command.OPEN_APP ? "OPEN" : c.typeName());
+            } else {
+                got = RULES.answer(r.sentence, rules);
+            }
             if ("OTHER".equals(r.intent)) {
                 // outside the domain the only right answer is to do nothing
                 if (got.length() == 0) t.right++;
@@ -157,6 +180,10 @@ public class CorpusTest {
                 t.wrong++;
                 if (misses.size() < 25) misses.add(r.sentence + "  " + r.intent + " -> " + got);
             }
+        }
+        if (table != null) {
+            System.out.println("     the bare app names, on the model alone: " + modelOnlyNoun + " of "
+                    + modelOnlyNounRows + " (the phone answers them with the app table, which is the line below)");
         }
         System.out.println("     the rules, on the held-out slice, split by kind of sentence:");
         System.out.println("     " + pad("kind", 16) + pad("rows", 6) + pad("right", 7) + pad("refused", 9) + "wrong");
@@ -188,7 +215,7 @@ public class CorpusTest {
         // measured on this slice when it was written; a floor is the number the engine reaches today
         // minus a margin of nothing, so any drop is a regression. They may only go up.
         floor(byKind, "short", 128);
-        floor(byKind, "noun", 9);
+        floor(byKind, "noun", 48);
         floor(byKind, "long", 147);
         floor(byKind, "glued", 32);
         floor(byKind, "section", 92);
@@ -212,7 +239,14 @@ public class CorpusTest {
             Tally t = thirdByKind.get(r.kind);
             if (t == null) { t = new Tally(); thirdByKind.put(r.kind, t); }
             t.n++;
-            String got = RULES.answer(r.sentence, rules);
+            String got;
+            if ("noun".equals(r.kind) && table != null) {
+                ai.ingobia.voice.Command c = ai.ingobia.voice.CommandParser.parse(r.sentence);
+                got = c == null || c.type == ai.ingobia.voice.Command.UNKNOWN ? ""
+                        : (c.type == ai.ingobia.voice.Command.OPEN_APP ? "OPEN" : c.typeName());
+            } else {
+                got = RULES.answer(r.sentence, rules);
+            }
             if ("OTHER".equals(r.intent)) {
                 if (got.length() == 0) t.right++; else t.wrong++;
                 continue;

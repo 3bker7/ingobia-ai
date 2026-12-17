@@ -139,6 +139,28 @@ public class AttemptsTest {
         t(!ai.ingobia.voice.Launcher.opened("", "com.whatsapp"), "an empty front is not a success");
         t(!ai.ingobia.voice.Launcher.opened("com.facebook.katana", "com.whatsapp"), "another app is not a success");
         t(!ai.ingobia.voice.Launcher.opened(null, "com.whatsapp"), "and nothing seen at all is not a success");
+        // the same request said again after a question is one request, not two (owner review, 17 December):
+        // before this it closed the first as «ساب» and counted the second as new, so one request with one question
+        // read as two requests with one abandoned
+        Attempts.reset();
+        Attempts.attach(null);
+        Attempts.start("افتح الواتساب", 1000L);
+        Attempts.turnStarted(); Attempts.asked(2000L); Attempts.turnEnded();
+        Attempts.start("افتح الواتساب", 3000L);
+        String one = Attempts.dump();
+        t(one.contains("|1|0|0|0|") || one.split("\\|")[5].equals("0"),
+                "the same request again does not count the first as abandoned: " + one);
+        Attempts.turnStarted(); Attempts.started(3500L); Attempts.finished(4000L, true); Attempts.turnEnded();
+        String rep = Attempts.report();
+        t(rep.startsWith("الطلبات: ١"), "and it is one request in the report: " + rep.split("\n")[0]);
+        // two different requests are two
+        Attempts.reset();
+        Attempts.attach(null);
+        Attempts.start("افتح الواتساب", 1000L);
+        Attempts.turnStarted(); Attempts.started(1200L); Attempts.finished(1400L, true); Attempts.turnEnded();
+        Attempts.start("كلم طارق", 2000L);
+        Attempts.turnStarted(); Attempts.started(2200L); Attempts.finished(2400L, true); Attempts.turnEnded();
+        t(Attempts.report().startsWith("الطلبات: ٢"), "two different requests are two: " + Attempts.report().split("\n")[0]);
         System.out.println(bad == 0 ? "ATTEMPTS: PASS" : "ATTEMPTS: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }

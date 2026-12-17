@@ -80,7 +80,7 @@ public final class Utilities {
      */
     /** The verbs that make the sentence a command, so a phrase after them can be a capability. */
     static final String[] LEAD = {"شغل", "ولع", "طفي", "اقفل", "اطفي", "قفل", "علي", "وطي", "زود", "قلل",
-            "ارفع", "نزل"};
+            "ارفع", "نزل", "افتح"};
 
     public static String capabilityPrefix(String said) {
         if (said == null) return "";

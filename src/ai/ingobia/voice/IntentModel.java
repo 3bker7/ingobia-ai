@@ -456,6 +456,19 @@ public final class IntentModel {
             String after = LeadVerb.afterLead(phrase);
             if (after.length() > 0) g = new Guess(after, g.score > 0 ? g.score : ONE_WORD, 0);
         }
+        // the shape is a verb and then the thing: «افتح الفلاش» is the torch, «وطي الصوت» is the volume. The
+        // capability table decides the thing, and the verb only says he wants it - the model alone scored the verb
+        // and called it an app (measured 17 December). A tie-breaker only: a correction he taught must still be
+        // able to move the answer (PartsTest holds that), so it speaks only while the score is one word's worth.
+        if (g.score <= ONE_WORD) {
+            int sp = phrase == null ? -1 : phrase.indexOf(' ');
+            if (sp > 0) {
+                String tail = phrase.substring(sp + 1).trim();
+                String cap = Utilities.capability(tail);
+                if (cap.startsWith("TORCH") && !"TORCH".equals(g.intent)) g = new Guess("TORCH", ONE_WORD, 0);
+                else if (cap.startsWith("VOL") && !"VOLUME".equals(g.intent)) g = new Guess("VOLUME", ONE_WORD, 0);
+            }
+        }
         if (AskWhen.sure(phrase) && (g.score <= ONE_WORD || AskWhen.namesNoThing(phrase))) {
             return new Guess("ASK", 1.0, 0);
         }
@@ -476,6 +489,8 @@ public final class IntentModel {
         if (StateAsk.volume(phrase)) return new Guess("VOLUME", 1.0, 0);
         // a question about the torch is answered by the phone's TORCH_STATE capability, not by switching it
         if (StateAsk.torch(phrase)) return new Guess("TORCH", 1.0, 0);
+        // «افتح الفلاش» is the torch, and the capability table already knows it: the model alone scored the verb
+        // and called it an app (measured 17 December, the «ask» family's neighbour)
         // a request this phone cannot carry out is answered as itself, before any scoring: «اسحب فلوس من
         // الماكينة» was classified as a sum and «اطلب اكل من بره» as a search (third held-out family, 17 Dec)
         if (Cannot.is(phrase)) return new Guess("CANNOT", 1.0, 0);
