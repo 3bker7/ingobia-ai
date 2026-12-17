@@ -1,9 +1,10 @@
 {
- "versionCode": 119,
- "versionName": "5.87",
+ "versionCode": 120,
+ "versionName": "5.88",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "bca20cf2c042755a611e3f5e4c9992b69f564101cce169c561f57d2fce7125c0",
+ "sha256": "bb5183033e96ad8e52810e8458cc18db8a1faf0b8e95e710f12f5a81b7a8dcfd",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.87.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.86.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.85.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.84.apk",
@@ -67,12 +68,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفهم «تقدر ترن على …» و«أنا عايز ترن على …» ويعمل المكالمة، مش يقولك مش فاهم.",
+ "notes": "بقى ينفّذ الطلبين لما تقولهم في نفس واحد، حتى لو الجملة بتبدأ بـ«بعد ما» أو فيها «وكمان».",
  "patch": {
-  "fromCode": 118,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/118-119.bin",
-  "sha256": "a9190552e862cd6a24d582b4c9fc45649d5408a11327417e088d3e509763ded0",
-  "size": 625927,
-  "resultSha256": "bca20cf2c042755a611e3f5e4c9992b69f564101cce169c561f57d2fce7125c0"
+  "fromCode": 119,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/119-120.bin",
+  "sha256": "f247bec5d41cd6fe5d3f5ca143b93d089fac15c08963d609a5af6a20bed8127d",
+  "size": 625661,
+  "resultSha256": "bb5183033e96ad8e52810e8458cc18db8a1faf0b8e95e710f12f5a81b7a8dcfd"
  }
 }
