@@ -1,9 +1,10 @@
 {
- "versionCode": 153,
- "versionName": "6.21",
+ "versionCode": 154,
+ "versionName": "6.22",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "19f4dd32113af490329776fbe783c3f6c5bed7a14114d04392c727ef57e8e8ac",
+ "sha256": "dfca5b735f39c8be29630b1ae630c38130fdf3f0d8baa329ab48e5f66f6ab6f9",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.21.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.20.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.19.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.18.apk",
@@ -100,13 +101,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "الرسالة والمكالمة بقوا بيتأكدوا الأول: لو الاسم مش في جهات الاتصال بيسأل ومش بيبعت، ولو مفيش كلام في الرسالة بيفتح الشات بدل ما يبعت. الرقم نفسه بيتصل عادي.",
+ "notes": "السؤال عن التليفون بقى بيتجاوب قبل أي أمر: المنبه المضبوط، والواي فاي، والبلوتوث، والنت، والبطارية. «المنبه بتاع ٧ الصبح شغال» بقى سؤال مش منبه جديد، و«شغل المكالمة على السماعة» بقى «مش من شغلي».",
  "patch": {
-  "fromCode": 152,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/152-153.bin",
-  "sha256": "a507e631f51973ccb925ba3201ca9bfbcec57b0a1a7e89f664d3faa921c45495",
-  "size": 645529,
-  "resultSha256": "19f4dd32113af490329776fbe783c3f6c5bed7a14114d04392c727ef57e8e8ac"
+  "fromCode": 153,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/153-154.bin",
+  "sha256": "10239f38a398e321f7e7307a6874c1277209317b89baa07381b3bcd81dfec8be",
+  "size": 645531,
+  "resultSha256": "dfca5b735f39c8be29630b1ae630c38130fdf3f0d8baa329ab48e5f66f6ab6f9"
  },
  "apkSize": 15062462
 }
