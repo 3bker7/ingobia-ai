@@ -277,3 +277,26 @@ rather than by measurement on two channels.
 
 **Owner's words:** «المستفيد يتحدد من اسم اتقال صراحة قبل كده في نفس المحادثة أو نفس المهمة، على نفس القناة، وفي
 نافذة وقت قصيرة… ولو أي حالة من الأربعة بعتت، الصف مش خلص.»
+
+## 20. A plural of an app name is not the app, and a wider rule was measured and dropped
+
+**Decision:** a word that is an app name plus a grammatical ending («ة»، «ه»، «ات»، «ين»، «ون») is a different word.
+`KnownApps.endsOn` and `KnownApps.pluralEnding` carry the rule, `AppIndex.matches` asks it before it accepts a near
+name, and the mirror (`ShippedPath.openable`) refuses an open whose name is such a lookalike. Mangled names are
+untouched: «فيس» is still «فيسبوك» and «وتساب» is still «واتساب».
+
+**Why:** on the blind fifty, «افتح التلاجات» opened the fridge app and «افتح الحساب» opened the calculator. A program
+he did not name is a guess, and a guess about his phone that opens the wrong thing is worse than a question.
+
+**Measured:** full path **974 right / 145 asked / 4 wrong**, unchanged - the rule cost nothing. `AppWordTest` 6 of 6
+inside the suite.
+
+**Rejected and recorded:** the first version of the mirror's gate was «an open name that is not in the mirror's list is
+not an app». It dropped the full path to **907 right / 212 asked** (67 rows), because the mirror's list is not the
+phone's. It was replaced the same hour; the wide rule is not in the tree.
+
+**Still open:** «الحساب» and «الحاسبة» are not a name plus an ending - the letters are in a different order - so this
+rule does not refuse that pair, and refusing every name that is one letter longer would also refuse the mangled names
+the recogniser really produces. B01 stays OPEN in the mirror for that reason.
+
+**Owner's words:** «افتح الحساب» و«افتح التلاجات» هما آخر اتنين، وأخف حاجة فيهم إنه يفتح برنامج غلط.

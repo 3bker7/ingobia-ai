@@ -1,0 +1,35 @@
+import ai.ingobia.voice.KnownApps;
+
+/**
+ * A word that is an app name with a grammatical ending after it is a different word.
+ *
+ * Owner finding, 17 December: «افتح الحساب» opened the calculator and «افتح التلاجات» opened the fridge app. The
+ * fuzzy match that finds a mangled name also found a noun and its plural, and opening a program he did not name is a
+ * guess about his phone. `AppIndex.matches` asks this rule before it accepts a near name, and the mangled names stay:
+ * «فيس» is still «فيسبوك»، «وتساب» is still «واتساب».
+ *
+ * <p>Not closed here: «الحساب» and «الحاسبة» are not a name plus an ending - the letters are in a different order -
+ * so this rule does not refuse that pair, and refusing every name that is one letter longer would also refuse the
+ * mangled names the recogniser actually produces. That pair is still open.
+ */
+public final class AppWordTest {
+
+    static int pass = 0, fail = 0;
+
+    static void ok(String what, boolean cond) {
+        if (cond) { pass++; System.out.println("OK   " + what); }
+        else { fail++; System.out.println("FAIL " + what); }
+    }
+
+    public static void main(String[] a) throws Exception {
+        KnownApps.load("assets/apps.tsv");
+        ok("«التلاجات» is not «التلاجة»", KnownApps.pluralEnding("التلاجات", "التلاجة"));
+        ok("«الحسابات» is not «الحساب»", KnownApps.pluralEnding("الحسابات", "الحساب"));
+        ok("the app's own name is not a lookalike of itself", !KnownApps.lookalike("واتساب"));
+        ok("a mangled name is not a lookalike", !KnownApps.endsOn("الدسكورد", "الديسكورد"));
+        ok("a prefix of the name is not a lookalike", !KnownApps.pluralEnding("الواتساب", "واتساب"));
+        ok("a name with a letter added inside is not this rule's business", !KnownApps.pluralEnding("الحساب", "الحاسبة"));
+        System.out.println("AppWordTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}

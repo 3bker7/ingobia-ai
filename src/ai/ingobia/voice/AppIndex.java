@@ -97,6 +97,10 @@ public final class AppIndex {
         if (a.startsWith(b) && a.length() - b.length() <= 3) return true;   // «فيس» -> «فيسبوك»
         if (a.startsWith(b + " ")) return true;                             // «الآلة» -> «الآلة الحاسبة»
         if (b.length() < 4) return false;                      // one letter off a short name is another app
+        // «الحساب» is not «الحاسبة» and «التلاجات» is not «التلاجة»: a word that is the name with a grammatical
+        // ending after it is a different word, and opening it is a guess (17 December)
+        if (KnownApps.endsOn(a, b) || KnownApps.endsOn(b, a)
+                || KnownApps.pluralEnding(a, b) || KnownApps.pluralEnding(b, a)) return false;
         return ArabicText.near(a, b);
     }
 

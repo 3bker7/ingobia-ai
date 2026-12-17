@@ -135,6 +135,44 @@ public final class KnownApps {
         return word.endsWith("ات") && !name.endsWith("ات") && word.startsWith(name.substring(0, Math.max(2, name.length() - 1)));
     }
 
+    /**
+     * The word is the name plus a grammatical ending, or the name is the word plus one: «الحساب» و«الحاسبة»,
+     * «التلاجات» و«التلاجة». That is a noun about a class of things, not a mangled name, and opening it is a guess
+     * (17 December: «افتح الحساب» opened the calculator and «افتح التلاجات» opened the fridge app).
+     */
+    public static boolean lookalike(String said) {
+        if (names == null || canon == null) return false;
+        String w = key(said);
+        if (w.length() < 4) return false;
+        for (int i = 0; i < canon.size(); i++) {
+            String n = key(canon.get(i));
+            if (n.length() < 4 || n.equals(w)) continue;
+            if (endsOn(w, n) || endsOn(n, w) || pluralEnding(w, n) || pluralEnding(n, w)) return true;
+        }
+        return false;
+    }
+
+    /** The plural of the name: «التلاجات» is a class of things, and «التلاجة» is one of them. */
+    public static boolean pluralEnding(String word, String name) {
+        String w = key(word), n = key(name);
+        if (!w.endsWith("ات") || n.length() < 4) return false;
+        String stem = bare(w.substring(0, w.length() - 2));
+        String base = bare(n);
+        if (base.endsWith("ه") || base.endsWith("ة")) base = base.substring(0, base.length() - 1);
+        return base.length() >= 3 && base.equals(stem);
+    }
+
+    static String bare(String s) {
+        return s.startsWith("ال") && s.length() > 4 ? s.substring(2) : s;
+    }
+
+    /** One word is the other with a grammatical ending after it, and nothing else. */
+    public static boolean endsOn(String longer, String shorter) {
+        if (!longer.startsWith(shorter)) return false;
+        String rest = longer.substring(shorter.length());
+        return "ة".equals(rest) || "ه".equals(rest) || "ات".equals(rest) || "ين".equals(rest) || "ون".equals(rest);
+    }
+
     /** How many letters have to change for one word to become the other. */
     public static int dist(String a, String b) {
         int[] prev = new int[b.length() + 1];

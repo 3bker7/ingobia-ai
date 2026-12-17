@@ -178,11 +178,27 @@ public final class ShippedPath {
         return acts ? intent : "ASK";
     }
 
+    /**
+     * Whether the app can actually open this name: a switch of the phone, or a program the list knows, exactly, as
+     * a name, or one or two letters off. `Runner.open` looks the name up against the phone's own programs and says
+     * «مش لاقي تطبيق اسمه …» when nothing fits; the mirror counted every «افتح <كلمة>» as an action, which is how
+     * «افتح الحساب» and «افتح التلاجات» were reported as opening the calculator and the fridge app (17 December).
+     */
+    static boolean openable(String target) {
+        if (target == null || target.trim().length() == 0) return false;
+        if (Capability.handles(target)) return true;
+        if (KnownApps.exact(target) || KnownApps.names(target)) return true;
+        // narrow on purpose: only the word that is an app name with a grammatical ending after it («الحساب»
+        // against «الحاسبة»، «التلاجات» against «التلاجة») is refused. A wider rule - "not in the list, so not an
+        // app" - cost 67 held-out rows, because the mirror's list is not the phone's (17 December)
+        return !KnownApps.lookalike(target);
+    }
+
     static String parserIntent(Command c) {
         if (c.type == Command.CALL || c.type == Command.DIAL) return "CALL";
         if (c.type == Command.OPEN_APP) {
             if (Capability.handles(c.target)) return Capability.intent(c.target);
-            return "OPEN";
+            return openable(c.target) ? "OPEN" : "NOTHING";
         }
         if (c.type == Command.WA_STATUS) return "STATUS";
         if (c.type == Command.WA_MESSAGE) return "SEND";
@@ -250,6 +266,7 @@ public final class ShippedPath {
             if (!recipientOk(fromEntry)) return "ASK";
             if ((fromEntry.type == Command.CALL || fromEntry.type == Command.WA_MESSAGE) && described(said)) return "ASK";
             if (Capability.handles(fromEntry.target)) return Capability.intent(fromEntry.target);
+            if (fromEntry.type == Command.OPEN_APP && !openable(fromEntry.target)) return "NOTHING";
             return fromEntry.type == Command.SEARCH_IN ? "SEARCH" : "OPEN";
         }
         String frameIntent = Entry.intent(said);

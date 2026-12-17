@@ -234,6 +234,7 @@ run StateQTest 60
 run GoalTest 60
 run RecipientRuleTest 60
 run PronounContextTest 60
+run AppWordTest 60
 run StepProofTest 60
 run PageViewTest 60
 run StepPlanTest 60
