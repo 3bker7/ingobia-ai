@@ -56,10 +56,16 @@ if none is not None:
 if not why:
     print('FAIL the gate cannot say why it found no key, so a broken check would look like a missing one')
     sys.exit(1)
+inside = g.aapt('ingobia-ai.apk')
+if inside.get('versionCode') is None or not inside.get('versionName'):
+    print('FAIL the gate cannot read the version inside the APK in this repo (tool: %s)' % g.packaging_tool())
+    sys.exit(1)
 if not g.signing_candidates():
     print('FAIL the gate has no signing tool to try at all')
     sys.exit(1)
-print('gate: the signing key is read from the APK itself with %s (%s...), and a file that is not an APK yields no key' % (tool, digest[:16]))
+print('gate: the signing key is read from the APK itself with %s (%s...), a file that is not an APK yields no key,'
+      ' and the version inside the APK reads %s (%s) with %s'
+      % (tool, digest[:16], inside['versionName'], inside['versionCode'], g.packaging_tool()))
 PYGATE
 
 rm -rf out-test

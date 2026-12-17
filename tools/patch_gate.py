@@ -52,6 +52,29 @@ def sha(path):
     return h.hexdigest()
 
 
+def packaging_tool():
+    """The tool that reads versionCode and versionName out of an APK, or None.
+
+    Same defect as the signing key: the gate asked for `aapt` and this machine only has `aapt2`, so step 4
+    printed a skip on every run and the numbers inside the published APK were never read. aapt2 dumps badging
+    just as well, so it is asked for by name and found in the SDK.
+    """
+    env = os.environ.get('AAPT')
+    if env and os.path.exists(env):
+        return env
+    for cand in (shutil.which('aapt'), shutil.which('aapt2')):
+        if cand:
+            return cand
+    sdk = os.path.join(os.path.expanduser('~'), 'android-sdk', 'build-tools')
+    if os.path.isdir(sdk):
+        for d in sorted(os.listdir(sdk), reverse=True):
+            for name in ('aapt2', 'aapt'):
+                p = os.path.join(sdk, d, name)
+                if os.path.exists(p):
+                    return p
+    return None
+
+
 SIGNING_TOOL_NAMES = ('apksigner',)
 
 
@@ -102,7 +125,9 @@ def cert_of(apk):
 def aapt(apk):
     """versionCode, versionName and the signing certificate, read from the file itself."""
     out = {}
-    aapt = os.environ.get('AAPT', 'aapt')
+    aapt = packaging_tool()
+    if not aapt:
+        return out
     try:
         badging = subprocess.run([aapt, 'dump', 'badging', apk], capture_output=True, text=True, timeout=60).stdout
         m = re.search(r"versionCode='(\d+)'", badging)
@@ -181,7 +206,12 @@ def main():
             else:
                 print('ok   the published APK itself says %s (%s)' % (name, code))
         else:
-            print('skip aapt not available: the numbers inside the APK were not read')
+            if packaging_tool():
+                print('FAIL a packaging tool is on this machine (%s) but the numbers inside the published APK '
+                      'could not be read' % packaging_tool())
+                ok = False
+            else:
+                print('skip no packaging tool on this machine: the numbers inside the APK were not read')
 
         # 5. signed by the same key as the version before it, or it is not an update
         if 'cert' in info:
