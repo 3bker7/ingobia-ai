@@ -2162,6 +2162,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     }
                     c.target = who.name;
                     if (who.body.length() > 0) c.text = who.body;
+                } else if (!NameBook.isNumber(c.target)) {
+                    // the name is nobody in his contacts: «ابعت للبنك» is not a message to send. Sending to the
+                    // parser's first word is how a message goes to the wrong person, so it asks instead
+                    // (owner's rule, 17 December: the recipient must be a name that exists).
+                    Trail.add(this, "المرسل إليه: «" + c.target + "» مش في جهات الاتصال");
+                    SafeLog.add("RECIPIENT", "NOTFOUND");
+                    String line = "مش لاقي «" + c.target + "» في جهات الاتصال — قولي الاسم زي ما هو متسجل";
+                    setNote(line);
+                    Notice.result(line);
+                    Speak.say(this, line);
+                    busy = false;
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                    return;
                 }
             } catch (Throwable t) {
                 // the name could not be checked against his contacts at all. Carrying on with the parser's

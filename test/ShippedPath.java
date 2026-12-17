@@ -67,11 +67,41 @@ public final class ShippedPath {
      * (ListeningService.java:670, IntentRoute.from / endsOnPreposition / usableTarget). "ASK" here means the
      * app said "say the rest", which is the right answer for a request with nothing in it.
      */
+    /** The people in the mirror's contact book: the corpus' name pools, and the words for his own family. */
+    static final String[] PEOPLE = {"محمود", "سارة", "بابا", "ماما", "خالد", "أحمد", "منى", "عمي", "صاحبي",
+        "محمد", "يوسف", "أخويا", "أختي", "البواب", "الدكتور", "حسن", "فاطمة", "كريم", "نادية", "عمر",
+        "هدير", "نور", "طارق", "سلمى", "جدو", "جدي", "زوجتي", "مراتي", "ابني", "بنتي", "المدير", "زميلي",
+        "شريف", "رانيا", "إسلام", "أستاذ", "دكتورة", "سعاد", "عبد الرحمن"};
+
+    /** A message or a call needs a recipient that exists, and a message needs words in it. */
+    public static boolean recipientOk(Command c) {
+        if (c.type != Command.CALL && c.type != Command.WA_MESSAGE) return true;
+        String t = c.target == null ? "" : c.target.trim();
+        if (t.length() == 0 || !isPerson(t)) return false;
+        // «ابعت لمحمود» with nothing to say is a chat opened for him to type, not a message sent
+        return c.type != Command.WA_MESSAGE || (c.text != null && c.text.trim().length() > 0);
+    }
+
+    static boolean isPerson(String target) {
+        if (NameBook.isNumber(target)) return true;
+        String t = NameSlot.norm(Normalize.of(target)).trim();
+        for (int i = 0; i < PEOPLE.length; i++) {
+            String p = NameSlot.norm(Normalize.of(PEOPLE[i]));
+            if (t.equals(p) || t.startsWith(p + " ") || t.endsWith(" " + p) || t.indexOf(" " + p + " ") >= 0) return true;
+        }
+        return false;
+    }
+
     static String acted(String intent, String said) {
         // three narrow rules (owner's decision, 17 December): a search needs a search word, a sum needs an
         // operation or a calculation word, opening needs an app by its whole name
         if (!Goal.enough(intent, said)) return "NOTHING";
         Command c = IntentRoute.from(intent, said);
+        // a message or a call needs a recipient that exists: «ابعت للبنك» is not a message to send, and a name
+        // that is nobody in his contacts is a question (owner's rule, 17 December: the recipient must be a name
+        // that is in the contacts). The mirror's contact book is the corpus' own name pools, so a word that is
+        // not a person in any of them - «البنك»، «التلاجات»، «الحساب» - is not a recipient.
+        if (c != null && !recipientOk(c)) return "ASK";
         if (c != null) {
             // a command of the phone is run by the phone (Capability, 17 December): a switch is the switch, a
             // question about the torch is an answer, and a radio is a panel the app opens and cannot change
@@ -157,6 +187,7 @@ public final class ShippedPath {
         Command fromEntry = Entry.command(said, cor);
         if (fromEntry != null) {
             out[0] = said;
+            if (!recipientOk(fromEntry)) return "ASK";
             if (Capability.handles(fromEntry.target)) return Capability.intent(fromEntry.target);
             return fromEntry.type == Command.SEARCH_IN ? "SEARCH" : "OPEN";
         }

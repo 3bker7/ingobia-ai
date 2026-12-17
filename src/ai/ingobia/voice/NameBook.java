@@ -34,6 +34,13 @@ public final class NameBook {
     }
 
     /** A copy, so a caller cannot change the record by accident. */
+    /** A recipient that is a phone number needs no contact: the digits are the address. */
+    public static boolean isNumber(String name) {
+        if (name == null) return false;
+        String d = Numbers.digits(name).replaceAll("[^0-9]", "");
+        return d.length() >= 7;
+    }
+
     public static List<String> all() {
         synchronized (SEEN) { return new ArrayList<String>(SEEN); }
     }

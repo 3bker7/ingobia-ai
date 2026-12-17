@@ -220,6 +220,7 @@ run SpokenCalcTest 60
 run StateFamilyTest 60
 run StateQTest 60
 run GoalTest 60
+run RecipientRuleTest 60
 run StepProofTest 60
 run PageViewTest 60
 run StepPlanTest 60
