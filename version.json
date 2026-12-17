@@ -1,8 +1,8 @@
 {
- "versionCode": 149,
- "versionName": "6.17",
+ "versionCode": 150,
+ "versionName": "6.18",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "0224384c492463f9810d572e4503973e9cbf996869db9d6971d68048b5685295",
+ "sha256": "c3d39ba305e40c63beb67c3101f4bc76b2312df19df3a823df294ac02723a1aa",
  "previous": [
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.16.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.15.apk",
@@ -97,12 +97,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«اتنين وعشرين» بقى رقم واحد (٢٢) مش طلبين، فالحساب بالأرقام بالكلام بقى ينفّذ كامل.",
+ "notes": "الساعة والمدة بقوا بيفهموا الأرقام بالكلام («نبهني الساعة سبعة»، «خمسة عشر دقيقة»)، و«حط المنبه» بقى منبه، والميعاد اللي فيه فعل ويوم بيتحفظ.",
  "patch": {
   "fromCode": 148,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/148-149.bin",
-  "sha256": "91cdb7932a46b20adc8e1b22fee6e78f2f0340ad8a2a429167e5c35868745ae7",
-  "size": 642667,
-  "resultSha256": "0224384c492463f9810d572e4503973e9cbf996869db9d6971d68048b5685295"
+  "url": "https://3bker7.github.io/ingobia-ai/patches/148-150.bin",
+  "sha256": "4a77725986729a3962ad9e0ae9fc235c0ea356c0d3c792ab5fdf9955c8cf85a3",
+  "size": 643839,
+  "resultSha256": "c3d39ba305e40c63beb67c3101f4bc76b2312df19df3a823df294ac02723a1aa"
  }
 }
