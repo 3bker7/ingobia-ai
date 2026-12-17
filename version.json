@@ -1,9 +1,10 @@
 {
- "versionCode": 154,
- "versionName": "6.22",
+ "versionCode": 155,
+ "versionName": "6.23",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "dfca5b735f39c8be29630b1ae630c38130fdf3f0d8baa329ab48e5f66f6ab6f9",
+ "sha256": "29ca0a63a8ebbbdb9899e47c106c9dad18fef0aa880727c46ac264afa8f029ee",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.22.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.21.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.20.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.19.apk",
@@ -101,13 +102,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "السؤال عن التليفون بقى بيتجاوب قبل أي أمر: المنبه المضبوط، والواي فاي، والبلوتوث، والنت، والبطارية. «المنبه بتاع ٧ الصبح شغال» بقى سؤال مش منبه جديد، و«شغل المكالمة على السماعة» بقى «مش من شغلي».",
+ "notes": "الرسالة والمكالمة بقوا بيسألوا لو الاسم وراه وصف («سارة الجديدة») أو الاسم موجود مرتين، بدل ما يبعتوا لحد غلط. والضمير («قولهم») بيتقري شخص اتسمى قبل كده.",
  "patch": {
-  "fromCode": 153,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/153-154.bin",
-  "sha256": "10239f38a398e321f7e7307a6874c1277209317b89baa07381b3bcd81dfec8be",
-  "size": 645531,
-  "resultSha256": "dfca5b735f39c8be29630b1ae630c38130fdf3f0d8baa329ab48e5f66f6ab6f9"
+  "fromCode": 154,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/154-155.bin",
+  "sha256": "a6b7fc3b01743401393d599a4903d5874edf631408c9e8ddca93657cbf2e257a",
+  "size": 25875,
+  "resultSha256": "29ca0a63a8ebbbdb9899e47c106c9dad18fef0aa880727c46ac264afa8f029ee"
  },
  "apkSize": 15062462
 }
