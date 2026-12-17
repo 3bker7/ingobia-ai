@@ -1,9 +1,10 @@
 {
- "versionCode": 132,
- "versionName": "6.00",
+ "versionCode": 133,
+ "versionName": "6.01",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "21eec46b80ff4f8836cef3f0c104607228ef3a8aa34264cec757ac7d6eb8b1ae",
+ "sha256": "d7118822b43bf214281e5fe507ab8f41e7c380d9a34f47700ccfaff48c8164d2",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.00.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.99.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.98.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.97.apk",
@@ -80,12 +81,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفهم الكلمة لو حرف واحد فيها اتكسر: «النبه» بدل «المنبه»، «ضيف ماحظة» بدل «ملاحظة»، «الوت واطي» بدل «الصوت واطي».",
+ "notes": "بقى يعرف عشرة برامج كان مش عارفها: «البريد»، «بحث جوجل»، «فيس لايت»، «ماسنجر لايت»، «متصفح كروم»، «موسيقى يوتيوب»، «واتساب اعمال»، «يوتيوب جوجل»، «البنك التجاري الدولي».",
  "patch": {
-  "fromCode": 131,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/131-132.bin",
-  "sha256": "e4c5ba5197d10b0b9adf5ff6f6ed19cb9558b7f4ad476885cd5dc2cf4af933dd",
-  "size": 633911,
-  "resultSha256": "21eec46b80ff4f8836cef3f0c104607228ef3a8aa34264cec757ac7d6eb8b1ae"
+  "fromCode": 132,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/132-133.bin",
+  "sha256": "d0f7d3249e3667353719acfb2792bb1e622205d791816d4c05401bbb69320da5",
+  "size": 47990,
+  "resultSha256": "d7118822b43bf214281e5fe507ab8f41e7c380d9a34f47700ccfaff48c8164d2"
  }
 }
