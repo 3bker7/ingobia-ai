@@ -26,6 +26,10 @@ public final class Signal {
         // «في» is both the multiplication word and the word for «in», so it only counts in a sentence that is
         // arithmetic. «فاتورة الكهربا 300 في شهر 12» was being calculated instead of recorded: a bill of 300
         // for December came back as a multiplication. A money sentence is never a sum.
+        // a sentence the calculator itself can work out is a calculation, whatever words the numbers are in: this
+        // covers the spoken hundreds («ستميه»، «خمسينه») that the word list above does not carry. Two numbers at
+        // least, so «الصوت على ٥ من ١٥» - a volume statement - is not read as a division
+        if (numbers(t) >= 2 && !moneyish(t) && Calc.value(said) != null) return "CALC";
         if (numbers(t) >= 2 && !moneyish(t)
                 && has(t, "احسب", "احسبلي", "حسبة", "حسبه", "حساب", "كام", "كم", "زايد", "ناقص", "في", "ضرب",
                         "قسمة", "مجموع", "اضرب", "اقسم", "اطرح", "اجمع")) return "CALC";

@@ -1101,8 +1101,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 // the two answers that are not failures: ASK is "I did not hear that, say it again", CANNOT
                 // is "I know this command and this phone cannot do it". Neither may fall through to a guess,
                 // and neither is refused as if he had said nothing at all.
+                // the words themselves can outrank a model that only said «I am not sure»: «حساب اتنين وعشرين في
+                // ثلاثه» is a sum the calculator can work out, and the model's ASK was closing the turn before the
+                // signal was read (Muse's forty lines, 17 December). A CANNOT is not outranked: that is the model
+                // saying it knows the command and the phone cannot do it.
+                boolean wordsAreSure = Signal.sure(Signal.intent(heardText));
                 if (trainedOn() && tg != null && !hot() && tg.score >= Understanding.ASK_FLOOR
-                        && ("ASK".equals(tg.intent) || "CANNOT".equals(tg.intent))) {
+                        && ("CANNOT".equals(tg.intent) || ("ASK".equals(tg.intent) && !wordsAreSure))) {
                     boolean cannot = "CANNOT".equals(tg.intent);
                     String line = cannot ? Understanding.CANNOT : Understanding.ASK;
                     Trail.add(this, "الموديل: " + (cannot ? "أعرفها ومش بعرف أعملها" : "مش متأكد — هسأله تاني")

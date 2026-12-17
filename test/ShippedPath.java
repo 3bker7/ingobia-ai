@@ -197,6 +197,10 @@ public final class ShippedPath {
         Understanding.Guess tg = tr.guess(target);
         // the two answers that are not failures, handled before any other reading (ListeningService.java:549):
         // "say it again" and "I know it and this phone cannot do it". Neither may fall through to a guess.
+        // the words themselves outrank a model that only said «I am not sure» (ListeningService.java:1104): a
+        // sentence the calculator can work out is not a sentence he has to repeat
+        if (tg != null && tg.score >= Understanding.ASK_FLOOR && "ASK".equals(tg.intent)
+                && Signal.sure(Signal.intent(heard))) return acted(Signal.intent(heard), heard);
         if (tg != null && tg.score >= Understanding.ASK_FLOOR
                 && ("ASK".equals(tg.intent) || "CANNOT".equals(tg.intent))) return "NOTHING";
         boolean decides = tg != null && tg.score >= Understanding.THRESHOLD
@@ -213,6 +217,12 @@ public final class ShippedPath {
                 return g.intent == null || g.intent.length() == 0 ? "NOTHING" : acted(g.intent, heard);
             }
         }
+        // the second opinion from the words themselves, in the app's own order (ListeningService.java:1350): the
+        // model knew but was not sure enough to say («احسبلي عشرين في تلاتة» is a sum at 0.30). This mirror did not
+        // read it, so six calculation rows that the app answers were counted as refused (17 December, Muse's forty
+        // lines: the largest cluster that "asked instead of acting" was this gap in the measure, not in the app).
+        String sig = Signal.intent(heard);
+        if (Signal.sure(sig)) return acted(sig, heard);
         return "NOTHING";
     }
 

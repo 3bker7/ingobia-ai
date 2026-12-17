@@ -109,8 +109,81 @@ public final class Calc {
     }
 
     /** Arabic-Indic digits to Latin, then the spoken operators to symbols, then drop the filler words. */
+    /** The numbers he says as words, the way a shop writes them. */
+    private static final String[][] SPOKEN = {
+            {"واحد", "1"}, {"اتنين", "2"}, {"اثنين", "2"}, {"تلاته", "3"}, {"تلاتة", "3"}, {"ثلاثة", "3"},
+            {"اربعه", "4"}, {"أربعة", "4"}, {"اربع", "4"}, {"خمسه", "5"}, {"خمسة", "5"}, {"سته", "6"}, {"ستة", "6"},
+            {"سبعه", "7"}, {"سبعة", "7"}, {"تمانيه", "8"}, {"تمانية", "8"}, {"تسعه", "9"}, {"تسعة", "9"},
+            {"عشره", "10"}, {"عشرة", "10"},
+            {"حداشر", "11"}, {"اتناشر", "12"}, {"تلتاشر", "13"}, {"اربعتاشر", "14"}, {"خمستاشر", "15"},
+            {"ستاشر", "16"}, {"سبعتاشر", "17"}, {"تمنتاشر", "18"}, {"تسعتاشر", "19"},
+            {"عشرين", "20"}, {"تلاتين", "30"}, {"اربعين", "40"}, {"خمسين", "50"}, {"خمسينه", "50"}, {"ستين", "60"},
+            {"سبعين", "70"}, {"تمانين", "80"}, {"تسعين", "90"},
+            {"ميه", "100"}, {"مية", "100"}, {"مائة", "100"}, {"ميتين", "200"}, {"متين", "200"},
+            {"تلتميه", "300"}, {"ربعميه", "400"}, {"خمسميه", "500"}, {"ستميه", "600"}, {"سبعميه", "700"},
+            {"تمنميه", "800"}, {"تسعميه", "900"}, {"الف", "1000"}, {"ألف", "1000"}
+    };
+
+    private static final java.util.Map<String, Long> SPOKEN_MAP = buildSpoken();
+
+    private static java.util.Map<String, Long> buildSpoken() {
+        java.util.Map<String, Long> m = new java.util.HashMap<String, Long>();
+        for (int i = 0; i < SPOKEN.length; i++) {
+            m.put(NameSlot.norm(Normalize.of(SPOKEN[i][0])), Long.valueOf(SPOKEN[i][1]));
+        }
+        return m;
+    }
+
+    /**
+     * The numbers he says in words, as digits, before anything else reads the sentence.
+     *
+     * <p>«ميه وستين على أربعة» was not a sum at all: the calculator only knew digits, so every spoken number made
+     * the sentence unreadable and it asked (Muse's forty lines, 17 December: eight calculation rows, the largest
+     * single cluster that asked instead of acting). The parts of a spoken number are added the way he says them -
+     * «مية وستين» is 160 and «خمسه وأربعين» is 45 - and only a run of number words joined by «و» is joined; every
+     * other «و» stays the addition it was.
+     */
+    static String spoken(String s) {
+        if (s == null || s.length() == 0) return s;
+        String[] t = s.split(" ");
+        StringBuilder out = new StringBuilder();
+        int i = 0;
+        while (i < t.length) {
+            Long v = SPOKEN_MAP.get(t[i]);
+            if (v == null) {
+                if (out.length() > 0) out.append(' ');
+                out.append(t[i]);
+                i++;
+                continue;
+            }
+            long total = v.longValue();
+            int j = i + 1;
+            // «مية وستين»: the «و» joins two parts of one number. The recogniser writes it both ways - a word of
+            // its own («مية و ستين») and glued to the next one («مية وستين» is «وستين») - so both are read, and
+            // only while what follows is a number too. «واحد» is a number by itself, so it is never split.
+            while (j < t.length) {
+                if ("و".equals(t[j]) && j + 1 < t.length && SPOKEN_MAP.get(t[j + 1]) != null) {
+                    total += SPOKEN_MAP.get(t[j + 1]).longValue();
+                    j += 2;
+                    continue;
+                }
+                Long glued = null;
+                if (t[j].length() > 1 && t[j].charAt(0) == 'و' && SPOKEN_MAP.get(t[j]) == null) {
+                    glued = SPOKEN_MAP.get(t[j].substring(1));
+                }
+                if (glued == null) break;
+                total += glued.longValue();
+                j += 1;
+            }
+            if (out.length() > 0) out.append(' ');
+            out.append(total);
+            i = j;
+        }
+        return out.toString();
+    }
+
     public static String words(String said) {
-        String s = NameSlot.norm(said);
+        String s = spoken(NameSlot.norm(said));
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < s.length(); i++) {
             char ch = s.charAt(i);
@@ -139,10 +212,14 @@ public final class Calc {
                 {" جذر ", " sqrt "}, {" الجذر التربيعي ", " sqrt "}
         };
         for (int i = 0; i < ops.length; i++) s = s.replace(ops[i][0], ops[i][1]);
+        // «اطرح ٤٥ من ١٠٠»: «من» is the subtraction when the verb he opened with is a subtraction, and «من» on its
+        // own stays what it is in «٥٠ بالمية من ٦٠٠» - the percentage took it first, above
+        if (s.startsWith(" اطرح ") || s.startsWith(" ناقص ") || s.startsWith(" طرح ")) s = s.replace(" من ", " - ");
         // the verb he opens with is not part of the sum, and neither is the softening around it: «اضرب ١٢ في ١٢» and
         // «عايز أعرف ١٥ في المية من ٤٠٠» were refused while the arithmetic was sitting in them (16 December)
         String[] drop = {" احسب ", " كام ", " يساوي ", " كم ", " الناتج ", " = ", " باين ", " ايه ",
                 " اضرب ", " اقسم ", " اطرح ", " اجمع ", " احسبلي ", " احسبلى ", " قولي ", " قوللي ",
+                " حسبة ", " حسبه ", " حساب ",
                 " عايز اعرف ", " عايز أعرف ", " تقريبا ", " تقريبًا ", " من فضلك ", " لو سمحت ",
                 " لو ", " يبقي ", " يبقى ", " يعني "};
         for (int i = 0; i < drop.length; i++) s = s.replace(drop[i], " ");

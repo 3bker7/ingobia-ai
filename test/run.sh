@@ -131,6 +131,7 @@ run VolumeTest 60
 run SearchInTest 60
 run BareNameTest 60
 run StagesTest 60
+run SpokenCalcTest 60
 run StepProofTest 60
 run PageViewTest 60
 run StepPlanTest 60
