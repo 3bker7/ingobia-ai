@@ -1,9 +1,10 @@
 {
- "versionCode": 118,
- "versionName": "5.86",
+ "versionCode": 119,
+ "versionName": "5.87",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "9a3496f339187c8df2f51885f7706a24981f766fc91989a61e53704ccd16187d",
+ "sha256": "bca20cf2c042755a611e3f5e4c9992b69f564101cce169c561f57d2fce7125c0",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.86.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.85.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.84.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.83.apk",
@@ -66,12 +67,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفهم «الستوري بتاعت التليجرام» و«المحادثات بتاعت واتساب» — يعني يفتحلك الجزء ده جوه البرنامج اللي بتقوله.",
+ "notes": "بقى يفهم «تقدر ترن على …» و«أنا عايز ترن على …» ويعمل المكالمة، مش يقولك مش فاهم.",
  "patch": {
-  "fromCode": 117,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/117-118.bin",
-  "sha256": "a7b1eb2d966d4f8c6ba1466da20154c626c28116c8e622987faf84bd89b45abc",
-  "size": 627262,
-  "resultSha256": "9a3496f339187c8df2f51885f7706a24981f766fc91989a61e53704ccd16187d"
+  "fromCode": 118,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/118-119.bin",
+  "sha256": "a9190552e862cd6a24d582b4c9fc45649d5408a11327417e088d3e509763ded0",
+  "size": 625927,
+  "resultSha256": "bca20cf2c042755a611e3f5e4c9992b69f564101cce169c561f57d2fce7125c0"
  }
 }
