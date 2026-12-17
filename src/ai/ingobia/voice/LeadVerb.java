@@ -18,10 +18,33 @@ public final class LeadVerb {
     /** The verb, in the words he uses, and what the sentence is when it leads with it. */
     static final String[][] TABLE = {
             {"اكتب", "NOTE"}, {"سجل", "NOTE"}, {"دون", "NOTE"}, {"دوّن", "NOTE"}, {"خلي", "NOTE"},
-            {"ذكرني", "REMIND"}, {"فكرني", "REMIND"}, {"نبهني", "REMIND"},
+            // «نبهني» is deliberately not here: «نبهني الساعة ٤ الفجر» is an alarm in his words, not a reminder
+            {"ذكرني", "REMIND"},
             {"كلم", "CALL"}, {"رن", "CALL"}, {"اتصل", "CALL"},
             {"افتح", "OPEN"}, {"شغل", "OPEN"}
     };
+
+    /**
+     * The lead verbs that can only be one thing: «ذكرني» is a reminder whoever else is mentioned after it, and
+     * «عداد» with a time is a timer. A sentence that leads with one of these is that, whatever the rest says
+     * (measured 17 December: «ذكرني اني أكلم صاحب الشغل» was answered as a call).
+     */
+    static final String[][] ONLY = {
+            // «نبهني» is deliberately not here: «نبهني الساعة ٤ الفجر» is an alarm in his words, not a reminder
+            {"ذكرني", "REMIND"}
+    };
+
+    /** The intent an unambiguous lead word names, or "" when the first word is not one of them. */
+    public static String only(String said) {
+        if (said == null) return "";
+        String t = said.trim();
+        if (t.length() == 0) return "";
+        String first = NameSlot.norm(Normalize.of(t.split("\\s+")[0])).trim();
+        for (int i = 0; i < ONLY.length; i++) {
+            if (NameSlot.norm(Normalize.of(ONLY[i][0])).trim().equals(first)) return ONLY[i][1];
+        }
+        return "";
+    }
 
     /** The intent the first verb names, or "" when it names none. */
     public static String of(String said) {

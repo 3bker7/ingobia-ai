@@ -118,6 +118,10 @@ public final class IntentModel {
             // a note said three ways he actually uses
             {"NOTE", "اكتب في الملاحظات أدفع الكهربا|خلي بالك من أروح الشغل|سجل عندك أكلم المدير"},
             {"REMIND", "محتاج تفكرني بكرة|محتاج تذكير بالقسط|محتاج تفكرني بالحلاق"},
+            // «محتاج أعرف ١٢ على ١٢» is arithmetic, and «عايز عداد ٥ دقايق» is a timer: both were answered as a
+            // search because «أعرف» and «عايز» carried the sentence (measured 17 December)
+            {"CALC", "محتاج أعرف ١٢ على ١٢|محتاج أعرف ٧ في ٨|محتاج أعرف ٩ ناقص ٤"},
+            {"TIMER", "عايز عداد ٥ دقايق|عايز عداد دقيقتين|عايز عداد ١٠ دقايق"},
             // The engine sometimes hands back the verb in English, in the middle of an Arabic sentence:
             // it did exactly that on this phone, five and a half seconds of speech turned into mixed
             // language nonsense. The verb is the one word that must survive being in the wrong language.
@@ -388,6 +392,10 @@ public final class IntentModel {
 
     /** The same, with the speech repair switched off, so its effect can be measured rather than assumed. */
     public Guess classify(String phrase, long now, boolean repair) {
+        // a lead word that can only be one thing decides on its own: «ذكرني …» is a reminder even when it names
+        // someone to call, and no scoring should turn it into a call
+        String only = LeadVerb.only(phrase);
+        if (only.length() > 0) return new Guess(only, 1.0, 0);
         Guess g = classifyCore(phrase, now, repair);
         // the words he adds after the request («وقولي لما يرد»، «من التليفون ده»، «من فضلك») are taken off and the
         // sentence read again - but only when the sentence as heard led nowhere, the same retry the app already
