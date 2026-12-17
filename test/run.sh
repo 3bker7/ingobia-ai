@@ -125,6 +125,7 @@ run ElderDoorTest 60
 run ReleaseTest 60
 run SectionsTest 60
 run GatesTest 60
+run MapPlanTest 60
 run StepProofTest 60
 run PageViewTest 60
 run StepPlanTest 60

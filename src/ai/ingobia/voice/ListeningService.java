@@ -906,11 +906,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         caps.add(new MapBuild.Captured(n.text, n.id, n.editable ? "EDIT" : "CLICK", n.password, n.desc));
                         if (n.clickable && (n.text.trim().equals(want) || n.desc.trim().equals(want))) onScreen = true;
                     }
-                    if (onScreen) {
-                        // the screen answered: the names on it are kept, and the walk is not invented
-                        AppMap.Screen learned = Capture.shot(sc.pkg, "", caps);
-                        if (learned != null) Maps.save(this, learned);
-                        SafeLog.add("SOURCE", "SCREEN");
+                    // every screen read teaches the map, not only the one that happens to hold the word he asked
+                    // for: the map is the way in for the next time, and a screen he showed the app once is the
+                    // cheapest lesson there is (owner review, 17 December). An empty capture still teaches nothing.
+                    AppMap.Screen learned = Capture.shot(sc.pkg, "", caps);
+                    if (learned != null) {
+                        Maps.save(this, learned);
+                        SafeLog.add("SOURCE", onScreen ? "SCREEN" : "SCREEN_SAVED");
                     }
                 }
             } catch (Throwable ignored) { }
