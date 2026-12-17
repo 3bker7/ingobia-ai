@@ -1,9 +1,10 @@
 {
- "versionCode": 135,
- "versionName": "6.03",
+ "versionCode": 136,
+ "versionName": "6.04",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "f4deeea8ce37521d2308fbf097515de5ddb1e13c89a109d5ee82565a678cb536",
+ "sha256": "51d34e5ddb8ed583f4766bb3e93e367c9ef9fd4ac4e3dd442a98e7b384585f35",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.03.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.02.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.01.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.00.apk",
@@ -83,12 +84,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفهم الكلمة لو حرفين فيها اتبدلوا مع بعض: «المنهب» بدل «المنبه»، «الوصت» بدل «الصوت»، «مالحظة» بدل «ملاحظة».",
+ "notes": "بقى يفهم «النبه» و«المشنبه» و«المنهب» على إنها «المنبه»، و«شغلزليها» على إنها «افتحها».",
  "patch": {
-  "fromCode": 134,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/134-135.bin",
-  "sha256": "b52196b7d3d1d0e155bd8229c7b90a569d52349806833db2ca53a3478c3ddad9",
-  "size": 632278,
-  "resultSha256": "f4deeea8ce37521d2308fbf097515de5ddb1e13c89a109d5ee82565a678cb536"
+  "fromCode": 135,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/135-136.bin",
+  "sha256": "116435ddfafc5f9e11c3f4936204decc08465e2e784e2c94fbfbbb0a2d7beef3",
+  "size": 631427,
+  "resultSha256": "51d34e5ddb8ed583f4766bb3e93e367c9ef9fd4ac4e3dd442a98e7b384585f35"
  }
 }
