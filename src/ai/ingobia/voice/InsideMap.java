@@ -24,6 +24,43 @@ public final class InsideMap {
     private InsideMap() { }
 
     /**
+     * The second step: the person himself, on the screen the section leads to.
+     *
+     * <p>Ahmed asked for «افتح ستوري عمر على الانستجرام» by name. The map knows the way in; this is the name to
+     * look for once he is in. The label has to be the name, whole word - «عمر» is not «عمرو» and not «عمران» - and
+     * when two nodes carry it the answer is a question, not a tap.
+     */
+    public static Step person(AppMap map, String pkg, String section, String name, Sections sections) {
+        if (map == null || pkg == null || name == null || name.trim().length() == 0) return new Step("", "", "");
+        String want = NameSlot.norm(Normalize.of(name)).trim();
+        if (want.length() < 2) return new Step("", "", "");
+        Step found = null;
+        for (int s = 0; s < map.screens.size(); s++) {
+            AppMap.Screen sc = map.screens.get(s);
+            if (sc == null || sc.pkg == null || !sc.pkg.equals(pkg)) continue;
+            for (int n = 0; n < sc.nodes.size(); n++) {
+                AppMap.Node node = sc.nodes.get(n);
+                if (node == null || node.label == null) continue;
+                if (!want.equals(NameSlot.norm(Normalize.of(node.label)).trim())) continue;
+                Step hit = new Step(pkg, sc.signature, node.label);
+                if (found != null && !found.node.equals(hit.node)) return new Step("", "", "");   // two of them
+                found = hit;
+            }
+        }
+        return found == null ? new Step("", "", "") : found;
+    }
+
+    /** Both steps when the map knows both, so the path can be said with the buttons he will see. */
+    public static String plan(AppMap map, String pkg, String section, String person, Sections sections) {
+        Step in = entry(map, pkg, section, sections);
+        if (!in.known()) return "";
+        if (person == null || person.trim().length() == 0) return "أدخل «" + in.node + "»";
+        Step who = person(map, pkg, section, person, sections);
+        if (!who.known()) return "أدخل «" + in.node + "»، وبعدين أدور على «" + person + "» بنفسي";
+        return "أدخل «" + in.node + "»، وبعدين أدوس على «" + who.node + "»";
+    }
+
+    /**
      * The button for a section in an app, from the map and the shipped section table: a node whose own label is one
      * of the section's words. The app's own name and other sections are not buttons for this one.
      */

@@ -918,7 +918,25 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             // and then says it cannot is a promise the app does not keep (Ahmed, 16 December). The line below still
             // tells him the truth about where the answer came from.
 
-            String said2 = path + " — " + Sources.line(onScreen, false, online, false);
+            // the way in, from the map the phone learned: the buttons he will actually see, named. When the map
+            // knows the way, the path says it; when it does not, the line below still tells him where the answer
+            // came from (owner review, 17 December: the map is what makes «افتح ستوري عمر» work)
+            String planned = "";
+            try {
+                AppMap learned = new AppMap();
+                java.util.List<AppMap.Screen> screens = Maps.screens(this);
+                for (int i = 0; i < screens.size(); i++) learned.add(screens.get(i));
+                String pkg = AppTable.pkgFor(inside.app);
+                if (pkg.length() > 0) {
+                    planned = InsideMap.plan(learned, pkg, inside.section, inside.person, Sections.shipped());
+                }
+            } catch (Throwable ignored) { }
+            if (planned.length() > 0) {
+                SafeLog.add("MAP", planned);
+                Trail.add(this, "الطريق من الخريطة: " + planned);
+            }
+            String said2 = path + (planned.length() > 0 ? " · الطريق اللي أعرفه: " + planned : "")
+                    + " — " + Sources.line(onScreen, false, online, false);
             if (!onScreen && online && Route.lookupAllowed(lookupOn())) {
                 // the network is the last thing tried, on a thread of its own so the app never waits on it, and
                 // only an answer that names the app, names the place and says what to press is used (Find)
