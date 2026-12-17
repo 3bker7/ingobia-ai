@@ -1,9 +1,10 @@
 {
- "versionCode": 148,
- "versionName": "6.16",
+ "versionCode": 149,
+ "versionName": "6.17",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "1380da368922df45ba977a6f770dd313756af93dd7983dcfc26422d102a8717a",
+ "sha256": "0224384c492463f9810d572e4503973e9cbf996869db9d6971d68048b5685295",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.16.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.15.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.14.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.13.apk",
@@ -96,12 +97,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفهم الأرقام بالكلام في الحساب: «مية» و«تمانين» و«ستميه». و«اطرح ٤٥ من ١٠٠» بقت طرح. والميعاد بقى ميعاد حتى لو قلت «اكتب معاد…»، و«فكرني بالميعاد» بيفضل تذكير.",
+ "notes": "«اتنين وعشرين» بقى رقم واحد (٢٢) مش طلبين، فالحساب بالأرقام بالكلام بقى ينفّذ كامل.",
  "patch": {
-  "fromCode": 147,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/147-148.bin",
-  "sha256": "cb064dbfd49b25ec8c681bc5900c946a876ace6e35d9bbd1e7e965c745b823bb",
-  "size": 640143,
-  "resultSha256": "1380da368922df45ba977a6f770dd313756af93dd7983dcfc26422d102a8717a"
+  "fromCode": 148,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/148-149.bin",
+  "sha256": "91cdb7932a46b20adc8e1b22fee6e78f2f0340ad8a2a429167e5c35868745ae7",
+  "size": 642667,
+  "resultSha256": "0224384c492463f9810d572e4503973e9cbf996869db9d6971d68048b5685295"
  }
 }
