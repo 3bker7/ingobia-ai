@@ -408,7 +408,7 @@ public final class IntentModel {
         // the words he adds after the request («وقولي لما يرد»، «من التليفون ده»، «من فضلك») are taken off and the
         // sentence read again - but only when the sentence as heard led nowhere, the same retry the app already
         // runs: a softener is sometimes what makes the sentence a request (17 December)
-        if (g.intent.length() == 0) {
+        if (g.intent.length() == 0 || g.score <= ONE_WORD) {
             String shorter = Tail.strip(phrase);
             if (shorter.length() > 0 && !shorter.equals(phrase)) {
                 Guess again = classifyCore(shorter, now, repair);
@@ -427,6 +427,17 @@ public final class IntentModel {
         }
         // a polite word in front of the verb: «أنا عايز تشغل الواتساب». The verb is the sentence, and it is one of
         // the verbs the app already knows, so this reads it rather than guessing (measured 17 December)
+        // the softener at the end sometimes carries a word the model learned for something else («حالا لو ينفع»
+        // scored as a call), so when the score is no more than one word the sentence is read again without it and
+        // its leading verb decides (measured 17 December: six held-out long rows were calls for this reason)
+        if (g.score <= ONE_WORD) {
+            String without = Tail.strip(phrase);
+            if (without.length() > 0 && !without.equals(phrase)) {
+                String lead = LeadVerb.afterLead(without);
+                if (lead.length() == 0) lead = VerbForm.of(without);
+                if (lead.length() > 0 && !lead.equals(g.intent)) g = new Guess(lead, ONE_WORD, 0);
+            }
+        }
         // the two-word shape: «حط منبه …»، «ضيف ملاحظة …»، «قول لـ<a name> …» - the verb leads and the word after
         // it is what makes it that request (measured 17 December, eighteen held-out «short» rows refused whole)
         if (g.intent.length() == 0) {
