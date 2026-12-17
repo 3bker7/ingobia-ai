@@ -1,9 +1,10 @@
 {
- "versionCode": 158,
- "versionName": "6.26",
+ "versionCode": 159,
+ "versionName": "6.27",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "1f47d20f144ab6d7d059ec7bd16c44e3d5d71a99bf7b6eef9241b2c7c8d35d4f",
+ "sha256": "22e95d53ba8d0b7924e321a2e475e8d9b7a9274e3d3f82243b987cb9ea2f0cde",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.26.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.24.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.23.apk",
@@ -105,13 +106,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«قول لماما إني جاي بكرة» بتتبعت دلوقتي: الوقت اللي جوّه نص الرسالة جزء من الكلام، مش ميعاد إرسال.",
+ "notes": "الضمير بقى يسأل بدل ما يبعت لحد غلط: «ابعتله» و«قولها» بيرجعوا لاسم اتقال قبل كده في نفس المهمة، وجماعة زي «كلمهم» بتسأل، وقبل أي إرسال بيقول الاسم والكلام ويتأكد.",
  "patch": {
-  "fromCode": 157,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/157-158.bin",
-  "sha256": "8c829ccdb94e7f979eeee025dff4f3da71192b5c186e055f833a82636b54ca95",
-  "size": 645143,
-  "resultSha256": "1f47d20f144ab6d7d059ec7bd16c44e3d5d71a99bf7b6eef9241b2c7c8d35d4f"
+  "fromCode": 158,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/158-159.bin",
+  "sha256": "e38dc80f752459dacbf0c77017644a63f8ecd060183fdec57b157bd5b55e34b3",
+  "size": 645907,
+  "resultSha256": "22e95d53ba8d0b7924e321a2e475e8d9b7a9274e3d3f82243b987cb9ea2f0cde"
  },
  "apkSize": 15062462
 }
