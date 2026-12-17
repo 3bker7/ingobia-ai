@@ -75,6 +75,56 @@ def packaging_tool():
     return None
 
 
+HEADING = re.compile(r'<h([1-3])[^>]*>(.*?)</h\1>', re.S | re.I)
+BLOCK = re.compile(r'<(li|p)\b[^>]*>(.*?)</\1>', re.S | re.I)
+TAG = re.compile(r'<[^>]+>')
+
+
+def text_of(html):
+    import html as _h
+    return _h.unescape(TAG.sub(' ', html))
+
+
+def headings_without_content(html):
+    """Every h1..h3 whose own section carries no text.
+
+    Owner finding, 17 December: the page had a title standing alone with nothing under it. A number that is wrong
+    is caught by comparing it with version.json; a title with nothing under it is not a wrong number, it is
+    missing text, and it passed every check the gate had. So the gate reads the page's shape as well.
+    """
+    out = []
+    for m in HEADING.finditer(html):
+        rest = html[m.end():]
+        nxt = HEADING.search(rest)
+        section = rest[:nxt.start()] if nxt else rest
+        body = re.sub(r'\s+', '', text_of(section))
+        if not body:
+            out.append(re.sub(r'\s+', ' ', text_of(m.group(2))).strip())
+    return out
+
+
+def hanging_labels(html):
+    """A bold label that ends its own line after a full stop: a heading with nothing under it, in plain clothes.
+
+    «… السماع بيبقى من غير نت خالص. لسه متجربش على تليفون.» renders as a line of its own with no content below
+    it, which is how the owner read it. The words belong inside the sentence, or the label gets content.
+    """
+    out = []
+    for m in BLOCK.finditer(html):
+        inner = m.group(2)
+        bolds = list(re.finditer(r'<b>(.*?)</b>|<strong>(.*?)</strong>', inner, re.S | re.I))
+        if not bolds:
+            continue
+        last = bolds[-1]
+        # a full stop after the label is not content: «… تليفون</b>.» is still a label with nothing under it
+        if re.sub(r'[\s.،؛:!؟—]+', '', text_of(inner[last.end():])):
+            continue
+        before = text_of(inner[:last.start()]).strip()
+        if before and before[-1] in '.؟!:—':
+            out.append(re.sub(r'\s+', ' ', text_of(last.group(0))).strip())
+    return out
+
+
 SIGNING_TOOL_NAMES = ('apksigner',)
 
 
@@ -252,6 +302,20 @@ def main():
             print('ok   the page reads version.json and carries no version of its own')
         # the numbers inside the page are filled by the browser, so this proves the page is wired to the one
         # source of truth and not that a browser rendered it: the second is checked by opening the link
+        alone = headings_without_content(html)
+        if alone:
+            print('FAIL the page has a title with nothing under it: %s' % ' | '.join(alone))
+            ok = False
+        else:
+            print('ok   every title on the page has something under it')
+        hanging = hanging_labels(html)
+        if hanging:
+            print('FAIL the page has a bold label hanging at the end of a sentence with nothing under it: %s'
+                  % ' | '.join(hanging))
+            ok = False
+        else:
+            print('ok   no label on the page is left hanging without content')
+
         if v.get('apkSize') and str(v['apkSize']) not in open(os.path.join(tmp, 'version.json'), encoding='utf-8').read():
             print('FAIL version.json has no apkSize, so the page cannot show the size')
             ok = False

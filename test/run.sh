@@ -60,11 +60,24 @@ inside = g.aapt('ingobia-ai.apk')
 if inside.get('versionCode') is None or not inside.get('versionName'):
     print('FAIL the gate cannot read the version inside the APK in this repo (tool: %s)' % g.packaging_tool())
     sys.exit(1)
+page = open('index.html', encoding='utf-8').read()
+if g.headings_without_content(page) or g.hanging_labels(page):
+    print('FAIL the page in this repo has a title or a label with nothing under it: %s %s'
+          % (g.headings_without_content(page), g.hanging_labels(page)))
+    sys.exit(1)
+bad_title = '<div><h2>عنوان فاضي</h2></div><div><h2>عنوان</h2><ul><li>حاجة</li></ul></div>'
+if g.headings_without_content(bad_title) != ['عنوان فاضي']:
+    print('FAIL the gate does not see a title with nothing under it')
+    sys.exit(1)
+bad_label = '<ul><li>السماع من غير نت. <b>لسه متجربش على تليفون</b>.</li></ul>'
+if g.hanging_labels(bad_label) != ['لسه متجربش على تليفون']:
+    print('FAIL the gate does not see a bold label hanging at the end of a sentence')
+    sys.exit(1)
 if not g.signing_candidates():
     print('FAIL the gate has no signing tool to try at all')
     sys.exit(1)
 print('gate: the signing key is read from the APK itself with %s (%s...), a file that is not an APK yields no key,'
-      ' and the version inside the APK reads %s (%s) with %s'
+      ' the version inside the APK reads %s (%s) with %s, and a title or a label with nothing under it is seen'
       % (tool, digest[:16], inside['versionName'], inside['versionCode'], g.packaging_tool()))
 PYGATE
 
