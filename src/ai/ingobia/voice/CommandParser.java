@@ -172,6 +172,17 @@ public final class CommandParser {
                 if (onIdx > inIdx && onIdx + 1 < ts.size()) {
                     c.text = n.rawSlice(c.raw, ts.get(onIdx + 1).s, ts.get(ts.size() - 1).e).trim();
                 }
+                if (c.target.length() > 0 && (c.text == null || c.text.trim().length() == 0)) {
+                    // «افتح البحث في التليجرام» is not «ابحث في التليجرام عن حلاق»: with no words to search for,
+                    // he is asking to be taken to the search inside the app. A search with nothing in it ended at
+                    // «مفيش كلمة للبحث» and opened nothing (measured 17 December on the held-out section rows:
+                    // 35 of them, the biggest wrong bucket left on the full path). The place walk opens the app
+                    // and presses search, which is what he asked for.
+                    c.type = Command.OPEN_APP;
+                    c.text = "";
+                    c.target = n.rawSlice(c.raw, ts.get(searchIdx).s, ts.get(ts.size() - 1).e).trim();
+                    return c;
+                }
                 if (c.target.length() > 0) return c;
             }
         }

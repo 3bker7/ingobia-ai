@@ -128,6 +128,7 @@ run GatesTest 60
 run MapPlanTest 60
 run CapabilityTest 60
 run VolumeTest 60
+run SearchInTest 60
 run StepProofTest 60
 run PageViewTest 60
 run StepPlanTest 60
