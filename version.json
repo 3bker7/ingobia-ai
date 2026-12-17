@@ -1,9 +1,10 @@
 {
- "versionCode": 152,
- "versionName": "6.20",
+ "versionCode": 153,
+ "versionName": "6.21",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "774e8ed4fe4478edf854a92d9c44e19370bbc5d12618e91d01fc7e2437209841",
+ "sha256": "19f4dd32113af490329776fbe783c3f6c5bed7a14114d04392c727ef57e8e8ac",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.20.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.19.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.18.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.16.apk",
@@ -99,13 +100,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "البرنامج بقى مابيعملش حاجة من نفسه في الكلام العادي: الجملة اللي مفيهاش طلب واضح بتوقف. الحساب محتاج فعل حساب أو عملية، والبحث محتاج كلمة بحث، وفتح البرنامج محتاج اسمه كامل.",
+ "notes": "الرسالة والمكالمة بقوا بيتأكدوا الأول: لو الاسم مش في جهات الاتصال بيسأل ومش بيبعت، ولو مفيش كلام في الرسالة بيفتح الشات بدل ما يبعت. الرقم نفسه بيتصل عادي.",
  "patch": {
-  "fromCode": 151,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/151-152.bin",
-  "sha256": "0ed73d6a4673ef66a6073703c6a6e16fd34d26ffef97662d5f7caa0cbcdbcbb9",
-  "size": 647937,
-  "resultSha256": "774e8ed4fe4478edf854a92d9c44e19370bbc5d12618e91d01fc7e2437209841"
+  "fromCode": 152,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/152-153.bin",
+  "sha256": "a507e631f51973ccb925ba3201ca9bfbcec57b0a1a7e89f664d3faa921c45495",
+  "size": 645529,
+  "resultSha256": "19f4dd32113af490329776fbe783c3f6c5bed7a14114d04392c727ef57e8e8ac"
  },
  "apkSize": 15062462
 }
