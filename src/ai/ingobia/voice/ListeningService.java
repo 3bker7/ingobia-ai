@@ -558,6 +558,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     }
 
     private void scheduleRetry(long ms) {
+        // a turn that ends in an answer from a gate is over: the stage closes here so a stage can never hang
+        // open behind the next request, and the record keeps the time the answer really took
+        if (Stages.open_().length() > 0) Stages.open(Stages.DONE, System.currentTimeMillis());
         if (!running) return;
         handler.postDelayed(new Runnable() {
             public void run() { listen(); }
@@ -670,6 +673,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             return;
         }
         awaiting = false;
+        // THE STAGES, opened where the work really starts (owner order, 17 December): thinking before anything
+        // reads the sentence, acting before anything runs, checking and done from the run's own verdict. The
+        // record is the measurement on his phone, so nothing here counts time on its own.
+        Stages.open(Stages.THINKING, System.currentTimeMillis());
+        stageNote();
         Command chosen = null;
         String cleanFirst = Waw.maybe(Lead.strip(stripWake(heard), AiSettings.name(this)));
         // every alternative the recogniser offered is parsed, and if two of them would do different things
@@ -2146,6 +2154,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // the voice path gets the same two numbers as the buttons: heard to first word, and to the result
         final long t0 = System.currentTimeMillis();
         final boolean[] firstSaid = {false};
+        Stages.open(Stages.ACTING, System.currentTimeMillis());
+        stageNote();
         Diagnostics.add("voice", c.typeName(), c.raw == null ? "" : c.raw, 0, "heard", "سمعت الأمر");
         Runner.execute(this, c, new Runner.Sink() {
             public void say(String message) {
@@ -2168,6 +2178,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 scheduleRetry(2000);
             }
             public void done(boolean ok, String message) {
+                // the check is its own stage: «خلصت» is said after the result was looked at, never before
+                Stages.open(Stages.CHECKING, System.currentTimeMillis());
+                Stages.open(ok ? Stages.DONE : Stages.FAILED, System.currentTimeMillis());
                 if (ok) learn(c, c.raw);
                 // a command that actually worked is the only evidence the model is allowed to learn from,
                 // and it is saved at once so it survives a restart
@@ -2278,6 +2291,17 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 .addAction(new Notification.Action.Builder(null, "اقرا الشاشة", readPi).build())
                 .addAction(new Notification.Action.Builder(null, "وقف", stopPi).build());
         return b.build();
+    }
+
+    /**
+     * The status bar says which stage the request is in, in his words, while it is in it.
+     *
+     * <p>Only while something is happening: when the turn ends the note is the result, not «خلصت», because the
+     * sentence he needs in the shade afterwards is what happened, not that it stopped happening.
+     */
+    private void stageNote() {
+        String stage = Stages.showing();
+        if (stage.length() > 0) setNote(stage);
     }
 
     private void setNote(String line) {

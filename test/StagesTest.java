@@ -80,12 +80,16 @@ public class StagesTest {
         int thinking = svc.indexOf("Stages.open(Stages.THINKING");
         int acting = svc.indexOf("Stages.open(Stages.ACTING");
         int checking = svc.indexOf("Stages.open(Stages.CHECKING");
-        int done = svc.indexOf("Stages.open(Stages.DONE");
+        // the first «DONE» in the file closes a turn that a gate answered; the one that matters here is the run's
+        // own verdict, so the search starts at the check
+        int done = svc.indexOf("Stages.DONE", checking);
         t(thinking > 0, "the service opens the thinking stage");
         t(acting > thinking, "then acting, after it");
         t(checking > acting, "then checking, after that");
         t(done > checking, "and finishes with done");
-        t(svc.indexOf("Stages.open(Stages.FAILED") > 0, "and a failure has its own stage");
+        // the ending stage is one call with two outcomes (ok ? DONE : FAILED), so both words are looked for after
+        // the check: what matters is that a finished turn has its own stage and a failed one has its own
+        t(svc.indexOf("Stages.FAILED") > checking, "and a failure has its own stage, after the check");
 
         System.out.println("StagesTest: " + pass + " pass, " + fail + " fail");
         if (fail > 0) System.exit(1);
