@@ -144,6 +144,10 @@ public final class Utilities {
                 if (name.equals(w)) return TABLE[i][0];
             }
         }
+        // the volume in his own words, which are not one fixed phrase: «ارفع الصوت»، «الصوت واطي» (a complaint,
+        // so it raises), «عايز الصوت عالي»، «خلي الصوت واطي». One rule, in Volume (owner order, 17 December)
+        String volume = Volume.id(said);
+        if (volume.length() > 0) return volume;
         return "";
     }
 

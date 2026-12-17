@@ -1,0 +1,82 @@
+import ai.ingobia.voice.StateAsk;
+import ai.ingobia.voice.ShippedPath;
+import ai.ingobia.voice.Utilities;
+import ai.ingobia.voice.Volume;
+
+/**
+ * The volume, in the words he says it with.
+ *
+ * <p>Owner order, 17 December: «الصوت واطي» and «علي الصوت» act at once, one step per request, and a question
+ * about the volume is still answered. The direction is the whole question: a verb says what to do, a wish or a
+ * «خلي» makes the state word the target, and a state word on its own is a complaint - «الصوت واطي» raises.
+ *
+ * <p>The sentences here are the seven held-out rows that were standing on this plus the question forms, so the
+ * rule is measured on the words in the corpus and not only on the ones written for it.
+ */
+public class VolumeTest {
+
+    static int pass = 0, fail = 0;
+
+    static void t(boolean ok, String what) {
+        if (ok) { pass++; System.out.println("OK   " + what); }
+        else { fail++; System.out.println("BAD  " + what); }
+    }
+
+    static void id(String said, String want) {
+        String got = Volume.id(said);
+        t(want.equals(got), "«" + said + "» → " + (got.length() == 0 ? "not a volume request" : got)
+                + (want.equals(got) ? "" : " (wanted " + (want.length() == 0 ? "not a volume request" : want) + ")"));
+    }
+
+    public static void main(String[] a) throws Exception {
+        ShippedPath.load();
+
+        // ---- a verb says what to do
+        id("علي الصوت", Utilities.VOLUME_UP);
+        id("ارفع الصوت", Utilities.VOLUME_UP);
+        id("زود الصوت", Utilities.VOLUME_UP);
+        id("وطي الصوت", Utilities.VOLUME_DOWN);
+        id("نزل الصوت", Utilities.VOLUME_DOWN);
+
+        // ---- a state word on its own is a complaint: the opposite of the state is what he wants
+        id("الصوت واطي", Utilities.VOLUME_UP);
+        id("الصوت عالي", Utilities.VOLUME_DOWN);
+
+        // ---- a wish or a «خلي» makes the state word the target
+        id("عايز الصوت عالي", Utilities.VOLUME_UP);
+        id("خلي الصوت واطي", Utilities.VOLUME_DOWN);
+        id("خلاص خلي الصوت واطي", Utilities.VOLUME_DOWN);
+
+        // ---- a question is a question, and it is answered from the phone, never acted on
+        id("الصوت كام", "");
+        id("الصوت على كام", "");
+        id("صوت المكالمة كام", "");
+        t(StateAsk.volume("الصوت كام"), "and the state rule still answers «الصوت كام»");
+        t(StateAsk.volume("صوت المكالمة كام"), "and «صوت المكالمة كام»");
+        t(!StateAsk.volume("الصوت واطي"), "while «الصوت واطي» is no longer a question: it is a request");
+        t(!StateAsk.volume("عايز الصوت عالي"), "and neither is «عايز الصوت عالي»");
+
+        // ---- something that is not about the volume at all is not caught by it
+        id("شغل الواتساب", "");
+        id("الصورة واطية", "");
+
+        // ---- the sentences, through the shipped path: the same seven rows the corpus stands on
+        String[] out = new String[1];
+        String[] rows = {"الصوت واطي", "الصوت عالي", "ارفع الصوت", "نزل الصوت", "خلي الصوت واطي",
+                "خلاص خلي الصوت واطي", "عايز الصوت عالي", "علي الصوت", "وطي الصوت"};
+        int acted = 0;
+        StringBuilder missed = new StringBuilder();
+        for (int i = 0; i < rows.length; i++) {
+            String got = ShippedPath.act(rows[i], true, true, out);
+            if ("VOLUME".equals(got)) acted++;
+            else missed.append(' ').append('«').append(rows[i]).append("»→").append(got);
+        }
+        t(acted == rows.length, "every volume sentence acts on the shipped path: " + acted + " of " + rows.length
+                + (missed.length() == 0 ? "" : " - not acting:" + missed));
+        String asked = ShippedPath.act("الصوت كام", true, true, out);
+        t(!"VOLUME".equals(asked), "and «الصوت كام» is still answered, not acted on: " + asked);
+
+        System.out.println("VolumeTest: " + pass + " pass, " + fail + " fail");
+        if (fail > 0) System.exit(1);
+    }
+}

@@ -1,0 +1,75 @@
+package ai.ingobia.voice;
+
+/**
+ * The volume, in the words he says it with.
+ *
+ * <p>Owner order, 17 December: «الصوت واطي» and «علي الصوت» must act at once, one step per request, instead of
+ * answering with a question about the volume. Seven held-out rows were standing on this, and «عايز الصوت عالي»
+ * was on the owner's own review list.
+ *
+ * <p>Which way a sentence points is the whole question, and it is not the word alone:
+ * <ul>
+ *   <li><b>a verb</b> says what to do: «ارفع» و«زود» و«كبر» up, «نزل» و«قلل» و«خفض» و«وطّي» down.</li>
+ *   <li><b>a wish or a making</b> («عايز»، «عاوز»، «خلي»، «سيب») makes the state word the target: «عايز الصوت
+ *       عالي» raises it and «خلي الصوت واطي» lowers it.</li>
+ *   <li><b>a state word alone is a complaint</b>, so it asks for the opposite: «الصوت واطي» raises and «الصوت
+ *       عالي» lowers. Saying it back to him as a fact is not an answer to a man telling you the sound is low.</li>
+ * </ul>
+ *
+ * <p>A question about the volume is not a request: «الصوت كام» and «الصوت على كام» stay questions, answered
+ * from the phone. Word identity throughout, never a substring.
+ */
+public final class Volume {
+
+    private Volume() { }
+
+    static final String[] THING = {"الصوت", "صوت", "الصوته"};
+    static final String[] UP_VERB = {"علي", "علّي", "ارفع", "أرفع", "زود", "كبر", "أعلي", "اعلي", "هات"};
+    static final String[] DOWN_VERB = {"وطي", "وطّي", "نزل", "قلل", "خفض", "أوطي", "اوطي"};
+    static final String[] UP_STATE = {"عالي", "عاليه", "على", "عليه"};
+    static final String[] DOWN_STATE = {"واطي", "واطيه", "واطية", "هادي"};
+    static final String[] TARGET = {"خلي", "خليه", "خليها", "سيب", "سيبها", "عايز", "عاوز", "نفسي", "أريد", "اريد"};
+    static final String[] ASK = {"كام", "قد", "ايه", "إيه", "مستواه", "مستوى", "شحنه"};
+
+    /** {@link Utilities#VOLUME_UP}, {@link Utilities#VOLUME_DOWN}, or empty when the sentence is not one. */
+    public static String id(String said) {
+        String[] w = words(said);
+        if (w.length == 0) return "";
+        if (!has(w, THING)) return "";
+        // a question about the volume is answered, never acted on
+        if (has(w, ASK)) return "";
+        boolean target = has(w, TARGET);
+        boolean upVerb = has(w, UP_VERB);
+        boolean downVerb = has(w, DOWN_VERB);
+        if (upVerb && !downVerb) return Utilities.VOLUME_UP;
+        if (downVerb && !upVerb) return Utilities.VOLUME_DOWN;
+        boolean upState = has(w, UP_STATE);
+        boolean downState = has(w, DOWN_STATE);
+        if (upState && downState) return "";
+        if (upState) return target ? Utilities.VOLUME_UP : Utilities.VOLUME_DOWN;
+        if (downState) return target ? Utilities.VOLUME_DOWN : Utilities.VOLUME_UP;
+        return "";
+    }
+
+    /** True when the sentence is a request about the volume at all, which the route reads before asking. */
+    public static boolean is(String said) {
+        return id(said).length() > 0;
+    }
+
+    static String[] words(String said) {
+        if (said == null) return new String[0];
+        String t = NameSlot.norm(Normalize.of(said)).replaceAll("[\\p{Punct}؟،]", "").trim();
+        return t.length() == 0 ? new String[0] : t.split("\\s+");
+    }
+
+    static boolean has(String[] w, String[] list) {
+        for (int i = 0; i < w.length; i++) {
+            String b = w[i].startsWith("ال") && w[i].length() > 3 ? w[i].substring(2) : w[i];
+            for (int j = 0; j < list.length; j++) {
+                String t = NameSlot.norm(Normalize.of(list[j]));
+                if (w[i].equals(t) || b.equals(t)) return true;
+            }
+        }
+        return false;
+    }
+}

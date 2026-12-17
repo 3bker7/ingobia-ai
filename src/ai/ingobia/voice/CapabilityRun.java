@@ -133,12 +133,17 @@ public final class CapabilityRun {
             am.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0);
             return Capability.said(id);
         }
-        int dir = Utilities.VOLUME_UP.equals(id) ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER;
-        am.adjustStreamVolume(AudioManager.STREAM_MUSIC, dir, AudioManager.FLAG_SHOW_UI);
         int level = am.getStreamVolume(AudioManager.STREAM_MUSIC);
         int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+        boolean up = Utilities.VOLUME_UP.equals(id);
+        // already where he wants it: say the truth instead of stepping and reporting a change that did not happen
+        // (owner order, 17 December). One step per request, and at the end of the range the end is the answer.
+        if (up && max > 0 && level >= max) return "الصوت على الآخر خلاص — " + StateAsk.volumeLine(level, max);
+        if (!up && level <= 0) return "الصوت واقف على الصفر خلاص — " + StateAsk.volumeLine(level, max);
+        am.adjustStreamVolume(AudioManager.STREAM_MUSIC, up ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER,
+                AudioManager.FLAG_SHOW_UI);
         // the change is what he asked for; the number after it is where the phone landed, not a claim it moved
-        return Capability.said(id) + " — " + StateAsk.volumeLine(level, max);
+        return Capability.said(id) + " — " + StateAsk.volumeLine(am.getStreamVolume(AudioManager.STREAM_MUSIC), max);
     }
 
     // ---- the camera -----------------------------------------------------------------------------------------
