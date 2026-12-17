@@ -50,12 +50,24 @@ public final class Vague {
         return word(c.target);
     }
 
-    /** True when one word is a placeholder, for the target a resolver is about to look up. */
+    /**
+     * True when the words name nothing, for the target a resolver is about to look up.
+     *
+     * <p>The carrying words are skipped the way {@link #of} skips them: «حاجة من التطبيقات» is «حاجة» with a
+     * preposition in it, and comparing every word with the placeholder list made «من» look like a real thing, so
+     * «شغل حاجة من التطبيقات» opened an app called that (measured 17 December, the last wrong row of the «ask»
+     * family). A word that carries no object cannot make a placeholder into a name.
+     */
     public static boolean word(String w) {
         String[] t = tokens(w);
         if (t.length == 0) return true;
-        for (int i = 0; i < t.length; i++) if (!isPlaceholder(t[i])) return false;
-        return true;
+        boolean any = false;
+        for (int i = 0; i < t.length; i++) {
+            if (isLead(t[i])) continue;
+            if (!isPlaceholder(t[i])) return false;
+            any = true;
+        }
+        return any || t.length == 0;
     }
 
     /**

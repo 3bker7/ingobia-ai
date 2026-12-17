@@ -56,6 +56,18 @@ public final class Entry {
             c.target = cap;
             return c;
         }
+        // A NAME HE SAYS ON ITS OWN IS THE APP: «الجيميل»، «الخرايط»، «الاكس»، «الكروم». The held-out «noun»
+        // family is exactly this and it was 14 of 53 on the full path - the door wanted a verb, the parser wanted
+        // a verb, and the app said nothing about a program it knows (measured 17 December, the biggest remaining
+        // bucket). A capability is not here: «المنبه» alone is an alarm with no time and still asks. A
+        // placeholder is not a name: «حاجة من التطبيقات» names nothing.
+        if (KnownApps.loaded() && KnownApps.names(s) && !Vague.word(s)) {
+            Command c = new Command();
+            c.raw = s;
+            c.type = Command.OPEN_APP;
+            c.target = IntentRoute.stripTrailing(s);
+            return c;
+        }
         String view = IntentRoute.afterView(s);
         if (view.length() == 0 || !KnownApps.loaded()) return null;
         Command c = new Command();
