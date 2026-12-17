@@ -424,6 +424,12 @@ public final class IntentModel {
         }
         // a polite word in front of the verb: «أنا عايز تشغل الواتساب». The verb is the sentence, and it is one of
         // the verbs the app already knows, so this reads it rather than guessing (measured 17 December)
+        // the two-word shape: «حط منبه …»، «ضيف ملاحظة …»، «قول لـ<a name> …» - the verb leads and the word after
+        // it is what makes it that request (measured 17 December, eighteen held-out «short» rows refused whole)
+        if (g.intent.length() == 0) {
+            String form = VerbForm.of(phrase);
+            if (form.length() > 0) g = new Guess(form, g.score > 0 ? g.score : ONE_WORD, 0);
+        }
         if (g.intent.length() == 0) {
             String after = LeadVerb.afterLead(phrase);
             if (after.length() > 0) g = new Guess(after, g.score > 0 ? g.score : ONE_WORD, 0);
