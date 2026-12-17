@@ -20,11 +20,16 @@ public final class StateQ {
     public static final String DATA = "DATA";
     public static final String BATTERY = "BATTERY";
     public static final String CHARGING = "CHARGING";
+    /** The alarms already set on the phone: a question about them is not a new alarm. */
+    public static final String ALARM = "ALARM";
 
     static final String[] WIFI_WORDS = {"الواي فاي", "الوايفاي", "واي فاي", "الوايفاى", "wifi"};
     static final String[] BT_WORDS = {"البلوتوث", "بلوتوث", "bluetooth"};
     static final String[] DATA_WORDS = {"النت", "نت", "الداتا", "داتا", "البيانات", "بيانات", "الانترنت"};
     static final String[] BATTERY_WORDS = {"البطارية", "بطارية", "الشحن", "الشاحن", "البطاريه"};
+    static final String[] ALARM_WORDS = {"المنبه", "منبه", "المنبهات", "منبهات", "المنبهين"};
+    /** A verb that sets an alarm makes it a request, not a question about the ones already set. */
+    static final String[] SETTING = {"نبهني", "نبهنى", "صحيلي", "صحيني", "صحينى", "حط", "ضيف", "اعمل", "ظبط", "اضبط"};
     /** The words that make it a question or a complaint, not a request to switch something. */
     static final String[] ASKING = {"مش", "مش_بيوصل", "واقع", "بيقطع", "ضعيف", "بطيء", "بيخلص", "بتخلص",
             "كام", "قد", "فاضل", "بیشحن", "بيشحن", "شغال", "مقفول", "مفتوح", "ولا", "لأ", "ليه", "ازاي", "إزاي",
@@ -46,6 +51,13 @@ public final class StateQ {
             }
             if (asking) break;
         }
+        for (int i = 0; i < w.length; i++) {
+            for (int k = 0; k < SETTING.length; k++) {
+                if (w[i].equals(NameSlot.norm(Normalize.of(SETTING[k])))) return "";
+            }
+        }
+        // «المنبه بتاع ٧ الصبح شغال» is a question about the alarm he set, and the app set another one (17 December)
+        if (has(w, ALARM_WORDS) && asking) return ALARM;
         boolean battery = has(w, BATTERY_WORDS);
         if (battery && (has(w, new String[]{"الشاحن", "بيشحن", "بیشحن", "بشحن"}))) return CHARGING;
         if (battery && asking) return BATTERY;

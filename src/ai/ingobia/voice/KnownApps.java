@@ -112,11 +112,27 @@ public final class KnownApps {
             if (n.length() < 4) continue;
             String nb = n.startsWith("ال") && n.length() > 5 ? n.substring(2) : n;
             int d = Math.min(dist(word, nb), dist(bare, nb));
+            // «الحساب» is not «الحاسبة» and «التلاجات» is not «التلاجة»: a word that differs in its last letter,
+            // or that is the plural of the name, is a different word, and opening it is a guess (17 December:
+            // «افتح الحساب» opened the calculator and «افتح التلاجات» opened the fridge app)
+            if (d <= 2 && (differsAtEnd(bare, nb) || isPluralOf(word, nb))) continue;
             if (d < bestD) { bestD = d; best = own; ties = 0; }
             else if (d == bestD) ties++;
         }
         if (bestD > 2 || ties > 0) return "";
         return best;
+    }
+
+    /** The same word except for its last letter: a noun, not a mangled name. */
+    static boolean differsAtEnd(String a, String b) {
+        if (a.length() != b.length() || a.length() < 4) return false;
+        return a.charAt(a.length() - 1) != b.charAt(b.length() - 1)
+                && a.substring(0, a.length() - 1).equals(b.substring(0, b.length() - 1));
+    }
+
+    /** The plural of the name, which is a class of things and not one of them. */
+    static boolean isPluralOf(String word, String name) {
+        return word.endsWith("ات") && !name.endsWith("ات") && word.startsWith(name.substring(0, Math.max(2, name.length() - 1)));
     }
 
     /** How many letters have to change for one word to become the other. */

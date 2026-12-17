@@ -18,6 +18,13 @@ public final class Cannot {
             "تلاجة", "التلاجة", "ثلاجة", "الثلاجة", "تكييف", "التكييف", "مكنسة", "المكنسة", "فرن", "الفرن",
             "ميكروويف", "الميكروويف", "سخان", "السخان", "بوتاجاز", "البوتاجاز", "مروحة", "المروحة"};
 
+    /**
+     * What the phone cannot change from inside a request: routing a call's sound to the speaker, and the call
+     * itself. «شغل المكالمة على السماعة» was read as opening an app (17 December) - it is a state of the phone
+     * during a call, and this app has no control over it.
+     */
+    static final String[] CALL_THINGS = {"المكالمة", "المكالمه", "السماعة", "السماعه", "السبيكر", "speaker"};
+
     /** The verbs that ask the phone to run one of them. */
     static final String[] RUN = {"شغل", "افتح", "اقفل", "قفل", "طفي", "اطفي", "ولع", "شغلي"};
 
@@ -72,6 +79,7 @@ public final class Cannot {
         boolean run = has(t, RUN);
         boolean send = has(t, SEND);
         if (run && has(t, THINGS)) return true;
+        if (run && has(t, CALL_THINGS)) return true;
         if (send && has(t, MONEY)) return true;
         // measured on the third held-out family, 17 December: «اسحب فلوس من الماكينة» was answered as a sum,
         // «اطلب اكل من بره» was answered as a search, and «ابعت رسالة على الايميل» started a WhatsApp message

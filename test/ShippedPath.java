@@ -82,6 +82,13 @@ public final class ShippedPath {
         return c.type != Command.WA_MESSAGE || (c.text != null && c.text.trim().length() > 0);
     }
 
+    /** An app the list knows by that name, or by a name one or two letters away from it. */
+    static boolean knownApp(String target) {
+        if (target == null || target.trim().length() == 0) return false;
+        String t = target.trim();
+        return KnownApps.exact(t) || KnownApps.close(t).length() > 0;
+    }
+
     static boolean isPerson(String target) {
         if (NameBook.isNumber(target)) return true;
         String t = NameSlot.norm(Normalize.of(target)).trim();
@@ -184,6 +191,10 @@ public final class ShippedPath {
         if (Target.mustAsk(said)) { out[0] = said; return "NOTHING"; }
         // a state word on its own is a question (Entry, owner order 17 December)
         if (BareState.asks(said)) { out[0] = said; return "NOTHING"; }
+        // a question about the phone is answered before any command is read: the wifi, the bluetooth, the data,
+        // the battery and the alarms (StateQ, ListeningService.java:995). It sat after the entry command in this
+        // mirror, so «المنبه بتاع ٧ الصبح شغال» set an alarm here while the app answers it.
+        if (StateQ.which(said).length() > 0) { out[0] = said; return "STATE"; }
         Command fromEntry = Entry.command(said, cor);
         if (fromEntry != null) {
             out[0] = said;
@@ -205,6 +216,7 @@ public final class ShippedPath {
         // about a different app (found 17 December, while checking the owner's review items on this path).
         // 1. a question about the volume is answered, never acted on
         if (StateAsk.volume(said)) { out[0] = said; return "STATE"; }
+
         // 2. a request with a time to come is not done now
         if (local != null && NextTime.has(said) && NextTime.actsNow(local)) { out[0] = said; return "CANNOT"; }
         // the app's own guard: a parser command with a placeholder where its object should be is not confident
