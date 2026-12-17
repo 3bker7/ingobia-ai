@@ -1,9 +1,10 @@
 {
- "versionCode": 161,
- "versionName": "6.29",
+ "versionCode": 162,
+ "versionName": "6.30",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "1e2c3700972cd002f3a54650a26b757758f29cc909d1cba9523c8b8e19bf6ab1",
+ "sha256": "1a309bf3800cfcf7408f4311ed96eef7e971e53d193856302ed3db9a8047c855",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.29.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.28.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.27.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.26.apk",
@@ -108,13 +109,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "كلمة لوحدها بقت سؤال مش سكوت: «الفلاش» و«المنبه» بيسألوا، و«كلم النجار» بيسأل عن مين.",
+ "notes": "قايمة البرامج بقى ليها سقف، عشان ذاكرة التليفون: التطبيق كان بيموت لو القايمة كبرت.",
  "patch": {
-  "fromCode": 160,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/160-161.bin",
-  "sha256": "5888ba3ffe025e9fc0aa418d261b2cfe7881ff619827e51e948a83f8da7929cf",
-  "size": 645662,
-  "resultSha256": "1e2c3700972cd002f3a54650a26b757758f29cc909d1cba9523c8b8e19bf6ab1"
+  "fromCode": 161,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/161-162.bin",
+  "sha256": "cfd754f85df00ee3fdb3fe8b0cf8ff81d98c94e72952ee58b7d74f6efd13cab6",
+  "size": 668838,
+  "resultSha256": "1a309bf3800cfcf7408f4311ed96eef7e971e53d193856302ed3db9a8047c855"
  },
  "apkSize": 15066558
 }
