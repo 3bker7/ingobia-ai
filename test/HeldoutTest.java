@@ -91,8 +91,11 @@ public class HeldoutTest {
         Command c = CommandParser.parse(said);
         String t = "";
         if (c.type == Command.CALL || c.type == Command.DIAL) t = "CALL";
-        else if (c.type == Command.OPEN_APP) t = ai.ingobia.voice.Utilities.isCapabilityId(c.target)
-                ? (c.target.startsWith("TORCH") ? "TORCH" : c.target.startsWith("VOL") ? "VOLUME" : "OPEN") : "OPEN";
+        // a capability is read by Capability, the same rule the app and the path measure use: a prefix match here
+        // turned a question about the torch («الفلاش مفتوح») into a switch and counted it as acting outside the
+        // domain, which is the defect the owner found one layer up (17 December)
+        else if (c.type == Command.OPEN_APP) t = ai.ingobia.voice.Capability.handles(c.target)
+                ? ai.ingobia.voice.Capability.intent(c.target) : "OPEN";
         else if (c.type == Command.WA_STATUS) t = "STATUS";
         else if (c.type == Command.WA_MESSAGE) t = "SEND";
         else if (c.type == Command.SEARCH_IN) t = "SEARCH";

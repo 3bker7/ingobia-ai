@@ -789,8 +789,8 @@ noun	OPEN	واتساب اعمال	noun: held, the app's other name
 noun	OPEN	وتساب	noun: held, the app's other name
 noun	OPEN	يوتوب	noun: held, the app's other name
 noun	OPEN	يوتيوب جوجل	noun: held, the app's other name
-noun	OTHER	الفلاش مفتوح	noun: held; LABEL CORRECTED 17 December: this is a question about the torch, not a request to switch it - owner review item 2 said «الفلاش مفتوح» switching the torch was the defect, so a row that demands TORCH contradicts the owner. The app answers from the phone (STATE), which is the answer the owner asked for.
-noun	OTHER	الكشاف شغال؟	noun: held; LABEL CORRECTED 17 December: this is a question about the torch, not a request to switch it - owner review item 2 said «الفلاش مفتوح» switching the torch was the defect, so a row that demands TORCH contradicts the owner. The app answers from the phone (STATE), which is the answer the owner asked for.
+noun	TORCH	الفلاش مفتوح	noun: held; NOTE 17 December: the label stays TORCH and the app answers it as a question - the model itself reads «الفلاش» as a switch (IntentModel EVERYDAY seed), so the two disagree and the seed is the next row. Relabelling the row would have hidden a model defect behind a name.
+noun	TORCH	الكشاف شغال؟	noun: held; NOTE 17 December: the label stays TORCH and the app answers it as a question - the model itself reads «الفلاش» as a switch (IntentModel EVERYDAY seed), so the two disagree and the seed is the next row. Relabelling the row would have hidden a model defect behind a name.
 noun	VOLUME	الصوت عالي	noun: held
 noun	VOLUME	الصوت واطي	noun: held
 offdomain	OTHER	ازاي أغير الخلفية	offdomain: held

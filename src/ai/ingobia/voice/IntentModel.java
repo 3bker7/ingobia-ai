@@ -465,8 +465,14 @@ public final class IntentModel {
             if (sp > 0) {
                 String tail = phrase.substring(sp + 1).trim();
                 String cap = Utilities.capability(tail);
-                if (cap.startsWith("TORCH") && !"TORCH".equals(g.intent)) g = new Guess("TORCH", ONE_WORD, 0);
-                else if (cap.startsWith("VOL") && !"VOLUME".equals(g.intent)) g = new Guess("VOLUME", ONE_WORD, 0);
+                // only a SWITCH is a switch: TORCH_STATE is a question about the torch («الفلاش مفتوح»), and a
+                // prefix match here made the model itself read it as switching the torch on - the same defect the
+                // owner found in the parser, one layer down (measured 17 December by HeldoutTest, which reads the
+                // model alone: two rows «outside the domain» were acted on)
+                boolean switchTorch = Utilities.TORCH_ON.equals(cap) || Utilities.TORCH_OFF.equals(cap);
+                boolean switchVolume = Utilities.VOLUME_UP.equals(cap) || Utilities.VOLUME_DOWN.equals(cap);
+                if (switchTorch && !"TORCH".equals(g.intent)) g = new Guess("TORCH", ONE_WORD, 0);
+                else if (switchVolume && !"VOLUME".equals(g.intent)) g = new Guess("VOLUME", ONE_WORD, 0);
             }
         }
         if (AskWhen.sure(phrase) && (g.score <= ONE_WORD || AskWhen.namesNoThing(phrase))) {
