@@ -31,13 +31,19 @@ public final class Close {
         if (said == null) return "";
         String[] w = NameSlot.norm(Normalize.of(said)).trim().split("\\s+");
         for (int i = 0; i < w.length; i++) {
+            String bare = bare(w[i]);
+            // «شغلزليها» و«شغلليهها»: the verb with the pronoun stuck to it, however the letter between them
+            // came out - the shape is what says it, not the letter
+            if (bare.startsWith("شغل") && (bare.endsWith("ليها") || bare.endsWith("ها")) && bare.length() >= 6) {
+                return "OPEN";
+            }
             for (int k = 0; k < WORDS.length; k++) {
                 String target = NameSlot.norm(Normalize.of(WORDS[k][0]));
                 if (target.length() < 4) continue;
-                if (w[i].length() < 3) continue;
-                if (Math.abs(w[i].length() - target.length()) > 1) continue;
-                if (w[i].charAt(0) != target.charAt(0)) continue;
-                if (!close(w[i], target)) continue;
+                String word = bare.length() >= 3 ? bare : w[i];
+                if (Math.abs(word.length() - target.length()) > 1) continue;
+                if (word.charAt(0) != target.charAt(0)) continue;
+                if (!close(word, target)) continue;
                 // «الصوت» and «ارفع» only mean volume together, and «انزل» only with a status
                 if ("VOLUME".equals(WORDS[k][1]) && !volume(w)) continue;
                 if ("STATUS".equals(WORDS[k][1]) && !has(w, "حاله") && !has(w, "ستوري")) continue;
@@ -47,13 +53,20 @@ public final class Close {
         return "";
     }
 
+    /** The word without its article: «النبه» is «نبه». */
+    static String bare(String w) {
+        if (w == null) return "";
+        return w.startsWith("ال") && w.length() > 3 ? w.substring(2) : w;
+    }
+
     private static boolean volume(String[] w) {
         boolean loud = false, word = false;
         for (int i = 0; i < w.length; i++) {
-            if (dist(w[i], NameSlot.norm(Normalize.of("ارفع"))) <= 1
-                    || dist(w[i], NameSlot.norm(Normalize.of("وطي"))) <= 1) loud = true;
-            if (dist(w[i], NameSlot.norm(Normalize.of("الصوت"))) <= 1
-                    || dist(w[i], NameSlot.norm(Normalize.of("صوت"))) <= 1) word = true;
+            String b = bare(w[i]);
+            if (close(b, NameSlot.norm(Normalize.of("ارفع")))
+                    || close(b, NameSlot.norm(Normalize.of("وطي"))) || close(b, NameSlot.norm(Normalize.of("علي")))) loud = true;
+            if (close(b, NameSlot.norm(Normalize.of("الصوت")))
+                    || close(b, NameSlot.norm(Normalize.of("صوت")))) word = true;
         }
         return loud && word;
     }
