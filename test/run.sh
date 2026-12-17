@@ -39,6 +39,29 @@ print('discovery: every test file with a main is in the run list, or says why it
 print('  not in the suite, by their own note: ' + (', '.join(marked) if marked else 'none'))
 PYCHECK
 
+# The gate has to be able to read the key it compares. aapt2 has no `certificates` subcommand, and for every
+# release up to 6.18 the gate printed a skip and compared nothing: a check that reports and never checks.
+python3 - <<'PYGATE'
+import re, sys
+sys.path.insert(0, 'tools')
+import patch_gate as g
+digest, tool = g.cert_of('ingobia-ai.apk')
+if not digest or not re.fullmatch(r'[0-9a-f]{64}', digest):
+    print('FAIL the gate cannot read the signing key of the APK in this repo: %s' % tool)
+    sys.exit(1)
+none, why = g.cert_of('README.md')
+if none is not None:
+    print('FAIL the gate claims a signing key for a file that is not an APK')
+    sys.exit(1)
+if not why:
+    print('FAIL the gate cannot say why it found no key, so a broken check would look like a missing one')
+    sys.exit(1)
+if not g.signing_candidates():
+    print('FAIL the gate has no signing tool to try at all')
+    sys.exit(1)
+print('gate: the signing key is read from the APK itself with %s (%s...), and a file that is not an APK yields no key' % (tool, digest[:16]))
+PYGATE
+
 rm -rf out-test
 mkdir -p out-test
 # every test file that belongs to the suite: the probes say why they do not, and they are left out here because

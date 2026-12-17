@@ -52,6 +52,53 @@ def sha(path):
     return h.hexdigest()
 
 
+SIGNING_TOOL_NAMES = ('apksigner',)
+
+
+def signing_candidates():
+    """Every tool on this machine that can name the key an APK was signed with.
+
+    aapt2 has no `certificates` subcommand - only aapt1 does - so the check below used to print
+    "skip aapt not available" on every run while aapt2 was right there, and the signing key was never
+    actually compared on any release, 6.14 included. That is a check that reports and never checks.
+    So: ask each tool that exists, and fail loudly when one exists but answers nothing.
+    """
+    cands = []
+    env = dict(os.environ)
+    if 'JAVA_HOME' not in env and os.path.isdir(os.path.join(os.path.expanduser('~'), 'jdk')):
+        env['JAVA_HOME'] = os.path.join(os.path.expanduser('~'), 'jdk')
+        env['PATH'] = os.path.join(env['JAVA_HOME'], 'bin') + os.pathsep + env.get('PATH', '')
+    for name in SIGNING_TOOL_NAMES:
+        found = shutil.which(name, path=env.get('PATH', os.environ.get('PATH', '')))
+        if found:
+            cands.append((name, [found, 'verify', '--print-certs'], env))
+    sdk = os.path.join(os.path.expanduser('~'), 'android-sdk', 'build-tools')
+    if os.path.isdir(sdk):
+        for d in sorted(os.listdir(sdk)):
+            p = os.path.join(sdk, d, 'apksigner')
+            if os.path.exists(p):
+                cands.append(('apksigner', [p, 'verify', '--print-certs'], env))
+    aapt = os.environ.get('AAPT', 'aapt')
+    cands.append(('aapt', [aapt, 'dump', 'certificates'], env))
+    return cands
+
+
+def cert_of(apk):
+    """(sha256 of the signing key, the tool that read it) or (None, why nothing could read it)."""
+    tried = []
+    for name, cmd, env in signing_candidates():
+        try:
+            r = subprocess.run(cmd + [apk], capture_output=True, text=True, timeout=120, env=env)
+        except (OSError, subprocess.SubprocessError) as e:
+            tried.append('%s: %s' % (name, e.__class__.__name__))
+            continue
+        m = re.search(r'certificate SHA-256 digest: ([0-9a-fA-F]{64})', r.stdout)
+        if m:
+            return m.group(1).lower(), name
+        tried.append('%s: no digest (exit %d)' % (name, r.returncode))
+    return None, '; '.join(tried) if tried else 'no signing tool on this machine'
+
+
 def aapt(apk):
     """versionCode, versionName and the signing certificate, read from the file itself."""
     out = {}
@@ -64,12 +111,12 @@ def aapt(apk):
         m = re.search(r"versionName='([^']*)'", badging)
         if m:
             out['versionName'] = m.group(1)
-        cert = subprocess.run([aapt, 'dump', 'certificates', apk], capture_output=True, text=True, timeout=60).stdout
-        m = re.search(r'certificate SHA-256 digest: ([0-9a-fA-F]+)', cert)
-        if m:
-            out['cert'] = m.group(1).lower()
     except (OSError, subprocess.SubprocessError):
         pass
+    digest, tool = cert_of(apk)
+    if digest:
+        out['cert'] = digest
+        out['certTool'] = tool
     return out
 
 
@@ -145,7 +192,19 @@ def main():
             elif 'cert' in prev_info:
                 print('ok   signed by the same key as the previous release: %s' % info['cert'][:16])
         else:
-            print('skip aapt not available: the signing key was not compared')
+            # the key could not be read: either this machine has no tool for it, or a tool is here and failed.
+            # A tool that is here and failed is a broken check, not a missing one, and it fails the gate.
+            digest, why = cert_of(apk)
+            here = [name for name, cmd, _e in signing_candidates()
+                    if shutil.which(cmd[0]) or os.path.exists(cmd[0])]
+            if digest:
+                print('ok   signed with the key %s' % digest[:16])
+            elif not here:
+                print('skip no signing tool on this machine: the signing key was not compared')
+            else:
+                print('FAIL a signing tool is on this machine (%s) but it could not read the key of the published APK: %s'
+                      % (', '.join(sorted(set(here))), why))
+                ok = False
 
         # 6. the page the link opens: every number on it comes from version.json, and it shows this version
         page = fetch(SITE, os.path.join(tmp, 'index.html'))
