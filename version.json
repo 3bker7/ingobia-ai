@@ -1,9 +1,10 @@
 {
- "versionCode": 159,
- "versionName": "6.27",
+ "versionCode": 160,
+ "versionName": "6.28",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "22e95d53ba8d0b7924e321a2e475e8d9b7a9274e3d3f82243b987cb9ea2f0cde",
+ "sha256": "31d5a8a8969726dc33d99622ebf65d4512aef3e7cfcf10927f7a1ab27cacbcf7",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.27.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.26.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.24.apk",
@@ -106,13 +107,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "الضمير بقى يسأل بدل ما يبعت لحد غلط: «ابعتله» و«قولها» بيرجعوا لاسم اتقال قبل كده في نفس المهمة، وجماعة زي «كلمهم» بتسأل، وقبل أي إرسال بيقول الاسم والكلام ويتأكد.",
+ "notes": "الجمع مش اسم برنامج: «افتح التلاجات» مكانش بيفتح التلاجة، والأسماء اللي السماع بوّظها زي «وتساب» لسه بتفتح.",
  "patch": {
-  "fromCode": 158,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/158-159.bin",
-  "sha256": "e38dc80f752459dacbf0c77017644a63f8ecd060183fdec57b157bd5b55e34b3",
-  "size": 645907,
-  "resultSha256": "22e95d53ba8d0b7924e321a2e475e8d9b7a9274e3d3f82243b987cb9ea2f0cde"
+  "fromCode": 159,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/159-160.bin",
+  "sha256": "c46f1c4f01eb6ecc2abeea5eca1f114cd8e604c299bdfc15649785d248188662",
+  "size": 652125,
+  "resultSha256": "31d5a8a8969726dc33d99622ebf65d4512aef3e7cfcf10927f7a1ab27cacbcf7"
  },
- "apkSize": 15062462
+ "apkSize": 15066558
 }
