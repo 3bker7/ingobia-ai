@@ -1,9 +1,10 @@
 {
- "versionCode": 138,
- "versionName": "6.06",
+ "versionCode": 139,
+ "versionName": "6.07",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "8a2dcd604c1467a51a3f163f1fe9cbab605f8750cb52ce9e0dcfc50aad31bd96",
+ "sha256": "b3da9886bbc34de4216861bfa6acff1a2c4dc4715782b86b6d0295d22ed1c80e",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.06.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.05.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.04.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.03.apk",
@@ -86,12 +87,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يسأل «إمتى؟» لما تقول «فكرني في معاد»، و«أشوف إيه؟» لما تقول «وريني» لوحدها — بدل ما يعمل حاجة من عنده.",
+ "notes": "التقرير بقى يبدأ بعدد الطلبات: كام اتعمل من أول مرة، وكام احتاج سؤال، وكام ساب. وبقى الطلب اللي تعيده بعد سؤال يتعدّ مرة واحدة مش مرتين. وأسماء البرامج بقت بتتحسب على الطريق اللي التليفون بيمشي فيه فعلاً: ٤٨ من ٥٣.",
  "patch": {
-  "fromCode": 137,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/137-138.bin",
-  "sha256": "ac7dba25dea8d78fbf7671f2965e097e3a17c7f69fe55c244ab24c226ba421f1",
-  "size": 632783,
-  "resultSha256": "8a2dcd604c1467a51a3f163f1fe9cbab605f8750cb52ce9e0dcfc50aad31bd96"
+  "fromCode": 138,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/138-139.bin",
+  "sha256": "dbff8f5b7b1a26657569b7526039dd068e625978778a2c0611e61ecf2c83510d",
+  "size": 633936,
+  "resultSha256": "b3da9886bbc34de4216861bfa6acff1a2c4dc4715782b86b6d0295d22ed1c80e"
  }
 }
