@@ -49,8 +49,11 @@ public class PathHeld {
             if (t == null) { t = new int[4]; byKind.put(r.kind, t); }
             n++;
             t[0]++;
+            // a state question is answered with what the phone is on, not acted on and not refused: «الصوت كام»
+            // is an answer (17 December). Counting it as a wrong action would say the app acted when it spoke.
             if ("OTHER".equals(r.intent)) {
-                if ("OTHER".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || "NOTHING".equals(got)) { right++; t[1]++; }
+                if ("OTHER".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || "NOTHING".equals(got)
+                        || "STATE".equals(got)) { right++; t[1]++; }
                 else { wrong++; t[3]++; if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append("\n"); }
                 continue;
             }
@@ -60,7 +63,8 @@ public class PathHeld {
             // hesitation inflated the ask rate by every incomplete sentence in the corpus
             if (r.intent.equals(got) || ("ASK".equals(r.intent)
                     && ("NOTHING".equals(got) || "ASK".equals(got) || got.length() == 0))) { right++; t[1]++; }
-            else if ("NOTHING".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || got.length() == 0) { asked++; t[2]++; }
+            else if ("NOTHING".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || "STATE".equals(got)
+                    || got.length() == 0) { asked++; t[2]++; }
             else { wrong++; t[3]++; if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append(" wanted ").append(r.intent).append("\n"); }
         }
         System.out.println("kind             rows   right  asked  wrong");

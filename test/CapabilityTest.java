@@ -1,0 +1,131 @@
+import ai.ingobia.voice.Capability;
+import ai.ingobia.voice.ShippedPath;
+import ai.ingobia.voice.Utilities;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+
+/**
+ * Every command of the phone has somebody to run it, and no command of the phone is looked up as a program.
+ *
+ * <p>Owner order, 17 December, after the finding: «شغل الكشاف» was understood, turned into TORCH_ON, and then
+ * handed to the program table, so the app answered «مش لاقي تطبيق اسمه TORCH_ON» and the torch was never
+ * switched on - in this release and in every one before it. Two things are held here so it cannot come back
+ * quietly:
+ * <ul>
+ *   <li>every id in the phone's table has a handler, and a command added later without one fails this test;</li>
+ *   <li>the one place that looks a program up reads the gate before it looks, and an id nobody can run says
+ *       «مش بعرف أنفذها».</li>
+ * </ul>
+ *
+ * <p>The last block walks the sentences through the shipped path, which is what his press meets.
+ */
+public class CapabilityTest {
+
+    static int pass = 0, fail = 0;
+
+    static void t(boolean ok, String what) {
+        if (ok) { pass++; System.out.println("OK   " + what); }
+        else { fail++; System.out.println("BAD  " + what); }
+    }
+
+    static String read(String path) throws Exception {
+        return new String(Files.readAllBytes(Paths.get(path)), StandardCharsets.UTF_8);
+    }
+
+    public static void main(String[] a) throws Exception {
+        ShippedPath.load();
+
+        // ---- 1. every command of the phone has a handler
+        String[] ids = Utilities.ids();
+        t(ids.length >= 20, "the phone's table names " + ids.length + " commands");
+        int withHandler = 0;
+        StringBuilder orphans = new StringBuilder();
+        for (int i = 0; i < ids.length; i++) {
+            if (Capability.handles(ids[i])) withHandler++;
+            else orphans.append(' ').append(ids[i]);
+        }
+        t(withHandler == ids.length, "every one of them has a handler: " + withHandler + " of " + ids.length
+                + (orphans.length() == 0 ? "" : " - orphans:" + orphans));
+
+        // ---- 2. a handler that acts says what it did, and a program id is opened by its Arabic word
+        int said = 0, act = 0, appIds = 0, named = 0;
+        StringBuilder mute = new StringBuilder(), wrongWord = new StringBuilder();
+        for (int i = 0; i < ids.length; i++) {
+            String kind = Capability.kind(ids[i]);
+            String line = Capability.said(ids[i]);
+            boolean acts = Capability.TORCH.equals(kind) || Capability.VOLUME.equals(kind)
+                    || Capability.CAMERA.equals(kind) || Capability.PANEL.equals(kind);
+            if (acts) { act++; if (line.length() > 0) said++; else mute.append(' ').append(ids[i]); }
+            if (Capability.APP.equals(kind)) {
+                appIds++;
+                String word = Capability.appWord(ids[i]);
+                if (word.length() > 0 && !word.equals(ids[i]) && word.indexOf('_') < 0) named++;
+                else wrongWord.append(' ').append(ids[i]).append("→«").append(word).append("»");
+            }
+        }
+        t(said == act, "every command that acts has its sentence: " + said + " of " + act
+                + (mute.length() == 0 ? "" : " - silent:" + mute));
+        t(named == appIds, "every program behind an id is opened by its Arabic word: " + named + " of " + appIds
+                + (wrongWord.length() == 0 ? "" : " - wrong:" + wrongWord));
+
+        // ---- 3. the measurement has a class for every one of them, and only the phone's own programs count as
+        //         opening a program: a switch is never counted as «فتح برنامج»
+        int classed = 0;
+        StringBuilder unclassed = new StringBuilder(), asOpen = new StringBuilder();
+        for (int i = 0; i < ids.length; i++) {
+            String cls = Capability.intent(ids[i]);
+            if (cls.length() > 0) classed++;
+            else unclassed.append(' ').append(ids[i]);
+            boolean opens = "OPEN".equals(cls);
+            String kind = Capability.kind(ids[i]);
+            if (opens && !Capability.APP.equals(kind) && !Capability.CAMERA.equals(kind)) {
+                asOpen.append(' ').append(ids[i]);
+            }
+        }
+        t(classed == ids.length, "every one of them has a class on the measure: " + classed + " of " + ids.length
+                + (unclassed.length() == 0 ? "" : " - none:" + unclassed));
+        t(asOpen.length() == 0, "and none of them is counted as opening a program" + asOpen);
+
+        // ---- 4. the gate is read at the one place that looks a program up, and before the lookup
+        String runner = read("src/ai/ingobia/voice/Runner.java");
+        int gate = runner.indexOf("Capability.handles(name)");
+        int lookup = runner.indexOf("Apps.resolve(");
+        t(gate > 0, "Runner reads the gate in open()");
+        t(lookup > 0 && gate < lookup, "and it reads it before the program table is consulted: gate at "
+                + gate + ", lookup at " + lookup);
+        t(runner.indexOf("CapabilityRun.run(") > 0, "and the id is run, not just recognised");
+        t(runner.indexOf("Capability.missing(") < 0 && runner.indexOf("Capability.appWord(") > 0,
+                "a program id is handed over by its Arabic word, and the refusal comes from the capability itself");
+        // what it says, not what its comment says: the sentence an id with no handler returns
+        String refusal = Capability.missing("NOT_A_COMMAND_OF_THE_PHONE");
+        t("مش بعرف أنفذها".equals(refusal), "the answer for an id nobody can run is «مش بعرف أنفذها»: " + refusal);
+        t(refusal.indexOf("تطبيق") < 0, "and it never sends him looking for a program");
+
+        // ---- 5. the sentences, through the shipped path: what his press meets
+        String[] out = new String[1];
+        String torch = ShippedPath.act("شغل الكشاف", true, true, out);
+        t("TORCH".equals(torch), "«شغل الكشاف» is a switch, not a program: " + torch);
+        String off = ShippedPath.act("اطفي الكشاف", true, true, out);
+        t("TORCH".equals(off), "«اطفي الكشاف» too: " + off);
+        String vol = ShippedPath.act("علي الصوت", true, true, out);
+        t("VOLUME".equals(vol), "«علي الصوت» changes the volume: " + vol);
+        String state = ShippedPath.act("الفلاش مفتوح", true, true, out);
+        t("STATE".equals(state), "«الفلاش مفتوح» is answered from the phone, not switched: " + state);
+        String wifi = ShippedPath.act("شغل الواي فاي", true, true, out);
+        t("CANNOT".equals(wifi), "«شغل الواي فاي» is a panel the app cannot change alone: " + wifi);
+        String alarm = ShippedPath.act("افتح المنبه", true, true, out);
+        t("OPEN".equals(alarm), "«افتح المنبه» opens the phone's alarm: " + alarm);
+        // «المنبه» on its own is not a program: it is an alarm with no time in it, and the question is right
+        String bare = ShippedPath.act("المنبه", true, true, out);
+        t(!"OPEN".equals(bare) || bare.length() == 0, "«المنبه» alone is not opened as a program: " + bare);
+        String later = ShippedPath.act("شغل الواتساب بكرة الصبح", true, true, out);
+        t("CANNOT".equals(later), "and a request for tomorrow is refused on this path too, not run now: " + later);
+        String call = ShippedPath.act("ارن على طارق بكرة الصبح", true, true, out);
+        t(!"CALL".equals(call), "«ارن على طارق بكرة الصبح» calls nobody: " + call);
+
+        System.out.println("CapabilityTest: " + pass + " pass, " + fail + " fail");
+        if (fail > 0) System.exit(1);
+    }
+}

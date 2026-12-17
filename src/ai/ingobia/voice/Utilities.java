@@ -62,7 +62,32 @@ public final class Utilities {
             {SETTINGS, "الإعدادات|الاعدادات|settings"}
     };
 
-    /** True when the phrase names a capability of the phone rather than an app on it. */
+    /**
+     * Every capability id the table names, in the table's own order.
+     *
+     * <p>Owner order, 17 December: a test walks this list and fails when an id has nobody to run it, because
+     * «شغل الكشاف» shipped for days ending at «مش لاقي تطبيق اسمه TORCH_ON» and no test noticed.
+     */
+    public static String[] ids() {
+        String[] out = new String[TABLE.length];
+        for (int i = 0; i < TABLE.length; i++) out[i] = TABLE[i][0];
+        return out;
+    }
+
+    /**
+     * The Arabic word for the phone's own program behind an id: «المنبه» for the alarm, «الحاسبة» for the
+     * calculator. Empty for an id that is not a program, so the caller never opens a program called VOL_UP.
+     */
+    public static String word(String id) {
+        if (id == null || id.length() == 0) return "";
+        for (int i = 0; i < TABLE.length; i++) {
+            if (!TABLE[i][0].equals(id)) continue;
+            String[] phrases = TABLE[i][1].split("\\|");
+            return phrases.length == 0 ? "" : phrases[0].trim();
+        }
+        return "";
+    }
+
     /** Whether this string is one of the capability ids above, which is what a capability command carries. */
     public static boolean isCapabilityId(String v) {
         if (v == null || v.length() == 0) return false;

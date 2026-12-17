@@ -210,6 +210,23 @@ public final class Runner {
 
     private static void open(Context ctx, Command cmd, String name, Sink sink) {
         if (name == null || name.trim().length() == 0) { sink.say("مفيش اسم تطبيق"); return; }
+        // A command of the phone is never looked up as a program. Owner order, 17 December: «شغل الكشاف» and
+        // «علي الصوت» ended at «مش لاقي تطبيق اسمه TORCH_ON», because a capability id was handed to the program
+        // table. The gate is here, at the one place that looks a program up, and it is the only one: an id with
+        // a handler runs, an id without one answers «مش بعرف أنفذها» - never a program name he will not find.
+        if (Capability.handles(name)) {
+            String app = Capability.appWord(name);
+            // the phone's own program behind the id: the alarm, the calculator. Opened by its Arabic word.
+            if (app.length() > 0) { open(ctx, cmd, app, sink); return; }
+            String line = CapabilityRun.run(ctx, name);
+            sink.log("من التليفون: " + Capability.kind(name) + " «" + name + "»");
+            sink.say(line);
+            Speak.say(ctx, line);
+            // a panel is not a change: the app opened it and the press is his, so this is not a success
+            boolean did = !Capability.PANEL.equals(Capability.kind(name));
+            sink.done(did, line);
+            return;
+        }
         // «افتح الملف الشخصي جوه فيسبوك»: a place inside an app, not a second app - opened and then pressed
         String[] chat = PersonAsk.of(name);
         if (chat != null) { openChat(ctx, chat[0], chat[1], sink); return; }

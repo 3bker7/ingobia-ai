@@ -69,7 +69,12 @@ public final class ShippedPath {
      */
     static String acted(String intent, String said) {
         Command c = IntentRoute.from(intent, said);
-        if (c != null) return intent;
+        if (c != null) {
+            // a command of the phone is run by the phone (Capability, 17 December): a switch is the switch, a
+            // question about the torch is an answer, and a radio is a panel the app opens and cannot change
+            if (Capability.handles(c.target)) return Capability.intent(c.target);
+            return intent;
+        }
         // the rest are the assistant's: a calculation, a note, an alarm, a timer, a reminder. It answers with
         // either a proposal he approves (confirm), a moment it resolved (at), or a question when the sentence
         // has no time or no content in it yet (ListeningService.java:670)
@@ -87,10 +92,7 @@ public final class ShippedPath {
     static String parserIntent(Command c) {
         if (c.type == Command.CALL || c.type == Command.DIAL) return "CALL";
         if (c.type == Command.OPEN_APP) {
-            if (Utilities.isCapabilityId(c.target)) {
-                if (c.target.startsWith("TORCH")) return "TORCH";
-                if (c.target.startsWith("VOL")) return "VOLUME";
-            }
+            if (Capability.handles(c.target)) return Capability.intent(c.target);
             return "OPEN";
         }
         if (c.type == Command.WA_STATUS) return "STATUS";
@@ -150,11 +152,7 @@ public final class ShippedPath {
         Command fromEntry = Entry.command(said, cor);
         if (fromEntry != null) {
             out[0] = said;
-            if (Utilities.isCapabilityId(fromEntry.target)) {
-                if (fromEntry.target.startsWith("TORCH")) return "TORCH";
-                if (fromEntry.target.startsWith("VOL")) return "VOLUME";
-                return "OPEN";
-            }
+            if (Capability.handles(fromEntry.target)) return Capability.intent(fromEntry.target);
             return fromEntry.type == Command.SEARCH_IN ? "SEARCH" : "OPEN";
         }
         String frameIntent = Entry.intent(said);
@@ -165,6 +163,14 @@ public final class ShippedPath {
             return acted(frameIntent, said);
         }
         Command local = CommandParser.parse(said);
+        // THE GATES, in the app's own order (ListeningService.java:972 and :986). They were missing from this
+        // mirror, so it reported the app acting on «ارن على طارق بكرة» and answering a volume question as a
+        // command, for releases in which the app refused both. A mirror that does not read the gates is a number
+        // about a different app (found 17 December, while checking the owner's review items on this path).
+        // 1. a question about the volume is answered, never acted on
+        if (StateAsk.volume(said)) { out[0] = said; return "STATE"; }
+        // 2. a request with a time to come is not done now
+        if (local != null && NextTime.has(said) && NextTime.actsNow(local)) { out[0] = said; return "CANNOT"; }
         // the app's own guard: a parser command with a placeholder where its object should be is not confident
         boolean confident = local != null && !freeTextNeedsModel(local) && !Vague.noObject(local);
         String heard = said;
