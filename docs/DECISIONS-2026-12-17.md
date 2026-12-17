@@ -321,3 +321,24 @@ an answer, not a number. `StateFamilyTest` 22 of 22 inside the suite, three of t
 «كلم محمود وقوله إن الميعاد اتأجل»، «الغي». Each has its own reason, and none of them is this row.
 
 **Owner's words:** «السكوت أسوأ إجابة» — anything heard and not understood must ask, in his words.
+
+## 22. The app-name list has a ceiling, because the phone's heap does
+
+**What was being done:** the app table (`assets/apps.tsv`) was to be widened with every name the phone's own
+dictionary knows (`assets/apps.json`), because «سناب» and «خريطة» and «مينسجر» are in the dictionary and not in the
+table, so «سناب» alone reached no app at all. `tools/app_aliases.py` added 93 names and the table went from 3,731 to
+5,983 rows.
+
+**What happened:** the whole path died with `OutOfMemoryError: Java heap space` inside `TextEngine.setAppWords`, before
+a sentence was read. `editOne` makes about eighty strings for every letter of every name, so the near-name set grows
+with the square of the list, and nothing bounded it. The machine that measured has more heap than the phone.
+
+**Decision:** the list gets a ceiling. `TextEngine.NEAR_CAP` is 200,000 near-name spellings; the loop stops when it is
+reached, so the set is bounded whatever the table holds. `EngineHeapTest` builds six thousand names in 349 ms and
+asserts the ceiling holds. The widened table itself is **not** shipped: the seed and the variant table are back to
+what 6.29 shipped, because a release that might die on his phone is worse than a name that does not open.
+
+**Named gap:** the names the dictionary has and the table lacks are still a gap. With the ceiling in place they can be
+added safely, and that is the next row - measured on the full path before and after.
+
+**Owner's words:** «متبعتش له حاجة ناقصة» — and an app that dies on his phone is the most incomplete thing there is.

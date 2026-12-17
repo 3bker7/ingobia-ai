@@ -52,6 +52,8 @@ def read_transforms():
 
 def variants(name, transforms):
     """Every generated variant of one name, each with the transform that made it."""
+    if len(name) < MIN_NAME:
+        return []
     out = []
     seen = set()
 
@@ -78,8 +80,9 @@ def variants(name, transforms):
                 if name[i] == name[i + 1]:
                     add(name[:i] + name[i] + name[i + 1:], 'double-collapse')
                     break
-            mid = len(name) // 2
-            add(name[:mid] + name[mid] + name[mid:], 'double-expand')
+            if len(name) >= 4:
+                mid = len(name) // 2
+                add(name[:mid] + name[mid] + name[mid:], 'double-expand')
         elif kind == 'swap':
             for i in range(len(name) - 1):
                 if name[i] != name[i + 1]:

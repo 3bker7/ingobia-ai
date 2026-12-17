@@ -1016,7 +1016,6 @@ com.google.android.apps.photos	صور	Photos	eg	1	لصور	prefix-ل
 com.google.android.apps.photos	صور	Photos	eg	1	صوره	suffix-ه
 com.google.android.apps.photos	صور	Photos	eg	1	صورها	suffix-ها
 com.google.android.apps.photos	صور	Photos	eg	1	صورات	suffix-ات
-com.google.android.apps.photos	صور	Photos	eg	1	صوور	double-expand
 com.google.android.apps.photos	صور	Photos	eg	1	وصر	swap
 com.google.android.apps.photos	صور	Photos	eg	1	صاور	insert
 com.google.android.apps.photos	صور	Photos	eg	1	صوار	insert
@@ -1570,13 +1569,9 @@ com.google.android.youtube	يوتيوب	YouTube	eg	0	يوتي وب	space-split
 	اكس	X	eg	0	اكسه	suffix-ه
 	اكس	X	eg	0	اكسها	suffix-ها
 	اكس	X	eg	0	اكسات	suffix-ات
-	اكس	X	eg	0	اككس	double-expand
 	اكس	X	eg	0	كاس	swap
 	اكس	X	eg	0	ااكس	insert
 	اكس	X	eg	0	اكاس	insert
-	اكس	X	eg	0	الX	prefix-ال
-	اكس	X	eg	0	Xها	suffix-ها
-	اكس	X	eg	0	Xات	suffix-ات
 	انستجرام بلس	Instagram	eg	0	الانستجرام بلس	prefix-ال
 	انستجرام بلس	Instagram	eg	0	وانستجرام بلس	prefix-و
 	انستجرام بلس	Instagram	eg	0	بانستجرام بلس	prefix-ب
@@ -2284,7 +2279,6 @@ com.google.android.youtube	يوتيوب	YouTube	eg	0	يوتي وب	space-split
 	اوليكس	OLX	eg	0	OLXه	suffix-ه
 	اوليكس	OLX	eg	0	OLXها	suffix-ها
 	اوليكس	OLX	eg	0	OLXات	suffix-ات
-	اوليكس	OLX	eg	0	OLLX	double-expand
 	اوليكس	OLX	eg	0	LOX	swap
 	اوليكس	OLX	eg	0	OاLX	insert
 	اوليكس	OLX	eg	0	OLاX	insert
@@ -2433,7 +2427,6 @@ com.google.android.youtube	يوتيوب	YouTube	eg	0	يوتي وب	space-split
 	نون	Noon	eg	0	نونه	suffix-ه
 	نون	Noon	eg	0	نونها	suffix-ها
 	نون	Noon	eg	0	نونات	suffix-ات
-	نون	Noon	eg	0	نوون	double-expand
 	نون	Noon	eg	0	ونن	swap
 	نون	Noon	eg	0	ناون	insert
 	نون	Noon	eg	0	نوان	insert
@@ -2610,7 +2603,6 @@ com.google.android.youtube	يوتيوب	YouTube	eg	0	يوتي وب	space-split
 	زوم	Zoom	global	0	زومه	suffix-ه
 	زوم	Zoom	global	0	زومها	suffix-ها
 	زوم	Zoom	global	0	زومات	suffix-ات
-	زوم	Zoom	global	0	زووم	double-expand
 	زوم	Zoom	global	0	وزم	swap
 	زوم	Zoom	global	0	زاوم	insert
 	زوم	Zoom	global	0	زوام	insert
@@ -2759,7 +2751,6 @@ com.google.android.youtube	يوتيوب	YouTube	eg	0	يوتي وب	space-split
 	ايمو	IMO	global	0	IMOه	suffix-ه
 	ايمو	IMO	global	0	IMOها	suffix-ها
 	ايمو	IMO	global	0	IMOات	suffix-ات
-	ايمو	IMO	global	0	IMMO	double-expand
 	ايمو	IMO	global	0	MIO	swap
 	ايمو	IMO	global	0	IاMO	insert
 	ايمو	IMO	global	0	IMاO	insert
@@ -3667,7 +3658,6 @@ com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YouTu be	space-spl
 	البنك التجاري الدولي	CIB	eg	0	CIBه	suffix-ه
 	البنك التجاري الدولي	CIB	eg	0	CIBها	suffix-ها
 	البنك التجاري الدولي	CIB	eg	0	CIBات	suffix-ات
-	البنك التجاري الدولي	CIB	eg	0	CIIB	double-expand
 	البنك التجاري الدولي	CIB	eg	0	ICB	swap
 	البنك التجاري الدولي	CIB	eg	0	CاIB	insert
 	البنك التجاري الدولي	CIB	eg	0	CIاB	insert

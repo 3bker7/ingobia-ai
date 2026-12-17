@@ -517,6 +517,14 @@ public final class TextEngine {
     static java.util.Set<String> APP_NEAR = new java.util.HashSet<String>();
 
     /** Load the app names the app already knows, so the splitter leaves them alone. */
+    /**
+     * How many near-name spellings the engine keeps. The list is bounded on purpose: {@link #editOne} makes about
+     * eighty strings for every letter of every name, so a table that grows past a few thousand names used to grow this
+     * set past what the phone's heap holds - measured on 17 December, when the app list was widened and the whole
+     * path died with `OutOfMemoryError: Java heap space` inside this method, before a single sentence was read.
+     */
+    static final int NEAR_CAP = 200000;
+
     public void setAppWords(java.util.Collection<String> words) {
         APP_WORDS = new java.util.HashSet<String>();
         APP_NEAR = new java.util.HashSet<String>();
@@ -526,10 +534,14 @@ public final class TextEngine {
             String f = fold(w.trim());
             if (f.length() < 3) continue;
             APP_WORDS.add(f);
+            if (APP_NEAR.size() >= NEAR_CAP) break;
             for (String v : deletes(f)) APP_NEAR.add(v);
             for (String v : editOne(f)) APP_NEAR.add(v);
         }
     }
+
+    /** How many near-name spellings are held, for the test that keeps the list from growing without a ceiling. */
+    public static int nearSize() { return APP_NEAR == null ? 0 : APP_NEAR.size(); }
 
     /** Best effort for the tests and the phone: assets/apps.tsv carries the Arabic names and their variants. */
     static java.util.List<String> readAppWordsQuietly() {
