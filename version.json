@@ -1,9 +1,10 @@
 {
- "versionCode": 155,
- "versionName": "6.23",
+ "versionCode": 156,
+ "versionName": "6.24",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "29ca0a63a8ebbbdb9899e47c106c9dad18fef0aa880727c46ac264afa8f029ee",
+ "sha256": "c65dc3cd68cfab83c7008e4873a7ff07166880db6251e92fd09c5b3710342693",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.23.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.22.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.21.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.20.apk",
@@ -102,13 +103,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "الرسالة والمكالمة بقوا بيسألوا لو الاسم وراه وصف («سارة الجديدة») أو الاسم موجود مرتين، بدل ما يبعتوا لحد غلط. والضمير («قولهم») بيتقري شخص اتسمى قبل كده.",
+ "notes": "«كلم بابا» بيرجع مكالمة، والاسم اللي بيتقصّر من آخر اسم جهة الاتصال بيتقري صح.",
  "patch": {
-  "fromCode": 154,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/154-155.bin",
-  "sha256": "a6b7fc3b01743401393d599a4903d5874edf631408c9e8ddca93657cbf2e257a",
-  "size": 25875,
-  "resultSha256": "29ca0a63a8ebbbdb9899e47c106c9dad18fef0aa880727c46ac264afa8f029ee"
+  "fromCode": 155,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/155-156.bin",
+  "sha256": "baafb43b095ae996cf5795a6c358a9332dde14e4c021e055e212d8f8363c952a",
+  "size": 25871,
+  "resultSha256": "c65dc3cd68cfab83c7008e4873a7ff07166880db6251e92fd09c5b3710342693"
  },
  "apkSize": 15062462
 }
