@@ -342,3 +342,26 @@ what 6.29 shipped, because a release that might die on his phone is worse than a
 added safely, and that is the next row - measured on the full path before and after.
 
 **Owner's words:** «متبعتش له حاجة ناقصة» — and an app that dies on his phone is the most incomplete thing there is.
+
+## 23. A name two apps share is not a tie, and the widening was measured and rejected
+
+**Two things were measured in this row, and only one of them ships.**
+
+**Shipped:** `KnownApps.close` refuses to guess when two app names are equally close - correct - but it counted the
+same name twice when two packages carry it («فيسبوك» is the app and the messenger), so every such name was a tie
+against itself and came back empty. «الفييسبوك» is one letter from «فيسبوك» and the app could not place it. The names
+are de-duplicated before they are compared; a tie between two *different* names still refuses. `AppWordTest` 8 of 8.
+
+**Measured:** full path **974 right / 145 asked / 4 wrong**, unchanged. No number moved: those sentences were already
+opening through the corrector, so this row fixes a latent bug rather than a measured loss.
+
+**Rejected:** widening the app table with the 93 names the phone's own dictionary knows (added by
+`tools/app_aliases.py`, then regenerated) took the full path to **971 right / 143 asked / 9 wrong**. The five new wrong
+actions were mangled Facebook names («محتاج أشوف الفييسبوك» and its siblings) that stopped opening the app and became
+web searches. A table that buys three rows and costs five wrong actions is not a table to ship, so the seed, the table
+and the tool are gone and the finding is written here.
+
+**Also fixed on the way:** `tools/app_variants.py` crashed on a three-letter name (`IndexError` in the double-expand
+transform) and now skips names shorter than the minimum instead of dying.
+
+**Owner's words:** «أي قاعدة بتكسب سطر وتخسر خمسة أسطر غلط مش قاعدة» — the same test he set for the wide goal gate.

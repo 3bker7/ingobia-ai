@@ -106,10 +106,15 @@ public final class KnownApps {
         String bare = word.startsWith("ال") && word.length() > 5 ? word.substring(2) : word;
         String best = "";
         int bestD = 3, ties = 0;
+        // one app can have the same name under two packages (فيسبوك is the app and the messenger), and counting the
+        // same name twice made every such name a tie - so «محتاج أشوف الفييسبوك» searched the web for a mangled name
+        // instead of opening the app it is one letter away from (17 December)
+        java.util.HashSet<String> seen = new java.util.HashSet<String>();
         for (int i = 0; i < canon.size(); i++) {
             String own = canon.get(i);
             String n = key(own);
             if (n.length() < 4) continue;
+            if (!seen.add(n)) continue;
             String nb = n.startsWith("ال") && n.length() > 5 ? n.substring(2) : n;
             int d = Math.min(dist(word, nb), dist(bare, nb));
             // «الحساب» is not «الحاسبة» and «التلاجات» is not «التلاجة»: a word that differs in its last letter,

@@ -29,6 +29,10 @@ public final class AppWordTest {
         ok("a mangled name is not a lookalike", !KnownApps.endsOn("الدسكورد", "الديسكورد"));
         ok("a prefix of the name is not a lookalike", !KnownApps.pluralEnding("الواتساب", "واتساب"));
         ok("a name with a letter added inside is not this rule's business", !KnownApps.pluralEnding("الحساب", "الحاسبة"));
+        // one app can carry the same name under two packages, and counting that name twice made every such name a
+        // tie: «الفييسبوك» was one letter from «فيسبوك» and still came back empty (17 December)
+        ok("a name held by two packages still resolves", "فيسبوك".equals(KnownApps.close("الفييسبوك")));
+        ok("and the plural is still refused", KnownApps.close("التلاجات").length() == 0);
         System.out.println("AppWordTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
