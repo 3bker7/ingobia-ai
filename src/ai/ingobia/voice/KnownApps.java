@@ -57,6 +57,19 @@ public final class KnownApps {
     /** Whether the shipped list is loaded. Before it is, nothing may be called a subject either. */
     public static synchronized boolean loaded() { return names != null; }
 
+    /**
+     * Whether the whole sentence is one app name, exactly - no prefix of it and no near name.
+     *
+     * <p>{@link #names} answers a prefix on purpose (the recogniser hands back the rest of the sentence with the
+     * name), and that made «1 على 8» an app name because its first word matched. A bare name is a whole
+     * sentence, so this asks the whole sentence.
+     */
+    public static boolean exact(String said) {
+        if (names == null) return false;
+        String w = key(said);
+        return w.length() > 0 && names.contains(w);
+    }
+
     /** Whether this word or phrase is one of the app names he says. False until the list is loaded: no guessing. */
     public static boolean names(String said) {
         if (names == null) return false;

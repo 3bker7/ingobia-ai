@@ -1,9 +1,10 @@
 {
- "versionCode": 145,
- "versionName": "6.13",
+ "versionCode": 146,
+ "versionName": "6.14",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "86eae3a9496959f3d37849bfe3e1227bd28d79e1c1e66762a7b65742a75cd974",
+ "sha256": "fa5bb755b1ed08621568f2b10215ed14f703e5bc454ff60db623b2558aae75cd",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.13.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.12.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.11.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.10.apk",
@@ -93,12 +94,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«افتح البحث في التليجرام» بقى يفتح البرنامج ويدوس على البحث بتاعه، بدل ما يقول «مفيش كلمة للبحث» ويقف. ولو قلت كلمة تبحث عنها («بحث في التليجرام عن حلاق») بيفضل بحث عادي والكلمة بتتحفظ.",
+ "notes": "اسم البرنامج لوحده بقى يفتحه: «الجيميل»، «الخرايط»، «الكروم»، «الاكس». قبل كده كان بيسكت على اسم بيعرفه. و«شغل حاجة من التطبيقات» بقى يسأل بدل ما يفتح برنامج اسمه كده.",
  "patch": {
-  "fromCode": 144,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/144-145.bin",
-  "sha256": "a42ac571518375f87ac1b2ffa96e885b9578da489e88cb74487de1b665bf7ad4",
-  "size": 640499,
-  "resultSha256": "86eae3a9496959f3d37849bfe3e1227bd28d79e1c1e66762a7b65742a75cd974"
+  "fromCode": 145,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/145-146.bin",
+  "sha256": "aff3c9bdd8ae6d17ca46729cae3cfae2cfba37f261af08deb99abcadc32351c6",
+  "size": 638292,
+  "resultSha256": "fa5bb755b1ed08621568f2b10215ed14f703e5bc454ff60db623b2558aae75cd"
  }
 }
