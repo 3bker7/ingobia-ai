@@ -1,9 +1,10 @@
 {
- "versionCode": 163,
- "versionName": "6.31",
+ "versionCode": 164,
+ "versionName": "6.32",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "fe1ae714d89b23c7bac6e983ca29c5ab8de5a13b2868b426da0c4e0df3d9e61c",
+ "sha256": "a7707960c3ee26c229c3bb3d3097d9a82e906ca16b7aa55258ce5723c113dd12",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.31.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.30.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.29.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.28.apk",
@@ -110,13 +111,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "الاسم اللي على برنامجين مش لبس: «الفييسبوك» بقى يتقري فيسبوك. وقايمة البرامج الواسعة اتجربت واترّدت لأنها كانت بتخسر خمس أسطر غلط.",
+ "notes": "التطبيق بقى يقرا جدول أسماء البرامج زي المِرور: اسم البرنامج لوحده بيفتحه، والاسم الملخبط بيتقري.",
  "patch": {
-  "fromCode": 162,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/162-163.bin",
-  "sha256": "1a1807dd39621992f409917a97ef8b3c42dc388f878ca5b7cec69c9f0a75e429",
-  "size": 646385,
-  "resultSha256": "fe1ae714d89b23c7bac6e983ca29c5ab8de5a13b2868b426da0c4e0df3d9e61c"
+  "fromCode": 163,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/163-164.bin",
+  "sha256": "1260ad4281c28e31594a60113ddbbaa54041a0b086064ee3702ae75610c1d67b",
+  "size": 646347,
+  "resultSha256": "a7707960c3ee26c229c3bb3d3097d9a82e906ca16b7aa55258ce5723c113dd12"
  },
  "apkSize": 15066558
 }
