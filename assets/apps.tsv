@@ -3062,3 +3062,670 @@ com.google.android.youtube	يوتيوب	YouTube	eg	1	يوتيواب	insert
 com.google.android.youtube	يوتيوب	YouTube	eg	1	يو تيوب	space-split
 com.google.android.youtube	يوتيوب	YouTube	eg	1	يوت يوب	space-split
 com.google.android.youtube	يوتيوب	YouTube	eg	1	يوتي وب	space-split
+com.google.android.gm	البريد	Gmail	eg	1	الGmail	prefix-ال
+com.google.android.gm	البريد	Gmail	eg	1	وGmail	prefix-و
+com.google.android.gm	البريد	Gmail	eg	1	بGmail	prefix-ب
+com.google.android.gm	البريد	Gmail	eg	1	لGmail	prefix-ل
+com.google.android.gm	البريد	Gmail	eg	1	Gmailه	suffix-ه
+com.google.android.gm	البريد	Gmail	eg	1	Gmailها	suffix-ها
+com.google.android.gm	البريد	Gmail	eg	1	Gmailات	suffix-ات
+com.google.android.gm	البريد	Gmail	eg	1	Gmaail	double-expand
+com.google.android.gm	البريد	Gmail	eg	1	mGail	swap
+com.google.android.gm	البريد	Gmail	eg	1	Gail	drop
+com.google.android.gm	البريد	Gmail	eg	1	Gmil	drop
+com.google.android.gm	البريد	Gmail	eg	1	Gmal	drop
+com.google.android.gm	البريد	Gmail	eg	1	Gاmail	insert
+com.google.android.gm	البريد	Gmail	eg	1	Gmاail	insert
+com.google.android.gm	البريد	Gmail	eg	1	Gmaاil	insert
+com.google.android.gm	البريد	Gmail	eg	1	Gmaiاl	insert
+com.google.android.gm	البريد	Gmail	eg	1	Gm ail	space-split
+com.google.android.gm	البريد	Gmail	eg	1	Gma il	space-split
+com.google.android.gm	البريد	Gmail	eg	1	الالبريد	prefix-ال
+com.google.android.gm	البريد	Gmail	eg	1	والبريد	prefix-و
+com.google.android.gm	البريد	Gmail	eg	1	بالبريد	prefix-ب
+com.google.android.gm	البريد	Gmail	eg	1	لالبريد	prefix-ل
+com.google.android.gm	البريد	Gmail	eg	1	البريده	suffix-ه
+com.google.android.gm	البريد	Gmail	eg	1	البريدها	suffix-ها
+com.google.android.gm	البريد	Gmail	eg	1	البريدات	suffix-ات
+com.google.android.gm	البريد	Gmail	eg	1	البرريد	double-expand
+com.google.android.gm	البريد	Gmail	eg	1	لابريد	swap
+com.google.android.gm	البريد	Gmail	eg	1	ابريد	drop
+com.google.android.gm	البريد	Gmail	eg	1	الريد	drop
+com.google.android.gm	البريد	Gmail	eg	1	البيد	drop
+com.google.android.gm	البريد	Gmail	eg	1	البرد	drop
+com.google.android.gm	البريد	Gmail	eg	1	االبريد	insert
+com.google.android.gm	البريد	Gmail	eg	1	الابريد	insert
+com.google.android.gm	البريد	Gmail	eg	1	الباريد	insert
+com.google.android.gm	البريد	Gmail	eg	1	البرايد	insert
+com.google.android.gm	البريد	Gmail	eg	1	البرياد	insert
+com.google.android.gm	البريد	Gmail	eg	1	ال بريد	space-split
+com.google.android.gm	البريد	Gmail	eg	1	الب ريد	space-split
+com.google.android.gm	البريد	Gmail	eg	1	البر يد	space-split
+com.google.android.gm	بريد	Gmail	eg	1	الGmail	prefix-ال
+com.google.android.gm	بريد	Gmail	eg	1	وGmail	prefix-و
+com.google.android.gm	بريد	Gmail	eg	1	بGmail	prefix-ب
+com.google.android.gm	بريد	Gmail	eg	1	لGmail	prefix-ل
+com.google.android.gm	بريد	Gmail	eg	1	Gmailه	suffix-ه
+com.google.android.gm	بريد	Gmail	eg	1	Gmailها	suffix-ها
+com.google.android.gm	بريد	Gmail	eg	1	Gmailات	suffix-ات
+com.google.android.gm	بريد	Gmail	eg	1	Gmaail	double-expand
+com.google.android.gm	بريد	Gmail	eg	1	mGail	swap
+com.google.android.gm	بريد	Gmail	eg	1	Gail	drop
+com.google.android.gm	بريد	Gmail	eg	1	Gmil	drop
+com.google.android.gm	بريد	Gmail	eg	1	Gmal	drop
+com.google.android.gm	بريد	Gmail	eg	1	Gاmail	insert
+com.google.android.gm	بريد	Gmail	eg	1	Gmاail	insert
+com.google.android.gm	بريد	Gmail	eg	1	Gmaاil	insert
+com.google.android.gm	بريد	Gmail	eg	1	Gmaiاl	insert
+com.google.android.gm	بريد	Gmail	eg	1	Gm ail	space-split
+com.google.android.gm	بريد	Gmail	eg	1	Gma il	space-split
+com.google.android.gm	بريد	Gmail	eg	1	البريد	prefix-ال
+com.google.android.gm	بريد	Gmail	eg	1	وبريد	prefix-و
+com.google.android.gm	بريد	Gmail	eg	1	ببريد	prefix-ب
+com.google.android.gm	بريد	Gmail	eg	1	لبريد	prefix-ل
+com.google.android.gm	بريد	Gmail	eg	1	بريده	suffix-ه
+com.google.android.gm	بريد	Gmail	eg	1	بريدها	suffix-ها
+com.google.android.gm	بريد	Gmail	eg	1	بريدات	suffix-ات
+com.google.android.gm	بريد	Gmail	eg	1	برييد	double-expand
+com.google.android.gm	بريد	Gmail	eg	1	ربيد	swap
+com.google.android.gm	بريد	Gmail	eg	1	بيد	drop
+com.google.android.gm	بريد	Gmail	eg	1	برد	drop
+com.google.android.gm	بريد	Gmail	eg	1	باريد	insert
+com.google.android.gm	بريد	Gmail	eg	1	برايد	insert
+com.google.android.gm	بريد	Gmail	eg	1	برياد	insert
+com.google.android.gm	بريد	Gmail	eg	1	بر يد	space-split
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحس جوجل	collapse
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	البحث جوجل	prefix-ال
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	وبحث جوجل	prefix-و
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	ببحث جوجل	prefix-ب
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	لبحث جوجل	prefix-ل
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحث جوجله	suffix-ه
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحث جوجلها	suffix-ها
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحث جوجلات	suffix-ات
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحث ججوجل	double-expand
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	حبث جوجل	swap
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بث جوجل	drop
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بح جوجل	drop
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحثجوجل	drop
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحث وجل	drop
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحث ججل	drop
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحث جول	drop
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	باحث جوجل	insert
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحاث جوجل	insert
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحثا جوجل	insert
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحث اجوجل	insert
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحث جاوجل	insert
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحث جواجل	insert
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحث جوجال	insert
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بح ث جوجل	space-split
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحث  جوجل	space-split
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحث ج وجل	space-split
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بحث جو جل	space-split
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	الGoogle	prefix-ال
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	وGoogle	prefix-و
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	بGoogle	prefix-ب
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	لGoogle	prefix-ل
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	Googleه	suffix-ه
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	Googleها	suffix-ها
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	Googleات	suffix-ات
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	Googgle	double-expand
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	oGogle	swap
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	Gogle	drop
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	Goole	drop
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	Googe	drop
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	Gاoogle	insert
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	Goاogle	insert
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	Gooاgle	insert
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	Googاle	insert
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	Googlاe	insert
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	Go ogle	space-split
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	Goo gle	space-split
+com.google.android.googlequicksearchbox	بحث جوجل	Google	eg	1	Goog le	space-split
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	الفيس لايت	prefix-ال
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	وفيس لايت	prefix-و
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	بفيس لايت	prefix-ب
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	لفيس لايت	prefix-ل
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فيس لايته	suffix-ه
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فيس لايتها	suffix-ها
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فيس لايتات	suffix-ات
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فيس للايت	double-expand
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	يفس لايت	swap
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فس لايت	drop
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	في لايت	drop
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فيسلايت	drop
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فيس ايت	drop
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فيس ليت	drop
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فيس لات	drop
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فايس لايت	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فياس لايت	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فيسا لايت	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فيس الايت	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فيس لاايت	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فيس لايات	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	في س لايت	space-split
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فيس  لايت	space-split
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فيس ل ايت	space-split
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	فيس لا يت	space-split
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	الFacebook Lite	prefix-ال
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	وFacebook Lite	prefix-و
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	بFacebook Lite	prefix-ب
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	لFacebook Lite	prefix-ل
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebook Liteه	suffix-ه
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebook Liteها	suffix-ها
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebook Liteات	suffix-ات
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Faceboook Lite	double-expand
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	aFcebook Lite	swap
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Fcebook Lite	drop
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Faebook Lite	drop
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facbook Lite	drop
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Faceook Lite	drop
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebok Lite	drop
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Faceboo Lite	drop
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	FacebookLite	drop
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebook ite	drop
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebook Lte	drop
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebook Lie	drop
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Fاacebook Lite	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Faاcebook Lite	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facاebook Lite	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Faceاbook Lite	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebاook Lite	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Faceboاok Lite	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebooاk Lite	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebookا Lite	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebook اLite	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebook Lاite	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebook Liاte	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebook Litاe	insert
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Fa cebook Lite	space-split
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Fac ebook Lite	space-split
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Face book Lite	space-split
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Faceb ook Lite	space-split
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebo ok Lite	space-split
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Faceboo k Lite	space-split
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebook  Lite	space-split
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebook L ite	space-split
+com.facebook.lite	فيس لايت	Facebook Lite	eg	1	Facebook Li te	space-split
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	الفيسبوكlite	prefix-ال
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	وفيسبوكlite	prefix-و
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	بفيسبوكlite	prefix-ب
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	لفيسبوكlite	prefix-ل
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبوكliteه	suffix-ه
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبوكliteها	suffix-ها
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبوكliteات	suffix-ات
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبوككlite	double-expand
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	يفسبوكlite	swap
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فسبوكlite	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيبوكlite	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسوكlite	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبكlite	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبوlite	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبوكite	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبوكlte	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبوكlie	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فايسبوكlite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فياسبوكlite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسابوكlite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسباوكlite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبواكlite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبوكاlite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبوكlاite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبوكliاte	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبوكlitاe	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	في سبوكlite	space-split
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيس بوكlite	space-split
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسب وكlite	space-split
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبو كlite	space-split
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبوك lite	space-split
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبوكl ite	space-split
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	فيسبوكli te	space-split
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	الFacebook Lite	prefix-ال
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	وFacebook Lite	prefix-و
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	بFacebook Lite	prefix-ب
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	لFacebook Lite	prefix-ل
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebook Liteه	suffix-ه
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebook Liteها	suffix-ها
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebook Liteات	suffix-ات
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Faceboook Lite	double-expand
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	aFcebook Lite	swap
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Fcebook Lite	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Faebook Lite	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facbook Lite	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Faceook Lite	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebok Lite	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Faceboo Lite	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	FacebookLite	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebook ite	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebook Lte	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebook Lie	drop
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Fاacebook Lite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Faاcebook Lite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facاebook Lite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Faceاbook Lite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebاook Lite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Faceboاok Lite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebooاk Lite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebookا Lite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebook اLite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebook Lاite	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebook Liاte	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebook Litاe	insert
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Fa cebook Lite	space-split
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Fac ebook Lite	space-split
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Face book Lite	space-split
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Faceb ook Lite	space-split
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebo ok Lite	space-split
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Faceboo k Lite	space-split
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebook  Lite	space-split
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebook L ite	space-split
+com.facebook.lite	فيسبوكlite	Facebook Lite	eg	1	Facebook Li te	space-split
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	الMessenger	prefix-ال
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	وMessenger	prefix-و
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	بMessenger	prefix-ب
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	لMessenger	prefix-ل
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Messengerه	suffix-ه
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Messengerها	suffix-ها
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Messengerات	suffix-ات
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Messeenger	double-expand
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	eMssenger	swap
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Mssenger	drop
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Mesenger	drop
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Messnger	drop
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Messeger	drop
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Messener	drop
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Messengr	drop
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Mاessenger	insert
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Meاssenger	insert
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Mesاsenger	insert
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Messاenger	insert
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Messeاnger	insert
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Messenاger	insert
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Messengاer	insert
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Messengeاr	insert
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Me ssenger	space-split
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Mes senger	space-split
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Mess enger	space-split
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Messe nger	space-split
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Messen ger	space-split
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	Messeng er	space-split
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	الماسنجر لايت	prefix-ال
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	وماسنجر لايت	prefix-و
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	بماسنجر لايت	prefix-ب
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	لماسنجر لايت	prefix-ل
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنجر لايته	suffix-ه
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنجر لايتها	suffix-ها
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنجر لايتات	suffix-ات
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنجرر لايت	double-expand
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	امسنجر لايت	swap
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	مسنجر لايت	drop
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	مانجر لايت	drop
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسجر لايت	drop
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنر لايت	drop
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنج لايت	drop
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنجرلايت	drop
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنجر ايت	drop
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنجر ليت	drop
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنجر لات	drop
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	مااسنجر لايت	insert
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسانجر لايت	insert
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسناجر لايت	insert
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنجار لايت	insert
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنجرا لايت	insert
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنجر الايت	insert
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنجر لاايت	insert
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنجر لايات	insert
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ما سنجر لايت	space-split
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماس نجر لايت	space-split
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسن جر لايت	space-split
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنج ر لايت	space-split
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنجر  لايت	space-split
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنجر ل ايت	space-split
+com.facebook.orca	ماسنجر لايت	Messenger	eg	1	ماسنجر لا يت	space-split
+com.android.chrome	متصفح كروم	Chrome	eg	1	الChrome	prefix-ال
+com.android.chrome	متصفح كروم	Chrome	eg	1	وChrome	prefix-و
+com.android.chrome	متصفح كروم	Chrome	eg	1	بChrome	prefix-ب
+com.android.chrome	متصفح كروم	Chrome	eg	1	لChrome	prefix-ل
+com.android.chrome	متصفح كروم	Chrome	eg	1	Chromeه	suffix-ه
+com.android.chrome	متصفح كروم	Chrome	eg	1	Chromeها	suffix-ها
+com.android.chrome	متصفح كروم	Chrome	eg	1	Chromeات	suffix-ات
+com.android.chrome	متصفح كروم	Chrome	eg	1	Chroome	double-expand
+com.android.chrome	متصفح كروم	Chrome	eg	1	hCrome	swap
+com.android.chrome	متصفح كروم	Chrome	eg	1	Crome	drop
+com.android.chrome	متصفح كروم	Chrome	eg	1	Chome	drop
+com.android.chrome	متصفح كروم	Chrome	eg	1	Chrme	drop
+com.android.chrome	متصفح كروم	Chrome	eg	1	Chroe	drop
+com.android.chrome	متصفح كروم	Chrome	eg	1	Cاhrome	insert
+com.android.chrome	متصفح كروم	Chrome	eg	1	Chاrome	insert
+com.android.chrome	متصفح كروم	Chrome	eg	1	Chrاome	insert
+com.android.chrome	متصفح كروم	Chrome	eg	1	Chroاme	insert
+com.android.chrome	متصفح كروم	Chrome	eg	1	Chromاe	insert
+com.android.chrome	متصفح كروم	Chrome	eg	1	Ch rome	space-split
+com.android.chrome	متصفح كروم	Chrome	eg	1	Chr ome	space-split
+com.android.chrome	متصفح كروم	Chrome	eg	1	Chro me	space-split
+com.android.chrome	متصفح كروم	Chrome	eg	1	المتصفح كروم	prefix-ال
+com.android.chrome	متصفح كروم	Chrome	eg	1	ومتصفح كروم	prefix-و
+com.android.chrome	متصفح كروم	Chrome	eg	1	بمتصفح كروم	prefix-ب
+com.android.chrome	متصفح كروم	Chrome	eg	1	لمتصفح كروم	prefix-ل
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصفح كرومه	suffix-ه
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصفح كرومها	suffix-ها
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصفح كرومات	suffix-ات
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصفح  كروم	double-expand
+com.android.chrome	متصفح كروم	Chrome	eg	1	تمصفح كروم	swap
+com.android.chrome	متصفح كروم	Chrome	eg	1	مصفح كروم	drop
+com.android.chrome	متصفح كروم	Chrome	eg	1	متفح كروم	drop
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصح كروم	drop
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصف كروم	drop
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصفحكروم	drop
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصفح روم	drop
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصفح كوم	drop
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصفح كرم	drop
+com.android.chrome	متصفح كروم	Chrome	eg	1	ماتصفح كروم	insert
+com.android.chrome	متصفح كروم	Chrome	eg	1	متاصفح كروم	insert
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصافح كروم	insert
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصفاح كروم	insert
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصفحا كروم	insert
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصفح اكروم	insert
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصفح كاروم	insert
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصفح كراوم	insert
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصفح كروام	insert
+com.android.chrome	متصفح كروم	Chrome	eg	1	مت صفح كروم	space-split
+com.android.chrome	متصفح كروم	Chrome	eg	1	متص فح كروم	space-split
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصف ح كروم	space-split
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصفح ك روم	space-split
+com.android.chrome	متصفح كروم	Chrome	eg	1	متصفح كر وم	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	الYouTube Music	prefix-ال
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	وYouTube Music	prefix-و
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	بYouTube Music	prefix-ب
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	لYouTube Music	prefix-ل
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTube Musicه	suffix-ه
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTube Musicها	suffix-ها
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTube Musicات	suffix-ات
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTubee Music	double-expand
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	oYuTube Music	swap
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YuTube Music	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YoTube Music	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	Youube Music	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTbe Music	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTue Music	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTub Music	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTubeMusic	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTube usic	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTube Msic	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTube Muic	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTube Musc	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YاouTube Music	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YoاuTube Music	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouاTube Music	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTاube Music	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTuاbe Music	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTubاe Music	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTubeا Music	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTube اMusic	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTube Mاusic	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTube Muاsic	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTube Musاic	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTube Musiاc	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	Yo uTube Music	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	You Tube Music	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouT ube Music	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTu be Music	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTub e Music	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTube  Music	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTube M usic	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTube Mu sic	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	YouTube Mus ic	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيءى يوتيوب	collapse
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيكى يوتيوب	collapse
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقي يوتيوب	collapse
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	الموسيقى يوتيوب	prefix-ال
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	وموسيقى يوتيوب	prefix-و
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	بموسيقى يوتيوب	prefix-ب
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	لموسيقى يوتيوب	prefix-ل
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى يوتيوبه	suffix-ه
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى يوتيوبها	suffix-ها
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى يوتيوبات	suffix-ات
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى  يوتيوب	double-expand
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	ومسيقى يوتيوب	swap
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	مسيقى يوتيوب	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	مويقى يوتيوب	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسقى يوتيوب	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيى يوتيوب	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيق يوتيوب	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقىيوتيوب	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى وتيوب	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى يتيوب	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى يويوب	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى يوتوب	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى يوتيب	drop
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	ماوسيقى يوتيوب	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	مواسيقى يوتيوب	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسايقى يوتيوب	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسياقى يوتيوب	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقاى يوتيوب	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقىا يوتيوب	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى ايوتيوب	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى ياوتيوب	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى يواتيوب	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى يوتايوب	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى يوتياوب	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى يوتيواب	insert
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	مو سيقى يوتيوب	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موس يقى يوتيوب	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسي قى يوتيوب	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيق ى يوتيوب	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى ي وتيوب	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى يو تيوب	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى يوت يوب	space-split
+com.google.android.apps.youtube.music	موسيقى يوتيوب	YouTube Music	eg	1	موسيقى يوتي وب	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	الWhatsApp Business	prefix-ال
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	وWhatsApp Business	prefix-و
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	بWhatsApp Business	prefix-ب
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	لWhatsApp Business	prefix-ل
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Businessه	suffix-ه
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Businessها	suffix-ها
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Businessات	suffix-ات
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp  Business	double-expand
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	hWatsApp Business	swap
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WatsApp Business	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhtsApp Business	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhasApp Business	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatApp Business	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	Whatspp Business	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsAp Business	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsAppBusiness	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp usiness	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Bsiness	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Buiness	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Busness	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Busiess	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Businss	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Busines	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WاhatsApp Business	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhاatsApp Business	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhaاtsApp Business	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatاsApp Business	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsاApp Business	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsAاpp Business	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApاp Business	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsAppا Business	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp اBusiness	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Bاusiness	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Buاsiness	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Busاiness	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Busiاness	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Businاess	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Busineاss	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Businesاs	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	Wh atsApp Business	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	Wha tsApp Business	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	What sApp Business	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	Whats App Business	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsA pp Business	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsAp p Business	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp B usiness	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Bu siness	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Bus iness	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Busi ness	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Busin ess	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	WhatsApp Busine ss	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	الواتساب اعمال	prefix-ال
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	وواتساب اعمال	prefix-و
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	بواتساب اعمال	prefix-ب
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	لواتساب اعمال	prefix-ل
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتساب اعماله	suffix-ه
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتساب اعمالها	suffix-ها
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتساب اعمالات	suffix-ات
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتساب  اعمال	double-expand
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	اوتساب اعمال	swap
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	وتساب اعمال	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واساب اعمال	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتاب اعمال	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتسب اعمال	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتسا اعمال	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتساباعمال	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتساب عمال	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتساب امال	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتساب اعال	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتساب اعمل	drop
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	وااتساب اعمال	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتاساب اعمال	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتسااب اعمال	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتسابا اعمال	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتساب ااعمال	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتساب اعامال	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتساب اعماال	insert
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	وا تساب اعمال	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	وات ساب اعمال	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتس اب اعمال	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتسا ب اعمال	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتساب ا عمال	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتساب اع مال	space-split
+com.whatsapp.w4b	واتساب اعمال	WhatsApp Business	eg	1	واتساب اعم ال	space-split
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	اليوتيوب جوجل	prefix-ال
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	ويوتيوب جوجل	prefix-و
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	بيوتيوب جوجل	prefix-ب
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	ليوتيوب جوجل	prefix-ل
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيوب جوجله	suffix-ه
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيوب جوجلها	suffix-ها
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيوب جوجلات	suffix-ات
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيوبب جوجل	double-expand
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	ويتيوب جوجل	swap
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يتيوب جوجل	drop
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يويوب جوجل	drop
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتوب جوجل	drop
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيب جوجل	drop
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيو جوجل	drop
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيوبجوجل	drop
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيوب وجل	drop
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيوب ججل	drop
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيوب جول	drop
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	ياوتيوب جوجل	insert
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يواتيوب جوجل	insert
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتايوب جوجل	insert
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتياوب جوجل	insert
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيواب جوجل	insert
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيوبا جوجل	insert
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيوب اجوجل	insert
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيوب جاوجل	insert
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيوب جواجل	insert
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيوب جوجال	insert
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يو تيوب جوجل	space-split
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوت يوب جوجل	space-split
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتي وب جوجل	space-split
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيو ب جوجل	space-split
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيوب  جوجل	space-split
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيوب ج وجل	space-split
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	يوتيوب جو جل	space-split
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	الYouTube	prefix-ال
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	وYouTube	prefix-و
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	بYouTube	prefix-ب
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	لYouTube	prefix-ل
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YouTubeه	suffix-ه
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YouTubeها	suffix-ها
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YouTubeات	suffix-ات
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YouTTube	double-expand
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	oYuTube	swap
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YuTube	drop
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YoTube	drop
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	Youube	drop
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YouTbe	drop
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YouTue	drop
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YاouTube	insert
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YoاuTube	insert
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YouاTube	insert
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YouTاube	insert
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YouTuاbe	insert
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YouTubاe	insert
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	Yo uTube	space-split
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	You Tube	space-split
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YouT ube	space-split
+com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YouTu be	space-split
+	البنك التجاري الدولي	CIB	eg	0	الCIB	prefix-ال
+	البنك التجاري الدولي	CIB	eg	0	وCIB	prefix-و
+	البنك التجاري الدولي	CIB	eg	0	بCIB	prefix-ب
+	البنك التجاري الدولي	CIB	eg	0	لCIB	prefix-ل
+	البنك التجاري الدولي	CIB	eg	0	CIBه	suffix-ه
+	البنك التجاري الدولي	CIB	eg	0	CIBها	suffix-ها
+	البنك التجاري الدولي	CIB	eg	0	CIBات	suffix-ات
+	البنك التجاري الدولي	CIB	eg	0	CIIB	double-expand
+	البنك التجاري الدولي	CIB	eg	0	ICB	swap
+	البنك التجاري الدولي	CIB	eg	0	CاIB	insert
+	البنك التجاري الدولي	CIB	eg	0	CIاB	insert
+	البنك التجاري الدولي	CIB	eg	0	الالبنك التجاري الدولي	prefix-ال
+	البنك التجاري الدولي	CIB	eg	0	والبنك التجاري الدولي	prefix-و
+	البنك التجاري الدولي	CIB	eg	0	بالبنك التجاري الدولي	prefix-ب
+	البنك التجاري الدولي	CIB	eg	0	لالبنك التجاري الدولي	prefix-ل
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري الدوليه	suffix-ه
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري الدوليها	suffix-ها
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري الدوليات	suffix-ات
+	البنك التجاري الدولي	CIB	eg	0	البنك التجااري الدولي	double-expand
+	البنك التجاري الدولي	CIB	eg	0	لابنك التجاري الدولي	swap
+	البنك التجاري الدولي	CIB	eg	0	ابنك التجاري الدولي	drop
+	البنك التجاري الدولي	CIB	eg	0	النك التجاري الدولي	drop
+	البنك التجاري الدولي	CIB	eg	0	البك التجاري الدولي	drop
+	البنك التجاري الدولي	CIB	eg	0	البن التجاري الدولي	drop
+	البنك التجاري الدولي	CIB	eg	0	البنكالتجاري الدولي	drop
+	البنك التجاري الدولي	CIB	eg	0	البنك لتجاري الدولي	drop
+	البنك التجاري الدولي	CIB	eg	0	البنك اتجاري الدولي	drop
+	البنك التجاري الدولي	CIB	eg	0	البنك الجاري الدولي	drop
+	البنك التجاري الدولي	CIB	eg	0	البنك التاري الدولي	drop
+	البنك التجاري الدولي	CIB	eg	0	البنك التجري الدولي	drop
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاي الدولي	drop
+	البنك التجاري الدولي	CIB	eg	0	البنك التجار الدولي	drop
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاريالدولي	drop
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري لدولي	drop
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري ادولي	drop
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري الولي	drop
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري الدلي	drop
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري الدوي	drop
+	البنك التجاري الدولي	CIB	eg	0	االبنك التجاري الدولي	insert
+	البنك التجاري الدولي	CIB	eg	0	الابنك التجاري الدولي	insert
+	البنك التجاري الدولي	CIB	eg	0	البانك التجاري الدولي	insert
+	البنك التجاري الدولي	CIB	eg	0	البناك التجاري الدولي	insert
+	البنك التجاري الدولي	CIB	eg	0	البنكا التجاري الدولي	insert
+	البنك التجاري الدولي	CIB	eg	0	البنك االتجاري الدولي	insert
+	البنك التجاري الدولي	CIB	eg	0	البنك الاتجاري الدولي	insert
+	البنك التجاري الدولي	CIB	eg	0	البنك التاجاري الدولي	insert
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاراي الدولي	insert
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاريا الدولي	insert
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري االدولي	insert
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري الادولي	insert
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري الداولي	insert
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري الدوالي	insert
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري الدولاي	insert
+	البنك التجاري الدولي	CIB	eg	0	ال بنك التجاري الدولي	space-split
+	البنك التجاري الدولي	CIB	eg	0	البنكالتجاريالدولي	space-join
+	البنك التجاري الدولي	CIB	eg	0	الب نك التجاري الدولي	space-split
+	البنك التجاري الدولي	CIB	eg	0	البن ك التجاري الدولي	space-split
+	البنك التجاري الدولي	CIB	eg	0	البنك  التجاري الدولي	space-split
+	البنك التجاري الدولي	CIB	eg	0	البنك ا لتجاري الدولي	space-split
+	البنك التجاري الدولي	CIB	eg	0	البنك ال تجاري الدولي	space-split
+	البنك التجاري الدولي	CIB	eg	0	البنك الت جاري الدولي	space-split
+	البنك التجاري الدولي	CIB	eg	0	البنك التج اري الدولي	space-split
+	البنك التجاري الدولي	CIB	eg	0	البنك التجا ري الدولي	space-split
+	البنك التجاري الدولي	CIB	eg	0	البنك التجار ي الدولي	space-split
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري  الدولي	space-split
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري ا لدولي	space-split
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري ال دولي	space-split
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري الد ولي	space-split
+	البنك التجاري الدولي	CIB	eg	0	البنك التجاري الدو لي	space-split

@@ -1739,3 +1739,23 @@ short	VOLUME	خلي الصوت عالي	short: train family
 short	VOLUME	علي الصوت	short: train family
 short	VOLUME	نزل الصوت شوية	short: train family
 short	VOLUME	وطي الصوت	short: train family
+lead	OPEN	افتح البريد	lead: train, the app named after the verb
+lead	OPEN	شغل البريد	lead: train, the app named after the verb
+lead	OPEN	افتح بحث جوجل	lead: train, the app named after the verb
+lead	OPEN	شغل بحث جوجل	lead: train, the app named after the verb
+lead	OPEN	افتح فيس لايت	lead: train, the app named after the verb
+lead	OPEN	شغل فيس لايت	lead: train, the app named after the verb
+lead	OPEN	افتح فيسبوكlite	lead: train, the app named after the verb
+lead	OPEN	شغل فيسبوكlite	lead: train, the app named after the verb
+lead	OPEN	افتح ماسنجر لايت	lead: train, the app named after the verb
+lead	OPEN	شغل ماسنجر لايت	lead: train, the app named after the verb
+lead	OPEN	افتح متصفح كروم	lead: train, the app named after the verb
+lead	OPEN	شغل متصفح كروم	lead: train, the app named after the verb
+lead	OPEN	افتح موسيقى يوتيوب	lead: train, the app named after the verb
+lead	OPEN	شغل موسيقى يوتيوب	lead: train, the app named after the verb
+lead	OPEN	افتح واتساب اعمال	lead: train, the app named after the verb
+lead	OPEN	شغل واتساب اعمال	lead: train, the app named after the verb
+lead	OPEN	افتح يوتيوب جوجل	lead: train, the app named after the verb
+lead	OPEN	شغل يوتيوب جوجل	lead: train, the app named after the verb
+lead	OPEN	افتح البنك التجاري الدولي	lead: train, the app named after the verb
+lead	OPEN	شغل البنك التجاري الدولي	lead: train, the app named after the verb
