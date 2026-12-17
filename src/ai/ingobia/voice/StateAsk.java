@@ -42,7 +42,7 @@ public final class StateAsk {
 
     /** What to say when the volume is read: «الصوت على ٧ من ١٥». */
     public static String volumeLine(int level, int max) {
-        if (max <= 0) return "مش بعرف أقولك الصوت كام";
+        if (max <= 0 || level < 0) return "مش بعرف أقولك الصوت كام";
         return "الصوت على " + level + " من " + max;
     }
 

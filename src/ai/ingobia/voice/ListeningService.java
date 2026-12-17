@@ -933,6 +933,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // a question about the volume is answered from the phone, never acted on (owner decision, 17 December):
+        // «الصوت واطي» says what the volume is on. «وطّي الصوت» is a command and does not come here.
+        if (StateAsk.volume(said)) {
+            String line = StateAsk.volumeLine(volumeLevel(), volumeMax());
+            Trail.add(this, "سؤال عن الصوت: " + said);
+            SafeLog.add("STATE", "VOLUME");
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // a request this phone cannot carry out is answered, not acted on: «شغل الغسالة» opened an app with
         // that name and «ابعت فلوس لصاحبي» started a message (measured on the second held-out set, 15 December)
         if (Cannot.is(said)) {
@@ -2270,4 +2283,24 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         t.start();
     }
 
+
+    /** The music volume the phone is on, or -1 when it cannot be read. */
+    private int volumeLevel() {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+            return am == null ? -1 : am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC);
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
+    /** The highest the music volume goes, or -1 when it cannot be read. */
+    private int volumeMax() {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+            return am == null ? -1 : am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
 }
