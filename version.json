@@ -1,9 +1,10 @@
 {
- "versionCode": 156,
- "versionName": "6.24",
+ "versionCode": 157,
+ "versionName": "6.25",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "c65dc3cd68cfab83c7008e4873a7ff07166880db6251e92fd09c5b3710342693",
+ "sha256": "abb4f2e6a54080da0f046767654fc6e50e30e8205fb7b9539bc4cebb73ffe4fb",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.24.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.23.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.22.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.21.apk",
@@ -103,13 +104,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«كلم بابا» بيرجع مكالمة، والاسم اللي بيتقصّر من آخر اسم جهة الاتصال بيتقري صح.",
+ "notes": "«كلم الرقم ٠١٠٠١٢٣٤٥٦٧» بقى بيتصل بالرقم بدل ما يسكت.",
  "patch": {
-  "fromCode": 155,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/155-156.bin",
-  "sha256": "baafb43b095ae996cf5795a6c358a9332dde14e4c021e055e212d8f8363c952a",
-  "size": 25871,
-  "resultSha256": "c65dc3cd68cfab83c7008e4873a7ff07166880db6251e92fd09c5b3710342693"
+  "fromCode": 156,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/156-157.bin",
+  "sha256": "47802f61117f2139314d9c52f28a7d91b84386371de17dc3683a79600af35476",
+  "size": 645370,
+  "resultSha256": "abb4f2e6a54080da0f046767654fc6e50e30e8205fb7b9539bc4cebb73ffe4fb"
  },
  "apkSize": 15062462
 }
