@@ -1,9 +1,10 @@
 {
- "versionCode": 122,
- "versionName": "5.90",
+ "versionCode": 123,
+ "versionName": "5.91",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "4874f5daba9cd7a1d9b3d8947b086d8a6494bd46f506869081e53efb4382276a",
+ "sha256": "c210224326e01e0ac4eca075eda81221d61f82dac12b612650eb51e5b29223a4",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.90.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.89.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.88.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.87.apk",
@@ -70,12 +71,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفتح البرنامج لو قلته بطريقة نطقه: «بينتريست» و«خريطة» كان مش فاهمهم لأن الجدول مكتوب فيه الاسم من غير الحركات الطويلة.",
+ "notes": "بقى يفهم «خش على البروفايل في الاكس» وزيها: الجزء اللي جوه البرنامج لما تقوله بـ«في» مش بـ«بتاعت» بس.",
  "patch": {
-  "fromCode": 121,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/121-122.bin",
-  "sha256": "4fac29088ff18932c80ba30b2620cb4756c49519ad9fac740c85695d72171b30",
-  "size": 631497,
-  "resultSha256": "4874f5daba9cd7a1d9b3d8947b086d8a6494bd46f506869081e53efb4382276a"
+  "fromCode": 122,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/122-123.bin",
+  "sha256": "9ff0ea10f60b86369545714768c0d6cfad4809a3f5e6e5718143a28d62d612fe",
+  "size": 627808,
+  "resultSha256": "c210224326e01e0ac4eca075eda81221d61f82dac12b612650eb51e5b29223a4"
  }
 }
