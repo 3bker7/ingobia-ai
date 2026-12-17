@@ -1,9 +1,10 @@
 {
- "versionCode": 114,
- "versionName": "5.82",
+ "versionCode": 115,
+ "versionName": "5.83",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "955cd23263404460c469dadf554167884fad32d5d54428e019d71f6d75fffcef",
+ "sha256": "146a6b06ea6f5caf6ba50ea84228e53ee90234fc9eb0ada655cb907219b865cd",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.82.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.81.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.80.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.79.apk",
@@ -62,12 +63,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يسألك عن الحاجة الناقصة بدل ما يعمل حاجة غلط: «افتح البرنامج» يرد «أفتح إيه؟»، و«كلم حد» يقولك تكلم مين — والأوامر العادية مابتتحولش سؤال.",
+ "notes": "بقى يفهمك لو قلت «وقولي لما يرد» أو «من التليفون ده» أو «من فضلك» في آخر الطلب، ولسه بينفذ اللي انت عايزه.",
  "patch": {
-  "fromCode": 113,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/113-114.bin",
-  "sha256": "78ad2237dc835ed46a9516bcde1b5d78db1fd6779c9d00ff63d49f87c2c733a0",
-  "size": 622798,
-  "resultSha256": "955cd23263404460c469dadf554167884fad32d5d54428e019d71f6d75fffcef"
+  "fromCode": 114,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/114-115.bin",
+  "sha256": "8a6219af163002c068b6608aed40d15830de7cee3391f27be5b777164fe72b5b",
+  "size": 628230,
+  "resultSha256": "146a6b06ea6f5caf6ba50ea84228e53ee90234fc9eb0ada655cb907219b865cd"
  }
 }
