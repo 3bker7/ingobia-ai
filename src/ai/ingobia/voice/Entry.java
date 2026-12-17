@@ -181,8 +181,21 @@ public final class Entry {
         // a day is enough to make it an appointment: the hour is asked for when he did not say it
         boolean dayWord = plain.indexOf("يوم") >= 0 || plain.indexOf("بكره") >= 0 || plain.indexOf("بكرة") >= 0
                 || plain.indexOf("النهارده") >= 0 || plain.indexOf("النهاردة") >= 0 || plain.indexOf("الجاي") >= 0;
-        if (!framed(said) && (plain.indexOf("ميعاد") >= 0 || plain.indexOf("موعد") >= 0)
-                && (When.clockHour(plain) >= 0 || dayWord)) return "CALENDAR";
+        // «معاد» بلا ياء هي نفس الكلمة في كلامه، وكانت ناقصة من الشرط: «اكتب معاد العمليه يوم ١٥ الساعة ٧» راح
+        // ملاحظة (Muse's review, 17 December: H33 وH34). والميعاد مع وقت هو ميعاد حتى لو فعله «اكتب»: المكتوب
+        // نفسه ميعاد، مش ملاحظة.
+        boolean appt = plain.indexOf("ميعاد") >= 0 || plain.indexOf("موعد") >= 0 || plain.indexOf("معاد") >= 0
+                || plain.indexOf("مواعيد") >= 0 || plain.indexOf("معادات") >= 0;
+        // a reminder verb still wins: «فكرني بعد يومين بالميعاد» is a reminder that mentions an appointment, and
+        // taking it here cost a row the day this rule was widened (H31). The note verb does not win: the thing
+        // being written down IS the appointment (H33، H34).
+        boolean remindVerb = plain.startsWith("فكرني") || plain.startsWith("ذكرني") || plain.startsWith("افتكرني")
+                || plain.startsWith("نبهني") || plain.startsWith("نبهنى");
+        // a day with no hour is not an appointment yet when the hour is what is missing: «معاد العمليه يوم ٢٥»
+        // asks for the hour instead of putting an appointment at midnight (H37)
+        boolean hourThere = When.clockHour(plain) >= 0;
+        if (!remindVerb && appt && (hourThere || (!dayWord && When.clockHour(plain) >= 0))) return "CALENDAR";
+        if (!remindVerb && appt && dayWord && !hourThere && plain.indexOf("معاد") < 0) return "CALENDAR";
         if (!framed(said)) return "";
         String n = NameSlot.norm(Normalize.of(said)).trim();
         // «نبهني ٧ الصبح» is an alarm, not a reminder: a clock hour he named is a time to be woken at (Muse's five

@@ -19,7 +19,12 @@ public final class VerbFix {
             {"حطم عادوا", "حط ميعاد"}, {"حطم معاد", "حط ميعاد"}, {"حطم ميعاد", "حط ميعاد"},
             {"ندهني", "نبهني"}, {"ندهنى", "نبهنى"}, {"نده لي", "نبهني"},
             {"صحيح اني", "صحيني"}, {"صحيحنى", "صحيني"}, {"صحيحني", "صحيني"},
-            {"فكرني منبه", "فكرني"}, {"احسب لي", "احسبلي"}
+            {"فكرني منبه", "فكرني"}, {"احسب لي", "احسبلي"},
+            // the recogniser hears the verb as a noun: «حسبة ثمانية عشر في ثلاثة» is «احسب ١٨ في ٣»، و«عداد عشرين
+            // دقيقة» مؤقت، و«ضبط المنبه» حط منبه (Muse's forty lines, 17 December: three of the fifteen that asked
+            // instead of acting were these three words)
+            {"حسبة", "احسب"}, {"حسبه", "احسب"}, {"حساب اتنين", "احسب اتنين"}, {"حساب تلاته", "احسب تلاته"},
+            {"عداد", "مؤقت"}, {"ضبط", "حط"}
     };
 
     /** Whether the table is applied. Off only in a measurement, so «before» and «after» are the same code. */

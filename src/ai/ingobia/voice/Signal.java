@@ -27,7 +27,8 @@ public final class Signal {
         // arithmetic. «فاتورة الكهربا 300 في شهر 12» was being calculated instead of recorded: a bill of 300
         // for December came back as a multiplication. A money sentence is never a sum.
         if (numbers(t) >= 2 && !moneyish(t)
-                && has(t, "احسب", "احسبلي", "كام", "زايد", "ناقص", "في", "ضرب", "قسمة", "مجموع", "اضرب", "اقسم", "اطرح", "اجمع")) return "CALC";
+                && has(t, "احسب", "احسبلي", "حسبة", "حسبه", "حساب", "كام", "كم", "زايد", "ناقص", "في", "ضرب",
+                        "قسمة", "مجموع", "اضرب", "اقسم", "اطرح", "اجمع")) return "CALC";
         if (has(t, "منبه", "نبهني", "نبهنى", "صحيني", "صحّيني", "صحيلي", "اصحى", "أصحى", "نبه")) return "ALARM";
         if (has(t, "فكرني", "ذكرني", "افتكرني", "تنساني", "تنسيش", "فكرنى")) return "REMIND";
         if (has(t, "اكتب", "سجل", "سجلها", "دون", "اكتبلي")) return "NOTE";
@@ -64,8 +65,10 @@ public final class Signal {
 
     /** Whether the sentence is about money, which makes it a record and never a sum. */
     private static boolean moneyish(String[] t) {
+        // «حساب» اتشالت من هنا: هي كلمة حساب وكلمة فاتورة، وفي جملة فيها رقمين وعملية هي حساب. الفاتورة
+        // بتفضل محمية بكلمتها («فاتورة»، «قسط»، «فلوس»)، واللي كان بيتحمى بـ«حساب» وحده بيتحمى بـ«فاتورة»
         return has(t, "دفعت", "صرفت", "اشتريت", "دفعنا", "صرفنا", "فاتورة", "فواتير", "قسط", "اقساط",
-                "مصاريف", "مصروف", "حساب", "فلوس");
+                "مصاريف", "مصروف", "فلوس");
     }
 
     private static String[] words(String s) {
