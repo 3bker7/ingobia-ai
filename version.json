@@ -1,9 +1,10 @@
 {
- "versionCode": 139,
- "versionName": "6.07",
+ "versionCode": 140,
+ "versionName": "6.08",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "b3da9886bbc34de4216861bfa6acff1a2c4dc4715782b86b6d0295d22ed1c80e",
+ "sha256": "ba7794a3581e62ecccdab4fe8fb0db23b5fc3e382d7d34805a73a491f372eaa3",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.07.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.06.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.05.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.04.apk",
@@ -87,12 +88,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "التقرير بقى يبدأ بعدد الطلبات: كام اتعمل من أول مرة، وكام احتاج سؤال، وكام ساب. وبقى الطلب اللي تعيده بعد سؤال يتعدّ مرة واحدة مش مرتين. وأسماء البرامج بقت بتتحسب على الطريق اللي التليفون بيمشي فيه فعلاً: ٤٨ من ٥٣.",
+ "notes": "بقى يقولك طريق الدخول من الخريطة اللي اتعلمها من شاشتك: «أدخل الستوري، وبعدين أدوس على عمر». ولو الاسم مش على الشاشة يقولك إنه هيدور عليه بدل ما يدوس على أقرب كلمة.",
  "patch": {
-  "fromCode": 138,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/138-139.bin",
-  "sha256": "dbff8f5b7b1a26657569b7526039dd068e625978778a2c0611e61ecf2c83510d",
-  "size": 633936,
-  "resultSha256": "b3da9886bbc34de4216861bfa6acff1a2c4dc4715782b86b6d0295d22ed1c80e"
+  "fromCode": 139,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/139-140.bin",
+  "sha256": "2812a4004b9c76c4736e10140d88b860dbb126308048df5b4df869caa98cd42f",
+  "size": 634213,
+  "resultSha256": "ba7794a3581e62ecccdab4fe8fb0db23b5fc3e382d7d34805a73a491f372eaa3"
  }
 }
