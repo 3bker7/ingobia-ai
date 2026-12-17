@@ -1,9 +1,10 @@
 {
- "versionCode": 140,
- "versionName": "6.08",
+ "versionCode": 141,
+ "versionName": "6.09",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "ba7794a3581e62ecccdab4fe8fb0db23b5fc3e382d7d34805a73a491f372eaa3",
+ "sha256": "7690397ff456e622372658d98c21fcb4d80751f46711319c7ac835386df8974f",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.08.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.07.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.06.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.05.apk",
@@ -88,12 +89,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يقولك طريق الدخول من الخريطة اللي اتعلمها من شاشتك: «أدخل الستوري، وبعدين أدوس على عمر». ولو الاسم مش على الشاشة يقولك إنه هيدور عليه بدل ما يدوس على أقرب كلمة.",
+ "notes": "بقى يتعلم أي شاشة تفتحها قدامه، مش بس اللي فيها الكلمة اللي سألت عليها. كل مرة بتوريه شاشة، الخريطة بتكبر.",
  "patch": {
-  "fromCode": 139,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/139-140.bin",
-  "sha256": "2812a4004b9c76c4736e10140d88b860dbb126308048df5b4df869caa98cd42f",
-  "size": 634213,
-  "resultSha256": "ba7794a3581e62ecccdab4fe8fb0db23b5fc3e382d7d34805a73a491f372eaa3"
+  "fromCode": 140,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/140-141.bin",
+  "sha256": "48307739100bccc857e6c17f387f0260876d8279f297626097d4c3999e55c66c",
+  "size": 634558,
+  "resultSha256": "7690397ff456e622372658d98c21fcb4d80751f46711319c7ac835386df8974f"
  }
 }
