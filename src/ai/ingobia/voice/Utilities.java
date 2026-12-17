@@ -38,7 +38,11 @@ public final class Utilities {
     private static final String[][] TABLE = {
             {TORCH_ON, "شغل الكشاف|شغل النور|شغل الفلاش|شغل الفلاشة|الفلاش|الفلاشة|الكشاف|النور|شغل الكشاف بتاع الكاميرا|ولع الكشاف|ولع النور|ولع الفلاش|ولع الفلاشة|torch on|flashlight on|flashlight"},
             {TORCH_OFF, "اقفل الكشاف|طفي الكشاف|اقفل النور|طفي النور|طفي الفلاش|اقفل الفلاش|اقفل الفلاشة|طفي الفلاشة|اطفي الكشاف|اطفي النور|اطفي الفلاش|اطفي الفلاشة|اطفي الكشاف بتاع الكاميرا|torch off|flashlight off"},
-            {TORCH_STATE, "الكشاف شغال ولا مقفول|حالة الكشاف|torch state"},
+            // owner decision, 17 December: a question about the torch is answered from the phone's own state, so
+            // the question forms are named here by the whole phrase - «الفلاش مفتوح» is not «شغل الفلاش»
+            {TORCH_STATE, "الكشاف شغال ولا مقفول|حالة الكشاف|torch state|الفلاش مفتوح|الفلاشة مفتوحة|الكشاف مفتوح"
+                    + "|الفلاش مقفول|الفلاشة مقفولة|الكشاف مقفول|الكشاف شغال|الفلاش شغال|الفلاشة شغالة"
+                    + "|الفلاش شغال ولا لأ|الكشاف شغال ولا لأ|الفلاش طافي|الكشاف طافي"},
             {CAMERA, "الكاميرا|افتح الكاميرا|صور|camera"},
             {WIFI_ON, "شغل الواي فاي|شغل الوايفاي|الواي فاي|wifi on|wi-fi"},
             {WIFI_OFF, "اقفل الواي فاي|اقفل الوايفاي|wifi off"},
@@ -74,10 +78,20 @@ public final class Utilities {
      * «شغل الكشاف لما أخرج» is the torch plus a condition the app cannot keep. Exact matching said no and the
      * sentence became an app called «الكشاف لما أخرج», which is a press that opens nothing.
      */
+    /** The verbs that make the sentence a command, so a phrase after them can be a capability. */
+    static final String[] LEAD = {"شغل", "ولع", "طفي", "اقفل", "اطفي", "قفل", "علي", "وطي", "زود", "قلل",
+            "ارفع", "نزل"};
+
     public static String capabilityPrefix(String said) {
         if (said == null) return "";
         String n = Normalize.of(said);
         if (n.length() == 0) return "";
+        // owner review, 17 December: a prefix match without a command verb in front turned a question into an
+        // action - «الفلاش مفتوح» starts with the torch's own phrase and was switching the torch on
+        String first = n.split(" ")[0];
+        boolean command = false;
+        for (int i = 0; i < LEAD.length; i++) if (LEAD[i].equals(first)) command = true;
+        if (!command) return "";
         String best = "";
         int bestLen = 0;
         for (int i = 0; i < TABLE.length; i++) {
@@ -95,12 +109,14 @@ public final class Utilities {
     }
 
     public static String capability(String said) {
-        String w = NameSlot.norm(said);
+        // «الكشاف شغال؟» is the same question as «الكشاف شغال»: a mark at the end is not a word
+        String w = NameSlot.norm(said).replaceAll("[\\p{Punct}؟،]", "").trim();
         if (w.length() == 0) return "";
         for (int i = 0; i < TABLE.length; i++) {
             String[] names = TABLE[i][1].split("\\|");
             for (int j = 0; j < names.length; j++) {
-                if (NameSlot.norm(names[j]).equals(w)) return TABLE[i][0];
+                String name = NameSlot.norm(names[j]).replaceAll("[\\p{Punct}؟،]", "").trim();
+                if (name.equals(w)) return TABLE[i][0];
             }
         }
         return "";

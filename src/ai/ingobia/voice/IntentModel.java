@@ -471,6 +471,8 @@ public final class IntentModel {
         // the app answers with the volume the phone is on. The torch is not here: the app already has a TORCH_STATE
         // capability and the corpus names those questions TORCH.
         if (StateAsk.volume(phrase)) return new Guess("VOLUME", 1.0, 0);
+        // a question about the torch is answered by the phone's TORCH_STATE capability, not by switching it
+        if (StateAsk.torch(phrase)) return new Guess("TORCH", 1.0, 0);
         // a request this phone cannot carry out is answered as itself, before any scoring: «اسحب فلوس من
         // الماكينة» was classified as a sum and «اطلب اكل من بره» as a search (third held-out family, 17 Dec)
         if (Cannot.is(phrase)) return new Guess("CANNOT", 1.0, 0);

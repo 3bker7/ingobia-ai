@@ -24,6 +24,7 @@ Run: python3 tools/corpus_check.py
 import json
 import os
 import re
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -51,6 +52,21 @@ def rows(path):
                 continue
             out.append(line.split("\t"))
     return out
+
+
+def key(s):
+    """The sentence as the app compares it: letters folded, diacritics gone, spacing collapsed.
+
+    Owner review, 17 December: the leak check compared literal text, so a held-out «خرائط» and a training «خرايط»
+    - the same sentence to the app - passed as two. The check now compares the folded form and fails on a match.
+    The measurement is untouched: this is the guard, not the yardstick.
+    """
+    s = (s or "").strip()
+    s = re.sub(r"[\u064B-\u0652\u0640]", "", s)
+    s = s.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ى", "ي").replace("ة", "ه")
+    s = s.replace("ؤ", "و").replace("ئ", "ي")
+    s = re.sub(r"\s+", " ", s)
+    return s.strip()
 
 
 def sentences(path):
@@ -135,7 +151,8 @@ def main():
 
     # 2. nothing held out is a training sentence
     train_set = set(train)
-    leaked = [s for s in held if s in train_set]
+    train_keys = set(key(t) for t in train)
+    leaked = [s for s in held if key(s) in train_keys]
     if leaked:
         fail(str(len(leaked)) + " held-out sentences are training sentences, first: " + leaked[0])
     else:
@@ -143,7 +160,8 @@ def main():
 
     # 3. nothing held out is a phrase the app was taught
     taught = corpus_gen.taught_phrases()
-    hits = [s for s in held if s in taught]
+    taught_keys = set(key(t) for t in taught)
+    hits = [s for s in held if key(s) in taught_keys]
     if hits:
         fail(str(len(hits)) + " held-out sentences are taught phrases, first: " + hits[0])
     else:
@@ -160,7 +178,7 @@ def main():
         for r in rows(path):
             for cell in r:
                 already.add(cell.strip())
-    both = [s for s in held if s in already]
+    both = [s for s in held if key(s) in set(key(a) for a in already)]
     if both:
         fail(str(len(both)) + " held-out sentences are already in a report set, first: " + both[0])
     else:
@@ -168,7 +186,9 @@ def main():
 
     # 4b. the third family is held out from everything, including the first held-out file
     third = sentences("data/corpus/heldout2.tsv")
-    both3 = [s for s in third if s in train_set or s in set(held) or s in taught or s in already]
+    already_keys = set(key(a) for a in already)
+    both3 = [s for s in third if key(s) in train_keys or key(s) in set(key(h) for h in held)
+             or key(s) in taught_keys or key(s) in already_keys]
     if both3:
         fail(str(len(both3)) + " third-family sentences are not held out, first: " + both3[0])
     else:

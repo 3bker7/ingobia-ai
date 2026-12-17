@@ -933,8 +933,22 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
-        // a question about the volume is answered from the phone, never acted on (owner decision, 17 December):
-        // «الصوت واطي» says what the volume is on. «وطّي الصوت» is a command and does not come here.
+        // a request this phone cannot carry out is answered, not acted on: «شغل الغسالة» opened an app with
+        // that name and «ابعت فلوس لصاحبي» started a message (measured on the second held-out set, 15 December)
+        if (Cannot.is(said)) {
+            Trail.add(this, "مش من شغل التليفون: " + said);
+            SafeLog.add("CANNOT", "RULE");
+            String cannotSaid = Cannot.sentence(said);
+            setNote(cannotSaid);
+            Notice.result(cannotSaid);
+            Speak.say(this, cannotSaid);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
+        // THE GATES, before every execution path. The fast path below runs a confident local command with no
+        // other check, so a gate placed after it is a gate that never closes (owner review, 17 December).
+        // 1. a question about the phone is answered, never acted on
         if (StateAsk.volume(said)) {
             String line = StateAsk.volumeLine(volumeLevel(), volumeMax());
             Trail.add(this, "سؤال عن الصوت: " + said);
@@ -946,15 +960,16 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
-        // a request this phone cannot carry out is answered, not acted on: «شغل الغسالة» opened an app with
-        // that name and «ابعت فلوس لصاحبي» started a message (measured on the second held-out set, 15 December)
-        if (Cannot.is(said)) {
-            Trail.add(this, "مش من شغل التليفون: " + said);
-            SafeLog.add("CANNOT", "RULE");
-            String cannotSaid = Cannot.sentence(said);
-            setNote(cannotSaid);
-            Notice.result(cannotSaid);
-            Speak.say(this, cannotSaid);
+        // a question about the torch is not gated here: it is the phone's own TORCH_STATE capability, and the
+        // question forms are named in that capability by the whole phrase, so it never becomes a switch
+        // 2. a request with a time to come in it is not done now: «ارن على طارق بكرة» calls nobody
+        if (local != null && NextTime.has(said) && NextTime.actsNow(local)) {
+            String line = "مش بعرف أعملها في وقت جاي — أعملها دلوقتي لو تحب";
+            Trail.add(this, "وقت جاي: " + said);
+            SafeLog.add("LATER", local.typeName());
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
             busy = false;
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;

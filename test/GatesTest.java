@@ -1,0 +1,76 @@
+import ai.ingobia.voice.Command;
+import ai.ingobia.voice.CommandParser;
+import ai.ingobia.voice.IntentModel;
+import ai.ingobia.voice.NextTime;
+import ai.ingobia.voice.StateAsk;
+import ai.ingobia.voice.Utilities;
+
+/**
+ * The gates that sit in front of every execution path.
+ *
+ * <p>Owner review, 17 December: the later-time rule lived in the classifier and the answer only, and the fast path
+ * runs a confident local command before either - so «ارن على طارق بكرة» called the man. And a prefix match in the
+ * capability table turned a question into an action: «الفلاش مفتوح» started with the torch's own phrase and
+ * switched it on. Both are measured here, on the functions the service calls, not on the sentence alone.
+ */
+public class GatesTest {
+
+    static int pass = 0, fail = 0;
+
+    static void t(boolean ok, String what) {
+        if (ok) { pass++; System.out.println("OK   " + what); }
+        else { fail++; System.out.println("BAD  " + what); }
+    }
+
+    public static void main(String[] a) {
+        // ---- 1. a request with a time to come is blocked before it runs
+        t(NextTime.has("كلم طارق بكرة"), "the later-time gate reads «بكرة»");
+        Command call = CommandParser.parse("كلم طارق بكرة");
+        t(call != null && call.type == Command.CALL, "and the parser read a call: " + (call == null ? "null" : call.typeName()));
+        t(NextTime.actsNow(call), "so the gate closes on it");
+        Command called = CommandParser.parse("اتصل بطارق بكرة");
+        t(called != null && NextTime.actsNow(called) && NextTime.has("اتصل بطارق بكرة"), "and on «اتصل بطارق بكرة»");
+        Command open = CommandParser.parse("شغل الواتساب بكرة الصبح");
+        t(open != null && NextTime.actsNow(open) && NextTime.has("شغل الواتساب بكرة الصبح"),
+                "and on «شغل الواتساب بكرة الصبح»");
+        Command msg = CommandParser.parse("ابعت رسالة لمحمود بكرة");
+        t(msg != null && NextTime.actsNow(msg) && NextTime.has("ابعت رسالة لمحمود بكرة"),
+                "and on a message for tomorrow");
+        // a reminder for tomorrow is what the app is for: it must NOT be blocked
+        Command remind = CommandParser.parse("ذكرني أكلم طارق بكرة");
+        t(NextTime.has("ذكرني أكلم طارق بكرة") && !NextTime.actsNow(remind),
+                "a reminder for tomorrow is not blocked: " + (remind == null ? "null" : remind.typeName()));
+        String aranLater = new IntentModel().seed(1000L).classify("ارن على طارق بكرة", 1000L).intent;
+        t(!"CALL".equals(aranLater) && !"OPEN".equals(aranLater) && !"SEND".equals(aranLater),
+                "and the model never says call for «ارن على طارق بكرة»: " + aranLater);
+        t(!"CANNOT".equals(new IntentModel().seed(1000L).classify("ذكرني أكلم طارق بكرة", 1000L).intent),
+                "while «ذكرني أكلم طارق بكرة» keeps its own meaning");
+
+        // ---- 2. a question about the torch is not a switch
+        t(Utilities.TORCH_STATE.equals(Utilities.capability("الفلاش مفتوح")),
+                "«الفلاش مفتوح» names the state capability, not the switch: " + Utilities.capability("الفلاش مفتوح"));
+        t(Utilities.TORCH_STATE.equals(Utilities.capability("الكشاف شغال؟")),
+                "and «الكشاف شغال؟» names the state capability: " + Utilities.capability("الكشاف شغال؟"));
+        t("".equals(Utilities.capabilityPrefix("الفلاش مفتوح")), "and none by prefix, so nothing is switched on");
+        t("".equals(Utilities.capabilityPrefix("الكشاف شغال")), "nor «الكشاف شغال»");
+        t(Utilities.TORCH_ON.equals(Utilities.capabilityPrefix("شغل الكشاف لما أخرج")),
+                "while «شغل الكشاف لما أخرج» is still the torch command it was");
+        t(Utilities.TORCH_ON.equals(Utilities.capability("شغل الكشاف")), "and «شغل الكشاف» is the torch");
+        t("TORCH".equals(new IntentModel().seed(1000L).classify("الفلاش مفتوح", 1000L).intent),
+                "and the model reads it as the torch, not an app called «الفلاش مفتوح»");
+        t(StateAsk.torch("الفلاش مفتوح"), "the question shape is read as a question");
+        t(StateAsk.torch("الكشاف شغال؟"), "and so is «الكشاف شغال؟»");
+        t(!StateAsk.torch("شغل الكشاف"), "and «شغل الكشاف» is not a question");
+        t(!StateAsk.torch("اطفي الفلاش"), "and «اطفي الفلاش» is not a question");
+
+        // ---- 3. a request to change the volume is not a question about it
+        t(StateAsk.volume("الصوت واطي"), "«الصوت واطي» is a question");
+        t(!StateAsk.volume("عايز الصوت عالي"), "«عايز الصوت عالي» is a request to raise it, not a question");
+        t(!StateAsk.volume("وطي الصوت"), "and so is «وطي الصوت»");
+        t(!StateAsk.volume("ارفع الصوت"), "and «ارفع الصوت»");
+        t(!StateAsk.volume("خلي الصوت عالي"), "and «خلي الصوت عالي»");
+
+        System.out.println("GatesTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}

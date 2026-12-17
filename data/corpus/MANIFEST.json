@@ -123,7 +123,7 @@
  "rows": {
   "heldout": 1170,
   "heldout2": 344,
-  "train": 1759
+  "train": 1757
  },
  "rules": [
   "train and held-out templates are two separately written families",

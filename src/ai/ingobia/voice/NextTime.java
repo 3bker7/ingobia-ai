@@ -29,6 +29,12 @@ public final class NextTime {
         return "OPEN".equals(intent) || "CALL".equals(intent) || "SEND".equals(intent);
     }
 
+    /** The same question for a command the parser already read: does it act on the world? */
+    public static boolean actsNow(Command c) {
+        if (c == null) return false;
+        return c.type == Command.OPEN_APP || c.type == Command.CALL || c.type == Command.WA_MESSAGE;
+    }
+
     /** True when the sentence asks for it at a time to come. */
     public static boolean has(String said) {
         if (said == null) return false;

@@ -8,7 +8,8 @@ package ai.ingobia.voice;
  * the state, the answer is that it cannot, in his words.
  *
  * <p>Word identity: the volume words with «واطي» / «عالي» / «كام» are a question, and «وطّي الصوت» with the verb is
- * the command it already knows.
+ * the command it already knows. A torch question is answered by the phone's own TORCH_STATE capability, so the
+ * question forms are named there and the switch phrases stay with TORCH_ON / TORCH_OFF.
  */
 public final class StateAsk {
 
@@ -17,14 +18,16 @@ public final class StateAsk {
     static final String[] VOLUME = {"الصوت", "صوت"};
     static final String[] ASK = {"واطي", "عالي", "كام", "قد", "ايه", "إيه", "مستواه", "شحنه"};
     static final String[] TORCH = {"الفلاش", "فلاش", "الفلاشه", "الفلاشة", "الكشاف", "كشاف", "النور"};
-    static final String[] TORCH_STATE = {"مفتوح", "مقفول", "قافل", "منور"};
+    static final String[] TORCH_STATE = {"مفتوح", "مقفول", "قافل", "منور", "شغال", "طافي"};
 
     /** True when he is asking what the volume is, not asking to change it. */
     public static boolean volume(String said) {
         String[] w = words(said);
         if (w.length == 0) return false;
         if (!has(w, VOLUME)) return false;
-        if (has(w, new String[]{"وطي", "علي", "زود", "قلل", "ارفع", "نزل", "خلي"})) return false;
+        // «عايز الصوت عالي» is a request to raise it, not a question: every way he asks for the change is here
+        if (has(w, new String[]{"وطي", "علي", "زود", "قلل", "ارفع", "نزل", "خلي", "خليه", "عايز", "عاوز",
+                "أرفع", "كبر", "خفض", "حط", "هات", "وريني"})) return false;
         return has(w, ASK);
     }
 
@@ -34,9 +37,6 @@ public final class StateAsk {
         if (w.length == 0) return false;
         if (!has(w, TORCH)) return false;
         if (has(w, new String[]{"شغل", "ولع", "طفي", "اقفل", "اطفي", "قفل"})) return false;
-        // «الفلاش شغال ولا لأ» is the same question said with two choices, and the corpus already has a name for it
-        // (TORCH) that this rule must not take away (measured 17 December: the short row went from right to wrong)
-        if (has(w, new String[]{"لأ", "لا"})) return false;
         return has(w, TORCH_STATE);
     }
 
@@ -55,7 +55,10 @@ public final class StateAsk {
         if (said == null) return new String[0];
         String t = NameSlot.norm(Normalize.of(said)).trim();
         if (t.length() == 0) return new String[0];
-        return t.split("\\s+");
+        // «الكشاف شغال؟»: the question mark is not part of the word
+        String[] raw = t.split("\\s+");
+        for (int i = 0; i < raw.length; i++) raw[i] = raw[i].replaceAll("[\\p{Punct}؟،]", "");
+        return raw;
     }
 
     static boolean has(String[] w, String[] list) {
