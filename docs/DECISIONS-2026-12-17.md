@@ -253,3 +253,27 @@ it looked, and the owner stopped the queue until it was closed.
 `cannot find symbol`; the file was restored.
 
 **Owner's words:** «السويت تفشل لو التطبيق مش بيتبني. يعني البناء نفسه جزء من الجولة، مش خطوة بعدها.»
+
+## 19. A pronoun is a name said a moment ago, on this channel, and nothing else
+
+**Decision:** `PronounTarget` is the only reader of «ابعتله»، «قولها»، «كلمهم»، «ابعتلي»، «كلمني». It matches whole
+words only, on letters alone (`Normalize` strips the pronoun ending, so «ابعتلي» came back as «ابعت» and every
+«ابعت <اسم>» matched it). `THEM` (a plural) and `ME` resolve to nobody and ask. `TaskState.recipientFor` reads its
+pronouns through the same class instead of its own substring list, so the path and the rule cannot drift.
+The window is `TaskState.RECIPIENT_TTL_MS` (five minutes), a cleared task clears the name, and the app says the name
+and the words back before anything leaves: «هبعت لسارة: جاي بكرة، تمام؟».
+
+**Why:** the first attempt resolved «ابعت لمحمود» to him, because the normaliser splits the «ل» off a name and the
+matcher read inside the words. A message that has left cannot be taken back, so the only acceptable failure is a
+question.
+
+**Measured:** `PronounContextTest` 17 of 17 inside the suite, five of them on `TaskState` itself: a fresh name is used
+for «ابعتله كمان»، «كلمهم» asks even with a fresh name، «ابعت لمحمود جاي بكرة» does not become the last person، the
+window passing asks، and a cleared task asks.
+
+**Not measured:** a sentence that carries a pronoun and a new name at once does not reach the rule through
+`ListeningService` in its full shape, and voice is the only channel today, so «same channel» holds by construction
+rather than by measurement on two channels.
+
+**Owner's words:** «المستفيد يتحدد من اسم اتقال صراحة قبل كده في نفس المحادثة أو نفس المهمة، على نفس القناة، وفي
+نافذة وقت قصيرة… ولو أي حالة من الأربعة بعتت، الصف مش خلص.»

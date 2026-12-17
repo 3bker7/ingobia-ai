@@ -42,12 +42,21 @@ public final class TaskState {
         recipientAt = 0;
     }
 
-    /** Who «تاني» or «ابعتله كمان» or «اللي قلت عليه» means, or "" when the app must ask. */
+    /**
+     * Who «تاني» or «ابعتله كمان» or «اللي قلت عليه» means, or "" when the app must ask.
+     *
+     * <p>The pronouns are read by {@link PronounTarget}, not by a substring list: «هم» is never one person, and
+     * «ابعتلي» is him, so both ask. Only the repeat words («تاني»، «كمان») are matched here, because they are not
+     * pronouns at all.
+     */
     public String recipientFor(String said, long now) {
+        String who = PronounTarget.of(said);
+        if (PronounTarget.THEM.equals(who) || PronounTarget.ME.equals(who)) return "";
         String w = NameSlot.norm(said);
         if (w.length() == 0) return "";
-        boolean refers = w.contains("تاني") || w.contains("تانى") || w.contains("ابعتله") || w.contains("كمان")
-                || w.contains("اللي قلت عليه") || w.contains("اللي قلتله") || w.contains("نفسه") || w.contains("ليها");
+        boolean refers = who.length() > 0
+                || w.contains("تاني") || w.contains("تانى") || w.contains("كمان")
+                || w.contains("اللي قلت عليه") || w.contains("اللي قلتله") || w.contains("نفسه");
         if (!refers) return "";
         if (lastRecipient.length() == 0) return "";
         if (now - recipientAt > RECIPIENT_TTL_MS) return "";   // stale: ask, never assume
