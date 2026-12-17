@@ -95,6 +95,10 @@ public final class IntentModel {
             {"CALL", "كلم محمود بسرعة|اتصل بمحمود بكرة|رن على بابا حالا|كلم سارة|اتصل على خالد"},
             {"OPEN", "افتحلي الواتساب|افتح لي يوتيوب|شغللي الكاميرا|افتح واتساب دلوقتي|وريني الفيسبوك"},
             {"OPEN", "افتحلي الكاميرا|وريني الانستجرام|افتح لي التليفون"},
+            // «فك» is his word for open, and it was in no table: «فك الواتس» was read as nothing at all (17 December)
+            {"OPEN", "فك الواتس|فكلي الكاميرا|فك اليوتيوب|فك الرسايل|فك التليجرام"},
+            // «صحّيني على ٧» - the alarm verb with «على» and a number - was read as a search (17 December)
+            {"ALARM", "صحيني على ٦|صحّيني على ٥|نبهني على ٧|صحيني على ٨ الصبح|صحّيني على ٩"},
             {"SEARCH", "دورلي على قهوة|دور على مطعم قريب|ابحث عن صيدلية|دورلي في يوتيوب على قرآن"},
             {"SEARCH", "دورلي على حداد|ابحث عن مستشفى قريب"},
             // «ابحثلي» is a different word from «ابحث», and five held-out rows say it (measured 17 December). Taught

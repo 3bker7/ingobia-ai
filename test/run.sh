@@ -39,6 +39,31 @@ print('discovery: every test file with a main is in the run list, or says why it
 print('  not in the suite, by their own note: ' + (', '.join(marked) if marked else 'none'))
 PYCHECK
 
+# The training reads the sentences the app itself teaches (IntentModel.SEED and COVERAGE) out of the app's own
+# source. That file was missing for every training run in this repo and the loader skipped it in silence, so the
+# model learned from the generator alone and lost the sentences the app already teaches.
+python3 - <<'PYTAUGHT'
+import os, subprocess, sys, tempfile
+sys.path.insert(0, 'tools')
+import app_taught as A
+rows = A.tables()
+if len(rows) < 100:
+    print('FAIL the app teaches only %d sentences, expected the SEED and COVERAGE tables' % len(rows))
+    sys.exit(1)
+labels = {l for l, _ in rows}
+for must in ('CALL', 'OPEN', 'ALARM', 'SEND'):
+    if must not in labels:
+        print('FAIL the app\'s taught sentences have no %s row' % must)
+        sys.exit(1)
+tmp = os.path.join(tempfile.mkdtemp(), 'app_taught.tsv')
+subprocess.run([sys.executable, 'tools/app_taught.py', '--out', tmp], check=True, capture_output=True)
+n = sum(1 for line in open(tmp, encoding='utf-8') if '\t' in line)
+if n < 100:
+    print('FAIL tools/app_taught.py wrote %d rows' % n)
+    sys.exit(1)
+print('taught: the app\'s own tables give %d sentences in %d labels, written and read back' % (len(rows), len(labels)))
+PYTAUGHT
+
 # The model the phone loads is read by position with IngobiaModel.LABELS: a file with a different class count
 # renames the last classes. tools/model_compare.py reads the phone's own list for exactly this reason.
 python3 - <<'PYMODEL'

@@ -18,10 +18,18 @@ STAGE = os.environ.get('STAGE', 'joint')
 
 def load_all():
     X, Y, _ = M.load_tsv(os.path.join(DATA, 'train.tsv'))
+    # app_taught.tsv is the sentences the app itself teaches (IntentModel.SEED and COVERAGE). It used to be skipped
+    # silently when missing, and it was missing: every training run learned from the generator alone and came out
+    # worse on exactly the sentences the app already teaches. A missing source is now a stop, not a shrug.
+    taught = os.path.join(DATA, 'app_taught.tsv')
+    if not os.path.exists(taught):
+        raise SystemExit('missing %s: run python3 tools/app_taught.py first (it reads the app\'s own tables)' % taught)
     for f, rep in (('app_taught.tsv', 200), ('other_real.tsv', 1)):
         p = os.path.join(DATA, f)
         if os.path.exists(p):
             Xa, Ya, _ = M.load_tsv(p)
+            if f == 'app_taught.tsv' and len(Xa) == 0:
+                raise SystemExit('%s has no readable rows' % p)
             for _ in range(rep):
                 X = X + Xa; Y = np.concatenate([Y, Ya])
     return X, Y

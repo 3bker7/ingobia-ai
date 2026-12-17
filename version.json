@@ -1,9 +1,10 @@
 {
- "versionCode": 150,
- "versionName": "6.18",
+ "versionCode": 151,
+ "versionName": "6.19",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "c3d39ba305e40c63beb67c3101f4bc76b2312df19df3a823df294ac02723a1aa",
+ "sha256": "221ea9fcc1bd84e3eca2af145771a7f8cb845c170fcee6c760ec33c4df2b4a0c",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.18.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.16.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.15.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.14.apk",
@@ -97,13 +98,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "الساعة والمدة بقوا بيفهموا الأرقام بالكلام («نبهني الساعة سبعة»، «خمسة عشر دقيقة»)، و«حط المنبه» بقى منبه، والميعاد اللي فيه فعل ويوم بيتحفظ.",
+ "notes": "الفهم بقى أحسن في كلام أحمد نفسه: الموديل اتدرب من جديد على الجُمل اللي البرنامج بيعلمها أصلًا، وبقى يفهم «فك الواتس»، و«صحّيني على ٧»، و«طلع لي محمود في السلك»، و«أشوف الواتساب»، و«قوله إني مش جاي».",
  "patch": {
-  "fromCode": 148,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/148-150.bin",
-  "sha256": "4a77725986729a3962ad9e0ae9fc235c0ea356c0d3c792ab5fdf9955c8cf85a3",
-  "size": 643839,
-  "resultSha256": "c3d39ba305e40c63beb67c3101f4bc76b2312df19df3a823df294ac02723a1aa"
+  "fromCode": 150,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/150-151.bin",
+  "sha256": "066b3458c7efd094860a8fdb88182247dc2ee17bfdcf424f28c8b39d857ca8c0",
+  "size": 913907,
+  "resultSha256": "221ea9fcc1bd84e3eca2af145771a7f8cb845c170fcee6c760ec33c4df2b4a0c"
  },
- "apkSize": 15078846
+ "apkSize": 15062462
 }
