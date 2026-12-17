@@ -428,7 +428,9 @@ public final class IntentModel {
             String after = LeadVerb.afterLead(phrase);
             if (after.length() > 0) g = new Guess(after, g.score > 0 ? g.score : ONE_WORD, 0);
         }
-        if (AskWhen.sure(phrase) && g.score <= ONE_WORD) return new Guess("ASK", 1.0, 0);
+        if (AskWhen.sure(phrase) && (g.score <= ONE_WORD || AskWhen.namesNoThing(phrase))) {
+            return new Guess("ASK", 1.0, 0);
+        }
         // a request with a time to come in it is not a request to do it now (owner decision, 17 December): the app
         // says it cannot act at a time to come and offers to do it now, instead of calling or sending at the wrong
         // time. A note or a reminder keeps its time, because recording it now is what he meant.

@@ -43,6 +43,33 @@ public final class AskWhen {
         return false;
     }
 
+    /**
+     * The placeholders that stand for a person or a thing and nothing else. «البرنامج» and «التطبيق» are not here:
+     * «افتح برنامج واتساب» names an app and only looks like a placeholder (measured: PartsTest caught it).
+     */
+    static final String[] STRONG = {"حاجه", "حد", "حدا"};
+
+    /** «وريني» on its own: a verb that shows something, with nothing said to show. */
+    static final String[] SHOW = {"وريني", "وريهم", "وريه"};
+
+    /**
+     * True when the sentence names a placeholder instead of the thing, whoever scored it.
+     *
+     * <p>Measured 17 December: «رن على حد» was answered as a call, «كلم حد» as a call, «فكرني في معاد» as a
+     * reminder and «وريني» opened an app, because the model was sure of the verb and the gate above asks only
+     * when the score is low. A whole word that is a placeholder is not something a wrong letter produces, so it
+     * settles the question on its own - and a command with a damaged letter still carries no placeholder.
+     */
+    public static boolean namesNoThing(String said) {
+        if (said == null) return false;
+        String[] t = NameSlot.norm(Normalize.of(said)).trim().split("\\s+");
+        if (t.length == 0 || t[0].length() == 0) return false;
+        if (t.length == 1 && contains(SHOW, t[0])) return true;
+        for (int i = 0; i < t.length; i++) if (contains(STRONG, bare(t[i]))) return true;
+        if ((contains(t, "فكرني") || contains(t, "نبهني")) && (contains(t, "معاد") || contains(t, "ميعاد"))) return true;
+        return false;
+    }
+
     static boolean contains(String[] list, String w) {
         String n = NameSlot.norm(Normalize.of(w == null ? "" : w)).trim();
         for (int i = 0; i < list.length; i++) {
