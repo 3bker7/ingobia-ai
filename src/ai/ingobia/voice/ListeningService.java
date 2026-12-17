@@ -990,6 +990,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // a question about the torch is not gated here: it is the phone's own TORCH_STATE capability, and the
         // question forms are named in that capability by the whole phrase, so it never becomes a switch
+        // 1b. a question about the phone's own connections is answered from the phone (owner order, 17 December:
+        // the wifi, the bluetooth, the data and the battery were in no family and came back as «مش فاهم»)
+        String stateQ = StateQ.which(said);
+        if (stateQ.length() > 0) {
+            String line = CapabilityRun.phoneState(this, stateQ);
+            Trail.add(this, "سؤال حالة: " + stateQ);
+            SafeLog.add("STATE", stateQ);
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // 2. a request with a time to come in it is not done now: «ارن على طارق بكرة» calls nobody
         if (local != null && NextTime.has(said) && NextTime.actsNow(local)) {
             String line = "مش بعرف أعملها في وقت جاي — أعملها دلوقتي لو تحب";

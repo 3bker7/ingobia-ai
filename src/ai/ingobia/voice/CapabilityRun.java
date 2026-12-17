@@ -172,6 +172,45 @@ public final class CapabilityRun {
         return "الموبايل بيرن";
     }
 
+    // ---- the phone's own connections ------------------------------------------------------------------------
+
+    /** The state question, answered from what the phone reports. Never a promise: what it cannot read it says. */
+    public static String phoneState(android.content.Context ctx, String which) {
+        boolean wifi = false, bt = false, data = false;
+        int battery = -1;
+        boolean charging = false;
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
+                    ctx.getApplicationContext().getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+            if (cm != null) {
+                android.net.NetworkInfo ni = cm.getActiveNetworkInfo();
+                wifi = ni != null && ni.getType() == android.net.ConnectivityManager.TYPE_WIFI;
+                data = ni != null && ni.getType() == android.net.ConnectivityManager.TYPE_MOBILE;
+            }
+        } catch (Throwable ignored) { }
+        try {
+            android.bluetooth.BluetoothAdapter a = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+            bt = a != null && a.isEnabled();
+        } catch (Throwable ignored) { }
+        try {
+            android.os.BatteryManager bm = (android.os.BatteryManager)
+                    ctx.getApplicationContext().getSystemService(android.content.Context.BATTERY_SERVICE);
+            if (bm != null) {
+                int pct = bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                if (pct >= 0) battery = pct;
+            }
+            android.content.Intent it = ctx.getApplicationContext()
+                    .registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
+            if (it != null) {
+                int st = it.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1);
+                charging = st == android.os.BatteryManager.BATTERY_STATUS_CHARGING
+                        || st == android.os.BatteryManager.BATTERY_STATUS_FULL;
+            }
+        } catch (Throwable ignored) { }
+        String line = StateQ.line(which, wifi, bt, data, battery, charging);
+        return line.length() > 0 ? line : "مش عارف أقرا الحالة دي";
+    }
+
     // ---- the camera -----------------------------------------------------------------------------------------
 
     private static String camera(Context ctx) {
