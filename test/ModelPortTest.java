@@ -66,7 +66,7 @@ public class ModelPortTest {
         }
         System.out.println("     the port on the app's own sets: " + right + "/" + n + " right, "
                 + refused + " refused, " + (n - right - refused) + " wrong");
-        for (int i = 0; i < Math.min(5, misses.size()); i++) System.out.println("     miss: " + misses.get(i));
+        for (int i = 0; i < misses.size(); i++) System.out.println("     miss: " + misses.get(i));
         ok("the port holds its number on the app's own sets", n > 0 && right * 100 >= n * 95);
 
         Corrector none = null;
