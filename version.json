@@ -1,9 +1,10 @@
 {
- "versionCode": 146,
- "versionName": "6.14",
+ "versionCode": 147,
+ "versionName": "6.15",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "950000ae888f0e67753bbcf5b51f1f09f0b1fe687b4c6bc086a451639b4f6c60",
+ "sha256": "4a143a24c5ec0b8158655b444aa29de6328f0dd24bdecb8805c21db98c5f1bed",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.14.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.13.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.12.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.11.apk",
@@ -94,12 +95,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "اسم البرنامج لوحده بقى يفتحه («الجيميل»، «الخرايط»، «الكروم»، «الاكس»)، و«شغل حاجة من التطبيقات» بقى يسأل بدل ما يفتح برنامج بالاسم ده.",
+ "notes": "بقى يقولك هو فين في الطلب من شريط الحالة: بتفكر، بتنفذ، بتتأكد، وخلصت أو مقدرتش. والمراحل بتتفتح وتتقفل من الشغل نفسه، مش من مؤقت.",
  "patch": {
-  "fromCode": 145,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/145-146.bin",
-  "sha256": "897317098387af9a18e58a36619bdf9bb729fcf399bf683f1be08899f996d7b8",
-  "size": 638449,
-  "resultSha256": "950000ae888f0e67753bbcf5b51f1f09f0b1fe687b4c6bc086a451639b4f6c60"
+  "fromCode": 146,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/146-147.bin",
+  "sha256": "60e58f3ed947a9109e19e75fe9c077f30474317cda684b29873248b7c8deb90a",
+  "size": 640477,
+  "resultSha256": "4a143a24c5ec0b8158655b444aa29de6328f0dd24bdecb8805c21db98c5f1bed"
  }
 }
