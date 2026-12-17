@@ -79,6 +79,7 @@ public final class Cannot {
     public static String sentence(String said) {
         String[] t = said == null ? new String[0] : NameSlot.norm(Normalize.of(said)).trim().split("\\s+");
         if (t.length == 0) return Understanding.CANNOT;
+        if (NextTime.has(said)) return "مش بعرف أعملها في وقت جاي — أعملها دلوقتي لو تحب";
         if (has(t, MAIL) && has(t, SEND)) return "مش بعرف أبعت ايميل — بس أقدر أفتحلك الجيميل وتكتبه بنفسك";
         if (has(t, TAKE) && has(t, MONEY)) return "مش بعرف أسحب فلوس من ماكينة — ده مش من شغل التليفون";
         if (has(t, ORDER) && has(t, FOOD)) return "مش بعرف أطلب أكل — بس أقدر أفتحلك برنامج الأكل وتطلبه بنفسك";

@@ -422,7 +422,17 @@ public final class IntentModel {
             String lead = LeadVerb.of(phrase);
             if (lead.length() > 0) return new Guess(lead, g.score, 0);
         }
+        // a polite word in front of the verb: «أنا عايز تشغل الواتساب». The verb is the sentence, and it is one of
+        // the verbs the app already knows, so this reads it rather than guessing (measured 17 December)
+        if (g.intent.length() == 0) {
+            String after = LeadVerb.afterLead(phrase);
+            if (after.length() > 0) g = new Guess(after, g.score > 0 ? g.score : ONE_WORD, 0);
+        }
         if (AskWhen.sure(phrase) && g.score <= ONE_WORD) return new Guess("ASK", 1.0, 0);
+        // a request with a time to come in it is not a request to do it now (owner decision, 17 December): the app
+        // says it cannot act at a time to come and offers to do it now, instead of calling or sending at the wrong
+        // time. A note or a reminder keeps its time, because recording it now is what he meant.
+        if (NextTime.has(phrase) && NextTime.actsNow(g.intent)) return new Guess("CANNOT", 1.0, 0);
         return g;
     }
 

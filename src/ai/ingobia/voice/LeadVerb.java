@@ -21,7 +21,11 @@ public final class LeadVerb {
             // «نبهني» is deliberately not here: «نبهني الساعة ٤ الفجر» is an alarm in his words, not a reminder
             {"ذكرني", "REMIND"},
             {"كلم", "CALL"}, {"رن", "CALL"}, {"اتصل", "CALL"},
-            {"افتح", "OPEN"}, {"شغل", "OPEN"}
+            {"افتح", "OPEN"}, {"شغل", "OPEN"},
+            // the same verbs after «أنا عايز» / «تقدر» / «محتاج»: he says «تشغل» and «ترن», not «شغل» and «رن»
+            {"تشغل", "OPEN"}, {"تفتح", "OPEN"}, {"تشغلي", "OPEN"}, {"تفتحي", "OPEN"},
+            {"تكلم", "CALL"}, {"ترن", "CALL"}, {"تتصل", "CALL"},
+            {"تكتب", "NOTE"}, {"تسجل", "NOTE"}
     };
 
     /**
@@ -44,6 +48,38 @@ public final class LeadVerb {
             if (NameSlot.norm(Normalize.of(ONLY[i][0])).trim().equals(first)) return ONLY[i][1];
         }
         return "";
+    }
+
+    /** The polite words he puts in front of the verb: «أنا عايز أشغل الواتساب»، «تقدر تشغل …». */
+    static final String[] POLITE = {"انا", "أنا", "عايز", "عاوز", "عايزه", "تقدر", "محتاج", "محتاجه",
+            "ممكن", "ينفع", "هينفع", "اقدر", "أقدر"};
+
+    /**
+     * The intent the verb names when a polite word comes first, or "" when there is no verb after them.
+     *
+     * <p>Measured 17 December: «أنا عايز تشغل الواتساب بكرة الصبح» was refused whole - the model scored the lead
+     * and the app name and never reached the verb. At most two polite words are skipped, and the word after them
+     * has to be one of the verbs above, so a sentence whose verb is not known stays refused.
+     */
+    public static String afterLead(String said) {
+        if (said == null) return "";
+        String[] w = said.trim().split("\\s+");
+        int i = 0;
+        while (i < w.length && i < 2 && isPolite(w[i])) i++;
+        if (i == 0 || i >= w.length - 1) return "";
+        String n = NameSlot.norm(Normalize.of(w[i])).trim();
+        for (int k = 0; k < TABLE.length; k++) {
+            if (NameSlot.norm(Normalize.of(TABLE[k][0])).trim().equals(n)) return TABLE[k][1];
+        }
+        return "";
+    }
+
+    static boolean isPolite(String w) {
+        String n = NameSlot.norm(Normalize.of(w == null ? "" : w)).trim();
+        for (int i = 0; i < POLITE.length; i++) {
+            if (NameSlot.norm(Normalize.of(POLITE[i])).trim().equals(n)) return true;
+        }
+        return false;
     }
 
     /** The intent the first verb names, or "" when it names none. */
