@@ -1,9 +1,10 @@
 {
- "versionCode": 117,
- "versionName": "5.85",
+ "versionCode": 118,
+ "versionName": "5.86",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "90618ecf91d4665b1859418190645fc45d11c33f13f1db97917ed7e2cdd548af",
+ "sha256": "9a3496f339187c8df2f51885f7706a24981f766fc91989a61e53704ccd16187d",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.85.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.84.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.83.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.82.apk",
@@ -65,12 +66,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفرق بين «ذكرني» و«كلم» و«احسب» و«عداد» صح — الكلمة اللي أول الجملة بتحدد الطلب لو كانت ماتعنيش غير حاجة واحدة.",
+ "notes": "بقى يفهم «الستوري بتاعت التليجرام» و«المحادثات بتاعت واتساب» — يعني يفتحلك الجزء ده جوه البرنامج اللي بتقوله.",
  "patch": {
-  "fromCode": 116,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/116-117.bin",
-  "sha256": "00652483f50c7981fa67f2589a05b8e848d826e5b8eeac1fced6c051884955cd",
-  "size": 626883,
-  "resultSha256": "90618ecf91d4665b1859418190645fc45d11c33f13f1db97917ed7e2cdd548af"
+  "fromCode": 117,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/117-118.bin",
+  "sha256": "a7b1eb2d966d4f8c6ba1466da20154c626c28116c8e622987faf84bd89b45abc",
+  "size": 627262,
+  "resultSha256": "9a3496f339187c8df2f51885f7706a24981f766fc91989a61e53704ccd16187d"
  }
 }

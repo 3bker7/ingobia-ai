@@ -31,3 +31,4 @@
 {"id": "build-115", "outcome": "note", "reason": "build", "version": "5.83", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-116", "outcome": "note", "reason": "build", "version": "5.84", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-117", "outcome": "note", "reason": "build", "version": "5.85", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-118", "outcome": "note", "reason": "build", "version": "5.86", "note": "gates: kb selftest, kb audit, test suite"}
