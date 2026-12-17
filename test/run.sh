@@ -39,6 +39,24 @@ print('discovery: every test file with a main is in the run list, or says why it
 print('  not in the suite, by their own note: ' + (', '.join(marked) if marked else 'none'))
 PYCHECK
 
+# The model the phone loads is read by position with IngobiaModel.LABELS: a file with a different class count
+# renames the last classes. tools/model_compare.py reads the phone's own list for exactly this reason.
+python3 - <<'PYMODEL'
+import os, sys
+sys.path.insert(0, 'tools'); sys.path.insert(0, 'model')
+import model_compare as mc
+import ingobia_model as M
+labels = mc.phone_labels()
+if len(labels) != 16:
+    print('FAIL the measure reads %d labels from IngobiaModel.java, the app has 16' % len(labels))
+    sys.exit(1)
+if labels[:len(M.LABELS)] != list(M.LABELS):
+    print('FAIL the training label order is not the app\'s order: %s vs %s' % (M.LABELS, labels))
+    sys.exit(1)
+print('model: the measure reads the app\'s %d labels in the app\'s order, and the training list is its first %d'
+      % (len(labels), len(M.LABELS)))
+PYMODEL
+
 # The gate has to be able to read the key it compares. aapt2 has no `certificates` subcommand, and for every
 # release up to 6.18 the gate printed a skip and compared nothing: a check that reports and never checks.
 python3 - <<'PYGATE'

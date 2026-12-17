@@ -91,6 +91,18 @@ elif STAGE == 'merge':
     json.dump(res, open(os.path.join(OUT, 'merge.json'), 'w'), indent=1)
 
 elif STAGE == 'export':
+    # the file the phone loads is read with IngobiaModel.LABELS, in that order: sixteen classes (the fourteen
+    # families plus ASK and CANNOT). A file with fourteen would have the last two positions renamed, so the export
+    # refuses rather than write a file the app would misread.
+    import re as _re
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..',
+                            'src/ai/ingobia/voice/IngobiaModel.java'), encoding='utf-8').read()
+    m = _re.search(r'LABELS\s*=\s*\{(.*?)\};', src, _re.S)
+    app_labels = _re.findall(r'"([A-Z_]+)"', m.group(1))
+    if app_labels[:len(M.LABELS)] != list(M.LABELS) or len(app_labels) != len(M.LABELS):
+        raise SystemExit('refusing to export: the training list has %d classes (%s) and IngobiaModel.LABELS has %d '
+                         '(%s); a file with a different count renames the last classes'
+                         % (len(M.LABELS), ','.join(M.LABELS), len(app_labels), ','.join(app_labels)))
     W = np.load(os.path.join(OUT, 'W_joint.npz'))['W']
     m = M.Model(); m.W = W.astype(np.float32)
     curve = []

@@ -172,3 +172,16 @@
 **ملاحظة:** «اشحن» فضلت CANNOT (شحن رصيد) ومسجلة في البذرة بوصف «شحن رصيد» عشان الموديل مايربطهاش بالشاحن — ده في البذرة، والتدريب محتاج نافذة مستقرة (اتكلمت عنه في التقرير).
 
 **الدليل:** `BareState` · `Utilities` (MUTE، MUTE_OFF، MUTE_STATE) · `Capability` · `CapabilityRun.mute` · `test/StateFamilyTest.java` (١٩ فحص).
+
+## 15. The model that ships carries the app's sixteen classes, not the trainer's fourteen
+
+**Decision:** `model/final_run.py` refuses to export a `model.bin` whose class count or order differs from
+`IngobiaModel.LABELS` in the app.
+
+**Why:** the file on the phone holds sixteen classes - the fourteen families plus `ASK` and `CANNOT` - and the
+phone reads them by position. The training list has fourteen, so an export from it would put `OTHER` where the
+phone expects `ASK` and would leave `CANNOT` reading the wrong block: the model would answer with a class name the
+app never meant. Measured on 17 December: `tools/model_compare.py` prints the counts of both files, and the export
+now stops instead of writing the file.
+
+**Owner's words:** «الموديل ما ينشرش قبل ما يتقاس» (item 3 of the 17 December queue).
