@@ -115,6 +115,9 @@ public final class IntentModel {
             // were refused on 17 December. Taught across the three intents it actually carries.
             {"OPEN", "محتاج أفتح الماسنجر|محتاج أفتح الكاميرا|محتاج أفتح الفيسبوك|محتاج أشغل يوتيوب"},
             {"CALL", "محتاج أكلم حد|محتاج أكلم صاحب الشغل"},
+            // «تقدر ترن على …» and «أنا عايز ترن على …»: the polite lead with the ت-form of the verb, which the
+            // rules had for «تكلم» and not for «ترن» (measured 17 December: twelve held-out calls refused)
+            {"CALL", "ترن على ماما|ترن على بابا|ترن على خالد"},
             // a note said three ways he actually uses
             {"NOTE", "اكتب في الملاحظات أدفع الكهربا|خلي بالك من أروح الشغل|سجل عندك أكلم المدير"},
             {"REMIND", "محتاج تفكرني بكرة|محتاج تذكير بالقسط|محتاج تفكرني بالحلاق"},
