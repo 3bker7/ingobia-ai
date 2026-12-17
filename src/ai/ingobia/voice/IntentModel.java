@@ -403,6 +403,12 @@ public final class IntentModel {
         // alone: a sentence that names no thing scores at most the one owned word, while a command - even one
         // with a wrong letter - is carried by more than that. This is the order the first two attempts got wrong
         // (17 December): asking before the classifier turned a mangled command into a question.
+        // a tie the model refused is settled by the verb the sentence leads with, but only where the model
+        // already recognised a word: a sentence it understood nothing of stays refused
+        if (g.intent.length() == 0 && g.score >= ONE_WORD) {
+            String lead = LeadVerb.of(phrase);
+            if (lead.length() > 0) return new Guess(lead, g.score, 0);
+        }
         if (AskWhen.sure(phrase) && g.score <= ONE_WORD) return new Guess("ASK", 1.0, 0);
         return g;
     }
