@@ -1,9 +1,10 @@
 {
- "versionCode": 127,
- "versionName": "5.95",
+ "versionCode": 128,
+ "versionName": "5.96",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "150c6651661b90d568e569526b09d119e6d102f1ba5fe84a426af811de486ad0",
+ "sha256": "873fa8c2578997d58a72cb542c4efe0c63c49834beccf1db007a7a6733dd24a3",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.95.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.94.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.93.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.92.apk",
@@ -75,12 +76,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يقولك على طول إنه مش بيعرف يحجز أو يشتري أو يدفع أو يشحن أو يطلب عربية أو يبعت طرد أو يحوّل رصيد، بدل ما يفضل ساكت أو يكتبها ملاحظة.",
+ "notes": "بقى يسأل «مين؟» و«إمتى؟» لما تقول «رن على حد» أو «فكرني في معاد» بدل ما يعمل حاجة من عنده.",
  "patch": {
-  "fromCode": 126,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/126-127.bin",
-  "sha256": "c3f59c9942429da00979367e09d91287208abbd99d74faf14b94433604dd7464",
-  "size": 629433,
-  "resultSha256": "150c6651661b90d568e569526b09d119e6d102f1ba5fe84a426af811de486ad0"
+  "fromCode": 127,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/127-128.bin",
+  "sha256": "3a2b2d6a2a08f7980ae4ceddfcd01cc3cc391fc67a77803e4eb525c69445b21e",
+  "size": 631689,
+  "resultSha256": "873fa8c2578997d58a72cb542c4efe0c63c49834beccf1db007a7a6733dd24a3"
  }
 }
