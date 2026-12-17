@@ -175,8 +175,16 @@
 
 ## 15. The model that ships carries the app's sixteen classes, not the trainer's fourteen
 
-**Decision:** `model/final_run.py` refuses to export a `model.bin` whose class count or order differs from
-`IngobiaModel.LABELS` in the app.
+**Decision:** the exported `model.bin` always has the app's sixteen classes, in the app's order. A training run
+with fewer classes is padded with empty blocks at the end, and the file's header carries the app's count, not the
+trained one. A training list that is not the app's order, or that has more classes than the app, stops the export.
+
+**Measured the same day, and why the padding wins:** a 16-class training - ASK and CANNOT taught as families -
+scores app_assets **5,898 of 11,187 (52.72%)** against **8,300 of 11,187 (74.19%)** for the 14-class training, and
+test_clean falls 89.97% → 80.20%. Teaching the two families costs the app more than it gives it, because a bare
+verb («افتح»، «نبهني») is how a person starts an ask and also how they start a command. So the two classes keep
+their empty blocks and stay with the rules that already answer them (`AskRule`, `Cannot`), and the number above is
+what would have to be beaten before that changes.
 
 **Why:** the file on the phone holds sixteen classes - the fourteen families plus `ASK` and `CANNOT` - and the
 phone reads them by position. The training list has fourteen, so an export from it would put `OTHER` where the

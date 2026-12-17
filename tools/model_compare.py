@@ -85,11 +85,12 @@ def main():
     v1, f1, n1, W1 = load_bin(phone)
     v2, f2, n2, W2 = load_bin(fresh)
     L1 = phone_labels()
-    L2 = list(M.LABELS)
+    L2 = L1 if n2 == len(L1) else list(M.LABELS)
     print('phone: %s  %d classes in the file, %d in IngobiaModel.LABELS, feature set %d, %d KB'
           % (os.path.basename(phone), n1, len(L1), f1, os.path.getsize(phone) // 1024))
-    print('fresh: %s  %d classes in the file, %d in the training list, feature set %d, %d KB'
-          % (os.path.basename(fresh), n2, len(L2), f2, os.path.getsize(fresh) // 1024))
+    print('fresh: %s  %d classes in the file, read as %s, feature set %d, %d KB'
+          % (os.path.basename(fresh), n2, 'the app\'s order' if L2 is L1 else 'the training order', f2,
+             os.path.getsize(fresh) // 1024))
     if n1 != len(L1) or n2 != len(L2):
         print('FAIL a model file and its label list disagree on how many classes there are (%d vs %d, %d vs %d): '
               'the class at each position would be renamed' % (n1, len(L1), n2, len(L2)))

@@ -99,10 +99,13 @@ elif STAGE == 'export':
                             'src/ai/ingobia/voice/IngobiaModel.java'), encoding='utf-8').read()
     m = _re.search(r'LABELS\s*=\s*\{(.*?)\};', src, _re.S)
     app_labels = _re.findall(r'"([A-Z_]+)"', m.group(1))
-    if app_labels[:len(M.LABELS)] != list(M.LABELS) or len(app_labels) != len(M.LABELS):
-        raise SystemExit('refusing to export: the training list has %d classes (%s) and IngobiaModel.LABELS has %d '
-                         '(%s); a file with a different count renames the last classes'
-                         % (len(M.LABELS), ','.join(M.LABELS), len(app_labels), ','.join(app_labels)))
+    if app_labels[:len(M.LABELS)] != list(M.LABELS):
+        raise SystemExit('refusing to export: the training list (%s) is not the app\'s order (%s); a file in a '
+                         'different order renames the classes' % (','.join(M.LABELS), ','.join(app_labels)))
+    pad = len(app_labels) - len(M.LABELS)   # ASK and CANNOT: the app has them, this training does not
+    if pad < 0:
+        raise SystemExit('refusing to export: the training list has more classes (%d) than the app reads (%d)'
+                         % (len(M.LABELS), len(app_labels)))
     W = np.load(os.path.join(OUT, 'W_joint.npz'))['W']
     m = M.Model(); m.W = W.astype(np.float32)
     curve = []
@@ -117,8 +120,13 @@ elif STAGE == 'export':
         print(f'   tau={tau:<6g} {size/1024:9.1f} KB nz={nz:8d} ' + ' '.join(f'{k}={v}' for k, v in accs.items()), flush=True)
         curve.append({'tau': tau, 'bytes': size, 'nonzero': nz, 'acc': accs})
     rows, size = M.export_sparse(m, 0.01)
+    for _ in range(pad):
+        # an empty block: the phone still finds the class at the right position, and the model never predicts it.
+        # Measured 17 December: a 16-class training (ASK and CANNOT taught) costs app_assets 74.19% -> 52.72%, so
+        # the two classes stay with the rules that already answer them until that cost is worth paying.
+        rows.append((np.zeros(0, np.int32), np.zeros(0, np.int8), 1.0))
     with open(os.path.join(OUT, 'model.bin'), 'wb') as f:
-        f.write(b'INGB' + bytes([18, len(M.LABELS), 48, 0]))
+        f.write(b'INGB' + bytes([18, len(app_labels), 48, 0]))   # the count the app reads, not the trained count
         for idx, q, scale in rows:
             f.write(np.float32(scale).tobytes()); f.write(np.int32(idx.size).tobytes())
             f.write(idx.astype(np.int32).tobytes()); f.write(q.astype(np.int8).tobytes())
