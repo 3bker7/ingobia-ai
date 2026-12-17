@@ -1,9 +1,10 @@
 {
- "versionCode": 134,
- "versionName": "6.02",
+ "versionCode": 135,
+ "versionName": "6.03",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "c3bee8aa506b0435e1e53c15f460f62c03a6cf243e83c44ee70010731637497a",
+ "sha256": "f4deeea8ce37521d2308fbf097515de5ddb1e13c89a109d5ee82565a678cb536",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.02.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.01.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.00.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.99.apk",
@@ -82,12 +83,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يجاوبك على سؤال الصوت بالرقم الحقيقي: «الصوت على ٧ من ١٥». ولو مش قادر يقرا الصوت يقول «مش بعرف» بدل ما يخترع رقم. و«وطّي الصوت» لسه بتنفّذ زي ما هي.",
+ "notes": "بقى يفهم الكلمة لو حرفين فيها اتبدلوا مع بعض: «المنهب» بدل «المنبه»، «الوصت» بدل «الصوت»، «مالحظة» بدل «ملاحظة».",
  "patch": {
-  "fromCode": 133,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/133-134.bin",
-  "sha256": "7103fd941e0ffacbd494ad26d4db0ec9bf2d5c551c6194652b108aafea556951",
-  "size": 634740,
-  "resultSha256": "c3bee8aa506b0435e1e53c15f460f62c03a6cf243e83c44ee70010731637497a"
+  "fromCode": 134,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/134-135.bin",
+  "sha256": "b52196b7d3d1d0e155bd8229c7b90a569d52349806833db2ca53a3478c3ddad9",
+  "size": 632278,
+  "resultSha256": "f4deeea8ce37521d2308fbf097515de5ddb1e13c89a109d5ee82565a678cb536"
  }
 }
