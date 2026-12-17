@@ -412,6 +412,7 @@ run RouteTapMoneyTest 8
 run AssetProvenanceTest 10
 run ThirdPartyNoticeTest 8
 run HisCorrectTest 2
+run PronounTest 2
 run HisMessagesTest 2
 run HisOwnTest 40
 run BareAppTest 6
