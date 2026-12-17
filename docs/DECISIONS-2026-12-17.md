@@ -237,3 +237,19 @@ this decision, and it is the next row. The blind fifty moved from 38 to 39 right
 
 **Owner's words:** «(أ). «قول لماما إني جاي بكرة» معناها ابعت دلوقتي، و«بكرة» جزء من الكلام» — with the condition
 «كل سطر من الـ١٨ يتكتب جنبه سبب التغيير بالكلام، مش رقم» and «التعديل يتسجل كقرار لوحده في docs، بعددهم وسببهم».
+
+## 18. The suite compiles the app, or it is not a proof
+
+**Decision:** `test/run.sh` compiles every file the app ships (`src` and `build/gen`) with the app's own classpath
+before it runs a single test, and stops the suite when that compile fails. `tools/app_files.py` prints the explicit
+list: every app file, whether it is in the suite's own compile list, and that the rest are compiled by the whole-app
+step.
+
+**Why:** on 17 December the suite passed while `ListeningService` did not compile - the suite compiled the pure files
+and the path mirror, and the app's own service was in neither. Every `SUITE: PASS` of the day was a weaker proof than
+it looked, and the owner stopped the queue until it was closed.
+
+**Proof it works:** a method was removed from `ListeningService` on purpose; the suite failed at the build step with
+`cannot find symbol`; the file was restored.
+
+**Owner's words:** «السويت تفشل لو التطبيق مش بيتبني. يعني البناء نفسه جزء من الجولة، مش خطوة بعدها.»
