@@ -2406,4 +2406,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             return -1;
         }
     }
+
+    /** The words that make the rest of the sentence the message itself: «إني جاي بكرة» is what he wants said. */
+    private static boolean startsWithContent(String text) {
+        String t = NameSlot.norm(Normalize.of(text)).trim();
+        String[] lead = {"اني", "إني", "ان", "أن", "انه", "أنه", "انها", "أنها"};
+        for (int i = 0; i < lead.length; i++) {
+            if (t.startsWith(NameSlot.norm(Normalize.of(lead[i])) + " ")) return true;
+        }
+        return false;
+    }
 }
