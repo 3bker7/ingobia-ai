@@ -115,6 +115,8 @@ public final class IntentModel {
             // were refused on 17 December. Taught across the three intents it actually carries.
             {"OPEN", "محتاج أفتح الماسنجر|محتاج أفتح الكاميرا|محتاج أفتح الفيسبوك|محتاج أشغل يوتيوب"},
             {"CALL", "محتاج أكلم حد|محتاج أكلم صاحب الشغل"},
+            // a note said three ways he actually uses
+            {"NOTE", "اكتب في الملاحظات أدفع الكهربا|خلي بالك من أروح الشغل|سجل عندك أكلم المدير"},
             {"REMIND", "محتاج تفكرني بكرة|محتاج تذكير بالقسط|محتاج تفكرني بالحلاق"},
             // The engine sometimes hands back the verb in English, in the middle of an Arabic sentence:
             // it did exactly that on this phone, five and a half seconds of speech turned into mixed
@@ -387,6 +389,16 @@ public final class IntentModel {
     /** The same, with the speech repair switched off, so its effect can be measured rather than assumed. */
     public Guess classify(String phrase, long now, boolean repair) {
         Guess g = classifyCore(phrase, now, repair);
+        // the words he adds after the request («وقولي لما يرد»، «من التليفون ده»، «من فضلك») are taken off and the
+        // sentence read again - but only when the sentence as heard led nowhere, the same retry the app already
+        // runs: a softener is sometimes what makes the sentence a request (17 December)
+        if (g.intent.length() == 0) {
+            String shorter = Tail.strip(phrase);
+            if (shorter.length() > 0 && !shorter.equals(phrase)) {
+                Guess again = classifyCore(shorter, now, repair);
+                if (again.intent.length() > 0) g = again;
+            }
+        }
         // asking is decided after the classifier has had its say, and only where the answer rests on one word
         // alone: a sentence that names no thing scores at most the one owned word, while a command - even one
         // with a wrong letter - is carried by more than that. This is the order the first two attempts got wrong
