@@ -89,7 +89,9 @@ public final class Clock {
 
     /** The duration in a sentence: «١٠ دقايق»، «ساعتين»، «نص ساعة»، «بعد ٣ ساعات». */
     public static long duration(String said) {
-        String s = " " + NameSlot.norm(said) + " ";
+        // the spoken numbers first, so a teen is one number: «خمسه عشر دقيقه» is fifteen minutes and not ten (the
+        // calculator's own table decides what a number is, so the two cannot disagree)
+        String s = " " + Calc.spoken(NameSlot.norm(said)) + " ";
         // «ساعة إلا ربع» is three quarters of an hour: the «إلا» takes from the unit in front of it. The number layer
         // has usually turned the words into a «-0.25» token by the time this runs, so both shapes are read here.
         // (the bot's parser, 16 December: ours said a whole hour where its said forty five minutes)
@@ -153,7 +155,10 @@ public final class Clock {
             try { return Double.parseDouble(w.replaceAll("[^0-9.]", "")); } catch (Throwable ignored) { return -1; }
         }
         long v = count(w);
-        return v > 0 ? v : -1;
+        if (v > 0) return v;
+        // «تلاتين دقيقة»: the spoken number is a count, from the calculator's own table
+        long spoken = Calc.spokenValue(w);
+        return spoken > 0 ? spoken : -1;
     }
 
     /** How many clock hours the sentence names, so two of them can be told apart from one. */

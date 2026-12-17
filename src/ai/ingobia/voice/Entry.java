@@ -140,7 +140,7 @@ public final class Entry {
     public static String intent(String said) {
         String words = NameSlot.norm(Normalize.of(said)).trim();
         if (words.startsWith("المنبه ") || words.equals("المنبه") || words.startsWith("منبه ")
-                || words.equals("منبه") || words.contains(" منبه ")) {
+                || words.equals("منبه") || words.contains(" منبه ") || words.contains(" المنبه ")) {
             return "ALARM";
         }
         // the five families' own verbs are read here, before the frame gate: «اضرب ١٢ في ١٢» is a calculation and
@@ -194,8 +194,12 @@ public final class Entry {
         // a day with no hour is not an appointment yet when the hour is what is missing: «معاد العمليه يوم ٢٥»
         // asks for the hour instead of putting an appointment at midnight (H37)
         boolean hourThere = When.clockHour(plain) >= 0;
-        if (!remindVerb && appt && (hourThere || (!dayWord && When.clockHour(plain) >= 0))) return "CALENDAR";
-        if (!remindVerb && appt && dayWord && !hourThere && plain.indexOf("معاد") < 0) return "CALENDAR";
+        // a verb that records it and a day he named is enough: «حط معاد في النوته يوم ٢٠ ديسمبر» is an appointment
+        // with the hour to be asked for later (H35). A statement with a day and no hour and no verb is not a
+        // request yet: «معاد العمليه يوم ٢٥» asks which hour (H37). The difference is the verb, not the word «معاد».
+        boolean recordVerb = plain.startsWith("حط") || plain.startsWith("ضيف") || plain.startsWith("سجل")
+                || plain.startsWith("اكتب") || plain.startsWith("خلي") || plain.startsWith("اعمل");
+        if (!remindVerb && appt && (hourThere || (dayWord && recordVerb))) return "CALENDAR";
         if (!framed(said)) return "";
         String n = NameSlot.norm(Normalize.of(said)).trim();
         // «نبهني ٧ الصبح» is an alarm, not a reminder: a clock hour he named is a time to be woken at (Muse's five

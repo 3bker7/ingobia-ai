@@ -47,6 +47,11 @@ public final class When {
         String[] ord = {"", "الاولانيه", "التانيه", "التالته", "الرابعه", "الخامسه", "السادسه", "السابعه",
                 "التامنه", "التاسعه", "العاشره", "الحداشر", "الاتناشر"};
         for (int i = 1; i < ord.length; i++) if (NameSlot.norm(ord[i]).equals(w)) return i;
+        // the numbers the calculator already knows: «سبعه» و«تمانين» are hours here too, so the two tables cannot
+        // disagree about what a number is (Muse's forty lines, 17 December: «نبهني الساعه سبعه العصير» asked
+        // although the hour was in it)
+        long spoken = Calc.spokenValue(w);
+        if (spoken >= 1 && spoken <= 12) return (int) spoken;
         return -1;
     }
 

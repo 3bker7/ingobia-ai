@@ -113,7 +113,7 @@ public final class Calc {
     private static final String[][] SPOKEN = {
             {"واحد", "1"}, {"اتنين", "2"}, {"اثنين", "2"}, {"تلاته", "3"}, {"تلاتة", "3"}, {"ثلاثة", "3"},
             {"اربعه", "4"}, {"أربعة", "4"}, {"اربع", "4"}, {"خمسه", "5"}, {"خمسة", "5"}, {"سته", "6"}, {"ستة", "6"},
-            {"سبعه", "7"}, {"سبعة", "7"}, {"تمانيه", "8"}, {"تمانية", "8"}, {"تسعه", "9"}, {"تسعة", "9"},
+            {"سبعه", "7"}, {"سبعة", "7"}, {"تمانيه", "8"}, {"تمانية", "8"}, {"ثمانيه", "8"}, {"ثمانية", "8"}, {"تسعه", "9"}, {"تسعة", "9"},
             {"عشره", "10"}, {"عشرة", "10"},
             {"حداشر", "11"}, {"اتناشر", "12"}, {"تلتاشر", "13"}, {"اربعتاشر", "14"}, {"خمستاشر", "15"},
             {"ستاشر", "16"}, {"سبعتاشر", "17"}, {"تمنتاشر", "18"}, {"تسعتاشر", "19"},
@@ -150,6 +150,20 @@ public final class Calc {
      * <p>Two other rules ask this: the signal, so a sentence whose numbers are all words is still a sum, and the
      * splitter, so the «و» inside a number is not read as a second request (Muse's forty lines, 17 December).
      */
+    /** The value of one spoken number («ميه» is 100), or -1 when the word is not one. */
+    public static long spokenValue(String w) {
+        if (w == null) return -1;
+        String t = NameSlot.norm(Normalize.of(w));
+        if (t.length() == 0) return -1;
+        Long v = SPOKEN_MAP.get(t);
+        if (v != null) return v.longValue();
+        if (t.length() > 1 && t.charAt(0) == 'و') {
+            v = SPOKEN_MAP.get(t.substring(1));
+            if (v != null) return v.longValue();
+        }
+        return -1;
+    }
+
     public static boolean isSpoken(String w) {
         if (w == null) return false;
         String t = NameSlot.norm(Normalize.of(w));
@@ -173,6 +187,12 @@ public final class Calc {
             }
             long total = v.longValue();
             int j = i + 1;
+            // «خمسه عشر» و«ثمانية عشر»: the teens are written as a unit and the word «عشر» after it, and the
+            // recogniser writes them that way as often as «خمستاشر» (Muse's forty lines: «ثمانية عشر»)
+            if (j < t.length && ("عشر".equals(t[j]) || "عشرة".equals(t[j])) && total >= 3 && total <= 9) {
+                total += 10;
+                j++;
+            }
             // «مية وستين»: the «و» joins two parts of one number. The recogniser writes it both ways - a word of
             // its own («مية و ستين») and glued to the next one («مية وستين» is «وستين») - so both are read, and
             // only while what follows is a number too. «واحد» is a number by itself, so it is never split.
