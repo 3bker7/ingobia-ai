@@ -1,9 +1,10 @@
 {
- "versionCode": 130,
- "versionName": "5.98",
+ "versionCode": 131,
+ "versionName": "5.99",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "0e0d50e07946e38165a859eb5a92a16896fe7e4800d6319de5ae321b0cf1b7f5",
+ "sha256": "fe45f80e3457ddd02efedd9ff4c52ceeec1cb66b03e0c0e4729e2584e62ff9a5",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.98.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.97.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.96.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.95.apk",
@@ -78,12 +79,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفهم «ابحثلي في يوتيوب عن حلاق» و«ابحثلي على صيدلية» — كان عارف «ابحث» ومش عارفها لما تتقال باللي.",
+ "notes": "بقى يفهم الطلب لما تقول «حالا لو ينفع» في آخره، بدل ما الكلمتين دول يغيّروا اللي إنت عايزه.",
  "patch": {
-  "fromCode": 129,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/129-130.bin",
-  "sha256": "eab708d18c85e992d9c6e0b6ae36bf93a3c6aa24e43c867866c3f389f0fdd4e9",
-  "size": 618564,
-  "resultSha256": "0e0d50e07946e38165a859eb5a92a16896fe7e4800d6319de5ae321b0cf1b7f5"
+  "fromCode": 130,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/130-131.bin",
+  "sha256": "407b58ca0c2dcd4ad7d476efed01904f7ec45ed588d75670714de4a2c29a7063",
+  "size": 631661,
+  "resultSha256": "fe45f80e3457ddd02efedd9ff4c52ceeec1cb66b03e0c0e4729e2584e62ff9a5"
  }
 }
