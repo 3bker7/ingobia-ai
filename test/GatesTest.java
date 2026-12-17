@@ -4,6 +4,7 @@ import ai.ingobia.voice.IntentModel;
 import ai.ingobia.voice.NextTime;
 import ai.ingobia.voice.StateAsk;
 import ai.ingobia.voice.Utilities;
+import ai.ingobia.voice.Volume;
 
 /**
  * The gates that sit in front of every execution path.
@@ -64,7 +65,13 @@ public class GatesTest {
         t(!StateAsk.torch("اطفي الفلاش"), "and «اطفي الفلاش» is not a question");
 
         // ---- 3. a request to change the volume is not a question about it
-        t(StateAsk.volume("الصوت واطي"), "«الصوت واطي» is a question");
+        // THIS EXPECTATION CHANGED, with its reason written down: the line used to assert that «الصوت واطي» is a
+        // question, on a PLAN row that called it an owner decision and that no owner message supports. The owner
+        // order of 17 December is the opposite - «الصوت واطي» and «علي الصوت» act at once - and the review item
+        // the old line came from was about «عايز الصوت عالي». The decision is entry 4 in
+        // docs/DECISIONS-2026-12-17.md, and the direction is Volume's, measured in test/VolumeTest.java.
+        t(!StateAsk.volume("الصوت واطي"), "«الصوت واطي» is a request to raise it, not a question");
+        t(Utilities.VOLUME_UP.equals(Volume.id("الصوت واطي")), "and it raises it");
         t(!StateAsk.volume("عايز الصوت عالي"), "«عايز الصوت عالي» is a request to raise it, not a question");
         t(!StateAsk.volume("وطي الصوت"), "and so is «وطي الصوت»");
         t(!StateAsk.volume("ارفع الصوت"), "and «ارفع الصوت»");

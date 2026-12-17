@@ -1,9 +1,10 @@
 {
- "versionCode": 143,
- "versionName": "6.11",
+ "versionCode": 144,
+ "versionName": "6.12",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "6caa7a05673e02e3d82eb9b3bb48e6d5d5389dfba76096fd9d77889ed6da7d2f",
+ "sha256": "3afd5c2d3300ced3845d4813ca43315a0a0026cf2af5e46a9b610e2bbfdc55fc",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.11.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.10.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.09.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.08.apk",
@@ -91,12 +92,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "أوامر التليفون بقت تتنفذ فعلًا: «شغل الكشاف» و«اطفي الكشاف»، و«علي الصوت» و«وطي الصوت» و«اكتم الصوت»، و«شغل الكاميرا». والواي فاي والبلوتوث والبيانات بيفتحلك اللوحة ويقولك دوس عليها، لأن أندرويد مش بيسمح لتطبيق يقلبها لوحده. و«الفلاش مفتوح» بقى يرد عليك بحالة الفلاش من التليفون. وأي أمر مش عارف ينفذه يقول «مش بعرف أنفذها» بدل ما يدور على برنامج بالاسم.",
+ "notes": "الصوت بقى يتنفذ على طول: «الصوت واطي» بيرفع، و«الصوت عالي» بيوطّي، و«ارفع الصوت» و«نزل الصوت» و«عايز الصوت عالي» و«خلي الصوت واطي» كلهم بينفذوا خطوة واحدة. و«الصوت كام» لسه سؤال بيتجاوب من التليفون. ولو الصوت على الآخر أو على الصفر، بيقولك الحقيقة بدل ما يعديها.",
  "patch": {
-  "fromCode": 142,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/142-143.bin",
-  "sha256": "b6de289c86d50fe22a698277ee499845e7c362981d20365bbff99944d91ee0e5",
-  "size": 642600,
-  "resultSha256": "6caa7a05673e02e3d82eb9b3bb48e6d5d5389dfba76096fd9d77889ed6da7d2f"
+  "fromCode": 143,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/143-144.bin",
+  "sha256": "afc1a93f026b341e4785280183df3ec446e6a421a18a962113e24e759a5dfe9e",
+  "size": 638276,
+  "resultSha256": "3afd5c2d3300ced3845d4813ca43315a0a0026cf2af5e46a9b610e2bbfdc55fc"
  }
 }
