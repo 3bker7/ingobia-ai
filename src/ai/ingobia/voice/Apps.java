@@ -133,6 +133,21 @@ public final class Apps {
             catalogue = AppNames.load(v, m);
             // the parser needs the same table: a bare app name with no verb in front of it is a request to open it
             CommandParser.setAppNames(catalogue);
+            // and the entry rule needs it too. KnownApps is what says «a name he says on its own is the app» and what
+            // finds a name the recogniser mangled by a letter; the tests loaded it and the app never did, so on the
+            // phone `loaded()` was false and every one of those rules was dead while the mirror measured them working
+            // (17 December). It reads the same table, from its own stream, once.
+            java.io.InputStream k = null;
+            try {
+                if (!KnownApps.loaded()) {
+                    k = c.getAssets().open("apps.tsv");
+                    KnownApps.load(k);
+                }
+            } catch (Throwable t) {
+                Trail.add(c, "جدول الأسماء اللي الباب بيقرا منه مش قادر يتقرا: " + t.getClass().getSimpleName());
+            } finally {
+                if (k != null) try { k.close(); } catch (Throwable ignored) { }
+            }
             if (catalogue.size() == 0) Trail.add(c, "جدول أسماء البرامج فاضي — اتأكد من assets/apps.tsv");
         } catch (Throwable t) {
             Trail.add(c, "جدول أسماء البرامج مش قادر يتقرا: " + t.getClass().getSimpleName());

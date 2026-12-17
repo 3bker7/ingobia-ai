@@ -365,3 +365,25 @@ and the tool are gone and the finding is written here.
 transform) and now skips names shorter than the minimum instead of dying.
 
 **Owner's words:** «أي قاعدة بتكسب سطر وتخسر خمسة أسطر غلط مش قاعدة» — the same test he set for the wide goal gate.
+
+## 24. The table the entry rule reads is loaded by the app, not only by the tests
+
+**What was found:** `KnownApps` carries the rules «a name he says on its own is the app» and «a name the recogniser
+mangled by a letter or two is still the app». `Entry`, `Goal`, `Better`, `Inside` and `AppIndex` all ask it. Every test
+loaded it from `assets/apps.tsv`; the app loaded the same table twice - into `AppNames` and into `CommandParser` - and
+never into `KnownApps`. On the phone `loaded()` was therefore false, and every one of those rules answered no. The
+mirror loaded it, so the number measured rules that the phone did not have.
+
+**Decision:** `Apps.catalogue` loads the same asset into `KnownApps` from its own stream, once, at the same moment it
+loads the parser's copy, and writes a trail line when it cannot. The load is guarded so a broken asset leaves the app
+with the rules off rather than crashing.
+
+**Measured:** `AppWordTest` 10 of 10 inside the suite, two of them on this condition: the table is loaded, and a name
+on its own opens the app.
+
+**Not measured:** the mirror already had the table loaded, so the full path stays **974 right / 145 asked / 4 wrong**
+and cannot move for this row. The proof that the rule is alive on the phone is the wiring plus the test, not a sentence
+measured end to end on the device - that needs the phone.
+
+**Owner's words:** «بوّابة في المِرور ومش في التطبيق مش بوّابة» — the same rule as the state question that sat in the
+mirror only.

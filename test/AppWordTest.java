@@ -33,6 +33,11 @@ public final class AppWordTest {
         // tie: «الفييسبوك» was one letter from «فيسبوك» and still came back empty (17 December)
         ok("a name held by two packages still resolves", "فيسبوك".equals(KnownApps.close("الفييسبوك")));
         ok("and the plural is still refused", KnownApps.close("التلاجات").length() == 0);
+        // the entry rule only works when the table is loaded, and the app never loaded it (17 December): this is the
+        // same load the app now does at start-up, and the rule it turns on
+        ok("the table is loaded, so the entry rule is alive", KnownApps.loaded());
+        ai.ingobia.voice.Command c = ai.ingobia.voice.Entry.command("واتساب", null);
+        ok("a name on its own opens the app", c != null && c.type == ai.ingobia.voice.Command.OPEN_APP);
         System.out.println("AppWordTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
