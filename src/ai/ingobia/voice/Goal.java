@@ -20,8 +20,10 @@ public final class Goal {
         "وريني", "لاقي", "قولي"};
 
     /** The words that ask for a calculation. Two numbers side by side are not a request for one. */
-    static final String[] CALC_ASKS = {"احسب", "احسبها", "احسبلي", "كام", "قد ايه", "قد إيه", "يساوي", "اطرح",
-        "اضرب", "اقسم", "حسبة", "حساب"};
+    static final String[] CALC_ASKS = {"احسب", "احسبها", "احسبلي", "كام", "كم", "كامه", "قد ايه", "قد إيه",
+        "يساوي", "اطرح", "اضرب", "اقسم", "حسبة", "حساب",
+        // the operation itself, written or said: «تسعه وتلاتين زايد واحد وستين» is a sum with no verb in it
+        "زايد", "زائد", "ناقص", "ضرب", "قسمة", "مقسوم", "على", "علي", "في"};
 
     private Goal() { }
 
