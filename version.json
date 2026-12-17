@@ -1,9 +1,10 @@
 {
- "versionCode": 115,
- "versionName": "5.83",
+ "versionCode": 116,
+ "versionName": "5.84",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "146a6b06ea6f5caf6ba50ea84228e53ee90234fc9eb0ada655cb907219b865cd",
+ "sha256": "e2d660325f76bdd83e2b0de4dab78bec53328c996e6a62cc1e779fff5260fad4",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.83.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.82.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.81.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.80.apk",
@@ -63,12 +64,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفهمك لو قلت «وقولي لما يرد» أو «من التليفون ده» أو «من فضلك» في آخر الطلب، ولسه بينفذ اللي انت عايزه.",
+ "notes": "بقى يفهم جمل فيها أكتر من طلب زي «اكتب في الملاحظات أكلم صاحب الشغل» — أول كلمة في الجملة هي اللي بتحدد الطلب.",
  "patch": {
-  "fromCode": 114,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/114-115.bin",
-  "sha256": "8a6219af163002c068b6608aed40d15830de7cee3391f27be5b777164fe72b5b",
-  "size": 628230,
-  "resultSha256": "146a6b06ea6f5caf6ba50ea84228e53ee90234fc9eb0ada655cb907219b865cd"
+  "fromCode": 115,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/115-116.bin",
+  "sha256": "8275e99e57c6ab98d01bedf99b5d300867665d1c87f783e52598fbc83c70c9a5",
+  "size": 626955,
+  "resultSha256": "e2d660325f76bdd83e2b0de4dab78bec53328c996e6a62cc1e779fff5260fad4"
  }
 }
