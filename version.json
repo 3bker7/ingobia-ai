@@ -1,9 +1,10 @@
 {
- "versionCode": 142,
- "versionName": "6.10",
+ "versionCode": 143,
+ "versionName": "6.11",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "9973075401aa2d4b87d8324b12a26c0b3097089f0c3e70a16d6f0b5ef10f23cf",
+ "sha256": "6caa7a05673e02e3d82eb9b3bb48e6d5d5389dfba76096fd9d77889ed6da7d2f",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.10.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.09.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.08.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.07.apk",
@@ -90,12 +91,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفهم «اضرب» و«حط» لوحدهم على إنهم طلب ناقص ويسأل، و«وريني الجروبات في …»، و«خلاص قول لـ…»، والكلمة اللي حرف فيها اتكرر أو اتبدل. وبقى ما يسكتش على جملة كان عارفها صح.",
+ "notes": "أوامر التليفون بقت تتنفذ فعلًا: «شغل الكشاف» و«اطفي الكشاف»، و«علي الصوت» و«وطي الصوت» و«اكتم الصوت»، و«شغل الكاميرا». والواي فاي والبلوتوث والبيانات بيفتحلك اللوحة ويقولك دوس عليها، لأن أندرويد مش بيسمح لتطبيق يقلبها لوحده. و«الفلاش مفتوح» بقى يرد عليك بحالة الفلاش من التليفون. وأي أمر مش عارف ينفذه يقول «مش بعرف أنفذها» بدل ما يدور على برنامج بالاسم.",
  "patch": {
-  "fromCode": 141,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/141-142.bin",
-  "sha256": "bb60f11d9db213cdddc6eaf8e05179af2cddc6f8c88ea29abcc71d55acf5293c",
-  "size": 638680,
-  "resultSha256": "9973075401aa2d4b87d8324b12a26c0b3097089f0c3e70a16d6f0b5ef10f23cf"
+  "fromCode": 142,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/142-143.bin",
+  "sha256": "b6de289c86d50fe22a698277ee499845e7c362981d20365bbff99944d91ee0e5",
+  "size": 642600,
+  "resultSha256": "6caa7a05673e02e3d82eb9b3bb48e6d5d5389dfba76096fd9d77889ed6da7d2f"
  }
 }

@@ -85,13 +85,12 @@ public final class CapabilityRun {
         try {
             String[] ids = m.getCameraIdList();
             for (int i = 0; i < ids.length; i++) {
-                Boolean flash = m.getCameraCharacteristics(ids[i])
-                        .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE);
-                Boolean back = m.getCameraCharacteristics(ids[i])
-                        .get(android.hardware.camera2.CameraCharacteristics.LENS_FACING);
+                android.hardware.camera2.CameraCharacteristics ch = m.getCameraCharacteristics(ids[i]);
+                Boolean flash = ch.get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE);
+                Integer facing = ch.get(android.hardware.camera2.CameraCharacteristics.LENS_FACING);
                 boolean hasFlash = flash != null && flash.booleanValue();
-                boolean facesBack = back != null
-                        && back.intValue() == android.hardware.camera2.CameraCharacteristics.LENS_FACING_BACK;
+                boolean facesBack = facing != null
+                        && facing.intValue() == android.hardware.camera2.CameraCharacteristics.LENS_FACING_BACK;
                 if (hasFlash && facesBack) return ids[i];
             }
             for (int i = 0; i < ids.length; i++) {
