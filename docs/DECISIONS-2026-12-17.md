@@ -300,3 +300,24 @@ rule does not refuse that pair, and refusing every name that is one letter longe
 the recogniser really produces. B01 stays OPEN in the mirror for that reason.
 
 **Owner's words:** «افتح الحساب» و«افتح التلاجات» هما آخر اتنين، وأخف حاجة فيهم إنه يفتح برنامج غلط.
+
+## 21. A word on its own gets a question, not silence
+
+**Decision:** `BareState.question` is now called by `ListeningService`, before the state question, so «الفلاش» and
+«المنبه» on their own are answered with «أولّع الفلاش؟» and «أنبهك امتى؟» instead of falling through to the model and
+ending in silence. The mirror reports ASK wherever the app asks: the bare state word and `Target.mustAsk` («كلم النجار»
+→ «تكلم مين؟», ListeningService.java:706) were both counted as NOTHING, which made the mirror say the app did nothing
+where the phone speaks.
+
+**Why:** silence is the worst answer of the three. The rule and the question existed in `BareState` and nothing called
+them, and the mirror could not have caught it because it reported the same silence as the app.
+
+**Measured:** the blind fifty's rows that do nothing went **11 → 8** (الفلاش، المنبه، كلم النجار now ask). The full
+path is **974 right / 145 asked / 4 wrong**, unchanged - those rows were already in the asked column, so this row buys
+an answer, not a number. `StateFamilyTest` 22 of 22 inside the suite, three of them on the path rather than on the rule.
+
+**Still silent, named:** «أنا خارج دلوقتي وعايز أعرف لو فيه رسايل من الشغل»، «خد بالك أنا مش هقدر أرد على حد النهاردة»،
+«خلي الواتساب مفتوح»، «هو أنا عندي ميعاد مع الدكتور بكرة»، «لو النت فصل تاني نبهني»، «مش عارف أعمل إيه في الفاتورة دي»،
+«كلم محمود وقوله إن الميعاد اتأجل»، «الغي». Each has its own reason, and none of them is this row.
+
+**Owner's words:** «السكوت أسوأ إجابة» — anything heard and not understood must ask, in his words.

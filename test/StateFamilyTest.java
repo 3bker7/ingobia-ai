@@ -55,6 +55,11 @@ public class StateFamilyTest {
         t("TORCH".equals(ShippedPath.act("شغل الكشاف", true, true, out)), "«شغل الكشاف» is still a switch");
         t("VOLUME".equals(ShippedPath.act("علي الصوت", true, true, out)), "and «علي الصوت» still changes it");
         t(!BareState.asks("شغل الكشاف"), "and the rule does not touch a sentence with a verb");
+        // on the path, not only on the rule: the word used to end in silence, and silence is the worst answer
+        String[] pout = new String[1];
+        t("ASK".equals(ShippedPath.act("الفلاش", true, true, pout)), "«الفلاش» on its own is a question on the path");
+        t("ASK".equals(ShippedPath.act("المنبه", true, true, pout)), "«المنبه» on its own is a question on the path");
+        t("TORCH".equals(ShippedPath.act("شغل الفلاش", true, true, pout)), "«شغل الفلاش» is still a switch");
 
         System.out.println("StateFamilyTest: " + pass + " pass, " + fail + " fail");
         if (fail > 0) System.exit(1);

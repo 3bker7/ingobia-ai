@@ -253,9 +253,13 @@ public final class ShippedPath {
         boolean talk = Talk.declarative(said);
         if (talk) { out[0] = said; return "NOTHING"; }
         // a real-world verb with a target the app cannot place: «كلم المطر» is not a call, it is a question
-        if (Target.mustAsk(said)) { out[0] = said; return "NOTHING"; }
+        // the app asks «تكلم مين؟» here (ListeningService.java:706, Target.ASK_WHO); reporting silence made the
+        // mirror say the app did nothing where the phone asks (17 December)
+        if (Target.mustAsk(said)) { out[0] = said; return "ASK"; }
         // a state word on its own is a question (Entry, owner order 17 December)
-        if (BareState.asks(said)) { out[0] = said; return "NOTHING"; }
+        // a bare state word is a question, and the app asks it (ListeningService.java:994): counting it as
+        // NOTHING made the mirror report silence where the phone speaks (17 December)
+        if (BareState.asks(said)) { out[0] = said; return "ASK"; }
         // a question about the phone is answered before any command is read: the wifi, the bluetooth, the data,
         // the battery and the alarms (StateQ, ListeningService.java:995). It sat after the entry command in this
         // mirror, so «المنبه بتاع ٧ الصبح شغال» set an alarm here while the app answers it.

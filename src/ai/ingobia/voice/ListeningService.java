@@ -992,6 +992,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // question forms are named in that capability by the whole phrase, so it never becomes a switch
         // 1b. a question about the phone's own connections is answered from the phone (owner order, 17 December:
         // the wifi, the bluetooth, the data and the battery were in no family and came back as «مش فاهم»)
+        // a bare state word («الفلاش»، «المنبه»، «الصوت») carries no verb, and the app supplied one of its own
+        // until 17 December. It now asks the question it already had in BareState.question: the word used to fall
+        // through to the model and end in silence, which is the worst answer of the three
+        if (BareState.asks(said)) {
+            String line = BareState.question(said);
+            Trail.add(this, "كلمة حالة: " + said);
+            SafeLog.add("STATE", "BARE");
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         String stateQ = StateQ.which(said);
         if (stateQ.length() > 0) {
             String line = CapabilityRun.phoneState(this, stateQ);
