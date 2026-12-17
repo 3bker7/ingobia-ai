@@ -16,7 +16,7 @@ public final class AssetProvenanceTest {
 
     /** path, sha256, bytes. Update deliberately, in the same commit that changes the file. */
     static final String[][] PINNED = {
-            {"assets/model.bin", "774987e6492e5f0d83fb538f62183759eb10d39077812a87c8ff49a2fb8e3053", "630961"},
+            {"assets/model.bin", "801f16ffe75784a26f58355d9096dd321fbf3983679d8f6566b05038c968941b", "577206"},
             {"assets/digit-net.bin", "e4833488975ef3cf91ffcc8e0184f93f4a803285cc82847f88cddd3d0abd6a96", "89111"},
             {"assets/digit-net.bin.json", "0d280aabd5346257e95192b24cd923e5e742390e3a296b524e3dea606e2224bd", ""},
     };
