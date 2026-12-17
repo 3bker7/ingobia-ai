@@ -1,9 +1,10 @@
 {
- "versionCode": 124,
- "versionName": "5.92",
+ "versionCode": 125,
+ "versionName": "5.93",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "161d4f89efd938d38bc721cfe0fd0bdec58ba1c335ba3b9fb0a0897618e1e706",
+ "sha256": "81ffacb39dc69e2602ce5851ed1ebb4af6f4b23fa0b5855d260702d76cc673b9",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.92.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.91.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.90.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.89.apk",
@@ -72,12 +73,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفهمك لما تقول «حالا لو ينفع» في آخر الطلب، وما يخدهاش على إنها جزء من اللي إنت عايزه.",
+ "notes": "بقى يعرف اسم البرنامج لو حرف واحد فيه اتكسر في الكلام: «الواتاب» بدل «الواتساب»، و«الانتجرام» بدل «الانستجرام».",
  "patch": {
-  "fromCode": 123,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/123-124.bin",
-  "sha256": "167d7a549092ec6f2ae86995c76a625a37f8db20781181fd84f59792c7b90d04",
-  "size": 628384,
-  "resultSha256": "161d4f89efd938d38bc721cfe0fd0bdec58ba1c335ba3b9fb0a0897618e1e706"
+  "fromCode": 124,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/124-125.bin",
+  "sha256": "e35a265a06f14f42e2f280dae3eb0698bd249abbf29ebc64ecc65fca59090b74",
+  "size": 627986,
+  "resultSha256": "81ffacb39dc69e2602ce5851ed1ebb4af6f4b23fa0b5855d260702d76cc673b9"
  }
 }
