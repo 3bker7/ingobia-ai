@@ -2,7 +2,7 @@
  "versionCode": 146,
  "versionName": "6.14",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "a875b63f420e13ab34c9393182e1ba8679b64d26e8e489a100872aebd17d89c3",
+ "sha256": "950000ae888f0e67753bbcf5b51f1f09f0b1fe687b4c6bc086a451639b4f6c60",
  "previous": [
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.13.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.12.apk",
@@ -98,8 +98,8 @@
  "patch": {
   "fromCode": 145,
   "url": "https://3bker7.github.io/ingobia-ai/patches/145-146.bin",
-  "sha256": "14b261250b9a498dbd9ce81c16896eaec16f5ed37e55d4d1cbaa9c84a0627d72",
-  "size": 630741,
-  "resultSha256": "a875b63f420e13ab34c9393182e1ba8679b64d26e8e489a100872aebd17d89c3"
+  "sha256": "1978990c5b4a51034e7797f71ad3f7282f6dc56aaddce315d1fd9ff602aaecba",
+  "size": 632958,
+  "resultSha256": "950000ae888f0e67753bbcf5b51f1f09f0b1fe687b4c6bc086a451639b4f6c60"
  }
 }
