@@ -149,6 +149,11 @@ public final class AppNames {
         // starts with what he said, so this narrows a search rather than guessing between apps.
         Hit cut = prefix(key);
         if (cut != null) return new Answer(cut, null);
+        // one letter of the name damaged by the recogniser: «الواتاب» for «الواتساب», «الانتجرام» for
+        // «الانستجرام». Only when exactly one app is one letter away and the name starts the same, so it repairs a
+        // name rather than choosing between apps (measured 17 December)
+        Hit close = near(key);
+        if (close != null) return new Answer(close, null);
         // «جوجل كروم» and «فيسبوك ماسنجر»: the maker's name in front of the app's own name. Stripping it is a
         // rule about how these names are said, not a list of the names themselves (measured 17 December)
         String[] maker = {"جوجل", "google", "فيسبوك", "فيس بوك", "مايكروسوفت", "ابل", "apple"};
@@ -167,6 +172,47 @@ public final class AppNames {
             }
         }
         return new Answer(null, null);
+    }
+
+    /**
+     * The one app one letter away from what he said, or null. The first two letters have to agree and the lengths
+     * may differ by one, so a short name cannot swallow a different one.
+     */
+    private Hit near(String key) {
+        if (key.length() < 5) return null;
+        Hit found = null;
+        String foundApp = null;
+        for (Map.Entry<String, Hit> e : byVariant.entrySet()) {
+            String v = e.getKey();
+            if (Math.abs(v.length() - key.length()) > 1) continue;
+            if (v.length() < 5) continue;
+            if (v.charAt(0) != key.charAt(0) || v.charAt(1) != key.charAt(1)) continue;
+            if (dist(key, v) > 1) continue;
+            Hit h = e.getValue();
+            String id = h.pkg.length() > 0 ? h.pkg : h.arabic;
+            if (foundApp == null) { foundApp = id; found = h; }
+            else if (!foundApp.equals(id)) return null;   // two apps one letter away, so it is a question
+        }
+        return found;
+    }
+
+    /** Edit distance, stopping early once it is past one, because that is all the caller asks. */
+    private static int dist(String a, String b) {
+        int n = a.length(), m = b.length();
+        int[] prev = new int[m + 1], cur = new int[m + 1];
+        for (int j = 0; j <= m; j++) prev[j] = j;
+        for (int i = 1; i <= n; i++) {
+            cur[0] = i;
+            int rowMin = cur[0];
+            for (int j = 1; j <= m; j++) {
+                int cost = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+                cur[j] = Math.min(Math.min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + cost);
+                if (cur[j] < rowMin) rowMin = cur[j];
+            }
+            if (rowMin > 1) return 2;
+            int[] t = prev; prev = cur; cur = t;
+        }
+        return prev[m];
     }
 
     /**
