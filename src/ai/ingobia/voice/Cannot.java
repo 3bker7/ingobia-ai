@@ -34,6 +34,31 @@ public final class Cannot {
     static final String[] FOOD = {"اكل", "أكل", "طعام", "فطار", "فطور", "غدا", "غداء", "عشا", "عشاء",
             "بيتزا", "ساندوتش", "سندوتش", "كافيه", "قهوة"};
 
+    /** Booking a thing: the phone has no bookings of its own, and a made-up one is worse than a refusal. */
+    static final String[] BOOK = {"احجز", "أحجز", "حجز"};
+    static final String[] BOOKED = {"فندق", "اوضه", "أوضه", "أوضة", "تذكره", "تذكرة", "قطار", "طياره", "طيارة",
+            "دكتور", "دكتوره", "دكتورة", "عياده", "عيادة", "مطعم", "حلاق", "قاعه", "قاعة"};
+
+    /** Buying a thing: the phone cannot pay for it, so it opens the shop instead of pretending. */
+    static final String[] BUY = {"اشتري", "أشتري", "هشتري"};
+    static final String[] GOODS = {"تليفون", "موبايل", "لابتوب", "هديه", "هدية", "امازون", "أمازون", "جوميا",
+            "هدوم", "لبس", "جزمة", "ساعه", "ساعة"};
+
+    /** Paying a bill or an instalment: money does not move from this app. */
+    static final String[] PAY = {"ادفع", "أدفع", "دفع", "هحول"};
+    static final String[] BILL = {"قسط", "فاتوره", "فاتورة", "نت", "كهربا", "ميه", "مياه", "اشتراك",
+            "ايجار", "إيجار", "تليفون", "غاز"};
+
+    /** Charging a line or a card: the phone is not the operator. */
+    static final String[] TOP = {"اشحن", "أشحن", "هشحن"};
+    static final String[] CREDIT = {"كارت", "رصيد", "خط"};
+
+    /** A ride: the app can open the ride app, it cannot send a car. */
+    static final String[] TAXI = {"تاكسي", "اوبر", "أوبر", "كريم"};
+
+    /** A parcel is not a message, and this app has no courier. */
+    static final String[] PARCEL = {"طرد", "شنطه", "شنطة", "باكو"};
+
     /** Sending mail: this app has no mail of its own, and pretending is worse than saying so. */
     static final String[] MAIL = {"ايميل", "إيميل", "email", "ميل", "mail"};
 
@@ -53,6 +78,26 @@ public final class Cannot {
         if (has(t, TAKE) && has(t, MONEY)) return true;
         if (has(t, ORDER) && has(t, FOOD)) return true;
         if (send && has(t, MAIL)) return true;
+        // measured 17 December, held-out «cannot» family: «احجز دكتور» and «اشتري من امازون» were refused whole,
+        // and «ادفع النت» was written down as a note. The verb has to lead, because the same verb inside a note
+        // («سجل ادفع كهربا») is a thing to remember and not a payment to refuse.
+        if (leads(t, BOOK) && has(t, BOOKED)) return true;
+        if (leads(t, BUY) && has(t, GOODS)) return true;
+        if (leads(t, PAY) && has(t, BILL)) return true;
+        if (leads(t, TOP) && has(t, CREDIT)) return true;
+        if (leads(t, ORDER) && has(t, TAXI)) return true;
+        if (leads(t, SEND) && has(t, PARCEL)) return true;
+        if (leads(t, SEND) && has(t, CREDIT)) return true;
+        return false;
+    }
+
+    /** True when the first word is one of these: the verb that decides what the sentence is. */
+    static boolean leads(String[] words, String[] list) {
+        if (words.length == 0) return false;
+        String w = bare(words[0]);
+        for (int j = 0; j < list.length; j++) {
+            if (w.equals(bare(NameSlot.norm(Normalize.of(list[j]))))) return true;
+        }
         return false;
     }
 
@@ -84,6 +129,13 @@ public final class Cannot {
         if (has(t, TAKE) && has(t, MONEY)) return "مش بعرف أسحب فلوس من ماكينة — ده مش من شغل التليفون";
         if (has(t, ORDER) && has(t, FOOD)) return "مش بعرف أطلب أكل — بس أقدر أفتحلك برنامج الأكل وتطلبه بنفسك";
         if (has(t, RUN) && has(t, THINGS)) return "ده مش من شغل التليفون — مش بعرف أشغّل حاجات البيت";
+        if (leads(t, BOOK) && has(t, BOOKED)) return "مش بعرف أحجز — بس أقدر أفتحلك البرنامج وتحجز بنفسك";
+        if (leads(t, BUY) && has(t, GOODS)) return "مش بعرف أشتري — بس أقدر أفتحلك البرنامج وتشتري بنفسك";
+        if (leads(t, PAY) && has(t, BILL)) return "مش بعرف أدفع — الفلوس مش من شغل التليفون";
+        if (leads(t, TOP) && has(t, CREDIT)) return "مش بعرف أشحن — بس أقدر أفتحلك برنامج الشركة وتشحن بنفسك";
+        if (leads(t, ORDER) && has(t, TAXI)) return "مش بعرف أطلب عربية — بس أقدر أفتحلك برنامج التاكسي";
+        if (leads(t, SEND) && has(t, PARCEL)) return "مش بعرف أبعت طرد — ده مش من شغل التليفون";
+        if (leads(t, SEND) && has(t, CREDIT)) return "مش بعرف أحوّل رصيد — ده مش من شغل التليفون";
         return Understanding.CANNOT;
     }
 }
