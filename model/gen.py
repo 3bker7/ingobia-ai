@@ -159,7 +159,50 @@ def write(path, rows):
     with open(path, 'w', encoding='utf-8') as f:
         for lab, s in rows: f.write(lab + '\t' + s + '\n')
 
+def misheard():
+    """The shapes the recogniser really produces, from the repo's own file, taught and not only measured.
+
+    Muse, 17 December: data/corpus/misheard.tsv held 37 rows in the recogniser's shape and none of them was in
+    training - the model met the broken shape in the exam and never in the book. Each row is taught as it is, and
+    five more are generated from it by swapping the time, the number and the name, so the shape is learned and not
+    the sentence.
+    """
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data/corpus/misheard.tsv')
+    out = []
+    if not os.path.exists(path):
+        return out
+    rng = random.Random(20261217)
+    for line in open(path, encoding='utf-8'):
+        if line.startswith('#') or not line.strip():
+            continue
+        f = line.rstrip('\n').split('\t')
+        if len(f) < 3:
+            continue
+        lab, said = f[2].strip(), f[1].strip()
+        if not lab or not said:
+            continue
+        out.append((lab, said))
+        for _ in range(5):
+            v = said
+            for slot, pool in (('{time}', TIMES_T), ('{n}', NUMS), ('{name}', NAMES_T)):
+                if slot in v:
+                    v = v.replace(slot, rng.choice(pool), 1)
+            # the same rules the file was written with: an extra letter, a dropped one, a glued «و»
+            k = rng.randint(0, 2)
+            if k == 0 and len(v) > 6:
+                i = rng.randrange(2, len(v) - 1)
+                v = v[:i] + v[i] + v[i:]
+            elif k == 1 and len(v) > 6:
+                i = rng.randrange(2, len(v) - 1)
+                v = v[:i] + v[i + 1:]
+            elif k == 2:
+                v = v.replace(' و', ' و', 1)
+            out.append((lab, re.sub(r'\s+', ' ', v).strip()))
+    return out
+
+
 train = gen(1100000, False, noise_rate=0.28)
+train = train + misheard()
 dev = gen(20000, False, noise_rate=0.10)
 # test: clean + four noise conditions, each a different family from training
 test_clean = gen(6000, True)

@@ -123,7 +123,7 @@
  "rows": {
   "heldout": 1170,
   "heldout2": 344,
-  "train": 1757
+  "train": 1789
  },
  "rules": [
   "train and held-out templates are two separately written families",
@@ -132,7 +132,8 @@
   "a held-out row that matches a training row or a taught phrase is dropped, and counted",
   "the third family was written after the engine was measured, so a fix is judged on sentences that existed before the fix",
   "every row carries the kind of sentence it is, and the number is reported per kind",
-  "no closed model's output is in this corpus: the rows are generated from our own grammar"
+  "no closed model's output is in this corpus: the rows are generated from our own grammar",
+  "32 rows from data/corpus/misheard.tsv are in the training corpus: the shapes the recogniser produces, measured before they were taught (Muse, 17 December). Held-out slices unchanged."
  ],
  "seed": 20261212,
  "sources": {
@@ -140,5 +141,6 @@
   "his_examples": "data/his-examples.tsv (his own misspellings, training only)",
   "sections": "assets/sections.tsv (15 places inside an app)",
   "taught": "src/ai/ingobia/voice/IntentModel.java (the phrases the app was already taught)"
- }
+ },
+ "note_17_dec": "32 rows from data/corpus/misheard.tsv were added to the training corpus: the shapes the recogniser produces, which were measured but never taught (Muse, 17 December). The held-out slices are unchanged."
 }
