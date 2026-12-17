@@ -193,3 +193,25 @@ app never meant. Measured on 17 December: `tools/model_compare.py` prints the co
 now stops instead of writing the file.
 
 **Owner's words:** «الموديل ما ينشرش قبل ما يتقاس» (item 3 of the 17 December queue).
+
+## 16. ASK and CANNOT stay with the rules, and the measurement is the reason
+
+**Decision:** the model file ships with sixteen blocks; the blocks for `ASK` and `CANNOT` are empty, so the model
+never answers with them. The asking and the refusing stay with `AskRule`, `Cannot`, `BareState` and the rest of the
+rules. The owner confirmed this on 17 December after the numbers were put in front of him.
+
+**Why, with the numbers:** teaching the two as families scored app_assets **5,898 of 11,187 (52.72%)** against
+**8,300 of 11,187 (74.19%)**, and test_clean 80.20% against 89.97%. Twenty-one points on the app's own sentences is
+not the price of teaching the model two things the rules already do. The cause is visible in the sentences: «افتح»
+alone and «نبهني» alone begin an ask and begin a command with the same words.
+
+**What stops a sentence that asks for nothing**, measured the same day, because an empty block is a class the model
+cannot say: on 25 sentences written for it, the model alone stops **5 of 25** (the file on the phone) and **9 of 25**
+(the new file); on 600 chatter rows from the generator, 578 of 600 and 585 of 600. On the **full path** - the app as
+it runs, with the model it ships - **22 of 25 are stopped, and 3 act**: «قهوة الصبح أحسن من المسا» opens a search,
+«تلاتة وأربعة» is worked out as a sum, and «بابا قال لي حاجة زي دي» opens an app. So the stopping is the gates' work,
+not the model's, and the three leaks are there today with the old file - they are not caused by the new one, and
+they are their own row.
+
+**Owner's words:** «٢١ نقطة في app_assets مش تمن لتعليم الموديل حاجتين القواعد بتعملهم أصلًا» and «لو طلع إن فيه جمل
+غريبة بتعدّي كأوامر، متعرضهوش — قول لي الأول».
