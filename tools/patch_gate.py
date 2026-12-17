@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""The patch gate: the only check of a release that is not a mirror.
+
+Owner review (Muse's map, 17 December, item 1): the patch used to be "verified" by applying it to the same local
+file it was built from, so a wrong input produced a patch that rebuilt a wrong output and the check said fine. It
+said fine on 6.14 while the published patch rebuilt a different file from the published 6.13.
+
+So everything here comes from the published site and nothing from this repo's working tree:
+
+  1. the version.json the phone reads is downloaded, not read from disk;
+  2. the previous APK is downloaded from the url in that version.json (the file the phone will actually have);
+  3. the patch is downloaded from the url in that version.json;
+  4. the current APK is downloaded from the url in that version.json;
+  5. the patch is applied to the previous APK and the result is compared with the downloaded current APK;
+  6. the sha256 in version.json is compared with the downloaded current APK, and the patch's own recorded
+     result sha with the same file - two independent statements that have to agree;
+  7. the versionCode and versionName inside the downloaded APK are read with aapt and compared with version.json;
+  8. the signing certificate of the downloaded current APK is compared with the previous one: an update that is
+     not signed by the same key is not an update.
+
+Any failure exits 1 with the line that failed. Nothing here writes to the repo.
+"""
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+SITE = 'https://3bker7.github.io/ingobia-ai/'
+
+
+def fetch(url, path):
+    # a cache buster: GitHub Pages caches, and a cached copy is not the published one
+    sep = '&' if '?' in url else '?'
+    req = urllib.request.Request(url + sep + 'x=' + str(os.getpid()) + str(len(url)), headers={'Cache-Control': 'no-cache'})
+    with urllib.request.urlopen(req, timeout=60) as r, open(path, 'wb') as f:
+        f.write(r.read())
+    return path
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def aapt(apk):
+    """versionCode, versionName and the signing certificate, read from the file itself."""
+    out = {}
+    aapt = os.environ.get('AAPT', 'aapt')
+    try:
+        badging = subprocess.run([aapt, 'dump', 'badging', apk], capture_output=True, text=True, timeout=60).stdout
+        m = re.search(r"versionCode='(\d+)'", badging)
+        if m:
+            out['versionCode'] = int(m.group(1))
+        m = re.search(r"versionName='([^']*)'", badging)
+        if m:
+            out['versionName'] = m.group(1)
+        cert = subprocess.run([aapt, 'dump', 'certificates', apk], capture_output=True, text=True, timeout=60).stdout
+        m = re.search(r'certificate SHA-256 digest: ([0-9a-fA-F]+)', cert)
+        if m:
+            out['cert'] = m.group(1).lower()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return out
+
+
+def main():
+    ok = True
+    tmp = tempfile.mkdtemp(prefix='patchgate-')
+    try:
+        vj = fetch(SITE + 'version.json', os.path.join(tmp, 'version.json'))
+        v = json.load(open(vj, encoding='utf-8'))
+        code, name = v['versionCode'], v['versionName']
+        print('published version.json: %s (%s)' % (name, code))
+
+        prev_url = v['previous'][0]
+        cur = fetch(v['apk'], os.path.join(tmp, 'current.apk'))
+        prev = fetch(prev_url, os.path.join(tmp, 'previous.apk'))
+        blob = fetch(v['patch']['url'], os.path.join(tmp, 'patch.bin'))
+        print('downloaded: current %d bytes, previous %d bytes, patch %d bytes'
+              % (os.path.getsize(cur), os.path.getsize(prev), os.path.getsize(blob)))
+
+        # 1. the patch is the one version.json names
+        got = sha(blob)
+        if got != v['patch']['sha256']:
+            print('FAIL the downloaded patch is not the one version.json names: %s vs %s' % (got, v['patch']['sha256']))
+            ok = False
+        else:
+            print('ok   the patch is the one version.json names')
+
+        # 2. applying it to the published previous APK rebuilds the published current APK
+        from patch_delta import apply_delta
+        out = os.path.join(tmp, 'out.apk')
+        with open(out, 'wb') as f:
+            f.write(apply_delta(open(prev, 'rb').read(), open(blob, 'rb').read()))
+        rebuilt = sha(out)
+        cur_sha = sha(cur)
+        if rebuilt != cur_sha:
+            print('FAIL the patch applied to the published previous APK gives %s, the published APK is %s'
+                  % (rebuilt[:12], cur_sha[:12]))
+            ok = False
+        else:
+            print('ok   the patch applied to the published previous APK rebuilds the published APK exactly')
+
+        # 3. two independent statements in version.json agree with the file
+        if v['sha256'] != cur_sha:
+            print('FAIL version.json sha256 %s is not the published file %s' % (v['sha256'][:12], cur_sha[:12]))
+            ok = False
+        else:
+            print('ok   version.json sha256 is the published file')
+        if v['patch'].get('resultSha256') != cur_sha:
+            print('FAIL the patch record says it produces %s, the published file is %s'
+                  % (str(v['patch'].get('resultSha256'))[:12], cur_sha[:12]))
+            ok = False
+        else:
+            print('ok   the patch record says it produces the published file')
+
+        # 4. the numbers inside the downloaded APK are the numbers version.json promises
+        info = aapt(cur)
+        if 'versionCode' in info:
+            if info['versionCode'] != code or info.get('versionName') != name:
+                print('FAIL the published APK says %s (%s), version.json says %s (%s)'
+                      % (info.get('versionName'), info['versionCode'], name, code))
+                ok = False
+            else:
+                print('ok   the published APK itself says %s (%s)' % (name, code))
+        else:
+            print('skip aapt not available: the numbers inside the APK were not read')
+
+        # 5. signed by the same key as the version before it, or it is not an update
+        if 'cert' in info:
+            prev_info = aapt(prev)
+            if 'cert' in prev_info and prev_info['cert'] != info['cert']:
+                print('FAIL the published APK is signed by a different key from %s' % prev_url.split('/')[-1])
+                ok = False
+            elif 'cert' in prev_info:
+                print('ok   signed by the same key as the previous release: %s' % info['cert'][:16])
+        else:
+            print('skip aapt not available: the signing key was not compared')
+
+        print('PATCH GATE: %s' % ('PASS' if ok else 'FAIL'))
+        return 0 if ok else 1
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

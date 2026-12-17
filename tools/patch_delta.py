@@ -76,12 +76,14 @@ def apply_delta(old, blob):
             out += blob[i:i+ln]; i+=ln
     return bytes(out)
 
-old = read(sys.argv[1]); new = read(sys.argv[2])
-ops = make_delta(old, new)
-blob = encode(ops)
-open(sys.argv[3],'wb').write(blob)
-back = apply_delta(old, blob)
-print("old", len(old), "new", len(new), "delta", len(blob),
-      "ratio %.2f%%" % (100.0*len(blob)/len(new)),
-      "identical", hashlib.sha256(back).hexdigest()==hashlib.sha256(new).hexdigest(),
-      "ops", len(ops))
+if __name__ == '__main__':
+    old = read(sys.argv[1]); new = read(sys.argv[2])
+    ops = make_delta(old, new)
+    blob = encode(ops)
+    open(sys.argv[3],'wb').write(blob)
+    back = apply_delta(old, blob)
+    print("old", len(old), "new", len(new), "delta", len(blob),
+          "ratio %.2f%%" % (100.0*len(blob)/len(new)),
+          "identical", hashlib.sha256(back).hexdigest()==hashlib.sha256(new).hexdigest(),
+          "ops", len(ops))
+
