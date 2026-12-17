@@ -37,6 +37,8 @@ public final class CapabilityRun {
             if (Capability.TORCH.equals(kind)) return torch(ctx, Utilities.TORCH_ON.equals(id));
             if (Capability.TORCH_STATE.equals(kind)) return torchState(ctx);
             if (Capability.VOLUME.equals(kind)) return volume(ctx, id);
+            if (Capability.MUTE.equals(kind)) return mute(ctx, id);
+            if (Capability.MUTE_STATE.equals(kind)) return muteState(ctx);
             if (Capability.CAMERA.equals(kind)) return camera(ctx);
             if (Capability.PANEL.equals(kind)) return panel(ctx, id);
         } catch (Throwable t) {
@@ -144,6 +146,30 @@ public final class CapabilityRun {
                 AudioManager.FLAG_SHOW_UI);
         // the change is what he asked for; the number after it is where the phone landed, not a claim it moved
         return Capability.said(id) + " — " + StateAsk.volumeLine(am.getStreamVolume(AudioManager.STREAM_MUSIC), max);
+    }
+
+    // ---- the silent mode: the phone's own ringer mode ------------------------------------------------------
+
+    private static String mute(Context ctx, String id) {
+        AudioManager am = (AudioManager) ctx.getApplicationContext().getSystemService(Context.AUDIO_SERVICE);
+        if (am == null) return "مش لاقي الصوت في التليفون";
+        boolean on = Utilities.MUTE.equals(id);
+        try {
+            am.setRingerMode(on ? AudioManager.RINGER_MODE_SILENT : AudioManager.RINGER_MODE_NORMAL);
+        } catch (Throwable t) {
+            return on ? "مش عارف أخلي الموبايل صامت — جرب من الإعدادات" : "مش عارف أرجّع الصوت — جرب من الإعدادات";
+        }
+        return Capability.said(id);
+    }
+
+    /** What the phone says about the silent mode, not what the app remembers. */
+    private static String muteState(Context ctx) {
+        AudioManager am = (AudioManager) ctx.getApplicationContext().getSystemService(Context.AUDIO_SERVICE);
+        if (am == null) return "مش لاقي الصوت في التليفون";
+        int mode = am.getRingerMode();
+        if (mode == AudioManager.RINGER_MODE_SILENT) return "الموبايل صامت";
+        if (mode == AudioManager.RINGER_MODE_VIBRATE) return "الموبايل على الاهتزاز";
+        return "الموبايل بيرن";
     }
 
     // ---- the camera -----------------------------------------------------------------------------------------

@@ -38,6 +38,9 @@ public final class Entry {
         if (wish.length() > 0) s = wish;
         // a capability of the phone is the phone's answer, not the model's: «اطفي النور ده» and «torch on» were both
         // read correctly and then asked, because the parser said nothing and the model was not sure enough
+        // a state word on its own is a question, not a switch (owner order, 17 December): the name carries no
+        // verb, and the app supplying one of its own is how «الفلاش» turned the torch on
+        if (BareState.asks(s)) return null;
         String cap = Utilities.capability(s);
         if (cap.length() == 0) cap = Utilities.capabilityPrefix(s);
         // «المنبه السبت الصبح» is an alarm to set, not an app called «المنبه» to open: the capability is

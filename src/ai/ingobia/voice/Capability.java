@@ -30,6 +30,9 @@ public final class Capability {
     public static final String TORCH = "TORCH";
     /** Answer what it is now: the torch's own state. */
     public static final String TORCH_STATE = "TORCH_STATE";
+    /** The silent mode, and the question about it. */
+    public static final String MUTE = "MUTE";
+    public static final String MUTE_STATE = "MUTE_STATE";
     /** Change it: the volume up or down, and the mute. */
     public static final String VOLUME = "VOLUME";
     /** Open the panel: Android will not let an app toggle a radio on its own. */
@@ -47,7 +50,8 @@ public final class Capability {
         if (Utilities.TORCH_ON.equals(v) || Utilities.TORCH_OFF.equals(v)) return TORCH;
         if (Utilities.TORCH_STATE.equals(v)) return TORCH_STATE;
         if (Utilities.VOLUME_UP.equals(v) || Utilities.VOLUME_DOWN.equals(v)) return VOLUME;
-        if (Utilities.MUTE.equals(v)) return VOLUME;
+        if (Utilities.MUTE.equals(v) || Utilities.MUTE_OFF.equals(v)) return MUTE;
+        if (Utilities.MUTE_STATE.equals(v)) return MUTE_STATE;
         if (Utilities.WIFI_ON.equals(v) || Utilities.WIFI_OFF.equals(v)) return PANEL;
         if (Utilities.BLUETOOTH_ON.equals(v) || Utilities.BLUETOOTH_OFF.equals(v)) return PANEL;
         if (Utilities.AIRPLANE_ON.equals(v) || Utilities.AIRPLANE_OFF.equals(v)) return PANEL;
@@ -87,7 +91,8 @@ public final class Capability {
         if (Utilities.TORCH_OFF.equals(v)) return "طفيت الكشاف";
         if (Utilities.VOLUME_UP.equals(v)) return "عليت الصوت";
         if (Utilities.VOLUME_DOWN.equals(v)) return "وطيت الصوت";
-        if (Utilities.MUTE.equals(v)) return "كتمت الصوت";
+        if (Utilities.MUTE.equals(v)) return "خليت الموبايل صامت";
+        if (Utilities.MUTE_OFF.equals(v)) return "رجعت الصوت";
         if (Utilities.CAMERA.equals(v)) return "فتحت الكاميرا";
         String panel = Utilities.panelInstead(v);
         if (panel.length() > 0) return panel;
@@ -106,9 +111,9 @@ public final class Capability {
     public static String intent(String id) {
         String k = kind(id);
         if (TORCH.equals(k)) return "TORCH";
-        if (VOLUME.equals(k)) return "VOLUME";
+        if (VOLUME.equals(k) || MUTE.equals(k)) return "VOLUME";
         if (CAMERA.equals(k) || APP.equals(k)) return "OPEN";
-        if (TORCH_STATE.equals(k)) return "STATE";
+        if (TORCH_STATE.equals(k) || MUTE_STATE.equals(k)) return "STATE";
         if (PANEL.equals(k)) return "CANNOT";
         return "";
     }

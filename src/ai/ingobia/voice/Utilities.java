@@ -29,7 +29,9 @@ public final class Utilities {
     public static final String TIMER = "TIMER";
     public static final String VOLUME_UP = "VOL_UP";
     public static final String VOLUME_DOWN = "VOL_DOWN";
-    public static final String MUTE = "MUTE";
+    public static final String MUTE = "MUTE";                 // «اسكت»: the silent mode on
+    public static final String MUTE_OFF = "MUTE_OFF";         // and off again
+    public static final String MUTE_STATE = "MUTE_STATE";     // a question about it
     public static final String CALCULATOR = "CALCULATOR";
     public static final String CALENDAR = "CALENDAR";
     public static final String SETTINGS = "SETTINGS";
@@ -56,7 +58,12 @@ public final class Utilities {
             {TIMER, "مؤقت|المؤقت|عدّاد|عداد|timer"},
             {VOLUME_UP, "علي الصوت|زود الصوت|volume up"},
             {VOLUME_DOWN, "وطي الصوت|قلل الصوت|volume down"},
-            {MUTE, "اسكت|اكتم الصوت|mute"},
+            // «اسكت» is the silent mode, not a volume step (Muse's state table, 17 December: the verb that ran was
+            // not the verb he asked for), and the silent mode has its own on, off and question
+            {MUTE, "اسكت|اسكت خالص|اكتم الصوت|شغل الصامت|حط الصامت|خلي الموبايل صامت|الوضع الصامت|mute"},
+            {MUTE_OFF, "اقفل الصامت|شيل الصامت|رجع الصوت|اقفل الصوت خالص"},
+            {MUTE_STATE, "الوضع الصامت شغال ولا لأ|الوضع الصامت شغال|الموبايل صامت ولا لأ|الموبايل صامت؟"
+                    + "|الصامت شغال ولا لأ|الصامت شغال|حالة الصامت|mute state"},
             {CALCULATOR, "الحاسبة|الآلة الحاسبة|calculator"},
             {CALENDAR, "التقويم|الكالندر|calendar"},
             {SETTINGS, "الإعدادات|الاعدادات|settings"}

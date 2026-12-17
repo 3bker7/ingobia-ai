@@ -149,6 +149,8 @@ public final class ShippedPath {
         if (talk) { out[0] = said; return "NOTHING"; }
         // a real-world verb with a target the app cannot place: «كلم المطر» is not a call, it is a question
         if (Target.mustAsk(said)) { out[0] = said; return "NOTHING"; }
+        // a state word on its own is a question (Entry, owner order 17 December)
+        if (BareState.asks(said)) { out[0] = said; return "NOTHING"; }
         Command fromEntry = Entry.command(said, cor);
         if (fromEntry != null) {
             out[0] = said;
