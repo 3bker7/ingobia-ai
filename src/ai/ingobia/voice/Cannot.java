@@ -52,7 +52,8 @@ public final class Cannot {
         // «اطلب اكل من بره» was answered as a search, and «ابعت رسالة على الايميل» started a WhatsApp message
         if (has(t, TAKE) && has(t, MONEY)) return true;
         if (has(t, ORDER) && has(t, FOOD)) return true;
-        return send && has(t, MAIL);
+        if (send && has(t, MAIL)) return true;
+        return false;
     }
 
     static boolean has(String[] words, String[] list) {
