@@ -110,6 +110,12 @@ public final class IntentModel {
             {"CALL", "عايز أكلم ماما|انا عايز اكلم محمود"},
             {"OPEN", "عايز أشوف بروفايلي على الفيسبوك|عايز أفتح الكاميرا|عايزين نشوف الكاميرا"},
             {"SEARCH", "عايز أدور على أكل|عايز أعرف فين أقرب صيدلية"},
+            // «محتاج» is how he says he needs something, and it was in nothing it had learned: ten short
+            // sentences of the third family («محتاج الواتساب دلوقتي»، «محتاج اسمع صوت أمينة»، «محتاج تذكير …»)
+            // were refused on 17 December. Taught across the three intents it actually carries.
+            {"OPEN", "محتاج أفتح الماسنجر|محتاج أفتح الكاميرا|محتاج أفتح الفيسبوك|محتاج أشغل يوتيوب"},
+            {"CALL", "محتاج أكلم حد|محتاج أكلم صاحب الشغل"},
+            {"REMIND", "محتاج تفكرني بكرة|محتاج تذكير بالقسط|محتاج تفكرني بالحلاق"},
             // The engine sometimes hands back the verb in English, in the middle of an Arabic sentence:
             // it did exactly that on this phone, five and a half seconds of speech turned into mixed
             // language nonsense. The verb is the one word that must survive being in the wrong language.
