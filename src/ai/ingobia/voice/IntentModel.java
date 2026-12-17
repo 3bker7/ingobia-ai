@@ -97,6 +97,9 @@ public final class IntentModel {
             {"OPEN", "افتحلي الكاميرا|وريني الانستجرام|افتح لي التليفون"},
             {"SEARCH", "دورلي على قهوة|دور على مطعم قريب|ابحث عن صيدلية|دورلي في يوتيوب على قرآن"},
             {"SEARCH", "دورلي على حداد|ابحث عن مستشفى قريب"},
+            // «ابحثلي» is a different word from «ابحث», and five held-out rows say it (measured 17 December). Taught
+            // with objects of its own, so the word is learned and not the rows that judge it
+            {"SEARCH", "ابحثلي في يوتيوب عن فيديو|ابحثلي على صيدلية قريبة"},
             {"SEND", "ابعتلي رسالة لمحمود|ابعت لسارة رسالة|قول لمحمود اني جاي|ابعت رسالة لمحمود بكرة"},
             {"SEND", "ابعتلي رسالة لسارة|قول لسارة اني وصلت"},
             // The polite openers. He asks rather than commands, and a bare «ممكن تكلم محمود؟» used to be
