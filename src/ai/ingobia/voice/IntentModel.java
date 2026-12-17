@@ -380,6 +380,19 @@ public final class IntentModel {
 
     /** The same, with the speech repair switched off, so its effect can be measured rather than assumed. */
     public Guess classify(String phrase, long now, boolean repair) {
+        Guess g = classifyCore(phrase, now, repair);
+        // asking is decided after the classifier has had its say, and only where the answer rests on one word
+        // alone: a sentence that names no thing scores at most the one owned word, while a command - even one
+        // with a wrong letter - is carried by more than that. This is the order the first two attempts got wrong
+        // (17 December): asking before the classifier turned a mangled command into a question.
+        if (AskWhen.sure(phrase) && g.score <= ONE_WORD) return new Guess("ASK", 1.0, 0);
+        return g;
+    }
+
+    /** The score a single owned word gives: below it the sentence carries no command the classifier can stand on. */
+    static final double ONE_WORD = 0.5;
+
+    Guess classifyCore(String phrase, long now, boolean repair) {
         // a request this phone cannot carry out is answered as itself, before any scoring: «اسحب فلوس من
         // الماكينة» was classified as a sum and «اطلب اكل من بره» as a search (third held-out family, 17 Dec)
         if (Cannot.is(phrase)) return new Guess("CANNOT", 1.0, 0);
