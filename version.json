@@ -1,9 +1,10 @@
 {
- "versionCode": 160,
- "versionName": "6.28",
+ "versionCode": 161,
+ "versionName": "6.29",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "31d5a8a8969726dc33d99622ebf65d4512aef3e7cfcf10927f7a1ab27cacbcf7",
+ "sha256": "1e2c3700972cd002f3a54650a26b757758f29cc909d1cba9523c8b8e19bf6ab1",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.28.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.27.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.26.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.25.apk",
@@ -107,13 +108,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "الجمع مش اسم برنامج: «افتح التلاجات» مكانش بيفتح التلاجة، والأسماء اللي السماع بوّظها زي «وتساب» لسه بتفتح.",
+ "notes": "كلمة لوحدها بقت سؤال مش سكوت: «الفلاش» و«المنبه» بيسألوا، و«كلم النجار» بيسأل عن مين.",
  "patch": {
-  "fromCode": 159,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/159-160.bin",
-  "sha256": "c46f1c4f01eb6ecc2abeea5eca1f114cd8e604c299bdfc15649785d248188662",
-  "size": 652125,
-  "resultSha256": "31d5a8a8969726dc33d99622ebf65d4512aef3e7cfcf10927f7a1ab27cacbcf7"
+  "fromCode": 160,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/160-161.bin",
+  "sha256": "5888ba3ffe025e9fc0aa418d261b2cfe7881ff619827e51e948a83f8da7929cf",
+  "size": 645662,
+  "resultSha256": "1e2c3700972cd002f3a54650a26b757758f29cc909d1cba9523c8b8e19bf6ab1"
  },
  "apkSize": 15066558
 }
