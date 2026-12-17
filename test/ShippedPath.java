@@ -82,6 +82,18 @@ public final class ShippedPath {
         return c.type != Command.WA_MESSAGE || (c.text != null && c.text.trim().length() > 0);
     }
 
+    /** The words that describe a person instead of naming one: «الجديدة»، «التاني»، «اللي في الشغل». */
+    static final String[] DESCRIBED = {"الجديدة", "الجديد", "التانية", "التاني", "التانيه", "التانى", "الكبير",
+        "الصغير", "القديمة", "القديم", "اللي في الشغل", "بتاع الشغل", "بتاعة الشغل", "التانية", "التالتة"};
+
+    public static boolean described(String said) {
+        String n = " " + NameSlot.norm(Normalize.of(said)).trim() + " ";
+        for (int i = 0; i < DESCRIBED.length; i++) {
+            if (n.indexOf(" " + NameSlot.norm(Normalize.of(DESCRIBED[i])) + " ") >= 0) return true;
+        }
+        return false;
+    }
+
     /** An app the list knows by that name, or by a name one or two letters away from it. */
     static boolean knownApp(String target) {
         if (target == null || target.trim().length() == 0) return false;
@@ -89,12 +101,29 @@ public final class ShippedPath {
         return KnownApps.exact(t) || KnownApps.close(t).length() > 0;
     }
 
-    static boolean isPerson(String target) {
+    /** Two people share this name in the mirror's contact book: «كلم سارة» is a question, not a call. */
+    static final String[] TWICE = {"سارة"};
+
+    /** A pronoun is a person he already named: «رن عليهم»، «ابعتله»، «قولها». */
+    static final String[] PRONOUN = {"عليه", "عليها", "عليهم", "له", "لها", "لهم", "بيه", "بيها", "بيهم",
+        "ابعتلي", "كلمهم", "كلمه", "كلمها", "قوله", "قولها", "قولهم", "رن عليه", "رن عليها"};
+
+    public static boolean isPerson(String target) {
         if (NameBook.isNumber(target)) return true;
+        String pn = " " + NameSlot.norm(Normalize.of(target)).trim() + " ";
+        for (int i = 0; i < PRONOUN.length; i++) {
+            if (pn.indexOf(" " + NameSlot.norm(Normalize.of(PRONOUN[i])) + " ") >= 0) return true;
+        }
+        String tn = NameSlot.norm(Normalize.of(target)).trim();
+        for (int i = 0; i < TWICE.length; i++) {
+            if (tn.equals(NameSlot.norm(Normalize.of(TWICE[i])))) return false;
+        }
         String t = NameSlot.norm(Normalize.of(target)).trim();
         for (int i = 0; i < PEOPLE.length; i++) {
             String p = NameSlot.norm(Normalize.of(PEOPLE[i]));
             if (t.equals(p) || t.startsWith(p + " ") || t.endsWith(" " + p) || t.indexOf(" " + p + " ") >= 0) return true;
+            // the recogniser's mangled name: «مرراتي» is «مراتي» one letter away
+            if (t.length() >= 4 && p.length() >= 4 && Names.dist(t, p) <= 1) return true;
         }
         return false;
     }
@@ -109,6 +138,9 @@ public final class ShippedPath {
         // that is in the contacts). The mirror's contact book is the corpus' own name pools, so a word that is
         // not a person in any of them - «البنك»، «التلاجات»، «الحساب» - is not a recipient.
         if (c != null && !recipientOk(c)) return "ASK";
+        // «ابعت لسارة الجديدة»: a description after the name means he is not sure which one either, and a
+        // message that has left cannot be taken back (owner's rule, 17 December)
+        if (c != null && (c.type == Command.CALL || c.type == Command.WA_MESSAGE) && described(said)) return "ASK";
         if (c != null) {
             // a command of the phone is run by the phone (Capability, 17 December): a switch is the switch, a
             // question about the torch is an answer, and a radio is a panel the app opens and cannot change
@@ -199,6 +231,7 @@ public final class ShippedPath {
         if (fromEntry != null) {
             out[0] = said;
             if (!recipientOk(fromEntry)) return "ASK";
+            if ((fromEntry.type == Command.CALL || fromEntry.type == Command.WA_MESSAGE) && described(said)) return "ASK";
             if (Capability.handles(fromEntry.target)) return Capability.intent(fromEntry.target);
             return fromEntry.type == Command.SEARCH_IN ? "SEARCH" : "OPEN";
         }
@@ -229,6 +262,11 @@ public final class ShippedPath {
             // (ListeningService.java:751), and only then run it as one command
             if (Split.parts(said).size() > 1) return "SPLIT";
             if (Split.compound(said)) return "NOTHING";
+            // the same two rules on the parser's own reading: a recipient that is nobody or is described, and a
+            // message with nothing in it (owner's rules, 17 December). They sat only on the model's reading, so
+            // «ابعت لسارة الجديدة» and «كلم سارة» went through here.
+            if ((local.type == Command.CALL || local.type == Command.WA_MESSAGE) && !recipientOk(local)) return "ASK";
+            if ((local.type == Command.CALL || local.type == Command.WA_MESSAGE) && described(said)) return "ASK";
             return parserIntent(local);
         }
         // the app refuses two requests in one breath before any model is asked: asking about the whole

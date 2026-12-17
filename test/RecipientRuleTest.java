@@ -44,6 +44,14 @@ public final class RecipientRuleTest {
         ok("opening an app is not this rule's business",
                 ShippedPath.recipientOk(cmd(Command.OPEN_APP, "واتساب", "")));
 
+        // a description after the name means he is not sure which one either
+        ok("«ابعت لسارة الجديدة» asks: «الجديدة» describes, it does not name",
+                ShippedPath.described("ابعت لسارة الجديدة"));
+        ok("«ابعت لمحمود إني وصلت» is not described", !ShippedPath.described("ابعت لمحمود إني وصلت"));
+        ok("a name in the mirror's book twice is a question", !ShippedPath.isPerson("سارة"));
+        ok("a pronoun is a person he already named", ShippedPath.isPerson("قولهم اني جاي"));
+        ok("a mangled family word is still his family", ShippedPath.isPerson("مرراتي"));
+
         System.out.println("RecipientRuleTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
