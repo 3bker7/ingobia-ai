@@ -1005,7 +1005,12 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             return;
         }
         // 2. a request with a time to come in it is not done now: «ارن على طارق بكرة» calls nobody
-        if (local != null && NextTime.has(said) && NextTime.actsNow(local)) {
+        // a time inside the words of a message is part of the message: «قول لماما إني جاي بكرة» is sent now
+        boolean timeInTheBody = local != null && local.type == Command.WA_MESSAGE
+                && local.text != null && local.text.trim().length() > 0
+                && (local.text.trim().split("\\s+").length >= 2 || startsWithContent(local.text))
+                && NextTime.has(local.text);
+        if (local != null && !timeInTheBody && NextTime.has(said) && NextTime.actsNow(local)) {
             String line = "مش بعرف أعملها في وقت جاي — أعملها دلوقتي لو تحب";
             Trail.add(this, "وقت جاي: " + said);
             SafeLog.add("LATER", local.typeName());

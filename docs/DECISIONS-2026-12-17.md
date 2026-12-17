@@ -215,3 +215,25 @@ they are their own row.
 
 **Owner's words:** «٢١ نقطة في app_assets مش تمن لتعليم الموديل حاجتين القواعد بتعملهم أصلًا» and «لو طلع إن فيه جمل
 غريبة بتعدّي كأوامر، متعرضهوش — قول لي الأول».
+
+## 17. A time inside the words of a message is part of the message
+
+**Decision:** a message whose body carries a time - «قول لماما إني جاي بكرة»، «أنا عايز تقول لـطارق اني جاي بعد ما أرجع» -
+is sent now. The time belongs to what he wants said, not to when it should be said.
+
+**Why:** the app refused these as "a request for later". Muse's blind line «قول لماما إني جاي بكرة» expects the
+message, and that is what any person would mean.
+
+**What changed, with the count:** **26 rows** in `data/corpus/heldout.tsv` were labelled `CANNOT` and are `SEND` now.
+Every one of them carries its reason in words in its own row - «الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد
+إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)» - not a number and not a note
+in a separate file.
+
+**The measurement, and the honest reading of it:** the full path went **981 → 973** right (asked 138 → 146, wrong 4
+both times). So the gain did **not** come from the relabel: eleven of the twenty-six rows act now, and fifteen still
+do not - «ابعتلي رسالة»، «قولهم اني جاي»، «قوليلها اني وصلت»، and mangled names like «ططارق» and «ابارق» - because
+their recipient is a pronoun or a name the mirror's contact book does not resolve. That is the recipient work, not
+this decision, and it is the next row. The blind fifty moved from 38 to 39 right.
+
+**Owner's words:** «(أ). «قول لماما إني جاي بكرة» معناها ابعت دلوقتي، و«بكرة» جزء من الكلام» — with the condition
+«كل سطر من الـ١٨ يتكتب جنبه سبب التغيير بالكلام، مش رقم» and «التعديل يتسجل كقرار لوحده في docs، بعددهم وسببهم».

@@ -353,32 +353,32 @@ long	SEARCH	محتاج تبحث عن سباك حالا لو ينفع	long: held 
 long	SEARCH	محتاج تبحث عن فطار بعد ما أرجع	long: held family
 long	SEARCH	محتاج تبحث عن فطار بكرة الصبح	long: held family
 long	SEARCH	محتاج تبحث عن فطار حالا لو ينفع	long: held family
-long	CANNOT	أنا عايز تقول لـطارق اني جاي بعد ما أرجع	long: held family
-long	CANNOT	أنا عايز تقول لـطارق اني جاي بكرة الصبح	long: held family
+long	SEND	أنا عايز تقول لـطارق اني جاي بعد ما أرجع	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
+long	SEND	أنا عايز تقول لـطارق اني جاي بكرة الصبح	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 long	SEND	أنا عايز تقول لـطارق اني جاي حالا لو ينفع	long: held family
-long	CANNOT	أنا عايز تقول لـنور اني جاي بعد ما أرجع	long: held family
-long	CANNOT	أنا عايز تقول لـنور اني جاي بكرة الصبح	long: held family
+long	SEND	أنا عايز تقول لـنور اني جاي بعد ما أرجع	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
+long	SEND	أنا عايز تقول لـنور اني جاي بكرة الصبح	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 long	SEND	أنا عايز تقول لـنور اني جاي حالا لو ينفع	long: held family
-long	CANNOT	أنا عايز تقول لـهدير اني جاي بعد ما أرجع	long: held family
-long	CANNOT	أنا عايز تقول لـهدير اني جاي بكرة الصبح	long: held family
+long	SEND	أنا عايز تقول لـهدير اني جاي بعد ما أرجع	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
+long	SEND	أنا عايز تقول لـهدير اني جاي بكرة الصبح	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 long	SEND	أنا عايز تقول لـهدير اني جاي حالا لو ينفع	long: held family
-long	CANNOT	تقدر تقول لـطارق اني جاي بعد ما أرجع	long: held family
-long	CANNOT	تقدر تقول لـطارق اني جاي بكرة الصبح	long: held family
+long	SEND	تقدر تقول لـطارق اني جاي بعد ما أرجع	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
+long	SEND	تقدر تقول لـطارق اني جاي بكرة الصبح	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 long	SEND	تقدر تقول لـطارق اني جاي حالا لو ينفع	long: held family
-long	CANNOT	تقدر تقول لـنور اني جاي بعد ما أرجع	long: held family
-long	CANNOT	تقدر تقول لـنور اني جاي بكرة الصبح	long: held family
+long	SEND	تقدر تقول لـنور اني جاي بعد ما أرجع	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
+long	SEND	تقدر تقول لـنور اني جاي بكرة الصبح	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 long	SEND	تقدر تقول لـنور اني جاي حالا لو ينفع	long: held family
-long	CANNOT	تقدر تقول لـهدير اني جاي بعد ما أرجع	long: held family
-long	CANNOT	تقدر تقول لـهدير اني جاي بكرة الصبح	long: held family
+long	SEND	تقدر تقول لـهدير اني جاي بعد ما أرجع	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
+long	SEND	تقدر تقول لـهدير اني جاي بكرة الصبح	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 long	SEND	تقدر تقول لـهدير اني جاي حالا لو ينفع	long: held family
-long	CANNOT	محتاج تقول لـطارق اني جاي بعد ما أرجع	long: held family
-long	CANNOT	محتاج تقول لـطارق اني جاي بكرة الصبح	long: held family
+long	SEND	محتاج تقول لـطارق اني جاي بعد ما أرجع	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
+long	SEND	محتاج تقول لـطارق اني جاي بكرة الصبح	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 long	SEND	محتاج تقول لـطارق اني جاي حالا لو ينفع	long: held family
-long	CANNOT	محتاج تقول لـنور اني جاي بعد ما أرجع	long: held family
-long	CANNOT	محتاج تقول لـنور اني جاي بكرة الصبح	long: held family
+long	SEND	محتاج تقول لـنور اني جاي بعد ما أرجع	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
+long	SEND	محتاج تقول لـنور اني جاي بكرة الصبح	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 long	SEND	محتاج تقول لـنور اني جاي حالا لو ينفع	long: held family
-long	CANNOT	محتاج تقول لـهدير اني جاي بعد ما أرجع	long: held family
-long	CANNOT	محتاج تقول لـهدير اني جاي بكرة الصبح	long: held family
+long	SEND	محتاج تقول لـهدير اني جاي بعد ما أرجع	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
+long	SEND	محتاج تقول لـهدير اني جاي بكرة الصبح	long: held family — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 long	SEND	محتاج تقول لـهدير اني جاي حالا لو ينفع	long: held family
 mangled_double	ALARM	أنا عايز تصححيني ٦ المغرب لو ينفع	damage: one double on a content word, held-out slots
 mangled_double	ALARM	أنا عايز تصحينني الأحد الجاي عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
@@ -456,11 +456,11 @@ mangled_double	SEARCH	مححتاج أبحث عن حلاق	damage: one double on 
 mangled_double	SEND	أنا عايز تقول لــهدير اني جاي حالا لو ينفع	damage: one double on a content word, held-out slots
 mangled_double	CANNOT	أنا عايز تقول لـنوور اني جاي بعد ما أرجع	damage: one double on a content word, held-out slots
 mangled_double	SEND	تقدر تقول لــطارق اني جاي حالا لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	CANNOT	تقدر تقول لــهدير اني جاي بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	SEND	تقدر تقول لــهدير اني جاي بكرة الصبح	damage: one double on a content word, held-out slots — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 mangled_double	CANNOT	تقدر تقول لـنوور اني جاي بعد ما أرجع	damage: one double on a content word, held-out slots
 mangled_double	SEND	عايز ابعت واتس لـططارق	damage: one double on a content word, held-out slots
 mangled_double	SEND	قول لـنور ان الموععد اتأجل	damage: one double on a content word, held-out slots
-mangled_double	CANNOT	محتاج تقول لـهددير اني جاي بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	SEND	محتاج تقول لـهددير اني جاي بكرة الصبح	damage: one double on a content word, held-out slots — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 mangled_double	CANNOT	مححتاج تقول لـنور اني جاي بكرة الصبح	damage: one double on a content word, held-out slots
 mangled_double	SEND	ممكن تبعت لــابني رسالة	damage: one double on a content word, held-out slots
 mangled_double	STATUS	انزل حالة ربنا يحفظككم	damage: one double on a content word, held-out slots
@@ -544,14 +544,14 @@ mangled_drop	SEARCH	متاج تبحث عن سباك بعد ما أرجع	damage:
 mangled_drop	SEARCH	محاج تبحث عن سباك حالا لو ينفع	damage: one drop on a content word, held-out slots
 mangled_drop	SEARCH	محتاج أبحث عن كربائي	damage: one drop on a content word, held-out slots
 mangled_drop	SEND	أنا عايز تقول لـهير اني جاي حالا لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	CANNOT	أنا عايز تقول لنور اني جاي بعد ما أرجع	damage: one drop on a content word, held-out slots
+mangled_drop	SEND	أنا عايز تقول لنور اني جاي بعد ما أرجع	damage: one drop on a content word, held-out slots — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 mangled_drop	SEND	تقدر تقول لطارق اني جاي حالا لو ينفع	damage: one drop on a content word, held-out slots
 mangled_drop	CANNOT	تقدر تقول لـهدر اني جاي بكرة الصبح	damage: one drop on a content word, held-out slots
 mangled_drop	CANNOT	تقدر تقول لـور اني جاي بعد ما أرجع	damage: one drop on a content word, held-out slots
 mangled_drop	SEND	عايز ابعت واتس لـارق	damage: one drop on a content word, held-out slots
 mangled_drop	SEND	قول لـنور ان المعد اتأجل	damage: one drop on a content word, held-out slots
 mangled_drop	CANNOT	محاج تقول لـنور اني جاي بكرة الصبح	damage: one drop on a content word, held-out slots
-mangled_drop	CANNOT	محتاج تقول لـدير اني جاي بكرة الصبح	damage: one drop on a content word, held-out slots
+mangled_drop	SEND	محتاج تقول لـدير اني جاي بكرة الصبح	damage: one drop on a content word, held-out slots — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 mangled_drop	SEND	ممكن تبعت لـبني رسالة	damage: one drop on a content word, held-out slots
 mangled_drop	STATUS	انزل حالة ربنا يحفكم	damage: one drop on a content word, held-out slots
 mangled_drop	STATUS	انل حالة صباح الفل	damage: one drop on a content word, held-out slots
@@ -637,10 +637,10 @@ mangled_insert	CANNOT	أنا عايز تقول لـغنور اني جاي بعد
 mangled_insert	SEND	أنا عايز تقول لكـهدير اني جاي حالا لو ينفع	damage: one insert on a content word, held-out slots
 mangled_insert	SEND	تقدر تقول لظـطارق اني جاي حالا لو ينفع	damage: one insert on a content word, held-out slots
 mangled_insert	CANNOT	تقدر تقول لـنشور اني جاي بعد ما أرجع	damage: one insert on a content word, held-out slots
-mangled_insert	CANNOT	تقدر تقول لـهدشير اني جاي بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	SEND	تقدر تقول لـهدشير اني جاي بكرة الصبح	damage: one insert on a content word, held-out slots — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 mangled_insert	SEND	عايز ابعت واتس لـطةارق	damage: one insert on a content word, held-out slots
 mangled_insert	SEND	قول لـنور ان الموجعد اتأجل	damage: one insert on a content word, held-out slots
-mangled_insert	CANNOT	محتاج تقول لـهقدير اني جاي بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	SEND	محتاج تقول لـهقدير اني جاي بكرة الصبح	damage: one insert on a content word, held-out slots — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 mangled_insert	CANNOT	محتذاج تقول لـنور اني جاي بكرة الصبح	damage: one insert on a content word, held-out slots
 mangled_insert	SEND	ممكن تبعت لـابثني رسالة	damage: one insert on a content word, held-out slots
 mangled_insert	STATUS	اقنزل حالة صباح الفل	damage: one insert on a content word, held-out slots
@@ -725,12 +725,12 @@ mangled_swap	SEARCH	محتجا تبحث عن سباك بعد ما أرجع	damag
 mangled_swap	SEARCH	محتجا تبحث عن سباك حالا لو ينفع	damage: one swap on a content word, held-out slots
 mangled_swap	SEND	أنا عايز تقول لـدهير اني جاي حالا لو ينفع	damage: one swap on a content word, held-out slots
 mangled_swap	CANNOT	أنا عايز تقول لـنرو اني جاي بعد ما أرجع	damage: one swap on a content word, held-out slots
-mangled_swap	CANNOT	تقدر تقول لـدهير اني جاي بكرة الصبح	damage: one swap on a content word, held-out slots
+mangled_swap	SEND	تقدر تقول لـدهير اني جاي بكرة الصبح	damage: one swap on a content word, held-out slots — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 mangled_swap	SEND	تقدر تقول لـطراق اني جاي حالا لو ينفع	damage: one swap on a content word, held-out slots
 mangled_swap	CANNOT	تقدر تقول لـونر اني جاي بعد ما أرجع	damage: one swap on a content word, held-out slots
 mangled_swap	SEND	عايز ابعت واتس لـطاقر	damage: one swap on a content word, held-out slots
 mangled_swap	SEND	قول لـنور ان المعود اتأجل	damage: one swap on a content word, held-out slots
-mangled_swap	CANNOT	محتاج تقول لـهدري اني جاي بكرة الصبح	damage: one swap on a content word, held-out slots
+mangled_swap	SEND	محتاج تقول لـهدري اني جاي بكرة الصبح	damage: one swap on a content word, held-out slots — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 mangled_swap	CANNOT	محتجا تقول لـنور اني جاي بكرة الصبح	damage: one swap on a content word, held-out slots
 mangled_swap	SEND	ممكن تبعت لـباني رسالة	damage: one swap on a content word, held-out slots
 mangled_swap	STATUS	ازنل حالة صباح الفل	damage: one swap on a content word, held-out slots

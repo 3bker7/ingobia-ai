@@ -94,6 +94,16 @@ public final class ShippedPath {
         return false;
     }
 
+    /** The words that make the rest of the sentence the message itself: «إني جاي بكرة» is what he wants said. */
+    static boolean startsWithContent(String text) {
+        String t = NameSlot.norm(Normalize.of(text)).trim();
+        String[] lead = {"اني", "إني", "ان", "أن", "انه", "أنه", "انها", "أنها"};
+        for (int i = 0; i < lead.length; i++) {
+            if (t.startsWith(NameSlot.norm(Normalize.of(lead[i])) + " ")) return true;
+        }
+        return false;
+    }
+
     /** An app the list knows by that name, or by a name one or two letters away from it. */
     static boolean knownApp(String target) {
         if (target == null || target.trim().length() == 0) return false;
@@ -254,7 +264,13 @@ public final class ShippedPath {
         if (StateAsk.volume(said)) { out[0] = said; return "STATE"; }
 
         // 2. a request with a time to come is not done now
-        if (local != null && NextTime.has(said) && NextTime.actsNow(local)) { out[0] = said; return "CANNOT"; }
+        // a time inside the words of a message is part of the message, not when to send it: «قول لماما إني جاي
+        // بكرة» is sent now (owner's decision, 17 December, after Muse's blind row)
+        boolean timeInTheBody = local != null && local.type == Command.WA_MESSAGE
+                && local.text != null && local.text.trim().length() > 0
+                && (local.text.trim().split("\\s+").length >= 2 || startsWithContent(local.text))
+                && NextTime.has(local.text);
+        if (local != null && !timeInTheBody && NextTime.has(said) && NextTime.actsNow(local)) { out[0] = said; return "CANNOT"; }
         // the app's own guard: a parser command with a placeholder where its object should be is not confident
         boolean confident = local != null && !freeTextNeedsModel(local) && !Vague.noObject(local);
         String heard = said;
