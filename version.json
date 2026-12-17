@@ -1,9 +1,10 @@
 {
- "versionCode": 129,
- "versionName": "5.97",
+ "versionCode": 130,
+ "versionName": "5.98",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "1938faa03b8892ecb48ba0d22e486932fe5a87e188bee128aa42a57d084d8de4",
+ "sha256": "0e0d50e07946e38165a859eb5a92a16896fe7e4800d6319de5ae321b0cf1b7f5",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.97.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.96.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.95.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.94.apk",
@@ -77,12 +78,12 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "بقى يفهم «ضيف ملاحظة كذا» و«قول لنور إن الموعد اتأجل» و«حط منبه ٦ المغرب» و«ارفع الصوت» و«انزل حالة».",
+ "notes": "بقى يفهم «ابحثلي في يوتيوب عن حلاق» و«ابحثلي على صيدلية» — كان عارف «ابحث» ومش عارفها لما تتقال باللي.",
  "patch": {
-  "fromCode": 128,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/128-129.bin",
-  "sha256": "79a93964b476ad5638ed53fc3909103f518ea44e10b1b165a6e508d1acc0a3db",
-  "size": 631173,
-  "resultSha256": "1938faa03b8892ecb48ba0d22e486932fe5a87e188bee128aa42a57d084d8de4"
+  "fromCode": 129,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/129-130.bin",
+  "sha256": "eab708d18c85e992d9c6e0b6ae36bf93a3c6aa24e43c867866c3f389f0fdd4e9",
+  "size": 618564,
+  "resultSha256": "0e0d50e07946e38165a859eb5a92a16896fe7e4800d6319de5ae321b0cf1b7f5"
  }
 }
