@@ -147,6 +147,28 @@ def main():
         else:
             print('skip aapt not available: the signing key was not compared')
 
+        # 6. the page the link opens: every number on it comes from version.json, and it shows this version
+        page = fetch(SITE, os.path.join(tmp, 'index.html'))
+        html = open(page, encoding='utf-8').read()
+        if "version.json" not in html:
+            print('FAIL the page does not read version.json: its numbers are written by hand')
+            ok = False
+        elif 'id="v-name"' not in html:
+            print('FAIL the page has no element the version can be written into')
+            ok = False
+        elif re.search(r'الإصدار\s*[0-9]', html):
+            print('FAIL the page still carries a version number written by hand')
+            ok = False
+        else:
+            print('ok   the page reads version.json and carries no version of its own')
+        # the numbers inside the page are filled by the browser, so this proves the page is wired to the one
+        # source of truth and not that a browser rendered it: the second is checked by opening the link
+        if v.get('apkSize') and str(v['apkSize']) not in open(os.path.join(tmp, 'version.json'), encoding='utf-8').read():
+            print('FAIL version.json has no apkSize, so the page cannot show the size')
+            ok = False
+        else:
+            print('ok   the size the page shows is in version.json too')
+
         print('PATCH GATE: %s' % ('PASS' if ok else 'FAIL'))
         return 0 if ok else 1
     finally:

@@ -104,5 +104,6 @@
   "sha256": "4a77725986729a3962ad9e0ae9fc235c0ea356c0d3c792ab5fdf9955c8cf85a3",
   "size": 643839,
   "resultSha256": "c3d39ba305e40c63beb67c3101f4bc76b2312df19df3a823df294ac02723a1aa"
- }
+ },
+ "apkSize": 15078846
 }
