@@ -115,6 +115,15 @@ public final class AppNames {
         // starts with what he said, so this narrows a search rather than guessing between apps.
         Hit cut = prefix(key);
         if (cut != null) return new Answer(cut, null);
+        // «جوجل كروم» and «فيسبوك ماسنجر»: the maker's name in front of the app's own name. Stripping it is a
+        // rule about how these names are said, not a list of the names themselves (measured 17 December)
+        String[] maker = {"جوجل", "google", "فيسبوك", "فيس بوك", "مايكروسوفت", "ابل", "apple"};
+        for (int i = 0; i < maker.length; i++) {
+            String m = fold(maker[i]);
+            if (!key.startsWith(m) || key.length() <= m.length() + 2) continue;
+            Hit rest = byVariant.get(key.substring(m.length()));
+            if (rest != null) return new Answer(rest, null);
+        }
         // «افتح الواتساب» said as one word: try the proclitics off the front before giving up
         String[] prefix = {"وال", "بال", "ال", "و", "ب", "ل"};
         for (int i = 0; i < prefix.length; i++) {

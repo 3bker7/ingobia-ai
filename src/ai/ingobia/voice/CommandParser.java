@@ -290,8 +290,12 @@ public final class CommandParser {
     /** The sentence when it is nothing but the name of an app on this phone, else null. */
     static String bareAppName(String said) {
         if (said == null) return null;
-        String t = said.trim();
-        if (t.length() == 0 || t.indexOf(' ') >= 0) return null;
+        String t = said.trim().replaceAll("\\s+", " ");
+        if (t.length() == 0 || t.length() > 40) return null;
+        // a name can be two words: «فيس بوك» and «جوجل كروم» are names on his phone, and refusing every name with
+        // a space in it left 29 bare app names unanswered (measured 17 December). It is still only a name when the
+        // whole sentence is one, so nothing else changes.
+        if (t.split(" ").length > 4) return null;
         AppNames.Answer a = NAMES.find(t);
         return a.found() ? t : null;
     }

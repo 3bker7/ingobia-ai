@@ -267,6 +267,29 @@ public class CorpusTest {
             System.out.println("     (the model is off by default; these are its numbers, not the phone's)");
         }
 
+        // ---- bare app names, on the path the app runs: the parser knows the app table before the model is asked,
+        // and «الجيميل» is a request to open it. The table above asks the model alone, which has no app table, so
+        // it refuses all of them; this line is the number the phone produces.
+        int nounRight = 0, nounRows = 0, nounWrong = 0;
+        try {
+            ai.ingobia.voice.AppNames names = ai.ingobia.voice.AppNames.load("assets/apps.tsv",
+                    "assets/app-ambiguous.tsv");
+            ai.ingobia.voice.CommandParser.setAppNames(names);
+            for (Row r : held) {
+                if (!"noun".equals(r.kind)) continue;
+                nounRows++;
+                ai.ingobia.voice.Command c = ai.ingobia.voice.CommandParser.parse(r.sentence);
+                String got = c == null || c.type == ai.ingobia.voice.Command.UNKNOWN ? "" : "OPEN";
+                if (got.length() == 0) continue;
+                if ("OPEN".equals(r.intent)) nounRight++;
+                else nounWrong++;
+            }
+            System.out.println("     bare app names, with the app table the phone loads: " + nounRight + " of "
+                    + nounRows + " right, " + nounWrong + " answered with the wrong thing");
+        } catch (Throwable t) {
+            System.out.println("     bare app names: the app table could not be read: " + t);
+        }
+
         System.out.println("     held-out, both engines, " + totalN + " rows: the rules answer "
                 + totalRight + " of them as he meant, per kind above");
         System.out.println("CorpusTest: " + pass + " passed, " + fail + " failed");
