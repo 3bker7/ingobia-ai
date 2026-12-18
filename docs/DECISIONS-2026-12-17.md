@@ -687,3 +687,22 @@ repaired app name («شغل اللمنبه» → «شغل المنبه») is sti
 not erase an order that is already there.
 
 **Owner's words:** «أي كلمة أمر معروفة ممنوع المصحح يغيّرها، وأي تغيير بيغيّر معنى جملة أمر ممنوع».
+
+## 40. An event is not an hour: «الفجر» asks
+
+**Owner's second priority, 18 December:** «الفجر» was written as five in the morning in `When.EVENTS`, so the app set a
+5:00 alarm instead of asking. Wrong half the year, and wrong for anyone who prays at a different time.
+
+**Decision:** no event in that table gives an hour any more. The app asks: «الفجر عندك كام؟» for a prayer time, and
+«بتنام عادةً الساعة كام؟» for «قبل ما أنام». The rule behind it, in the owner's words: a time is never guessed - if it
+cannot be worked out, it asks out loud.
+
+**Also fixed:** «تلات دقايق ونص» is three and a half minutes in `Clock.duration` (it was three, and the half was lost).
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged. `AppWordTest` 38 of 38, three of them on the rule.
+
+**Still wrong, and measured:** `When.resolve("بعد تلات دقايق ونص")` still answers 9:36 pm - the current moment - instead
+of 9:39:30. The duration is right in `Clock.duration` (210,000 ms); the path that turns a duration into a moment does not
+read it. That is the next row, and it is the reason this one does not claim the time forms are finished.
+
+**Owner's words:** «ممنوع يخمّن وقت أبدًا. لو مش قادر يحسبه صح، يسأل».

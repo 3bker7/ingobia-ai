@@ -65,6 +65,10 @@ public final class When {
      * as a suggestion - «قبل ما تنام — حوالي ١١ بالليل. لو عايز وقت تاني قوللي» - never assumed in silence. An event
      * with no such hour («لما أرجع البيت») is a question, not a guess.
      */
+    /** What the app asks when he names an event instead of a time. */
+    private static final String[] ASK_EVENT = {"بتنام عادةً الساعة كام؟", "بتنام عادةً الساعة كام؟",
+        "بتنام عادةً الساعة كام؟", "بتنام عادةً الساعة كام؟", "الفجر عندك كام؟"};
+
     private static final String[][] EVENTS = {
             {"قبل ما انام", "23", "قبل ما تنام"},
             {"قبل ما أنام", "23", "قبل ما تنام"},
@@ -251,7 +255,10 @@ public final class When {
         int ev = -1;
         if (hour < 0) {
             ev = event(s);
-            if (ev >= 0) hour = Integer.parseInt(EVENTS[ev][1]);
+            // an event with an hour people mean by it is a guess, and the owner's rule of 18 December is that a time is
+            // never guessed: «الفجر» was five in the morning in this code, which is wrong half the year and wrong for
+            // whoever prays at a different time. The app asks, and the answer is one word away.
+            if (ev >= 0) return new Out(0, ASK_EVENT[ev], "");
         }
         // a weekday he named is a time: «الأحد الجاي» gets the morning hour the app already uses for «الصبح», and the
         // moment is read back so a wrong hour is one word away (Ahmed, 16 December: a time in the sentence must not

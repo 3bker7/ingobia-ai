@@ -117,6 +117,8 @@ public final class Clock {
         if (s.contains(" بعد يوم ") || s.endsWith(" بعد يوم")) return 24L * 60 * 60 * 1000;
         if (s.contains(" بعد اسبوع ") || s.contains(" بعد أسبوع ")) return 7 * 24L * 60 * 60 * 1000;
         if (s.contains(" اسبوعين ") || s.contains(" أسبوعين ")) return 14 * 24L * 60 * 60 * 1000;
+        // «تلات دقايق ونص» is three and a half minutes: the «ونص» after a unit is half of that unit, and reading it as
+        // nothing put the reminder at the wrong minute (18 December, the owner's list)
         double n = -1;
         String[] tok = s.trim().split("\\s+");
         for (int i = 0; i < tok.length; i++) {
@@ -129,9 +131,14 @@ public final class Clock {
                 // doubling is how the recogniser writes it, so the stem decides and not the whole word
                 // «دقيقة»، «دقايق»، «دقييقة»، «دقاييق»: the recogniser doubles a letter and the corrector picks the
                 // plural, so the stem decides and not the whole word
-                if (unit.contains("دقي") || unit.contains("دقا")) return Math.round((v - off) * 60.0) * 1000L;
+                // «تلات دقايق ونص» is three and a half: the half comes after the unit, and reading it as nothing put
+                // the reminder at the wrong minute (18 December, the owner's list)
+                double plus = 0;
+                if (i + 2 < tok.length && (tok[i + 2].equals("ونص") || tok[i + 2].equals("والنص") || tok[i + 2].equals("0.5"))) plus = 0.5;
+                if (i + 2 < tok.length && (tok[i + 2].equals("وربع") || tok[i + 2].equals("والربع") || tok[i + 2].equals("0.25"))) plus = 0.25;
+                if (unit.contains("دقي") || unit.contains("دقا")) return Math.round((v - off + plus) * 60.0) * 1000L;
                 if (unit.contains("ثاني") || unit.contains("ثواني")) return Math.round((v - off) * 1000.0);
-                if (unit.contains("ساع") || unit.contains("ساعت")) return hours(v - off);
+                if (unit.contains("ساع") || unit.contains("ساعت")) return hours(v - off + plus);
                 if (unit.contains("يوم") || unit.contains("ايام") || unit.contains("أيام")) return Math.round((v - off) * 24.0 * 60.0) * 60L * 1000;
                 if (unit.contains("اسبوع") || unit.contains("أسبوع")) return Math.round((v - off) * 7.0 * 24.0 * 60.0) * 60L * 1000;
             }

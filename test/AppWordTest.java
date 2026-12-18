@@ -89,6 +89,12 @@ public final class AppWordTest {
         ok("«شغل الواتساب» keeps its order", ai.ingobia.voice.Better.keepsOrders("شغل الواتساب", "شغل الواتساب"));
         ok("a repaired app name keeps the order",
                 ai.ingobia.voice.Better.keepsOrders("شغل اللمنبه", "شغل المنبه"));
+        // an event is not an hour: «الفجر» was five in the morning in the code, and the app asked nothing
+        ok("«الفجر» asks instead of guessing five", !ai.ingobia.voice.When.resolve("نبهني الفجر", now).ok());
+        ok("and it asks what the hour is",
+                ai.ingobia.voice.When.resolve("نبهني الفجر", now).why.indexOf("الفجر") >= 0);
+        ok("«تلات دقايق ونص» is three and a half minutes",
+                ai.ingobia.voice.Clock.duration("بعد تلات دقايق ونص") == 210000L);
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",
