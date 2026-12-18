@@ -1,9 +1,10 @@
 {
- "versionCode": 174,
- "versionName": "6.42",
+ "versionCode": 175,
+ "versionName": "6.43",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "437bfaf435a8fcf696b9d74f553f7859f29200c51c79f7a6c32accf151bde198",
+ "sha256": "ef5abd53c908cd5cbfb93bcae313c8ea648c2ad6fea03c843806882b7110e87e",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.42.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.41.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.40.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.39.apk",
@@ -121,13 +122,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "الوقت اللي فيه «إلا» بقى بيتحسب صح: «١٠ إلا خمسة بالليل» = ٩:٥٥ م. ولو الرقم مش مفهوم، التطبيق يسأل بدل ما يخترع ساعة.",
+ "notes": "المصحح مابقاش يغيّر كلمة أمر: «كرر» مش هتبقى «كفر» و«الغي» مش هتبقى «الي».",
  "patch": {
-  "fromCode": 173,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/173-174.bin",
-  "sha256": "0f4ba1237bdd6635e3b8456ad9b48e30b25a88c20b385de0f9814f87f683c161",
-  "size": 647645,
-  "resultSha256": "437bfaf435a8fcf696b9d74f553f7859f29200c51c79f7a6c32accf151bde198"
+  "fromCode": 174,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/174-175.bin",
+  "sha256": "0031cfcdccc8bd0143773cb5b5dd1c7a6255cb56bfdfba9afdc9c8bfa0149c72",
+  "size": 649366,
+  "resultSha256": "ef5abd53c908cd5cbfb93bcae313c8ea648c2ad6fea03c843806882b7110e87e"
  },
  "apkSize": 15066558
 }
