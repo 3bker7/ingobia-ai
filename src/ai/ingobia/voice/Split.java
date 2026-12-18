@@ -134,6 +134,29 @@ public final class Split {
      * app can read it. «دور على قهوة وشاي» is one request; «كلم محمود وكلام ملوش معنى» is two, and answering
      * only the first would be doing half of what he asked. Only ever used to refuse, never to split.
      */
+    /**
+     * Two **requests** in one breath: a joining «و» and a command word after it.
+     *
+     * <p>The wider test refused «تسعه وتلاتين زايد واحد وستين» as two requests, because «وتلاتين» starts with «و» - a sum
+     * that worked stopped working (the suite caught it, 18 December). A second request has a verb of its own; a number
+     * does not.
+     */
+    public static boolean secondRequest(String said) {
+        if (!secondClause(said)) return false;
+        String s = said == null ? "" : said.trim();
+        for (int i = 1; i < s.length(); i++) {
+            if (s.charAt(i) != 'و') continue;
+            if (!Character.isWhitespace(s.charAt(i - 1))) continue;
+            String rest = s.substring(i + 1).trim();
+            if (rest.length() == 0) continue;
+            String firstWord = rest.split("\\s+")[0];
+            if (CommandWords.is(firstWord)) return true;
+            // «وافتح» written joined: the «و» is part of the next word
+            if (s.charAt(i) != ' ' && CommandWords.is(s.substring(i))) return true;
+        }
+        return false;
+    }
+
     public static boolean secondClause(String said) {
         String s = said == null ? "" : said.trim();
         for (int i = 1; i < s.length(); i++) {

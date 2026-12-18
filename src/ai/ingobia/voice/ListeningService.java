@@ -2235,6 +2235,21 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     private void run(final Command c) {
         busy = true;
+        // two requests in one breath: running the first and saying nothing about the second looks like success and
+        // leaves half the sentence undone (owner's blind set, 18 December). Nothing runs until he says which one
+        String saidForSplit = c == null || c.raw == null ? "" : c.raw;
+        if (Split.secondRequest(saidForSplit)) {
+            String line = Split.ONE_AT_A_TIME;
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            Trail.add(this, "طلبين في نفس واحد — مش هنفّذ ولا واحد: " + saidForSplit);
+            SafeLog.add("SPLIT", "TWO_REQUESTS");
+            busy = false;
+            Attempts.ended(System.currentTimeMillis(), true);
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // a time phrase is not a name: «كلم مها بعد نص ساعة» rang whoever it found, because «بعد نص ساعة» went into the
         // name. A call cannot be taken back, so it asks first (owner's blind set, 18 December)
         if (c != null && (c.type == Command.CALL || c.type == Command.DIAL) && TimeInName.has(c.raw == null ? "" : c.raw)) {

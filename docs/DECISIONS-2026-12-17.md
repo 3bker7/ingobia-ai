@@ -1032,3 +1032,21 @@ length of time after «بعد» is not part of a name.
 unchanged. `AppWordTest` 115 of 115.
 
 **Owner's words:** «أي عبارة وقت ممنوع تدخل في اسم، والاسم اللي فيه كلمة وقت يتشال ويسأل».
+
+## 60. Two requests in one breath
+
+**Owner's blind set, 18 December, priority 3:** «وطّي الصوت وافتح النور» lowered the volume and said nothing about the light -
+half the sentence undone, and the turn looked successful.
+
+**Decision:** `Split.secondRequest` recognises a second request: a joining «و» followed by a **command word**. Nothing runs
+until he says which one.
+
+**The mistake in the first attempt, and what caught it:** the guard used the wider `secondClause`, and the suite failed on
+«تسعه وتلاتين زايد واحد وستين» - a sum that worked became a question, because «وتلاتين» starts with «و». The rule was
+narrowed to a command word, and the suite went green. A wide rule that breaks a working sentence is the wrong rule, and
+this one was caught before it shipped.
+
+**Measured:** both two-request sentences ask; «وطي الصوت» alone still acts; «شغل النور والواتساب» is one request; the sum
+works again. Full path **981 right / 143 asked / 0 wrong**, unchanged. `AppWordTest` 119 of 119.
+
+**Owner's words:** «لو اتلقى أكتر من طلب، يسأل قبل ما ينفّذ أي واحد — مش ينفّذ واحد ويسكت».

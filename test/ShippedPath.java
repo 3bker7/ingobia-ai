@@ -235,6 +235,9 @@ public final class ShippedPath {
         // the app's door: the five families' verbs the recogniser misheard are put back before anything reads the
         // sentence (16 December, the bot's split of its own voice failures)
         said = VerbFix.fix(said);
+        // two requests in one breath: doing the first and staying quiet about the second looks like success and leaves
+        // half the sentence undone (owner's blind set, 18 December). Nothing runs until he says which
+        if (Split.secondRequest(said)) { out[0] = said; return "ASK"; }
         String first = actOnce(said, correctorOn, modelLive, out);
         // the same retry the app does: a softener at the end comes off only when the sentence as heard led nowhere
         if ("NOTHING".equals(first)) {

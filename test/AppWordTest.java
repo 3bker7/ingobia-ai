@@ -241,6 +241,14 @@ public final class AppWordTest {
         ok("the name is what is left", "كلم مها".equals(ai.ingobia.voice.TimeInName.without("كلم مها بعد نص ساعة")));
         ok("a name that is only a time leaves nothing",
                 ai.ingobia.voice.TimeInName.without("كلم بعد نص ساعة").trim().equals("كلم"));
+        // two requests in one breath: nothing runs until he says which
+        String[] tw = new String[1];
+        ok("«وطي الصوت وافتح النور» asks instead of doing half",
+                "ASK".equals(ShippedPath.act("وطي الصوت وافتح النور", true, true, tw)));
+        ok("«افتح النور ووطي الصوت» too", "ASK".equals(ShippedPath.act("افتح النور ووطي الصوت", true, true, tw)));
+        ok("«وطي الصوت» alone still works", !"ASK".equals(ShippedPath.act("وطي الصوت", true, true, tw)));
+        ok("a «و» inside one request is not two",
+                !"ASK".equals(ShippedPath.act("شغل النور والواتساب", true, true, tw)));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",
