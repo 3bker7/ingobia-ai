@@ -113,6 +113,12 @@ public final class AppWordTest {
         ok("«قول تاني» too", ai.ingobia.voice.Repeat.is("قول تاني"));
         ok("«ها؟» too", ai.ingobia.voice.Repeat.is("ها؟"));
         ok("«كرر المنبه» is not a repeat request", !ai.ingobia.voice.Repeat.is("كرر المنبه"));
+        // the words he actually uses for it (owner's item 4, 18 December): «كمّل اللي كنت بتقوله» is the same request,
+        // and a bare «كمّل» is not - it is also how he tells the app to carry on with a job
+        ok("«كمّل اللي كنت بتقوله» is a repeat request", ai.ingobia.voice.Repeat.is("كمّل اللي كنت بتقوله"));
+        ok("and without the shadda", ai.ingobia.voice.Repeat.is("كمل اللي كنت بتقوله"));
+        ok("«كمّل كلامك» too", ai.ingobia.voice.Repeat.is("كمّل كلامك"));
+        ok("a bare «كمّل» is not a repeat request", !ai.ingobia.voice.Repeat.is("كمّل"));
         String[] ro = new String[1];
         ok("on the path it says the last answer", "SAY".equals(ShippedPath.act("كرر", true, true, ro)));
         // stopping what is ringing says where the button is, and the sentences it must not touch stay untouched

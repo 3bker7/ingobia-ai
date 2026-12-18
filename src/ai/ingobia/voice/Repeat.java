@@ -21,7 +21,13 @@ public final class Repeat {
      */
     static final String[][] ASKS = {
         {"كرر"}, {"كررلي"}, {"كررها"}, {"كررليها"}, {"عيد"}, {"أعد"}, {"اعد"}, {"قول", "تاني"}, {"قولي", "تاني"},
-        {"ها"}, {"ها؟"}, {"مش", "سامعك"}, {"مش", "سامع"}
+        {"ها"}, {"ها؟"}, {"مش", "سامعك"}, {"مش", "سامع"},
+        // «كمّل اللي كنت بتقوله» is the same request as «كرر» (owner's item 4, 18 December). The app speaks in whole
+        // lines and keeps no half-spoken sentence, so continuing and saying it again are the same act here - and saying
+        // it again is the honest one. «كمّل» on its own is NOT here: it is also how he tells the app to carry on with
+        // a job, and that would turn a job into a repeat.
+        {"كمّل", "اللي", "كنت", "بتقوله"}, {"كمل", "اللي", "كنت", "بتقوله"},
+        {"كمّل", "اللي", "كنت", "بتقوله"}, {"كمّل", "كلامك"}, {"كمل", "كلامك"}
     };
 
     /** True when the sentence is only a request to say the last answer again. */

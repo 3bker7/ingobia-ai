@@ -1330,3 +1330,21 @@ now needs the word «مكالمات» next to it. A bare «المكالمات» 
 / 136 asked / 0 wrong on 1,124 held-out rows (unchanged: no held-out row is worded this way), `CallsTest` 9 of 9.
 
 **Owner's words:** «٤- ميزات موجودة ومش بتتوصل… الكود موجود والمشكلة في الكلمات اللي البارسر بيعرفها».
+
+## 79. «كمّل اللي كنت بتقوله» is a repeat, not a half-spoken sentence (18 December)
+
+**What he asked for:** the third item in his fourth list: features that exist and cannot be reached. This one did not
+exist at all - the sentence came back `UNKNOWN`, so the app asked «مش فاهم» about the plainest way to say "say that
+again".
+
+**The decision:** the app speaks in whole lines (`Speak.lastSaid()`), and keeps no half-spoken sentence to continue.
+So «كمّل» and «كرر» are the same act here, and the honest one is to say the line again. `Repeat` now reads
+«كمّل/كمل + اللي كنت بتقوله» and «كمّل كلامك».
+
+**The narrow edge:** a bare «كمّل» is not in the rule. It is also how he tells the app to carry on with a job
+(«كمّل السطور الأول» in the records screen), and taking it as a repeat would turn work into an echo.
+
+**Measured:** the three phrasings → SAY on the full path, a bare «كمّل» and «كمّل السطور الأول» → not a repeat,
+`AppWordTest` 178 of 178. Suite, build and publish of 6.83 are the next run.
+
+**Owner's words:** «٤- … «كمّل اللي كنت بتقوله» — الكود موجود والمشكلة في الكلمات اللي البارسر بيعرفها».
