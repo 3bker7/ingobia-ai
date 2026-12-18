@@ -203,6 +203,18 @@ public final class CommandParser {
         boolean hasWa = find(ts, 0, WA_WORDS) >= 0;
         boolean publish = find(ts, 0, PUBLISH_WORDS) >= 0;
         int statusIdx = find(ts, 0, STATUS_WORDS);
+        // «الستوري بتاعت الواتساب» is a place inside the app, not a status he wants to post: a status word followed
+        // by «بتاعت» and an app name opens that app (17 December - it was read as posting a WhatsApp status)
+        int belongs = find(ts, 0, "بتاعت", "بتاع", "بتاعة", "بتوع");
+        if (statusIdx >= 0 && belongs > statusIdx && belongs + 1 < ts.size() && KnownApps.loaded()) {
+            String place = n.rawSlice(c.raw, ts.get(belongs + 1).s, ts.get(ts.size() - 1).e).trim();
+            if (place.length() > 0 && KnownApps.names(place)) {
+                c.type = Command.OPEN_APP;
+                c.target = place;
+                c.text = "";
+                return c;
+            }
+        }
         if (statusIdx >= 0 && (hasWa || publish)) {
             parseStatus(c, n, ts, statusIdx);
             return c;

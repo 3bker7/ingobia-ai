@@ -47,6 +47,12 @@ public final class AppWordTest {
         // a name of two words is still one app, and close() only ever looked at the first word
         ok("«واستاب بزنس» is the business app", "واتساب بزنس".equals(KnownApps.closeWhole("واستاب بزنس")));
         ok("a subject of two words is not an app", KnownApps.closeWhole("أخبار الأهلي").length() == 0);
+        // a place inside an app is not a status he wants to post
+        ai.ingobia.voice.Command story = ai.ingobia.voice.CommandParser.parse("الستوري بتاعت الواتساب");
+        ok("«الستوري بتاعت الواتساب» opens the app",
+                story != null && story.type == ai.ingobia.voice.Command.OPEN_APP);
+        ai.ingobia.voice.Command post = ai.ingobia.voice.CommandParser.parse("انشر ستوري على الواتساب");
+        ok("«انشر ستوري» is still a status", post != null && post.type == ai.ingobia.voice.Command.WA_STATUS);
         ok("«أشوف» and a subject is still a search",
                 s2 != null && s2.type == ai.ingobia.voice.Command.SEARCH_IN);
         System.out.println("AppWordTest: " + pass + " passed, " + fail + " failed");

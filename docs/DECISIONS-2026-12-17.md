@@ -447,3 +447,19 @@ names; nothing else moved. `AppWordTest` 14 of 14 inside the suite.
 الواتساب» / «الستوري بتاعت واتساب بزنس» (a place inside an app, read as posting a status). Those are the next rows.
 
 **Owner's words:** «اسم البرنامج ممكن يكون كلمتين، ومش منطقي أدور على أول كلمة وأسيب التانية».
+
+## 28. A place inside an app is not a status he posts
+
+**Decision:** a status word followed by «بتاعت»، «بتاع»، «بتاعة» or «بتوع» and a shipped app name is a place inside that
+app, and `CommandParser` opens the app instead of building a status. «انشر ستوري على الواتساب» is still a status.
+
+**Why:** «الستوري بتاعت الواتساب» was read as posting a WhatsApp status - a real action he never asked for - because the
+parser only asked «is there a status word and the app's name», not «is he saying where the thing is».
+
+**Measured:** full path **977 right / 145 asked / 1 wrong**, against 975 / 145 / 3. Two story rows and one more moved to
+the app they name. `AppWordTest` 16 of 16 inside the suite, one line on the place and one on the status that must stay
+a status.
+
+**One wrong action left:** «امتى التحديث الجديد» - a question about an update, read as a command. That is the next row.
+
+**Owner's words:** «لو بيقول فين الحاجة، يفتحلها، مش يعمل هو حاجة تانية».
