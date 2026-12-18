@@ -54,7 +54,10 @@ public final class Undo {
         String t = " " + NameSlot.norm(Normalize.of(said)).replaceAll("[\\p{Punct}؟،]", " ") + " ";
         t = t.replaceAll("\\s+", " ");
         if (t.trim().equals("تراجع")) return true;
-        boolean back = has(t, "ارجع") || has(t, "رجّع") || has(t, "ارجّع") || has(t, "رجع");
+        // «شيل» and «امسح» are the same request as «ارجع»: a blind set of thirty sentences written for the five new
+        // features (19 December) found «شيل آخر حاجة عملتها» still asking
+        boolean back = has(t, "ارجع") || has(t, "رجّع") || has(t, "ارجّع") || has(t, "رجع")
+                || has(t, "شيل") || has(t, "امسح") || has(t, "امسحي");
         boolean thing = has(t, "اللي") && (has(t, "عملته") || has(t, "عملتها"))
                 || has(t, "اخر") && has(t, "حاجه") || has(t, "آخر") && has(t, "حاجة");
         // «الغي آخر حاجة» is the same request with the verb of cancelling. It needs «آخر حاجة»: «الغي المنبه» names a

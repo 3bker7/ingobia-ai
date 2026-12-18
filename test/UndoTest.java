@@ -21,10 +21,16 @@ public final class UndoTest {
         ok("«رجّع اللي عملته» too", CommandParser.parse("رجّع اللي عملته").type == Command.UNDO);
         ok("«تراجع» on its own too", CommandParser.parse("تراجع").type == Command.UNDO);
         ok("«الغي آخر حاجة عملتها» too", CommandParser.parse("الغي آخر حاجة عملتها").type == Command.UNDO);
+        // a blind set of thirty sentences for the five new features found these still asking (19 December)
+        ok("«شيل آخر حاجة عملتها» too", CommandParser.parse("شيل آخر حاجة عملتها").type == Command.UNDO);
+        ok("«امسح اللي عملته» too", CommandParser.parse("امسح اللي عملته").type == Command.UNDO);
         // and what is not an undo
         ok("«ارجع البيت» is not an undo", CommandParser.parse("ارجع البيت").type != Command.UNDO);
         ok("«رجّع المنبه» is not an undo", CommandParser.parse("رجّع المنبه").type != Command.UNDO);
         ok("«كلم مها» is not an undo", CommandParser.parse("كلم مها").type != Command.UNDO);
+        // a bare «شيل» names nothing: it is not an undo, and «شيل التذكير» is the named cancel, not this
+        ok("a bare «شيل» is not an undo", !Undo.asks("شيل"));
+        ok("«شيل التذكير» is not an undo", !Undo.asks("شيل التذكير"));
         // the window: five minutes, and nothing to take back says so
         Undo.clear();
         ok("nothing remembered means nothing to take back", !Undo.has(1000L));

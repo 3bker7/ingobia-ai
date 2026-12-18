@@ -1064,6 +1064,15 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // taking the last thing back is read before the refusals: «امسح اللي عملته» is the undo, not a request to
+        // delete something the app refuses to delete (blind set for the five new features, 19 December)
+        if (Undo.asks(said)) {
+            Command undoNow = new Command();
+            undoNow.type = Command.UNDO;
+            undoNow.raw = said;
+            runCommand(undoNow);
+            return;
+        }
         // a request this phone cannot carry out is answered, not acted on: «شغل الغسالة» opened an app with
         // that name and «ابعت فلوس لصاحبي» started a message (measured on the second held-out set, 15 December)
         if (Cannot.is(said)) {

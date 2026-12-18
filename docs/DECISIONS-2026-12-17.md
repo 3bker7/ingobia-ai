@@ -1432,3 +1432,23 @@ line, a bare «اقفل» and «اقفل التطبيق» do not, `LockTest` 14 
 held-out rows.
 
 **Owner's words:** «قرار «اقفل الشاشة»: اعمله… إنما أمر «اقفل الشاشة» مش تغيير إعداد، ده نفس اللي بيعمله زرار الباور».
+
+## 84. The undo reads «شيل» and «امسح», and it reads them before the refusals (19 December)
+
+**How it was found:** not from the held-out corpus - that slice sits at 0 wrong - but from a blind set of thirty
+sentences I wrote for the five features just shipped (time, date, day, undo, screenshot, lock, the call log, «كمّل»).
+Two of them asked when they should have undone: «شيل آخر حاجة عملتها» and «امسح اللي عملته».
+
+**The two changes:** `Undo.asks` reads «شيل/امسح/امسحي» as the same request as «ارجع»; and the undo gate now sits
+**before the refusals** in both the app and the mirror, because «امسح» was stopping at the delete refusal and never
+reaching the undo. The same order in both places, as every gate has to be.
+
+**The narrow edge:** a bare «شيل» names nothing and is not an undo; «شيل التذكير» is the named cancel and stays one.
+
+**Measured:** the four undo phrasings now reach the cancel path, «شيل» alone and «شيل التذكير» do not, `UndoTest` 17 of
+17, full path 988 right / 136 asked / 0 wrong on 1,124 held-out rows - unchanged, because the corpus has none of these
+phrasings, and that is said plainly rather than dressed up.
+
+**What the same blind set said about the rest:** the thirty sentences split into the five features; the misses that
+remain are labels, not behaviour - the weekday rows («صحيني الأحد الجاي») ask for the hour, which is the owner's own
+decision (no silently chosen hour, decision 69), and the app acts on them as soon as the hour is in the sentence.
