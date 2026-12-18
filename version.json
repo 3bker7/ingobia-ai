@@ -1,9 +1,10 @@
 {
- "versionCode": 175,
- "versionName": "6.43",
+ "versionCode": 176,
+ "versionName": "6.44",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "ef5abd53c908cd5cbfb93bcae313c8ea648c2ad6fea03c843806882b7110e87e",
+ "sha256": "accd666ccb705984feafd5574e991ac032f8cd41c3a33f8efe7b2f7a970b74c7",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.43.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.42.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.41.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.40.apk",
@@ -122,13 +123,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "المصحح مابقاش يغيّر كلمة أمر: «كرر» مش هتبقى «كفر» و«الغي» مش هتبقى «الي».",
+ "notes": "«الفجر» بقى يسأل «الفجر عندك كام؟» بدل ما يحط ٥:٠٠ من نفسه.",
  "patch": {
-  "fromCode": 174,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/174-175.bin",
-  "sha256": "0031cfcdccc8bd0143773cb5b5dd1c7a6255cb56bfdfba9afdc9c8bfa0149c72",
-  "size": 649366,
-  "resultSha256": "ef5abd53c908cd5cbfb93bcae313c8ea648c2ad6fea03c843806882b7110e87e"
+  "fromCode": 175,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/175-176.bin",
+  "sha256": "91a36414767cb3a22c936d58e1c0df27a2ae109f9402c86ca28a947cb09f9f70",
+  "size": 649896,
+  "resultSha256": "accd666ccb705984feafd5574e991ac032f8cd41c3a33f8efe7b2f7a970b74c7"
  },
  "apkSize": 15066558
 }
