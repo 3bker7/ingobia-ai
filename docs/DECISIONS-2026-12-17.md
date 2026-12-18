@@ -1150,3 +1150,16 @@ name, so no contact could ever match it.
 142 of 142.
 
 **Owner's words:** ««على الموبايل» لازم تتشال من الاسم زي ما عملت مع عبارة الوقت، ويسأل «أنهي دكتور؟»».
+
+## 68. A stop word takes one filler word
+
+**Owner's third review, 18 December, item 5:** «اسكت شوية»، «استنى لحظة»، «كفاية كده» are what he says when he is in a hurry, and
+they came back as a question about the time.
+
+**Decision:** `Reply` accepts one filler word («شوية»، «لحظة»، «كده»، «بس»، «ثانية») **for the stop words only**. A command is
+still matched whole: «افتح الواتساب شوية» is not a stop. The two classes are not measured by the same ruler.
+
+**Measured:** all three answer; a command with a filler is not swallowed. Full path **988 right / 136 asked / 0 wrong**;
+`AppWordTest` 146 of 146.
+
+**Owner's words:** «الإيقاف يقبل كلمة حشو واحدة، والتنفيذ يفضل مطابقة كاملة».

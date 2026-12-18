@@ -296,6 +296,13 @@ public final class AppWordTest {
                 "الدكتور".equals(ai.ingobia.voice.CommandParser.parse("كلم الدكتور على الموبايل").target));
         ok("«كلم محمود» is untouched",
                 "محمود".equals(ai.ingobia.voice.CommandParser.parse("كلم محمود").target));
+        // a stop word takes one filler word; a command does not
+        String[] st = new String[1];
+        ok("«اسكت شوية» answers", "SAY".equals(ShippedPath.act("اسكت شوية", true, true, st)));
+        ok("«استنى لحظة» answers", "SAY".equals(ShippedPath.act("استنى لحظة", true, true, st)));
+        ok("«كفاية كده» answers", "SAY".equals(ShippedPath.act("كفاية كده", true, true, st)));
+        ok("a command with a filler is not matched as a stop",
+                !"SAY".equals(ShippedPath.act("افتح الواتساب شوية", true, true, st)));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

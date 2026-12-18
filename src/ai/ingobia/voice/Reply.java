@@ -24,6 +24,9 @@ public final class Reply {
         {"وقف", "أوقف إيه؟"},
         {"وقفي", "أوقف إيه؟"},
         {"أوقف", "أوقف إيه؟"},
+        {"كفاية", "ماشي"},
+        {"كفاية كده", "ماشي"},
+        {"بس كده", "ماشي"},
         {"خلصت", "تمام"},
         {"ماشي", "تمام"},
         {"طيب", "تمام"},
@@ -49,7 +52,16 @@ public final class Reply {
         {"عامل ايه", "تمام، شكرًا — تحب أعمل حاجة؟"}
     };
 
-    /** The answer to this sentence, or "" when it is not one of them. */
+    /** The words that carry no meaning of their own here: «اسكت شوية» and «استنى لحظة» are the same as «اسكت» و«استنى». */
+    static final String[] FILLER = {"شوية", "شويه", "لحظة", "لحظه", "كده", "بس", "بليز", "please", "ثانية", "ثانيه"};
+
+    /**
+     * The answer to this sentence, or "" when it is not one of them.
+     *
+     * <p>A stop word takes one filler word: «اسكت شوية» and «كفاية كده» are what he says when he is in a hurry, and they
+     * came back as a question about the time (owner's third review, 18 December). A command is matched whole - the two
+     * are not the same measure.
+     */
     public static String to(String said) {
         if (said == null) return "";
         String t = clean(said);
@@ -57,7 +69,28 @@ public final class Reply {
         for (int i = 0; i < PAIRS.length; i++) {
             if (t.equals(clean(PAIRS[i][0]))) return PAIRS[i][1];
         }
+        // the same, with one filler word taken out: «شوية»، «لحظة»، «كده»
+        String trimmed = withoutFiller(t);
+        if (!trimmed.equals(t)) {
+            for (int i = 0; i < PAIRS.length; i++) {
+                if (trimmed.equals(clean(PAIRS[i][0]))) return PAIRS[i][1];
+            }
+        }
         return "";
+    }
+
+    static String withoutFiller(String t) {
+        String[] w = t.split(" ");
+        StringBuilder b = new StringBuilder();
+        int taken = 0;
+        for (int i = 0; i < w.length; i++) {
+            boolean filler = false;
+            for (int k = 0; k < FILLER.length && taken == 0; k++) if (w[i].equals(FILLER[k])) filler = true;
+            if (filler && taken == 0) { taken = 1; continue; }
+            if (b.length() > 0) b.append(' ');
+            b.append(w[i]);
+        }
+        return b.toString();
     }
 
     static String clean(String s) {
