@@ -151,6 +151,11 @@ public final class CommandParser {
 
         // taking the last thing back is read before anything else: «ارجع اللي عملته» has no verb the app acts on, and it
         // used to end as «مش فاهم» (owner's fifth list, 19 December)
+        // a picture of the screen is read here too: no verb the app acts on, and it used to end as «مش فاهم»
+        if (Shot.asks(raw)) {
+            c.type = Command.SHOT;
+            return c;
+        }
         if (Undo.asks(raw)) {
             c.type = Command.UNDO;
             return c;

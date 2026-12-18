@@ -14,7 +14,8 @@ public class Command {
     public static final int UPDATE = 11;
     public static final int REMEMBER = 12;         // «افتكر إن …»: kept on his phone (17 December row)
     public static final int RECALL = 13;
-    public static final int UNDO = 14;             // «ارجع اللي عملته»: the last reminder taken back (19 December)           // «فاكر إيه عن …»: answered from what was kept           // update the app itself (17 December row)
+    public static final int UNDO = 14;
+    public static final int SHOT = 15;             // «خد لقطة شاشة»: the screen saved as a picture (19 December)             // «ارجع اللي عملته»: the last reminder taken back (19 December)           // «فاكر إيه عن …»: answered from what was kept           // update the app itself (17 December row)
     public static final int BROWSE = 10;           // read about something on the web, on the screen (18:04 row)              // post something in another app (row 17/123)
 
     public int type = UNKNOWN;
@@ -34,6 +35,7 @@ public class Command {
             case SEARCH_IN: return "SEARCH_IN";
             case POST: return "POST";
             case UNDO: return "UNDO";
+            case SHOT: return "SHOT";
             default: return "UNKNOWN";
         }
     }

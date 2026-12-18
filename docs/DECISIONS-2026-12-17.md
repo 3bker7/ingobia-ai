@@ -1389,3 +1389,23 @@ with someone is a lie. When the last thing cannot be taken back, the app says so
 a reminder, `UndoTest` 13 of 13, full path 988 right / 136 asked / 0 wrong on 1,124 held-out rows.
 
 **Owner's words:** «وبعدهم التراجع عن فعل، ولقطة الشاشة، وقفل الشاشة».
+
+## 82. The screenshot: the words are read here, the picture is taken on the phone (19 December)
+
+**What he asked for:** «لقطة الشاشة» in his fifth list. There was no screenshot at all - «خد لقطة شاشة» came back as
+«مش فاهم».
+
+**The decision:** `Shot` reads the phrasings and `Command.SHOT` runs through the accessibility service that is already
+running: `AccessibilityService.takeScreenshot` (Android 11 and up), saved into `Pictures/Ingobia` through MediaStore.
+Three answers, all spoken: taken, this Android cannot, the access permission is not on. None of them is silence.
+
+**What is honestly not measured here:** the taking itself needs a phone. It is listed in `DEVICE_TESTS` in
+`tools/patch_gate.py` and is **not** counted as passed by the gate.
+
+**The narrow edge:** a shot needs both words - «لقطة/صورة/صور» and «الشاشة/السين» - or the word «سكرينشوت»/«سكرين شوت».
+«خد صورة» stays a question about which picture, and «افتح الصور» still opens the gallery.
+
+**Measured:** the three phrasings reach SHOT on the full path, the two near misses do not, `ShotTest` 10 of 10, full path
+988 right / 136 asked / 0 wrong on 1,124 held-out rows.
+
+**Owner's words:** «وبعدهم التراجع عن فعل، ولقطة الشاشة، وقفل الشاشة».

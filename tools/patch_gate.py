@@ -32,6 +32,8 @@ import tempfile
 # Things only a phone can answer. Written here so they are never quietly counted as green.
 DEVICE_TESTS = [
     'تذكير متكرر: يترن، التليفون يتقفل ويتفتح، والمايك مقفول — التذكير يرجع على ميعاده',
+    'لقطة شاشة: «خد لقطة شاشة» على أندرويد ١١+ — الصورة تتحفظ في الصور، وعلى أندرويد أقل التطبيق يقول مش قادر',
+    'تراجع: «فكرني بكرة الصبح» بعدها «ارجع اللي عملته» — التذكير يتشال من المنبه ومن اللستة',
 ]
 import urllib.request
 

@@ -114,8 +114,24 @@ public final class Runner {
             case Command.REMEMBER: remember(ctx, c.text, sink); break;
             case Command.RECALL: recall(ctx, c.text, sink); break;
             case Command.UNDO: undo(ctx, sink); break;
+            case Command.SHOT: shot(ctx, sink); break;
             default: sink.say("مش فاهم الأمر");
         }
+    }
+
+    /**
+     * «خد لقطة شاشة»: the screen as a picture. The taking itself belongs to the accessibility service that is already
+     * running; below Android 11 the phone has no way to do it without him holding the screen, and the app says so
+     * instead of taking something that is not the screen.
+     */
+    private static void shot(Context ctx, final Sink sink) {
+        if (android.os.Build.VERSION.SDK_INT < 30) { sink.say(Shot.OLD); return; }
+        WhatsAppStatusService svc = WhatsAppStatusService.instance();
+        if (svc == null) { sink.say(Shot.NO_ACCESS); return; }
+        sink.say(Shot.TAKING);
+        svc.shot(new java.util.function.Consumer<String>() {
+            public void accept(String line) { sink.say(line == null || line.length() == 0 ? Shot.FAILED : line); }
+        });
     }
 
     /**

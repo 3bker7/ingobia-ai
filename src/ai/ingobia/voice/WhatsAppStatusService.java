@@ -53,6 +53,55 @@ public class WhatsAppStatusService extends AccessibilityService {
     public static WhatsAppStatusService instance() { return live; }
 
     /**
+     * «خد لقطة شاشة»: the screen as a picture, saved in the phone's own pictures. Android 11 and up only; below it the
+     * app says so and takes nothing. The answer comes back on the same thread the system used, and the caller turns it
+     * into the spoken line.
+     */
+    public void shot(final java.util.function.Consumer<String> answer) {
+        if (android.os.Build.VERSION.SDK_INT < 30) { answer.accept(Shot.OLD); return; }
+        try {
+            takeScreenshot(android.view.Display.DEFAULT_DISPLAY,
+                    getMainExecutor(),
+                    new TakeScreenshotCallback() {
+                        @Override public void onSuccess(ScreenshotResult result) {
+                            android.graphics.Bitmap bmp = android.graphics.Bitmap.wrapHardwareBuffer(
+                                    result.getHardwareBuffer(), result.getColorSpace());
+                            if (bmp == null) { answer.accept(Shot.FAILED); return; }
+                            String saved = saveShot(bmp);
+                            bmp.recycle();
+                            answer.accept(saved == null ? Shot.FAILED : Shot.DONE);
+                        }
+                        @Override public void onFailure(int errorCode) { answer.accept(Shot.FAILED); }
+                    });
+        } catch (Throwable t) {
+            answer.accept(Shot.FAILED);
+        }
+    }
+
+    /** Writes the picture into the phone's pictures, under a name that says when it was taken. */
+    private String saveShot(android.graphics.Bitmap bmp) {
+        try {
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US);
+            String name = "ingobia-" + f.format(new java.util.Date()) + ".png";
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name);
+            v.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png");
+            v.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH,
+                    android.os.Environment.DIRECTORY_PICTURES + "/Ingobia");
+            android.net.Uri uri = getContentResolver().insert(
+                    android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+            if (uri == null) return null;
+            java.io.OutputStream out = getContentResolver().openOutputStream(uri);
+            if (out == null) return null;
+            bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
+            out.close();
+            return uri.toString();
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
      * The fingerprint of the screen in front of the phone, for a route that is being learned on it. Empty when
      * there is nothing to read, which is honest: a route with no screen is a route the phone cannot vouch for.
      */
