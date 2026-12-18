@@ -1108,3 +1108,18 @@ device behaviour is still unverified, and this row does not claim otherwise.
 بكرة» is still not done now.
 
 **Owner's words:** «الوقت جوه نص الرسالة، مش موعد».
+
+## 65. The short things he says have answers, not «مش فاهم»
+
+**Owner's blind set, 18 December, priority 8:** «استنى»، «اسكت»، «وقف»، «بعدين إمتى»، «أنهي واحد» and questions about what the app
+can do all came back «مش فاهم». They are not orders and some are not questions, but the app can read them - and «مش فاهم» to
+a man talking to it is the app pretending not to hear.
+
+**Decision:** `Reply` holds one answer for each, matched against the whole sentence only (a word inside a longer sentence is
+not this). «استنى» → «ماشي، مستني»؛ «اسكت» → «ماشي»؛ «وقف» → «أوقف إيه؟»؛ «بعدين إمتى» → «قوللي عايز إيه وأنا أقولك»؛ «أنهي
+واحد» → «قوللي اسم واحد منهم وأنا أعمله»؛ «بتعرف تعمل إيه» gets an honest list of what it does; «انت مين» → «أنا إنجوبيا».
+
+**Measured:** all of them answer; «افتح الواتساب» is still an order and «نبهني بكرة» still asks. Full path **981 right / 143
+asked / 0 wrong**; `AppWordTest` 137 of 137.
+
+**Owner's words:** «عايزك تعاملهم كحالات ليها رد، مش «مش فاهم»».

@@ -238,6 +238,9 @@ public final class ShippedPath {
         // two requests in one breath: doing the first and staying quiet about the second looks like success and leaves
         // half the sentence undone (owner's blind set, 18 December). Nothing runs until he says which
         if (Split.secondRequest(said)) { out[0] = said; return "ASK"; }
+        // the short things he says that are not orders: «استنى»، «اسكت»، «بتعرف تعمل إيه» have answers, not «مش فاهم»
+        String reply = Reply.to(said);
+        if (reply.length() > 0) { out[0] = reply; return "SAY"; }
         // he changed his mind inside the sentence: the name before the correction is not the name he wants
         if (SelfFix.has(said)) { out[0] = said; return "ASK"; }
         String first = actOnce(said, correctorOn, modelLive, out);

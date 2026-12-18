@@ -276,6 +276,14 @@ public final class AppWordTest {
                 "SEND".equals(ShippedPath.act("ابعت لمحمود هعدي بكرة", true, true, mb)));
         ok("«كلم طارق بكرة» is still not done now",
                 !"CALL".equals(ShippedPath.act("كلم طارق بكرة", true, true, mb)));
+        // the short things he says that are not orders have answers, not «مش فاهم»
+        String[] rp = new String[1];
+        ok("«استنى» gets an answer", "SAY".equals(ShippedPath.act("استنى", true, true, rp)));
+        ok("«اسكت» gets one", "SAY".equals(ShippedPath.act("اسكت", true, true, rp)));
+        ok("«بتعرف تعمل إيه» gets one", "SAY".equals(ShippedPath.act("بتعرف تعمل إيه", true, true, rp)));
+        ok("«بعدين إمتى» gets one", "SAY".equals(ShippedPath.act("بعدين إمتى", true, true, rp)));
+        ok("«أنهي واحد» gets one", "SAY".equals(ShippedPath.act("أنهي واحد", true, true, rp)));
+        ok("«افتح الواتساب» is still an order", "OPEN".equals(ShippedPath.act("افتح الواتساب", true, true, rp)));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

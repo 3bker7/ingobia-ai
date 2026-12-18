@@ -2251,6 +2251,17 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // the short things he says that are not orders and not questions: an answer, not «مش فاهم»
+        String smallReply = Reply.to(work);
+        if (smallReply.length() > 0) {
+            setNote(smallReply);
+            Notice.result(smallReply);
+            Speak.say(this, smallReply);
+            Trail.add(this, "رد قصير: " + work + " → " + smallReply);
+            SafeLog.add("REPLY", "SAID");
+            busy = false;
+            return;
+        }
         // he took it back inside the sentence: opening the app named before «لا مش ده» is opening the wrong app
         String saidSelf = c == null || c.raw == null ? "" : c.raw;
         if (SelfFix.has(saidSelf)) {
