@@ -667,3 +667,23 @@ that is the app's own am/pm rule, and it is right to ask. So D07 stays ASK even 
 correctly, and the fix's value is in the sentences that do say the half of the day.
 
 **Owner's words:** «لو مش عارف تخليها صح كاملة، خليها ترفض بصوت مسموع بدل ما تحسب غلط».
+
+## 39. The corrector may not take an order out of the sentence
+
+**Owner's first priority, 18 December, from the blind set:** «كرر» became «كفر» and «الغي» became «الي», and `Better`
+judged the swap an improvement because the replacement is a word the corpus knows. A command turned into a sentence
+about disbelief before anything read it - and it took three rows of the blind set down on its own.
+
+**Decision:** `CommandWords` is the list of words that carry an order - the five families' verbs and the control words
+around them (الغي، كرر، عيد، شيل، اقفل، زود، نزل، سيب، خلي …). `Better.keepsOrders` refuses any correction that removes
+one of them or replaces it: every order word in the sentence he said must still be there, as the same word, or the
+correction is not kept. It is not "the sentence still has a verb": the same order, word for word.
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged - the rule cost nothing. `AppWordTest` 35 of 35,
+four of them on the rule itself: «كرر»→«كفر» and «الغي»→«الي» are refused, «شغل الواتساب» keeps its order, and a
+repaired app name («شغل اللمنبه» → «شغل المنبه») is still accepted.
+
+**What it does not do:** it does not make «كرر» a command. That is the next row; this one only says a correction may
+not erase an order that is already there.
+
+**Owner's words:** «أي كلمة أمر معروفة ممنوع المصحح يغيّرها، وأي تغيير بيغيّر معنى جملة أمر ممنوع».

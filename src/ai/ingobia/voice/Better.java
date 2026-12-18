@@ -36,8 +36,32 @@ public final class Better {
         return IntentRoute.verb(w);
     }
 
-    /** True when the correction knows more than what he said did. */
+    /** True when the correction knows more than what he said did, and keeps every order he gave. */
     public static boolean better(Corrector cor, String before, String after) {
+        // a correction may not take an order out of the sentence: «كرر» became «كفر» and «الغي» became «الي», and the
+        // count went up because the replacement is a word the corpus knows (owner's rule, 18 December)
+        if (!keepsOrders(before, after)) return false;
         return known(cor, after) > known(cor, before);
+    }
+
+    /**
+     * Every word that carries an order in {@code before} is still in {@code after}, as the same word.
+     *
+     * <p>Not "the sentence still has some verb": the same order, word for word. A correction that drops it or swaps it
+     * for a word that sounds like it has changed what he asked for, which is the one thing a correction may not do.
+     */
+    public static boolean keepsOrders(String before, String after) {
+        if (before == null || before.length() == 0) return true;
+        String[] b = IngobiaModel.norm(before).split(" ");
+        String[] a = after == null ? new String[0] : IngobiaModel.norm(after).split(" ");
+        for (int i = 0; i < b.length; i++) {
+            if (!CommandWords.is(b[i])) continue;
+            boolean found = false;
+            for (int k = 0; k < a.length; k++) {
+                if (a[k].equals(b[i])) { found = true; break; }
+            }
+            if (!found) return false;
+        }
+        return true;
     }
 }

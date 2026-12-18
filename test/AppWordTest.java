@@ -83,6 +83,12 @@ public final class AppWordTest {
         cal.setTimeInMillis(ai.ingobia.voice.When.resolve("نبهني الساعة ١٠ إلا خمسة بالليل", now).at);
         ok("«١٠ إلا خمسة بالليل» is 9:55 pm", cal.get(java.util.Calendar.HOUR_OF_DAY) == 21 && cal.get(java.util.Calendar.MINUTE) == 55);
         ok("a count it cannot read asks", !ai.ingobia.voice.When.resolve("نبهني الساعة ١٢ إلا", now).ok());
+        // a correction may not take an order out of the sentence
+        ok("«كرر» is not «كفر»", !ai.ingobia.voice.Better.keepsOrders("كرر", "كفر"));
+        ok("«الغي» is not «الي»", !ai.ingobia.voice.Better.keepsOrders("الغي", "الي"));
+        ok("«شغل الواتساب» keeps its order", ai.ingobia.voice.Better.keepsOrders("شغل الواتساب", "شغل الواتساب"));
+        ok("a repaired app name keeps the order",
+                ai.ingobia.voice.Better.keepsOrders("شغل اللمنبه", "شغل المنبه"));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",
