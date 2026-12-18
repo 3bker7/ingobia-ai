@@ -255,10 +255,12 @@ public final class When {
         int ev = -1;
         if (hour < 0) {
             ev = event(s);
-            // an event with an hour people mean by it is a guess, and the owner's rule of 18 December is that a time is
-            // never guessed: «الفجر» was five in the morning in this code, which is wrong half the year and wrong for
-            // whoever prays at a different time. The app asks, and the answer is one word away.
-            if (ev >= 0) return new Out(0, ASK_EVENT[ev], "");
+            // «الفجر» is the one event whose hour the app cannot know: it moves through the year and differs by where he
+            // prays, and the code carried a fixed five in the morning (owner's rule, 18 December: a time is never
+            // guessed). It asks. «قبل ما أنام» keeps its suggestion, which is read back with «لو عايز وقت تاني قوللي» -
+            // an hour he is told about, not one hidden from him.
+            if (ev == 4) return new Out(0, ASK_EVENT[ev], "");
+            if (ev >= 0) hour = Integer.parseInt(EVENTS[ev][1]);
         }
         // a weekday he named is a time: «الأحد الجاي» gets the morning hour the app already uses for «الصبح», and the
         // moment is read back so a wrong hour is one word away (Ahmed, 16 December: a time in the sentence must not

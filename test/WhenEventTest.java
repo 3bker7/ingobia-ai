@@ -56,8 +56,10 @@ public class WhenEventTest {
         t(sleep.ok() && sleep.said.contains("لو عايز وقت تاني"), "and offers another time, instead of deciding for him");
         When.Out night = When.resolve("نبهني قبل النوم", now());
         t(night.ok() && hourOf(night.at) == 23, "«قبل النوم» is the same hour");
+        // the rule changed on 18 December (owner's order): «الفجر» moves through the year and differs by where he
+        // prays, so the app asks instead of setting five in the morning. This test used to assert the fixed hour.
         When.Out fajr = When.resolve("نبهني بكرة الفجر", now());
-        t(fajr.ok() && hourOf(fajr.at) == 5 && fajr.said.contains("الفجر"), "«الفجر» -> 5, and it says so: «" + fajr.said + "»");
+        t(!fajr.ok() && fajr.why.contains("الفجر"), "«الفجر» asks what time it is: «" + fajr.why + "»");
 
         String[] unknown = {"فكرني لما أرجع البيت", "نبهني لما أخلص الشغل", "فكرني لما أوصل", "نبهني",
                 "فكرني بكرة آخد الدوا"};
