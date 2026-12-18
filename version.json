@@ -1,9 +1,10 @@
 {
- "versionCode": 170,
- "versionName": "6.38",
+ "versionCode": 171,
+ "versionName": "6.39",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "6c83e998942db9463a0f72107722f51d2214e7e93296b19f9bda5cad49c63b88",
+ "sha256": "fb3390d28151876d365c431fc62774993b4561334d0a7d10bb8d3a85d939b39a",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.38.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.37.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.36.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.35.apk",
@@ -117,13 +118,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«خلي الواتساب مفتوح» بقى يفتح واتساب زي «سيب اليوتيوب شغال» — «مفتوح» و«شغال» نفس الطلب.",
+ "notes": "«لو النت فصل تاني نبهني» بقى يترفض بصوت مسموع: «مش بعرف أراقب حاجة تحصل لوحدها — أقدر أنبهك في ميعاد تحدده». أي شرط تاني زي ما هو.",
  "patch": {
-  "fromCode": 169,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/169-170.bin",
-  "sha256": "4be12aca5e4df84cc8a92be772458df5faa6f14a7ecb3962398fb011bc2eddec",
-  "size": 646056,
-  "resultSha256": "6c83e998942db9463a0f72107722f51d2214e7e93296b19f9bda5cad49c63b88"
+  "fromCode": 170,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/170-171.bin",
+  "sha256": "c515ce5b18d7b537d1a2a19fc7e9a9a5fb4219df13419fb787b8ff07d155fd7d",
+  "size": 640436,
+  "resultSha256": "fb3390d28151876d365c431fc62774993b4561334d0a7d10bb8d3a85d939b39a"
  },
  "apkSize": 15066558
 }
