@@ -1,9 +1,10 @@
 {
- "versionCode": 217,
- "versionName": "6.85",
+ "versionCode": 218,
+ "versionName": "6.86",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "a387e51428d227dd9d2aaf0b34e20b047a3a47fa9acf0d2bb0c35cbbaa408ef1",
+ "sha256": "b60ced9aa0b14137d444e6446423c6e66cdaf5673bd8c758ae08febeec974c1c",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.85.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.84.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.83.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.82.apk",
@@ -164,13 +165,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«ارجع اللي عملته» بقى يرجّع آخر تذكير ظبطه، ولو الحاجة مش بترجع يقولها بصراحة.",
+ "notes": "«خد لقطة شاشة» بقى ياخد الشاشة ويحفظها في الصور (أندرويد ١١+)، ولو مش قادر يقول ليه.",
  "patch": {
-  "fromCode": 216,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/216-217.bin",
-  "sha256": "59680930a270c951436d2ed54a3ec5aa14de77fe1b08dec5ee37e75490a32180",
-  "size": 662157,
-  "resultSha256": "a387e51428d227dd9d2aaf0b34e20b047a3a47fa9acf0d2bb0c35cbbaa408ef1"
+  "fromCode": 217,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/217-218.bin",
+  "sha256": "3b5a18edebd00c35f7f040cb81513d674f25ee44d2b2375e023aab554756ee1a",
+  "size": 662006,
+  "resultSha256": "b60ced9aa0b14137d444e6446423c6e66cdaf5673bd8c758ae08febeec974c1c"
  },
  "apkSize": 15078846
 }
