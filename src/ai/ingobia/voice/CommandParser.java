@@ -154,6 +154,13 @@ public final class CommandParser {
         // a picture of the screen is read here too: no verb the app acts on, and it used to end as «مش فاهم»
         // «اقفل الشاشة» is the power button, said out loud; a lock setting is refused and named (owner's decision,
         // 19 December)
+        // a setting is not an app: «افتح الإشعارات» opens the phone's own screen (R41/R21, 19 December)
+        String settingKey = Setting.of(raw);
+        if (settingKey.length() > 0) {
+            c.type = Command.SETTING;
+            c.target = settingKey;
+            return c;
+        }
         if (LockNow.asks(raw)) {
             c.type = Command.LOCK;
             // a lock setting is refused and named: the app locks the screen, it does not touch the fingerprint, the PIN

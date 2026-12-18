@@ -1452,3 +1452,23 @@ phrasings, and that is said plainly rather than dressed up.
 **What the same blind set said about the rest:** the thirty sentences split into the five features; the misses that
 remain are labels, not behaviour - the weekday rows («صحيني الأحد الجاي») ask for the hour, which is the owner's own
 decision (no silently chosen hour, decision 69), and the app acts on them as soon as the hour is in the sentence.
+
+## 85. A setting is not an app (19 December)
+
+**What he asked for (R41/R21):** «الشحن السريع» and «الإشعارات» were being opened as if they were apps. His decision:
+build the settings list so the open reading can tell them apart, and if the phone does not have that setting, say it
+was not found instead of opening it as an app.
+
+**The decision:** `Setting` reads two settings - fast charging and notifications - and only with an open verb in the
+sentence. `SettingRun` opens the phone's real notification settings screen. Fast charging has **no public settings
+screen on Android**, so the app says «مش لاقي الإعداد ده على التليفون ده» rather than opening something that is not it.
+
+**The exception that kept the corpus intact:** «افتح الإشعارات في الانستجرام» is a section *inside* an app, not this
+phone's settings - 34 held-out rows are worded that way. Any sentence with «في/جوه/داخل/على» is left to the section
+reading, and the full path stayed at 988 right / 136 asked / 0 wrong, so nothing moved.
+
+**Measured:** the two settings reach SETTING, the four exception phrasings do not, a bare name with no open verb is not
+a request, `SettingTest` 9 of 9.
+
+**Owner's words:** «اعمل قايمة الإعدادات دي وخلّي OPEN يفرّق. لو «الشحن السريع» في التليفون ده مالوش وجود، القرار الصح
+إنه يقول مش لاقيه بدل ما يفتحه كبرنامج».

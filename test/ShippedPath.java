@@ -226,6 +226,7 @@ public final class ShippedPath {
         if (c.type == Command.UNDO) return "CANCEL";
         if (c.type == Command.SHOT) return "SHOT";
         if (c.type == Command.LOCK) return "LOCK";
+        if (c.type == Command.SETTING) return "SETTING";
         return "";
     }
 

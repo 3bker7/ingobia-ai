@@ -95,3 +95,4 @@ src/ai/ingobia/voice/CapabilityRun.java Android only: needs android.hardware.cam
 src/ai/ingobia/voice/ReminderStore.java	Android: AlarmManager, PendingIntent, files. The logic it wraps is Reminders and Every, which are pure and measured.
 src/ai/ingobia/voice/LockAdmin.java  needs the phone: DeviceAdminReceiver is an Android class, and a permission receiver cannot run off a device
 src/ai/ingobia/voice/LockRun.java  needs the phone: DevicePolicyManager.lockNow is the phone locking itself
+src/ai/ingobia/voice/SettingRun.java  needs the phone: the settings screens are Android intents

@@ -116,6 +116,7 @@ public final class Runner {
             case Command.UNDO: undo(ctx, sink); break;
             case Command.SHOT: shot(ctx, sink); break;
             case Command.LOCK: lock(ctx, c, sink); break;
+            case Command.SETTING: sink.say(SettingRun.open(ctx, c.target)); break;
             default: sink.say("مش فاهم الأمر");
         }
     }
