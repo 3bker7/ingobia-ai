@@ -1092,3 +1092,19 @@ it already worked for minutes and for plain hours.
 right / 143 asked / 0 wrong**; `AppWordTest` 128 of 128.
 
 **Owner's words:** ««ساعتين ونص» = ساعتين — «ونص» بتتسقط في الساعات».
+
+## 64. A time inside the words of a message is part of the message
+
+**Owner's blind set, 18 December, priority 7:** «ابعت لمحمود إني هعدي الساعة ٨» was refused by the «a time to come» gate.
+
+**What I found:** the exemption required the body to carry a word from `NextTime`'s list («بكرة»، «بعد شوية»…), and «الساعة ٨»
+is not in that list. `timeWordsIn` now recognises a time of day or a day inside the body, so the message is sent.
+
+**What I could not do, said plainly:** I could not reproduce the refusal in the mirror - the mirror sent this sentence
+correctly before the change too. So this is a hardening of the service's exemption, not a proven fix of what he saw. The
+device behaviour is still unverified, and this row does not claim otherwise.
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**; `AppWordTest` 131 of 131, one of them asserting that «كلم طارق
+بكرة» is still not done now.
+
+**Owner's words:** «الوقت جوه نص الرسالة، مش موعد».

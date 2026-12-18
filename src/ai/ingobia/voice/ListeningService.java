@@ -1099,10 +1099,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // 2. a request with a time to come in it is not done now: «ارن على طارق بكرة» calls nobody
         // a time inside the words of a message is part of the message: «قول لماما إني جاي بكرة» is sent now
+        // the words of a message are the message, whatever time they mention: «ابعت لمحمود إني هعدي الساعة ٨» is sent now,
+        // and refusing it for «a time to come» was the gate reading his message as a plan (owner's blind set, 18 December)
         boolean timeInTheBody = local != null && local.type == Command.WA_MESSAGE
                 && local.text != null && local.text.trim().length() > 0
-                && (local.text.trim().split("\\s+").length >= 2 || startsWithContent(local.text))
-                && NextTime.has(local.text);
+                && (NextTime.has(local.text) || timeWordsIn(local.text));
         if (local != null && !timeInTheBody && NextTime.has(said) && NextTime.actsNow(local)) {
             String line = "مش بعرف أعملها في وقت جاي — أعملها دلوقتي لو تحب";
             Trail.add(this, "وقت جاي: " + said);
@@ -2573,6 +2574,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     }
 
     /** The words that make the rest of the sentence the message itself: «إني جاي بكرة» is what he wants said. */
+    /** True when the words carry a time of day or a day, which in a message is part of what he is saying. */
+    private static boolean timeWordsIn(String text) {
+        String t = NameSlot.norm(Normalize.of(text == null ? "" : text));
+        String[] marks = {"الساعه", "بكره", "النهارده", "الصبح", "بالليل", "بعد", "الاسبوع", "الشهر", "السنه", "الجمعه"};
+        for (int i = 0; i < marks.length; i++) if (t.contains(marks[i])) return true;
+        return false;
+    }
+
     private static boolean startsWithContent(String text) {
         String t = NameSlot.norm(Normalize.of(text)).trim();
         String[] lead = {"اني", "إني", "ان", "أن", "انه", "أنه", "انها", "أنها"};

@@ -268,6 +268,14 @@ public final class AppWordTest {
         ok("«ساعتين» is still two", ai.ingobia.voice.Clock.duration("بعد ساعتين") == 120L * 60000L);
         ok("«ساعتين وربع» is two and a quarter",
                 ai.ingobia.voice.Clock.duration("بعد ساعتين وربع") == 135L * 60000L);
+        // a time inside the words of a message is part of the message
+        String[] mb = new String[1];
+        ok("«ابعت لمحمود إني هعدي الساعة ٨» sends",
+                "SEND".equals(ShippedPath.act("ابعت لمحمود إني هعدي الساعة ٨", true, true, mb)));
+        ok("«ابعت لمحمود هعدي بكرة» sends",
+                "SEND".equals(ShippedPath.act("ابعت لمحمود هعدي بكرة", true, true, mb)));
+        ok("«كلم طارق بكرة» is still not done now",
+                !"CALL".equals(ShippedPath.act("كلم طارق بكرة", true, true, mb)));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",
