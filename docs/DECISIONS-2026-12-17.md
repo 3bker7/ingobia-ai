@@ -539,3 +539,23 @@ state word, so «خلي أخويا يفتح الواتساب» is not this rule'
 network)، A11 (two requests in one breath)، E06 («الغي» with nothing to cancel). Each is its own row.
 
 **Owner's words:** ««مفتوح» و«شغال» نفس الطلب — مش معقول واحدة تشتغل والتانية لأ».
+
+## 33. A request to watch the world is refused out loud
+
+**What was found (blind row A09):** «لو النت فصل تاني نبهني» asks the app to watch the network and warn him. The app
+watches nothing, and the answer was silence - which leaves him waiting for a warning that never comes. That is worse
+than a refusal, because a refusal is information.
+
+**Decision:** `Cannot` reads «لو» + an alert verb («نبهني»، «قولي»، «كلمني»، «بلغني») with no time in the sentence as
+something the app cannot do, and its own sentence says so: «مش بعرف أراقب حاجة تحصل لوحدها — أقدر أنبهك في ميعاد تحدده».
+The check now runs before the shape is read, in `ListeningService` and in the mirror, because a conditional sentence was
+refused in silence before it could reach the refusal that speaks. A time in the sentence is still a reminder, which the
+app does do.
+
+**Measured:** the blind fifty's rows that do nothing went **6 → 5** (A09 refuses out loud). Full path stays **980 right /
+143 asked / 0 wrong**. `AppWordTest` 24 of 24 inside the suite.
+
+**Still silent in the blind fifty:** A01، A03، A07 (talk and questions that name no request)، A11 (two requests in one
+breath)، E06 («الغي» with nothing to cancel).
+
+**Owner's words:** «لو مش هتعملها، قوله — م تسيبه يستنى».

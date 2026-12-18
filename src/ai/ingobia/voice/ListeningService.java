@@ -851,6 +851,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // شغل التكييف») have no «و» at all, so the splitter never saw them and the door let them through to act on
         // one half (measured on the composed held-out rows, 15 December: 18 of 100 choice rows acted on one option
         // and looked successful). Shape reads every shape, and only a single request goes past this door
+        // a request this phone cannot carry out is refused out loud, whatever its shape: a conditional sentence was
+        // refused in silence before this line, though the app has a sentence for what it cannot do (17 December)
+        if (Cannot.is(said)) {
+            String cannotLine = Cannot.sentence(said);
+            Trail.add(this, "مش من شغله: " + said);
+            SafeLog.add("CANNOT", "SHAPE");
+            setNote(cannotLine);
+            Notice.result(cannotLine);
+            Speak.say(this, cannotLine);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         if (!Shape.single(said)) {
             java.util.List<String> halves = Split.parts(said);
             String shaped = Shape.line(said);
