@@ -259,7 +259,9 @@ public final class When {
             // prays, and the code carried a fixed five in the morning (owner's rule, 18 December: a time is never
             // guessed). It asks. «قبل ما أنام» keeps its suggestion, which is read back with «لو عايز وقت تاني قوللي» -
             // an hour he is told about, not one hidden from him.
-            if (ev == 4) return new Out(0, ASK_EVENT[ev], "");
+            // the answer to that question can be a length («بعد ساعة»), and a length is a time: asking again would be a
+            // loop - «نبهني الفجر» then «بعد ساعة» asked the same question back (owner's second review, 18 December)
+            if (ev == 4 && Clock.duration(s) <= 0) return new Out(0, ASK_EVENT[ev], "");
             if (ev >= 0) hour = Integer.parseInt(EVENTS[ev][1]);
         }
         // a weekday he named is a time: «الأحد الجاي» gets the morning hour the app already uses for «الصبح», and the

@@ -216,6 +216,15 @@ public final class AppWordTest {
         ok("both moments of the name are found", ai.ingobia.voice.Reminders.findAll("الكهربا").size() == 2);
         ok("the other reminder is not", ai.ingobia.voice.Reminders.findAll("العربية").size() == 1);
         ai.ingobia.voice.Reminders.clear();
+        // the answer to the time question can be a length, and a length is an answer: no loop
+        long q = 1766000000000L;
+        String joined = ai.ingobia.voice.AskTime.merge("نبهني الفجر", "بعد ساعة");
+        ai.ingobia.voice.When.Out answered = ai.ingobia.voice.When.resolve(joined, q);
+        ok("«بعد ساعة» answers the question instead of asking it again", answered.ok());
+        ok("and it is an hour from now", answered.ok() && (answered.at - q) == 3600000L);
+        ok("«نبهني الفجر» alone still asks", !ai.ingobia.voice.When.resolve("نبهني الفجر", q).ok());
+        ok("«خمسة» still answers with five",
+                ai.ingobia.voice.When.resolve(ai.ingobia.voice.AskTime.merge("نبهني الفجر", "خمسة"), q).ok());
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

@@ -989,3 +989,17 @@ never written down, so there is nothing to bring back - and the page could read 
 there is a phone.
 
 **Owner's words:** «لو الاسترجاع مش متأكد منه، قول كده صريح».
+
+## 57. A length is an answer to the time question
+
+**Owner's second review, 18 December, item 5:** «نبهني الفجر» followed by «بعد ساعة» asked the same question again. The
+answer was joined as «الساعة بعد ساعة», and the sentence still contained «الفجر», so the app asked afresh - a loop inside
+the two-minute window.
+
+**Decision, in two places:** `AskTime.merge` does not put «الساعة» in front of a length («بعد ساعة» is joined as it is),
+and `When` does not ask about «الفجر» when the sentence carries a length, because a length is a time.
+
+**Measured:** «نبهني الفجر بعد ساعة» answers one hour from now, exactly sixty minutes. «نبهني الفجر» alone still asks, and
+«خمسة» still answers five. Full path **981 right / 143 asked / 0 wrong**, unchanged. `AppWordTest` 103 of 103.
+
+**Owner's words:** «لو «بعد ساعة» اتلزقت في «نبهني الفجر الساعة …» والجملة فيها «الفجر» تاني، السؤال هيتكرر».

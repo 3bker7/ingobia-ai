@@ -43,6 +43,8 @@ public final class AskTime {
         String a = answer == null ? "" : answer.trim();
         if (o.length() == 0 || a.length() == 0) return o;
         if (a.contains("الساعة") || a.contains("الساعه")) return o + " " + a;
+        // a length is not a clock time: «بعد ساعة» is joined as it is, or the sentence becomes «الساعة بعد ساعة»
+        if (a.startsWith("بعد") || a.startsWith("بعدين") || a.contains("بعد ")) return o + " " + a;
         return o + " الساعة " + a;
     }
 }
