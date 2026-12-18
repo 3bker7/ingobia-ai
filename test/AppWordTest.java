@@ -95,6 +95,13 @@ public final class AppWordTest {
                 ai.ingobia.voice.When.resolve("نبهني الفجر", now).why.indexOf("الفجر") >= 0);
         ok("«تلات دقايق ونص» is three and a half minutes",
                 ai.ingobia.voice.Clock.duration("بعد تلات دقايق ونص") == 210000L);
+        // the app does not do the opposite of what it was asked: removing or extending what it set is refused out loud
+        ok("«شيل منبه الجمعة» is refused, not turned into setting one",
+                ai.ingobia.voice.Cannot.is("شيل منبه الجمعة")
+                        && ai.ingobia.voice.Cannot.sentence("شيل منبه الجمعة").indexOf("أشيل") > 0);
+        ok("«زوّد المؤقت خمس دقايق» is refused",
+                ai.ingobia.voice.Cannot.is("زوّد المؤقت خمس دقايق"));
+        ok("setting an alarm is still an alarm", !ai.ingobia.voice.Cannot.is("نبهني الساعة ٧ الصبح"));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

@@ -68,6 +68,14 @@ public final class Cannot {
 
     /** Sending mail: this app has no mail of its own, and pretending is worse than saying so. */
     static final String[] MAIL = {"ايميل", "إيميل", "email", "ميل", "mail"};
+    /** Removing or stopping what the app set: it can set one, and it has no way to take one away. */
+    static final String[] REMOVE = {"شيل", "امسح", "الغي", "ألغي", "الغى", "ألغى", "وقف", "اوقف", "أوقف", "بطل",
+        "الغيه", "شيلها"};
+    /** The things the app sets and cannot remove or extend. */
+    static final String[] SET_THINGS = {"منبه", "المنبه", "مؤقت", "المؤقت", "تذكير", "التذكير", "منبها"};
+    /** Extending a running timer is not something it does either. */
+    static final String[] EXTEND = {"زود", "زوّد", "مد", "أضف", "اضف", "ضيف"};
+
     /** The verbs that ask to be told when something happens, and the «لو» that makes it a condition to watch. */
     static final String[] WATCH_ASK = {"نبهني", "نبهنى", "قولي", "قولى", "كلمني", "كلمنى", "بلغني", "بلغنى"};
 
@@ -99,6 +107,11 @@ public final class Cannot {
         if (leads(t, SEND) && has(t, PARCEL)) return true;
         if (leads(t, SEND) && has(t, CREDIT)) return true;
         if (watches(said)) return true;
+        // «شيل منبه الجمعة» was answered with «يعني شيل منبه الجمعة الساعة ٨ الصبح؟» - the app proposed to SET the alarm
+        // it was asked to remove. Doing the opposite of the request is worse than saying it cannot (18 December)
+        if (has(t, REMOVE) && has(t, SET_THINGS)) return true;
+        // «زوّد المؤقت خمس دقايق» cancelled the running timer and set a new five-minute one
+        if (has(t, EXTEND) && has(t, SET_THINGS)) return true;
         return false;
     }
 
@@ -162,6 +175,8 @@ public final class Cannot {
         if (leads(t, SEND) && has(t, PARCEL)) return "مش بعرف أبعت طرد — ده مش من شغل التليفون";
         if (leads(t, SEND) && has(t, CREDIT)) return "مش بعرف أحوّل رصيد — ده مش من شغل التليفون";
         if (watches(said)) return "مش بعرف أراقب حاجة تحصل لوحدها — أقدر أنبهك في ميعاد تحدده";
+        if (has(t, REMOVE) && has(t, SET_THINGS)) return "مش بعرف أشيل منبه أو مؤقت — أقدر أظبط واحد جديد بس";
+        if (has(t, EXTEND) && has(t, SET_THINGS)) return "مش بعرف أزوّد مؤقت شغال — أقدر أبدأ واحد جديد";
         return Understanding.CANNOT;
     }
 }

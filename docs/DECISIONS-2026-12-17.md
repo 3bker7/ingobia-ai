@@ -706,3 +706,23 @@ of 9:39:30. The duration is right in `Clock.duration` (210,000 ms); the path tha
 read it. That is the next row, and it is the reason this one does not claim the time forms are finished.
 
 **Owner's words:** «ممنوع يخمّن وقت أبدًا. لو مش قادر يحسبه صح، يسأل».
+
+## 41. The app does not do the opposite of what it was asked
+
+**Owner's third priority, 18 December:** «شيل منبه الجمعة» was answered with «يعني شيل منبه الجمعة الساعة ٨ الصبح؟» -
+the app proposed to **set** the alarm it had been asked to remove. «زوّد المؤقت خمس دقايق» cancelled the running timer
+and started a new five-minute one. Both do the opposite of the request.
+
+**Decision:** `Cannot` refuses out loud when a remove or stop verb meets something the app sets («شيل»، «امسح»، «الغي»،
+«وقف»، «بطل» + «منبه»، «مؤقت»، «تذكير»): «مش بعرف أشيل منبه أو مؤقت — أقدر أظبط واحد جديد بس». And when an extend verb
+meets the same («زوّد»، «مد»، «ضيف»): «مش بعرف أزوّد مؤقت شغال — أقدر أبدأ واحد جديد». Setting one is untouched: «نبهني
+الساعة ٧ الصبح» is still an alarm.
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged - the held-out set carries no row of this kind.
+`AppWordTest` 41 of 41, one of them asserting that setting an alarm is still an alarm.
+
+**A correction to something I said earlier tonight:** I reported that «بعد تلات دقايق ونص» still answered the current
+moment. That was wrong. Measured again: the difference is exactly 3.5 minutes, and it was fixed in 6.44 with
+`Clock.duration`. The time I read (9:36 pm) was the current moment plus three and a half minutes.
+
+**Owner's words:** «الاتنين بيعملوا عكس اللي اتطلب».
