@@ -28,6 +28,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
+
+# Things only a phone can answer. Written here so they are never quietly counted as green.
+DEVICE_TESTS = [
+    'تذكير متكرر: يترن، التليفون يتقفل ويتفتح، والمايك مقفول — التذكير يرجع على ميعاده',
+]
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -323,6 +328,11 @@ def main():
             print('ok   the size the page shows is in version.json too')
 
         print('PATCH GATE: %s' % ('PASS' if ok else 'FAIL'))
+        # what this gate cannot check: things that need a phone. Listed, never run, and never counted as passed.
+        print('')
+        print('DEVICE TESTS, waiting for a phone (not run here, not passed):')
+        for d in DEVICE_TESTS:
+            print('  waiting-device  ' + d)
         return 0 if ok else 1
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

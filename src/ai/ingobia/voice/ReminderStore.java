@@ -77,6 +77,19 @@ public final class ReminderStore {
      * a notification for a moment that has passed is not a reminder.
      */
     public static void rearm(Context c, long now) {
+        // a reminder set before this version was never written down, so there is nothing to put back - and pretending
+        // otherwise is a promise the app cannot keep. Said once, out loud, and never again (owner's instruction, 18
+        // December: «تذكير قديم مفيش له سجل = مايتوعدش بيه»)
+        try {
+            android.content.SharedPreferences p = c.getSharedPreferences("ingobia", Context.MODE_PRIVATE);
+            if (!p.getBoolean("remindersNotice", false)) {
+                p.edit().putBoolean("remindersNotice", true).commit();
+                if (!file(c).exists()) {
+                    Speak.say(c, "لو كنت ظبطت تذكيرات قبل كده، ظبطها تاني — التذكيرات اللي بتظبطها من دلوقتي هي اللي بتفضل بعد ما التليفون يتقفل");
+                    Trail.add(c, "تنبيه مرة واحدة: تذكيرات قديمة مالهاش سجل");
+                }
+            }
+        } catch (Throwable ignored) { }
         Reminders.decode(read(c));
         java.util.List<Reminders.Item> all = Reminders.list();
         Reminders.clear();

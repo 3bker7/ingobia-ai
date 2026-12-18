@@ -969,3 +969,23 @@ rather than pretending.
 two armed moments: both are found, and the other reminder is untouched.
 
 **Owner's words:** «الإلغاء لازم يلغي كل المواعيد المسلّحة للاسم ده».
+
+## 56. Don't promise a reminder the app has no record of
+
+**Owner, 18 December:** the restore after a restart only works for reminders set after the fix. Anything set before was
+never written down, so there is nothing to bring back - and the page could read as if everything comes back.
+
+**Decision, three parts:**
+1. `ReminderStore.rearm` says it once, out loud, when the list file does not exist at all: a reminder set before this
+   version has to be set again. Then it stays quiet. No reminder is silently lost and no promise is made for it.
+2. The words that may be used are only: «التذكيرات اللي بتظبطها من دلوقتي بتفضل بعد ما التليفون يتقفل». Not "reminders come
+   back".
+3. `tools/patch_gate.py` prints a device test as **waiting-device** - never run here, never counted as green: a repeating
+   reminder rings, the phone restarts with the microphone off, and the reminder comes back on its moment.
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged. The gate prints the device test as waiting.
+
+**What is not measured:** the restart itself. That is exactly what the waiting-device line says, and it stays waiting until
+there is a phone.
+
+**Owner's words:** «لو الاسترجاع مش متأكد منه، قول كده صريح».
