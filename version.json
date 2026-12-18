@@ -1,9 +1,10 @@
 {
- "versionCode": 186,
- "versionName": "6.54",
+ "versionCode": 187,
+ "versionName": "6.55",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "071051c3d0951862c01c7c0ee6851ffa7235f81c2d1cc4ff16eefd55100c70de",
+ "sha256": "65e3e9e5c1209ef7a9429e3413f662c39e299a036b78362e54ea40c50e01f630",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.54.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.53.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.52.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.51.apk",
@@ -133,13 +134,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«أول الشهر» بقى يوم حقيقي: «فكرني أول الشهر الساعة ١٠» بقت أول الشهر الجاي، مش النهاردة.",
+ "notes": "التذكير بقى يرجع: «كل يوم» و«كل شهر» و«كل ساعة» — وبيقولهالك لما يظبطها.",
  "patch": {
-  "fromCode": 185,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/185-186.bin",
-  "sha256": "a210337c0995be8099a4b48f7598f22d85d003160b78eef4d8cef68f281c5faf",
-  "size": 647213,
-  "resultSha256": "071051c3d0951862c01c7c0ee6851ffa7235f81c2d1cc4ff16eefd55100c70de"
+  "fromCode": 186,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/186-187.bin",
+  "sha256": "4733d13243b153d80db179551a45f869c468aefd5620182d7a83847b24f3e965",
+  "size": 653715,
+  "resultSha256": "65e3e9e5c1209ef7a9429e3413f662c39e299a036b78362e54ea40c50e01f630"
  },
- "apkSize": 15066558
+ "apkSize": 15070654
 }
