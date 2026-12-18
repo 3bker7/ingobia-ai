@@ -1,9 +1,10 @@
 {
- "versionCode": 197,
- "versionName": "6.65",
+ "versionCode": 198,
+ "versionName": "6.66",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "a29b96f89c5b7651856f1092227cf364c686b60688cabb36a49bc705743be9c7",
+ "sha256": "34b797d074530d0f8cbb07dea061f5f0dfa1c18a6482c3b955288cf6be2a1e52",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.65.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.64.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.63.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.62.apk",
@@ -144,13 +145,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«افتح الواتساب لا مش ده» بقى يسأل «أنهي واحد بالظبط؟» بدل ما يفتح الغلط.",
+ "notes": "«كلم ال WhatsApp» بقى يقرا الاسم صح، مش «ال».",
  "patch": {
-  "fromCode": 196,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/196-197.bin",
-  "sha256": "15e24701e9b62ae2a57a72b15a7868a4db1c6da213edf6e034355d7c3a6cd40a",
-  "size": 653063,
-  "resultSha256": "a29b96f89c5b7651856f1092227cf364c686b60688cabb36a49bc705743be9c7"
+  "fromCode": 197,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/197-198.bin",
+  "sha256": "9b8e42980506a25307265ad5010e256d97022ebd5e2c997fae4b5a962724bebc",
+  "size": 655248,
+  "resultSha256": "34b797d074530d0f8cbb07dea061f5f0dfa1c18a6482c3b955288cf6be2a1e52"
  },
  "apkSize": 15074750
 }
