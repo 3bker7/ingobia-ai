@@ -1,9 +1,10 @@
 {
- "versionCode": 203,
- "versionName": "6.71",
+ "versionCode": 204,
+ "versionName": "6.72",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "0b61aa9bd7533a213d04756d5a91bcc4b6c9505dbf7a9f90c42b7936ff26b9c8",
+ "sha256": "352c6defd6be2e1f630582a2132f21cb7e77ffc908f358ed7554257e883134b1",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.71.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.70.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.69.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.68.apk",
@@ -150,13 +151,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«كلم الدكتور على الموبايل» بقى الاسم فيه «الدكتور» بس.",
+ "notes": "«اسكت شوية» و«استنى لحظة» و«كفاية كده» بقى ليهم رد بدل سؤال عن الوقت.",
  "patch": {
-  "fromCode": 202,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/202-203.bin",
-  "sha256": "72bb4b86a8cca767bd7bd04910d0eae25d1ed72cf9c7fd04a50dda217160804c",
-  "size": 653696,
-  "resultSha256": "0b61aa9bd7533a213d04756d5a91bcc4b6c9505dbf7a9f90c42b7936ff26b9c8"
+  "fromCode": 203,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/203-204.bin",
+  "sha256": "322c52903bf8841985e14e9d4df21e04548e94ed0c95a8805a99e08906439dec",
+  "size": 658134,
+  "resultSha256": "352c6defd6be2e1f630582a2132f21cb7e77ffc908f358ed7554257e883134b1"
  },
  "apkSize": 15074750
 }
