@@ -14,6 +14,8 @@ public final class RemindReceiver extends BroadcastReceiver {
 
     public static final String CHANNEL = "ingobia_reminders";
     public static final String EXTRA_WHAT = "what";
+    /** «DAY»، «MONTH»، «HOUR» or nothing: a reminder that comes back arms the next one here. */
+    public static final String EXTRA_EVERY = "every";
 
     @Override public void onReceive(Context c, Intent i) {
         String what = i == null ? "" : i.getStringExtra(EXTRA_WHAT);
@@ -36,6 +38,13 @@ public final class RemindReceiver extends BroadcastReceiver {
             nm.notify((int) (System.currentTimeMillis() % 100000), b.build());
             Speak.say(c, what.length() == 0 ? "تذكير" : "تذكير: " + what);
             Trail.add(c, "تذكير اتنبه: " + what);
+            // a reminder that comes back: the next one is armed from this moment, before anything else can fail
+            String every = i == null ? "" : i.getStringExtra(EXTRA_EVERY);
+            if (every != null && every.length() > 0) {
+                long nextAt = Every.next(System.currentTimeMillis(), every);
+                AssistRun.run(c, Assist.REMIND, nextAt, what, every);
+                Trail.add(c, "التذكير الجاي: " + When.readBack(nextAt, "") + " (" + Every.spoken(every) + ")");
+            }
         } catch (Throwable t) {
             Trail.add(c, "التذكير فشل: " + t.getClass().getSimpleName());
         }

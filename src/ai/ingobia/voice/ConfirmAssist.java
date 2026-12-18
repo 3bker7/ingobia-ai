@@ -20,16 +20,23 @@ public final class ConfirmAssist extends Activity {
     public static final String EXTRA_KIND = "kind";
     public static final String EXTRA_AT = "at";
     public static final String EXTRA_WHAT = "what";
+    public static final String EXTRA_EVERY = "every";
 
     public static void show(ContextHolder h, String say, int kind, long at, String what) { }
 
     /** The caller's way in: an Activity is started from the service with these extras. */
     public static Intent intent(android.content.Context c, String say, int kind, long at, String what) {
+        return intent(c, say, kind, at, what, "");
+    }
+
+    /** The same, with the repeat rule the sentence carried: «كل يوم» is not lost on the way to the screen. */
+    public static Intent intent(android.content.Context c, String say, int kind, long at, String what, String every) {
         Intent i = new Intent(c, ConfirmAssist.class);
         i.putExtra(EXTRA_SAY, say);
         i.putExtra(EXTRA_KIND, kind);
         i.putExtra(EXTRA_AT, at);
         i.putExtra(EXTRA_WHAT, what);
+        i.putExtra(EXTRA_EVERY, every);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return i;
     }
@@ -43,6 +50,7 @@ public final class ConfirmAssist extends Activity {
         final int kind = getIntent().getIntExtra(EXTRA_KIND, Assist.NONE);
         final long at = getIntent().getLongExtra(EXTRA_AT, 0);
         final String what = getIntent().getStringExtra(EXTRA_WHAT);
+        final String every = getIntent().getStringExtra(EXTRA_EVERY);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -60,7 +68,7 @@ public final class ConfirmAssist extends Activity {
         yes.setPadding(24, 30, 24, 30);
         yes.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                String said = AssistRun.run(ConfirmAssist.this, kind, at, what);
+                String said = AssistRun.run(ConfirmAssist.this, kind, at, what, every);
                 if (said != null && said.startsWith("مقدرتش")) Notice.failed(said);
                 else Notice.result(said);
                 Speak.say(ConfirmAssist.this, said);

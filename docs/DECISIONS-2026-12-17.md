@@ -874,3 +874,21 @@ wrong**, unchanged. `AppWordTest` 74 of 74.
 repeat itself is the next row, and the app does not have it yet.
 
 **Owner's words:** «منبه متكرر (يومي، شهري، كل ساعة)».
+
+## 51. A reminder that comes back
+
+**Owner's list, 18 December:** «منبه متكرر (يومي، شهري، كل ساعة)». «فكرني كل شهر بالقسط» set one reminder and stopped.
+An app built around instalments that forgets the second month is worse than one that never promised.
+
+**Decision:** `Every` reads the rule from the sentence - «كل يوم»، «يومي»، «كل شهر»، «شهري»، «كل ساعة» - and `Every.next`
+counts in calendar time, not milliseconds: a day is not always 24 hours and a month is not 30 days. The rule travels with
+the reminder through `ConfirmAssist` into `RemindReceiver`, and when it fires the next one is armed before anything else.
+What he hears says it: «هفكرك ... وكل شهر».
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged. `AppWordTest` 81 of 81, seven of them on the rule:
+the three kinds are read, a plain reminder repeats nothing, and the next day and next month are calendar steps.
+
+**What is not measured:** the firing on the phone. The mirror does not run AlarmManager, so the re-arming is proven in the
+code and the test, not on a device. That is the honest limit, and it is the same limit as the rest of the alarm path.
+
+**Owner's words:** «منبه متكرر (يومي، شهري، كل ساعة)».

@@ -19,6 +19,11 @@ public final class AssistRun {
 
     /** @return the sentence to say, always a real one. */
     public static String run(Context c, int kind, long at, String what) {
+        return run(c, kind, at, what, "");
+    }
+
+    /** The same, with the repeat rule the sentence carried («كل يوم»، «كل شهر»، «كل ساعة»). */
+    public static String run(Context c, int kind, long at, String what, String every) {
         if (kind == Assist.ALARM) {
             try {
                 Intent i = new Intent(AlarmClock.ACTION_SET_ALARM);
@@ -53,13 +58,17 @@ public final class AssistRun {
                 if (am == null) return "مفيش خدمة منبه على التليفون";
                 Intent i = new Intent(c, RemindReceiver.class);
                 i.putExtra(RemindReceiver.EXTRA_WHAT, what == null ? "" : what);
+                // a reminder that comes back: the rule travels with it, so the next one is armed when this one fires
+                i.putExtra(RemindReceiver.EXTRA_EVERY, every);
                 int flags = android.os.Build.VERSION.SDK_INT >= 23
                         ? android.app.PendingIntent.FLAG_IMMUTABLE : 0;
                 android.app.PendingIntent pi =
                         android.app.PendingIntent.getBroadcast(c, (int) (at % 100000), i, flags);
                 if (android.os.Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, pi);
                 else am.setExact(android.app.AlarmManager.RTC_WAKEUP, at, pi);
-                return "هفكرك " + When.readBack(at, "") + (what != null && what.length() > 0 ? " بـ«" + what + "»" : "");
+                String everySay = Every.spoken(every);
+                return "هفكرك " + When.readBack(at, "") + (everySay.length() > 0 ? " و" + everySay : "")
+                        + (what != null && what.length() > 0 ? " بـ«" + what + "»" : "");
             } catch (Throwable t) {
                 return "مقدرتش أظبط التذكير — " + t.getClass().getSimpleName();
             }

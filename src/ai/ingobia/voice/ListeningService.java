@@ -1440,7 +1440,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 // the four that create something: one screen with the resolved time, then it completes
                 boolean assistOpened = true;
                 try {
-                    startActivity(ConfirmAssist.intent(this, answer.confirm, answer.kind, answer.at, Clock.text(said)));
+                    startActivity(ConfirmAssist.intent(this, answer.confirm, answer.kind, answer.at, Clock.text(said),
+                            Every.parse(said)));
                 } catch (Throwable t) { assistOpened = false; }
                 String confirmSaid = assistOpened ? answer.confirm : "مش قادر أفتح شاشة التأكيد — قولها تاني";
                 setNote(confirmSaid);
