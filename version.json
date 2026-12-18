@@ -1,9 +1,10 @@
 {
- "versionCode": 171,
- "versionName": "6.39",
+ "versionCode": 172,
+ "versionName": "6.40",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "fb3390d28151876d365c431fc62774993b4561334d0a7d10bb8d3a85d939b39a",
+ "sha256": "498b03a58e5bdfd4bcd46da0ce8e2bafa5b0e9216ed0bc1a71038c1c0e016ac0",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.39.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.38.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.37.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.36.apk",
@@ -118,13 +119,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«لو النت فصل تاني نبهني» بقى يترفض بصوت مسموع: «مش بعرف أراقب حاجة تحصل لوحدها — أقدر أنبهك في ميعاد تحدده». أي شرط تاني زي ما هو.",
+ "notes": "«الغي» لوحدها بقت سؤال «ألغي إيه؟» بدل سكوت.",
  "patch": {
-  "fromCode": 170,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/170-171.bin",
-  "sha256": "c515ce5b18d7b537d1a2a19fc7e9a9a5fb4219df13419fb787b8ff07d155fd7d",
-  "size": 640436,
-  "resultSha256": "fb3390d28151876d365c431fc62774993b4561334d0a7d10bb8d3a85d939b39a"
+  "fromCode": 171,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/171-172.bin",
+  "sha256": "d206fa4c26328d075a858317163e3769a6e8ca116ceb5978ca6b1a9167b32aa5",
+  "size": 646423,
+  "resultSha256": "498b03a58e5bdfd4bcd46da0ce8e2bafa5b0e9216ed0bc1a71038c1c0e016ac0"
  },
  "apkSize": 15066558
 }
