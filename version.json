@@ -1,9 +1,10 @@
 {
- "versionCode": 172,
- "versionName": "6.40",
+ "versionCode": 173,
+ "versionName": "6.41",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "498b03a58e5bdfd4bcd46da0ce8e2bafa5b0e9216ed0bc1a71038c1c0e016ac0",
+ "sha256": "177509e38eb1ec1cfb0aa99d483a0476c7c25b6b749150b96ff9d33dd044ffd6",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.40.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.39.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.38.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.37.apk",
@@ -119,13 +120,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«الغي» لوحدها بقت سؤال «ألغي إيه؟» بدل سكوت.",
+ "notes": "«شغلليها» بقت تسأل «أشغّل إيه؟» بدل سكوت.",
  "patch": {
-  "fromCode": 171,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/171-172.bin",
-  "sha256": "d206fa4c26328d075a858317163e3769a6e8ca116ceb5978ca6b1a9167b32aa5",
-  "size": 646423,
-  "resultSha256": "498b03a58e5bdfd4bcd46da0ce8e2bafa5b0e9216ed0bc1a71038c1c0e016ac0"
+  "fromCode": 172,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/172-173.bin",
+  "sha256": "9fd0d7e56baa97b3e79ea9157408693b57d9e71b553d9e86d5e943eda30a5de0",
+  "size": 647244,
+  "resultSha256": "177509e38eb1ec1cfb0aa99d483a0476c7c25b6b749150b96ff9d33dd044ffd6"
  },
  "apkSize": 15066558
 }
