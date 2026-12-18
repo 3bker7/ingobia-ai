@@ -1264,3 +1264,17 @@ A «في/جوه/داخل» exception was added and the full path came back to **
 988/136/0; `AppWordTest` 164 of 164.
 
 **Owner's words:** «أي جملة فيها فعل قراءة أو إشعار ممنوع تدخل مسار الملاحظات».
+
+## 75. A body that points at an old message, or carries a time, is a decision
+
+**Owner's fourth set, 18 December, R13/R16:** «ابعت لسارة نفس الرسالة اللي بعتها لمحمود» sent those words literally, and «ابعت
+لمحمود بعد نص ساعة إني جاي» sent «بعد نص ساعة» as part of the message.
+
+**Decision:** `Body.asksInstead` returns the question the body has to be asked before anything leaves:
+- a body that points at something old («نفس»، «اللي بعتها»، «زي اللي»، «الرسالة اللي») → «أبعت إيه بالظبط؟»
+- a body that carries a length of time → «أبعت دلوقتي ولا أفكرك؟»
+
+**Measured:** R13 and R16 ask; «ابعت لمحمود إني جاي» and «ابعت لماما إننا جايين» still send. Full path **988 right / 136 asked /
+0 wrong**; `AppWordTest` 168 of 168.
+
+**Owner's words:** «أي جسم فيه إشارة لحاجة قديمة («نفس»، «اللي بعتها») لازم يسأل».

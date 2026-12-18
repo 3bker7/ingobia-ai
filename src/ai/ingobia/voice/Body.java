@@ -19,6 +19,44 @@ public final class Body {
     /** The question, in his words, when there is nothing to send but the name of a thing. */
     public static final String ASK = "أبعت إيه بالظبط؟";
 
+    /** Words that point at something said or sent before, so the body is a reference and not the words. */
+    static final String[][] OLD = {{"نفس"}, {"اللي", "بعت"}, {"اللي", "بعتت"}, {"اللي", "قلت"}, {"اللي", "قلتلك"},
+        {"زي", "اللي"}, {"الرسالة", "اللي"}, {"الرساله", "اللي"}, {"نفسها"}, {"نفسه"}};
+
+    /** «أبعت دلوقتي ولا أفكرك؟» - the body carries a time, and a time in a message is a decision. */
+    public static final String ASK_TIME = "أبعت دلوقتي ولا أفكرك؟";
+
+    /**
+     * The question this body has to be asked before anything leaves, or "" when it can be sent as it is.
+     *
+     * <p>Owner's fourth set, 18 December: R16 «ابعت لسارة نفس الرسالة اللي بعتها لمحمود» sent the words «نفس الرسالة اللي بعتها
+     * لسارة» - a reference to an old message is not a message. R13 «ابعت لمحمود بعد نص ساعة إني جاي» sent «بعد نص ساعة» as
+     * words; a time inside a message he is about to send is a decision between sending now and reminding him.
+     */
+    public static String asksInstead(String body) {
+        if (body == null || body.trim().length() == 0) return "";
+        if (thingOnly(body)) return ASK;
+        if (refersToOld(body)) return ASK;
+        if (TimeInName.has(body)) return ASK_TIME;
+        return "";
+    }
+
+    /** True when the body points at something said or sent before instead of saying it. */
+    public static boolean refersToOld(String body) {
+        String[] t = IngobiaModel.norm(body).split(" ");
+        for (int m = 0; m < OLD.length; m++) {
+            String[] want = OLD[m];
+            for (int i = 0; i + want.length <= t.length; i++) {
+                boolean all = true;
+                for (int k = 0; k < want.length; k++) {
+                    if (!t[i + k].equals(NameSlot.norm(Normalize.of(want[k])))) { all = false; break; }
+                }
+                if (all) return true;
+            }
+        }
+        return false;
+    }
+
     /** True when the body is only the name of a thing, and nothing else: «صورة»، «اللوكيشن»، «ملف». */
     public static boolean thingOnly(String body) {
         if (body == null) return false;

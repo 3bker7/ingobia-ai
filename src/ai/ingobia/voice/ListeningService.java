@@ -2308,10 +2308,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // a body that is only the name of a thing is not a message: «ابعت صورة لمحمود» sent the word «صورة» to a real
         // person, and a message that has left cannot be taken back (owner's blind set, 18 December)
-        if (c != null && c.type == Command.WA_MESSAGE && Body.thingOnly(c.text)) {
-            setNote(Body.ASK);
-            Notice.result(Body.ASK);
-            Speak.say(this, Body.ASK);
+        String bodyAsk = c != null && c.type == Command.WA_MESSAGE ? Body.asksInstead(c.text) : "";
+        if (bodyAsk.length() > 0) {
+            setNote(bodyAsk);
+            Notice.result(bodyAsk);
+            Speak.say(this, bodyAsk);
             Trail.add(this, "هبعت إيه؟ الجسم اسم حاجة بس: " + c.text);
             SafeLog.add("SEND_BODY", "THING_ONLY");
             busy = false;

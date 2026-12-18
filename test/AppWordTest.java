@@ -339,6 +339,16 @@ public final class AppWordTest {
                 !"CANNOT".equals(ShippedPath.act("افتح الاشعارات في الانستجرام", true, true, nt)));
         ok("a note is still a note", "NOTE".equals(ShippedPath.act("سجل ملاحظة الكهربا", true, true, nt))
                 || "ASK".equals(ShippedPath.act("سجل ملاحظة الكهربا", true, true, nt)));
+        // a body that points at an old message, or carries a time, is a decision before it leaves
+        String[] b2 = new String[1];
+        ok("«ابعت لسارة نفس الرسالة اللي بعتها لمحمود» asks",
+                "ASK".equals(ShippedPath.act("ابعت لسارة نفس الرسالة اللي بعتها لمحمود", true, true, b2)));
+        ok("«ابعت لمحمود بعد نص ساعة إني جاي» asks now-or-remind",
+                "ASK".equals(ShippedPath.act("ابعت لمحمود بعد نص ساعة إني جاي", true, true, b2)));
+        ok("«ابعت لمحمود إني جاي» still sends",
+                "SEND".equals(ShippedPath.act("ابعت لمحمود إني جاي", true, true, b2)));
+        ok("«ابعت لماما إننا جايين» still sends",
+                "SEND".equals(ShippedPath.act("ابعت لماما إننا جايين", true, true, b2)));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",
