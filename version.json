@@ -1,9 +1,10 @@
 {
- "versionCode": 194,
- "versionName": "6.62",
+ "versionCode": 195,
+ "versionName": "6.63",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "1b11cdbd4753970a4bb53a721adb7993b4cd681ce7738374940f515150af6c2b",
+ "sha256": "84377711a7eabd199dc8325dbe97f9a05a1175c487c27b4e16e413ec13484fc9",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.62.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.61.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.60.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.59.apk",
@@ -141,13 +142,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«ابعت صورة لمحمود» بقى يسأل «أبعت إيه بالظبط؟» بدل ما يبعت كلمة «صورة».",
+ "notes": "«كلم مها بعد نص ساعة» بقى يسأل «أكلم مها دلوقتي؟» بدل ما يتصل على طول.",
  "patch": {
-  "fromCode": 193,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/193-194.bin",
-  "sha256": "261974df2d6c7ddd05035c380ff25e4b1e4caaa9f169c0ebfb5b68c274ccf06e",
-  "size": 654734,
-  "resultSha256": "1b11cdbd4753970a4bb53a721adb7993b4cd681ce7738374940f515150af6c2b"
+  "fromCode": 194,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/194-195.bin",
+  "sha256": "784ecdf63d65ed7a070c249243322369051f2e52547489d0f79a252294278ece",
+  "size": 657432,
+  "resultSha256": "84377711a7eabd199dc8325dbe97f9a05a1175c487c27b4e16e413ec13484fc9"
  },
- "apkSize": 15070654
+ "apkSize": 15074750
 }
