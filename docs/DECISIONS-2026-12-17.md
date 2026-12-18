@@ -1209,3 +1209,25 @@ is untouched. Full path **988 right / 136 asked / 0 wrong**; `AppWordTest` 156 o
 rule is now one rule, and the device behaviour stays unproven. That is the honest state of this row.
 
 **Owner's words:** «حتى لو المِرور مابيوريها، القاعدة لازم تكون واحدة في الاتنين — الكود اللي على الجهاز هو اللي بيتكلم».
+
+## 72. The order list is the app's own tables
+
+**Owner's decision, 18 December:** the list of words a correction may not touch must be generated from the tables the app
+actually answers to, not written by hand. My hand list protected what I remembered; «اطلب» و«اضرب» و«افتتح» were not in it,
+and the corrector turned «اطلب تاكسي» into «الحب تاكدي».
+
+**Decision:** `CommandWords.all()` gathers `WORDS` + `IntentRoute` (VERB_WORDS, CALL_VERBS, SEND_VERBS, FRAME_VERBS) +
+`Wish.VERBS` + `AskWhen.VERBS` + the `Cannot` verb tables (ORDER, BOOK, BUY, PAY, TAKE, SEND, RUN, REMOVE, EXTEND, STOP).
+«علي»/«على» are excluded by name: a person's name is not an order, wherever the table came from.
+
+**Measured, and this is the number that matters:** rows where a known app verb is replaced by another word - **0 of 1171**,
+**0 of 632**, **0 of 1789**. Before this change, 134 / 53 / 155 rows had their first word changed by the corrector.
+
+**The explicit measurement the owner asked for - the path with the corrector on and off, same corpus:** **12 of 1171 rows**
+(1.0%) end in a different decision with the corrector than without it. Nine of them are repairs («سججلها» → «سجلها»، «حط موعد بعد
+يوين» → «بعد يومين»، «طفي الفلطاش» → «الفلاش»), and three end somewhere else.
+
+**Full path:** 988 right / 136 asked / 0 wrong; `AppWordTest` 160 of 160.
+
+**The rule from here, in the owner's words:** «أي حاجة بتحصل قبل الفهم — تصحيح، تطبيع، تقطيع — لازم تتقاس لوحدها كمان، مش بس من
+خلال النتيجة النهائية».

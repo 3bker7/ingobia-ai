@@ -324,6 +324,12 @@ public final class AppWordTest {
                 "سارة".equals(ai.ingobia.voice.CommandParser.parse("ابعت لسارة بكرة إننا جايين").target));
         ok("a name with no time is untouched",
                 "محمود".equals(ai.ingobia.voice.CommandParser.parse("ابعت لمحمود إني جاي").target));
+        // the order list is the app's own tables, not mine: «اطلب» و«اضرب» و«افتتح» were missing from the hand list
+        ok("«اطلب» is an order word now", ai.ingobia.voice.CommandWords.is("اطلب"));
+        ok("«اضرب» is", ai.ingobia.voice.CommandWords.is("اضرب"));
+        ok("«افتح» is", ai.ingobia.voice.CommandWords.is("افتح"));
+        ok("a correction may not turn «اطلب» into «الحب»",
+                !ai.ingobia.voice.Better.keepsOrders("اطلب تاكسي", "الحب تاكدي"));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",
