@@ -1,9 +1,10 @@
 {
- "versionCode": 201,
- "versionName": "6.69",
+ "versionCode": 202,
+ "versionName": "6.70",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "dd1f432b1b62cabc8c0b675ca3250d41f3ff8433d903a0415b3f0789fa2f4f8d",
+ "sha256": "97a10d6dbbca19c0797342caf4e2a8deecfb574a282e61dd9094cb8de0d539b7",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.69.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.68.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.67.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.66.apk",
@@ -148,13 +149,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«استنى» و«اسكت» و«بتعرف تعمل إيه» بقى ليهم رد، مش «مش فاهم».",
+ "notes": "«حط منبه السبت الصبح» بقى يظبط المنبه على طول — اليوم اللي قلته بيحدد الساعة، ومش بيسأل عن وقت موجود في الجملة.",
  "patch": {
-  "fromCode": 200,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/200-201.bin",
-  "sha256": "0c2406d0f875ffeadcb7eff724764393b8d5797950b1076777667ad4c01d185c",
-  "size": 652941,
-  "resultSha256": "dd1f432b1b62cabc8c0b675ca3250d41f3ff8433d903a0415b3f0789fa2f4f8d"
+  "fromCode": 201,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/201-202.bin",
+  "sha256": "5f4732006a21127b029d8afa28eecdc15b0d996ce594768bd8ad57b82c3409ce",
+  "size": 635954,
+  "resultSha256": "97a10d6dbbca19c0797342caf4e2a8deecfb574a282e61dd9094cb8de0d539b7"
  },
  "apkSize": 15074750
 }
