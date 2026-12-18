@@ -482,3 +482,21 @@ must ask, in his words, and the 8 rows that still do nothing in the blind fifty 
 **No app code changed here**, so nothing was built or published.
 
 **Owner's words:** «السكوت أسوأ إجابة» - and a measure that calls silence a wrong action is not measuring the silence.
+
+## 30. A «و» that is the first letter of the app's name is not a joiner
+
+**What was found:** 36 rows on the full path are sentences the app answers with nothing. The biggest cluster is
+«عايز أبعت واتس لـ<اسم>» - ten rows - and it is not a missing feature: `Split.secondClause` reads a «و» after a space as
+the join between two requests, so «ابعت واتس لنور» looked like two requests and was refused whole, in silence.
+
+**Decision:** the word that «و» starts is looked up in the app names. If it is a name («واتس»، «واتساب»), the «و» is the
+name's first letter and the sentence is one request. A real second clause is untouched: «ابعت رسالة وقول له كمان» is
+still two.
+
+**Measured:** full path **980 right / 143 asked / 0 wrong**, against 978 / 145 / 0. Two rows moved out of the silence
+column into the action they asked for. `AppWordTest` 18 of 18, one line on the fix and one on what it must not touch.
+
+**Still silent:** the rest of the 36 - the bare app names the table does not carry, «شغلليها»، «وريني الجروبات في X»،
+and a few mangled reminders. Each is its own row.
+
+**Owner's words:** «مش معقول «و» واحدة تخلي الجملة طلبين وتخليه مايعملش حاجة».

@@ -53,6 +53,9 @@ public final class AppWordTest {
                 story != null && story.type == ai.ingobia.voice.Command.OPEN_APP);
         ai.ingobia.voice.Command post = ai.ingobia.voice.CommandParser.parse("انشر ستوري على الواتساب");
         ok("«انشر ستوري» is still a status", post != null && post.type == ai.ingobia.voice.Command.WA_STATUS);
+        // a «و» that is the first letter of the app's name is not a joiner between two requests
+        ok("«ابعت واتس لنور» is one request", !ai.ingobia.voice.Split.secondClause("ابعت واتس لنور"));
+        ok("«ابعت رسالة وقول له كمان» is still two", ai.ingobia.voice.Split.secondClause("ابعت رسالة وقول له كام"));
         ok("«أشوف» and a subject is still a search",
                 s2 != null && s2.type == ai.ingobia.voice.Command.SEARCH_IN);
         System.out.println("AppWordTest: " + pass + " passed, " + fail + " failed");

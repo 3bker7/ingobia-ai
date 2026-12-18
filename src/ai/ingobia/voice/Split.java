@@ -149,6 +149,12 @@ public final class Split {
                 // calculator's own table decides what a spoken number is, so the two cannot disagree
                 String glued = s.substring(i + 1).split("\\s+")[0];
                 if (Calc.isSpoken(glued)) continue;
+                // a word that starts with «و» because that is how the app's name is said is not a joiner:
+                // «ابعت واتس لنور» was refused whole as two requests, and the app said nothing (17 December)
+                // the «و» itself is the first letter of that name, so the word to look up starts at i, not at i + 1
+                String withWaw = s.substring(i).split("\\s+")[0];
+                if (KnownApps.loaded() && (KnownApps.names(withWaw) || KnownApps.exact(withWaw)
+                        || KnownApps.close(withWaw).length() > 0)) continue;
             }
             String rest = s.substring(i + 1).trim();
             if (rest.length() == 0) continue;
