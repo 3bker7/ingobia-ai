@@ -1,9 +1,10 @@
 {
- "versionCode": 210,
- "versionName": "6.78",
+ "versionCode": 211,
+ "versionName": "6.79",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "f1d9f2cb8639505671b5f6985594fdd1a6d66747779bc21ac2fee3256df174a8",
+ "sha256": "8255cfc22f0d3ac29d7b49d32bb18928549bb98ab0aefefca116ee9b06673f17",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.78.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.77.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.76.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.75.apk",
@@ -157,13 +158,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«اقرا آخر إشعار» بقى يترفض بصوت مسموع بدل ما يتحول لملاحظة في دفترك.",
+ "notes": "«ابعت نفس الرسالة اللي بعتها» و«ابعت بعد نص ساعة» بقوا يسألوا قبل ما يبعتوا.",
  "patch": {
-  "fromCode": 209,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/209-210.bin",
-  "sha256": "31ff93acb3fd89598f09b8ab7340d2ea8f282016fa2c746bb23d28ef380e61a6",
-  "size": 656536,
-  "resultSha256": "f1d9f2cb8639505671b5f6985594fdd1a6d66747779bc21ac2fee3256df174a8"
+  "fromCode": 210,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/210-211.bin",
+  "sha256": "bb4cb284070b269125b337457b2c5c234fdec708d0911e565e277d233d307fc8",
+  "size": 657361,
+  "resultSha256": "8255cfc22f0d3ac29d7b49d32bb18928549bb98ab0aefefca116ee9b06673f17"
  },
  "apkSize": 15074750
 }
