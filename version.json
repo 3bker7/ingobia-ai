@@ -1,9 +1,10 @@
 {
- "versionCode": 169,
- "versionName": "6.37",
+ "versionCode": 170,
+ "versionName": "6.38",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "d34f704d9d6f1e33c53ff8d710c850037794b6815348c882de5e5dcb7e206ea1",
+ "sha256": "6c83e998942db9463a0f72107722f51d2214e7e93296b19f9bda5cad49c63b88",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.37.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.36.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.35.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.34.apk",
@@ -116,13 +117,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "طلب الفلوس بقى يترفض بصوت مسموع: «عايز أدفعها» كان بيعدي كأنه كلام ومحدش بيرد.",
+ "notes": "«خلي الواتساب مفتوح» بقى يفتح واتساب زي «سيب اليوتيوب شغال» — «مفتوح» و«شغال» نفس الطلب.",
  "patch": {
-  "fromCode": 168,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/168-169.bin",
-  "sha256": "d585199e8ba729fad611bfd5686732e8ed9ecd3b3e56e7fd51fe4436ca60440e",
-  "size": 638735,
-  "resultSha256": "d34f704d9d6f1e33c53ff8d710c850037794b6815348c882de5e5dcb7e206ea1"
+  "fromCode": 169,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/169-170.bin",
+  "sha256": "4be12aca5e4df84cc8a92be772458df5faa6f14a7ecb3962398fb011bc2eddec",
+  "size": 646056,
+  "resultSha256": "6c83e998942db9463a0f72107722f51d2214e7e93296b19f9bda5cad49c63b88"
  },
  "apkSize": 15066558
 }
