@@ -60,6 +60,11 @@ public final class AppWordTest {
         ok("«عايز أدفعها» is a money request",
                 ai.ingobia.voice.MoneyGuard.is("مش عارف أعمل إيه في الفاتورة دي، عايز أدفعها"));
         ok("«أشتريه» too", ai.ingobia.voice.MoneyGuard.is("عايز أشتريه"));
+        // «خلي الواتساب مفتوح» is one request: keep that app open
+        ai.ingobia.voice.Command keep = ai.ingobia.voice.Entry.command("خلي الواتساب مفتوح وأنا هبص عليه بعدين", null);
+        ok("«خلي الواتساب مفتوح» opens it", keep != null && keep.type == ai.ingobia.voice.Command.OPEN_APP);
+        ok("«سيب اليوتيوب شغال» opens it",
+                ai.ingobia.voice.Entry.command("سيب اليوتيوب شغال", null) != null);
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

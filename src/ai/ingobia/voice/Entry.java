@@ -71,6 +71,16 @@ public final class Entry {
             c.target = IntentRoute.stripTrailing(s);
             return c;
         }
+        // «خلي الواتساب مفتوح» and «سيب اليوتيوب شغال» are one request: keep that app open. «مفتوح» carries no verb
+        // of its own, so the sentence reached the model and ended in silence (17 December, blind row A04)
+        String kept = keepOpen(s);
+        if (kept.length() > 0) {
+            Command c = new Command();
+            c.raw = s;
+            c.type = Command.OPEN_APP;
+            c.target = kept;
+            return c;
+        }
         String view = IntentRoute.afterView(s);
         if (view.length() == 0 || !KnownApps.loaded()) return null;
         Command c = new Command();
@@ -122,6 +132,39 @@ public final class Entry {
         c.type = Command.SEARCH_IN;
         c.target = view;
         return c;
+    }
+
+    /** The app a sentence asks to keep open («خلي الواتساب مفتوح»), or "" when it asks for something else. */
+    static String keepOpen(String s) {
+        if (!KnownApps.loaded()) return "";
+        String n = NameSlot.norm(Normalize.of(s)).trim();
+        String[] tok = n.split("\\s+");
+        if (tok.length < 2) return "";
+        if (!(tok[0].equals("خلي") || tok[0].equals("سيب") || tok[0].equals("اترك")
+                || tok[0].equals("خليها") || tok[0].equals("سيبها"))) return "";
+        boolean state = false;
+        int stateAt = tok.length;
+        for (int i = 1; i < tok.length; i++) {
+            String w = tok[i];
+            if (w.equals("مفتوح") || w.equals("مفتوحه") || w.equals("فاتح") || w.equals("شغال") || w.equals("شغاله")) {
+                state = true;
+                stateAt = i;
+                break;
+            }
+        }
+        if (!state) return "";
+        // the app is named between the verb and the state word, and only there: «خلي أخويا يفتح الواتساب» is not this
+        StringBuilder name = new StringBuilder();
+        for (int i = 1; i < stateAt; i++) {
+            if (name.length() > 0) name.append(' ');
+            name.append(tok[i]);
+        }
+        String candidate = name.toString().trim();
+        if (candidate.length() == 0) return "";
+        if (KnownApps.names(candidate)) return candidate;
+        String near = KnownApps.closeWhole(candidate);
+        if (near.length() > 0) return near;
+        return KnownApps.close(candidate);
     }
 
     static boolean hasDigit(String s) {

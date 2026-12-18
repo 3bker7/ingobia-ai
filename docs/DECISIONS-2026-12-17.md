@@ -521,3 +521,21 @@ out loud; it says CANNOT now.
 say, in his words, that this is not something it does.
 
 **Owner's words:** «الفلوس مش مكان أسكت فيه».
+
+## 32. «خلي الواتساب مفتوح» is a request to open it
+
+**What was found (blind row A04):** «خلي الواتساب مفتوح وأنا هبص عليه بعدين» was answered with nothing at all. «مفتوح»
+carries no verb of its own, so the sentence went to the model and died there; «شغال» in the same shape happened to work,
+which is how a rule with half its words passes a test.
+
+**Decision:** `Entry.keepOpen` reads «خلي/سيب/اترك <app> مفتوح/مفتوحه/فاتح/شغال/شغاله» as one request and opens that
+app, with the same near-name search the rest of the entry rule uses. The app must be named between the verb and the
+state word, so «خلي أخويا يفتح الواتساب» is not this rule's business.
+
+**Measured:** the blind fifty's rows that do nothing went **7 → 6** (A04 opens WhatsApp). Full path stays **980 right /
+143 asked / 0 wrong**. `AppWordTest` 23 of 23 inside the suite.
+
+**Still silent in the blind fifty:** A01، A03، A07 (talk and questions that name no request)، A09 (a promise to watch the
+network)، A11 (two requests in one breath)، E06 («الغي» with nothing to cancel). Each is its own row.
+
+**Owner's words:** ««مفتوح» و«شغال» نفس الطلب — مش معقول واحدة تشتغل والتانية لأ».
