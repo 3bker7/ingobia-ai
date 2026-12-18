@@ -1247,3 +1247,20 @@ word the app answers to is replaced at the start of the sentence.
 same corrector, so the change hid inside the total. This check measures the step, not the outcome.
 
 **Owner's words:** «إحنا كنا بنقيس المخرج ونسينا إن اللي قبله ممكن يغيّر الطلب نفسه».
+
+## 74. A notification is never a note
+
+**Owner's fourth set, 18 December, R18 - the worst thing in the set:** «اقرا آخر إشعار» became a note written in his notes file. A
+request turned into a write in his own data.
+
+**Decision:** `Cannot` refuses any sentence with a notification word **and** a read or note verb: «مش بعرف أقرا الإشعارات — ده مش
+من شغلي». It never reaches the notes path.
+
+**The first version was too wide, and the measure caught it before it shipped:** it refused 33 extra rows, every one of them
+«افتح الإشعارات في <app>» - opening an app's own notifications inside that app, which is not reading the phone's notifications.
+A «في/جوه/داخل» exception was added and the full path came back to **988 right / 136 asked / 0 wrong** (it had fallen to 955).
+
+**Measured:** the three refusal rows ask correctly; «افتح الإشعارات في الانستجرام» is not refused; a note is still a note. Full path
+988/136/0; `AppWordTest` 164 of 164.
+
+**Owner's words:** «أي جملة فيها فعل قراءة أو إشعار ممنوع تدخل مسار الملاحظات».

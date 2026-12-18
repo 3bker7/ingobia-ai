@@ -330,6 +330,15 @@ public final class AppWordTest {
         ok("«افتح» is", ai.ingobia.voice.CommandWords.is("افتح"));
         ok("a correction may not turn «اطلب» into «الحب»",
                 !ai.ingobia.voice.Better.keepsOrders("اطلب تاكسي", "الحب تاكدي"));
+        // a notification is never a note, and never something the app reads
+        String[] nt = new String[1];
+        ok("«اقرا آخر إشعار» is refused, not written as a note",
+                "CANNOT".equals(ShippedPath.act("اقرا آخر إشعار", true, true, nt)));
+        ok("«وريني الإشعارات» is refused", "CANNOT".equals(ShippedPath.act("وريني الإشعارات", true, true, nt)));
+        ok("«افتح الإشعارات في الانستجرام» is opening an app, not refused",
+                !"CANNOT".equals(ShippedPath.act("افتح الاشعارات في الانستجرام", true, true, nt)));
+        ok("a note is still a note", "NOTE".equals(ShippedPath.act("سجل ملاحظة الكهربا", true, true, nt))
+                || "ASK".equals(ShippedPath.act("سجل ملاحظة الكهربا", true, true, nt)));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

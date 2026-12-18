@@ -68,6 +68,17 @@ public final class Cannot {
 
     /** Sending mail: this app has no mail of its own, and pretending is worse than saying so. */
     static final String[] MAIL = {"ايميل", "إيميل", "email", "ميل", "mail"};
+    /** «في» with an app after it is a place inside another app, not a request to read the phone's notifications. */
+    static final String[] IN_APP = {"في", "فى", "جوه", "داخل"};
+
+    /** The verbs that write a note: a notification must never come through them. */
+    static final String[] NOTE_VERBS = {"سجل", "سجلها", "اكتب", "اكتبلي", "دون", "دوّن", "احفظ", "احفظها"};
+
+    /** Reading something that belongs to another app: notifications, messages on the screen. */
+    static final String[] READ = {"اقرا", "اقرأ", "اقرالي", "اقرألي", "اقرالى", "وريني", "شوف", "اعرض", "افتحلي"};
+    static final String[] NOTIF = {"اشعار", "إشعار", "اشعارات", "إشعارات", "الاشعارات", "الإشعارات",
+        "notification", "notifications", "نوتيفيكيشن"};
+
     /** Where he is: the app sends words, never a place. */
     static final String[] PLACE = {"لوكيشن", "اللوكيشن", "location", "موقع", "الموقع", "موقعي", "مكاني",
         "المكان", "مكان", "لوکیشن"};
@@ -125,6 +136,9 @@ public final class Cannot {
         // «ابعت اللوكيشن» sent a message whose text was «اللوكيشن بتاعي»: the app sends words, never a place, and a
         // message that does not mean what he asked must not leave the phone (owner's rule, 18 December)
         if (sendsAPlace(t)) return true;
+        // reading another app's notifications is not something the app does, and it must never become a note: «اقرا آخر
+        // إشعار» was written into his notes file (owner's fourth set, 18 December)
+        if (has(t, NOTIF) && (has(t, READ) || has(t, NOTE_VERBS)) && !has(t, IN_APP)) return true;
         return false;
     }
 
@@ -219,6 +233,9 @@ public final class Cannot {
         if (has(t, REMOVE) && has(t, SET_THINGS)) return "مش بعرف أشيل منبه أو مؤقت — أقدر أظبط واحد جديد بس";
         if (has(t, EXTEND) && has(t, SET_THINGS)) return "مش بعرف أزوّد مؤقت شغال — أقدر أبدأ واحد جديد";
         if (sendsAPlace(t)) return "مش بعرف أبعت لوكيشن — التطبيق بيبعت كلام بس، مش مكان";
+        if (has(t, NOTIF) && (has(t, READ) || has(t, NOTE_VERBS)) && !has(t, IN_APP)) {
+            return "مش بعرف أقرا الإشعارات — ده مش من شغلي";
+        }
         return Understanding.CANNOT;
     }
 }
