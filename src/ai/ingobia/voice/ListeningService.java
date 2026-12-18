@@ -2235,6 +2235,17 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     private void run(final Command c) {
         busy = true;
+        // a body that is only the name of a thing is not a message: «ابعت صورة لمحمود» sent the word «صورة» to a real
+        // person, and a message that has left cannot be taken back (owner's blind set, 18 December)
+        if (c != null && c.type == Command.WA_MESSAGE && Body.thingOnly(c.text)) {
+            setNote(Body.ASK);
+            Notice.result(Body.ASK);
+            Speak.say(this, Body.ASK);
+            Trail.add(this, "هبعت إيه؟ الجسم اسم حاجة بس: " + c.text);
+            SafeLog.add("SEND_BODY", "THING_ONLY");
+            busy = false;
+            return;
+        }
         // the command is STARTING, not succeeding: the counter's success side waits for the result to be proven -
         // a confirmation cancelled, a permission refused or an app that did not open all count as «started and did
         // not finish» (16 December, and the same rule the routine engine already uses: a call is not a proof)

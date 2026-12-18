@@ -1003,3 +1003,17 @@ and `When` does not ask about «الفجر» when the sentence carries a length,
 «خمسة» still answers five. Full path **981 right / 143 asked / 0 wrong**, unchanged. `AppWordTest` 103 of 103.
 
 **Owner's words:** «لو «بعد ساعة» اتلزقت في «نبهني الفجر الساعة …» والجملة فيها «الفجر» تاني، السؤال هيتكرر».
+
+## 58. A body that is only the name of a thing asks
+
+**Owner's blind set, 18 December, priority 1:** «ابعت صورة لمحمود» sent a message whose text was «صورة» - an external act
+with content he did not ask for, to a real person, and a message that has left cannot be taken back.
+
+**Decision:** `Body.thingOnly` recognises a body that is nothing but the name of a thing (صورة، مكان، لوكيشن، ملف، فيديو،
+لينك، سكرين، ستوري، فويس), and the path asks before anything leaves: «أبعت إيه بالظبط؟». A body with anything else in it
+passes untouched: «هوصل بعد ساعة» is a message, and so is «صورة جميلة».
+
+**Measured:** «صورة»، «اللوكيشن»، «ملف» alone ask; «هوصل بعد ساعة» and «صورة جميلة» send. Full path **981 right / 143
+asked / 0 wrong**, unchanged. `AppWordTest` 110 of 110.
+
+**Owner's words:** «لو اللي بيتبعت اسم حاجة بس (صورة، مكان، ملف) ومفيش كلام، يسأل «أبعت إيه بالظبط؟»».

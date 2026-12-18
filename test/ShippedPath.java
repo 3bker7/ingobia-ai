@@ -206,7 +206,11 @@ public final class ShippedPath {
             return openable(c.target) ? "OPEN" : "NOTHING";
         }
         if (c.type == Command.WA_STATUS) return "STATUS";
-        if (c.type == Command.WA_MESSAGE) return "SEND";
+        if (c.type == Command.WA_MESSAGE) {
+            // a body that is only the name of a thing asks what to send: «ابعت صورة لمحمود» sent the word «صورة»
+            if (Body.thingOnly(c.text)) return "ASK";
+            return "SEND";
+        }
         if (c.type == Command.SEARCH_IN) return "SEARCH";
         return "";
     }

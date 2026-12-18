@@ -225,6 +225,15 @@ public final class AppWordTest {
         ok("«نبهني الفجر» alone still asks", !ai.ingobia.voice.When.resolve("نبهني الفجر", q).ok());
         ok("«خمسة» still answers with five",
                 ai.ingobia.voice.When.resolve(ai.ingobia.voice.AskTime.merge("نبهني الفجر", "خمسة"), q).ok());
+        // a body that is only the name of a thing asks what to send
+        ok("«صورة» alone is not a message", ai.ingobia.voice.Body.thingOnly("صورة"));
+        ok("«اللوكيشن» alone is not a message", ai.ingobia.voice.Body.thingOnly("اللوكيشن"));
+        ok("«ملف» alone is not a message", ai.ingobia.voice.Body.thingOnly("ملف"));
+        ok("«هوصل بعد ساعة» is a message", !ai.ingobia.voice.Body.thingOnly("هوصل بعد ساعة"));
+        ok("«صورة جميلة» is a message", !ai.ingobia.voice.Body.thingOnly("صورة جميلة"));
+        String[] sb = new String[1];
+        ok("on the path it asks", "ASK".equals(ShippedPath.act("ابعت صورة لمحمود", true, true, sb)));
+        ok("a real message still sends", "SEND".equals(ShippedPath.act("ابعت لمحمود إني وصلت", true, true, sb)));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",
