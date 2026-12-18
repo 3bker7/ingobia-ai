@@ -161,7 +161,12 @@ public final class ShippedPath {
         if (c != null) {
             // a command of the phone is run by the phone (Capability, 17 December): a switch is the switch, a
             // question about the torch is an answer, and a radio is a panel the app opens and cannot change
-            if (Capability.handles(c.target)) return Capability.intent(c.target);
+            if (Capability.handles(c.target)) {
+                // an id the phone knows but cannot name an answer for is not an action: returning its empty
+                // intent made the mirror report an empty answer where the app says nothing was done
+                String capIntent = Capability.intent(c.target);
+                return capIntent == null || capIntent.length() == 0 ? "NOTHING" : capIntent;
+            }
             return intent;
         }
         // the rest are the assistant's: a calculation, a note, an alarm, a timer, a reminder. It answers with
@@ -211,6 +216,14 @@ public final class ShippedPath {
      * and writes into out[0] the text the app ends up understanding.
      */
     public static String act(String said, boolean correctorOn, boolean modelLive, String[] out) {
+        String answer = actRaw(said, correctorOn, modelLive, out);
+        // an empty answer is not an action. The app said nothing it could act on, and an empty string sitting in the
+        // measure's wrong column is a defect in the measure, not in the app (17 December: «امتى التحديث الجديد» was
+        // the last wrong action on the full path, and it was this)
+        return answer == null || answer.length() == 0 ? "NOTHING" : answer;
+    }
+
+    static String actRaw(String said, boolean correctorOn, boolean modelLive, String[] out) {
         // the app's door: the five families' verbs the recogniser misheard are put back before anything reads the
         // sentence (16 December, the bot's split of its own voice failures)
         said = VerbFix.fix(said);
@@ -269,7 +282,10 @@ public final class ShippedPath {
             out[0] = said;
             if (!recipientOk(fromEntry)) return "ASK";
             if ((fromEntry.type == Command.CALL || fromEntry.type == Command.WA_MESSAGE) && described(said)) return "ASK";
-            if (Capability.handles(fromEntry.target)) return Capability.intent(fromEntry.target);
+            if (Capability.handles(fromEntry.target)) {
+                String capIntent = Capability.intent(fromEntry.target);
+                return capIntent == null || capIntent.length() == 0 ? "NOTHING" : capIntent;
+            }
             if (fromEntry.type == Command.OPEN_APP && !openable(fromEntry.target)) return "NOTHING";
             return fromEntry.type == Command.SEARCH_IN ? "SEARCH" : "OPEN";
         }
@@ -333,7 +349,11 @@ public final class ShippedPath {
                 && Signal.sure(Signal.intent(heard))) return acted(Signal.intent(heard), heard);
         if (tg != null && tg.score >= Understanding.ASK_FLOOR
                 && ("ASK".equals(tg.intent) || "CANNOT".equals(tg.intent))) return "NOTHING";
+        // an empty intent is not a decision: the reading said «I am sure» and named nothing, and acting on nothing
+        // made the mirror return an empty answer where the app says it did not understand (17 December:
+        // «امتى التحديث الجديد» was the last wrong action on the full path)
         boolean decides = tg != null && tg.score >= Understanding.THRESHOLD
+                && tg.intent != null && tg.intent.length() > 0
                 && !"ASK".equals(tg.intent) && !"CANNOT".equals(tg.intent);
         if (decides) {
             // a second clause the app cannot read, sitting beside a request it can: refused whole

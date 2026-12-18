@@ -463,3 +463,22 @@ a status.
 **One wrong action left:** «امتى التحديث الجديد» - a question about an update, read as a command. That is the next row.
 
 **Owner's words:** «لو بيقول فين الحاجة، يفتحلها، مش يعمل هو حاجة تانية».
+
+## 29. An empty answer is not an action
+
+**What was found:** the full path's last wrong action, «امتى التحديث الجديد» (a question about an update, intent OTHER),
+was not the app doing something wrong. `act` returned an empty string and the measure counted it in the wrong column.
+`act` now turns an empty answer into NOTHING, and the two places that hand a phone capability's answer straight back do
+the same when that capability names no answer.
+
+**Measured:** full path **978 right / 145 asked / 0 wrong** - the wrong column is empty on 1,123 held-out rows for the
+first time, from 988 / 131 / 4 at the start of the day.
+
+**What it does not mean:** the sentence is still not answered. It sits in the 145 asked now, and the app saying nothing
+there is a silence - the thing the owner counts as the worst answer. The empty string was hiding that silence in the
+wrong column instead of showing it where it belongs. Closing it is a different row: a sentence the app cannot place
+must ask, in his words, and the 8 rows that still do nothing in the blind fifty are that row's list.
+
+**No app code changed here**, so nothing was built or published.
+
+**Owner's words:** «السكوت أسوأ إجابة» - and a measure that calls silence a wrong action is not measuring the silence.
