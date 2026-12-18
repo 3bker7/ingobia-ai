@@ -1,9 +1,10 @@
 {
- "versionCode": 199,
- "versionName": "6.67",
+ "versionCode": 200,
+ "versionName": "6.68",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "2fb740fc37f669eadf9599a44c84aee6f1defc6adf42088fba3c2c2390529342",
+ "sha256": "96274f07eddc19ebbed96a60acb4fa908e37185bcb3a993cf062531e88985111",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.67.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.66.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.65.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.64.apk",
@@ -146,13 +147,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«ساعتين ونص» بقت ساعتين ونص فعلًا، مش ساعتين.",
+ "notes": "رسالة فيها وقت جوه كلامها («إني هعدي الساعة ٨») بقت تتبعت، مش تترفض كأنها موعد.",
  "patch": {
-  "fromCode": 198,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/198-199.bin",
-  "sha256": "80470a5131b5167ef015bb5c96de8e4b2a4d74e73128db89d3ebbe3170fa7434",
-  "size": 655030,
-  "resultSha256": "2fb740fc37f669eadf9599a44c84aee6f1defc6adf42088fba3c2c2390529342"
+  "fromCode": 199,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/199-200.bin",
+  "sha256": "4edc4bdec707442b52759c2f6692ebf39a60e49d009b687a36196ff13a042d3c",
+  "size": 654101,
+  "resultSha256": "96274f07eddc19ebbed96a60acb4fa908e37185bcb3a993cf062531e88985111"
  },
  "apkSize": 15074750
 }
