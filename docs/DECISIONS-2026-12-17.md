@@ -407,3 +407,25 @@ format stay in the tree; nothing in the app changed in this row, so nothing was 
 web, and it currently searches for names that are one letter from an app the phone ships.
 
 **Owner's words:** «أي قاعدة بتكسب سطر وتخسر أسطر غلط مش قاعدة» - and the wrong column is the one he counts.
+
+## 26. «أشوف» and one mangled name opens the app, and the names table stays out
+
+**Decision:** after «أشوف»/«شوف», one word that is one or two letters from a shipped app opens that app. The old guard
+skipped the near-name search whenever the corrector knew the word, and only looked at the first word of a phrase - both
+right for «أشوف أخبار الأهلي» and both wrong for a single word, where the word is the thing he wants to look at. A
+phrase is still a search.
+
+**Measured:** full path **974 right / 145 asked / 4 wrong**, unchanged. The corpus rows that changed were already
+opening through the corrector, so this row buys nothing on the held-out set and costs nothing. `AppWordTest` 12 of 12,
+one line on the rule and one on what the rule must not touch («أشوف أخبار الأهلي» stays a search).
+
+**The names table stays out, measured three ways tonight:**
+- the 233 names the phone dictionary knows, in their own file for `KnownApps` only: **978 / 139 / 6**;
+- the 45 names that are the app's own Arabic name: **974 / 145 / 4** (no gain);
+- with this row's rule added: **978 / 139 / 6** again.
+
+The two wrong actions in the 978 runs are the same one: once aliases are in the table, `KnownApps.close` sees a genuine
+tie between «فيسبوك» and «فيسيوك» for «الفيسوك», and a tie is a question the app cannot ask from `Entry` (it has no
+phone to list installed apps with). A table that turns two correct opens into two web searches is not a table to ship.
+
+**Owner's words:** «أي قاعدة بتكسب سطر وتخسر أسطر غلط مش قاعدة».

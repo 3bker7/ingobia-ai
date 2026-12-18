@@ -83,6 +83,19 @@ public final class Entry {
         // a name the recogniser mangled by a letter or two is still the app, and not a subject to search the web for -
         // but only when the word is not one of his own words (measured 16 December: distance alone opened an app for
         // «أشوف أخبار الأهلي»)
+        // one word after «أشوف» is the thing he wants to look at, and if it is one or two letters from an app the
+        // phone ships, that app is what he means: «محتاج أشوف الفيسوك» searched the web for a name one letter from
+        // «فيسبوك». The subject guard below stays for a phrase («أشوف أخبار الأهلي»), because there the app name is
+        // not the whole of what he said (17 December)
+        String oneWord = view.trim();
+        if (oneWord.length() > 0 && oneWord.indexOf(' ') < 0) {
+            String nearOne = KnownApps.close(oneWord);
+            if (nearOne.length() > 0) {
+                c.type = Command.OPEN_APP;
+                c.target = nearOne;
+                return c;
+            }
+        }
         if (known != null) {
             String first = view.trim();
             int sp = first.indexOf(' ');

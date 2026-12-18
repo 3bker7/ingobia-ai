@@ -38,6 +38,14 @@ public final class AppWordTest {
         ok("the table is loaded, so the entry rule is alive", KnownApps.loaded());
         ai.ingobia.voice.Command c = ai.ingobia.voice.Entry.command("واتساب", null);
         ok("a name on its own opens the app", c != null && c.type == ai.ingobia.voice.Command.OPEN_APP);
+        // one word after «أشوف» that is one or two letters from an app is that app, not a web search: the guard that
+        // keeps «أشوف أخبار الأهلي» a search is about a phrase, not a single word (17 December)
+        ai.ingobia.voice.Command v = ai.ingobia.voice.Entry.command("محتاج أشوف الفيسوك", null);
+        ok("«أشوف» and one mangled name opens the app",
+                v != null && v.type == ai.ingobia.voice.Command.OPEN_APP && "فيسبوك".equals(v.target));
+        ai.ingobia.voice.Command s2 = ai.ingobia.voice.Entry.command("محتاج أشوف أخبار الأهلي", null);
+        ok("«أشوف» and a subject is still a search",
+                s2 != null && s2.type == ai.ingobia.voice.Command.SEARCH_IN);
         System.out.println("AppWordTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

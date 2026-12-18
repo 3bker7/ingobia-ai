@@ -8,6 +8,7 @@ does.
 """
 
 import json
+import sys
 
 OUT = 'assets/app-names.tsv'
 
@@ -22,12 +23,16 @@ def main():
             if not name or name in seen:
                 continue
             seen.add(name)
-            rows.append((name, (app.get('key') or '').strip()))
+            primary = '1' if name == (app.get('ar') or '').strip() else '0'
+            rows.append((name, (app.get('key') or '').strip(), primary))
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write('# the phone dictionary\'s app names, for KnownApps only (tools/app_names.py)\n')
-        f.write('# name\tpackage\n')
-        for name, pkg in rows:
-            f.write('%s\t%s\n' % (name, pkg))
+        f.write('# name\tpackage\tprimary (1 = the app own Arabic name)\n')
+        only_primary = '--primary-only' in sys.argv
+        for name, pkg, primary in rows:
+            if only_primary and primary != '1':
+                continue
+            f.write('%s\t%s\t%s\n' % (name, pkg, primary))
     print('names=%d' % len(rows))
 
 
