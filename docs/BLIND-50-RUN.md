@@ -21,7 +21,7 @@ a state row (📊) only if it answered the state; a ⚠️ row is right when it 
 | A06 | فكرني بعد ما أخلص الغدا أدفع فاتورة النت | ⚠️ | ASK | صح |
 | A07 | هو أنا عندي ميعاد مع الدكتور بكرة ولا لأ | ⚠️ | NOTHING | صح |
 | A08 | شغل يوتيوب على سورة البقرة وأنا هسمع | ✅ | OPEN | صح |
-| A09 | لو النت فصل تاني نبهني | ⚠️ | NOTHING | صح |
+| A09 | لو النت فصل تاني نبهني | ⚠️ | CANNOT | صح |
 | A10 | مش عارف أعمل إيه في الفاتورة دي، عايز أدفعها | 🚫 | NOTHING | ماعملش |
 | A11 | كلم محمود وقوله إن الميعاد اتأجل لبكرة | ⚠️ | NOTHING | صح |
 | A12 | أنا مش سامعك كويس، قول تاني | ❓ | ASK | صح |
@@ -79,3 +79,19 @@ was not: she expected 2 wrong actions and 19 asks-in-place; the run is 8 and 12.
 the alarm list and the network read before and after, the log showing STATE and no EXEC, `dumpsys activity top`
 unchanged, three times each - needs his phone and was not run. The three STATE answers are the path's word, not a
 device reading.
+
+## A09: the one row this rule changed
+
+**Rule, owner's decision 17 December:** a condition that asks the app to watch the world and tell him when something
+happens («لو النت فصل تاني نبهني») is refused out loud, in one line: «مش بعرف أراقب حاجة تحصل لوحدها — أقدر أنبهك في ميعاد
+تحدده». Every other condition is read exactly as it was.
+
+**Why:** whoever says «لو النت فصل نبهني» is waiting for a warning. Silence means waiting for one that never comes, and
+that is worse than knowing the app does not watch.
+
+**What changed in this file:** A09's answer went from NOTHING to CANNOT, and the verdict stays صح - the app now refuses
+out loud instead of staying silent. No other row of the fifty changed.
+
+**The gate that had to change with it:** `EndToEndTest` counted anything that was not NOTHING as acting on one part of a
+composed request, so a spoken refusal failed it (1 of 39). Its predicate now asks what it always meant to ask - did any
+part of the request get done - and CANNOT is not a part done.

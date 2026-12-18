@@ -251,7 +251,12 @@ public final class ShippedPath {
         // note (measured on the twenty composed requests, 15 December: 13 of 20 did half and looked successful)
         // the shape decides: a list inside one request is one request and must not be refused, and two real
         // requests are refused rather than half-done (Shape, measured on the composed held-out rows, 15 December)
-        if (!Shape.single(said)) { out[0] = said; return "NOTHING"; }
+        if (!Shape.single(said)) {
+            out[0] = said;
+            // a condition that asks the app to watch the world is one request it cannot keep, and the app says so out
+            // loud instead of refusing it in silence (owner's decision, 17 December)
+            return Cannot.watches(said) ? "CANNOT" : "NOTHING";
+        }
         // a place inside an app with a person in it: the app says the path in his words and asks before moving
         // (Ahmed, 15 December: «افتح ستوري عمر على الانستجرام» opened Instagram and dropped the section and the person)
         Inside.Place place = Inside.of(said, Sections.shipped());

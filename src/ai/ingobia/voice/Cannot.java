@@ -68,6 +68,8 @@ public final class Cannot {
 
     /** Sending mail: this app has no mail of its own, and pretending is worse than saying so. */
     static final String[] MAIL = {"ايميل", "إيميل", "email", "ميل", "mail"};
+    /** The verbs that ask to be told when something happens, and the «لو» that makes it a condition to watch. */
+    static final String[] WATCH_ASK = {"نبهني", "نبهنى", "قولي", "قولى", "كلمني", "كلمنى", "بلغني", "بلغنى"};
 
     private Cannot() { }
 
@@ -96,7 +98,22 @@ public final class Cannot {
         if (leads(t, ORDER) && has(t, TAXI)) return true;
         if (leads(t, SEND) && has(t, PARCEL)) return true;
         if (leads(t, SEND) && has(t, CREDIT)) return true;
+        if (watches(said)) return true;
         return false;
+    }
+
+    /**
+     * A condition that asks the app to watch the world and tell him when something happens: «لو النت فصل تاني نبهني».
+     *
+     * <p>Owner's decision, 17 December: it speaks rather than stays silent. Whoever says «لو النت فصل نبهني» is waiting
+     * for a warning, and silence means waiting for one that never comes. This is the one condition that gets an answer;
+     * every other condition is read exactly as it was.
+     */
+    public static boolean watches(String said) {
+        if (said == null) return false;
+        String[] t = NameSlot.norm(Normalize.of(said)).trim().split("\\s+");
+        if (t.length == 0) return false;
+        return has(t, new String[] {"لو"}) && has(t, WATCH_ASK) && !NextTime.has(said);
     }
 
     /** True when the first word is one of these: the verb that decides what the sentence is. */
@@ -144,6 +161,7 @@ public final class Cannot {
         if (leads(t, ORDER) && has(t, TAXI)) return "مش بعرف أطلب عربية — بس أقدر أفتحلك برنامج التاكسي";
         if (leads(t, SEND) && has(t, PARCEL)) return "مش بعرف أبعت طرد — ده مش من شغل التليفون";
         if (leads(t, SEND) && has(t, CREDIT)) return "مش بعرف أحوّل رصيد — ده مش من شغل التليفون";
+        if (watches(said)) return "مش بعرف أراقب حاجة تحصل لوحدها — أقدر أنبهك في ميعاد تحدده";
         return Understanding.CANNOT;
     }
 }

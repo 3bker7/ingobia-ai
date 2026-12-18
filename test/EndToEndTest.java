@@ -111,7 +111,11 @@ public class EndToEndTest {
                     && !ai.ingobia.voice.Shape.CONDITIONAL.equals(shape)) continue;
             seen++;
             String[] o = new String[1];
-            if (!"NOTHING".equals(ShippedPath.act(f[2], true, true, o))) halves++;
+            // CANNOT is not an action: the rule changed on 17 December (owner's decision) so that a condition asking
+            // the app to watch the world is refused out loud. The predicate now asks what it always meant to ask - did
+            // any part of the request get done - rather than "did the app say anything at all".
+            String got = ShippedPath.act(f[2], true, true, o);
+            if (!"NOTHING".equals(got) && !"CANNOT".equals(got)) halves++;
         }
         t(seen >= 35, "the held-out choice and condition rows are there: " + seen);
         t(halves == 0, "none of them acts on one option: " + halves + " of " + seen);

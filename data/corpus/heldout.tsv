@@ -1173,3 +1173,4 @@ short	VOLUME	ارفع الصوت	short: held family
 short	VOLUME	الصوت واطي	short: held family
 short	VOLUME	خلي الصوت واطي	short: held family
 short	VOLUME	نزل الصوت	short: held family
+cannot	CANNOT	لو النت فصل تاني نبهني	rule 17 December (owner): a condition that asks the app to watch the world is refused out loud in one line - «مش بعرف أراقب حاجة تحصل لوحدها» - and every other condition is read as before

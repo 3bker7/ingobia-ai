@@ -855,7 +855,12 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             java.util.List<String> halves = Split.parts(said);
             String shaped = Shape.line(said);
             String line;
-            if (shaped.length() > 0) {
+            if (Cannot.watches(said)) {
+                // a condition that asks the app to watch the world is one request it cannot keep, and it is said out
+                // loud instead of being refused in silence (owner's decision, 17 December). Every other condition is
+                // read exactly as it was.
+                line = Cannot.sentence(said);
+            } else if (shaped.length() > 0) {
                 // a choice is a question with both options, and a condition is said back with what it waits for:
                 // both are answers he can use, and neither promises an action the app cannot take (Shape)
                 line = shaped;

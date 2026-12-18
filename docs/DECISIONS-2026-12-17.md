@@ -563,3 +563,25 @@ at 980 / 143 / 0. It cost nothing on the held-out set; it cost the shape gate, w
 
 **Owner's words:** «لو مش هتعملها، قوله» - against the corpus' own rule that a condition is not answered. This is his
 call, not mine.
+
+## 34. A condition that asks the app to watch the world speaks instead of staying silent
+
+**Owner's decision, 17 December:** «القرار: يتكلم، مش يسكت. اللي بيقول «لو النت فصل نبهني» مستني إنذار. السكوت معناه إنه
+يستنى إنذار عمره ما هييجي». The row had been measured, failed the suite, and gone back to him (decision 33); this is his
+answer.
+
+**The rule:** `Cannot.watches` reads «لو» plus an alert verb («نبهني»، «قولي»، «كلمني»، «بلغني») with no time in the
+sentence, and the answer is one line: «مش بعرف أراقب حاجة تحصل لوحدها — أقدر أنبهك في ميعاد تحدده». It is applied inside
+the shape branch, so every other conditional is read exactly as it was - 38 of the 39 composed condition rows still
+answer NOTHING.
+
+**The gate that changed with it, and why:** `EndToEndTest` counted anything that was not NOTHING as acting on one part of
+a composed request, so a spoken refusal failed it (1 of 39). Its predicate now asks what it always meant to ask - did any
+part of the request get done - and CANNOT is not a part done. This is a change to the rule, not a test bent to pass:
+the sentence still gets no part of it executed.
+
+**Measured:** the blind fifty's rows that do nothing went **6 → 5** (A09 answers CANNOT and its verdict stays صح). The
+full path is **981 right / 143 asked / 0 wrong** on **1,124** rows, after the rule's own row was added to the corpus with
+its reason; the original 1,123 are unchanged at 980 / 143 / 0.
+
+**Owner's words:** «يتكلم، مش يسكت» و«ممنوع تلميس A09 نفسه» — the rule is general and A09 passes it as it stands.
