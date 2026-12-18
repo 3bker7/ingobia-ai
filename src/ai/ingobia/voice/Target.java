@@ -35,6 +35,27 @@ public final class Target {
     /** What he hears when the app cannot place what the verb is aimed at. */
     public static final String ASK_WHO = "تقصد مين؟ قوللي الاسم وأنا أعمله";
 
+    /** What he hears when he says «الغي» and there is nothing named to cancel. */
+    public static final String ASK_CANCEL = "ألغي إيه؟";
+
+    /** The cancel words, said on their own. */
+    static final String[] CANCEL = {"الغي", "الغى", "ألغي", "ألغى", "الغيه", "ألغيه", "الغاء", "إلغاء",
+        "الغيهم", "ألغيهم"};
+
+    /**
+     * «الغي» on its own: a verb with nothing to cancel. The app used to answer with silence, and whoever says it is
+     * asking for something to be undone - so it asks what (17 December, blind row E06).
+     */
+    public static boolean cancelOnly(String said) {
+        if (said == null) return false;
+        String[] t = NameSlot.norm(Normalize.of(said)).trim().split("\\s+");
+        if (t.length != 1) return false;
+        for (int i = 0; i < CANCEL.length; i++) {
+            if (t[0].equals(NameSlot.norm(Normalize.of(CANCEL[i])))) return true;
+        }
+        return false;
+    }
+
     /** The people the app can place by name, loaded from the names file. Empty means it has no list. */
     private static java.util.Set<String> people = null;
 

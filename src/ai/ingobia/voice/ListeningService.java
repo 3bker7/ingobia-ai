@@ -705,6 +705,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // a real-world verb aimed at something the app cannot place asks who he means: «كلم المطر» is not a call
         // (measured on the word-swap rows, 15 December: 15 of 100 executed the meaning of the wrong word)
+        // «الغي» with nothing to cancel is a question, not silence (17 December, blind row E06)
+        if (Target.cancelOnly(cleanFirst.trim())) {
+            Trail.add(this, "إلغاء من غير حاجة: " + cleanFirst.trim());
+            SafeLog.add("TARGET", "ASK_CANCEL");
+            saidAndDone(Target.ASK_CANCEL);
+            return;
+        }
         if (Target.mustAsk(cleanFirst.trim())) {
             Trail.add(this, "هدف مش معروف: " + cleanFirst.trim());
             SafeLog.add("TARGET", "ASK_WHO");

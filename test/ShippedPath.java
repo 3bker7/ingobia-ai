@@ -273,6 +273,8 @@ public final class ShippedPath {
         // a real-world verb with a target the app cannot place: «كلم المطر» is not a call, it is a question
         // the app asks «تكلم مين؟» here (ListeningService.java:706, Target.ASK_WHO); reporting silence made the
         // mirror say the app did nothing where the phone asks (17 December)
+        // «الغي» with nothing to cancel asks what, instead of saying nothing (17 December, blind row E06)
+        if (Target.cancelOnly(said)) { out[0] = said; return "ASK"; }
         if (Target.mustAsk(said)) { out[0] = said; return "ASK"; }
         // a state word on its own is a question (Entry, owner order 17 December)
         // a bare state word is a question, and the app asks it (ListeningService.java:994): counting it as

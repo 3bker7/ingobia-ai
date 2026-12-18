@@ -585,3 +585,20 @@ full path is **981 right / 143 asked / 0 wrong** on **1,124** rows, after the ru
 its reason; the original 1,123 are unchanged at 980 / 143 / 0.
 
 **Owner's words:** «يتكلم، مش يسكت» و«ممنوع تلميس A09 نفسه» — the rule is general and A09 passes it as it stands.
+
+## 35. «الغي» on its own asks what to cancel
+
+**What was found (blind row E06):** «الغي» alone was answered with silence. It is a verb with nothing to cancel, and
+whoever says it wants something undone - silence leaves him with an undo that did not happen and no way to know.
+
+**Decision:** `Target.cancelOnly` matches the cancel word on its own («الغي»، «ألغي»، «الغى»، «الغاء» …) and nothing
+else, and the app asks «ألغي إيه؟» in the same place it asks who a real-world verb is aimed at. «الغي المنبه» names its
+object and is untouched.
+
+**Measured:** the blind fifty's rows that do nothing went **5 → 4** (E06 asks). Full path stays **981 right / 143 asked /
+0 wrong** on 1,124 rows. `AppWordTest` 25 of 25 inside the suite.
+
+**Still silent in the blind fifty:** A01، A03، A07 (talk and questions that name no request)، A11 (two requests in one
+breath). Those four are the whole remaining list.
+
+**Owner's words:** «فعل من غير هدف مش سكوت — سؤال».

@@ -65,6 +65,9 @@ public final class AppWordTest {
         ok("«خلي الواتساب مفتوح» opens it", keep != null && keep.type == ai.ingobia.voice.Command.OPEN_APP);
         ok("«سيب اليوتيوب شغال» opens it",
                 ai.ingobia.voice.Entry.command("سيب اليوتيوب شغال", null) != null);
+        // «الغي» on its own asks what to cancel, and «الغي المنبه» still names its object
+        ok("«الغي» alone asks", ai.ingobia.voice.Target.cancelOnly("الغي"));
+        ok("«الغي المنبه» is not the bare verb", !ai.ingobia.voice.Target.cancelOnly("الغي المنبه"));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",
