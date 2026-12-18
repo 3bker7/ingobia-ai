@@ -1,9 +1,10 @@
 {
- "versionCode": 193,
- "versionName": "6.61",
+ "versionCode": 194,
+ "versionName": "6.62",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "81729d20bfcb4e889b84bea458739b7143fb41101782b35c2695d1fde5249114",
+ "sha256": "1b11cdbd4753970a4bb53a721adb7993b4cd681ce7738374940f515150af6c2b",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.61.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.60.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.59.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.58.apk",
@@ -140,13 +141,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«نبهني الفجر» ← «بعد ساعة» بقى يظبط التذكير بعد ساعة، مش يسأل تاني.",
+ "notes": "«ابعت صورة لمحمود» بقى يسأل «أبعت إيه بالظبط؟» بدل ما يبعت كلمة «صورة».",
  "patch": {
-  "fromCode": 192,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/192-193.bin",
-  "sha256": "bbefd77e9f35b59fefa8f78912f035f0667eaeb539e472be331b9cf3eb7c34bd",
-  "size": 654093,
-  "resultSha256": "81729d20bfcb4e889b84bea458739b7143fb41101782b35c2695d1fde5249114"
+  "fromCode": 193,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/193-194.bin",
+  "sha256": "261974df2d6c7ddd05035c380ff25e4b1e4caaa9f169c0ebfb5b68c274ccf06e",
+  "size": 654734,
+  "resultSha256": "1b11cdbd4753970a4bb53a721adb7993b4cd681ce7738374940f515150af6c2b"
  },
  "apkSize": 15070654
 }
