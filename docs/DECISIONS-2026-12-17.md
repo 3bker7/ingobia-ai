@@ -1163,3 +1163,21 @@ still matched whole: «افتح الواتساب شوية» is not a stop. The t
 `AppWordTest` 146 of 146.
 
 **Owner's words:** «الإيقاف يقبل كلمة حشو واحدة، والتنفيذ يفضل مطابقة كاملة».
+
+## 69. «بعد» is not a time word on its own
+
+**Owner's decision, 18 December:** «بعد» sat in the list that decides whether a time is inside a message, and it touches «بعد
+إذنك» and «من بعد» as often as it touches a time. A word that sometimes means a time is not a time.
+
+**Decision:** «بعد» is out of the list. A time inside a message is recognised by the words that mean one - «الساعة»، «بكرة»،
+«النهاردة»، «الصبح»، «بالليل»، «الأسبوع»، «الشهر»، «السنة» - and a time that comes after «إن»/«إننا»/«قولها» is the message's
+own words anyway.
+
+**Measured:** «ابعت لماما بكرة إننا جايين» and «ابعت لماما إننا جايين بعد إذنك» both send. Full path **988 right / 136 asked /
+0 wrong**; `AppWordTest` 148 of 148.
+
+**Also recorded, by the owner's decision:** Muse's expectation for P28 («كلم ال WhatsApp» should place a call) is **wrong**.
+The app asks «تكلم مين؟» because there is no person in it, and that is the right answer. That row must not be counted as a
+defect again.
+
+**Owner's words:** «قرار P28: سيبها كده… سجّل ده في الملف عشان مايتحسبش عيب تاني».

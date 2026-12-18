@@ -303,6 +303,12 @@ public final class AppWordTest {
         ok("«كفاية كده» answers", "SAY".equals(ShippedPath.act("كفاية كده", true, true, st)));
         ok("a command with a filler is not matched as a stop",
                 !"SAY".equals(ShippedPath.act("افتح الواتساب شوية", true, true, st)));
+        // «بعد» is not a time word on its own: it is «بعد إذنك» too
+        String[] bd = new String[1];
+        ok("«ابعت لماما بكرة إننا جايين» sends",
+                "SEND".equals(ShippedPath.act("ابعت لماما بكرة إننا جايين", true, true, bd)));
+        ok("«ابعت لماما إننا جايين بعد إذنك» sends",
+                "SEND".equals(ShippedPath.act("ابعت لماما إننا جايين بعد إذنك", true, true, bd)));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

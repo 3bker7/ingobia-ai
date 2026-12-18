@@ -2589,7 +2589,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     /** True when the words carry a time of day or a day, which in a message is part of what he is saying. */
     private static boolean timeWordsIn(String text) {
         String t = NameSlot.norm(Normalize.of(text == null ? "" : text));
-        String[] marks = {"الساعه", "بكره", "النهارده", "الصبح", "بالليل", "بعد", "الاسبوع", "الشهر", "السنه", "الجمعه"};
+        // «بعد» is not here: it is «بعد إذنك» and «من بعد» as often as it is a time, and a word that sometimes means a
+        // time is not a time (owner's decision, 18 December). The words that do mean one stay, and a time that comes
+        // after «إن»/«قولها» is the message's own words anyway.
+        String[] marks = {"الساعه", "بكره", "النهارده", "الصبح", "بالليل", "الاسبوع", "الشهر", "السنه", "الجمعه"};
         for (int i = 0; i < marks.length; i++) if (t.contains(marks[i])) return true;
         return false;
     }
