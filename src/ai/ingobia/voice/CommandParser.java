@@ -117,6 +117,17 @@ public final class CommandParser {
         Command c = parseOnce(raw);
         // «الـ WhatsApp»: a bare «ال» in front of a name is the article, not the name - the app asked «تكلم مين؟» for
         // «كلم ال WhatsApp» (owner's blind set, 18 December)
+        // «على الموبايل» / «على التليفون» is how he says where to call, not part of the name: «كلم الدكتور على الموبايل»
+        // rang with the whole phrase as the name (owner's measurement, 18 December)
+        if (c != null && (c.type == Command.CALL || c.type == Command.DIAL) && c.target != null) {
+            String t = c.target.trim();
+            String[] tail = {" على الموبايل", " على الموبايل؟", " على التليفون", " على التلفون", " على الأرضي",
+                " على الواتس", " على الواتساب", " بالموبايل", " على الموبيل"};
+            for (int k = 0; k < tail.length; k++) {
+                if (t.endsWith(tail[k])) { t = t.substring(0, t.length() - tail[k].length()).trim(); break; }
+            }
+            c.target = t;
+        }
         if (c != null && c.target != null) {
             String t = c.target.trim();
             if (t.equals("ال") || t.equals("الـ")) t = "";

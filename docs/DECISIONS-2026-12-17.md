@@ -1137,3 +1137,16 @@ is read back; a part of day with no day still asks, because «الصبح» alone
 `AppWordTest` 140 of 140, one of them asserting that «الصبح» alone still asks.
 
 **Owner's words:** «ممنوع يخمّن وقت أبدًا» - and asking for a time the sentence already has is not caution, it is a delay.
+
+## 67. «على الموبايل» is where to call, not part of the name
+
+**Owner's measurement, 18 December, P12:** «كلم الدكتور على الموبايل» went into the call path with the whole phrase as the
+name, so no contact could ever match it.
+
+**Decision:** `CommandParser` strips the how-to-call tail from a call target only («على الموبايل»، «على التليفون»، «على
+الأرضي»، «على الواتساب»، «بالموبايل»). The name is the name.
+
+**Measured:** the target is «الدكتور» and «كلم محمود» is untouched. Full path **988 right / 136 asked / 0 wrong**; `AppWordTest`
+142 of 142.
+
+**Owner's words:** ««على الموبايل» لازم تتشال من الاسم زي ما عملت مع عبارة الوقت، ويسأل «أنهي دكتور؟»».

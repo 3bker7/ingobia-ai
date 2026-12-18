@@ -291,6 +291,11 @@ public final class AppWordTest {
                 "ALARM".equals(ShippedPath.act("نبهني السبت الصبح", true, true, new String[1])));
         ok("«الصبح» alone still asks the hour",
                 !"ALARM".equals(ShippedPath.act("نبهني الصبح", true, true, new String[1])));
+        // «على الموبايل» is where to call, not part of the name
+        ok("«كلم الدكتور على الموبايل» keeps the name «الدكتور»",
+                "الدكتور".equals(ai.ingobia.voice.CommandParser.parse("كلم الدكتور على الموبايل").target));
+        ok("«كلم محمود» is untouched",
+                "محمود".equals(ai.ingobia.voice.CommandParser.parse("كلم محمود").target));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",
