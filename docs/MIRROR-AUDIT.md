@@ -89,3 +89,23 @@ The 22 (now 25) ASK rows are not split by source. Five different lines produce t
 `Target.cancelOnly` (711), the shape branch (863-885), `Ambiguity` (732) and the model's ASK (1161). Splitting them needs
 the mirror to name its branch on every return; the first attempt at that instrumentation was wrong (it named one branch
 for every row) and was thrown away rather than reported.
+
+## The abandonment number, and what it is not (18 December)
+
+Asked for one number from the real path: how many requests land on the first try, how many need a question, how many are
+left. **There are no real sessions.** The counter (`Attempts`) is fed by `ListeningService` and saved on the phone
+(`AttemptsFile`), and Ahmed has not used the build yet - so the counter is empty and any figure from it today is zero,
+not a measurement.
+
+The nearest number is from the held-out set, single turn per row:
+
+| | rows of 1,124 | share |
+| --- | --- | --- |
+| lands on the first turn | 981 | 87.3% |
+| needs another turn | 143 | 12.7% |
+| - of those, a question he can answer | 129 | 11.5% |
+| - of those, refused out loud (will never land) | 12 | 1.1% |
+| - of those, answered by the phone | 2 | 0.2% |
+
+**This is a path number, not a product number.** It is one sentence per row with no dialogue, so "arrives after the
+question" is not measured at all; only the 12 refusals are certainly abandoned. Do not quote it as abandonment.
