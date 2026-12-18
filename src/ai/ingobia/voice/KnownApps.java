@@ -128,6 +128,35 @@ public final class KnownApps {
         return best;
     }
 
+    /**
+     * The whole phrase, not its first word: «واستاب بزنس» is two words and one app, and {@link #close} only ever looks
+     * at the first word, so a name of two words could never be found that way (17 December: «محتاج أشوف واستاب بزنس»
+     * searched the web for the business app).
+     */
+    public static String closeWhole(String said) {
+        if (names == null || canon == null) return "";
+        String w = key(said);
+        if (w.length() < 4) return "";
+        String bare = bare(w);
+        String best = "";
+        int bestD = 3, ties = 0;
+        java.util.HashSet<String> seen = new java.util.HashSet<String>();
+        for (int i = 0; i < canon.size(); i++) {
+            String own = canon.get(i);
+            String n = key(own);
+            if (n.length() < 4) continue;
+            if (!seen.add(n)) continue;
+            if (n.indexOf(' ') < 0) continue;                 // a one-word name is close()'s business
+            String nb = bare(n);
+            int d = Math.min(dist(w, nb), dist(bare, nb));
+            if (d <= 2 && (differsAtEnd(bare, nb) || isPluralOf(w, nb))) continue;
+            if (d < bestD) { bestD = d; best = own; ties = 0; }
+            else if (d == bestD) ties++;
+        }
+        if (bestD > 2 || ties > 0) return "";
+        return best;
+    }
+
     /** The same word except for its last letter: a noun, not a mangled name. */
     static boolean differsAtEnd(String a, String b) {
         if (a.length() != b.length() || a.length() < 4) return false;

@@ -429,3 +429,21 @@ tie between «فيسبوك» and «فيسيوك» for «الفيسوك», and a 
 phone to list installed apps with). A table that turns two correct opens into two web searches is not a table to ship.
 
 **Owner's words:** «أي قاعدة بتكسب سطر وتخسر أسطر غلط مش قاعدة».
+
+## 27. A name of two words is still one app
+
+**Decision:** `KnownApps.closeWhole` compares the whole phrase against the shipped app names, with the same guards as
+`close` (no plural, no name that only differs in its last letter, no tie), and `Entry` asks it for a view of up to
+three words before it decides to search the web. `close` itself still looks at the first word, which is right for a
+sentence and wrong for a name.
+
+**Why:** «محتاج أشوف واستاب بزنس» searched the web for the business app. Two things hid it: `close` only ever saw
+«واستاب», and the guard skipped the near-name search whenever the corrector knew that word.
+
+**Measured:** full path **975 right / 145 asked / 3 wrong**, against 974 / 145 / 4. One wrong action became the app it
+names; nothing else moved. `AppWordTest` 14 of 14 inside the suite.
+
+**Still wrong, named:** «امتى التحديث الجديد» (a question about an update, read as a command) and «الستوري بتاعت
+الواتساب» / «الستوري بتاعت واتساب بزنس» (a place inside an app, read as posting a status). Those are the next rows.
+
+**Owner's words:** «اسم البرنامج ممكن يكون كلمتين، ومش منطقي أدور على أول كلمة وأسيب التانية».

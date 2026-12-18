@@ -44,6 +44,9 @@ public final class AppWordTest {
         ok("«أشوف» and one mangled name opens the app",
                 v != null && v.type == ai.ingobia.voice.Command.OPEN_APP && "فيسبوك".equals(v.target));
         ai.ingobia.voice.Command s2 = ai.ingobia.voice.Entry.command("محتاج أشوف أخبار الأهلي", null);
+        // a name of two words is still one app, and close() only ever looked at the first word
+        ok("«واستاب بزنس» is the business app", "واتساب بزنس".equals(KnownApps.closeWhole("واستاب بزنس")));
+        ok("a subject of two words is not an app", KnownApps.closeWhole("أخبار الأهلي").length() == 0);
         ok("«أشوف» and a subject is still a search",
                 s2 != null && s2.type == ai.ingobia.voice.Command.SEARCH_IN);
         System.out.println("AppWordTest: " + pass + " passed, " + fail + " failed");
