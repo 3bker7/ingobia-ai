@@ -2250,6 +2250,17 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // he took it back inside the sentence: opening the app named before «لا مش ده» is opening the wrong app
+        String saidSelf = c == null || c.raw == null ? "" : c.raw;
+        if (SelfFix.has(saidSelf)) {
+            setNote(SelfFix.ASK);
+            Notice.result(SelfFix.ASK);
+            Speak.say(this, SelfFix.ASK);
+            Trail.add(this, "جملة اتسحبت لنفسها — مش هفتح حاجة: " + saidSelf);
+            SafeLog.add("SELF_FIX", "ASKED");
+            busy = false;
+            return;
+        }
         // a time phrase is not a name: «كلم مها بعد نص ساعة» rang whoever it found, because «بعد نص ساعة» went into the
         // name. A call cannot be taken back, so it asks first (owner's blind set, 18 December)
         if (c != null && (c.type == Command.CALL || c.type == Command.DIAL) && TimeInName.has(c.raw == null ? "" : c.raw)) {

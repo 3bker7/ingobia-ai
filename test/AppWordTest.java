@@ -249,6 +249,12 @@ public final class AppWordTest {
         ok("«وطي الصوت» alone still works", !"ASK".equals(ShippedPath.act("وطي الصوت", true, true, tw)));
         ok("a «و» inside one request is not two",
                 !"ASK".equals(ShippedPath.act("شغل النور والواتساب", true, true, tw)));
+        // a sentence that takes itself back does not open anything
+        String[] sf = new String[1];
+        ok("«افتح الواتساب لا مش ده التاني» asks",
+                "ASK".equals(ShippedPath.act("افتح الواتساب لا مش ده التاني", true, true, sf)));
+        ok("«قصدي» too", "ASK".equals(ShippedPath.act("افتح فيسبوك قصدي انستجرام", true, true, sf)));
+        ok("«افتح الواتساب» still opens", "OPEN".equals(ShippedPath.act("افتح الواتساب", true, true, sf)));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

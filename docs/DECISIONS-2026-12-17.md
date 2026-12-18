@@ -1050,3 +1050,21 @@ this one was caught before it shipped.
 works again. Full path **981 right / 143 asked / 0 wrong**, unchanged. `AppWordTest` 119 of 119.
 
 **Owner's words:** «لو اتلقى أكتر من طلب، يسأل قبل ما ينفّذ أي واحد — مش ينفّذ واحد ويسكت».
+
+## 61. A sentence that takes itself back opens nothing
+
+**Owner's blind set, 18 December, priority 4:** «افتح… لا مش ده، التاني» opened the app named before the correction. Opening
+the wrong app puts a screen in front of him, and in this app may type into it.
+
+**Decision:** `SelfFix` recognises a sentence that takes itself back («لا مش ده»، «مش دي»، «قصدي»، «أقصد»), and the path asks
+«أنهي واحد بالظبط؟» before opening anything.
+
+**The first version was too wide, and the measure caught it before it shipped:** it also carried «التاني»، «بدل»، «مكانه»،
+and the full path fell from **981 to 972** - nine held-out rows that used to work started asking. Those words do other jobs
+in a sentence, so they were taken out and the number came back to 981. Same mistake as the wide «و» rule, caught the same
+way: by measuring the whole path, not the one row.
+
+**Measured:** both self-correcting sentences ask; «افتح الواتساب» still opens. Full path **981 right / 143 asked / 0 wrong**.
+`AppWordTest` 122 of 122.
+
+**Owner's words:** «الاسم لازم يتحقق قبل الفتح».
