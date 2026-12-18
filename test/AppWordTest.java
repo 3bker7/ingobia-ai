@@ -135,6 +135,12 @@ public final class AppWordTest {
                 !ai.ingobia.voice.Cannot.is("ابعت لمحمود إننا هنقابل في المكان ده"));
         ok("«ابعت اللوكيشن» is still refused", ai.ingobia.voice.Cannot.is("ابعت اللوكيشن"));
         ok("«ابعتلي اللوكيشن» is still refused", ai.ingobia.voice.Cannot.is("ابعتلي اللوكيشن"));
+        // the order list carries orders only: a person's name in it forbids correcting the word «على»
+        ok("«علي» is not an order word", !ai.ingobia.voice.CommandWords.is("علي"));
+        ok("«على» is not one either", !ai.ingobia.voice.CommandWords.is("على"));
+        ok("«نزل» is (the volume verb)", ai.ingobia.voice.CommandWords.is("نزل"));
+        ok("«خلي» is (keep it open)", ai.ingobia.voice.CommandWords.is("خلي"));
+        ok("«كرر» is", ai.ingobia.voice.CommandWords.is("كرر"));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

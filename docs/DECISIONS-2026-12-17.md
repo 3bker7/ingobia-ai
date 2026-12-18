@@ -824,3 +824,18 @@ word there is a request the app cannot do; a place word anywhere else is part of
 rule and the sentences it must not touch.
 
 **Owner's words:** «كلمة «المكان» جوه نص الرسالة ممكن تخليها تترفض».
+
+## 48. The order list carries orders only
+
+**Owner's review, 18 December, item 5:** «علي» was in `CommandWords`. It is a person's name, and having it there forbade
+the corrector from writing «على» anywhere. It is gone, and «قيس/افصل/وصل» with it - they were never orders.
+
+**Where I did not follow the review, and why:** the review also named «خلي»، «سيب»، «نزل»، «زود». Those four are real
+orders in this app: «خلي الواتساب مفتوح» and «سيب اليوتيوب شغال» (the keep-open rule), and «نزل الصوت»/«زود الصوت» (the
+volume verbs). Taking them out would leave real commands unprotected, which is the thing this list exists to prevent. If
+the owner wants them out anyway, it is his call - but it costs protection on those four sentences.
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged. `AppWordTest` 67 of 67, carrying both sides: «علي»
+and «على» are not orders, and «نزل»، «خلي»، «كرر» are.
+
+**Owner's words:** «كلمات في قايمة الأوامر مش أوامر: «علي» (ده اسم)، «خلي»، «سيب»، «نزل»، «زود»».
