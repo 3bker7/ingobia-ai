@@ -1,9 +1,10 @@
 {
- "versionCode": 206,
- "versionName": "6.74",
+ "versionCode": 207,
+ "versionName": "6.75",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "769c1e4b4010dda196a9512a87ff3252032981965d87a5baba6cb31700a893b1",
+ "sha256": "f23de5d8f9a31f3ec3c64734e1d28b3ab8ac32eca6da6ffe7c0515012222512c",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.74.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.73.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.72.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.71.apk",
@@ -153,13 +154,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«افتح التطبيق التاني» بقى يسأل «أنهي واحد؟» بدل ما يفتح حاجة بالاحتمال.",
+ "notes": "عبارة الوقت بتتشال من اسم اللي بتبعتله زي ما بتتشال من اسم اللي بتكلمه.",
  "patch": {
-  "fromCode": 205,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/205-206.bin",
-  "sha256": "94e5a5538c00cf57e4f25cc94470a8ec2ba822de636d412cdf823e8e91a45079",
-  "size": 656037,
-  "resultSha256": "769c1e4b4010dda196a9512a87ff3252032981965d87a5baba6cb31700a893b1"
+  "fromCode": 206,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/206-207.bin",
+  "sha256": "089a8dd5737d27b645a80b8a6b6ac097089794052a16b8b7175825d887f0e6ae",
+  "size": 633741,
+  "resultSha256": "f23de5d8f9a31f3ec3c64734e1d28b3ab8ac32eca6da6ffe7c0515012222512c"
  },
  "apkSize": 15074750
 }
