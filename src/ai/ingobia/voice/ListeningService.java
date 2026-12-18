@@ -705,30 +705,6 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // a real-world verb aimed at something the app cannot place asks who he means: «كلم المطر» is not a call
         // (measured on the word-swap rows, 15 December: 15 of 100 executed the meaning of the wrong word)
-        // taking a reminder back by name: «شيل تذكير الكهربا» finds the one he means and cancels exactly it
-        if (TakeAway.asks(work)) {
-            String named = TakeAway.name(work);
-            Reminders.decode(readReminders());
-            Reminders.Item it = Reminders.find(named);
-            String line;
-            if (it == null) {
-                line = "مفيش تذكير بالاسم ده عندي";
-            } else {
-                cancelReminder(it.at);
-                Reminders.drop(it);
-                saveReminders();
-                line = "شلت تذكير «" + it.what + "»";
-            }
-            Trail.add(this, "شيل: " + line);
-            SafeLog.add("TAKEAWAY", it == null ? "NONE" : "CANCELLED");
-            setNote(line);
-            Notice.result(line);
-            Speak.say(this, line);
-            busy = false;
-            Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
-            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
-            return;
-        }
         // an answer to the question the app just asked about a time: «الفجر عندك كام؟» then «خمسة» is one request, not
         // a number with nothing to do (owner's review, 18 December, item 6)
         // «كرر» / «ها؟»: the last thing the app said, said again (owner's list, 18 December). It comes before every
@@ -846,6 +822,30 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // an answer to the question the app just asked about a time: «الفجر عندك كام؟» then «خمسة» is one request, not
         // a number with nothing to do (owner's review, 18 December, item 6). It is joined before anything reads the
         // sentence, so the same path runs as if he had said it in one breath.
+        // taking a reminder back by name: «شيل تذكير الكهربا» finds the one he means and cancels exactly it
+        if (TakeAway.asks(work)) {
+            String named = TakeAway.name(work);
+            Reminders.decode(readReminders());
+            Reminders.Item it = Reminders.find(named);
+            String line;
+            if (it == null) {
+                line = "مفيش تذكير بالاسم ده عندي";
+            } else {
+                cancelReminder(it.at);
+                Reminders.drop(it);
+                saveReminders();
+                line = "شلت تذكير «" + it.what + "»";
+            }
+            Trail.add(this, "شيل: " + line);
+            SafeLog.add("TAKEAWAY", it == null ? "NONE" : "CANCELLED");
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            busy = false;
+            Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         String waitingTime = AskTime.pending(System.currentTimeMillis());
         if (waitingTime.length() > 0 && work.length() > 0 && Entry.command(work, null) == null
                 && When.resolve(work, System.currentTimeMillis()).ok()) {

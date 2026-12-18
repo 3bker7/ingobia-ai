@@ -45,7 +45,10 @@ public final class Reminders {
         String[] want = words(named);
         if (want.length == 0) return null;
         for (int i = items.size() - 1; i >= 0; i--) {
-            String have = " " + String.join(" ", words(items.get(i).what)) + " ";
+            String[] haveWords = words(items.get(i).what);
+            StringBuilder hb = new StringBuilder(" ");
+            for (int k = 0; k < haveWords.length; k++) hb.append(haveWords[k]).append(' ');
+            String have = hb.toString();
             boolean all = true;
             for (int k = 0; k < want.length; k++) {
                 if (!have.contains(" " + want[k] + " ")) { all = false; break; }
