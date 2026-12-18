@@ -1348,3 +1348,24 @@ So «كمّل» and «كرر» are the same act here, and the honest one is to s
 `AppWordTest` 178 of 178. Suite, build and publish of 6.83 are the next run.
 
 **Owner's words:** «٤- … «كمّل اللي كنت بتقوله» — الكود موجود والمشكلة في الكلمات اللي البارسر بيعرفها».
+
+## 80. The time, the date and the day are answered, not asked back (19 December)
+
+**What he asked for:** the first three of his fifth list: «الساعة كام»، «النهاردة كام»، «بكرة يوم إيه». All three came
+back as a question. The app could already set an alarm for «٧ الصبح» and could not say what the clock said.
+
+**The decision:** `ClockQ` reads the question and answers from the phone's own clock: the time in his words
+(«الساعة ١١ و٥٣ دقيقة بالليل»), the date as day, month and year, and the day as today and tomorrow («النهاردة السبت،
+وبكرة الأحد»). The gate sits before the shape door, in the app and in the mirror at the same place, because the answer
+belongs to the phone and no other reading of the words can be better than it.
+
+**The narrow edge:** a question needs a question word («كام»، «إيه») or the word «تاريخ» next to «النهاردة». So
+«نبهني الساعة ٧» stays an alarm, «فكرني بكرة الصبح» stays a reminder, «افتح الساعة» stays an app, and «تاريخ الميلاد»
+is not this question at all.
+
+**Measured:** ten phrasings answered from the clock (STATE on the mirror), `ClockQTest` 15 of 15 against two fixed
+instants (19 December 2026, 23:53 and 20 December, 09:05, Cairo), full path 988 right / 136 asked / 0 wrong on 1,124
+held-out rows - no held-out row is worded as a question about now, so no number moved and none is claimed.
+
+**Owner's words:** «٥- ميزات مش موجودة خالص: الوقت («الساعة كام»)، التاريخ («النهاردة كام»)، اليوم («بكرة يوم إيه»)…
+ابدأ بالوقت والتاريخ واليوم».

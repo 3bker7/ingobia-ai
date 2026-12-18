@@ -280,6 +280,9 @@ public final class ShippedPath {
             out[0] = said;
             return "STATE";
         }
+        // the time, the date and the day: answered from the phone's clock before the shape door, the same place the
+        // app answers them (owner's fifth list, 18 December)
+        if (ClockQ.which(said).length() > 0) { out[0] = said; return "STATE"; }
         if (!Shape.single(said)) {
             out[0] = said;
             // a condition that asks the app to watch the world is one request it cannot keep, and the app says so out

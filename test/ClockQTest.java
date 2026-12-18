@@ -1,0 +1,47 @@
+import ai.ingobia.voice.ClockQ;
+
+/**
+ * The time, the date and the day (owner's fifth list, 18 December). The app could set an alarm for «٧ الصبح» and could
+ * not answer «الساعة كام». Two fixed instants are used so the answers can be read: 19 December 2026, 23:53 in Cairo.
+ */
+public final class ClockQTest {
+
+    static int pass = 0, fail = 0;
+
+    static void ok(String what, boolean cond) {
+        if (cond) { pass++; System.out.println("OK   " + what); }
+        else { fail++; System.out.println("FAIL " + what); }
+    }
+
+    // 2026-12-19 23:53 Africa/Cairo, and 2026-12-20 09:05 Africa/Cairo
+    static final long LATE = 1797717180000L;
+    static final long MORNING = 1797750300000L;
+
+    public static void main(String[] a) throws Exception {
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Africa/Cairo"));
+        // the three questions, in the words he uses
+        ok("«الساعة كام» is the time", ClockQ.TIME.equals(ClockQ.which("الساعة كام")));
+        ok("«الساعه كام» too", ClockQ.TIME.equals(ClockQ.which("الساعه كام")));
+        ok("«الوقت كام» too", ClockQ.TIME.equals(ClockQ.which("الوقت كام")));
+        ok("«كام الساعة» too", ClockQ.TIME.equals(ClockQ.which("كام الساعة")));
+        ok("«النهاردة كام» is the date", ClockQ.DATE.equals(ClockQ.which("النهاردة كام")));
+        ok("«تاريخ النهاردة» too", ClockQ.DATE.equals(ClockQ.which("تاريخ النهاردة")));
+        ok("«بكرة يوم إيه» is the day", ClockQ.DAY.equals(ClockQ.which("بكرة يوم إيه")));
+        ok("«يوم إيه بكرة» too", ClockQ.DAY.equals(ClockQ.which("يوم إيه بكرة")));
+        // and what is not a question about now
+        ok("«نبهني الساعة ٧» is not a question", ClockQ.which("نبهني الساعة ٧").length() == 0);
+        ok("«فكرني بكرة الصبح» is not a question", ClockQ.which("فكرني بكرة الصبح").length() == 0);
+        ok("«افتح الساعة» is not a question", ClockQ.which("افتح الساعة").length() == 0);
+        // the answers, read off two fixed instants
+        String late = ClockQ.answer(ClockQ.TIME, LATE);
+        ok("the time is said in his words: " + late, late.contains("١١") && late.contains("٥٣") && late.contains("بالليل"));
+        String morning = ClockQ.answer(ClockQ.TIME, MORNING);
+        ok("and the morning half: " + morning, morning.contains("٩") && morning.contains("٥") && morning.contains("الصبح"));
+        String date = ClockQ.answer(ClockQ.DATE, LATE);
+        ok("the date is the day, the month and the year: " + date, date.contains("١٩") && date.contains("ديسمبر") && date.contains("٢٠٢٦"));
+        String day = ClockQ.answer(ClockQ.DAY, LATE);
+        ok("the day names today and tomorrow: " + day, day.contains("السبت") && day.contains("الأحد"));
+        System.out.println("ClockQTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}

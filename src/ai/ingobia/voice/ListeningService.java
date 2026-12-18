@@ -925,6 +925,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             runCommand(callsQ);
             return;
         }
+        // the time, the date and the day are questions about now, answered from the phone's own clock before anything
+        // reads the words as a command or refuses the sentence (owner's fifth list, 18 December)
+        String nowQ = ClockQ.which(said);
+        if (nowQ.length() > 0) {
+            String line = ClockQ.answer(nowQ, System.currentTimeMillis());
+            Trail.add(this, "سؤال عن الوقت: " + nowQ);
+            SafeLog.add("CLOCK", nowQ);
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // one request with a list inside it is one request: «اكتب ملاحظة اشتري لبن وعيش» is a note, not two
         // commands, and refusing it is as wrong as doing half of two (Shape, measured on the composed rows)
         // the shape decides, not the «و»: a choice («يا كلمني يا ابعتلي واتساب») and a condition («لو الجو حر
