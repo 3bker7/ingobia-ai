@@ -1,9 +1,10 @@
 {
- "versionCode": 166,
- "versionName": "6.34",
+ "versionCode": 167,
+ "versionName": "6.35",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "bb1329341542742efdf4b79ceb635941e195ea30bb68c66801ff0ae6d23350d3",
+ "sha256": "17f24cb73a5b8da939e3643846430cde6c222057304da5a7fef3ee2950150f1f",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.34.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.33.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.32.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.31.apk",
@@ -113,13 +114,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "اسم البرنامج ممكن يكون كلمتين: «محتاج أشوف واستاب بزنس» بقى يفتح واتساب بزنس بدل ما يدور عليه في الويب.",
+ "notes": "«الستوري بتاعت الواتساب» بقى يفتح واتساب بدل ما ينشر حالة، و«انشر ستوري» لسه حالة.",
  "patch": {
-  "fromCode": 165,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/165-166.bin",
-  "sha256": "27f88edca57de93535f130099f3a4f4e43fed2130d8c9844667551a47e3df7fb",
-  "size": 643798,
-  "resultSha256": "bb1329341542742efdf4b79ceb635941e195ea30bb68c66801ff0ae6d23350d3"
+  "fromCode": 166,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/166-167.bin",
+  "sha256": "f9884f85a0f7b94cc4dbe17ce827d7a6ba900d59055d722c6e0dfae85db275a3",
+  "size": 646514,
+  "resultSha256": "17f24cb73a5b8da939e3643846430cde6c222057304da5a7fef3ee2950150f1f"
  },
  "apkSize": 15066558
 }
