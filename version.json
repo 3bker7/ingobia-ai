@@ -1,9 +1,10 @@
 {
- "versionCode": 205,
- "versionName": "6.73",
+ "versionCode": 206,
+ "versionName": "6.74",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "f63613941cdbb0a0046bcadca6bfbe504c16faec7d00e4c00cddfd507616bdd4",
+ "sha256": "769c1e4b4010dda196a9512a87ff3252032981965d87a5baba6cb31700a893b1",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.73.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.72.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.71.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.70.apk",
@@ -152,13 +153,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«بعد» اتشالت من كلمات الوقت: «بعد إذنك» مش موعد، والرسالة بتتبعت زي ما هي.",
+ "notes": "«افتح التطبيق التاني» بقى يسأل «أنهي واحد؟» بدل ما يفتح حاجة بالاحتمال.",
  "patch": {
-  "fromCode": 204,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/204-205.bin",
-  "sha256": "f9c436df923deb0d96e35096c04f54baf370c9ae3f36e9c3551026705a269f86",
-  "size": 658491,
-  "resultSha256": "f63613941cdbb0a0046bcadca6bfbe504c16faec7d00e4c00cddfd507616bdd4"
+  "fromCode": 205,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/205-206.bin",
+  "sha256": "94e5a5538c00cf57e4f25cc94470a8ec2ba822de636d412cdf823e8e91a45079",
+  "size": 656037,
+  "resultSha256": "769c1e4b4010dda196a9512a87ff3252032981965d87a5baba6cb31700a893b1"
  },
  "apkSize": 15074750
 }
