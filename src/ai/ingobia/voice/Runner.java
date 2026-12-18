@@ -115,8 +115,18 @@ public final class Runner {
             case Command.RECALL: recall(ctx, c.text, sink); break;
             case Command.UNDO: undo(ctx, sink); break;
             case Command.SHOT: shot(ctx, sink); break;
+            case Command.LOCK: lock(ctx, c, sink); break;
             default: sink.say("مش فاهم الأمر");
         }
+    }
+
+    /**
+     * «اقفل الشاشة»: the power button, said out loud. A lock setting is refused by name; a missing permission is said
+     * once with where to turn it on, and never asked for by the app itself.
+     */
+    private static void lock(Context ctx, Command c, Sink sink) {
+        if (c != null && c.text != null && c.text.length() > 0) { sink.say(c.text); return; }
+        sink.say(LockRun.lock(ctx));
     }
 
     /**

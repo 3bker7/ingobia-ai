@@ -225,6 +225,7 @@ public final class ShippedPath {
         // cancels on this path (owner's fifth list, 19 December)
         if (c.type == Command.UNDO) return "CANCEL";
         if (c.type == Command.SHOT) return "SHOT";
+        if (c.type == Command.LOCK) return "LOCK";
         return "";
     }
 

@@ -108,6 +108,19 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Material.Light.NoActionBar" />
         <receiver android:name=".RemindReceiver" android:exported="false" />
+
+        <!-- the power button, said out loud: one policy, force-lock, and the app never asks for it by itself -->
+        <receiver
+            android:name=".LockAdmin"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:exported="true">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
         <activity
             android:name=".ConfirmAssist"
             android:exported="false"

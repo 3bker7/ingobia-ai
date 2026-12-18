@@ -1409,3 +1409,26 @@ Three answers, all spoken: taken, this Android cannot, the access permission is 
 988 right / 136 asked / 0 wrong on 1,124 held-out rows.
 
 **Owner's words:** «وبعدهم التراجع عن فعل، ولقطة الشاشة، وقفل الشاشة».
+
+## 83. «اقفل الشاشة» is the power button; a lock setting stays refused (19 December)
+
+**The decision (owner's, through the parent):** it is allowed. The line that makes it allowed: `SettingsSafe.REFUSED`
+forbids **changing a lock setting** - the PIN, the fingerprint, the delay before the screen locks - and that stays
+forbidden. Locking the screen now changes no setting and takes no secret; it is the power button said out loud.
+
+**The four conditions the owner set, and where each one lives:**
+1. The first time it is needed the app says in one sentence where to turn the permission on, and never asks for it by
+   itself. `LockNow.NEEDS_ADMIN`, returned by `LockRun.lock`; nothing calls `ACTION_ADD_DEVICE_ADMIN`.
+2. If the permission is off or the phone refuses, it says «مش قادر أقفل، محتاج إذن من إعدادات التليفون» and never claims
+   a lock that did not happen. `LockNow.CANNOT`.
+3. No fingerprint, no PIN, no lock delay: a request that contains one is refused by name (`LockNow.NOT_SETTINGS`), and
+   `res/xml/device_admin.xml` uses one policy only, `force-lock`.
+4. The lock itself is in `DEVICE_TESTS` in `tools/patch_gate.py`, listed and not counted as passed.
+5. The words are narrow: «اقفل الشاشة»، «اقفل التليفون»، «اقفل الجهاز»، «اقفل الموبايل». A bare «اقفل» is not here - it
+   closes an app or cancels a reminder - and «اقفل التطبيق» / «اقفل التذكير» stay what they were.
+
+**Measured:** the three lock phrasings reach LOCK on the full path, «اقفل الشاشة بالبصمة» reaches it with the refusal
+line, a bare «اقفل» and «اقفل التطبيق» do not, `LockTest` 14 of 14, full path 988 right / 136 asked / 0 wrong on 1,124
+held-out rows.
+
+**Owner's words:** «قرار «اقفل الشاشة»: اعمله… إنما أمر «اقفل الشاشة» مش تغيير إعداد، ده نفس اللي بيعمله زرار الباور».

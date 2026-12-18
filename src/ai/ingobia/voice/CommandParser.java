@@ -152,6 +152,15 @@ public final class CommandParser {
         // taking the last thing back is read before anything else: «ارجع اللي عملته» has no verb the app acts on, and it
         // used to end as «مش فاهم» (owner's fifth list, 19 December)
         // a picture of the screen is read here too: no verb the app acts on, and it used to end as «مش فاهم»
+        // «اقفل الشاشة» is the power button, said out loud; a lock setting is refused and named (owner's decision,
+        // 19 December)
+        if (LockNow.asks(raw)) {
+            c.type = Command.LOCK;
+            // a lock setting is refused and named: the app locks the screen, it does not touch the fingerprint, the PIN
+            // or the lock delay
+            if (LockNow.touchesSettings(raw)) c.text = LockNow.NOT_SETTINGS;
+            return c;
+        }
         if (Shot.asks(raw)) {
             c.type = Command.SHOT;
             return c;
