@@ -1,9 +1,10 @@
 {
- "versionCode": 212,
- "versionName": "6.80",
+ "versionCode": 213,
+ "versionName": "6.81",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "ea23bc76fb8e920c224190d7674db4930e12f42f0a0390bb461c9f5bb39c57f8",
+ "sha256": "03bb28b688b3042cc42e7d3b451aff3ae19fc380865ca2c9ced58f309a6fd450",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.80.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.79.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.78.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.77.apk",
@@ -159,13 +160,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«افتح نفس الأغنية اللي شغلتها امبارح» بقى يسأل «تقصد أنهي برنامج؟» بدل ما يفتح حاجة.",
+ "notes": "«ابعت لمحمود قوله إننا جايين بعد نص ساعة» بقى يتبعت بالمدة جوه النص، مش يسأل عن وقت الإرسال.",
  "patch": {
-  "fromCode": 211,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/211-212.bin",
-  "sha256": "5cfe688cd5a9cc189ac071291a39d603559c70effddc935ca82a6c8a86ffe395",
-  "size": 657698,
-  "resultSha256": "ea23bc76fb8e920c224190d7674db4930e12f42f0a0390bb461c9f5bb39c57f8"
+  "fromCode": 212,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/212-213.bin",
+  "sha256": "42c6ef0594187ca662d59e274c887c2616ce29430e63669232968cc1b53b79f8",
+  "size": 658357,
+  "resultSha256": "03bb28b688b3042cc42e7d3b451aff3ae19fc380865ca2c9ced58f309a6fd450"
  },
  "apkSize": 15074750
 }
