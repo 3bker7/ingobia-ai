@@ -1231,3 +1231,19 @@ and the corrector turned «اطلب تاكسي» into «الحب تاكدي».
 
 **The rule from here, in the owner's words:** «أي حاجة بتحصل قبل الفهم — تصحيح، تطبيع، تقطيع — لازم تتقاس لوحدها كمان، مش بس من
 خلال النتيجة النهائية».
+
+## 73. The permanent check on what happens before understanding
+
+**Owner's rule, 18 December:** «أي حاجة بتحصل قبل الفهم — تصحيح، تطبيع، تقطيع — لازم تتقاس لوحدها كمان، مش بس من خلال النتيجة
+النهائية». The full path runs the same corrector, so a verb it rewrites disappears inside the number.
+
+**Decision:** `CorrectorVerbTest` is a permanent test in the suite (`run CorrectorVerbTest 120`). It walks the first held-out
+corpus and the second seed (**1803 rows**), takes every correction the app would **keep** (`Better.better`), and fails when a
+word the app answers to is replaced at the start of the sentence.
+
+**Measured:** 0 of 1803. The suite passes with it in place.
+
+**Why it exists:** the old number (134 / 53 / 155 first-word changes) was invisible from the full path - the mirror ran the
+same corrector, so the change hid inside the total. This check measures the step, not the outcome.
+
+**Owner's words:** «إحنا كنا بنقيس المخرج ونسينا إن اللي قبله ممكن يغيّر الطلب نفسه».

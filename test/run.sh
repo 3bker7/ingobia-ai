@@ -229,6 +229,7 @@ run SearchInTest 60
 run BareNameTest 60
 run StagesTest 60
 run SpokenCalcTest 60
+run CorrectorVerbTest 120
 run StateFamilyTest 60
 run StateQTest 60
 run GoalTest 60
