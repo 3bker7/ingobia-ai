@@ -935,3 +935,22 @@ later is forty-eight hours, two hours later is two hours. Full path **981 right 
 name (item 3). This row does not claim them.
 
 **Owner's words:** «القاعدة لازم تتخزن كوحدة + مضاعف».
+
+## 54. Reminders come back after a restart
+
+**Owner's second review, 18 December, item 2:** «مفيش إعادة تسليح بعد ريستارت… كل تذكير متكرر بيموت بصمت أول ما التليفون
+يتقفل». Worse than that: the list itself was only written when a reminder was taken away, never when one was set - so a
+restart had nothing to put back even before the reboot problem.
+
+**Decision:** `ReminderStore` is the one place that sets, cancels and saves a reminder, and `BootReceiver` puts them all back
+**before** any check about the microphone, because a reminder does not depend on the app listening. A repeating reminder
+missed while the phone was off is armed at its next future moment **on its own schedule**, not at the moment it should have
+rung. A one-off that was missed is dropped and said out loud: «تذكير فات والتليفون كان مقفول».
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged. `AppWordTest` 97 of 97, one of them on the missed
+daily reminder: armed ahead of now, still a multiple of twenty-four hours from its original moment.
+
+**What is not measured:** the restart itself on a device. The mirror cannot reboot a phone, so the re-arming is proven in
+the code and the test.
+
+**Owner's words:** «كل تذكير متكرر بيموت بصمت أول ما التليفون يتقفل».

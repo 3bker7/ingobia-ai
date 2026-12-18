@@ -1648,32 +1648,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
      * any. The caller has to answer for the null, and the answer is a different sentence.
      */
     /** Cancels the alarm this reminder was set with: the same request code finds the same PendingIntent. */
-    private void cancelReminder(long at) {
-        try {
-            android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
-            if (am == null) return;
-            Intent i = new Intent(this, RemindReceiver.class);
-            int flags = android.os.Build.VERSION.SDK_INT >= 23
-                    ? android.app.PendingIntent.FLAG_IMMUTABLE : 0;
-            android.app.PendingIntent pi =
-                    android.app.PendingIntent.getBroadcast(this, Reminders.code(at), i, flags);
-            am.cancel(pi);
-            pi.cancel();
-        } catch (Throwable ignored) { }
-    }
+    private void cancelReminder(long at) { ReminderStore.cancel(this, at); }
 
-    private String readReminders() {
-        try {
-            java.io.File f = new java.io.File(getFilesDir(), "reminders.tsv");
-            if (!f.exists()) return "";
-            return Io.readText(f);
-        } catch (Throwable t) { return ""; }
-    }
+    private String readReminders() { return ReminderStore.read(this); }
 
-    private boolean saveReminders() {
-        try { return writeAtomic(new java.io.File(getFilesDir(), "reminders.tsv"), Reminders.encode()); }
-        catch (Throwable t) { return false; }
-    }
+    private boolean saveReminders() { return ReminderStore.save(this); }
 
     private Notes loadNotes() {
         java.io.File f = new java.io.File(getFilesDir(), "notes.tsv");

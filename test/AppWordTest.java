@@ -199,6 +199,15 @@ public final class AppWordTest {
         ai.ingobia.voice.Reminders.decode(ai.ingobia.voice.Reminders.encode());
         ok("the list survives being written and read", ai.ingobia.voice.Reminders.list().size() == 2);
         ai.ingobia.voice.Reminders.clear();
+        // a missed repeating reminder is armed at its next future moment, not at the moment it should have rung
+        long missedAt = 1766000000000L;
+        long lateNow = missedAt + 3L * 24L * 3600000L;   // three days late
+        long nextFromMissed = missedAt;
+        int guard = 0;
+        while (nextFromMissed <= lateNow && guard++ < 5000) nextFromMissed = ai.ingobia.voice.Every.next(nextFromMissed, "D:1");
+        ok("a missed daily reminder is armed ahead of now", nextFromMissed > lateNow);
+        ok("and it stays on its own schedule",
+                (nextFromMissed - missedAt) % (24L * 3600000L) == 0);
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

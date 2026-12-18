@@ -56,19 +56,9 @@ public final class AssistRun {
             try {
                 android.app.AlarmManager am = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
                 if (am == null) return "مفيش خدمة منبه على التليفون";
-                Intent i = new Intent(c, RemindReceiver.class);
-                i.putExtra(RemindReceiver.EXTRA_WHAT, what == null ? "" : what);
-                // a reminder that comes back: the rule travels with it, so the next one is armed when this one fires
-                i.putExtra(RemindReceiver.EXTRA_EVERY, every);
-                i.putExtra(RemindReceiver.EXTRA_DUE, at);
-                int flags = android.os.Build.VERSION.SDK_INT >= 23
-                        ? android.app.PendingIntent.FLAG_IMMUTABLE : 0;
-                android.app.PendingIntent pi =
-                        android.app.PendingIntent.getBroadcast(c, (int) (at % 100000), i, flags);
-                if (android.os.Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, pi);
-                else am.setExact(android.app.AlarmManager.RTC_WAKEUP, at, pi);
-                // kept, so «شيل تذكير الكهربا» can find this exact alarm and cancel it
-                Reminders.add(at, what == null ? "" : what, every == null ? "" : every);
+                // one place sets a reminder: it schedules the alarm and writes it down, so it can be found again and put
+                // back after a restart
+                ReminderStore.arm(c, at, what, every);
                 String everySay = Every.spoken(every);
                 return "هفكرك " + When.readBack(at, "") + (everySay.length() > 0 ? " و" + everySay : "")
                         + (what != null && what.length() > 0 ? " بـ«" + what + "»" : "");

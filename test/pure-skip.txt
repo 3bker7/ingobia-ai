@@ -92,3 +92,4 @@ src/ai/ingobia/voice/UpdateState.java	needs Context: it keeps the install record
 src/ai/ingobia/voice/PersonRun.java	needs Context and the accessibility service: it opens the app, types the name and presses the row
 src/ai/ingobia/voice/FactsFile.java	needs Context: writes his facts into the app folder the safe way
 src/ai/ingobia/voice/CapabilityRun.java Android only: needs android.hardware.camera2.CameraManager, AudioManager and the settings panels
+src/ai/ingobia/voice/ReminderStore.java	Android: AlarmManager, PendingIntent, files. The logic it wraps is Reminders and Every, which are pure and measured.
