@@ -705,6 +705,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // a real-world verb aimed at something the app cannot place asks who he means: «كلم المطر» is not a call
         // (measured on the word-swap rows, 15 December: 15 of 100 executed the meaning of the wrong word)
+        // an answer to the question the app just asked about a time: «الفجر عندك كام؟» then «خمسة» is one request, not
+        // a number with nothing to do (owner's review, 18 December, item 6)
         // «كرر» / «ها؟»: the last thing the app said, said again (owner's list, 18 December). It comes before every
         // other rule because it is not a request about the world - it is a request about the last answer.
         if (Repeat.is(cleanFirst.trim())) {
@@ -817,6 +819,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // the same joined «و», in case it arrived through the correction or the wake strip
         work = Waw.maybe(Lead.strip(work));
+        // an answer to the question the app just asked about a time: «الفجر عندك كام؟» then «خمسة» is one request, not
+        // a number with nothing to do (owner's review, 18 December, item 6). It is joined before anything reads the
+        // sentence, so the same path runs as if he had said it in one breath.
+        String waitingTime = AskTime.pending(System.currentTimeMillis());
+        if (waitingTime.length() > 0 && work.length() > 0 && Entry.command(work, null) == null
+                && When.resolve(work, System.currentTimeMillis()).ok()) {
+            String merged = AskTime.merge(waitingTime, work);
+            AskTime.clear();
+            Trail.add(this, "جواب سؤال الوقت: " + merged);
+            SafeLog.add("TIME_ANSWER", "MERGED");
+            work = merged;
+        }
         final String said = work;
         if (said.length() == 0) {
             awaiting = true;
@@ -1406,6 +1420,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                             n.add(body, System.currentTimeMillis());
                             if (!saveNotes(n)) told = "مش عارف أحفظ الملاحظة — جرب تاني";
                         }
+                    }
+                    // a question about a time is a question with a place for the answer: the next thing he says, if
+                    // it is only a time, is joined to this sentence and runs again (owner's review, 18 December)
+                    if (told.endsWith("؟") || told.endsWith("?")) {
+                        AskTime.put(said, System.currentTimeMillis());
                     }
                     setNote(told);
                     Notice.result(told);

@@ -141,6 +141,17 @@ public final class AppWordTest {
         ok("«نزل» is (the volume verb)", ai.ingobia.voice.CommandWords.is("نزل"));
         ok("«خلي» is (keep it open)", ai.ingobia.voice.CommandWords.is("خلي"));
         ok("«كرر» is", ai.ingobia.voice.CommandWords.is("كرر"));
+        // a question about a time has a place for the answer, and the answer joins the sentence that asked
+        long t0 = 1_000_000L;
+        ai.ingobia.voice.AskTime.clear();
+        ai.ingobia.voice.AskTime.put("نبهني الفجر", t0);
+        ok("the question is still waiting a moment later", ai.ingobia.voice.AskTime.pending(t0 + 30_000L).length() > 0);
+        ok("and not after the window", ai.ingobia.voice.AskTime.pending(t0 + 200_000L).length() == 0);
+        ai.ingobia.voice.AskTime.put("نبهني الفجر", t0);
+        ok("«خمسة» joins the sentence that asked",
+                "نبهني الفجر الساعة خمسة".equals(ai.ingobia.voice.AskTime.merge("نبهني الفجر", "خمسة")));
+        ok("an answer that already says «الساعة» is not doubled",
+                "نبهني الفجر الساعة ٥".equals(ai.ingobia.voice.AskTime.merge("نبهني الفجر", "الساعة ٥")));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

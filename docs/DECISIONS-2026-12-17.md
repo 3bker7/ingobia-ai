@@ -839,3 +839,22 @@ the owner wants them out anyway, it is his call - but it costs protection on tho
 and «على» are not orders, and «نزل»، «خلي»، «كرر» are.
 
 **Owner's words:** «كلمات في قايمة الأوامر مش أوامر: «علي» (ده اسم)، «خلي»، «سيب»، «نزل»، «زود»».
+
+## 49. A question about a time has a place for the answer
+
+**Owner's review, 18 December, item 6:** «الفجر» now asks «الفجر عندك كام؟», and nothing was there to take the answer. A
+question with no place to put its answer is not a question; it is a dead end.
+
+**Decision:** `AskTime` keeps the sentence that asked for a time, for two minutes - the same window the permission ask
+uses. When the next thing he says is only a time («خمسة»، «الساعة ٥»)، it is joined to that sentence and the whole request
+runs again, as if he had said it in one breath. A real command is not an answer: if the sentence has a command verb, it
+is not merged.
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged. `AppWordTest` 71 of 71, four of them on the state
+itself: it stays waiting, it closes after the window, «خمسة» joins, and an answer that already says «الساعة» is not
+doubled.
+
+**What is not measured:** the whole exchange on the phone. The mirror walks one sentence at a time, so the merge is proven
+in the state and the test, not in a real session.
+
+**Owner's words:** «لازم تتأكد إن فيه سؤال معلق بياخد الجواب («خمسة») ويكمّل، وإلا يبقى سأل سؤال مالهوش مكان».
