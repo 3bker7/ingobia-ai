@@ -77,6 +77,9 @@ public final class Cannot {
         "الغيه", "شيلها"};
     /** The things the app sets and cannot remove or extend. */
     static final String[] SET_THINGS = {"منبه", "المنبه", "مؤقت", "المؤقت", "تذكير", "التذكير", "منبها"};
+    /** Stopping what is ringing: the app has no button of its own, and the phone's is on the screen. */
+    static final String[] STOP = {"وقف", "اوقف", "أوقف", "بطل", "ابطال", "إيقاف", "ايقاف"};
+
     /** Extending a running timer is not something it does either. */
     static final String[] EXTEND = {"زود", "زوّد", "مد", "أضف", "اضف", "ضيف"};
 
@@ -113,6 +116,7 @@ public final class Cannot {
         if (watches(said)) return true;
         // «شيل منبه الجمعة» was answered with «يعني شيل منبه الجمعة الساعة ٨ الصبح؟» - the app proposed to SET the alarm
         // it was asked to remove. Doing the opposite of the request is worse than saying it cannot (18 December)
+        if (has(t, STOP) && has(t, SET_THINGS)) return true;
         if (has(t, REMOVE) && has(t, SET_THINGS)) return true;
         // «زوّد المؤقت خمس دقايق» cancelled the running timer and set a new five-minute one
         if (has(t, EXTEND) && has(t, SET_THINGS)) return true;
@@ -182,6 +186,14 @@ public final class Cannot {
         if (leads(t, SEND) && has(t, PARCEL)) return "مش بعرف أبعت طرد — ده مش من شغل التليفون";
         if (leads(t, SEND) && has(t, CREDIT)) return "مش بعرف أحوّل رصيد — ده مش من شغل التليفون";
         if (watches(said)) return "مش بعرف أراقب حاجة تحصل لوحدها — أقدر أنبهك في ميعاد تحدده";
+        // stopping a ringing alarm is its own answer: telling a man woken by an alarm that the app can set a new one
+        // is the worst thing it could say (owner's review, 18 December)
+        if (has(t, STOP) && has(t, SET_THINGS)) {
+            boolean timer = false;
+            for (int i = 0; i < t.length; i++) if (bare(t[i]).equals("مؤقت") || bare(t[i]).equals("موقت")) timer = true;
+            return timer ? "مش بعرف أوقف المؤقت من هنا — دوس زرار الإيقاف على الشاشة"
+                    : "مش بعرف أوقف المنبه من هنا — دوس زرار الإيقاف على الشاشة";
+        }
         if (has(t, REMOVE) && has(t, SET_THINGS)) return "مش بعرف أشيل منبه أو مؤقت — أقدر أظبط واحد جديد بس";
         if (has(t, EXTEND) && has(t, SET_THINGS)) return "مش بعرف أزوّد مؤقت شغال — أقدر أبدأ واحد جديد";
         if (has(t, SEND) && has(t, PLACE)) return "مش بعرف أبعت لوكيشن — التطبيق بيبعت كلام بس، مش مكان";

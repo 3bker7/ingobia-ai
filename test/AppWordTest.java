@@ -115,6 +115,13 @@ public final class AppWordTest {
         ok("«كرر المنبه» is not a repeat request", !ai.ingobia.voice.Repeat.is("كرر المنبه"));
         String[] ro = new String[1];
         ok("on the path it says the last answer", "SAY".equals(ShippedPath.act("كرر", true, true, ro)));
+        // stopping what is ringing says where the button is, and the sentences it must not touch stay untouched
+        ok("«وقف المنبه» points at the button",
+                ai.ingobia.voice.Cannot.sentence("وقف المنبه").indexOf("زرار الإيقاف") > 0);
+        ok("«وقف المؤقت» says the timer, not the alarm",
+                ai.ingobia.voice.Cannot.sentence("وقف المؤقت").indexOf("المؤقت") > 0);
+        ok("«اقفل الصوت» is not a stop of an alarm", !ai.ingobia.voice.Cannot.is("اقفل الصوت"));
+        ok("«نبهني الساعة ٧ الصبح» still sets an alarm", !ai.ingobia.voice.Cannot.is("نبهني الساعة ٧ الصبح"));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

@@ -760,3 +760,22 @@ of the path - before any other rule, because it is a request about the last answ
 code and the test, not on the phone. That is the honest limit of this row.
 
 **Owner's words:** «تحفظ آخر رد، و«كرّر» تعيده، ومن غير ما تلمس أي حاجة تانية».
+
+## 44. Stopping a ringing alarm says where the button is
+
+**Owner's review, 18 December, item 3:** «وقف المنبه» and «وقف المؤقت» fell under the remove rule, so the app answered «مش
+بعرف أشيل منبه أو مؤقت — أقدر أظبط واحد جديد بس». Telling a man woken by an alarm that the app can set a new one is the
+worst answer available.
+
+**Decision:** stopping has its own answer: «مش بعرف أوقف المنبه من هنا — دوس زرار الإيقاف على الشاشة», and «وقف المؤقت»
+names the timer, not the alarm. Removing (شيل/امسح/الغي) keeps its own sentence.
+
+**What it does not do:** the app still cannot stop an alarm - there is no capability for it - so the sentence tells the
+truth and points at the button. Pretending otherwise would be worse.
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged. `AppWordTest` 53 of 53, and the owner's new rule
+is applied: the test carries the sentences this rule must not touch - «اقفل الصوت» is not a stop, «نبهني الساعة ٧ الصبح»
+still sets an alarm.
+
+**Owner's words:** «الأخيرة دي أسوأ رد ممكن لواحد صاحي من النوم» و«أي قاعدة بتضيف كلمة أو بتشيل فعل، لازم يكون معاها
+اختبار على الجملة اللي القاعدة دي مش المفروض تلمسها».
