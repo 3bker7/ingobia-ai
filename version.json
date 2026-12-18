@@ -1,9 +1,10 @@
 {
- "versionCode": 219,
- "versionName": "6.87",
+ "versionCode": 220,
+ "versionName": "6.88",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "a9f6cdd00e78c5c862e052441df65677981b817531c59717ef0c6d2229f71b33",
+ "sha256": "9c0cb026978cfae133a0e0246c11bfcc33ce43b1f626372a44dfb2c7e95e11c9",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.87.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.86.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.85.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.84.apk",
@@ -166,13 +167,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«اقفل الشاشة» بقى شغال زي زرار الباور بعد إذن مدير الجهاز مرة واحدة، وإعدادات القفل والبصمة لسه مش من شغله.",
+ "notes": "«شيل آخر حاجة عملتها» و«امسح اللي عملته» بقوا تراجع زي «ارجع»، والتراجع بقى بيتقرا قبل الرفض.",
  "patch": {
-  "fromCode": 218,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/218-219.bin",
-  "sha256": "62c45bf5e4bc608561c7403b48ad22b0f280bffe6784a426be23ff7584689e48",
-  "size": 670434,
-  "resultSha256": "a9f6cdd00e78c5c862e052441df65677981b817531c59717ef0c6d2229f71b33"
+  "fromCode": 219,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/219-220.bin",
+  "sha256": "9bedf17131479aa93f8a04baed00ab3d922d7bcaefa7014bb7e93f00739a2dd6",
+  "size": 661199,
+  "resultSha256": "9c0cb026978cfae133a0e0246c11bfcc33ce43b1f626372a44dfb2c7e95e11c9"
  },
  "apkSize": 15083012
 }
