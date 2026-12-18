@@ -349,6 +349,12 @@ public final class AppWordTest {
                 "SEND".equals(ShippedPath.act("ابعت لمحمود إني جاي", true, true, b2)));
         ok("«ابعت لماما إننا جايين» still sends",
                 "SEND".equals(ShippedPath.act("ابعت لماما إننا جايين", true, true, b2)));
+        // a description is not an app name
+        String[] ds = new String[1];
+        ok("«افتح نفس الأغنية اللي شغلتها امبارح» asks which app",
+                "ASK".equals(ShippedPath.act("افتح نفس الأغنية اللي شغلتها امبارح", true, true, ds)));
+        ok("«افتح الواتساب» still opens", "OPEN".equals(ShippedPath.act("افتح الواتساب", true, true, ds)));
+        ok("«افتح فيسبوك» still opens", "OPEN".equals(ShippedPath.act("افتح فيسبوك", true, true, ds)));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

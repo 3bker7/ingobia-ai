@@ -207,6 +207,9 @@ public final class ShippedPath {
         }
         // a target that only points at one of several names nothing: it asks, it does not pick
         if (c != null && Ref.has(c.target)) return "ASK";
+        // a phrase that describes something is not an app name: «افتح نفس الأغنية اللي شغلتها امبارح» opened an app called
+        // that (owner's fourth set, 18 December). Narrow on purpose - a relative clause is the mark, not "not in my list"
+        if (c != null && c.type == Command.OPEN_APP && Describes.is(c.target)) return "ASK";
         if (c.type == Command.OPEN_APP) {
             if (Capability.handles(c.target)) return Capability.intent(c.target);
             return openable(c.target) ? "OPEN" : "NOTHING";

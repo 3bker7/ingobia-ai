@@ -2251,6 +2251,16 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // a phrase that describes something is not an app name: «افتح نفس الأغنية اللي شغلتها امبارح»
+        if (c != null && c.type == Command.OPEN_APP && Describes.is(c.target)) {
+            setNote(Describes.ASK);
+            Notice.result(Describes.ASK);
+            Speak.say(this, Describes.ASK);
+            Trail.add(this, "وصف مش اسم برنامج: " + c.target);
+            SafeLog.add("OPEN_DESCRIBES", "ASKED");
+            busy = false;
+            return;
+        }
         // a target that only points at one of several names nothing: it asks instead of picking one
         if (c != null && Ref.has(c.target)) {
             setNote(Ref.ASK);

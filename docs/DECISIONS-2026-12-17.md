@@ -1278,3 +1278,19 @@ A «في/جوه/داخل» exception was added and the full path came back to **
 0 wrong**; `AppWordTest` 168 of 168.
 
 **Owner's words:** «أي جسم فيه إشارة لحاجة قديمة («نفس»، «اللي بعتها») لازم يسأل».
+
+## 76. A description is not an app name
+
+**Owner's fourth set, 18 December, R27:** «افتح نفس الأغنية اللي شغلتها امبارح» opened an app by that name.
+
+**Decision:** `Describes` recognises a description (اللي، اللي شغلتها، نفس، امبارح) and the path asks «تقصد أنهي برنامج؟». It is
+deliberately narrow: the wider rule «not in the list, so not an app» cost 67 held-out rows on 17 December, because the mirror's
+app list is not the phone's.
+
+**Measured:** R27 asks; «افتح الواتساب» and «افتح فيسبوك» still open. Full path **988 right / 136 asked / 0 wrong**; `AppWordTest`
+171 of 171.
+
+**What this does not fix:** R41 «الشحن السريع» and R21 «الإشعارات» are settings items, not apps. Telling them apart needs a list
+of settings, not a word rule, and that is a separate row.
+
+**Owner's words:** «اسم البرنامج لازم يتحقق من قايمة البرامج المثبتة، ولو مش موجود يسأل أو يرفض».
