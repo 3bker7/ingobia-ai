@@ -810,3 +810,17 @@ answer «نعم» to a question is only proven not to be a repeat; that it is re
 phone.
 
 **Owner's words:** ««نعم» ردًا على سؤال تأكيد هيعيد السؤال — حلقة».
+
+## 47. The place rule reads the object, not the whole sentence
+
+**Owner's review, 18 December, item 4:** «ابعت لمحمود إننا هنقابل في المكان ده» was refused because the word «المكان»
+sits inside the message. The rule was reading the sentence, not the thing being sent.
+
+**Decision:** `Cannot.sendsAPlace` looks at the word after the send verb (skipping «لي»), which is the object. A place
+word there is a request the app cannot do; a place word anywhere else is part of a message and passes. «ابعت اللوكيشن»,
+«ابعتلي اللوكيشن» and «ابعت الموقع بتاعي» are still refused.
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged. `AppWordTest` 62 of 62, three of them on this
+rule and the sentences it must not touch.
+
+**Owner's words:** «كلمة «المكان» جوه نص الرسالة ممكن تخليها تترفض».

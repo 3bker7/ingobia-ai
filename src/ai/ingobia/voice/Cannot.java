@@ -124,7 +124,7 @@ public final class Cannot {
         if (has(t, EXTEND) && has(t, SET_THINGS)) return true;
         // «ابعت اللوكيشن» sent a message whose text was «اللوكيشن بتاعي»: the app sends words, never a place, and a
         // message that does not mean what he asked must not leave the phone (owner's rule, 18 December)
-        if (has(t, SEND) && has(t, PLACE)) return true;
+        if (sendsAPlace(t)) return true;
         return false;
     }
 
@@ -140,6 +140,26 @@ public final class Cannot {
         String[] t = NameSlot.norm(Normalize.of(said)).trim().split("\\s+");
         if (t.length == 0) return false;
         return has(t, new String[] {"لو"}) && has(t, WATCH_ASK) && !NextTime.has(said);
+    }
+
+    /**
+     * Whether the place word is what he asked to send, and not a word inside the message.
+     *
+     * <p>«ابعت اللوكيشن» is a request the app cannot do. «ابعت لمحمود إننا هنقابل في المكان ده» is an ordinary message
+     * whose words happen to contain «المكان», and refusing it was the rule reading the whole sentence instead of the
+     * object (owner's review, 18 December).
+     */
+    static boolean sendsAPlace(String[] t) {
+        for (int i = 0; i < t.length; i++) {
+            if (!has(new String[] {t[i]}, SEND)) continue;
+            // the object is the next word that is not «لي»/«لـ»: «ابعت لي اللوكيشن» and «ابعت اللوكيشن» both send one
+            for (int j = i + 1; j < t.length && j <= i + 2; j++) {
+                String w = bare(t[j]);
+                if (w.equals("لي") || w.equals("ل")) continue;
+                return has(new String[] {t[j]}, PLACE);
+            }
+        }
+        return false;
     }
 
     /** True when the first word is one of these: the verb that decides what the sentence is. */
@@ -198,7 +218,7 @@ public final class Cannot {
         }
         if (has(t, REMOVE) && has(t, SET_THINGS)) return "مش بعرف أشيل منبه أو مؤقت — أقدر أظبط واحد جديد بس";
         if (has(t, EXTEND) && has(t, SET_THINGS)) return "مش بعرف أزوّد مؤقت شغال — أقدر أبدأ واحد جديد";
-        if (has(t, SEND) && has(t, PLACE)) return "مش بعرف أبعت لوكيشن — التطبيق بيبعت كلام بس، مش مكان";
+        if (sendsAPlace(t)) return "مش بعرف أبعت لوكيشن — التطبيق بيبعت كلام بس، مش مكان";
         return Understanding.CANNOT;
     }
 }

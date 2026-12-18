@@ -130,6 +130,11 @@ public final class AppWordTest {
         ok("«نعم» is not a repeat request", !ai.ingobia.voice.Repeat.is("نعم"));
         ok("«إيه» is not a repeat request either", !ai.ingobia.voice.Repeat.is("إيه"));
         ok("«كرر» still is", ai.ingobia.voice.Repeat.is("كرر"));
+        // the place rule reads the object, not the whole sentence
+        ok("«ابعت لمحمود إننا هنقابل في المكان ده» is an ordinary message",
+                !ai.ingobia.voice.Cannot.is("ابعت لمحمود إننا هنقابل في المكان ده"));
+        ok("«ابعت اللوكيشن» is still refused", ai.ingobia.voice.Cannot.is("ابعت اللوكيشن"));
+        ok("«ابعتلي اللوكيشن» is still refused", ai.ingobia.voice.Cannot.is("ابعتلي اللوكيشن"));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",
