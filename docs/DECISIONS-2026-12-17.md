@@ -539,3 +539,27 @@ state word, so «خلي أخويا يفتح الواتساب» is not this rule'
 network)، A11 (two requests in one breath)، E06 («الغي» with nothing to cancel). Each is its own row.
 
 **Owner's words:** ««مفتوح» و«شغال» نفس الطلب — مش معقول واحدة تشتغل والتانية لأ».
+
+## 33. A request to watch the world: the corpus and the blind fifty disagree, and the row went back
+
+**What was tried (blind row A09):** «لو النت فصل تاني نبهني» asks the app to watch the network and warn him. The app
+watches nothing, and the answer was silence. `Cannot` learned to read «لو» + an alert verb («نبهني»، «قولي»، «كلمني»،
+«بلغني») with no time in the sentence as something the app cannot do, with its own sentence («مش بعرف أراقب حاجة تحصل
+لوحدها — أقدر أنبهك في ميعاد تحدده»), and the check ran before the shape was read so a conditional could reach the spoken
+refusal.
+
+**What the suite said:** **SUITE: FAIL**. `EndToEndTest` holds 39 composed rows whose shape is a choice or a condition and
+requires that none of them is acted on. With this change one of them answers CANNOT, and the test counts anything that is
+not NOTHING as acting: 1 of 39. A second version that spoke only inside the shape branch failed the same way.
+
+**Why it went back:** his own corpus says a conditional sentence is refused in silence; the blind fifty says the same
+sentence should be refused out loud. Both cannot hold, and the difference is not a technicality - it is whether a
+condition gets an answer at all. The row is reverted in full (`d9e9fa1`), the suite is green again on 6.38, and the
+question goes to the owner: a condition that asks the app to watch the world - silence, or one line saying it cannot
+watch?
+
+**Measured before the revert:** the change would have taken the blind fifty's silence from 6 to 5 and left the full path
+at 980 / 143 / 0. It cost nothing on the held-out set; it cost the shape gate, which is why it did not ship.
+
+**Owner's words:** «لو مش هتعملها، قوله» - against the corpus' own rule that a condition is not answered. This is his
+call, not mine.
