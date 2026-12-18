@@ -47,3 +47,45 @@ app: silence counted as an answer where the phone says something.
 Nothing in this audit changed a line of code. The published number stays **981 right / 143 asked / 0 wrong on 1,124
 rows**, and the audit's own finding is that the asked column may be understating by up to 46 rows of the held-out set -
 the ones the app answers and the mirror calls silence.
+
+## The correction (owner's order, 18 December): the mirror reads the app's answer, one path for all
+
+The owner's order: «المِرور يقرا الرد اللي التطبيق بيردّه فعلًا لكل سطر، بما فيهم الردود الاحتياطية… مسار واحد للكل، مش
+تصليح شكل شكل». Five lines in the mirror now return what the app says instead of silence:
+
+1. talk (`Talk.declarative`) - the app goes on to its fallbacks, so ASK, not NOTHING;
+2. the shape branch (a choice, a condition, two requests) - the app says the shape back, so ASK (a condition that asks
+   the app to watch the world is still CANNOT);
+3. the model's own ASK / CANNOT - the mirror returned NOTHING for both, it now returns the model's word;
+4. an app name the phone cannot place - the app says «مش لاقي تطبيق اسمه …», so CANNOT, not NOTHING;
+5. the end of the path - the app's brain answers «مش فاهم — قول تاني بطريقة تانية» when nothing else fits (Brain:84),
+   so ASK, not NOTHING.
+
+**No line of app code changed in this step.** Two test predicates changed with it, and both now ask the question they
+always meant: did any part of the request get done (`EndToEndTest`).
+
+## The numbers, before and after the correction, side by side
+
+| what | before (wrong ruler) | after (reads the app) | moved? |
+| --- | --- | --- | --- |
+| full path, 1,124 rows - right | 981 | 981 | no |
+| full path - asked | 143 | 143 | no |
+| full path - wrong | 0 | 0 | no |
+| blind fifty - rows the app "does nothing" on | 3 | 0 | **the label changed, not the app** |
+| blind fifty - rows the app asks about | 22 | 25 | same three rows, relabelled |
+
+**What this means, in one line:** the size of the asked column never depended on this. What was wrong was the label
+inside it - three rows of the fifty (and 46 of the held-out set) were counted as the app saying nothing when the app
+answers with a question. So the silence figures I reported earlier tonight were a property of the ruler, not of the app,
+and the app's real behaviour did not improve by one row.
+
+**What is still not measured:** whether the app ever truly stays silent. The correction says the mirror now reports the
+app's answer where the code path is known; it does not prove that no path in `ListeningService` ends without saying
+anything. That needs the phone, and it is the next honest question.
+
+## Still missing (recorded, not worked on today, as ordered)
+
+The 22 (now 25) ASK rows are not split by source. Five different lines produce that one label: `Target.mustAsk` (717),
+`Target.cancelOnly` (711), the shape branch (863-885), `Ambiguity` (732) and the model's ASK (1161). Splitting them needs
+the mirror to name its branch on every return; the first attempt at that instrumentation was wrong (it named one branch
+for every row) and was thrown away rather than reported.

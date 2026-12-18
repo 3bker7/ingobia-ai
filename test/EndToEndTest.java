@@ -82,7 +82,11 @@ public class EndToEndTest {
         for (int i = 0; i < shaped.length; i++) {
             String[] o = new String[1];
             String acted = ShippedPath.act(shaped[i], true, true, o);
-            t("NOTHING".equals(acted), "the shape stops at the door: «" + shaped[i] + "» -> " + acted);
+            // the shape stops at the door means nothing runs: the app says the shape back as a question
+            // (ListeningService.java:863-885), so the mirror answers ASK - the same test, read against what the app
+            // actually says (18 December, owner's order to make the mirror read the app's own answer)
+            t("NOTHING".equals(acted) || "ASK".equals(acted),
+                    "the shape stops at the door: «" + shaped[i] + "» -> " + acted);
         }
         String[] one = {"اكتب ملاحظة اشتري لبن وعيش", "كلم محمود وسارة", "افتح ألبوم صور العيلة والأصحاب"};
         for (int i = 0; i < one.length; i++) {
@@ -114,8 +118,11 @@ public class EndToEndTest {
             // CANNOT is not an action: the rule changed on 17 December (owner's decision) so that a condition asking
             // the app to watch the world is refused out loud. The predicate now asks what it always meant to ask - did
             // any part of the request get done - rather than "did the app say anything at all".
+            // the predicate asks whether any part of the request was done. The mirror now reports what the app says
+            // (18 December), and the app answers a shape it stops at with a question - so ASK, NOTHING and CANNOT are
+            // all "no part done", and an action is the only failure here.
             String got = ShippedPath.act(f[2], true, true, o);
-            if (!"NOTHING".equals(got) && !"CANNOT".equals(got)) halves++;
+            if (!"NOTHING".equals(got) && !"CANNOT".equals(got) && !"ASK".equals(got)) halves++;
         }
         t(seen >= 35, "the held-out choice and condition rows are there: " + seen);
         t(halves == 0, "none of them acts on one option: " + halves + " of " + seen);

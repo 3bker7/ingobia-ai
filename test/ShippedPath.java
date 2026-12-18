@@ -255,11 +255,11 @@ public final class ShippedPath {
             out[0] = said;
             // a condition that asks the app to watch the world is one request it cannot keep, and the app says so out
             // loud instead of refusing it in silence (owner's decision, 17 December)
+            // the app speaks for every shape it stops at: a condition or a choice is said back with both options
+            // (ListeningService.java:863-885), two requests are said back with «أعملهم واحد واحد؟», and a condition
+            // that asks the app to watch the world is refused. None of them is silence, and none of them acts.
             if (Cannot.watches(said)) return "CANNOT";
-            // two requests in one breath: the app answers with the two halves and «أعملهم واحد واحد؟»
-            // (ListeningService.java:878), not with silence - and nothing is executed before he answers
-            if (Shape.TWO.equals(Shape.of(said))) return "ASK";
-            return "NOTHING";
+            return "ASK";
         }
         // a place inside an app with a person in it: the app says the path in his words and asks before moving
         // (Ahmed, 15 December: «افتح ستوري عمر على الانستجرام» opened Instagram and dropped the section and the person)
@@ -273,7 +273,9 @@ public final class ShippedPath {
         // talk is not a request, and nothing downstream may turn it into one: the frame, the parser and the model
         // all see «افتكرت أكلم المدير» and read CALL, so the sentence stops here (his evaluation of the Muse file)
         boolean talk = Talk.declarative(said) && !MoneyGuard.is(said);
-        if (talk) { out[0] = said; return "NOTHING"; }
+        // talk is not a request, and the app does not stay silent about it: it goes on to the fallbacks that say
+        // «مش فاهم» (ListeningService.java:1161). The mirror said NOTHING, which is the silence the app never makes.
+        if (talk) { out[0] = said; return "ASK"; }
         // a real-world verb with a target the app cannot place: «كلم المطر» is not a call, it is a question
         // the app asks «تكلم مين؟» here (ListeningService.java:706, Target.ASK_WHO); reporting silence made the
         // mirror say the app did nothing where the phone asks (17 December)
@@ -297,7 +299,8 @@ public final class ShippedPath {
                 String capIntent = Capability.intent(fromEntry.target);
                 return capIntent == null || capIntent.length() == 0 ? "NOTHING" : capIntent;
             }
-            if (fromEntry.type == Command.OPEN_APP && !openable(fromEntry.target)) return "NOTHING";
+            // «مش لاقي تطبيق اسمه …» is a spoken refusal, not silence (Runner.open)
+            if (fromEntry.type == Command.OPEN_APP && !openable(fromEntry.target)) return "CANNOT";
             return fromEntry.type == Command.SEARCH_IN ? "SEARCH" : "OPEN";
         }
         String frameIntent = Entry.intent(said);
@@ -363,7 +366,7 @@ public final class ShippedPath {
         if (tg != null && tg.score >= Understanding.ASK_FLOOR && "ASK".equals(tg.intent)
                 && Signal.sure(Signal.intent(heard))) return acted(Signal.intent(heard), heard);
         if (tg != null && tg.score >= Understanding.ASK_FLOOR
-                && ("ASK".equals(tg.intent) || "CANNOT".equals(tg.intent))) return "NOTHING";
+                && ("ASK".equals(tg.intent) || "CANNOT".equals(tg.intent))) return tg.intent;
         // an empty intent is not a decision: the reading said «I am sure» and named nothing, and acting on nothing
         // made the mirror return an empty answer where the app says it did not understand (17 December:
         // «امتى التحديث الجديد» was the last wrong action on the full path)
@@ -388,7 +391,9 @@ public final class ShippedPath {
         // lines: the largest cluster that "asked instead of acting" was this gap in the measure, not in the app).
         String sig = Signal.intent(heard);
         if (Signal.sure(sig)) return acted(sig, heard);
-        return "NOTHING";
+        // the end of the app's path is not silence: it says «مش فاهم» or «مش بعرف أعملها» (ListeningService.java:1161).
+        // This one line is why the mirror's silence column was never the app's silence.
+        return "ASK";
     }
 
     static String[] cells(String line) {
