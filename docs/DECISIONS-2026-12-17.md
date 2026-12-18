@@ -954,3 +954,18 @@ daily reminder: armed ahead of now, still a multiple of twenty-four hours from i
 the code and the test.
 
 **Owner's words:** «كل تذكير متكرر بيموت بصمت أول ما التليفون يتقفل».
+
+## 55. Cancelling a reminder cancels every moment armed for it
+
+**Owner's second review, 18 December, item 3:** «شيل تذكير الكهربا» cancelled one moment. A repeating reminder that had
+already rung had another one armed for the future, so the reminder came back - the cancellation looked successful and
+wasn't.
+
+**Decision:** `Reminders.findAll` returns every moment armed under that name, and the service cancels each one and takes it
+off the list. The answer says how many: «شلت تذكير «قسط الكهربا» — و٣ مواعيد». A name that matches nothing still says so
+rather than pretending.
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged. `AppWordTest` 99 of 99, one of them on a name with
+two armed moments: both are found, and the other reminder is untouched.
+
+**Owner's words:** «الإلغاء لازم يلغي كل المواعيد المسلّحة للاسم ده».

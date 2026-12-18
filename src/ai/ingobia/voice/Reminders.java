@@ -58,6 +58,32 @@ public final class Reminders {
         return null;
     }
 
+    /**
+     * Every reminder whose words he named, not just the last one.
+     *
+     * <p>«شيل تذكير الكهربا» cancelled one moment, and a repeating reminder that had already rung had another one armed
+     * for the future - so the reminder came back (owner's second review, 18 December, item 3). Cancelling means all of
+     * them.
+     */
+    public static synchronized java.util.List<Item> findAll(String named) {
+        java.util.List<Item> hits = new java.util.ArrayList<Item>();
+        if (named == null) return hits;
+        String[] want = words(named);
+        if (want.length == 0) return hits;
+        for (int i = 0; i < items.size(); i++) {
+            String[] haveWords = words(items.get(i).what);
+            StringBuilder hb = new StringBuilder(" ");
+            for (int k = 0; k < haveWords.length; k++) hb.append(haveWords[k]).append(' ');
+            String have = hb.toString();
+            boolean all = true;
+            for (int k = 0; k < want.length; k++) {
+                if (!have.contains(" " + want[k] + " ")) { all = false; break; }
+            }
+            if (all) hits.add(items.get(i));
+        }
+        return hits;
+    }
+
     /** Takes it out of the list, and says whether it was there. */
     public static synchronized boolean drop(Item it) {
         for (int i = 0; i < items.size(); i++) {

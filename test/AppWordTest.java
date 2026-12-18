@@ -208,6 +208,14 @@ public final class AppWordTest {
         ok("a missed daily reminder is armed ahead of now", nextFromMissed > lateNow);
         ok("and it stays on its own schedule",
                 (nextFromMissed - missedAt) % (24L * 3600000L) == 0);
+        // cancelling by name cancels every moment armed for that name, not the last one
+        ai.ingobia.voice.Reminders.clear();
+        ai.ingobia.voice.Reminders.add(1766000000000L, "قسط الكهربا", "M:1");
+        ai.ingobia.voice.Reminders.add(1766100000000L, "قسط الكهربا", "M:1");
+        ai.ingobia.voice.Reminders.add(1766200000000L, "قسط العربية", "");
+        ok("both moments of the name are found", ai.ingobia.voice.Reminders.findAll("الكهربا").size() == 2);
+        ok("the other reminder is not", ai.ingobia.voice.Reminders.findAll("العربية").size() == 1);
+        ai.ingobia.voice.Reminders.clear();
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",
