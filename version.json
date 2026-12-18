@@ -1,9 +1,10 @@
 {
- "versionCode": 218,
- "versionName": "6.86",
+ "versionCode": 219,
+ "versionName": "6.87",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "b60ced9aa0b14137d444e6446423c6e66cdaf5673bd8c758ae08febeec974c1c",
+ "sha256": "a9f6cdd00e78c5c862e052441df65677981b817531c59717ef0c6d2229f71b33",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.86.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.85.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.84.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.83.apk",
@@ -165,13 +166,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«خد لقطة شاشة» بقى ياخد الشاشة ويحفظها في الصور (أندرويد ١١+)، ولو مش قادر يقول ليه.",
+ "notes": "«اقفل الشاشة» بقى شغال زي زرار الباور بعد إذن مدير الجهاز مرة واحدة، وإعدادات القفل والبصمة لسه مش من شغله.",
  "patch": {
-  "fromCode": 217,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/217-218.bin",
-  "sha256": "3b5a18edebd00c35f7f040cb81513d674f25ee44d2b2375e023aab554756ee1a",
-  "size": 662006,
-  "resultSha256": "b60ced9aa0b14137d444e6446423c6e66cdaf5673bd8c758ae08febeec974c1c"
+  "fromCode": 218,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/218-219.bin",
+  "sha256": "62c45bf5e4bc608561c7403b48ad22b0f280bffe6784a426be23ff7584689e48",
+  "size": 670434,
+  "resultSha256": "a9f6cdd00e78c5c862e052441df65677981b817531c59717ef0c6d2229f71b33"
  },
- "apkSize": 15078846
+ "apkSize": 15083012
 }
