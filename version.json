@@ -1,9 +1,10 @@
 {
- "versionCode": 167,
- "versionName": "6.35",
+ "versionCode": 168,
+ "versionName": "6.36",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "17f24cb73a5b8da939e3643846430cde6c222057304da5a7fef3ee2950150f1f",
+ "sha256": "b74887f16c984477a0073c5936b962f616e37d14c61b51a1158dfe5193e44a89",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.35.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.34.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.33.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.32.apk",
@@ -114,13 +115,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«الستوري بتاعت الواتساب» بقى يفتح واتساب بدل ما ينشر حالة، و«انشر ستوري» لسه حالة.",
+ "notes": "«ابعت واتس لنور» بقى طلب واحد: الـ«و» اللي في أول اسم البرنامج مش بتخلي الجملة طلبين.",
  "patch": {
-  "fromCode": 166,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/166-167.bin",
-  "sha256": "f9884f85a0f7b94cc4dbe17ce827d7a6ba900d59055d722c6e0dfae85db275a3",
-  "size": 646514,
-  "resultSha256": "17f24cb73a5b8da939e3643846430cde6c222057304da5a7fef3ee2950150f1f"
+  "fromCode": 167,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/167-168.bin",
+  "sha256": "51bfc510dba75f768c7c8051cf11c12171ddf3f1c8aeb7e64cdfe7cf8c54a5cf",
+  "size": 593168,
+  "resultSha256": "b74887f16c984477a0073c5936b962f616e37d14c61b51a1158dfe5193e44a89"
  },
  "apkSize": 15066558
 }
