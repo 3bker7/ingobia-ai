@@ -1,9 +1,10 @@
 {
- "versionCode": 187,
- "versionName": "6.55",
+ "versionCode": 188,
+ "versionName": "6.56",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "65e3e9e5c1209ef7a9429e3413f662c39e299a036b78362e54ea40c50e01f630",
+ "sha256": "d9319544c5ecd385bc6b3bd49eab80e4f387c6db19eecf00e4245613f63fe8cd",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.55.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.54.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.53.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.52.apk",
@@ -134,13 +135,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "التذكير بقى يرجع: «كل يوم» و«كل شهر» و«كل ساعة» — وبيقولهالك لما يظبطها.",
+ "notes": "«شيل تذكير الكهربا» بقى شغال: التطبيق بيلاقي التذكير بالاسم وبيشيله.",
  "patch": {
-  "fromCode": 186,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/186-187.bin",
-  "sha256": "4733d13243b153d80db179551a45f869c468aefd5620182d7a83847b24f3e965",
-  "size": 653715,
-  "resultSha256": "65e3e9e5c1209ef7a9429e3413f662c39e299a036b78362e54ea40c50e01f630"
+  "fromCode": 187,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/187-188.bin",
+  "sha256": "3a9812e1b41327e0f0d42b7466460adb14b1871a907e3a520a97b00bcff75a54",
+  "size": 651200,
+  "resultSha256": "d9319544c5ecd385bc6b3bd49eab80e4f387c6db19eecf00e4245613f63fe8cd"
  },
  "apkSize": 15070654
 }
