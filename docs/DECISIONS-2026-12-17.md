@@ -1194,3 +1194,18 @@ that uses «التاني» as an ordinary word is untouched, because the sentenc
 in 6.65 are still working, because the rule is on the target. `AppWordTest` 153 of 153.
 
 **Owner's words:** «أي هدف فيه كلمة إشارة يسأل «أنهي واحد؟» — من غير ما ترجّع عيب الـ٩ سطور».
+
+## 71. The same time-strip on a message name
+
+**Owner's decision, 18 December:** stripping a time phrase from a name has to be one rule for calls and for messages. 6.63 did
+it for calls only.
+
+**Decision:** `CommandParser` strips a time phrase from a message target as well, with the same `TimeInName`.
+
+**Measured:** «ابعت لمحمود بعد نص ساعة إني جاي» keeps «محمود»، «ابعت لسارة بكرة إننا جايين» keeps «سارة»، and a name with no time
+is untouched. Full path **988 right / 136 asked / 0 wrong**; `AppWordTest` 156 of 156.
+
+**What is not measured:** that this was happening on the phone. The mirror produced the right name before the change too - the
+rule is now one rule, and the device behaviour stays unproven. That is the honest state of this row.
+
+**Owner's words:** «حتى لو المِرور مابيوريها، القاعدة لازم تكون واحدة في الاتنين — الكود اللي على الجهاز هو اللي بيتكلم».

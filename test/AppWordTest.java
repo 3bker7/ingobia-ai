@@ -317,6 +317,13 @@ public final class AppWordTest {
         ok("«افتح الواتساب» still opens", "OPEN".equals(ShippedPath.act("افتح الواتساب", true, true, rf)));
         ok("a name that is not a pointing word is untouched",
                 !ai.ingobia.voice.Ref.has("محمود") && !ai.ingobia.voice.Ref.has("الواتساب"));
+        // the same rule on a message: a time phrase is not part of the name
+        ok("«ابعت لمحمود بعد نص ساعة إني جاي» keeps the name «محمود»",
+                "محمود".equals(ai.ingobia.voice.CommandParser.parse("ابعت لمحمود بعد نص ساعة إني جاي").target));
+        ok("«ابعت لسارة بكرة إننا جايين» keeps «سارة»",
+                "سارة".equals(ai.ingobia.voice.CommandParser.parse("ابعت لسارة بكرة إننا جايين").target));
+        ok("a name with no time is untouched",
+                "محمود".equals(ai.ingobia.voice.CommandParser.parse("ابعت لمحمود إني جاي").target));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

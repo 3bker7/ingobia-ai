@@ -128,6 +128,11 @@ public final class CommandParser {
             }
             c.target = t;
         }
+        // the same on a message: a time phrase is not part of the name he is sending to, and the rule has to be one
+        // rule for calls and messages alike (owner's decision, 18 December) - the phone is what matters, not the mirror
+        if (c != null && c.type == Command.WA_MESSAGE && c.target != null && TimeInName.has(c.target)) {
+            c.target = TimeInName.without(c.target).trim();
+        }
         if (c != null && c.target != null) {
             String t = c.target.trim();
             if (t.equals("ال") || t.equals("الـ")) t = "";
