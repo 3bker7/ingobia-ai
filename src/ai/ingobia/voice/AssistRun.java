@@ -60,6 +60,7 @@ public final class AssistRun {
                 i.putExtra(RemindReceiver.EXTRA_WHAT, what == null ? "" : what);
                 // a reminder that comes back: the rule travels with it, so the next one is armed when this one fires
                 i.putExtra(RemindReceiver.EXTRA_EVERY, every);
+                i.putExtra(RemindReceiver.EXTRA_DUE, at);
                 int flags = android.os.Build.VERSION.SDK_INT >= 23
                         ? android.app.PendingIntent.FLAG_IMMUTABLE : 0;
                 android.app.PendingIntent pi =

@@ -161,18 +161,28 @@ public final class AppWordTest {
                 !ai.ingobia.voice.When.resolve("فكرني أول الشهر بالقسط", base).ok());
         ok("«١٨/١٢ الساعة ٧» still works", ai.ingobia.voice.When.resolve("نبهني ٧ الصبح", base).ok());
         // a reminder that comes back: the rule is read from the sentence and the next one is counted in calendar time
-        ok("«كل شهر» is a month rule", "MONTH".equals(ai.ingobia.voice.Every.parse("فكرني كل شهر بالقسط")));
-        ok("«كل يوم» is a day rule", "DAY".equals(ai.ingobia.voice.Every.parse("نبهني كل يوم ٧ الصبح")));
-        ok("«كل ساعة» is an hour rule", "HOUR".equals(ai.ingobia.voice.Every.parse("فكرني كل ساعة")));
+        ok("«كل شهر» is a month rule", "M:1".equals(ai.ingobia.voice.Every.parse("فكرني كل شهر بالقسط")));
+        ok("«كل يوم» is a day rule", "D:1".equals(ai.ingobia.voice.Every.parse("نبهني كل يوم ٧ الصبح")));
+        ok("«كل ساعة» is an hour rule", "H:1".equals(ai.ingobia.voice.Every.parse("فكرني كل ساعة")));
+        // a week is not a day, and «كل يومين» is not every day: the rule is a unit and a count
+        ok("«كل أسبوع» is a week", "W:1".equals(ai.ingobia.voice.Every.parse("فكرني كل اسبوع")));
+        ok("«كل يومين» is two days", "D:2".equals(ai.ingobia.voice.Every.parse("فكرني كل يومين")));
+        ok("«كل ساعتين» is two hours", "H:2".equals(ai.ingobia.voice.Every.parse("فكرني كل ساعتين")));
+        ok("«كل شهرين» is two months", "M:2".equals(ai.ingobia.voice.Every.parse("فكرني كل شهرين")));
+        long due = 1766000000000L;
+        ok("a week later is seven days", (ai.ingobia.voice.Every.next(due, "W:1") - due) == 7L * 24L * 3600000L);
+        ok("two days later is two days", (ai.ingobia.voice.Every.next(due, "D:2") - due) == 2L * 24L * 3600000L);
+        ok("two hours later is two hours", (ai.ingobia.voice.Every.next(due, "H:2") - due) == 2L * 3600000L);
+        ok("and it says «كل أسبوع» back", "كل أسبوع".equals(ai.ingobia.voice.Every.spoken("W:1")));
         ok("a plain reminder repeats nothing", "".equals(ai.ingobia.voice.Every.parse("فكرني بكرة الساعة ٧")));
         long fired = 1766000000000L;
-        ok("an hour later is one hour", ai.ingobia.voice.Every.next(fired, "HOUR") - fired == 3600000L);
+        ok("an hour later is one hour", ai.ingobia.voice.Every.next(fired, "H:1") - fired == 3600000L);
         ok("a day later is the next calendar day",
-                new java.util.GregorianCalendar() {{ setTimeInMillis(ai.ingobia.voice.Every.next(fired, "DAY")); }}
+                new java.util.GregorianCalendar() {{ setTimeInMillis(ai.ingobia.voice.Every.next(fired, "D:1")); }}
                         .get(java.util.Calendar.DAY_OF_MONTH)
                         != new java.util.GregorianCalendar() {{ setTimeInMillis(fired); }}.get(java.util.Calendar.DAY_OF_MONTH));
         ok("a month later is the next month",
-                new java.util.GregorianCalendar() {{ setTimeInMillis(ai.ingobia.voice.Every.next(fired, "MONTH")); }}
+                new java.util.GregorianCalendar() {{ setTimeInMillis(ai.ingobia.voice.Every.next(fired, "M:1")); }}
                         .get(java.util.Calendar.MONTH)
                         != new java.util.GregorianCalendar() {{ setTimeInMillis(fired); }}.get(java.util.Calendar.MONTH));
         // taking a reminder back by name

@@ -16,6 +16,8 @@ public final class RemindReceiver extends BroadcastReceiver {
     public static final String EXTRA_WHAT = "what";
     /** «DAY»، «MONTH»، «HOUR» or nothing: a reminder that comes back arms the next one here. */
     public static final String EXTRA_EVERY = "every";
+    /** The moment it was due, so the next one is counted from the schedule and not from when the phone woke up. */
+    public static final String EXTRA_DUE = "due";
 
     @Override public void onReceive(Context c, Intent i) {
         String what = i == null ? "" : i.getStringExtra(EXTRA_WHAT);
@@ -41,7 +43,9 @@ public final class RemindReceiver extends BroadcastReceiver {
             // a reminder that comes back: the next one is armed from this moment, before anything else can fail
             String every = i == null ? "" : i.getStringExtra(EXTRA_EVERY);
             if (every != null && every.length() > 0) {
-                long nextAt = Every.next(System.currentTimeMillis(), every);
+                long dueAt = i != null && i.hasExtra(EXTRA_DUE) ? i.getLongExtra(EXTRA_DUE, System.currentTimeMillis())
+                        : System.currentTimeMillis();
+                long nextAt = Every.next(dueAt, every);
                 AssistRun.run(c, Assist.REMIND, nextAt, what, every);
                 Trail.add(c, "التذكير الجاي: " + When.readBack(nextAt, "") + " (" + Every.spoken(every) + ")");
             }

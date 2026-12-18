@@ -912,3 +912,26 @@ a read.
 code and the test, not on a device.
 
 **Owner's words:** «إزالة منبه أو تذكير بالاسم».
+
+## 53. A repeat rule is a unit and a count
+
+**Owner's second review, 18 December, item 1:** the first version of `Every` turned «اسبوع»/«اسبوعي» into DAY, and «كل يومين»
+«كل ساعتين» «كل شهرين» all into one - a weekly reminder ringing seven times, each ring arming the next. That is the worst
+defect the alarms could have.
+
+**Decision:** a rule is a unit and a count: `H:1`، `D:2`، `W:1`، `M:1`. Four units (hour, day, week, month), and the count
+read from the sentence: «كل يومين» is two days, «كل ساعتين» is two hours, «كل أسبوعين» is two weeks, «كل شهرين» is two
+months. What he hears says it back: «وكل أسبوع».
+
+**Item 4 of the same review, done here because it is the same file and the same arithmetic:** the next one is counted from
+the moment it was **due** (`EXTRA_DUE`), not from when it rang. A phone asleep at nine rings at eleven; counting from
+eleven moved the whole series later every time.
+
+**Measured:** «كل أسبوع» → W:1, «كل يومين» → D:2, «كل ساعتين» → H:2, «كل شهرين» → M:2; a week later is seven days, two days
+later is forty-eight hours, two hours later is two hours. Full path **981 right / 143 asked / 0 wrong**, unchanged.
+`AppWordTest` 95 of 95.
+
+**What is still open from the same review:** re-arming after a restart (item 2) and cancelling every armed occurrence of a
+name (item 3). This row does not claim them.
+
+**Owner's words:** «القاعدة لازم تتخزن كوحدة + مضاعف».
