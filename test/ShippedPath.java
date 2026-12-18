@@ -280,6 +280,7 @@ public final class ShippedPath {
         // the app asks «تكلم مين؟» here (ListeningService.java:706, Target.ASK_WHO); reporting silence made the
         // mirror say the app did nothing where the phone asks (17 December)
         // «الغي» with nothing to cancel asks what, instead of saying nothing (17 December, blind row E06)
+        if (Target.playOnly(said)) { out[0] = said; return "ASK"; }
         if (Target.cancelOnly(said)) { out[0] = said; return "ASK"; }
         if (Target.mustAsk(said)) { out[0] = said; return "ASK"; }
         // a state word on its own is a question (Entry, owner order 17 December)

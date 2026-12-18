@@ -623,3 +623,25 @@ call + message to move the number.
 own, as the owner asked.
 
 **Owner's words:** «مفيش واحد منهم أولى من التاني… ومفيش أي مكالمة ولا رسالة تخرج قبل ما يحدد».
+
+## 37. «شغلليها» asks what to play, and the asked column is counted in two
+
+**What was found, with the corrected ruler:** five rows on the full path («شغلليها»، «شغليها»، «شغلليهها»، «شغلزليها»)
+were the only ones the app answered with nothing. They are one sentence whose object is a pronoun pointing at nothing he
+said: the app went looking for an app called «شغلليها» and then said nothing at all.
+
+**Decision:** `Target.playOnly` reads the play word with its pronoun and nothing else, and the app asks «أشغّل إيه؟» in
+the same place it asks about any other missing target.
+
+**And the measure changed with it:** `PathHeld` now prints the asked column split into questions, said nothing, refused
+out loud, and answered by the phone. Lumping them is what let a silence read as a question for a whole day of numbers,
+and a row that turns a silence into a question could not show up in any column.
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged; of the 143: **129 questions, 0 said nothing, 12
+refused out loud, 2 answered by the phone**. The blind fifty: **0 said nothing**.
+
+**What the number cannot show:** the app now asks instead of staying silent on those five rows, and the column that hid
+it is the one that was split today. The gain is real on the phone and invisible in the right column.
+
+**Owner's words:** «مابقبلش رقم أحسن على حساب حقيقة أوحش» - and the same in the other direction: a real fix that the
+number cannot show still gets said.

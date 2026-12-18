@@ -38,6 +38,27 @@ public final class Target {
     /** What he hears when he says «الغي» and there is nothing named to cancel. */
     public static final String ASK_CANCEL = "ألغي إيه؟";
 
+    /** What he hears when he says «شغلليها» and there is nothing named to play. */
+    public static final String ASK_PLAY = "أشغّل إيه؟";
+
+    /** The play words with the object stuck on as a pronoun, and nothing after them. */
+    static final String[] PLAY_ONLY = {"شغلليها", "شغليها", "شغلليهها", "شغلزليها", "شغلليهم", "شغلها",
+        "شغللي", "شغلليها", "شغليه", "شغلي"};
+
+    /**
+     * «شغلليها» on its own: a play verb whose object is a pronoun pointing at nothing he said. The app asked for an
+     * app called «شغلليها» and then said nothing; what he wants is to be asked what to play (17 December).
+     */
+    public static boolean playOnly(String said) {
+        if (said == null) return false;
+        String[] t = NameSlot.norm(Normalize.of(said)).trim().split("\\s+");
+        if (t.length != 1) return false;
+        for (int i = 0; i < PLAY_ONLY.length; i++) {
+            if (t[0].equals(NameSlot.norm(Normalize.of(PLAY_ONLY[i])))) return true;
+        }
+        return false;
+    }
+
     /** The cancel words, said on their own. */
     static final String[] CANCEL = {"الغي", "الغى", "ألغي", "ألغى", "الغيه", "ألغيه", "الغاء", "إلغاء",
         "الغيهم", "ألغيهم"};

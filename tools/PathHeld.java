@@ -39,6 +39,8 @@ public class PathHeld {
         List<Row> held = load(a.length > 0 ? a[0] : "data/corpus/heldout.tsv");
         Map<String, int[]> byKind = new LinkedHashMap<String, int[]>();
         int right = 0, asked = 0, wrong = 0, n = 0;
+        // of the asked column: 0 = a question, 1 = nothing said, 2 = refused out loud, 3 = the phone answered
+        final int[] quiet = new int[4];
         StringBuilder bad = new StringBuilder();
         String[] out = new String[1];
         for (int i = 0; i < held.size(); i++) {
@@ -64,7 +66,16 @@ public class PathHeld {
             if (r.intent.equals(got) || ("ASK".equals(r.intent)
                     && ("NOTHING".equals(got) || "ASK".equals(got) || got.length() == 0))) { right++; t[1]++; }
             else if ("NOTHING".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || "STATE".equals(got)
-                    || got.length() == 0) { asked++; t[2]++; }
+                    || got.length() == 0) {
+                asked++; t[2]++;
+                // the asked column holds two different things, and they are not the same answer: a question he can
+                // act on, and the app saying nothing at all. Lumping them let a silence read as a question for a
+                // whole day of numbers (17 December), so they are counted apart from here on.
+                if ("ASK".equals(got)) quiet[0]++;
+                else if ("NOTHING".equals(got) || got.length() == 0) quiet[1]++;
+                else if ("CANNOT".equals(got)) quiet[2]++;
+                else quiet[3]++;
+            }
             else { wrong++; t[3]++; if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append(" wanted ").append(r.intent).append("\n"); }
         }
         System.out.println("kind             rows   right  asked  wrong");
@@ -73,6 +84,8 @@ public class PathHeld {
             System.out.println(String.format("%-16s %5d %7d %6d %6d", e.getKey(), t[0], t[1], t[2], t[3]));
         }
         System.out.println("THE FULL PATH, " + n + " held-out rows: " + right + " right, " + asked + " asked, " + wrong + " wrong");
+        System.out.println("  of the asked: " + quiet[0] + " questions, " + quiet[1] + " said nothing, "
+                + quiet[2] + " refused out loud, " + quiet[3] + " answered by the phone");
         if (bad.length() > 0) System.out.println("first wrong ones:\n" + bad);
     }
 }
