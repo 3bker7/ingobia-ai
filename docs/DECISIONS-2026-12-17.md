@@ -500,3 +500,24 @@ column into the action they asked for. `AppWordTest` 18 of 18, one line on the f
 and a few mangled reminders. Each is its own row.
 
 **Owner's words:** «مش معقول «و» واحدة تخلي الجملة طلبين وتخليه مايعملش حاجة».
+
+## 31. A money verb carrying its object is still the money guard's business
+
+**What was found (blind row A10):** «مش عارف أعمل إيه في الفاتورة دي، عايز أدفعها» is a request to pay a bill. The app
+answered with nothing at all. Two causes: `MoneyGuard` matched «ادفع» as a whole word and «أدفعها» carries its object as
+a pronoun, and the talk rule (`Talk.declarative`) ran before the guard, so a sentence that sounds like thinking out loud
+never reached it.
+
+**Decision:** the guard reads a money verb with a pronoun ending («أدفعها»، «أشتريه»، «أحوله»)، and the talk rule leaves
+money sentences alone - in `ListeningService` and in the mirror. A note that mentions a payment stays a note
+(«سجلها عندك دفع الميه»), which the guard already knew how to tell. The mirror also said NOTHING where the app refuses
+out loud; it says CANNOT now.
+
+**Measured:** the blind fifty's rows that do nothing went **8 → 7** (A10 refuses out loud). The full path stays
+**980 right / 143 asked / 0 wrong** - that row was already in the asked column, so this row buys an answer, not a number.
+`AppWordTest` 21 of 21 inside the suite.
+
+**Why it matters more than the number:** money is the one place where silence and action are both wrong. The app must
+say, in his words, that this is not something it does.
+
+**Owner's words:** «الفلوس مش مكان أسكت فيه».

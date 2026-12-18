@@ -263,7 +263,7 @@ public final class ShippedPath {
         // talk is not a request: «افتكرت أكلم المدير» is him saying he remembered, and it made a call
         // talk is not a request, and nothing downstream may turn it into one: the frame, the parser and the model
         // all see «افتكرت أكلم المدير» and read CALL, so the sentence stops here (his evaluation of the Muse file)
-        boolean talk = Talk.declarative(said);
+        boolean talk = Talk.declarative(said) && !MoneyGuard.is(said);
         if (talk) { out[0] = said; return "NOTHING"; }
         // a real-world verb with a target the app cannot place: «كلم المطر» is not a call, it is a question
         // the app asks «تكلم مين؟» here (ListeningService.java:706, Target.ASK_WHO); reporting silence made the
@@ -337,7 +337,9 @@ public final class ShippedPath {
             if (fixed != null && fixed.length() > 0 && Better.better(cor, said, fixed)) heard = fixed;
         }
         // money, a booking or a purchase: a hard gate before any model is asked (ListeningService.java:618)
-        if (MoneyGuard.is(heard)) { out[0] = heard; return "NOTHING"; }
+        // the app refuses out loud here (ListeningService.java:1224, MoneyGuard.LINE): silence in the mirror said the
+        // app did nothing where the phone says «ده مش حاجة التطبيق يعملها» (17 December)
+        if (MoneyGuard.is(heard)) { out[0] = heard; return "CANNOT"; }
         out[0] = heard;
         String target = Hybrid.of(heard);
         Understanding.Guess tg = tr.guess(target);

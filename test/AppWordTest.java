@@ -56,6 +56,12 @@ public final class AppWordTest {
         // a «و» that is the first letter of the app's name is not a joiner between two requests
         ok("«ابعت واتس لنور» is one request", !ai.ingobia.voice.Split.secondClause("ابعت واتس لنور"));
         ok("«ابعت رسالة وقول له كمان» is still two", ai.ingobia.voice.Split.secondClause("ابعت رسالة وقول له كام"));
+        // a money verb carrying its object as a pronoun is still the request the app must refuse out loud
+        ok("«عايز أدفعها» is a money request",
+                ai.ingobia.voice.MoneyGuard.is("مش عارف أعمل إيه في الفاتورة دي، عايز أدفعها"));
+        ok("«أشتريه» too", ai.ingobia.voice.MoneyGuard.is("عايز أشتريه"));
+        ok("a note that mentions a payment is still a note",
+                !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",
                 s2 != null && s2.type == ai.ingobia.voice.Command.SEARCH_IN);
         System.out.println("AppWordTest: " + pass + " passed, " + fail + " failed");

@@ -50,10 +50,27 @@ public final class MoneyGuard {
         return false;
     }
 
+    /** The endings a verb carries when its object is a pronoun: «أدفعها»، «أشتريه»، «أحوله». */
+    private static final String[] PRONOUN_END = {"ها", "ه", "هم", "هن", "هو", "يه", "ني", "نا"};
+
     private static boolean in(String[] list, String tok) {
         // «الفلوس» and «فلوس» are the same word: the article is not part of what he is asking for
         String bare = tok.startsWith("ال") && tok.length() > 3 ? tok.substring(2) : tok;
-        for (String w : list) if (w.equals(tok) || w.equals(bare)) return true;
+        for (String w : list) {
+            if (w.equals(tok) || w.equals(bare)) return true;
+            // «عايز أدفعها» is the same request as «ادفع»: the object is a pronoun stuck to the verb, and the guard
+            // missed it, so the sentence was read as talk and the app said nothing at all (17 December)
+            if (carries(tok, w) || carries(bare, w)) return true;
+        }
+        return false;
+    }
+
+    /** The word is the verb with a pronoun ending after it, and nothing else. */
+    static boolean carries(String tok, String verb) {
+        if (verb.length() < 3 || tok.length() <= verb.length()) return false;
+        if (!tok.startsWith(verb)) return false;
+        String rest = tok.substring(verb.length());
+        for (int i = 0; i < PRONOUN_END.length; i++) if (PRONOUN_END[i].equals(rest)) return true;
         return false;
     }
 }

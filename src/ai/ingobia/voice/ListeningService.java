@@ -693,7 +693,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // talk is not a request: «افتكرت أكلم المدير» is him saying he remembered, and it made a call (his
         // evaluation of the Muse file, 15 December). A sentence about what he did or will do goes to the
         // assistant, and neither the entry decision nor the parser's answer is used for it
-        boolean talk = Talk.declarative(cleanFirst.trim(), AiSettings.name(this));
+        // talk is not a request, but a request for money is never talk: «مش عارف أعمل إيه في الفاتورة دي، عايز أدفعها»
+        // was read as him thinking out loud and the app said nothing, when the one thing it must do is refuse out
+        // loud (17 December)
+        boolean talk = Talk.declarative(cleanFirst.trim(), AiSettings.name(this))
+                && !MoneyGuard.is(cleanFirst.trim());
         if (talk) {
             chosen = null;
             Trail.add(this, "كلام مش طلب: " + cleanFirst.trim());
