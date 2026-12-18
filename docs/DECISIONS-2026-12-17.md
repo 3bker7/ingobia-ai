@@ -602,3 +602,24 @@ object and is untouched.
 breath). Those four are the whole remaining list.
 
 **Owner's words:** «فعل من غير هدف مش سكوت — سؤال».
+
+## 36. Two requests in one breath get a question, and nothing leaves
+
+**Owner's limit, 17 December:** «ممنوع تقسّمها مكالمة + رسالة عشان الرقم يتحسن… لو السكوت نزل واحد وحصل فعل خارجي من غير تحديد، الصف ده أسوأ من إنه يفضل ساكت».
+
+**What was found (blind row A11):** «كلم محمود وقوله إن الميعاد اتأجل لبكرة» carries more than one meaning - a call, a
+message, or him talking once the call connects - and none is more likely than another. **The app already asked**:
+«ده طلبين: الأول «…» والتاني «…» — أعملهم واحد واحد؟» (ListeningService.java:878). The mirror counted that as silence,
+because its shape branch returned NOTHING for everything.
+
+**Decision:** the mirror answers ASK for the two-requests shape, and nothing else changes: a choice or a condition is
+still NOTHING (38 of 39 composed rows), and no call or message is executed before he answers. Nothing was split into
+call + message to move the number.
+
+**Measured:** the blind fifty's rows that do nothing went **4 → 3** (A11 asks). Full path stays **981 right / 143 asked /
+0 wrong** on 1,124 rows. `AppWordTest` 27 of 27, including a line that a plain call is still a call.
+
+**Still silent in the blind fifty:** A01، A03، A07 - talk and questions that name no request. Each is measured on its
+own, as the owner asked.
+
+**Owner's words:** «مفيش واحد منهم أولى من التاني… ومفيش أي مكالمة ولا رسالة تخرج قبل ما يحدد».

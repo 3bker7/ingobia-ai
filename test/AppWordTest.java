@@ -1,3 +1,4 @@
+import ai.ingobia.voice.ShippedPath;
 import ai.ingobia.voice.KnownApps;
 
 /**
@@ -68,6 +69,10 @@ public final class AppWordTest {
         // «الغي» on its own asks what to cancel, and «الغي المنبه» still names its object
         ok("«الغي» alone asks", ai.ingobia.voice.Target.cancelOnly("الغي"));
         ok("«الغي المنبه» is not the bare verb", !ai.ingobia.voice.Target.cancelOnly("الغي المنبه"));
+        // two requests in one breath get a question, and nothing runs before he answers
+        String[] o = new String[1];
+        ok("«كلم محمود وقوله …» asks which", "ASK".equals(ShippedPath.act("كلم محمود وقوله إن الميعاد اتأجل لبكرة", true, true, o)));
+        ok("a plain call is still a call", "CALL".equals(ShippedPath.act("كلم محمود", true, true, o)));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

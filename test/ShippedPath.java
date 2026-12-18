@@ -255,7 +255,11 @@ public final class ShippedPath {
             out[0] = said;
             // a condition that asks the app to watch the world is one request it cannot keep, and the app says so out
             // loud instead of refusing it in silence (owner's decision, 17 December)
-            return Cannot.watches(said) ? "CANNOT" : "NOTHING";
+            if (Cannot.watches(said)) return "CANNOT";
+            // two requests in one breath: the app answers with the two halves and «أعملهم واحد واحد؟»
+            // (ListeningService.java:878), not with silence - and nothing is executed before he answers
+            if (Shape.TWO.equals(Shape.of(said))) return "ASK";
+            return "NOTHING";
         }
         // a place inside an app with a person in it: the app says the path in his words and asks before moving
         // (Ahmed, 15 December: «افتح ستوري عمر على الانستجرام» opened Instagram and dropped the section and the person)
@@ -328,7 +332,9 @@ public final class ShippedPath {
             // (PlanRun.fromParts, ListeningService.java:745), then refuse it whole if it is two requests
             // (ListeningService.java:751), and only then run it as one command
             if (Split.parts(said).size() > 1) return "SPLIT";
-            if (Split.compound(said)) return "NOTHING";
+            // the app answers a compound with a question, never silence: «ده طلبين: الأول … والتاني … — أعملهم
+            // واحد واحد؟» (ListeningService.java:878). The mirror counted that as doing nothing (17 December)
+            if (Split.compound(said)) return "ASK";
             // the same two rules on the parser's own reading: a recipient that is nobody or is described, and a
             // message with nothing in it (owner's rules, 17 December). They sat only on the model's reading, so
             // «ابعت لسارة الجديدة» and «كلم سارة» went through here.
@@ -338,7 +344,7 @@ public final class ShippedPath {
         }
         // the app refuses two requests in one breath before any model is asked: asking about the whole
         // sentence is how half of what he asked gets done and the other half silently dropped
-        if (Split.compound(said)) { out[0] = said; return "NOTHING"; }
+        if (Split.compound(said)) { out[0] = said; return "ASK"; }
         if (correctorOn && cor != null) {
             String fixed = cor.correct(said);
             if (fixed != null && fixed.length() > 0 && Better.better(cor, said, fixed)) heard = fixed;
