@@ -151,13 +151,20 @@ public final class CommandParser {
 
         // call log questions first: «كلمني» would otherwise be read as the verb "call"
         boolean missedWord = find(ts, 0, "مردتش", "مرديتش", "ماردتش", "فايتة", "فايته", "فايتين", "فاتتني", "missed") >= 0;
+        // «فاتت» on its own is any hour he lost («فاتت عليا ساعة»), so it is a missed call only next to the word
+        // «مكالمة/مكالمات»: «المكالمات اللي فاتت» is the question, and «فاتت عليا ساعة» is not (18 December)
+        if (!missedWord && find(ts, 0, "مكالمات", "مكالمة", "مكالم", "calls") >= 0
+                && find(ts, 0, "فاتت", "فاتوا", "فات") >= 0) missedWord = true;
         if (missedWord) {
             c.type = Command.MISSED_CALLS;
             return c;
         }
         boolean lastWord = find(ts, 0, "اخر", "آخر", "اخيره", "last") >= 0;
         boolean callerWord = find(ts, 0, "متصل", "كلمني", "كلمنى", "اتصل", "اتصلوا", "caller", "called") >= 0;
-        if (lastWord && callerWord) {
+        // «شوف مين اتصل» is the same question as «آخر واحد اتصل»: the word «مين» asks for the person, and the app already
+        // knows how to answer it - it just never got the sentence (owner's fourth set, 18 December)
+        boolean whoWord = find(ts, 0, "مين", "مينو", "who") >= 0;
+        if ((lastWord || whoWord) && callerWord) {
             c.type = Command.LAST_CALL;
             return c;
         }

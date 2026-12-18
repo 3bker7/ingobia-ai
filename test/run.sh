@@ -235,6 +235,7 @@ run StateQTest 60
 run GoalTest 60
 run RecipientRuleTest 60
 run PronounContextTest 60
+run CallsTest 60
 run AppWordTest 60
 run EngineHeapTest 120
 run StepProofTest 60

@@ -915,6 +915,16 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         } else if (pendingNames != null) {
             pendingNames = null;
         }
+        // a question about the call log is answered from the phone before anything else reads the words: «شوف مين
+        // اتصل» was taken as a search inside an app, and «المكالمات اللي فاتت» was refused as two requests, though
+        // the phone answers both (owner's fourth set, 18 December)
+        Command callsQ = CommandParser.parse(said);
+        if (callsQ != null && (callsQ.type == Command.LAST_CALL || callsQ.type == Command.MISSED_CALLS)) {
+            Trail.add(this, "سؤال عن المكالمات: " + said);
+            SafeLog.add("CALLS", callsQ.typeName());
+            runCommand(callsQ);
+            return;
+        }
         // one request with a list inside it is one request: «اكتب ملاحظة اشتري لبن وعيش» is a note, not two
         // commands, and refusing it is as wrong as doing half of two (Shape, measured on the composed rows)
         // the shape decides, not the «و»: a choice («يا كلمني يا ابعتلي واتساب») and a condition («لو الجو حر

@@ -1311,3 +1311,22 @@ too. Full path **988 right / 136 asked / 0 wrong**; `AppWordTest` 174 of 174, an
 cannot move again without a failure.
 
 **Owner's words:** «الحد الفاصل بين الجسم والنص هو اللي بيحدد».
+
+## 78. The call log is answered before anything reads the words (18 December)
+
+**The problem:** the phone could answer «آخر واحد اتصل» and «المكالمات اللي مردتش عليها», and could not answer the words
+he actually says: «شوف مين اتصل» was read as a search inside an app (`Apps.java:38` lists «مين كلمني» as a search
+phrase), and «المكالمات اللي فاتت» was refused as two requests by the shape door. The feature existed and no sentence
+reached it.
+
+**The decision:** the call-log question is answered from the phone **before the shape door**, in the app and in the
+path mirror at the same place. `LAST_CALL` now reads «مين» or «آخر» with «اتصل/كلمني/متصل», and `MISSED_CALLS` reads
+«مكالمة/مكالمات» with «فاتت/فاتوا/فات».
+
+**The narrow edge:** «فاتت» on its own is any hour he lost («فاتت عليا ساعة»), so the first version was too wide and
+now needs the word «مكالمات» next to it. A bare «المكالمات» picks neither question.
+
+**Measured:** the five sentences reach the log, the two edges stay out, «كلم مها» is still a call. Full path 988 right
+/ 136 asked / 0 wrong on 1,124 held-out rows (unchanged: no held-out row is worded this way), `CallsTest` 9 of 9.
+
+**Owner's words:** «٤- ميزات موجودة ومش بتتوصل… الكود موجود والمشكلة في الكلمات اللي البارسر بيعرفها».

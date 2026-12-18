@@ -1,0 +1,39 @@
+import ai.ingobia.voice.Command;
+import ai.ingobia.voice.CommandParser;
+
+/**
+ * The call log is a feature the app already had and could not be reached: the phone answers «آخر واحد اتصل» and
+ * «المكالمات اللي مردتش عليها», and the words he actually says for the same two questions were read as a search
+ * inside an app or as two requests. This test holds the four sentences that have to arrive at the call log, and the
+ * two that must not be taken by that rule (owner's fourth set, 18 December).
+ */
+public final class CallsTest {
+
+    static int pass = 0, fail = 0;
+
+    static void ok(String what, boolean cond) {
+        if (cond) { pass++; System.out.println("OK   " + what); }
+        else { fail++; System.out.println("FAIL " + what); }
+    }
+
+    public static void main(String[] a) throws Exception {
+        ok("«شوف مين اتصل» asks the call log", CommandParser.parse("شوف مين اتصل").type == Command.LAST_CALL);
+        ok("«مين كلمني» asks the call log", CommandParser.parse("مين كلمني").type == Command.LAST_CALL);
+        ok("«آخر واحد اتصل» still asks the call log", CommandParser.parse("آخر واحد اتصل").type == Command.LAST_CALL);
+        ok("«المكالمات اللي فاتت» asks the missed calls", CommandParser.parse("المكالمات اللي فاتت").type == Command.MISSED_CALLS);
+        ok("«المكالمات اللي مردتش عليها» still asks the missed calls",
+                CommandParser.parse("المكالمات اللي مردتش عليها").type == Command.MISSED_CALLS);
+        // the two that must not be taken by this rule: a call to a person, and a message
+        ok("«كلم مها» is a call, not the log", CommandParser.parse("كلم مها").type == Command.CALL);
+        ok("«ابعت واتساب» is not the log", CommandParser.parse("ابعت واتساب").type != Command.LAST_CALL
+                && CommandParser.parse("ابعت واتساب").type != Command.MISSED_CALLS);
+        // the narrow edge of the rule: «فاتت» is any hour he lost, so it counts only next to the word «مكالمات»
+        ok("«فاتت عليا ساعة» is not a call-log question", CommandParser.parse("فاتت عليا ساعة").type != Command.MISSED_CALLS
+                && CommandParser.parse("فاتت عليا ساعة").type != Command.LAST_CALL);
+        ok("«المكالمات» on its own does not pick one of the two questions",
+                CommandParser.parse("المكالمات").type != Command.MISSED_CALLS
+                        && CommandParser.parse("المكالمات").type != Command.LAST_CALL);
+        System.out.println("CallsTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}

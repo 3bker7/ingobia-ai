@@ -272,6 +272,14 @@ public final class ShippedPath {
         // note (measured on the twenty composed requests, 15 December: 13 of 20 did half and looked successful)
         // the shape decides: a list inside one request is one request and must not be refused, and two real
         // requests are refused rather than half-done (Shape, measured on the composed held-out rows, 15 December)
+        // a question about the call log is answered from the phone before anything reads the words as a search or as
+        // two requests: the same gate sits in ListeningService.java before the shape door (owner's fourth set,
+        // 18 December)
+        Command callsQ = CommandParser.parse(said);
+        if (callsQ != null && (callsQ.type == Command.LAST_CALL || callsQ.type == Command.MISSED_CALLS)) {
+            out[0] = said;
+            return "STATE";
+        }
         if (!Shape.single(said)) {
             out[0] = said;
             // a condition that asks the app to watch the world is one request it cannot keep, and the app says so out
