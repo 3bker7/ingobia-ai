@@ -1,9 +1,10 @@
 {
- "versionCode": 216,
- "versionName": "6.84",
+ "versionCode": 217,
+ "versionName": "6.85",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "767dff1d49bf7f4d0ffea2bdeb2ab1571286ac327e47ebf504f591b11f205670",
+ "sha256": "a387e51428d227dd9d2aaf0b34e20b047a3a47fa9acf0d2bb0c35cbbaa408ef1",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.84.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.83.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.82.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.81.apk",
@@ -163,13 +164,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«الساعة كام»، «النهاردة كام»، «بكرة يوم إيه» — التطبيق بقى يجاوبهم من ساعة التليفون بدل ما يسأل تاني.",
+ "notes": "«ارجع اللي عملته» بقى يرجّع آخر تذكير ظبطه، ولو الحاجة مش بترجع يقولها بصراحة.",
  "patch": {
-  "fromCode": 215,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/215-216.bin",
-  "sha256": "42fe963c4a0a96fe06e4b1c07fd9216f11157ab7f76c82603b9db9b5774ec32c",
-  "size": 658046,
-  "resultSha256": "767dff1d49bf7f4d0ffea2bdeb2ab1571286ac327e47ebf504f591b11f205670"
+  "fromCode": 216,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/216-217.bin",
+  "sha256": "59680930a270c951436d2ed54a3ec5aa14de77fe1b08dec5ee37e75490a32180",
+  "size": 662157,
+  "resultSha256": "a387e51428d227dd9d2aaf0b34e20b047a3a47fa9acf0d2bb0c35cbbaa408ef1"
  },
- "apkSize": 15074750
+ "apkSize": 15078846
 }
