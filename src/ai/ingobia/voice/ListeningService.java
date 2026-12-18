@@ -2252,12 +2252,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             return;
         }
         // the short things he says that are not orders and not questions: an answer, not «مش فاهم»
-        String smallReply = Reply.to(work);
+        String saidSmall = c == null || c.raw == null ? "" : c.raw;
+        String smallReply = Reply.to(saidSmall);
         if (smallReply.length() > 0) {
             setNote(smallReply);
             Notice.result(smallReply);
             Speak.say(this, smallReply);
-            Trail.add(this, "رد قصير: " + work + " → " + smallReply);
+            Trail.add(this, "رد قصير: " + saidSmall + " → " + smallReply);
             SafeLog.add("REPLY", "SAID");
             busy = false;
             return;
