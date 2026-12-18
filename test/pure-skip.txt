@@ -93,3 +93,5 @@ src/ai/ingobia/voice/PersonRun.java	needs Context and the accessibility service:
 src/ai/ingobia/voice/FactsFile.java	needs Context: writes his facts into the app folder the safe way
 src/ai/ingobia/voice/CapabilityRun.java Android only: needs android.hardware.camera2.CameraManager, AudioManager and the settings panels
 src/ai/ingobia/voice/ReminderStore.java	Android: AlarmManager, PendingIntent, files. The logic it wraps is Reminders and Every, which are pure and measured.
+src/ai/ingobia/voice/LockAdmin.java  needs the phone: DeviceAdminReceiver is an Android class, and a permission receiver cannot run off a device
+src/ai/ingobia/voice/LockRun.java  needs the phone: DevicePolicyManager.lockNow is the phone locking itself
