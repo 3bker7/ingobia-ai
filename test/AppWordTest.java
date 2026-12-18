@@ -152,6 +152,14 @@ public final class AppWordTest {
                 "نبهني الفجر الساعة خمسة".equals(ai.ingobia.voice.AskTime.merge("نبهني الفجر", "خمسة")));
         ok("an answer that already says «الساعة» is not doubled",
                 "نبهني الفجر الساعة ٥".equals(ai.ingobia.voice.AskTime.merge("نبهني الفجر", "الساعة ٥")));
+        // «أول الشهر» is a day, not nothing
+        long base = 1766000000000L;   // 17 December
+        ai.ingobia.voice.When.Out first = ai.ingobia.voice.When.resolve("فكرني أول الشهر الساعة ١٠ الصبح", base);
+        ok("«أول الشهر» lands on the first, not today", first.ok()
+                && new java.util.GregorianCalendar() {{ setTimeInMillis(first.at); }}.get(java.util.Calendar.DAY_OF_MONTH) == 1);
+        ok("«أول الشهر» asks for the hour when it is not said",
+                !ai.ingobia.voice.When.resolve("فكرني أول الشهر بالقسط", base).ok());
+        ok("«١٨/١٢ الساعة ٧» still works", ai.ingobia.voice.When.resolve("نبهني ٧ الصبح", base).ok());
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

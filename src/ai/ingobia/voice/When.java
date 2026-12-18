@@ -290,6 +290,30 @@ public final class When {
             dayShift = diff;
         }
         c.add(Calendar.DAY_OF_MONTH, dayShift);
+        // «أول الشهر» and «آخر الشهر» are days, and the app was reading them as nothing: «فكرني أول الشهر الساعة ١٠»
+        // set a reminder for today (owner's list, 18 December)
+        if (monthDay(s) > 0) {
+            int want = monthDay(s);
+            int y = c.get(Calendar.YEAR), m = c.get(Calendar.MONTH);
+            c.set(Calendar.DAY_OF_MONTH, 1);
+            if (want == LAST) c.set(Calendar.DAY_OF_MONTH, c.getActualMaximum(Calendar.DAY_OF_MONTH));
+            else c.set(Calendar.DAY_OF_MONTH, want);
+            c.set(Calendar.HOUR_OF_DAY, hour);
+            c.set(Calendar.MINUTE, minute);
+            c.set(Calendar.SECOND, 0);
+            c.set(Calendar.MILLISECOND, 0);
+            // the day has to be ahead: «أول الشهر» said on the 18th is next month's first
+            if (c.getTimeInMillis() <= now) {
+                c.set(Calendar.DAY_OF_MONTH, 1);
+                c.add(Calendar.MONTH, 1);
+                if (want == LAST) c.set(Calendar.DAY_OF_MONTH, c.getActualMaximum(Calendar.DAY_OF_MONTH));
+                else c.set(Calendar.DAY_OF_MONTH, want);
+                c.set(Calendar.HOUR_OF_DAY, hour);
+                c.set(Calendar.MINUTE, minute);
+                c.set(Calendar.SECOND, 0);
+                c.set(Calendar.MILLISECOND, 0);
+            }
+        }
         c.set(Calendar.HOUR_OF_DAY, hour);
         c.set(Calendar.MINUTE, minute);
         c.set(Calendar.SECOND, 0);
@@ -302,6 +326,18 @@ public final class When {
         String say = readBack(at, said);
         if (ev >= 0) say = say + " — " + EVENTS[ev][2] + ". لو عايز وقت تاني قوللي";
         return new Out(at, "", say);
+    }
+
+    /** The last day of the month, as {@link #monthDay} returns it. */
+    static final int LAST = 31;
+
+    /** The day of the month he named: «أول الشهر» is 1, «آخر الشهر» is the last, anything else is 0. */
+    static int monthDay(String s) {
+        if (s == null) return 0;
+        String t = s.replace("أ", "ا").replace("إ", "ا").replace("ٱ", "ا");
+        if (t.contains("اول الشهر") || t.contains("اول يوم في الشهر") || t.contains("غرة الشهر")) return 1;
+        if (t.contains("اخر الشهر") || t.contains("اخر يوم في الشهر")) return LAST;
+        return 0;
     }
 
     /** Whether the sentence says «بعد» and then a number and a unit of time: a length, not a clock hour. */

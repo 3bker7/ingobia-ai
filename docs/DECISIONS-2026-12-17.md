@@ -858,3 +858,19 @@ doubled.
 in the state and the test, not in a real session.
 
 **Owner's words:** «لازم تتأكد إن فيه سؤال معلق بياخد الجواب («خمسة») ويكمّل، وإلا يبقى سأل سؤال مالهوش مكان».
+
+## 50. «أول الشهر» is a day, not nothing
+
+**Owner's list, 18 December:** «فكرني أول الشهر الساعة ١٠ الصبح» set a reminder for **today** at ten - the month was read
+as nothing. For an app built around instalments, the first of the month is the date that matters most.
+
+**Decision:** `When.monthDay` reads the day: «أول الشهر»/«غرة الشهر» is the 1st, «آخر الشهر» is the last day. The day has
+to be ahead of now: «أول الشهر» said on the 18th is next month's first.
+
+**Measured:** «فكرني أول الشهر الساعة ١٠ الصبح» now answers 1/1 at 10:00 am. Full path **981 right / 143 asked / 0
+wrong**, unchanged. `AppWordTest` 74 of 74.
+
+**What it does not do:** repeat. «كل شهر» and «كل يوم» still fire once. This row gives the first one the right date; the
+repeat itself is the next row, and the app does not have it yet.
+
+**Owner's words:** «منبه متكرر (يومي، شهري، كل ساعة)».
