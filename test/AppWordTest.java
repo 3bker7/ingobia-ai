@@ -73,6 +73,16 @@ public final class AppWordTest {
         String[] o = new String[1];
         ok("«كلم محمود وقوله …» asks which", "ASK".equals(ShippedPath.act("كلم محمود وقوله إن الميعاد اتأجل لبكرة", true, true, o)));
         ok("a plain call is still a call", "CALL".equals(ShippedPath.act("كلم محمود", true, true, o)));
+        // «١٢ إلا عشر» is ten to twelve, and a count it cannot read is a question rather than a guessed hour
+        long now = 1766000000000L;
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.setTimeInMillis(ai.ingobia.voice.When.resolve("نبهني الساعة ١٢ إلا عشر", now).at);
+        ok("«١٢ إلا عشر» is 11:50", cal.get(java.util.Calendar.HOUR_OF_DAY) == 11 && cal.get(java.util.Calendar.MINUTE) == 50);
+        cal.setTimeInMillis(ai.ingobia.voice.When.resolve("نبهني الساعة ١٢ إلا ربع", now).at);
+        ok("«١٢ إلا ربع» is 11:45", cal.get(java.util.Calendar.HOUR_OF_DAY) == 11 && cal.get(java.util.Calendar.MINUTE) == 45);
+        cal.setTimeInMillis(ai.ingobia.voice.When.resolve("نبهني الساعة ١٠ إلا خمسة بالليل", now).at);
+        ok("«١٠ إلا خمسة بالليل» is 9:55 pm", cal.get(java.util.Calendar.HOUR_OF_DAY) == 21 && cal.get(java.util.Calendar.MINUTE) == 55);
+        ok("a count it cannot read asks", !ai.ingobia.voice.When.resolve("نبهني الساعة ١٢ إلا", now).ok());
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

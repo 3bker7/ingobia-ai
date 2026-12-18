@@ -645,3 +645,25 @@ it is the one that was split today. The gain is real on the phone and invisible 
 
 **Owner's words:** «مابقبلش رقم أحسن على حساب حقيقة أوحش» - and the same in the other direction: a real fix that the
 number cannot show still gets said.
+
+## 38. The minutes after «إلا» are read, and an unreadable one asks
+
+**Owner's priority, 18 December:** a wrong hour lands on a real appointment, so the time forms get a general rule, and
+when it cannot be worked out the app says so instead of computing.
+
+**What was wrong:** «١٠ إلا خمسة بالليل» came out **5:55 pm**. The number after «إلا» was read as an hour, and the word
+after it moved the hour again. Only «إلا ربع/تلت/نص» were read.
+
+**Decision:** `When.resolve` reads the minutes after «إلا» - a count (عشر، خمسة، ٢٠), or a fraction (ربع، تلت، نص) - takes
+them from the hour before, and skips the word it consumed. When the count cannot be read, it returns a spoken question:
+«مش عارف أظبط الوقت ده — قولي الساعة كام بالظبط». A wrong hour is worse than «مش عارف».
+
+**Measured:** «١٢ إلا عشر» = 11:50, «١٢ إلا ربع» = 11:45, «١٠ إلا خمسة بالليل» = 9:55 pm. Full path **981 right / 143
+asked / 0 wrong**, unchanged - the held-out set carries no «إلا» row, so this row's evidence is the four probes and
+`AppWordTest` 31 of 31.
+
+**What it does not close:** «نبهني الساعة ١٢ إلا عشر» with no morning or night still asks «الساعة 12 الصبح ولا بالليل؟» -
+that is the app's own am/pm rule, and it is right to ask. So D07 stays ASK even though the time is now computed
+correctly, and the fix's value is in the sentences that do say the half of the day.
+
+**Owner's words:** «لو مش عارف تخليها صح كاملة، خليها ترفض بصوت مسموع بدل ما تحسب غلط».

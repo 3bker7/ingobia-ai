@@ -113,6 +113,34 @@ public final class When {
         return -1;
     }
 
+    /**
+     * The minutes after «إلا»: «عشر» is ten, «خمسة» five, «٢٠» twenty. Zero means it could not read a count, and the
+     * caller must not guess an hour from that.
+     */
+    static int minutesAfterElla(String[] tok, int at) {
+        if (at >= tok.length) return 0;
+        String w = tok[at];
+        // the fractions he says with «إلا»: «إلا ربع» is a quarter to, «إلا تلت» twenty to, «إلا نص» half past the hour
+        // before. They were read by Clock.duration and must keep working here.
+        String nw = NameSlot.norm(w);
+        if (nw.equals(NameSlot.norm("ربع"))) return 15;
+        if (nw.equals(NameSlot.norm("تلت"))) return 20;
+        if (nw.equals(NameSlot.norm("نص"))) return 30;
+        String d = latinDigits(w);
+        if (d.length() > 0 && d.indexOf(':') < 0) {
+            try { return Integer.parseInt(d); } catch (Exception ignored) { return 0; }
+        }
+        long v = Calc.spokenValue(w);
+        if (v > 0 && v < 60) return (int) v;
+        String[] words = {"", "واحد", "اتنين", "تلاته", "اربعه", "خمسه", "سته", "سبعه", "تمانيه", "تسعه", "عشره",
+            "حداشر", "اتناشر", "تلتاشر", "اربعتاشر", "خمستاشر", "ستاشر", "سبعتاشر", "تمنتاشر", "تسعتاشر", "عشرين"};
+        String n = NameSlot.norm(w);
+        for (int i = 1; i < words.length; i++) if (NameSlot.norm(words[i]).equals(n)) return i;
+        // «عشر» on its own is ten, and it is how he says the ten in «إلا عشر»
+        if (n.equals(NameSlot.norm("عشر"))) return 10;
+        return 0;
+    }
+
     public static Out resolve(String said, long now) {
         String s = " " + NameSlot.norm(said) + " ";
         Calendar c = Calendar.getInstance();
@@ -151,9 +179,27 @@ public final class When {
         int hour = -1, minute = 0;
         // a digit hour, with optional minutes
         String[] tok = s.trim().split("\\s+");
+        boolean skipNext = false;
+        boolean elseFailed = false;
         for (int i = 0; i < tok.length; i++) {
+            if (skipNext) { skipNext = false; continue; }
             String t = tok[i];
             String digits = latinDigits(t);
+            // «١٢ إلا عشر» is ten to twelve and «١٠ إلا خمسة» is five to ten: the hour said, minus the minutes after
+            // «إلا». Only «ربع/تلت/نص» were read before, so a count of minutes after «إلا» was read as the hour itself
+            // and the alarm landed on a time he never said (18 December, Muse's row D07).
+            if (t.equals("الا") || t.equals("إلا")) {
+                int m = minutesAfterElla(tok, i + 1);
+                if (m > 0 && m < 60 && hour > 0) {
+                    hour = hour - 1;
+                    minute = 60 - m;
+                    skipNext = true;
+                } else {
+                    // a count it cannot read is a time it must not guess: a wrong hour is worse than a question
+                    elseFailed = true;
+                }
+                continue;
+            }
             if (t.contains(".") && digits.length() > 0) {
                 // the number layer writes «عشرة إلا ربع» as 9.75 and «ستة ونص» as 6 then 0.5: the whole part is the
                 // hour and the fraction is the minutes, and a bare 0.5 belongs to the hour said before it
@@ -188,6 +234,10 @@ public final class When {
                     minute = Integer.parseInt(d);
                 }
             }
+        }
+        if (elseFailed) {
+            // a time it cannot work out is a question, not a guess (owner's rule, 18 December)
+            return new Out(0, "مش عارف أظبط الوقت ده — قولي الساعة كام بالظبط", "");
         }
         int part = partOfDay(s);
         if (hour > 0 && hour <= 12 && part >= 0) {
