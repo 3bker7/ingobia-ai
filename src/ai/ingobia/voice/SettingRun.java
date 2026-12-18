@@ -17,7 +17,9 @@ public final class SettingRun {
     public static String open(Context c, String key) {
         try {
             if (Setting.NOTIFICATIONS.equals(key)) {
-                Intent i = new Intent(Settings.ACTION_NOTIFICATION_SETTINGS);
+                // the action is written out: the constant is not in every SDK level this app compiles against, and a
+                // screen that is not there is caught by resolveActivity below, not by a missing symbol
+                Intent i = new Intent("android.settings.NOTIFICATION_SETTINGS");
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 if (c.getPackageManager().resolveActivity(i, 0) == null) return Setting.NOT_FOUND;
                 c.startActivity(i);
