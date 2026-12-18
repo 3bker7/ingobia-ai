@@ -37,8 +37,38 @@ public final class Body {
         if (body == null || body.trim().length() == 0) return "";
         if (thingOnly(body)) return ASK;
         if (refersToOld(body)) return ASK;
-        if (TimeInName.has(body)) return ASK_TIME;
+        if (TimeInName.has(body) && !timeIsContent(body)) return ASK_TIME;
         return "";
+    }
+
+    /** The words that open what he wants to say: after them a length of time is the message, not when to send it. */
+    static final String[] SAYS = {"ان", "انه", "انها", "اني", "اننا", "قوله", "قولها", "قولهم", "قوله", "بلغه",
+        "بلغها", "خبره", "خبرها"};
+
+    /**
+     * True when the length of time sits inside what he is saying, not at the front of the sentence.
+     *
+     * <p>Owner's rule, 18 December: «ابعت لمحمود بعد نص ساعة إني جاي» asks when to send; «ابعت لمحمود قوله إننا جايين بعد نص
+     * ساعة» carries the half hour as the message. The border is where the words «إن/إننا/قوله» begin - a length after them is
+     * something to tell someone, a length before them is when to send.
+     */
+    public static boolean timeIsContent(String body) {
+        if (body == null) return false;
+        String t = IngobiaModel.norm(body);
+        int saysAt = -1;
+        String[] words = t.split(" ");
+        int pos = 0;
+        for (int i = 0; i < words.length; i++) {
+            String w = NameSlot.norm(Normalize.of(words[i]));
+            for (int k = 0; k < SAYS.length; k++) {
+                if (w.equals(NameSlot.norm(Normalize.of(SAYS[k])))) { saysAt = pos; break; }
+            }
+            if (saysAt >= 0) break;
+            pos += words[i].length() + 1;
+        }
+        if (saysAt < 0) return false;
+        int afterAt = t.indexOf(" بعد ");
+        return afterAt > saysAt;
     }
 
     /** True when the body points at something said or sent before instead of saying it. */

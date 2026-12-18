@@ -1294,3 +1294,20 @@ app list is not the phone's.
 of settings, not a word rule, and that is a separate row.
 
 **Owner's words:** «اسم البرنامج لازم يتحقق من قايمة البرامج المثبتة، ولو مش موجود يسأل أو يرفض».
+
+## 77. The border between the message and when to send it
+
+**Owner's rule, 18 December:** the pair that has to be recorded -
+- «ابعت لمحمود بعد نص ساعة إني جاي»: the length is **before** the words, so it is when to send → ask.
+- «ابعت لمحمود قوله إننا جايين بعد نص ساعة»: the length is **inside** what he is saying → send it, with the half hour in the text.
+
+**What I found:** the second one was asking. That is a regression from 6.62's rule, and it was real.
+
+**Decision:** `Body.timeIsContent` finds the first word of «إن، إننا، إنه، إني، قوله، قولها، بلغه، خبره». A «بعد» after that word is
+part of the message; a «بعد» before it is when to send.
+
+**Measured:** the first asks, the second sends with «بعد نص ساعة» kept in the text, and «ابعت لسارة قولها إني هتأخر نص ساعة» sends
+too. Full path **988 right / 136 asked / 0 wrong**; `AppWordTest` 174 of 174, and this pair is a test in the suite so the border
+cannot move again without a failure.
+
+**Owner's words:** «الحد الفاصل بين الجسم والنص هو اللي بيحدد».

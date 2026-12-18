@@ -355,6 +355,14 @@ public final class AppWordTest {
                 "ASK".equals(ShippedPath.act("افتح نفس الأغنية اللي شغلتها امبارح", true, true, ds)));
         ok("«افتح الواتساب» still opens", "OPEN".equals(ShippedPath.act("افتح الواتساب", true, true, ds)));
         ok("«افتح فيسبوك» still opens", "OPEN".equals(ShippedPath.act("افتح فيسبوك", true, true, ds)));
+        // the border: a length before «إن/قوله» is when to send, a length after it is what to say
+        String[] b3 = new String[1];
+        ok("«ابعت لمحمود بعد نص ساعة إني جاي» asks when to send",
+                "ASK".equals(ShippedPath.act("ابعت لمحمود بعد نص ساعة إني جاي", true, true, b3)));
+        ok("«ابعت لمحمود قوله إننا جايين بعد نص ساعة» sends with the half hour inside",
+                "SEND".equals(ShippedPath.act("ابعت لمحمود قوله إننا جايين بعد نص ساعة", true, true, b3)));
+        ok("the same words are kept in the text",
+                ai.ingobia.voice.CommandParser.parse("ابعت لمحمود قوله إننا جايين بعد نص ساعة").text.contains("بعد نص ساعة"));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",
