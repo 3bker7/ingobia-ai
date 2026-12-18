@@ -68,8 +68,6 @@ public final class Cannot {
 
     /** Sending mail: this app has no mail of its own, and pretending is worse than saying so. */
     static final String[] MAIL = {"ايميل", "إيميل", "email", "ميل", "mail"};
-    /** The verbs that ask to be told when something happens, and the «لو» that makes it a condition to watch. */
-    static final String[] WATCH_ASK = {"نبهني", "نبهنى", "قولي", "قولى", "كلمني", "كلمنى", "بلغني", "بلغنى"};
 
     private Cannot() { }
 
@@ -98,10 +96,6 @@ public final class Cannot {
         if (leads(t, ORDER) && has(t, TAXI)) return true;
         if (leads(t, SEND) && has(t, PARCEL)) return true;
         if (leads(t, SEND) && has(t, CREDIT)) return true;
-        // «لو النت فصل تاني نبهني» asks the app to watch the world and tell him when something happens. The app
-        // watches nothing, and saying nothing there leaves him waiting for a warning that will never come
-        // (17 December, blind row A09). A time in the sentence is a reminder, which the app does do.
-        if (has(t, new String[] {"لو"}) && has(t, WATCH_ASK) && !NextTime.has(said)) return true;
         return false;
     }
 
@@ -150,9 +144,6 @@ public final class Cannot {
         if (leads(t, ORDER) && has(t, TAXI)) return "مش بعرف أطلب عربية — بس أقدر أفتحلك برنامج التاكسي";
         if (leads(t, SEND) && has(t, PARCEL)) return "مش بعرف أبعت طرد — ده مش من شغل التليفون";
         if (leads(t, SEND) && has(t, CREDIT)) return "مش بعرف أحوّل رصيد — ده مش من شغل التليفون";
-        if (has(t, new String[] {"لو"}) && has(t, WATCH_ASK) && !NextTime.has(said)) {
-            return "مش بعرف أراقب حاجة تحصل لوحدها — أقدر أنبهك في ميعاد تحدده";
-        }
         return Understanding.CANNOT;
     }
 }

@@ -65,10 +65,6 @@ public final class AppWordTest {
         ok("«خلي الواتساب مفتوح» opens it", keep != null && keep.type == ai.ingobia.voice.Command.OPEN_APP);
         ok("«سيب اليوتيوب شغال» opens it",
                 ai.ingobia.voice.Entry.command("سيب اليوتيوب شغال", null) != null);
-        // a request to watch the world is refused out loud, not answered with silence
-        ok("«لو النت فصل نبهني» is a refusal, not silence",
-                ai.ingobia.voice.Cannot.is("لو النت فصل تاني نبهني")
-                        && ai.ingobia.voice.Cannot.sentence("لو النت فصل تاني نبهني").indexOf("أراقب") > 0);
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

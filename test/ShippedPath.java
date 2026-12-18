@@ -251,9 +251,6 @@ public final class ShippedPath {
         // note (measured on the twenty composed requests, 15 December: 13 of 20 did half and looked successful)
         // the shape decides: a list inside one request is one request and must not be refused, and two real
         // requests are refused rather than half-done (Shape, measured on the composed held-out rows, 15 December)
-        // a request this phone cannot carry out is refused out loud, whatever its shape: «لو النت فصل تاني نبهني» was
-        // read as two requests and refused in silence, though the app has a sentence for exactly this (17 December)
-        if (Cannot.is(said)) { out[0] = said; return "CANNOT"; }
         if (!Shape.single(said)) { out[0] = said; return "NOTHING"; }
         // a place inside an app with a person in it: the app says the path in his words and asks before moving
         // (Ahmed, 15 December: «افتح ستوري عمر على الانستجرام» opened Instagram and dropped the section and the person)
