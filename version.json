@@ -1,9 +1,10 @@
 {
- "versionCode": 192,
- "versionName": "6.60",
+ "versionCode": 193,
+ "versionName": "6.61",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "c8eaeb28d4e2e5ed3071c69ae6e30588f5c23b118d9555362c14bd5aefa98940",
+ "sha256": "81729d20bfcb4e889b84bea458739b7143fb41101782b35c2695d1fde5249114",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.60.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.59.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.58.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.57.apk",
@@ -139,13 +140,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "التذكيرات اللي بتظبطها من دلوقتي بتفضل بعد ما التليفون يتقفل. ولو كنت ظبطت تذكيرات قبل كده، ظبطها تاني — التطبيق بيقولها مرة واحدة بصوت.",
+ "notes": "«نبهني الفجر» ← «بعد ساعة» بقى يظبط التذكير بعد ساعة، مش يسأل تاني.",
  "patch": {
-  "fromCode": 191,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/191-192.bin",
-  "sha256": "889f91bd95127bba5edb91242a1a60e4ced77508d476469bab3b006cb6cb8ef9",
-  "size": 653535,
-  "resultSha256": "c8eaeb28d4e2e5ed3071c69ae6e30588f5c23b118d9555362c14bd5aefa98940"
+  "fromCode": 192,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/192-193.bin",
+  "sha256": "bbefd77e9f35b59fefa8f78912f035f0667eaeb539e472be331b9cf3eb7c34bd",
+  "size": 654093,
+  "resultSha256": "81729d20bfcb4e889b84bea458739b7143fb41101782b35c2695d1fde5249114"
  },
  "apkSize": 15070654
 }
