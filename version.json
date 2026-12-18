@@ -1,9 +1,10 @@
 {
- "versionCode": 191,
- "versionName": "6.59",
+ "versionCode": 192,
+ "versionName": "6.60",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "399e5b601fd2ad9fdcaa0dfba6299cd7cdc28aaad7df08f6f1a36efa4a6318dc",
+ "sha256": "c8eaeb28d4e2e5ed3071c69ae6e30588f5c23b118d9555362c14bd5aefa98940",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.59.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.58.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.57.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.56.apk",
@@ -138,13 +139,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«شيل تذكير الكهربا» بقى يشيل كل مواعيده، مش واحد بس.",
+ "notes": "التذكيرات اللي بتظبطها من دلوقتي بتفضل بعد ما التليفون يتقفل. ولو كنت ظبطت تذكيرات قبل كده، ظبطها تاني — التطبيق بيقولها مرة واحدة بصوت.",
  "patch": {
-  "fromCode": 190,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/190-191.bin",
-  "sha256": "9a23ac99120cce751a168cfc7b43ff0a46a56c7bba7eb019d1e67896ec10713f",
-  "size": 654266,
-  "resultSha256": "399e5b601fd2ad9fdcaa0dfba6299cd7cdc28aaad7df08f6f1a36efa4a6318dc"
+  "fromCode": 191,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/191-192.bin",
+  "sha256": "889f91bd95127bba5edb91242a1a60e4ced77508d476469bab3b006cb6cb8ef9",
+  "size": 653535,
+  "resultSha256": "c8eaeb28d4e2e5ed3071c69ae6e30588f5c23b118d9555362c14bd5aefa98940"
  },
  "apkSize": 15070654
 }
