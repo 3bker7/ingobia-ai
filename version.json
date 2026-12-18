@@ -1,9 +1,10 @@
 {
- "versionCode": 182,
- "versionName": "6.50",
+ "versionCode": 183,
+ "versionName": "6.51",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "14b6cb9b241c4a07d54a975560f0c102c0a41c19fd5bb8c3bef251532d6fa772",
+ "sha256": "3d4153b1f5ecc7ef98e3cafb4b20f9bf4fb03d844e6a95659cd02b73a4a59151",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.50.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.49.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.48.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.47.apk",
@@ -129,13 +130,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«نعم» بقت تأكد زي ما المفروض، مش تعيد السؤال.",
+ "notes": "رسالة فيها كلمة «المكان» جوه كلامها بقت تعدي، واللوكيشن لوحده لسه بيترفض.",
  "patch": {
-  "fromCode": 181,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/181-182.bin",
-  "sha256": "84af5c8df39b3153d7c7ac9812b229a1d138a2b0eec7d2055db60a7cf7a69945",
-  "size": 647831,
-  "resultSha256": "14b6cb9b241c4a07d54a975560f0c102c0a41c19fd5bb8c3bef251532d6fa772"
+  "fromCode": 182,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/182-183.bin",
+  "sha256": "45a977e29fac73c8d55c1923270d852472966c72d2f540e7a97b4fddf11f2100",
+  "size": 649985,
+  "resultSha256": "3d4153b1f5ecc7ef98e3cafb4b20f9bf4fb03d844e6a95659cd02b73a4a59151"
  },
  "apkSize": 15066558
 }
