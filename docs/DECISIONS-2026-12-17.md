@@ -779,3 +779,16 @@ still sets an alarm.
 
 **Owner's words:** «الأخيرة دي أسوأ رد ممكن لواحد صاحي من النوم» و«أي قاعدة بتضيف كلمة أو بتشيل فعل، لازم يكون معاها
 اختبار على الجملة اللي القاعدة دي مش المفروض تلمسها».
+
+## 45. Adding a new one is not extending one that exists
+
+**Owner's review, 18 December, item 2:** «ضيف/أضف» sat in the extend list, so «ضيف تذكير بكرة» and «أضف منبه» were refused
+with «مش بعرف أزوّد مؤقت شغال». Adding a new one and extending one that exists are two different requests.
+
+**Decision:** `EXTEND` is «زود»، «زوّد»، «مد» only. «ضيف/أضف» is an ordinary creation: «ضيف تذكير بكرة» asks for the time
+and the words it is missing, and «أضف منبه» asks for the hour - both are questions, not refusals.
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged. `AppWordTest` 56 of 56, carrying the sentences the
+rule must not touch: «زود المؤقت خمس دقايق» is still refused.
+
+**Owner's words:** «الزيادة حاجة والإنشاء حاجة».

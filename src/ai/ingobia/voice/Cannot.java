@@ -81,7 +81,9 @@ public final class Cannot {
     static final String[] STOP = {"وقف", "اوقف", "أوقف", "بطل", "ابطال", "إيقاف", "ايقاف"};
 
     /** Extending a running timer is not something it does either. */
-    static final String[] EXTEND = {"زود", "زوّد", "مد", "أضف", "اضف", "ضيف"};
+    // «زود» و«مد» are extending something that exists. «ضيف» و«أضف» are how he asks for a new one - «ضيف تذكير بكرة»
+    // was refused with «مش بعرف أزوّد مؤقت شغال» because the two were in one list (owner's review, 18 December)
+    static final String[] EXTEND = {"زود", "زوّد", "مد"};
 
     /** The verbs that ask to be told when something happens, and the «لو» that makes it a condition to watch. */
     static final String[] WATCH_ASK = {"نبهني", "نبهنى", "قولي", "قولى", "كلمني", "كلمنى", "بلغني", "بلغنى"};

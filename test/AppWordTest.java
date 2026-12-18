@@ -122,6 +122,10 @@ public final class AppWordTest {
                 ai.ingobia.voice.Cannot.sentence("وقف المؤقت").indexOf("المؤقت") > 0);
         ok("«اقفل الصوت» is not a stop of an alarm", !ai.ingobia.voice.Cannot.is("اقفل الصوت"));
         ok("«نبهني الساعة ٧ الصبح» still sets an alarm", !ai.ingobia.voice.Cannot.is("نبهني الساعة ٧ الصبح"));
+        // adding a new one is not extending one that exists
+        ok("«ضيف تذكير بكرة» is not refused", !ai.ingobia.voice.Cannot.is("ضيف تذكير بكرة"));
+        ok("«أضف منبه» is not refused", !ai.ingobia.voice.Cannot.is("أضف منبه"));
+        ok("«زود المؤقت خمس دقايق» is still refused", ai.ingobia.voice.Cannot.is("زود المؤقت خمس دقايق"));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",
