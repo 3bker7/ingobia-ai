@@ -234,6 +234,13 @@ public final class AppWordTest {
         String[] sb = new String[1];
         ok("on the path it asks", "ASK".equals(ShippedPath.act("ابعت صورة لمحمود", true, true, sb)));
         ok("a real message still sends", "SEND".equals(ShippedPath.act("ابعت لمحمود إني وصلت", true, true, sb)));
+        // a time phrase is not a name
+        ok("«كلم مها بعد نص ساعة» carries a time", ai.ingobia.voice.TimeInName.has("كلم مها بعد نص ساعة"));
+        ok("«اتصل بمحمود بعد ١٠ دقايق» too", ai.ingobia.voice.TimeInName.has("اتصل بمحمود بعد ١٠ دقايق"));
+        ok("«كلم مها» carries none", !ai.ingobia.voice.TimeInName.has("كلم مها"));
+        ok("the name is what is left", "كلم مها".equals(ai.ingobia.voice.TimeInName.without("كلم مها بعد نص ساعة")));
+        ok("a name that is only a time leaves nothing",
+                ai.ingobia.voice.TimeInName.without("كلم بعد نص ساعة").trim().equals("كلم"));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

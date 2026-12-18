@@ -1017,3 +1017,18 @@ passes untouched: «هوصل بعد ساعة» is a message, and so is «صور�
 asked / 0 wrong**, unchanged. `AppWordTest` 110 of 110.
 
 **Owner's words:** «لو اللي بيتبعت اسم حاجة بس (صورة، مكان، ملف) ومفيش كلام، يسأل «أبعت إيه بالظبط؟»».
+
+## 59. A time phrase is not a name
+
+**Owner's blind set, 18 December, priority 2:** «كلم الدكتور على الموبايل بعد نص ساعة» and «كلم مها بعد نص ساعة» both placed a
+call - the time phrase went into the name and the app rang whoever it found. A call that has been placed cannot be taken
+back.
+
+**Decision:** `TimeInName` finds a time phrase wherever it sits and takes it out of the name, and a call sentence that
+carries one asks first: «أكلم مها دلوقتي؟», or «أكلم مين؟» when nothing is left. The rule is general, not tied to a row: any
+length of time after «بعد» is not part of a name.
+
+**Measured:** both sentences now ask; the name that remains is «كلم مها». Full path **981 right / 143 asked / 0 wrong**,
+unchanged. `AppWordTest` 115 of 115.
+
+**Owner's words:** «أي عبارة وقت ممنوع تدخل في اسم، والاسم اللي فيه كلمة وقت يتشال ويسأل».

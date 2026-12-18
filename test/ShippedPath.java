@@ -200,7 +200,11 @@ public final class ShippedPath {
     }
 
     static String parserIntent(Command c) {
-        if (c.type == Command.CALL || c.type == Command.DIAL) return "CALL";
+        if (c.type == Command.CALL || c.type == Command.DIAL) {
+            // a time phrase is not a name: «كلم مها بعد نص ساعة» rang whoever it found (owner's blind set, 18 December)
+            if (TimeInName.has(c.raw == null ? "" : c.raw)) return "ASK";
+            return "CALL";
+        }
         if (c.type == Command.OPEN_APP) {
             if (Capability.handles(c.target)) return Capability.intent(c.target);
             return openable(c.target) ? "OPEN" : "NOTHING";

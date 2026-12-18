@@ -2235,6 +2235,28 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     private void run(final Command c) {
         busy = true;
+        // a time phrase is not a name: «كلم مها بعد نص ساعة» rang whoever it found, because «بعد نص ساعة» went into the
+        // name. A call cannot be taken back, so it asks first (owner's blind set, 18 December)
+        if (c != null && (c.type == Command.CALL || c.type == Command.DIAL) && TimeInName.has(c.raw == null ? "" : c.raw)) {
+            String who = TimeInName.without(c.raw == null ? "" : c.raw);
+            String[] w = who.split(" ");
+            StringBuilder nm = new StringBuilder();
+            for (int k = 0; k < w.length; k++) {
+                if (IntentRoute.verb(w[k])) continue;
+                if (w[k].equals("على") || w[k].equals("علي") || w[k].equals("الموبايل") || w[k].equals("الموبايل")
+                        || w[k].equals("بـ") || w[k].equals("ب")) continue;
+                if (nm.length() > 0) nm.append(' ');
+                nm.append(w[k]);
+            }
+            String line = nm.length() == 0 ? "أكلم مين؟" : "أكلم " + nm + " دلوقتي؟";
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            Trail.add(this, "مكالمة فيها وقت — مش هتصل قبل ما أتأكد: " + line);
+            SafeLog.add("CALL_TIME", "ASKED");
+            busy = false;
+            return;
+        }
         // a body that is only the name of a thing is not a message: «ابعت صورة لمحمود» sent the word «صورة» to a real
         // person, and a message that has left cannot be taken back (owner's blind set, 18 December)
         if (c != null && c.type == Command.WA_MESSAGE && Body.thingOnly(c.text)) {
