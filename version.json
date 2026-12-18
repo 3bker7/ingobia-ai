@@ -1,9 +1,10 @@
 {
- "versionCode": 180,
- "versionName": "6.48",
+ "versionCode": 181,
+ "versionName": "6.49",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "6fb542f3487b632c5506f3592635fbd3693f323ddb8f853d28b99f8511cacc36",
+ "sha256": "c5ff0854aa124269d4b3d2d671ee736ab4b33f52c462784467fd1710b234142c",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.48.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.47.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.46.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.45.apk",
@@ -127,13 +128,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«وقف المنبه» بقى يقولك فين زرار الإيقاف، بدل «أقدر أظبط واحد جديد».",
+ "notes": "«ضيف تذكير بكرة» و«أضف منبه» بقوا طلب عادي بيسأل عن الناقص، مش رفض.",
  "patch": {
-  "fromCode": 179,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/179-180.bin",
-  "sha256": "2ade5318eccebb876600545b42f3478588a356a62fe428fe8a377cbaa4c91bbc",
-  "size": 652447,
-  "resultSha256": "6fb542f3487b632c5506f3592635fbd3693f323ddb8f853d28b99f8511cacc36"
+  "fromCode": 180,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/180-181.bin",
+  "sha256": "39de90f2575f7170f86862ef19a39fa28e49f159b1366e01ba20ccef90429d09",
+  "size": 647051,
+  "resultSha256": "c5ff0854aa124269d4b3d2d671ee736ab4b33f52c462784467fd1710b234142c"
  },
  "apkSize": 15066558
 }
