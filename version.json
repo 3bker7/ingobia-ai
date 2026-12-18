@@ -1,9 +1,10 @@
 {
- "versionCode": 177,
- "versionName": "6.45",
+ "versionCode": 178,
+ "versionName": "6.46",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "bffb7bdf516515408a77ea9eafdfcde252f57b8276cd7ce69f62495abf6a9bae",
+ "sha256": "b40dd80f406061e2bd119a81ec0e000b2fb1f214789cea078316306237a24df3",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.45.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.44.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.43.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.42.apk",
@@ -124,13 +125,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«شيل منبه» و«زوّد المؤقت» بقوا يترفضوا بصوت مسموع بدل ما التطبيق يعمل عكس الطلب.",
+ "notes": "«ابعت اللوكيشن» بقى يترفض بصوت مسموع: التطبيق بيبعت كلام، مش مكان.",
  "patch": {
-  "fromCode": 176,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/176-177.bin",
-  "sha256": "e4b8458655b2288185808eaa3dd0ce40ac84e53cad093cd0cf4dbf95aedd33e6",
-  "size": 649274,
-  "resultSha256": "bffb7bdf516515408a77ea9eafdfcde252f57b8276cd7ce69f62495abf6a9bae"
+  "fromCode": 177,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/177-178.bin",
+  "sha256": "56a04dda3b93a06f1cd44850b2a36db2c200dc48b960daed7c7a303904cf02a2",
+  "size": 649282,
+  "resultSha256": "b40dd80f406061e2bd119a81ec0e000b2fb1f214789cea078316306237a24df3"
  },
  "apkSize": 15066558
 }
