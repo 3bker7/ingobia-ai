@@ -1,9 +1,10 @@
 {
- "versionCode": 220,
- "versionName": "6.88",
+ "versionCode": 221,
+ "versionName": "6.89",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "9c0cb026978cfae133a0e0246c11bfcc33ce43b1f626372a44dfb2c7e95e11c9",
+ "sha256": "554ee25bc9498e5156f30bb8f10eaf8b185d817d5a1f389ce7525e0e448fa303",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.88.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.87.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.86.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.85.apk",
@@ -167,13 +168,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«شيل آخر حاجة عملتها» و«امسح اللي عملته» بقوا تراجع زي «ارجع»، والتراجع بقى بيتقرا قبل الرفض.",
+ "notes": "«افتح الإشعارات» بقى يفتح إعدادات التليفون مش يدور على برنامج، و«الشحن السريع» بيقول مش لاقيه.",
  "patch": {
-  "fromCode": 219,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/219-220.bin",
-  "sha256": "9bedf17131479aa93f8a04baed00ab3d922d7bcaefa7014bb7e93f00739a2dd6",
-  "size": 661199,
-  "resultSha256": "9c0cb026978cfae133a0e0246c11bfcc33ce43b1f626372a44dfb2c7e95e11c9"
+  "fromCode": 220,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/220-221.bin",
+  "sha256": "47e6bb89b5f2313b16b71917cb3d42073d698c8a331b2d14618ecffb6595a42d",
+  "size": 664179,
+  "resultSha256": "554ee25bc9498e5156f30bb8f10eaf8b185d817d5a1f389ce7525e0e448fa303"
  },
  "apkSize": 15083012
 }
