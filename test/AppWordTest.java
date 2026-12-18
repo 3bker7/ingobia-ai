@@ -262,6 +262,12 @@ public final class AppWordTest {
                 "واتساب".equals(ai.ingobia.voice.CommandParser.parse("كلم ال واتساب").target));
         ok("a name without the article is untouched",
                 "محمود".equals(ai.ingobia.voice.CommandParser.parse("كلم محمود").target));
+        // the half after the dual hour counts
+        ok("«ساعتين ونص» is two and a half hours",
+                ai.ingobia.voice.Clock.duration("بعد ساعتين ونص") == 150L * 60000L);
+        ok("«ساعتين» is still two", ai.ingobia.voice.Clock.duration("بعد ساعتين") == 120L * 60000L);
+        ok("«ساعتين وربع» is two and a quarter",
+                ai.ingobia.voice.Clock.duration("بعد ساعتين وربع") == 135L * 60000L);
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

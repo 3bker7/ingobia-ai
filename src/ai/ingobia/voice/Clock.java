@@ -107,8 +107,13 @@ public final class Clock {
         if (s.contains(" نص ساعه ") || s.contains(" نص ساعة ")) return 30L * 60 * 1000;
         if (s.contains(" ربع ساعه ") || s.contains(" ربع ساعة ")) return 15L * 60 * 1000;
         if (s.contains(" ساعتين ") || s.contains(" ساعتين ") || s.contains(" ساعتين")) {
-            if (off > 0) return hours(2 - off);
-            return 2L * 60 * 60 * 1000;
+            // «ساعتين ونص» is two and a half: the half after the dual was read as nothing, so two hours was answered
+            // for two and a half (owner's blind set, 18 December)
+            double dualHalf = 0;
+            if (s.contains(" ساعتين ونص") || s.contains(" ساعتين والنص")) dualHalf = 0.5;
+            if (s.contains(" ساعتين وربع") || s.contains(" ساعتين والربع")) dualHalf = 0.25;
+            if (off > 0) return hours(2 + dualHalf - off);
+            return (long) ((2 + dualHalf) * 60 * 60 * 1000);
         }
         // the pairs he says without a number: «بعد دقيقتين», «بعد يومين», «بعد أسبوعين»
         if (s.contains(" دقيقتين ") || s.contains(" دقيقتين")) return 2L * 60 * 1000;

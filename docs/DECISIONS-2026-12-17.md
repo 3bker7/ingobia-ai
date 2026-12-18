@@ -1080,3 +1080,15 @@ way: by measuring the whole path, not the one row.
 **981 right / 143 asked / 0 wrong**; `AppWordTest` 125 of 125.
 
 **Owner's words:** ««الـ WhatsApp» اتقرا الاسم «ال» فسأل «تكلم مين؟»».
+
+## 63. The half after the dual hour counts
+
+**Owner's blind set, 18 December, priority 6:** «ساعتين ونص» was two hours - the «ونص» was dropped in the dual form, though
+it already worked for minutes and for plain hours.
+
+**Decision:** `Clock.duration` reads «ونص» and «وربع» after «ساعتين»: two and a half, two and a quarter.
+
+**Measured:** «ساعتين ونص» = 150 minutes, «ساعتين» = 120, «ساعتين وربع» = 135, «ساعة ونص» = 90 unchanged. Full path **981
+right / 143 asked / 0 wrong**; `AppWordTest` 128 of 128.
+
+**Owner's words:** ««ساعتين ونص» = ساعتين — «ونص» بتتسقط في الساعات».
