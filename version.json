@@ -1,9 +1,10 @@
 {
- "versionCode": 207,
- "versionName": "6.75",
+ "versionCode": 208,
+ "versionName": "6.76",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "f23de5d8f9a31f3ec3c64734e1d28b3ab8ac32eca6da6ffe7c0515012222512c",
+ "sha256": "ba8af9785b42b8dcd6a3c5b4ef304f185cf9155312d7d526df88899ec2e17d3c",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.75.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.74.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.73.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.72.apk",
@@ -154,13 +155,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "عبارة الوقت بتتشال من اسم اللي بتبعتله زي ما بتتشال من اسم اللي بتكلمه.",
+ "notes": "المصحح مابقاش يغيّر أي فعل التطبيق بيعرفه: «اطلب» مش هتبقى «الحب».",
  "patch": {
-  "fromCode": 206,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/206-207.bin",
-  "sha256": "089a8dd5737d27b645a80b8a6b6ac097089794052a16b8b7175825d887f0e6ae",
-  "size": 633741,
-  "resultSha256": "f23de5d8f9a31f3ec3c64734e1d28b3ab8ac32eca6da6ffe7c0515012222512c"
+  "fromCode": 207,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/207-208.bin",
+  "sha256": "ebdab5c065a7ea5cb94381402b1c919cf042516a641605319e8067ce7bfda3cc",
+  "size": 657545,
+  "resultSha256": "ba8af9785b42b8dcd6a3c5b4ef304f185cf9155312d7d526df88899ec2e17d3c"
  },
  "apkSize": 15074750
 }
