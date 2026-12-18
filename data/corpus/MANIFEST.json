@@ -121,11 +121,12 @@
   }
  ],
  "rows": {
-  "heldout": 1170,
+  "heldout": 1171,
   "heldout2": 344,
   "train": 1789
  },
  "rules": [
+  "a row added by a rule after the set was generated says so in its own line: «لو النت فصل تاني نبهني» is the owner's decision of 17 December that a condition asking the app to watch the world is refused out loud",
   "train and held-out templates are two separately written families",
   "slot vocabularies (names, times, notes, queries, status bodies, questions) are disjoint",
   "an app's training spelling and its held-out spelling are different spellings of the same name",
