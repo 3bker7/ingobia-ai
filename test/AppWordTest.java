@@ -255,6 +255,13 @@ public final class AppWordTest {
                 "ASK".equals(ShippedPath.act("افتح الواتساب لا مش ده التاني", true, true, sf)));
         ok("«قصدي» too", "ASK".equals(ShippedPath.act("افتح فيسبوك قصدي انستجرام", true, true, sf)));
         ok("«افتح الواتساب» still opens", "OPEN".equals(ShippedPath.act("افتح الواتساب", true, true, sf)));
+        // a bare «ال» in front of a name is the article, not the name
+        ok("«كلم ال WhatsApp» reads the name WhatsApp",
+                "WhatsApp".equals(ai.ingobia.voice.CommandParser.parse("كلم ال WhatsApp").target));
+        ok("«كلم ال واتساب» reads واتساب",
+                "واتساب".equals(ai.ingobia.voice.CommandParser.parse("كلم ال واتساب").target));
+        ok("a name without the article is untouched",
+                "محمود".equals(ai.ingobia.voice.CommandParser.parse("كلم محمود").target));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

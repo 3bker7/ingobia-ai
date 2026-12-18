@@ -114,6 +114,19 @@ public final class CommandParser {
     }
 
     public static Command parse(String raw) {
+        Command c = parseOnce(raw);
+        // «الـ WhatsApp»: a bare «ال» in front of a name is the article, not the name - the app asked «تكلم مين؟» for
+        // «كلم ال WhatsApp» (owner's blind set, 18 December)
+        if (c != null && c.target != null) {
+            String t = c.target.trim();
+            if (t.equals("ال") || t.equals("الـ")) t = "";
+            else if (t.startsWith("ال ") || t.startsWith("الـ ")) t = t.substring(t.indexOf(' ') + 1).trim();
+            c.target = t;
+        }
+        return c;
+    }
+
+    static Command parseOnce(String raw) {
         Command c = new Command();
         c.raw = raw == null ? "" : raw;
         ArabicText.Norm n = ArabicText.norm(raw);

@@ -1068,3 +1068,15 @@ way: by measuring the whole path, not the one row.
 `AppWordTest` 122 of 122.
 
 **Owner's words:** «الاسم لازم يتحقق قبل الفتح».
+
+## 62. A bare «ال» in front of a name is the article
+
+**Owner's blind set, 18 December, priority 5:** «كلم ال WhatsApp» read the name as «ال» and asked «تكلم مين؟».
+
+**Decision:** `CommandParser.parse` cleans the target after parsing: a target that is only «ال» is no name, and a leading
+«ال » is dropped. The name that remains is the one he said.
+
+**Measured:** «كلم ال WhatsApp» reads «WhatsApp»، «كلم ال واتساب» reads «واتساب»، and «كلم محمود» is untouched. Full path
+**981 right / 143 asked / 0 wrong**; `AppWordTest` 125 of 125.
+
+**Owner's words:** ««الـ WhatsApp» اتقرا الاسم «ال» فسأل «تكلم مين؟»».
