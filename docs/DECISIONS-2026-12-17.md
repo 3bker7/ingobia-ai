@@ -1181,3 +1181,16 @@ The app asks «تكلم مين؟» because there is no person in it, and that is
 defect again.
 
 **Owner's words:** «قرار P28: سيبها كده… سجّل ده في الملف عشان مايتحسبش عيب تاني».
+
+## 70. A pointing target asks which one
+
+**Owner's third review, 18 December, item 4:** taking «التاني» out of the sentence-level list was right, and the gap is
+real - a target made of a pointing word names nothing.
+
+**Decision:** `Ref` reads the **target**, not the sentence: «التطبيق التاني»، «ده»، «اللي بعده» ask «أنهي واحد؟». A sentence
+that uses «التاني» as an ordinary word is untouched, because the sentence is not what is being read.
+
+**Measured:** full path **988 right / 136 asked / 0 wrong** - no row fell back. The nine rows that the wide sentence rule cost
+in 6.65 are still working, because the rule is on the target. `AppWordTest` 153 of 153.
+
+**Owner's words:** «أي هدف فيه كلمة إشارة يسأل «أنهي واحد؟» — من غير ما ترجّع عيب الـ٩ سطور».

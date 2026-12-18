@@ -205,6 +205,8 @@ public final class ShippedPath {
             if (TimeInName.has(c.raw == null ? "" : c.raw)) return "ASK";
             return "CALL";
         }
+        // a target that only points at one of several names nothing: it asks, it does not pick
+        if (c != null && Ref.has(c.target)) return "ASK";
         if (c.type == Command.OPEN_APP) {
             if (Capability.handles(c.target)) return Capability.intent(c.target);
             return openable(c.target) ? "OPEN" : "NOTHING";

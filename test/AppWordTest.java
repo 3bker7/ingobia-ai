@@ -309,6 +309,14 @@ public final class AppWordTest {
                 "SEND".equals(ShippedPath.act("ابعت لماما بكرة إننا جايين", true, true, bd)));
         ok("«ابعت لماما إننا جايين بعد إذنك» sends",
                 "SEND".equals(ShippedPath.act("ابعت لماما إننا جايين بعد إذنك", true, true, bd)));
+        // a target that only points at one of several asks which one
+        String[] rf = new String[1];
+        ok("«التطبيق التاني» is a pointing target", ai.ingobia.voice.Ref.has("التطبيق التاني"));
+        ok("«ده» is a pointing target", ai.ingobia.voice.Ref.has("ده"));
+        ok("the question is «أنهي واحد؟»", ai.ingobia.voice.Ref.ASK.indexOf("أنهي") >= 0);
+        ok("«افتح الواتساب» still opens", "OPEN".equals(ShippedPath.act("افتح الواتساب", true, true, rf)));
+        ok("a name that is not a pointing word is untouched",
+                !ai.ingobia.voice.Ref.has("محمود") && !ai.ingobia.voice.Ref.has("الواتساب"));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

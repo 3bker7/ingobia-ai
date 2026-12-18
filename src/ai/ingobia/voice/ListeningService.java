@@ -2251,6 +2251,16 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // a target that only points at one of several names nothing: it asks instead of picking one
+        if (c != null && Ref.has(c.target)) {
+            setNote(Ref.ASK);
+            Notice.result(Ref.ASK);
+            Speak.say(this, Ref.ASK);
+            Trail.add(this, "هدف بالإشارة مش بالاسم: " + c.target);
+            SafeLog.add("REF", "ASKED");
+            busy = false;
+            return;
+        }
         // the short things he says that are not orders and not questions: an answer, not «مش فاهم»
         String saidSmall = c == null || c.raw == null ? "" : c.raw;
         String smallReply = Reply.to(saidSmall);
