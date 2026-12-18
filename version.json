@@ -1,9 +1,10 @@
 {
- "versionCode": 209,
- "versionName": "6.77",
+ "versionCode": 210,
+ "versionName": "6.78",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "c3e18e71d9c5b6da0372fafebdb2f00327071dece15ccade535b11fd9388131e",
+ "sha256": "f1d9f2cb8639505671b5f6985594fdd1a6d66747779bc21ac2fee3256df174a8",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.77.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.76.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.75.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.74.apk",
@@ -156,13 +157,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "فحص دائم جديد في السويت: المصحح مابيغيّرش أي فعل التطبيق بيعرفه — ٠ من ١٨٠٣ سطر.",
+ "notes": "«اقرا آخر إشعار» بقى يترفض بصوت مسموع بدل ما يتحول لملاحظة في دفترك.",
  "patch": {
-  "fromCode": 208,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/208-209.bin",
-  "sha256": "5e3a2c03d8be758232dacbc756d34661eb1fa506c13534d119b80c0eeb552083",
-  "size": 24586,
-  "resultSha256": "c3e18e71d9c5b6da0372fafebdb2f00327071dece15ccade535b11fd9388131e"
+  "fromCode": 209,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/209-210.bin",
+  "sha256": "31ff93acb3fd89598f09b8ab7340d2ea8f282016fa2c746bb23d28ef380e61a6",
+  "size": 656536,
+  "resultSha256": "f1d9f2cb8639505671b5f6985594fdd1a6d66747779bc21ac2fee3256df174a8"
  },
  "apkSize": 15074750
 }
