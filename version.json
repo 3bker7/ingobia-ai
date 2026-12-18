@@ -1,9 +1,10 @@
 {
- "versionCode": 185,
- "versionName": "6.53",
+ "versionCode": 186,
+ "versionName": "6.54",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "ebef81fe0f9ab4b390ff3c10173ef5e02aa0ddb39616e60d5717e1d74a0acf7d",
+ "sha256": "071051c3d0951862c01c7c0ee6851ffa7235f81c2d1cc4ff16eefd55100c70de",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.53.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.52.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.51.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.50.apk",
@@ -132,13 +133,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "سؤال «الفجر عندك كام؟» بقى بياخد جوابه: لو قلت «خمسة» بعديه، التطبيق يكمّل الطلب.",
+ "notes": "«أول الشهر» بقى يوم حقيقي: «فكرني أول الشهر الساعة ١٠» بقت أول الشهر الجاي، مش النهاردة.",
  "patch": {
-  "fromCode": 184,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/184-185.bin",
-  "sha256": "82fc41aaf9c3220ac16e034632a15b4352fd9bf27348ec7d84afc59a49000cfe",
-  "size": 647853,
-  "resultSha256": "ebef81fe0f9ab4b390ff3c10173ef5e02aa0ddb39616e60d5717e1d74a0acf7d"
+  "fromCode": 185,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/185-186.bin",
+  "sha256": "a210337c0995be8099a4b48f7598f22d85d003160b78eef4d8cef68f281c5faf",
+  "size": 647213,
+  "resultSha256": "071051c3d0951862c01c7c0ee6851ffa7235f81c2d1cc4ff16eefd55100c70de"
  },
  "apkSize": 15066558
 }
