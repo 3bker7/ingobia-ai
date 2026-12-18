@@ -149,6 +149,12 @@ public final class CommandParser {
         List<T> ts = tokens(n.text);
         if (ts.isEmpty()) return c;
 
+        // taking the last thing back is read before anything else: «ارجع اللي عملته» has no verb the app acts on, and it
+        // used to end as «مش فاهم» (owner's fifth list, 19 December)
+        if (Undo.asks(raw)) {
+            c.type = Command.UNDO;
+            return c;
+        }
         // call log questions first: «كلمني» would otherwise be read as the verb "call"
         boolean missedWord = find(ts, 0, "مردتش", "مرديتش", "ماردتش", "فايتة", "فايته", "فايتين", "فاتتني", "missed") >= 0;
         // «فاتت» on its own is any hour he lost («فاتت عليا ساعة»), so it is a missed call only next to the word

@@ -54,6 +54,8 @@ public final class ReminderStore {
         else am.setExact(AlarmManager.RTC_WAKEUP, at, pi);
         Reminders.add(at, what == null ? "" : what, every == null ? "" : every);
         save(c);
+        // the one place a reminder is set is the one place that remembers it can be taken back (19 December)
+        Undo.remember(Undo.REMINDER, at, what, System.currentTimeMillis());
     }
 
     /** Cancels the alarm set for this moment, if it is still there. */

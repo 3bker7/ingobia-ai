@@ -1369,3 +1369,23 @@ held-out rows - no held-out row is worded as a question about now, so no number 
 
 **Owner's words:** «٥- ميزات مش موجودة خالص: الوقت («الساعة كام»)، التاريخ («النهاردة كام»)، اليوم («بكرة يوم إيه»)…
 ابدأ بالوقت والتاريخ واليوم».
+
+## 81. Undo takes back the reminder and says what it cannot take back (19 December)
+
+**What he asked for:** «التراجع عن فعل» in his fifth list. Nothing like it existed: «ارجع اللي عملته» came back as
+«مش فاهم».
+
+**The decision:** `Undo` keeps the last action only when it can honestly be put back - a reminder the app set, which it
+cancels off the alarm clock and out of the list. A message that has left, a call that was placed and an app that was
+opened are **not** kept as undoable, because the app cannot bring them back, and «شلت الرسالة» about a message already
+with someone is a lie. When the last thing cannot be taken back, the app says so instead of pretending.
+
+**The narrow edge:** «ارجع/رجّع» needs the object («اللي عملته»، «آخر حاجة»); «تراجع» on its own is the whole request;
+«الغي آخر حاجة» is the same with the cancel verb. «ارجع البيت» and «رجّع المنبه» are not undo - they still ask.
+
+**The window:** five minutes. «ارجع» a day later is not about the last thing that happened.
+
+**Measured:** the four undo phrasings reach the cancel path, the two near-misses still ask, «فكرني بكرة الصبح» is still
+a reminder, `UndoTest` 13 of 13, full path 988 right / 136 asked / 0 wrong on 1,124 held-out rows.
+
+**Owner's words:** «وبعدهم التراجع عن فعل، ولقطة الشاشة، وقفل الشاشة».

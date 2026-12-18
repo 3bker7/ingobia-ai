@@ -221,6 +221,9 @@ public final class ShippedPath {
             return "SEND";
         }
         if (c.type == Command.SEARCH_IN) return "SEARCH";
+        // «ارجع اللي عملته» takes the last reminder back: the app cancels it, which is the same act as the other
+        // cancels on this path (owner's fifth list, 19 December)
+        if (c.type == Command.UNDO) return "CANCEL";
         return "";
     }
 

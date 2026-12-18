@@ -113,8 +113,35 @@ public final class Runner {
             case Command.UPDATE: update(ctx, sink); break;
             case Command.REMEMBER: remember(ctx, c.text, sink); break;
             case Command.RECALL: recall(ctx, c.text, sink); break;
+            case Command.UNDO: undo(ctx, sink); break;
             default: sink.say("مش فاهم الأمر");
         }
+    }
+
+    /**
+     * «ارجع اللي عملته»: the last reminder the app set is taken off his phone. Anything else is named and refused -
+     * a message that has left cannot be brought back, and pretending otherwise is worse than saying so.
+     */
+    private static void undo(Context ctx, Sink sink) {
+        long now = System.currentTimeMillis();
+        if (!Undo.has(now)) { sink.say(Undo.NOTHING); return; }
+        String kind = Undo.kind(now);
+        if (Undo.REMINDER.equals(kind)) {
+            long at = Undo.at(now);
+            String what = Undo.what(now);
+            // both halves: the alarm on the phone and the line in the list
+            ReminderStore.cancel(ctx, at);
+            java.util.List<Reminders.Item> all = Reminders.list();
+            for (int i = 0; i < all.size(); i++) {
+                if (all.get(i).at == at) { Reminders.drop(all.get(i)); break; }
+            }
+            ReminderStore.save(ctx);
+            Undo.clear();
+            sink.say(Undo.line(at, what));
+            return;
+        }
+        Undo.clear();
+        sink.say(Undo.CANNOT);
     }
 
     private static boolean allowed(Context ctx, String perm) {
