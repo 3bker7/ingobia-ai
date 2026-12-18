@@ -1,9 +1,10 @@
 {
- "versionCode": 173,
- "versionName": "6.41",
+ "versionCode": 174,
+ "versionName": "6.42",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "177509e38eb1ec1cfb0aa99d483a0476c7c25b6b749150b96ff9d33dd044ffd6",
+ "sha256": "437bfaf435a8fcf696b9d74f553f7859f29200c51c79f7a6c32accf151bde198",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.41.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.40.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.39.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.38.apk",
@@ -120,13 +121,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«شغلليها» بقت تسأل «أشغّل إيه؟» بدل سكوت.",
+ "notes": "الوقت اللي فيه «إلا» بقى بيتحسب صح: «١٠ إلا خمسة بالليل» = ٩:٥٥ م. ولو الرقم مش مفهوم، التطبيق يسأل بدل ما يخترع ساعة.",
  "patch": {
-  "fromCode": 172,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/172-173.bin",
-  "sha256": "9fd0d7e56baa97b3e79ea9157408693b57d9e71b553d9e86d5e943eda30a5de0",
-  "size": 647244,
-  "resultSha256": "177509e38eb1ec1cfb0aa99d483a0476c7c25b6b749150b96ff9d33dd044ffd6"
+  "fromCode": 173,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/173-174.bin",
+  "sha256": "0f4ba1237bdd6635e3b8456ad9b48e30b25a88c20b385de0f9814f87f683c161",
+  "size": 647645,
+  "resultSha256": "437bfaf435a8fcf696b9d74f553f7859f29200c51c79f7a6c32accf151bde198"
  },
  "apkSize": 15066558
 }
