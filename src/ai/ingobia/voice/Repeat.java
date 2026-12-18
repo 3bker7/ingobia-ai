@@ -11,10 +11,17 @@ public final class Repeat {
 
     private Repeat() { }
 
-    /** The whole sentence, and nothing else: «كرر»، «كررلي»، «عيد»، «أعد»، «قول تاني»، «ها؟». */
+    /**
+     * The whole sentence, and nothing else: «كرر»، «كررلي»، «عيد»، «أعد»، «قول تاني»، «ها؟».
+     *
+     * <p>«نعم» is not here on purpose: it is how he answers a question the app asked, and with the repeat rule sitting at
+     * the top of the path it turned a confirmation into a repeat - the app asked «الساعة ٧؟»، he said «نعم»، and heard the
+     * question again (owner's review, 18 December). «ايه»/«إيه» are out for the same reason: they answer as often as
+     * they ask.
+     */
     static final String[][] ASKS = {
         {"كرر"}, {"كررلي"}, {"كررها"}, {"كررليها"}, {"عيد"}, {"أعد"}, {"اعد"}, {"قول", "تاني"}, {"قولي", "تاني"},
-        {"ها"}, {"ها؟"}, {"نعم"}, {"ايه"}, {"إيه"}, {"مش", "سامعك"}, {"مش", "سامع"}
+        {"ها"}, {"ها؟"}, {"مش", "سامعك"}, {"مش", "سامع"}
     };
 
     /** True when the sentence is only a request to say the last answer again. */

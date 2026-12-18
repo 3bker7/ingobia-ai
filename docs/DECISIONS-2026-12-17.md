@@ -792,3 +792,21 @@ and the words it is missing, and «أضف منبه» asks for the hour - both ar
 rule must not touch: «زود المؤقت خمس دقايق» is still refused.
 
 **Owner's words:** «الزيادة حاجة والإنشاء حاجة».
+
+## 46. «نعم» answers a question, it does not repeat it
+
+**Owner's review, 18 December, item 1:** «نعم» sat in the repeat list, and the repeat rule runs at the top of the path -
+so «الساعة ٧؟» followed by «نعم» said the question again instead of confirming it. A loop where the app asks and the
+answer asks back.
+
+**Decision:** «نعم»، «ايه»، «إيه» are out of `Repeat`: they answer a question as often as they ask one. What stays is the
+explicit ask: «كرر»، «كررلي»، «كررها»، «عيد»، «أعد»، «قول تاني»، «ها؟»، «مش سامعك».
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged. `AppWordTest` 59 of 59, three of them on this:
+«نعم» and «إيه» are not repeat requests, and «كرر» still is.
+
+**What is still not proven:** that a confirmation now confirms. The mirror does not walk a confirmation session, so the
+answer «نعم» to a question is only proven not to be a repeat; that it is read as yes is the next thing to check on the
+phone.
+
+**Owner's words:** ««نعم» ردًا على سؤال تأكيد هيعيد السؤال — حلقة».

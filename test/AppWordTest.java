@@ -126,6 +126,10 @@ public final class AppWordTest {
         ok("«ضيف تذكير بكرة» is not refused", !ai.ingobia.voice.Cannot.is("ضيف تذكير بكرة"));
         ok("«أضف منبه» is not refused", !ai.ingobia.voice.Cannot.is("أضف منبه"));
         ok("«زود المؤقت خمس دقايق» is still refused", ai.ingobia.voice.Cannot.is("زود المؤقت خمس دقايق"));
+        // «نعم» answers a question, it does not ask for the question again
+        ok("«نعم» is not a repeat request", !ai.ingobia.voice.Repeat.is("نعم"));
+        ok("«إيه» is not a repeat request either", !ai.ingobia.voice.Repeat.is("إيه"));
+        ok("«كرر» still is", ai.ingobia.voice.Repeat.is("كرر"));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",
