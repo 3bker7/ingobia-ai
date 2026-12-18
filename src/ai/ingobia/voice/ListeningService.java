@@ -705,6 +705,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // a real-world verb aimed at something the app cannot place asks who he means: «كلم المطر» is not a call
         // (measured on the word-swap rows, 15 December: 15 of 100 executed the meaning of the wrong word)
+        // «كرر» / «ها؟»: the last thing the app said, said again (owner's list, 18 December). It comes before every
+        // other rule because it is not a request about the world - it is a request about the last answer.
+        if (Repeat.is(cleanFirst.trim())) {
+            String last = Speak.lastSaid();
+            String line = last.length() == 0 ? "لسه ماقلتش حاجة" : last;
+            Trail.add(this, "كرر: " + line);
+            SafeLog.add("REPEAT", last.length() == 0 ? "EMPTY" : "SAID");
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // «شغلليها» with nothing to play is a question, not silence (17 December)
         if (Target.playOnly(cleanFirst.trim())) {
             Trail.add(this, "تشغيل من غير حاجة: " + cleanFirst.trim());

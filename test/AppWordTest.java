@@ -108,6 +108,13 @@ public final class AppWordTest {
                         && ai.ingobia.voice.Cannot.sentence("ابعت اللوكيشن").indexOf("لوكيشن") > 0);
         ok("a question about a place is still a search", !ai.ingobia.voice.Cannot.is("فين المكان"));
         ok("an ordinary message is untouched", !ai.ingobia.voice.Cannot.is("ابعت لمحمود إني وصلت"));
+        // «كرر» asks for the last answer, and it is recognised on its own
+        ok("«كرر» is a repeat request", ai.ingobia.voice.Repeat.is("كرر"));
+        ok("«قول تاني» too", ai.ingobia.voice.Repeat.is("قول تاني"));
+        ok("«ها؟» too", ai.ingobia.voice.Repeat.is("ها؟"));
+        ok("«كرر المنبه» is not a repeat request", !ai.ingobia.voice.Repeat.is("كرر المنبه"));
+        String[] ro = new String[1];
+        ok("on the path it says the last answer", "SAY".equals(ShippedPath.act("كرر", true, true, ro)));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

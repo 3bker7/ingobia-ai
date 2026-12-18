@@ -742,3 +742,21 @@ rule: the location refused, the question still a search, the ordinary message un
 **The rule behind it:** any message the app is not sure means what he asked does not leave the phone.
 
 **Owner's words:** «أي رسالة مش متأكد إن معناها هو اللي اتطلب، ماتتبعتش».
+
+## 43. «كرّر»: the last answer, said again
+
+**Owner's fifth priority, 18 December:** «دي حاجة مش موجودة أصلًا: مفيش حاجة بتحفظ آخر جملة. بالنسبة لواحد بيستخدم صوته
+وشوية بيقول «ها؟» — دي أهم من عشرين سطر».
+
+**Decision:** `Speak` keeps the last sentence it said (`lastSaid()`), and `Repeat` recognises the request when it stands
+alone: «كرر»، «كررلي»، «كررها»، «عيد»، «أعد»، «قول تاني»، «ها؟»، «مش سامعك». `ListeningService` answers it at the very top
+of the path - before any other rule, because it is a request about the last answer and not about the world - and says
+«لسه ماقلتش حاجة» when it has said nothing yet. «كرر المنبه» is not a repeat request and is untouched.
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged; `AppWordTest` 49 of 49, including one that
+«كرر» on the path answers SAY.
+
+**What is not measured:** the voice itself. The mirror does not speak, so the sentence that gets repeated is proven in the
+code and the test, not on the phone. That is the honest limit of this row.
+
+**Owner's words:** «تحفظ آخر رد، و«كرّر» تعيده، ومن غير ما تلمس أي حاجة تانية».

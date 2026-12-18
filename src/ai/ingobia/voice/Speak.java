@@ -89,9 +89,14 @@ public final class Speak {
 
     /** When the app last spoke: a retry that would otherwise hear its own voice waits for this to clear. */
     private static volatile long lastSaidAt = 0L;
+    /** The last sentence the app spoke, so «كرر» can say it again (owner's list, 18 December). */
+    private static volatile String lastSaid = "";
     private static volatile int questions = 0;
 
     public static long lastSaidAt() { return lastSaidAt; }
+
+    /** What the app said last, in the words he heard, or "" when it has said nothing yet. */
+    public static String lastSaid() { return lastSaid == null ? "" : lastSaid; }
 
     /** How many questions the app has asked out loud, so a turn can tell whether it left him a question. */
     public static int questionsAsked() { return questions; }
@@ -104,6 +109,9 @@ public final class Speak {
         // a question spoken is a turn he has to answer: the attempt counter takes it here, because this is the one
         // place every question leaves the app through (Muse's session measure, 16 December)
         String trimmed = rawText.trim();
+        // kept before it is spoken: a repeat request asks for the words, and the voice being off does not make them
+        // not have been said on the screen
+        lastSaid = trimmed;
         if (trimmed.endsWith("؟") || trimmed.endsWith("?")) { questions++; Attempts.asked(lastSaidAt); }
         String text = Say.safe(rawText);
         init(c);
