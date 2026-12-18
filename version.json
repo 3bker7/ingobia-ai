@@ -1,9 +1,10 @@
 {
- "versionCode": 202,
- "versionName": "6.70",
+ "versionCode": 203,
+ "versionName": "6.71",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "97a10d6dbbca19c0797342caf4e2a8deecfb574a282e61dd9094cb8de0d539b7",
+ "sha256": "0b61aa9bd7533a213d04756d5a91bcc4b6c9505dbf7a9f90c42b7936ff26b9c8",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.70.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.69.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.68.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.67.apk",
@@ -149,13 +150,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«حط منبه السبت الصبح» بقى يظبط المنبه على طول — اليوم اللي قلته بيحدد الساعة، ومش بيسأل عن وقت موجود في الجملة.",
+ "notes": "«كلم الدكتور على الموبايل» بقى الاسم فيه «الدكتور» بس.",
  "patch": {
-  "fromCode": 201,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/201-202.bin",
-  "sha256": "5f4732006a21127b029d8afa28eecdc15b0d996ce594768bd8ad57b82c3409ce",
-  "size": 635954,
-  "resultSha256": "97a10d6dbbca19c0797342caf4e2a8deecfb574a282e61dd9094cb8de0d539b7"
+  "fromCode": 202,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/202-203.bin",
+  "sha256": "72bb4b86a8cca767bd7bd04910d0eae25d1ed72cf9c7fd04a50dda217160804c",
+  "size": 653696,
+  "resultSha256": "0b61aa9bd7533a213d04756d5a91bcc4b6c9505dbf7a9f90c42b7936ff26b9c8"
  },
  "apkSize": 15074750
 }
