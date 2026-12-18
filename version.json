@@ -1,9 +1,10 @@
 {
- "versionCode": 179,
- "versionName": "6.47",
+ "versionCode": 180,
+ "versionName": "6.48",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "e1c86c7774276747bb22c4dd93e4214a07ec11d7216436bc9fd7b4e6b131c8f2",
+ "sha256": "6fb542f3487b632c5506f3592635fbd3693f323ddb8f853d28b99f8511cacc36",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.47.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.46.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.45.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.44.apk",
@@ -126,13 +127,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«كرّر» بقت موجودة: التطبيق بيحفظ آخر حاجة قالها وبيعيدها لو قلت «كرر» أو «ها؟».",
+ "notes": "«وقف المنبه» بقى يقولك فين زرار الإيقاف، بدل «أقدر أظبط واحد جديد».",
  "patch": {
-  "fromCode": 178,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/178-179.bin",
-  "sha256": "a3a06ec50ad32d17be4fc88dd9eb220a0dcf7dd3f9e6e6ef7cabd2f3f5963a8a",
-  "size": 652553,
-  "resultSha256": "e1c86c7774276747bb22c4dd93e4214a07ec11d7216436bc9fd7b4e6b131c8f2"
+  "fromCode": 179,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/179-180.bin",
+  "sha256": "2ade5318eccebb876600545b42f3478588a356a62fe428fe8a377cbaa4c91bbc",
+  "size": 652447,
+  "resultSha256": "6fb542f3487b632c5506f3592635fbd3693f323ddb8f853d28b99f8511cacc36"
  },
  "apkSize": 15066558
 }
