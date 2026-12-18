@@ -280,6 +280,9 @@ public final class ShippedPath {
         // the app asks «تكلم مين؟» here (ListeningService.java:706, Target.ASK_WHO); reporting silence made the
         // mirror say the app did nothing where the phone asks (17 December)
         // «الغي» with nothing to cancel asks what, instead of saying nothing (17 December, blind row E06)
+        // taking a reminder back by name is something the app does now: the reminder list is searched and that one is
+        // cancelled (owner's list, 18 December)
+        if (TakeAway.asks(said)) { out[0] = TakeAway.name(said); return "CANCEL"; }
         // «كرر» / «ها؟» is a request about the last answer, not about the world: the app says it again
         if (Repeat.is(said)) { out[0] = said; return "SAY"; }
         if (Target.playOnly(said)) { out[0] = said; return "ASK"; }

@@ -892,3 +892,23 @@ the three kinds are read, a plain reminder repeats nothing, and the next day and
 code and the test, not on a device. That is the honest limit, and it is the same limit as the rest of the alarm path.
 
 **Owner's words:** «منبه متكرر (يومي، شهري، كل ساعة)».
+
+## 52. A reminder can be taken back by name
+
+**Owner's list, 18 December:** «إزالة منبه أو تذكير بالاسم». The app answered «مش بعرف أشيل منبه أو مؤقت» - a refusal for
+something it can do: the reminder it set is its own, and it can cancel it if it remembers what it set.
+
+**Decision:** `Reminders` keeps every reminder the app sets (the moment, the words, the repeat rule) in a small file, and
+`TakeAway` recognises the request and pulls out the name: «شيل تذكير الكهربا» names «الكهربا». The search matches every
+word he said against the reminder's own words, so it finds the one he means or nothing - never the nearest one. When it
+finds it, the same `PendingIntent` is cancelled by the same request code and the sentence says «شلت تذكير «قسط الكهربا»».
+When it does not: «مفيش تذكير بالاسم ده عندي», which is the truth and not a refusal.
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged. `AppWordTest` 87 of 87, six of them on this: the
+request, the name, a sentence that is not one, the one it finds, the one it does not, and the list surviving a write and
+a read.
+
+**What is not measured:** the cancel on the phone. The mirror does not run AlarmManager, so cancelling is proven in the
+code and the test, not on a device.
+
+**Owner's words:** «إزالة منبه أو تذكير بالاسم».

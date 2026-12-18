@@ -705,6 +705,30 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // a real-world verb aimed at something the app cannot place asks who he means: «كلم المطر» is not a call
         // (measured on the word-swap rows, 15 December: 15 of 100 executed the meaning of the wrong word)
+        // taking a reminder back by name: «شيل تذكير الكهربا» finds the one he means and cancels exactly it
+        if (TakeAway.asks(work)) {
+            String named = TakeAway.name(work);
+            Reminders.decode(readReminders());
+            Reminders.Item it = Reminders.find(named);
+            String line;
+            if (it == null) {
+                line = "مفيش تذكير بالاسم ده عندي";
+            } else {
+                cancelReminder(it.at);
+                Reminders.drop(it);
+                saveReminders();
+                line = "شلت تذكير «" + it.what + "»";
+            }
+            Trail.add(this, "شيل: " + line);
+            SafeLog.add("TAKEAWAY", it == null ? "NONE" : "CANCELLED");
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            busy = false;
+            Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // an answer to the question the app just asked about a time: «الفجر عندك كام؟» then «خمسة» is one request, not
         // a number with nothing to do (owner's review, 18 December, item 6)
         // «كرر» / «ها؟»: the last thing the app said, said again (owner's list, 18 December). It comes before every
@@ -1623,6 +1647,34 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
      * the disk and the app cannot open them - was the moment it told him, confidently, that he never wrote
      * any. The caller has to answer for the null, and the answer is a different sentence.
      */
+    /** Cancels the alarm this reminder was set with: the same request code finds the same PendingIntent. */
+    private void cancelReminder(long at) {
+        try {
+            android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+            if (am == null) return;
+            Intent i = new Intent(this, RemindReceiver.class);
+            int flags = android.os.Build.VERSION.SDK_INT >= 23
+                    ? android.app.PendingIntent.FLAG_IMMUTABLE : 0;
+            android.app.PendingIntent pi =
+                    android.app.PendingIntent.getBroadcast(this, Reminders.code(at), i, flags);
+            am.cancel(pi);
+            pi.cancel();
+        } catch (Throwable ignored) { }
+    }
+
+    private String readReminders() {
+        try {
+            java.io.File f = new java.io.File(getFilesDir(), "reminders.tsv");
+            if (!f.exists()) return "";
+            return Io.readText(f);
+        } catch (Throwable t) { return ""; }
+    }
+
+    private boolean saveReminders() {
+        try { return writeAtomic(new java.io.File(getFilesDir(), "reminders.tsv"), Reminders.encode()); }
+        catch (Throwable t) { return false; }
+    }
+
     private Notes loadNotes() {
         java.io.File f = new java.io.File(getFilesDir(), "notes.tsv");
         if (!f.exists()) return new Notes();

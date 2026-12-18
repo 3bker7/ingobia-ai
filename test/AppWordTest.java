@@ -175,6 +175,20 @@ public final class AppWordTest {
                 new java.util.GregorianCalendar() {{ setTimeInMillis(ai.ingobia.voice.Every.next(fired, "MONTH")); }}
                         .get(java.util.Calendar.MONTH)
                         != new java.util.GregorianCalendar() {{ setTimeInMillis(fired); }}.get(java.util.Calendar.MONTH));
+        // taking a reminder back by name
+        ok("«شيل تذكير الكهربا» is a take-away", ai.ingobia.voice.TakeAway.asks("شيل تذكير الكهربا"));
+        ok("and it names «الكهربا»", "الكهربا".equals(ai.ingobia.voice.TakeAway.name("شيل تذكير الكهربا")));
+        ok("«نبهني بكرة» is not a take-away", !ai.ingobia.voice.TakeAway.asks("نبهني بكرة"));
+        ai.ingobia.voice.Reminders.clear();
+        ai.ingobia.voice.Reminders.add(1766000000000L, "قسط الكهربا", "");
+        ai.ingobia.voice.Reminders.add(1766100000000L, "قسط العربية", "");
+        ok("the reminder he named is the one found",
+                ai.ingobia.voice.Reminders.find("الكهربا") != null
+                        && "قسط الكهربا".equals(ai.ingobia.voice.Reminders.find("الكهربا").what));
+        ok("a name that is in none finds nothing", ai.ingobia.voice.Reminders.find("النت") == null);
+        ai.ingobia.voice.Reminders.decode(ai.ingobia.voice.Reminders.encode());
+        ok("the list survives being written and read", ai.ingobia.voice.Reminders.list().size() == 2);
+        ai.ingobia.voice.Reminders.clear();
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

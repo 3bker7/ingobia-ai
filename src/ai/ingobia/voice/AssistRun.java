@@ -66,6 +66,8 @@ public final class AssistRun {
                         android.app.PendingIntent.getBroadcast(c, (int) (at % 100000), i, flags);
                 if (android.os.Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, pi);
                 else am.setExact(android.app.AlarmManager.RTC_WAKEUP, at, pi);
+                // kept, so «شيل تذكير الكهربا» can find this exact alarm and cancel it
+                Reminders.add(at, what == null ? "" : what, every == null ? "" : every);
                 String everySay = Every.spoken(every);
                 return "هفكرك " + When.readBack(at, "") + (everySay.length() > 0 ? " و" + everySay : "")
                         + (what != null && what.length() > 0 ? " بـ«" + what + "»" : "");
