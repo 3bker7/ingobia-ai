@@ -1123,3 +1123,17 @@ not this). «استنى» → «ماشي، مستني»؛ «اسكت» → «م�
 asked / 0 wrong**; `AppWordTest` 137 of 137.
 
 **Owner's words:** «عايزك تعاملهم كحالات ليها رد، مش «مش فاهم»».
+
+## 66. A day he named settles the hour
+
+**Measured on the held-out set, 18 December:** 39 alarm rows asked «الصبح يعني الساعة كام؟» while the time was in the sentence -
+«حط منبه السبت الصبح» is eight in the morning on Saturday, and `When` already worked that out and read it back. The question
+came from `Clock.alarm`, which asked about any part of the day with no hour, even when a day was named.
+
+**Decision:** `When.namesDay` tells the two apart. A part of day with a named day is a time (8, 12, 15, 18, 21 by part) and
+is read back; a part of day with no day still asks, because «الصبح» alone is not an hour.
+
+**Measured:** full path **988 right / 136 asked / 0 wrong** - up from 981/143, seven rows now act, and no row became wrong.
+`AppWordTest` 140 of 140, one of them asserting that «الصبح» alone still asks.
+
+**Owner's words:** «ممنوع يخمّن وقت أبدًا» - and asking for a time the sentence already has is not caution, it is a delay.

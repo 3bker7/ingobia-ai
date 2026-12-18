@@ -93,6 +93,13 @@ public final class When {
     }
 
     /** The hour a sentence names, or -1 when it names none: «٧ الصبح» is 7, «بعد ساعة» is no hour at all. */
+    /** True when the sentence names a day of the week: «السبت»، «الأحد الجاي». */
+    public static boolean namesDay(String said) {
+        String s = " " + NameSlot.norm(said) + " ";
+        for (int i = 0; i < DAYS.length; i++) if (s.contains(" " + DAYS[i] + " ")) return true;
+        return false;
+    }
+
     public static int clockHour(String said) {
         String s = " " + NameSlot.norm(said) + " ";
         String[] tok = s.trim().split("\\s+");

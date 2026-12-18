@@ -284,6 +284,13 @@ public final class AppWordTest {
         ok("«بعدين إمتى» gets one", "SAY".equals(ShippedPath.act("بعدين إمتى", true, true, rp)));
         ok("«أنهي واحد» gets one", "SAY".equals(ShippedPath.act("أنهي واحد", true, true, rp)));
         ok("«افتح الواتساب» is still an order", "OPEN".equals(ShippedPath.act("افتح الواتساب", true, true, rp)));
+        // a day he named settles the hour: no question about a time the sentence already has
+        ok("«حط منبه السبت الصبح» sets it",
+                "ALARM".equals(ShippedPath.act("حط منبه السبت الصبح", true, true, new String[1])));
+        ok("«نبهني السبت الصبح» sets it",
+                "ALARM".equals(ShippedPath.act("نبهني السبت الصبح", true, true, new String[1])));
+        ok("«الصبح» alone still asks the hour",
+                !"ALARM".equals(ShippedPath.act("نبهني الصبح", true, true, new String[1])));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",
