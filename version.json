@@ -1,9 +1,10 @@
 {
- "versionCode": 184,
- "versionName": "6.52",
+ "versionCode": 185,
+ "versionName": "6.53",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "dfee2bb403cdfa6b89755f97964c36202c27ed4b2a755d000e54291eec5d46da",
+ "sha256": "ebef81fe0f9ab4b390ff3c10173ef5e02aa0ddb39616e60d5717e1d74a0acf7d",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.52.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.51.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.50.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.49.apk",
@@ -131,13 +132,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«علي» اتشالت من كلمات الأمر — كانت بتمنع تصحيح «على».",
+ "notes": "سؤال «الفجر عندك كام؟» بقى بياخد جوابه: لو قلت «خمسة» بعديه، التطبيق يكمّل الطلب.",
  "patch": {
-  "fromCode": 183,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/183-184.bin",
-  "sha256": "69cd03191538dd71f17d5453424ea2db39302f8b0746daf6a2b287b5bfdd72f3",
-  "size": 649388,
-  "resultSha256": "dfee2bb403cdfa6b89755f97964c36202c27ed4b2a755d000e54291eec5d46da"
+  "fromCode": 184,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/184-185.bin",
+  "sha256": "82fc41aaf9c3220ac16e034632a15b4352fd9bf27348ec7d84afc59a49000cfe",
+  "size": 647853,
+  "resultSha256": "ebef81fe0f9ab4b390ff3c10173ef5e02aa0ddb39616e60d5717e1d74a0acf7d"
  },
  "apkSize": 15066558
 }
