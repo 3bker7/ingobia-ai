@@ -726,3 +726,19 @@ moment. That was wrong. Measured again: the difference is exactly 3.5 minutes, a
 `Clock.duration`. The time I read (9:36 pm) was the current moment plus three and a half minutes.
 
 **Owner's words:** «الاتنين بيعملوا عكس اللي اتطلب».
+
+## 42. A message the app cannot mean is not sent
+
+**Owner's fourth priority, 18 December:** «ابعت اللوكيشن» sent a message whose text was «اللوكيشن بتاعي». The app does
+not know how to send a place - it sends words - so the honest answer is a refusal, not a message that looks like one.
+
+**Decision:** `Cannot` refuses a send verb with a place word («لوكيشن»، «الموقع»، «موقعي»، «المكان»): «مش بعرف أبعت
+لوكيشن — التطبيق بيبعت كلام بس، مش مكان». A question about a place («فين المكان») is still a search, and an ordinary
+message («ابعت لمحمود إني وصلت») is untouched.
+
+**Measured:** full path **981 right / 143 asked / 0 wrong**, unchanged. `AppWordTest` 44 of 44, three of them on this
+rule: the location refused, the question still a search, the ordinary message untouched.
+
+**The rule behind it:** any message the app is not sure means what he asked does not leave the phone.
+
+**Owner's words:** «أي رسالة مش متأكد إن معناها هو اللي اتطلب، ماتتبعتش».

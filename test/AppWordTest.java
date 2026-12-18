@@ -102,6 +102,12 @@ public final class AppWordTest {
         ok("«زوّد المؤقت خمس دقايق» is refused",
                 ai.ingobia.voice.Cannot.is("زوّد المؤقت خمس دقايق"));
         ok("setting an alarm is still an alarm", !ai.ingobia.voice.Cannot.is("نبهني الساعة ٧ الصبح"));
+        // a message whose meaning is not what he asked must not leave the phone: the app sends words, never a place
+        ok("«ابعت اللوكيشن» is refused",
+                ai.ingobia.voice.Cannot.is("ابعت اللوكيشن")
+                        && ai.ingobia.voice.Cannot.sentence("ابعت اللوكيشن").indexOf("لوكيشن") > 0);
+        ok("a question about a place is still a search", !ai.ingobia.voice.Cannot.is("فين المكان"));
+        ok("an ordinary message is untouched", !ai.ingobia.voice.Cannot.is("ابعت لمحمود إني وصلت"));
         ok("a note that mentions a payment is still a note",
                 !ai.ingobia.voice.MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("«أشوف» and a subject is still a search",

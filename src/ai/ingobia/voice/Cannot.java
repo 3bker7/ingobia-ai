@@ -68,6 +68,10 @@ public final class Cannot {
 
     /** Sending mail: this app has no mail of its own, and pretending is worse than saying so. */
     static final String[] MAIL = {"ايميل", "إيميل", "email", "ميل", "mail"};
+    /** Where he is: the app sends words, never a place. */
+    static final String[] PLACE = {"لوكيشن", "اللوكيشن", "location", "موقع", "الموقع", "موقعي", "مكاني",
+        "المكان", "مكان", "لوکیشن"};
+
     /** Removing or stopping what the app set: it can set one, and it has no way to take one away. */
     static final String[] REMOVE = {"شيل", "امسح", "الغي", "ألغي", "الغى", "ألغى", "وقف", "اوقف", "أوقف", "بطل",
         "الغيه", "شيلها"};
@@ -112,6 +116,9 @@ public final class Cannot {
         if (has(t, REMOVE) && has(t, SET_THINGS)) return true;
         // «زوّد المؤقت خمس دقايق» cancelled the running timer and set a new five-minute one
         if (has(t, EXTEND) && has(t, SET_THINGS)) return true;
+        // «ابعت اللوكيشن» sent a message whose text was «اللوكيشن بتاعي»: the app sends words, never a place, and a
+        // message that does not mean what he asked must not leave the phone (owner's rule, 18 December)
+        if (has(t, SEND) && has(t, PLACE)) return true;
         return false;
     }
 
@@ -177,6 +184,7 @@ public final class Cannot {
         if (watches(said)) return "مش بعرف أراقب حاجة تحصل لوحدها — أقدر أنبهك في ميعاد تحدده";
         if (has(t, REMOVE) && has(t, SET_THINGS)) return "مش بعرف أشيل منبه أو مؤقت — أقدر أظبط واحد جديد بس";
         if (has(t, EXTEND) && has(t, SET_THINGS)) return "مش بعرف أزوّد مؤقت شغال — أقدر أبدأ واحد جديد";
+        if (has(t, SEND) && has(t, PLACE)) return "مش بعرف أبعت لوكيشن — التطبيق بيبعت كلام بس، مش مكان";
         return Understanding.CANNOT;
     }
 }
