@@ -20,6 +20,35 @@ public final class HomePlan {
     public static final String PACK_LINE = "نزّل الصوت من «ادخل» — مرة واحدة بس";
     public static final String TRY_IT = "جرّب حركة";
 
+    /** The voice is not on the phone yet, and the line says where it comes from. */
+    public static final String PACK_MISSING = "محتاج تنزّل الصوت من «ادخل»";
+
+    /** The voice is on the phone and will not load. A different sentence, because it needs a different fix. */
+    public static final String PACK_BROKEN = "الحزمة فيها مشكلة";
+
+    /**
+     * What the home screen says when something went wrong, short enough to be a line.
+     *
+     * <p>Ahmed's screen review, 19 December, item 5: the first press of the microphone said «الحزمة فيها مشكلة» when
+     * the truth was that the voice had never been downloaded. A man told his voice pack is broken goes looking for a
+     * fault; a man told to download it presses «ادخل» and downloads it. So missing and broken are two sentences, and
+     * missing is checked first - it is the state a new phone is in.
+     */
+    public static String shortLine(String m) {
+        if (m == null || m.trim().length() == 0) return "البرنامج ماردّش — دوس تاني";
+        String t = m.trim();
+        if (t.contains("مش موجودة") || t.contains("ننزّل") || t.contains("مش نازلة") || t.contains("نزّل")) {
+            return PACK_MISSING;
+        }
+        if (t.contains("الحزمة")) return PACK_BROKEN;
+        if (t.contains("المكتبة") || t.contains("الموديل")) return "الموديل مش شغال";
+        if (t.contains("المايك") || t.contains("ميكروفون")) return t.length() > 24 ? "مش لاقي المايك" : t;
+        if (t.contains("سامع")) return "مش سامعك";
+        if (t.contains("استنى")) return "استنى";
+        if (t.contains("نت")) return "محتاج نت";
+        return t.length() > 24 ? t.substring(0, 24) : t;
+    }
+
     /** The three faces the design is drawn in, and they ship inside the app so they look the same everywhere. */
     public static final String FONT_REGULAR = "fonts/NotoSansArabic-Regular.ttf";
     public static final String FONT_MEDIUM = "fonts/NotoSansArabic-SemiBold.ttf";

@@ -666,15 +666,8 @@ public class Home extends Activity implements VoiceEngine.Listener {
      * says what actually went wrong. The full sentence goes to the log behind «ادخل جوا».
      */
     private String shortLine(String m) {
-        if (m == null || m.trim().length() == 0) return "البرنامج ماردّش — دوس تاني";
-        String t = m.trim();
-        if (t.contains("الحزمة")) return "الحزمة فيها مشكلة";
-        if (t.contains("المكتبة") || t.contains("الموديل")) return "الموديل مش شغال";
-        if (t.contains("المايك") || t.contains("ميكروفون")) return t.length() > 24 ? "مش لاقي المايك" : t;
-        if (t.contains("سامع")) return "مش سامعك";
-        if (t.contains("استنى")) return "استنى";
-        if (t.contains("نت")) return "محتاج نت";
-        return t.length() > 24 ? t.substring(0, 24) : t;
+        // the words and the order live in HomePlan, so a test can read them without a phone (19 December)
+        return HomePlan.shortLine(m);
     }
 
     public void onResults(List<String> candidates) {

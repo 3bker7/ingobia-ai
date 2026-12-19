@@ -2313,3 +2313,20 @@ and runs the screen's own close. Three screens cannot drift apart.
 
 **What it cost:** nothing: `CountdownTest` 26 checks and `ConfirmWaitTest` 12 (now holding only the two dangerous
 screens), suite PASS in both halves. Published as 7.46 (278).
+
+## Decision 140 (19 December): a voice that was never downloaded is not a voice that is broken
+
+**Ahmed's screen review, item 5:** the first press of the microphone said «الحزمة فيها مشكلة» when the truth was that
+the voice pack had never been downloaded. `Home.shortLine` turned every message containing «الحزمة» into the same
+sentence, and the engine's own words for a missing pack are «الحزمة مش موجودة».
+
+**Why it matters:** a man told his voice is broken goes looking for a fault. A man told to download it presses «ادخل»
+and downloads it. Two different states, two different sentences.
+
+**The fix:** missing is checked before broken - «مش موجودة»، «ننزّل»، «مش نازلة»، «نزّل» all become
+`HomePlan.PACK_MISSING` = «محتاج تنزّل الصوت من «ادخل»», and anything else about the pack stays
+`HomePlan.PACK_BROKEN` = «الحزمة فيها مشكلة». The whole mapping moved into `HomePlan`, so it is read by a test
+instead of only by the phone.
+
+**What it cost:** nothing: `HomePlanTest` 29 checks (7 of them new), suite PASS in both halves. Published as 7.47
+(279).

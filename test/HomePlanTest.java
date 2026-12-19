@@ -65,6 +65,19 @@ public final class HomePlanTest {
         ok("it says where the voice lives", HomePlan.PACK_LINE.indexOf("ادخل") >= 0);
         ok("it is a line, not a button: no download word in it", HomePlan.PACK_LINE.indexOf("نزّل الصوت") == 0);
 
+        // --- item 5 (19 December): a voice that was never downloaded is not a voice that is broken
+        ok("the missing voice says to download it, and where",
+                HomePlan.PACK_MISSING.indexOf("تنزّل") >= 0 && HomePlan.PACK_MISSING.indexOf("ادخل") >= 0);
+        ok("a broken voice is a different sentence", !HomePlan.PACK_MISSING.equals(HomePlan.PACK_BROKEN));
+        ok("the engine's own words for a missing pack become the download line",
+                HomePlan.PACK_MISSING.equals(HomePlan.shortLine("الحزمة مش موجودة")));
+        ok("and so does the engine picker's line",
+                HomePlan.PACK_MISSING.equals(HomePlan.shortLine("فوسك مش جاهز: محتاج ننزّل الحزمة")));
+        ok("a pack that is here and will not load is still a problem",
+                HomePlan.PACK_BROKEN.equals(HomePlan.shortLine("الحزمة باظت")));
+        ok("nothing heard is its own line", HomePlan.shortLine("").indexOf("دوس تاني") >= 0);
+        ok("the line never runs long", HomePlan.shortLine("كلام كتير جداً من المحرك مالوش لازمة خالص هنا").length() <= 24);
+
         // --- the three faces ship inside the app, or the design changes with the phone's own font
         File r = root();
         ok("the regular face is in the app: " + HomePlan.FONT_REGULAR,
