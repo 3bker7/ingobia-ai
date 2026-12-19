@@ -1,9 +1,10 @@
 {
-  "versionCode": 281,
-  "versionName": "7.49",
+  "versionCode": 282,
+  "versionName": "7.50",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "463b41852463fda43ed109b251b0df3e1ba53bdab64ab3ff3d762571ae4e8a2e",
+  "sha256": "9068290396db8b3e13c9cf25edb3fa14befe6a2f73f1b8dd815f42520632903c",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.49.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.48.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.47.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.46.apk",
@@ -228,13 +229,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "أزرار «ادخل» بقت ٤٨dp على الأقل، والرجوع بقى مكتوب «رجوع» بدل سهم لوحده.",
+  "notes": "الخط الصغير في «إعدادات إنجوبيا» بقى مقروء، والشرائح بقت بحجم زرار.",
   "patch": {
-    "fromCode": 280,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/280-281.bin",
-    "sha256": "9a817d4afa15b39684d874a373b5ff78c54be26e4e451461a01408288f76d4cf",
-    "size": 665405,
-    "resultSha256": "463b41852463fda43ed109b251b0df3e1ba53bdab64ab3ff3d762571ae4e8a2e"
+    "fromCode": 281,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/281-282.bin",
+    "sha256": "a1913025cae503257924ca0ac4b95edfbd57509dd80d3176923fa793a25ed9d3",
+    "size": 680181,
+    "resultSha256": "9068290396db8b3e13c9cf25edb3fa14befe6a2f73f1b8dd815f42520632903c"
   },
   "apkSize": 15099396
 }
