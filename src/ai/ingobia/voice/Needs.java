@@ -33,6 +33,18 @@ public final class Needs {
         boolean note = has(t, "اكتب", "سجل", "سجلها");
         boolean calc = has(t, "احسب", "احسبلي", "كام", "اضرب", "اقسم", "اطرح", "اجمع");
         boolean post = has(t, "بوست", "حالة");
+        // the corpus holds the same verbs with a doubled or missing letter («شغلليها»، «تصحينني»، «تذرني»، «احسلي»)
+        // and a pronoun that names nobody («قولهم اني جاي»): the word is matched by its start, not only whole
+        boolean put = has(t, "حط") || starts(t, "حطلي", "حطلي");
+        boolean told = starts(t, "قول", "قلو");
+        call = call || starts(t, "كلم", "اتصل", "رن");
+        send = send || starts(t, "ابعت", "ابعث", "ارسل", "رسال");
+        open = open || starts(t, "افتح", "شغل", "ورين");
+        search = search || starts(t, "دور", "ابحث");
+        alarm = alarm || starts(t, "نبه", "منبه", "صح", "تصح", "اصح", "أصح");
+        remind = remind || starts(t, "فكر", "ذكر", "تذر", "افتكر");
+        note = note || starts(t, "اكتب", "سجل");
+        calc = calc || starts(t, "احس", "احسب", "اضرب", "اقسم", "اطرح", "اجمع");
         if (call) return "أكلم مين؟";
         if (send) return "أبعت لمين، وأقول إيه؟";
         if (alarm) return "المنبه الساعة كام؟";
@@ -44,13 +56,28 @@ public final class Needs {
         if (has(t, "روح", "اذهب", "سافر")) return "أروح فين؟";
         if (has(t, "هات", "جيب", "جيبلي")) return "أجيب إيه؟";
         if (has(t, "اعمل", "اعملها", "اعملي", "سوي")) return "أعمل إيه؟";
+        if (put) return "أحط إيه؟";
         if (open) return "أفتح إيه؟";
+        if (told) return "أقوله لمين؟";
         return GENERIC;
     }
 
     /** True when the question names a specific missing thing, rather than the last resort. */
     public static boolean specific(String question) {
         return question != null && question.length() > 0 && !GENERIC.equals(question);
+    }
+
+    /** True when one of the sentence's words starts with any of these: the verb with its letters stretched or dropped. */
+    private static boolean starts(String[] t, String... pre) {
+        for (String w : t) {
+            // «النبه» carries the article and still names the verb
+            String bare = w.startsWith("ال") && w.length() > 3 ? w.substring(2) : w;
+            for (String p : pre) {
+                if (w.length() >= p.length() + 1 && w.startsWith(p)) return true;
+                if (bare.length() >= p.length() && bare.startsWith(p)) return true;
+            }
+        }
+        return false;
     }
 
     private static String[] words(String s) {

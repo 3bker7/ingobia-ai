@@ -28,6 +28,14 @@ public class NeedsTest {
         ok("and says plainly that it did not understand", Needs.ask("خلاص").equals(Needs.GENERIC));
         ok("nothing heard is answered too", Needs.ask("").length() > 0);
         ok("never empty, whatever it is given", Needs.ask(null).length() > 0);
+        // the corpus holds the same verbs with letters stretched or dropped, and pronouns that name nobody
+        ok("a doubled letter in the verb still asks what to open", Needs.ask("شغلليها").contains("إيه"));
+        ok("a pronoun that names nobody asks who to tell", Needs.ask("قولهم اني جاي").contains("لمين"));
+        ok("«حط» alone asks what to put", Needs.ask("حط").contains("إيه"));
+        ok("a misspelt reminder still asks when", Needs.ask("محتاج تذرني الأحد الجاي").contains("إمتى"));
+        ok("a misspelt alarm still asks the hour", Needs.ask("أنا عايز تصحينني الأحد الجاي").contains("كام"));
+        ok("an alarm with the article still asks the hour", Needs.ask("النبه الأحد الجاي").contains("كام"));
+        ok("a misspelt sum still asks what to add up", Needs.ask("احسلي ٨ على ٨").contains("إيه"));
 
         // the whole ambiguous set in the understanding corpus: not one may end in silence
         int silent = 0, specific = 0, n = 0;
