@@ -2088,3 +2088,13 @@ and has not named.
 
 **What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. `RoleTest` holds seven cases. Suite passes
 (`/tmp/s470.log`). Published as 7.10 (242).
+
+## Decision 125 (19 December): bedtime is an hour he has in mind, not eleven at night - seventh set, row 7 (U49)
+
+**What the baseline showed:** «فكرني قبل ما أنام أشحن التليفون» set the reminder at 23:00. Nobody said eleven; the app picked it.
+
+**What changed:** `Clock.namesNight` and `NIGHT_QUESTION`: a reminder that names bedtime asks «قبل ما تنام يعني الساعة كام؟» instead
+of choosing an hour. Inventing a time is the one thing a reminder must never do - it rings at an hour he never agreed to.
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. Two more cases in `RoleTest`. Suite passes
+(`/tmp/s471.log`). Published as 7.11 (243).

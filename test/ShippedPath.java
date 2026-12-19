@@ -386,6 +386,7 @@ public final class ShippedPath {
             // «المنبه الساعة كام؟»), so it is asked first
             // two requests in one breath: the app asks for them one at a time, and that is the question to print
             if (Split.compound(s)) return "ask=" + Split.ONE_AT_A_TIME;
+            if (Clock.namesNight(s)) return "ask=" + Clock.NIGHT_QUESTION;
             Command cr = CommandParser.parse(s);
             if (Roles.of(cr.target).length() > 0) return "ask=" + Roles.question(Roles.of(cr.target));
             // a message with a name and nothing to say asks what to say, not who to say it to

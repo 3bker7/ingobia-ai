@@ -1,9 +1,10 @@
 {
- "versionCode": 242,
- "versionName": "7.10",
+ "versionCode": 243,
+ "versionName": "7.11",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "21c43b39f30b1c274a340a6fb9c8355fde0bcd61412985c8028d3651d1305321",
+ "sha256": "0180157692db8e43dbabfdbcaf67c031de95a208266ac1aa0c6a720f5b2ea75b",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.10.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.09.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.08.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.07.apk",
@@ -189,13 +190,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«كلم الدكتور» بقى يسألك «أنهي دكتور؟» بدل ما يتصل بأول واحد يلاقيه. والرتبة مش اسم — الدكتور، البواب، الحلاق، المهندس كلهم بيسأل عنهم.",
+ "notes": "«فكرني قبل ما أنام» بقى يسألك «قبل ما تنام يعني الساعة كام؟» بدل ما يخترع ١١ بالليل من نفسه.",
  "patch": {
-  "fromCode": 241,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/241-242.bin",
-  "sha256": "0824df8f40e210030e6b876419835b230b490ec5ec9b625dba73aacbf8cb46fe",
-  "size": 668691,
-  "resultSha256": "21c43b39f30b1c274a340a6fb9c8355fde0bcd61412985c8028d3651d1305321"
+  "fromCode": 242,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/242-243.bin",
+  "sha256": "e0c4e7e0f7a9e982f9669449df97f74935c8b83aa4fdb4520e99249ca4cfa0a9",
+  "size": 670968,
+  "resultSha256": "0180157692db8e43dbabfdbcaf67c031de95a208266ac1aa0c6a720f5b2ea75b"
  },
  "apkSize": 15087108
 }

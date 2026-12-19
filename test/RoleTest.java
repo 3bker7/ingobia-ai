@@ -29,6 +29,10 @@ public final class RoleTest {
         ok(ShippedPath.detail("كلم الدكتور").indexOf("أنهي") >= 0, "and the question names the role");
         ok("CALL".equals(ShippedPath.act("كلم محمود", true, true, out)), "«كلم محمود» is still a call");
 
+        // bedtime is an hour he has in mind, not eleven at night (U49)
+        ok("ASK".equals(ShippedPath.act("فكرني قبل ما أنام أشحن التليفون", true, true, out)), "bedtime is asked, not assumed");
+        ok(ShippedPath.detail("فكرني قبل ما أنام أشحن التليفون").indexOf("الساعة كام") >= 0, "and the question asks for the hour");
+
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

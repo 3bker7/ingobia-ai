@@ -106,6 +106,16 @@ public final class Clock {
         return base;
     }
 
+    /** The question a bedtime reminder asks: the hour is his, and only he knows it. */
+    public static final String NIGHT_QUESTION = "قبل ما تنام يعني الساعة كام؟";
+
+    /** True when the sentence names bedtime instead of an hour: «قبل ما أنام». */
+    public static boolean namesNight(String said) {
+        String n = NameSlot.norm(said);
+        return n.contains("قبل ما انام") || n.contains("قبل ما أنام") || n.contains("قبل النوم")
+                || n.contains("قبل ما نام") || n.contains("قبل مانام");
+    }
+
     /** «مؤقت ١٠ دقايق» — minutes, or hours, read straight off the sentence. */
     public static Timer timer(String said, long now) {
         long ms = duration(said);
@@ -117,6 +127,9 @@ public final class Clock {
     /** «فكرني بعد ساعة بـ«كلم الدكتور»» — the duration and what he wants to be reminded of. */
     public static Timer reminder(String said, long now) {
         long ms = duration(said);
+        // «قبل ما أنام» is an hour he has in mind and has not said: the app asks it instead of picking eleven at night
+        // (owner's seventh set, U49, 19 December)
+        if (namesNight(said)) return new Timer(0, 0, "", NIGHT_QUESTION);
         if (ms <= 0) {
             // an hour with no part of the day is two different hours for a reminder exactly as it is for an alarm:
             // «فكرني ٧» rang at seven in the morning or at seven at night with nothing said, and the app had already
