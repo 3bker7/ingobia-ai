@@ -227,6 +227,28 @@ public final class Split {
     /** What he hears when a compound sentence could not be split: the whole thing, refused, in one line. */
     public static final String ONE_AT_A_TIME = "الجملة دي فيها أكتر من طلب، ومقدرتش أفصلها — قولهالي واحدة واحدة";
 
+    /**
+     * The refusal, naming the requests in his own words when it can name them.
+     *
+     * <p>«واحدة واحدة» alone tells him he was wrong and not what was understood: a man who said a simple sentence
+     * and hears that thinks the app understood nothing. When the sentence really is two known requests, the
+     * refusal says them back in his own words (owner, 19 December: «اطبع الطلبين نفسهم»). When it cannot name
+     * them, it falls back to the plain refusal - a wrong name is worse than no name.
+     */
+    public static String oneAtATime(String said) {
+        java.util.List<String> p = parts(said);
+        if (p == null || p.size() < 2 || p.size() > 3) return ONE_AT_A_TIME;
+        StringBuilder b = new StringBuilder(p.size() == 2 ? "ده طلبين: " : "ده تلات طلبات: ");
+        for (int i = 0; i < p.size(); i++) {
+            String one = p.get(i) == null ? "" : p.get(i).trim();
+            if (one.length() == 0) return ONE_AT_A_TIME;
+            if (i > 0) b.append(i == p.size() - 1 ? " و" : "، ");
+            b.append('«').append(one).append('»');
+        }
+        b.append(" — أعملهم واحد واحد؟");
+        return b.toString();
+    }
+
     /** The verbs that can open the second half of a compound request, used only at a word-initial «و». */
     private static final String[] REQUEST_VERBS = {"افتح", "ابعت", "كلم", "اتصل", "قول", "شغل", "دور", "انشر",
             "وريني", "ابحث", "رن", "فكرني", "نبهني", "اقول", "اكلم", "اعمل", "ضيف", "اكتب", "سجل", "احسب",

@@ -103,3 +103,4 @@
 {"id": "build-250", "outcome": "note", "reason": "build", "version": "7.18", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-251", "outcome": "note", "reason": "build", "version": "7.19", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-252", "outcome": "note", "reason": "build", "version": "7.20", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-253", "outcome": "fix", "reason": "build", "version": "7.21", "note": "the one-at-a-time refusal names the two requests in his own words, and falls back to the plain line when it cannot name them; number unchanged 933/122/0/69, detail 993"}

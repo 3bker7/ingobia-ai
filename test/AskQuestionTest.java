@@ -21,7 +21,10 @@ public final class AskQuestionTest {
     public static void main(String[] a) throws Exception {
         ShippedPath.load();
         ShippedPath.fixNow(1797685200000L);
-        asks("كلم ماما وقولها إني جاي بكرة", "واحدة واحدة");
+        // owner, 19 December: «واحدة واحدة» alone says he was wrong and not what was understood - the refusal
+        // names the two requests in his own words, and keeps the plain line only when it cannot name them
+        asks("كلم ماما وقولها إني جاي بكرة", "ده طلبين: «كلم ماما» و«قولها إني جاي بكرة» — أعملهم واحد واحد؟");
+        asks("كلم ماما وقولها إني جاي بكرة", "أعملهم واحد واحد");
         asks("ابعت لمحمود", "أبعت إيه");
         // «الساعة ٩» is a clock reading, not an hour of waiting (U18): the reminder resolves 09:00, daily
         asks("فكرني كل يوم الساعة ٩ بالدوا", "at=2026-12-20 09:00");

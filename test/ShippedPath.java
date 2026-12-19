@@ -388,7 +388,7 @@ public final class ShippedPath {
             // the alarm's own question is more specific than the general one («الساعة ٧ الصبح ولا بالليل؟» before
             // «المنبه الساعة كام؟»), so it is asked first
             // two requests in one breath: the app asks for them one at a time, and that is the question to print
-            if (Split.compound(s)) return "ask=" + Split.ONE_AT_A_TIME;
+            if (Split.compound(s)) return "ask=" + Split.oneAtATime(s);
             if (Clock.namesNight(s)) return "ask=" + Clock.NIGHT_QUESTION;
             Command cr = CommandParser.parse(s);
             if (Roles.of(cr.target).length() > 0) return "ask=" + Roles.question(Roles.of(cr.target));

@@ -994,7 +994,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 line = "ده طلبين: الأول «" + halves.get(0) + "» والتاني «" + halves.get(1)
                         + "» — أعملهم واحد واحد؟";
             } else {
-                line = Split.ONE_AT_A_TIME;
+                line = Split.oneAtATime(said);
             }
             Trail.add(this, "طلبين في نفس واحد — مش هعمل نصهم: " + halves.size());
             SafeLog.add("SPLIT", "REFUSED_AT_DOOR");
@@ -1272,9 +1272,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             if (Split.compound(said)) {
                 Trail.add(this, "الجملة مركبة ومش اتقسمت — مش هعمل نصها (قبل الموديل)");
                 SafeLog.add("SPLIT", "REFUSED_EARLY");
-                setNote(Split.ONE_AT_A_TIME);
-                Notice.result(Split.ONE_AT_A_TIME);
-                Speak.say(this, Split.ONE_AT_A_TIME);
+                String two = Split.oneAtATime(said);
+                setNote(two);
+                Notice.result(two);
+                Speak.say(this, two);
                 busy = false;
                 scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                 return;
@@ -1562,9 +1563,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 if (Split.secondClause(said)) {
                     Trail.add(this, "جملة فيها شق تاني مش مفهوم — مش هعمل نصها");
                     SafeLog.add("SPLIT", "REFUSED_SECOND_CLAUSE");
-                    setNote(Split.ONE_AT_A_TIME);
-                    Notice.result(Split.ONE_AT_A_TIME);
-                    Speak.say(this, Split.ONE_AT_A_TIME);
+                    String two2 = Split.oneAtATime(said);
+                    setNote(two2);
+                    Notice.result(two2);
+                    Speak.say(this, two2);
                     busy = false;
                     // the app is ending this turn itself: the attempt closes with what really happened, and an
                     // attempt it left as a question stays open for him to answer
@@ -1667,9 +1669,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             if (Split.compound(said)) {
                 Trail.add(this, "الجملة مركبة ومش اتقسمت — مش هعمل نصها");
                 SafeLog.add("SPLIT", "REFUSED");
-                setNote(Split.ONE_AT_A_TIME);
-                Notice.result(Split.ONE_AT_A_TIME);
-                Speak.say(this, Split.ONE_AT_A_TIME);
+                String two = Split.oneAtATime(said);
+                setNote(two);
+                Notice.result(two);
+                Speak.say(this, two);
                 busy = false;
                     // the app is ending this turn itself: the attempt closes with what really happened, and an
                     // attempt it left as a question stays open for him to answer
@@ -2381,7 +2384,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // leaves half the sentence undone (owner's blind set, 18 December). Nothing runs until he says which one
         String saidForSplit = c == null || c.raw == null ? "" : c.raw;
         if (Split.secondRequest(saidForSplit)) {
-            String line = Split.ONE_AT_A_TIME;
+            String line = Split.oneAtATime(saidForSplit);
             setNote(line);
             Notice.result(line);
             Speak.say(this, line);
