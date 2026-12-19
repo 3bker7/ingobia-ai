@@ -2588,3 +2588,24 @@ fixes three rows and costs two is not a fix.
 **What is still without detail:** fifteen rows - six reminders and alarms with a misspelt verb whose hour the app reads
 but then asks about, two app names missing from the table (decision 156), three off-domain sentences («الإنترنت
 بيقطع»)، «وريني» on its own, and «جى ميل».
+
+## Decision 158 (19 December): the question the app actually asks is the detail
+
+**What the measure was hiding:** ten held-out rows sat in the asked column with no detail at all, so nothing said
+which question the app asked. The cause was a block that returned nothing before the richer one below could run: the
+alarm question the app really asks («أصحيك الاحد الساعة ٨ الصبح؟») was recorded as no detail.
+
+**What changed:** the block now prints the app's own line - a specific question from `Needs` first («احسب لي» asks
+«أحسب إيه؟»), then the decision the app makes (`Assist`), then whatever it says at all («مفهمتش — قولها تاني بكلامك» is
+an answer, and a row that says nothing about it cannot be checked). A bare name the shipped table does not carry
+(«جى ميل») is printed as the name he said, because the phone is what decides whether such an app is on it.
+
+**The measure:** detail goes from **1109 to 1119 of 1124**. The four numbers of the path do not move: 955 right / 107
+asked / 0 wrong / 62 the phone decides.
+
+**The first try cost a row:** asking `Assist` before `Needs` made «احسب لي» print «مش فاهم العملية» instead of «أحسب
+إيه؟», and the suite failed. The order was corrected - a specific question first - before anything was committed.
+
+**What is still without detail:** five rows - «وريني» on its own (the mirror says nothing to act on), «معلش طفي
+الفلاش» (the softener keeps the torch out of reach), and three off-domain sentences («الإنترنت بيقطع»، «الشاحن مش
+بيشحن»، «امتى التحديث الجديد») that name nothing to extract.

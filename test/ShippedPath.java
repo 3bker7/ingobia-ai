@@ -429,8 +429,19 @@ public final class ShippedPath {
                 }
                 return "ask=" + "موعد إيه وامتى؟";
             }
+            // the app's own question, from the same decision the app makes. Before this the block returned nothing
+            // and the richer block below never ran, so an alarm question the app really asks («أصحيك الاحد الساعة ٨
+            // الصبح؟») was recorded as no detail at all (found 19 December reading the rows without one)
+            // a specific question comes first: «احسب لي» asks «أحسب إيه؟», and the general decision would have said
+            // «مش فاهم العملية» (the suite caught it, 19 December)
             String need0 = Needs.ask(s);
             if (Needs.specific(need0)) return "ask=" + need0;
+            String intent0 = rules == null ? "" : rules.classify(s).intent;
+            Assist.Reply ar0 = intent0 == null || intent0.length() == 0 ? null : Assist.decide(intent0, s, NOW);
+            if (ar0 != null && ar0.say != null && ar0.say.length() > 0) return "ask=" + ar0.say;
+            // and when the app has no specific question, the detail is still what it says: «مفهمتش — قولها تاني
+            // بكلامك» is an answer, and a row that says nothing about it cannot be checked
+            if (need0.length() > 0) return "ask=" + need0;
             return "";
         }
         if ("SEARCH".equals(act(s, true, true, new String[1])) && c.type == Command.OPEN_APP) {
@@ -471,6 +482,12 @@ public final class ShippedPath {
             if (ans != null && ans.length() > 0) return "calc=" + ans;
         }
         String torch = Utilities.capability(s);
+        // «معلش طفي الفلاش»: a softener at the front does not stop the torch from being the torch, and the app
+        // strips it before it acts (19 December)
+        if (torch.length() == 0) {
+            String bare = Lead.tail(s);
+            if (bare.length() > 0 && !bare.equals(s)) torch = Utilities.capability(bare);
+        }
         if (Utilities.TORCH_ON.equals(torch)) return "torch=on";
         if (Utilities.TORCH_OFF.equals(torch)) return "torch=off";
         if (Utilities.TORCH_STATE.equals(torch)) return "torch=state";
@@ -486,6 +503,10 @@ public final class ShippedPath {
         if ("OPEN".equals(label)) {
             String app = appIn(s);
             if (app.length() > 0) return "app=" + app;
+            // a name the shipped table does not carry («جى ميل») is still the name he said: the detail records what he
+            // named, and the phone is what decides whether such an app is on it (19 December)
+            String t = s.trim();
+            if (t.split("\\s+").length <= 3) return "app=" + t;
         }
         if ("NOTE".equals(label)) {
             String body = Assist.stripVerb(s);
