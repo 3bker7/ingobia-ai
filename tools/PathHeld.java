@@ -34,6 +34,10 @@ public class PathHeld {
 
     public static void main(String[] a) throws Exception {
         ShippedPath.load();
+        // the measure runs at one fixed instant, so two releases are compared at the same moment: Saturday 19 December
+        // 2026, 15:00 in Cairo. The wall clock made the same build read 997 at 06:39 and 993 at 08:11 (19 December).
+        ShippedPath.fixNow(1797714000L);
+        System.out.println("measured at a fixed clock: Saturday 19 December 2026, 15:00 Cairo");
         // the file is an argument: the second seed's held-out set is measured on its own, and the
         // first set stays as the "before" number
         List<Row> held = load(a.length > 0 ? a[0] : "data/corpus/heldout.tsv");

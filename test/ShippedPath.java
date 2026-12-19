@@ -39,6 +39,16 @@ import java.util.List;
  */
 public final class ShippedPath {
 
+    /**
+     * The clock the mirror measures with. It was the wall clock, and the same build measured 997 right at 06:39 and 993 at
+     * 08:11 while every sentence produced the same action line for line (found 19 December). A number that moves with the
+     * hour is not a number two releases can be compared on, so the measure runs at a fixed instant and says which one.
+     */
+    public static long NOW = System.currentTimeMillis();
+
+    /** Fix the clock the measure runs at. Only the measurement calls this; the app always reads the real clock. */
+    public static void fixNow(long at) { NOW = at; }
+
     static final String EXTERNAL =
             "/downloads/External corrector vs our engine - 40 Egyptian sentences-7a596e20.md";
 
@@ -172,7 +182,7 @@ public final class ShippedPath {
         // the rest are the assistant's: a calculation, a note, an alarm, a timer, a reminder. It answers with
         // either a proposal he approves (confirm), a moment it resolved (at), or a question when the sentence
         // has no time or no content in it yet (ListeningService.java:670)
-        Assist.Reply r = Assist.decide(intent, said, System.currentTimeMillis());
+        Assist.Reply r = Assist.decide(intent, said, NOW);
         if (r == null) return "ASK";
         boolean acts = r.at > 0 || r.needsConfirm()
                 // «مش فاهم العملية» is the calculator asking, not answering: counting it as an action is what made

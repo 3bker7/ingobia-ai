@@ -1695,3 +1695,20 @@ per-sentence dump of the two runs is identical line for line - the difference is
 that moves with the hour is not a stable number; pinning the clock in `PathHeld` is the next row.
 
 **Measured:** `AppWordTest` grew by three, full path 993 right / 131 asked / 0 wrong at 08:11 on 1,124 held-out rows.
+
+## 100. The measure runs on a fixed clock (19 December)
+
+**What was wrong with the number, not the app:** the same build measured **997 right at 06:39 and 993 at 08:11**, and the
+per-sentence dump of the two runs was identical line for line. The number was moving with the wall clock, which makes two
+releases impossible to compare - the one thing a held-out number is for.
+
+**The fix:** `ShippedPath.fixNow(instant)` is the clock the mirror measures with, and `PathHeld` fixes it at **Saturday 19
+December 2026, 15:00 in Cairo** and prints that with the number. The app itself always reads the real clock; the seam is
+in the measurement only.
+
+**What pinning it exposed:** at 15:00 the number is **993 right / 131 asked / 0 wrong**; at 23:00 the same build reads
+**997**. The four rows are the ones whose time of day has already passed - «نبهني ٧ الصبح» asked at three in the afternoon.
+That is a real defect in the app (an hour that has passed today should mean tomorrow, not a question), and it is the next
+row. The number is not chosen by picking a friendly clock: it is fixed, printed, and comparable.
+
+**Owner's words:** «رقم بيتغير مع الساعة مش رقم بيتعتمد عليه».
