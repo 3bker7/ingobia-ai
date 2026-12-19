@@ -1,9 +1,10 @@
 {
- "versionCode": 260,
- "versionName": "7.28",
+ "versionCode": 261,
+ "versionName": "7.29",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "97dcc78f7c474c075b807cb6b348770822ba7139c9fed64b711ca5980f0ddee7",
+ "sha256": "3f1c9bbd9dcd8aa84c04e2f7509beff706ee5264456b6c83ddcf7d83f1de29ec",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.28.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.27.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.26.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.25.apk",
@@ -207,13 +208,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "لما تسأل «النور شغال؟» بقى يرد بحالة الكشاف من التليفون، زي ما بيعمل مع «الفلاش شغال؟».",
+ "notes": "اسم البرنامج لما تقوله لوحده بالمدّ («بينترست») بقى يفتحه، مش بس جوه الجملة.",
  "patch": {
-  "fromCode": 259,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/259-260.bin",
-  "sha256": "c847a55688963c311a0e0154a66f12ba1ce24d10331cbe8aa8ef324ab8371480",
-  "size": 601920,
-  "resultSha256": "97dcc78f7c474c075b807cb6b348770822ba7139c9fed64b711ca5980f0ddee7"
+  "fromCode": 260,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/260-261.bin",
+  "sha256": "4e6b1bcc7b749372fed85a460afccd63133c766b885658215aae3bbc90325126",
+  "size": 638285,
+  "resultSha256": "3f1c9bbd9dcd8aa84c04e2f7509beff706ee5264456b6c83ddcf7d83f1de29ec"
  },
  "apkSize": 15095300
 }
