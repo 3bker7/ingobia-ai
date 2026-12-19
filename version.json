@@ -1,9 +1,10 @@
 {
-  "versionCode": 280,
-  "versionName": "7.48",
+  "versionCode": 281,
+  "versionName": "7.49",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "5d362be07fd6da4004e6001346c7d26b7f74f55f47b895cbb7ba612d3349cb02",
+  "sha256": "463b41852463fda43ed109b251b0df3e1ba53bdab64ab3ff3d762571ae4e8a2e",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.48.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.47.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.46.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.45.apk",
@@ -227,13 +228,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "«وريني» بقت توريك آخر جملة سمعها التطبيق، مش صفحة سجل.",
+  "notes": "أزرار «ادخل» بقت ٤٨dp على الأقل، والرجوع بقى مكتوب «رجوع» بدل سهم لوحده.",
   "patch": {
-    "fromCode": 279,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/279-280.bin",
-    "sha256": "6e34b2dba125d3ffe94f09e006339c0d713aafdf503e16809f60def0bc4f9184",
-    "size": 685753,
-    "resultSha256": "5d362be07fd6da4004e6001346c7d26b7f74f55f47b895cbb7ba612d3349cb02"
+    "fromCode": 280,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/280-281.bin",
+    "sha256": "9a817d4afa15b39684d874a373b5ff78c54be26e4e451461a01408288f76d4cf",
+    "size": 665405,
+    "resultSha256": "463b41852463fda43ed109b251b0df3e1ba53bdab64ab3ff3d762571ae4e8a2e"
   },
   "apkSize": 15099396
 }
