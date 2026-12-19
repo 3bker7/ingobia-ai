@@ -1,9 +1,10 @@
 {
- "versionCode": 231,
- "versionName": "6.99",
+ "versionCode": 232,
+ "versionName": "7.00",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "319d251c15487da7af4734953293483abeb1dc5011771b10b96132e1f5355bbe",
+ "sha256": "4041bdc98c42c39684cd7a0b8b28d218b53d0d4634968c95d46c82edcebcad1c",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.99.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.98.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.97.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.96.apk",
@@ -178,13 +179,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "حدود الرجوع بقت تتقال: المنبه والرسالة مش بيرجعوا، والرجوع لحاجة واحدة بس.",
+ "notes": "إذن مدير الجهاز بقى يقول إنه اختياري، وإنه بيتلغي من نفس الشاشة، وإنه لازم يتلغي قبل ما تشيل التطبيق.",
  "patch": {
-  "fromCode": 230,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/230-231.bin",
-  "sha256": "910a831c760116fdbf8f797718786411a4d71fc131abd99eac65e7a23e4b0813",
-  "size": 670359,
-  "resultSha256": "319d251c15487da7af4734953293483abeb1dc5011771b10b96132e1f5355bbe"
+  "fromCode": 231,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/231-232.bin",
+  "sha256": "15c8210fd0bdcbd06940f5d9f7797269ff8e7847ea2da749e9a1da46a944121a",
+  "size": 664167,
+  "resultSha256": "4041bdc98c42c39684cd7a0b8b28d218b53d0d4634968c95d46c82edcebcad1c"
  },
- "apkSize": 15087108
+ "apkSize": 15083012
 }
