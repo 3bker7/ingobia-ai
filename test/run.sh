@@ -242,6 +242,7 @@ run SettingTest 60
 run LockTest 60
 run ShotTest 60
 run UndoTest 60
+run AskQuestionTest 60
 run ReadOutTest 60
 run GreetingTest 60
 run DetailTest 60

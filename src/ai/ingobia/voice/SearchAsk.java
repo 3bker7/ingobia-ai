@@ -31,7 +31,10 @@ public final class SearchAsk {
 
     /** The question words he actually uses. A sentence that starts with one is a question, not an order. */
     static final String[] QUESTION_STARTS = {"مين", "مين هو", "مين هي", "ايه", "إيه", "إيش", "امتى", "إمتى",
-            "فين", "ليه", "كام", "هل", "ازاي", "إزاي", "عرفني", "قوللي عن", "ابحث عن", "دور عن", "ابحث لي عن"};
+            "فين", "ليه", "كام", "هل", "ازاي", "إزاي", "عرفني", "قوللي عن", "ابحث عن", "دور عن", "ابحث لي عن",
+            // «دور على وصفة كيك» is a search for «وصفة كيك»: the verb and the preposition are not part of what he wants
+            // (owner's seventh set, U32, 19 December)
+            "دور على", "دورلي على", "ابحثلي عن", "ابحثلي على"};
 
     /** True when this is a lookup and nothing else: a question, or an explicit "search for". */
     public static boolean isLookup(String said) {

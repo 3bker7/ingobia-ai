@@ -2038,3 +2038,15 @@ message branches, because both were catching it first. Writing a note and sendin
 
 **What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. `ReadOutTest` holds nine cases. Suite passes
 (`/tmp/s466.log`). Published as 7.06 (238).
+
+## Decision 121 (19 December): when the app asks, the question names what is missing - seventh set, row 3 (U23, U24, U32)
+
+**What the baseline showed:** «كلم ماما وقولها إني جاي بكرة» asked «أكلم مين؟» while «ماما» is in the sentence, «ابعت لمحمود» asked who
+to send to when the name is right there, and «دور على وصفة كيك» would have searched for the sentence with the verb in it.
+
+**What changed:** the question follows the missing part. Two requests in one breath asks for them one at a time
+(`Split.ONE_AT_A_TIME`), a message with a name and no words asks what to say (`Body.ASK`), and the search query drops the verb and
+the preposition (`SearchAsk.QUESTION_STARTS` now carries «دور على»، «دورلي على»، «ابحثلي عن»، «ابحثلي على»).
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. `AskQuestionTest` holds four cases. Suite
+passes (`/tmp/s467.log`). Published as 7.07 (239).

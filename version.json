@@ -1,9 +1,10 @@
 {
- "versionCode": 238,
- "versionName": "7.06",
+ "versionCode": 239,
+ "versionName": "7.07",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "a069cce1fa24ff25ab8ae0b061492a6d92b2cd3975337255cf1623b58babc652",
+ "sha256": "e5ed1c781419d578654df70936b76f206cfdf904507f0ea7e05d007e844d5796",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.06.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.05.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.04.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.03.apk",
@@ -185,13 +186,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«اقرا الملاحظات» بقى يقرا ملاحظاتك بصوت عالي بدل ما يكتبها، و«اقرا آخر رسالة» بيقولك إنه مش قادر يقرا رسايلك بدل ما يسألك تبعت لمين.",
+ "notes": "«كلم ماما وقولها إني جاي بكرة» بقى يسألك واحدة واحدة بدل ما يسأل أكلم مين، و«ابعت لمحمود» بيسأل «أبعت إيه» بدل «لمين»، و«دور على وصفة كيك» بيدور على «وصفة كيك» مش على الجملة كلها.",
  "patch": {
-  "fromCode": 237,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/237-238.bin",
-  "sha256": "93b9e666885807627f4491dba2c3d70289868f8095a5167c6cd934d13abc9a9c",
-  "size": 669672,
-  "resultSha256": "a069cce1fa24ff25ab8ae0b061492a6d92b2cd3975337255cf1623b58babc652"
+  "fromCode": 238,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/238-239.bin",
+  "sha256": "cf5f8492c07cba2a91a1d97334ce6565ccf2902e03a497629bce72e9027662e5",
+  "size": 674041,
+  "resultSha256": "e5ed1c781419d578654df70936b76f206cfdf904507f0ea7e05d007e844d5796"
  },
  "apkSize": 15087108
 }

@@ -382,6 +382,12 @@ public final class ShippedPath {
             if (Clock.namesOnlyHour(s)) return "ask=" + Clock.offer(s);
             // the alarm's own question is more specific than the general one («الساعة ٧ الصبح ولا بالليل؟» before
             // «المنبه الساعة كام؟»), so it is asked first
+            // two requests in one breath: the app asks for them one at a time, and that is the question to print
+            if (Split.compound(s)) return "ask=" + Split.ONE_AT_A_TIME;
+            // a message with a name and nothing to say asks what to say, not who to say it to
+            Command cp = CommandParser.parse(s);
+            if (cp.type == Command.WA_MESSAGE && cp.target != null && cp.target.trim().length() > 0
+                    && (cp.text == null || cp.text.trim().length() == 0)) return "ask=" + Body.ASK;
             Clock.Alarm al0 = Clock.alarm(s, NOW);
             if (al0.say != null && al0.say.indexOf('؟') >= 0 && namesTime(s)) return "ask=" + al0.say;
             String need0 = Needs.ask(s);
@@ -422,6 +428,11 @@ public final class ShippedPath {
                 // the query is what comes after «عن»: «ابحثلي في يوتيوب عن جيم قريب» searches for «جيم قريب»
                 int an = s.lastIndexOf(" عن ");
                 q = an > 0 ? s.substring(an + 4).trim() : s;
+            }
+            // and the verb is not part of what he is looking for: «دور على وصفة كيك» searches for «وصفة كيك»
+            String[] lead = {"دور على ", "دورلي على ", "ابحث عن ", "ابحثلي عن ", "ابحثلي على ", "بحث عن "};
+            for (int i = 0; i < lead.length; i++) {
+                if (q.startsWith(lead[i])) { q = q.substring(lead[i].length()).trim(); break; }
             }
             return "query=" + q + in;
         }
