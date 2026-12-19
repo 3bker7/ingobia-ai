@@ -1,9 +1,10 @@
 {
-  "versionCode": 299,
-  "versionName": "7.67",
+  "versionCode": 300,
+  "versionName": "7.68",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "693203239f4ba781554e3796200c6819005b6e4c2e52c9e653dc63da73a13f14",
+  "sha256": "2270141ad94014db0296067c96e6687d133259f58ac2f25df7e339b49f514acc",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.67.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.66.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.65.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.64.apk",
@@ -246,13 +247,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "«وريني» لوحدها بقت تفتح شاشة آخر جملة سمعتها، بدل ما تسكت.",
+  "notes": "«بدل الساعة» مش ساعة تتزود: «صحيلي الأحد الجاي بدل الساعة» بقى يسأل «أصحيك الاحد الساعة ٨ الصبح؟» بدل ما يظبط منبه النهاردة.",
   "patch": {
-    "fromCode": 298,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/298-299.bin",
-    "sha256": "cea5beef1c57081957cb92639a0e9e1c44f750b609af1aad8b5057cdd71ba779",
-    "size": 682615,
-    "resultSha256": "693203239f4ba781554e3796200c6819005b6e4c2e52c9e653dc63da73a13f14"
+    "fromCode": 299,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/299-300.bin",
+    "sha256": "1ddccc1745b21032ec5f5723aa1be13ae337233527280e607d4f3ea7197f41f9",
+    "size": 680889,
+    "resultSha256": "2270141ad94014db0296067c96e6687d133259f58ac2f25df7e339b49f514acc"
   },
   "apkSize": 15103492
 }
