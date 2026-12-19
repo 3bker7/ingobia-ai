@@ -358,6 +358,18 @@ public final class ShippedPath {
     public static String detail(String said) {
         String s = WordFix.fix(VerbFix.fix(said == null ? "" : said));
         Command c = CommandParser.parse(s);
+        // when the mirror says the app asks, the detail is the question and nothing else: a partial parse («to=طارق» for
+        // «ابعت رسالة لـطارق وافتح الانستجرام») would read as a promise the app does not make (found 19 December)
+        if ("ASK".equals(act(s, false, false, new String[1]))) {
+            if (Clock.namesOnlyHour(s)) return "ask=" + Clock.offer(s);
+            // the alarm's own question is more specific than the general one («الساعة ٧ الصبح ولا بالليل؟» before
+            // «المنبه الساعة كام؟»), so it is asked first
+            Clock.Alarm al0 = Clock.alarm(s, NOW);
+            if (al0.say != null && al0.say.indexOf('؟') >= 0 && namesTime(s)) return "ask=" + al0.say;
+            String need0 = Needs.ask(s);
+            if (Needs.specific(need0)) return "ask=" + need0;
+            return "";
+        }
         if ("SEARCH".equals(act(s, false, false, new String[1])) && c.type == Command.OPEN_APP) {
             // the corpus holds «دور على سباك في جوجل» as an open and the mirror keeps that label, but the detail says what
             // would be looked up rather than pretending the whole sentence is an app's name

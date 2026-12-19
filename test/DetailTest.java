@@ -41,7 +41,8 @@ public final class DetailTest {
         has("وطي الصوت", "VOL_DOWN");
         has("الصوت واطي", "level");
 
-        has("ابحث عن", "ask=أدور على إيه؟");     // the app's own question for a sentence that leaves something out
+        has("ابحث عن", "ask=أدور على إيه؟");
+        has("افتح البرنامج", "ask=أفتح إيه؟");   // a placeholder is not an app's name     // the app's own question for a sentence that leaves something out
         has("احسب لي", "ask=أحسب إيه؟");
         has("ابحثلي في يوتيوب عن جيم قريب", "query=جيم قريب");
         has("ضيف موعد بكرة الساعة ٥ اجتماع", "at=");

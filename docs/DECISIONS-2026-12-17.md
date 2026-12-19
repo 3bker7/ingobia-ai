@@ -1977,3 +1977,15 @@ passes (`/tmp/s460.log`). Two `DetailTest` cases hold it.
 
 **Also fixed in this row:** `version.json`'s previous list had been cut to three entries and `ReleaseTest` refused it - the way
 back goes to 5.24, as it did before, with 7.03 at the front.
+
+## Decision 116 (19 December): a row the app asks about shows the question, not a partial parse
+
+**What the review of the asked column found:** rows like «ابعت رسالة لـطارق وافتح الانستجرام» printed `to=طارق`, and «افتح
+البرنامج» printed `app=البرنامج`. Both read as promises the app does not make: it asks which, or it asks one at a time.
+
+**What changed:** the detail asks the label first. When the mirror says the app asks, the line is the question and nothing else -
+the alarm's own question where the sentence names a time («الساعة ٧ الصبح ولا بالليل؟»), then the app's general question from
+`Needs` («أفتح إيه؟»، «أكلم مين؟»، «أبعت لمين، وأقول إيه؟»).
+
+**Coverage: 748 of 1124 rows**, slightly fewer than before and more honest for it. The number is unchanged: 933 read right /
+122 asked / 0 wrong / 69 the phone decides. Suite passes (`/tmp/s462.log`).
