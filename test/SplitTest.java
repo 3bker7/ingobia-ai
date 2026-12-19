@@ -30,6 +30,15 @@ public class SplitTest {
         t(!Split.secondClause("دور على ورشة حواليا"), "and neither is it in a longer sentence");
         t(Split.secondClause("كلم ماما و ابعت رسالة"), "a «و» standing on its own is still a joiner");
         t(Split.secondClause("شغل النور و بعدين اقفل الباب"), "and so is one with a word after it");
+        // --- item 21 (19 December): «افتح واتساب وشات سمر» is two steps, and the verb is inherited once
+        List<String> twoSteps = Split.parts("افتح واتساب وشات سمر");
+        t(twoSteps.size() == 2, "the app and the place inside it are two steps: " + twoSteps);
+        t(twoSteps.size() == 2 && "افتح واتساب".equals(twoSteps.get(0)), "the first is the app");
+        t(twoSteps.size() == 2 && "افتح شات سمر".equals(twoSteps.get(1)), "and the second inherits the verb: " + twoSteps);
+        List<String> spoken = Split.parts("افتح واتساب وافتح شات سمر");
+        t(spoken.size() == 2, "the same sentence with both verbs is still two: " + spoken);
+        t(Split.parts("افتح واتساب والنت").size() == 1, "«افتح واتساب والنت» stays one sentence");
+        t(Split.parts("افتح تيك تيك والاشعارات").size() == 2, "a place inside an app is a place");
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
     }

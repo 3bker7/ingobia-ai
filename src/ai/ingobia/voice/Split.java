@@ -52,7 +52,19 @@ public final class Split {
             String right = s.substring(i + 1).trim();
             // «واتساب» is a word, not «و» + «اتساب»: a waw that begins a word is a conjunction only when a
             // request verb follows it, which is how «واتساب واتصل على محمود» splits and «واتساب» stays whole
-            if (!startsWithVerb(right)) continue;
+            if (!startsWithVerb(right)) {
+                // «افتح واتساب وشات سمر» is two steps, not one app with a strange name (main's item 21, 19 December:
+                // the repo simulation read it as OPEN_APP to «واتساب وشات سمر» and passed only by a partial match).
+                // The second half names a place inside the app he just opened, so it inherits the verb: he said
+                // «افتح» once and meant it twice. Only a place inside an app does this - «افتح واتساب والنت» stays
+                // one sentence, because the internet is not a place inside WhatsApp.
+                if (leftIsRequest(left, read) && opensSomething(left) && sectionWord(right)) {
+                    out.add(left);
+                    out.add(firstWord(left) + " " + right);
+                    return out;
+                }
+                continue;
+            }
             if (leftIsRequest(left, read) && (known(right, read) || startsWithVerb(right))) {
                 out.addAll(parts(left, read, depth + 1));
                 out.addAll(parts(right, read, depth + 1));
@@ -90,6 +102,34 @@ public final class Split {
         }
         out.add(s);
         return out;
+    }
+
+
+    /** The words that name a place inside an app: a chat, a profile, the notifications, the search. */
+    private static final String[] INSIDE = {"شات", "محادثة", "محادثات", "بروفايل", "البروفايل", "جروبات", "الجروبات",
+            "جروب", "اشعارات", "إشعارات", "الاشعارات", "الإشعارات", "بحث", "البحث", "حالة", "الحالة", "ستوري",
+            "ستوريز", "ريلز", "كومنت", "كومنتات", "رسايل", "الرسايل", "مكالمات", "المكالمات", "اعدادات",
+            "إعدادات", "الاعدادات", "الإعدادات", "قايمة", "القايمة"};
+
+    /** True when the first word of this half is a place inside an app. */
+    static boolean sectionWord(String half) {
+        String first = firstWord(half);
+        for (int i = 0; i < INSIDE.length; i++) if (INSIDE[i].equals(first)) return true;
+        return false;
+    }
+
+    /** The first word of a half, which for the second half of «افتح واتساب وشات سمر» is the verb it inherits. */
+    static String firstWord(String half) {
+        String s = half == null ? "" : half.trim();
+        int sp = s.indexOf(' ');
+        return sp < 0 ? s : s.substring(0, sp);
+    }
+
+    /** True when this half opens something: the verb that can be inherited by a place inside an app. */
+    static boolean opensSomething(String half) {
+        String first = firstWord(half);
+        return "افتح".equals(first) || "شغل".equals(first) || "خش".equals(first) || "ادخل".equals(first)
+                || "تفتح".equals(first) || "تشغل".equals(first);
     }
 
     /** The joiners that only ever mean "and then": a sentence with one of these really is two requests. */

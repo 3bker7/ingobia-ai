@@ -2507,3 +2507,20 @@ The man who chose «أكبر» was finding the smallest text on the pages that e
 of the three files and fails under 18, and checks both delete controls keep their 48dp body.
 
 **What it cost:** nothing: `TouchTest` 23 checks (5 of them new), suite PASS in both halves. Published as 7.59 (291).
+
+## Decision 153 (19 December): «افتح واتساب وشات سمر» is two steps, and the verb is said once
+
+**Main's item 21, from the repo simulation (journey 5, 1 check of 86):** «افتح واتساب وشات سمر» arrived as one
+`OPEN_APP` whose target was «واتساب وشات سمر», and it passed only because the dictionary matched the first word. The
+man said one verb and two places: open WhatsApp, then open the chat with Samar.
+
+**The rule:** when the first half of a «و» sentence is a request that opens something, and the second half names a
+place *inside* an app (شات، بروفايل، جروبات، اشعارات، بحث، حالة، ستوري، ريلز، كومنت، رسايل، مكالمات، اعدادات، قايمة),
+the second half inherits the verb and the sentence is two steps. Only a place inside an app does this: «افتح واتساب
+والنت» stays one sentence, because the internet is not a place inside WhatsApp.
+
+**What it cost:** nothing measurable. The full path is unchanged at 955 right / 107 asked / 0 wrong / 62 the phone
+decides, detail 1097 of 1124 - the row is in the simulation, not in the held-out corpus, so this fix moves behaviour
+and not the count. `SplitTest` holds the new case and the three neighbours that must not split.
+
+**Published as 7.60 (292).**
