@@ -1,9 +1,10 @@
 {
- "versionCode": 257,
- "versionName": "7.25",
+ "versionCode": 258,
+ "versionName": "7.26",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "7fb8e65863a1359ddabe1dd89286ddc77e52781b7c22f5485f55efc8817d1d14",
+ "sha256": "0c3a4b8a665a37959ebd75239ed648f7c25dc04b7c34ac2b539d79d432223a6f",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.24.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.23.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.22.apk",
@@ -204,13 +205,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "لما تقول تذكير في يوم معين من غير ساعة، بقى يسألك الساعة كام في اليوم ده، بدل ما يسألك «أفكرك إمتى؟» وإنت قلت اليوم خلاص.",
+ "notes": "لما تقول منبه في يوم معين من غير ساعة، بقى يسألك «الساعة كام يوم كذا؟» بدل ما يعيد كلامك كله ويحط ساعة من عنده.",
  "patch": {
-  "fromCode": 256,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/256-257.bin",
-  "sha256": "9df34ca14f1df7e07f5a42b0d68d3abfdc09440bfffe97ba8ade67426a0d3731",
-  "size": 675168,
-  "resultSha256": "7fb8e65863a1359ddabe1dd89286ddc77e52781b7c22f5485f55efc8817d1d14"
+  "fromCode": 257,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/257-258.bin",
+  "sha256": "862eba5a6edbf754700c2a0246dd3eee5e62643ab0a6cf56391a59e34ee811f4",
+  "size": 674971,
+  "resultSha256": "0c3a4b8a665a37959ebd75239ed648f7c25dc04b7c34ac2b539d79d432223a6f"
  },
  "apkSize": 15095300
 }
