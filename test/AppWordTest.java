@@ -122,6 +122,12 @@ public final class AppWordTest {
         // is whole-sentence, so «كمّل السطور الأول» still is not
         ok("a bare «كمّل» is a repeat request", ai.ingobia.voice.Repeat.is("كمّل"));
         ok("and «كمّل السطور الأول» still is not", !ai.ingobia.voice.Repeat.is("كمّل السطور الأول"));
+        // Muse's fifth set, S17 (19 December): carrying on from a point the app never kept
+        ok("«كمّل من غير ما تقولها من الأول» asks for a half the app has not kept",
+                ai.ingobia.voice.Repeat.asksHalf("كمّل من غير ما تقولها من الأول"));
+        ok("and it says so instead of pretending", ai.ingobia.voice.Repeat.NO_HALF.contains("مش بعرف"));
+        ok("«كمّل اللي كنت بتقوله» is still a whole-line repeat",
+                !ai.ingobia.voice.Repeat.asksHalf("كمّل اللي كنت بتقوله"));
         String[] ro = new String[1];
         ok("on the path it says the last answer", "SAY".equals(ShippedPath.act("كرر", true, true, ro)));
         // stopping what is ringing says where the button is, and the sentences it must not touch stay untouched

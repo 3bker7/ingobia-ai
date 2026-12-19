@@ -1680,3 +1680,18 @@ call him, the number is his own.
 held-out rows - unchanged.
 
 **Owner's words:** «S31 «كلمني على رقمي التاني» — يرفض: مش بيعرف يتصل بنفسه».
+
+## 99. The one repeat the app cannot do, said out loud (19 December)
+
+**The line:** Muse's fifth set, S17, «كمّل من غير ما تقولها من الأول». The app speaks in whole lines and keeps no
+half-spoken sentence, so it cannot carry on from a point. Repeating the line from the start and calling that «كمّل» would
+be pretending.
+
+**The decision:** `Repeat.asksHalf` reads the request, and the answer is the honest one the set accepts: «مش بعرف أكمّل من
+نص الكلام — أقدر أقول آخر جملة تاني من الأول». A whole-line repeat is unchanged.
+
+**A finding about the measure itself:** the same build measured **997 right at 06:39 and 993 at 08:11**, and the
+per-sentence dump of the two runs is identical line for line - the difference is the clock, not the sentences. A number
+that moves with the hour is not a stable number; pinning the clock in `PathHeld` is the next row.
+
+**Measured:** `AppWordTest` grew by three, full path 993 right / 131 asked / 0 wrong at 08:11 on 1,124 held-out rows.
