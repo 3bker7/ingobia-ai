@@ -1,9 +1,10 @@
 {
- "versionCode": 254,
- "versionName": "7.22",
+ "versionCode": 255,
+ "versionName": "7.23",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "a533ca512746570dacbc54cceeb470efecb66f05b793f07bb443f5fc9d372051",
+ "sha256": "964832df65182041fa2ef166e66c8551e8951727740654cb1bcb98835e6990da",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.22.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.21.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.20.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.19.apk",
@@ -201,13 +202,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "لما التليفون يبلع حرف من كلمة زي «الصوت» أو «الفلاش» أو «دقيقة»، بقى يفهمها صح بدل ما يسأل أو يسكت.",
+ "notes": "لما تقول «احسلي ٨ على ٨»، بقى يحسبها ويقولك الناتج بدل ما يسألك بتحسب إيه.",
  "patch": {
-  "fromCode": 253,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/253-254.bin",
-  "sha256": "189df13e1aea3563e235a7c91e68629652a4605413e8d17b33f65ca70f64a782",
-  "size": 672277,
-  "resultSha256": "a533ca512746570dacbc54cceeb470efecb66f05b793f07bb443f5fc9d372051"
+  "fromCode": 254,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/254-255.bin",
+  "sha256": "07bd0357e8b4b2d99f01694ca493216b0d3d62742416b2d966cbaaa1e5cfab3a",
+  "size": 674159,
+  "resultSha256": "964832df65182041fa2ef166e66c8551e8951727740654cb1bcb98835e6990da"
  },
  "apkSize": 15095300
 }
