@@ -1,9 +1,10 @@
 {
-  "versionCode": 288,
-  "versionName": "7.56",
+  "versionCode": 289,
+  "versionName": "7.57",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "37715478a3c457cdd11b4680c38276c7fd7a5bbeb3cc9e557a1c3740928316ec",
+  "sha256": "86d46aff7aabbf418d4b7bf0697ec73aa7ec1c8960b98b439bf1783434b6c97e",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.56.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.55.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.54.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.53.apk",
@@ -235,13 +236,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "حجم الخط بقى بيوصل لكل شاشة في التطبيق، مش ١٤ بس.",
+  "notes": "سطر الحالة في الشاشة الرئيسية بقى ٢٠sp وبحبر واضح — هو اللي بيقولك تعمل إيه.",
   "patch": {
-    "fromCode": 287,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/287-288.bin",
-    "sha256": "7a2f7f9dbe1df7a721d0a4e79c1d71545d1e5628db957fb3922b140f0986c452",
-    "size": 682760,
-    "resultSha256": "37715478a3c457cdd11b4680c38276c7fd7a5bbeb3cc9e557a1c3740928316ec"
+    "fromCode": 288,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/288-289.bin",
+    "sha256": "5ee90a82a0cb1407c8e44c0d174c64009800e4f1a0f79ec3fe7d497ef6cfbf6f",
+    "size": 681800,
+    "resultSha256": "86d46aff7aabbf418d4b7bf0697ec73aa7ec1c8960b98b439bf1783434b6c97e"
   },
   "apkSize": 15099396
 }
