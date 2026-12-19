@@ -315,6 +315,8 @@ public class Home extends Activity implements VoiceEngine.Listener {
         mic.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { toggleListen(); }
         });
+        // the biggest button in the app gets a name for TalkBack (item 11, 19 December)
+        mic.setContentDescription(HomePlan.micDescription(false));
         root.addView(mic, mlp);
 
         micLabel = new TextView(this);
@@ -544,6 +546,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
             voice.stop();
             listening = false;
             micLabel.setText("اتكلم");
+            if (mic != null) mic.setContentDescription(HomePlan.micDescription(false));
             setStatus("واقف");
             showListening(false);
             return;
@@ -567,6 +570,8 @@ public class Home extends Activity implements VoiceEngine.Listener {
         }
         voice.setLanguage("ar-EG");
         setStatus("بسمعك...");
+        // and it says so while it listens, so the name is never a lie (item 11)
+        if (mic != null) mic.setContentDescription(HomePlan.micDescription(true));
         // the local engine first, but only when its pack is really here and he chose it.
         // If it cannot open, the screen says why: no quiet switch to another engine.
         if (Apps.localEngineActive(this)) {

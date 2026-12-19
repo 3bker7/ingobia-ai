@@ -94,7 +94,7 @@ public final class ChooseTap extends Activity {
         btn.setMinHeight(dp(48));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(0, 12, 0, 12);
+        lp.setMargins(0, dp(12), 0, dp(12));
         btn.setLayoutParams(lp);
         btn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {

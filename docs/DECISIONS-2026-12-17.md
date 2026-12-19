@@ -2401,3 +2401,19 @@ hardest line to read, and «إلغاء» was 18sp.
 that screen is under 18sp now, and `ConfirmWaitTest` fails if a 17sp, 15sp or 11sp line comes back to it.
 
 **What it cost:** nothing: `ConfirmWaitTest` 14 checks, suite PASS in both halves.
+
+## Decision 146 (19 December): the microphone button has a name, and it is true in both states
+
+**Item 11:** the biggest button in the app - the microphone circle - had no name for TalkBack. `setContentDescription`
+was used in `SwitchView` only, so the one man who cannot see the button is the one who cannot find it.
+
+**What ships:** `HomePlan.micDescription(listening)` returns «اضغط واتكلم» while it is stopped and «وقف السماع» while it
+is listening, and `Home` sets it when the screen is built and again whenever the state flips. The name says what the
+button does right now, because a button that says «اضغط واتكلم» while it is listening is a button that lies.
+
+**And one pixel left over from item 9:** `ChooseTap` still had `lp.setMargins(0, 12, 0, 12)` in raw pixels - 4dp on a
+3x screen. It is `dp(12)` now, and `TouchTest` walks every `setPadding` and `setMargins` in both choice screens and
+fails on any size argument that is not wrapped in `dp(...)` (0 and MATCH_PARENT/WRAP_CONTENT are not sizes).
+
+**What it cost:** nothing: `HomePlanTest` 35 checks and `TouchTest` 18, suite PASS in both halves. Published as 7.53
+(285).

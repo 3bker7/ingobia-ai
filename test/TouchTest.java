@@ -38,6 +38,30 @@ public final class TouchTest {
 
     static boolean has(File r, String path, String needle) { return read(r, path).indexOf(needle) >= 0; }
 
+    /** True when a layout call is given a number with no dp() around it: that number is a pixel on some phone. */
+    static boolean rawPixels(String src, String call) {
+        int at = 0;
+        while (true) {
+            at = src.indexOf(call, at);
+            if (at < 0) return false;
+            int open = at + call.length();
+            int close = src.indexOf(")", open);
+            if (close < 0) return false;
+            String args = src.substring(open, close);
+            // a size argument must be wrapped in dp(...); 0 is the one number that means the same everywhere
+            String[] parts = args.split(",");
+            for (int i = 0; i < parts.length; i++) {
+                String v = parts[i].trim();
+                if (v.length() == 0) continue;
+                if (v.equals("0") || v.equals("-1") || v.equals("-2")) continue;
+                if (v.indexOf("dp(") >= 0) continue;
+                if (v.indexOf("ViewGroup.") >= 0 || v.indexOf("LayoutParams") >= 0) continue;
+                return true;
+            }
+            at = close;
+        }
+    }
+
     public static void main(String[] a) {
         File r = root();
         String[] screens = {"src/ai/ingobia/voice/ChooseNext.java", "src/ai/ingobia/voice/ChooseTap.java"};
@@ -50,6 +74,8 @@ public final class TouchTest {
                     && src.indexOf("setPadding(24") < 0);
             ok("no raw top margin in " + screens[i], src.indexOf("topMargin = 20;") < 0);
             ok("and the buttons take the 48dp floor in " + screens[i], src.indexOf("setMinHeight(dp(48))") >= 0);
+            ok("no margins in raw pixels in " + screens[i], !rawPixels(src, "setMargins("));
+            ok("and no padding in raw pixels either", !rawPixels(src, "setPadding("));
         }
 
         // --- the header chips on the settings screen are buttons too

@@ -80,6 +80,16 @@ public final class HomePlanTest {
 
         // --- the three faces ship inside the app, or the design changes with the phone's own font
         File r = root();
+        // --- item 11 (19 December): the microphone button has a name for TalkBack, and it is true in both states
+        ok("the microphone has a name", HomePlan.micDescription(false) != null
+                && HomePlan.micDescription(false).length() > 3);
+        ok("and the name says what it does now: " + HomePlan.micDescription(true),
+                HomePlan.MIC_STOP.equals(HomePlan.micDescription(true)));
+        ok("the two names are different", !HomePlan.micDescription(true).equals(HomePlan.micDescription(false)));
+        ok("neither has Latin letters", !HomePlan.micDescription(true).matches(".*[A-Za-z].*"));
+        ok("the screen gives the button its name", has(r, "src/ai/ingobia/voice/Home.java", "mic.setContentDescription(HomePlan.micDescription(false))"));
+        ok("and keeps it true while listening", has(r, "src/ai/ingobia/voice/Home.java", "mic.setContentDescription(HomePlan.micDescription(true))"));
+
         ok("the regular face is in the app: " + HomePlan.FONT_REGULAR,
                 new File(r, "assets/" + HomePlan.FONT_REGULAR).isFile());
         ok("the medium face is in the app", new File(r, "assets/" + HomePlan.FONT_MEDIUM).isFile());

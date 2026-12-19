@@ -20,6 +20,9 @@ public final class HomePlan {
     public static final String PACK_LINE = "نزّل الصوت من «ادخل» — مرة واحدة بس";
     public static final String TRY_IT = "جرّب حركة";
 
+    /** What the microphone button says about itself while it is listening. */
+    public static final String MIC_STOP = "وقف السماع";
+
     /** The voice is not on the phone yet, and the line says where it comes from. */
     public static final String PACK_MISSING = "محتاج تنزّل الصوت من «ادخل»";
 
@@ -67,6 +70,17 @@ public final class HomePlan {
         p.add(WORLD);
         if (!packInstalled) p.add(PACK_LINE);
         return p;
+    }
+
+    /**
+     * The name the microphone button gives a screen reader.
+     *
+     * <p>Ahmed's screen review, 19 December, item 11: the biggest button in the app had no name for TalkBack, so the
+     * one man who cannot see it is the one who cannot find it. The name says what the button does right now, because a
+     * button that says «اضغط واتكلم» while it is listening is a button that lies.
+     */
+    public static String micDescription(boolean listening) {
+        return listening ? MIC_STOP : MIC;
     }
 
     /** Never on this screen. */
