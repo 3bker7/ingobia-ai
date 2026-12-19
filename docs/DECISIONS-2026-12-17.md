@@ -1748,3 +1748,21 @@ read from the same words. A day named («بكرة») still settles it, as it doe
 working. `RemindAskTest` holds the five shapes: the ask, the night, the two hours, the named day, and the alarm unchanged.
 
 **Owner's words (through Muse):** «فكرني ٧ بينفّذ تذكير فاضي في ساعة مش متحددة — أخطرهم».
+
+## Decision 103 (19 December): a day word in front of what he is saying is when to send, not part of the message
+
+**What happened:** blind set six, T15. «ابعت لماما بكرة إني جاي» was sent on the spot, so the message arrived a day before
+he said it would. T14 «ابعت لماما إني جاي» is a message with nothing to ask about, and the two differ by one word.
+
+**What changed:** `Body.timeOpens` - a body that opens with a day, a part of the day, or an hour is a sending time, and the
+app asks «دلوقتي ولا بكرة؟». The border is the one `timeIsContent` already draws: a time before «إني/قوله» is when to
+send it; a time after them is part of what he is saying («قوله إننا جايين بكرة» is still a message).
+
+**One corpus row moved:** `AppWordTest` held «ابعت لماما بكرة إننا جايين» as a send, in a case whose purpose was to prove
+that «بعد» is not a time word on its own. The blind set says that shape asks. The case kept its purpose without the day
+word («ابعت لماما إننا جايين» sends) and a new line holds the ask.
+
+**What it cost:** nothing on the full path: 979 right / 131 asked / 0 wrong / 14 handed to the phone, the same as before,
+measured at the fixed clock. `SendTimeTest` holds eight shapes.
+
+**Owner's words (through Muse):** «ابعت لماما بكرة إني جاي» بيبعت دلوقتي — «الرسالة وصلت قبل ميعادها».

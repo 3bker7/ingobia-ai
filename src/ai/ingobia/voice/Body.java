@@ -38,7 +38,33 @@ public final class Body {
         if (thingOnly(body)) return ASK;
         if (refersToOld(body)) return ASK;
         if (TimeInName.has(body) && !timeIsContent(body)) return ASK_TIME;
+        if (timeOpens(body)) return ASK_TIME;
         return "";
+    }
+
+    /** The days and parts of the day that open a sentence: after «ابعت» they are when to send, not what to say. */
+    static final String[] WHEN_OPENS = {"بكره", "بكرة", "النهارده", "النهاردة", "غدا", "الصبح", "صباحا", "الضهر",
+        "الظهر", "بعد الضهر", "العصر", "المغرب", "بالليل", "بالعشا", "دلوقتي", "حالا", "بعدين"};
+
+    /**
+     * True when the body opens with a day or an hour: «ابعت لماما بكرة إني جاي» is a message whose sending time was named,
+     * not a message that carries the word «بكرة».
+     *
+     * <p>Blind set six, T15 (19 December): the app sent it now, so the message arrived a day before he said it would. The
+     * border is the same one {@link #timeIsContent} draws: a time before the words «إني/قوله» is when to send it, a time
+     * after them is part of what he is saying.
+     */
+    public static boolean timeOpens(String body) {
+        if (body == null) return false;
+        String t = IngobiaModel.norm(body).trim();
+        if (t.length() == 0) return false;
+        String[] words = t.split(" ");
+        if (words.length < 2) return false;
+        String first = words[0];
+        for (int i = 0; i < WHEN_OPENS.length; i++) {
+            if (first.equals(IngobiaModel.norm(WHEN_OPENS[i]))) return true;
+        }
+        return When.clockHour(first) >= 0;
     }
 
     /** The words that open what he wants to say: after them a length of time is the message, not when to send it. */

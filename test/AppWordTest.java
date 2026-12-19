@@ -320,8 +320,13 @@ public final class AppWordTest {
                 !"SAY".equals(ShippedPath.act("افتح الواتساب شوية", true, true, st)));
         // «بعد» is not a time word on its own: it is «بعد إذنك» too
         String[] bd = new String[1];
-        ok("«ابعت لماما بكرة إننا جايين» sends",
-                "SEND".equals(ShippedPath.act("ابعت لماما بكرة إننا جايين", true, true, bd)));
+        // «بكرة» in front of «إننا» is when to send, not part of what he is saying: the owner's blind set six, T15
+        // (19 December), «ابعت لماما بكرة إني جاي» asks «دلوقتي ولا بكرة؟». The case that proves «بعد» is not a time
+        // word on its own keeps its sentence without the day word, so it still proves only that.
+        ok("«ابعت لماما إننا جايين» sends",
+                "SEND".equals(ShippedPath.act("ابعت لماما إننا جايين", true, true, bd)));
+        ok("«ابعت لماما بكرة إننا جايين» asks when to send it",
+                !"SEND".equals(ShippedPath.act("ابعت لماما بكرة إننا جايين", true, true, bd)));
         ok("«ابعت لماما إننا جايين بعد إذنك» sends",
                 "SEND".equals(ShippedPath.act("ابعت لماما إننا جايين بعد إذنك", true, true, bd)));
         // a target that only points at one of several asks which one
