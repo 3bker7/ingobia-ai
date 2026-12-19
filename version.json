@@ -1,9 +1,10 @@
 {
-  "versionCode": 274,
-  "versionName": "7.42",
+  "versionCode": 275,
+  "versionName": "7.43",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "f76e1f4f9a06eed513b94a9d27f0fcd1ca88b1b471e730e18168f6388e3b85fa",
+  "sha256": "baa828d1c0a1aa0fe98a50694975fee67479df6852f2ecc25b8fb4d042ff4301",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.42.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.41.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.40.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.39.apk",
@@ -221,13 +222,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "شاشة السؤال بقت تستنى ردك — مش بتقفل لوحدها قبل ما تجاوب.",
+  "notes": "أول ما تفتح التطبيق، سؤال الشكل بيتقال لوحده — وبعد ما تختار بيقولك سطر الحزمة.",
   "patch": {
-    "fromCode": 273,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/273-274.bin",
-    "sha256": "efbea89e71b25c66e4c98bdd131cb4e908c93906a73001799af1a66093831395",
-    "size": 677362,
-    "resultSha256": "f76e1f4f9a06eed513b94a9d27f0fcd1ca88b1b471e730e18168f6388e3b85fa"
+    "fromCode": 274,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/274-275.bin",
+    "sha256": "fda39d28bbf6cd68b731b29e36d3cce9b59b27c1d89a7f9ff2dea5e6871c4d23",
+    "size": 654152,
+    "resultSha256": "baa828d1c0a1aa0fe98a50694975fee67479df6852f2ecc25b8fb4d042ff4301"
   },
   "apkSize": 15099396
 }
