@@ -38,7 +38,9 @@ public final class CommandParser {
             "ستاتس", "الستاتس", "ستاتوس", "الستاتوس", "ستات", "الستات", "status", "story"};
     private static final String[] WA_WORDS = {"واتس", "واتساب", "وتساب", "الواتس", "الواتساب", "whatsapp", "whats", "wa"};
     private static final String[] PUBLISH_WORDS = {"انشر", "انزل", "نشر", "حط", "ارفع", "post", "publish", "upload"};
-    private static final String[] MSG_TRIGGERS = {"رساله", "مسج", "ابعت", "بعت", "بلغ", "قول", "send", "message", "tell", "text"};
+    // «أقول» is how he says «قول»: «عايز أقول لطارق اني جاي» was not parsed at all (measured 19 December)
+    private static final String[] MSG_TRIGGERS = {"رساله", "مسج", "ابعت", "بعت", "بلغ", "قول", "send", "message", "tell", "text",
+            "اقول", "أقول", "اقوله", "أقوله", "اقولها", "أقولها", "اقولهم", "أقولهم"};
 
     /**
      * The names of the parts of an app, which are actions and never message bodies. «ابعت لفلان ستوري» used to
@@ -331,7 +333,8 @@ public final class CommandParser {
         }
         int msgTrig = find(ts, 0, MSG_TRIGGERS);
         boolean msgWord = find(ts, 0, "رساله", "مسج") >= 0;
-        boolean strongMsg = msgWord || eq(ts.get(msgTrig < 0 ? 0 : msgTrig).w, "قول", "بلغ", "send", "tell", "message", "text", "ابعت", "بعت");
+        boolean strongMsg = msgWord || eq(ts.get(msgTrig < 0 ? 0 : msgTrig).w, "قول", "بلغ", "send", "tell", "message", "text", "ابعت", "بعت",
+                "اقول", "أقول", "اقوله", "أقوله", "اقولها", "أقولها", "اقولهم", "أقولهم");
         if (msgTrig >= 0 && (hasWa || strongMsg)) {
             parseMessage(c, n, ts);
             if (c.type == Command.WA_MESSAGE && partNameIn(ts)) {

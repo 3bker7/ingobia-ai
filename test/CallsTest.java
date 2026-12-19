@@ -46,6 +46,10 @@ public final class CallsTest {
         ai.ingobia.voice.Command now = ai.ingobia.voice.CommandParser.parse("اكلم طارق حالا");
         ok("«اكلم طارق حالا» is a call to طارق: target «" + now.target + "»",
                 now.type == ai.ingobia.voice.Command.CALL && "طارق".equals(now.target));
+        // «أقول» is how he says «قول»: «عايز أقول لطارق اني جاي» was not parsed at all (measured 19 December)
+        ai.ingobia.voice.Command say = ai.ingobia.voice.CommandParser.parse("عايز أقول لطارق اني جاي");
+        ok("«عايز أقول لطارق اني جاي» is a message to طارق: target «" + say.target + "»",
+                say.type == ai.ingobia.voice.Command.WA_MESSAGE && "طارق".equals(say.target));
 
         System.out.println("CallsTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
