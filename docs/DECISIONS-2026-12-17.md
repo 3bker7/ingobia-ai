@@ -1784,3 +1784,19 @@ asked / 0 wrong / 23 handed to the phone, at the fixed clock. `RecipientStateTes
 
 **Owner's words (through Muse):** «الرسالة لأ — التطبيق بيكتب رسالة لاسم، ولو الاسم مش موجود على التليفون ده سؤال التليفون
 مش سؤال الميرور».
+
+## Decision 105 (19 December): a call that carries a day asks when, instead of being refused
+
+**What happened:** blind set six, T12. «كلم ماما بكرة» was refused whole. The app had learned to ask «أكلم مها دلوقتي؟» for a
+duration («كلم مها بعد نص ساعة», 18 December) and had no answer for a day.
+
+**What changed:** `TimeInName.dayHas` names the days and parts of the day, and both sides use it: the app asks «أكلم ماما
+دلوقتي ولا أفكرك؟» before it rings, and the mirror answers `ASK` instead of `CANNOT`. A day on a call is the same decision
+as a stretch of time on a call - it is a call he has not said when to make, and a call cannot be taken back.
+
+**What it cost:** nothing on the full path yet (the number is measured next), and «كلم ماما دلوقتي» is untouched: a call now
+is a call.
+
+**Still open, and written here so it is not lost:** the mirror answers `REMIND` for «فكرني ٧» while the app now asks the
+question. The mirror's reminder label does not go through `Clock.reminder`, so the mirror is claiming an act the app does
+not do. That is the S41 shape in the other direction, and it is the next thing to fix.

@@ -2329,6 +2329,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // a time phrase is not a name: «كلم مها بعد نص ساعة» rang whoever it found, because «بعد نص ساعة» went into the
         // name. A call cannot be taken back, so it asks first (owner's blind set, 18 December)
+        // a day in the sentence is the same question: «كلم ماما بكرة» is not a call now (blind set six, T12, 19 December)
+        boolean callDay = c != null && (c.type == Command.CALL || c.type == Command.DIAL)
+                && TimeInName.dayHas(c.raw == null ? "" : c.raw);
         if (c != null && (c.type == Command.CALL || c.type == Command.DIAL) && TimeInName.has(c.raw == null ? "" : c.raw)) {
             String who = TimeInName.without(c.raw == null ? "" : c.raw);
             String[] w = who.split(" ");
@@ -2340,12 +2343,33 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 if (nm.length() > 0) nm.append(' ');
                 nm.append(w[k]);
             }
-            String line = nm.length() == 0 ? "أكلم مين؟" : "أكلم " + nm + " دلوقتي؟";
+            String line = nm.length() == 0 ? "أكلم مين؟"
+                    : (callDay ? "أكلم " + nm + " دلوقتي ولا أفكرك؟" : "أكلم " + nm + " دلوقتي؟");
             setNote(line);
             Notice.result(line);
             Speak.say(this, line);
             Trail.add(this, "مكالمة فيها وقت — مش هتصل قبل ما أتأكد: " + line);
             SafeLog.add("CALL_TIME", "ASKED");
+            busy = false;
+            return;
+        }
+        if (callDay && !TimeInName.has(c.raw == null ? "" : c.raw)) {
+            String who = TimeInName.without(c.raw == null ? "" : c.raw);
+            String[] w = who.split(" ");
+            StringBuilder nm = new StringBuilder();
+            for (int k = 0; k < w.length; k++) {
+                if (IntentRoute.verb(w[k])) continue;
+                if (w[k].equals("على") || w[k].equals("علي") || w[k].equals("الموبايل")) continue;
+                if (TimeInName.dayHas(w[k])) continue;
+                if (nm.length() > 0) nm.append(' ');
+                nm.append(w[k]);
+            }
+            String line = nm.length() == 0 ? "أكلم مين؟" : "أكلم " + nm + " دلوقتي ولا أفكرك؟";
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            Trail.add(this, "مكالمة فيها يوم — مش هتصل قبل ما أتأكد: " + line);
+            SafeLog.add("CALL_DAY", "ASKED");
             busy = false;
             return;
         }

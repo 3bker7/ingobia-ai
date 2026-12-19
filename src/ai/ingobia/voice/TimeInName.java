@@ -16,6 +16,22 @@ public final class TimeInName {
     static final String[] UNITS = {"دقيقة", "دقيقه", "دقايق", "دقائق", "ساعة", "ساعه", "ساعات", "ساعتين",
         "نص", "ربع", "تلت", "يوم", "اسبوع", "شهر", "ثانية", "ثواني"};
 
+    /** The days and parts of the day: a call that carries one is a call he has not said when to make. */
+    static final String[] DAYS = {"بكره", "بكرة", "النهارده", "النهاردة", "غدا", "الصبح", "صباحا", "الضهر", "الظهر",
+        "العصر", "المغرب", "بالليل", "بالعشا", "بعدين"};
+
+    /** True when the sentence names a day or a part of the day: «كلم ماما بكرة» is not «كلم ماما» now. */
+    public static boolean dayHas(String said) {
+        if (said == null) return false;
+        String[] t = IngobiaModel.norm(said).split(" ");
+        for (int i = 0; i < t.length; i++) {
+            for (int k = 0; k < DAYS.length; k++) {
+                if (t[i].equals(IngobiaModel.norm(DAYS[k]))) return true;
+            }
+        }
+        return false;
+    }
+
     /** True when the sentence carries a length of time, wherever it sits: «بعد نص ساعة»، «بعد ١٠ دقايق». */
     public static boolean has(String said) {
         if (said == null) return false;
