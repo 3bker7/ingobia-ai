@@ -30,6 +30,23 @@ public final class TakeAway {
         return verb && thing && name(said).length() > 0;
     }
 
+    /**
+     * True when he asked to take a reminder back without saying which one: «الغي المنبه».
+     *
+     * <p>Blind set six, T38 (19 December): the app refused it whole. Refusing is the wrong answer to a request it can
+     * carry out - it can list what is armed and ask which one - so the sentence becomes a question.
+     */
+    public static boolean asksWhich(String said) {
+        String[] t = Reminders.words(said);
+        if (t.length == 0) return false;
+        boolean verb = false, thing = false;
+        for (int i = 0; i < t.length; i++) {
+            if (has(t[i], VERBS)) verb = true;
+            if (has(t[i], THINGS)) thing = true;
+        }
+        return verb && thing && name(said).length() == 0;
+    }
+
     /** The words he named, with the verb and the thing taken out: «شيل تذكير الكهربا» is «الكهربا». */
     public static String name(String said) {
         String[] t = Reminders.words(said);

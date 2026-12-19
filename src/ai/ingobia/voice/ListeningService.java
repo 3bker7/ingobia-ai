@@ -823,6 +823,34 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // a number with nothing to do (owner's review, 18 December, item 6). It is joined before anything reads the
         // sentence, so the same path runs as if he had said it in one breath.
         // taking a reminder back by name: «شيل تذكير الكهربا» finds the one he means and cancels exactly it
+        // «الغي المنبه» with no name is a question about which one, not a refusal: the list is on the phone
+        if (TakeAway.asksWhich(work)) {
+            Reminders.decode(readReminders());
+            java.util.List<Reminders.Item> all = Reminders.list();
+            String line;
+            if (all.isEmpty()) {
+                line = "مفيش عندي منبه ولا تذكير أشيله";
+            } else if (all.size() == 1) {
+                line = "عندي واحد بس: «" + (all.get(0).what == null || all.get(0).what.length() == 0 ? "منبه" : all.get(0).what)
+                        + "» — أشيله؟";
+            } else {
+                StringBuilder b = new StringBuilder("عندك " + all.size() + " — أنهي واحد؟");
+                for (int k = 0; k < all.size() && k < 3; k++) {
+                    String w = all.get(k).what;
+                    b.append(k == 0 ? " " : "، ").append(w == null || w.length() == 0 ? "منبه" : "«" + w + "»");
+                }
+                line = b.toString();
+            }
+            Trail.add(this, "شيل من غير اسم: " + line);
+            SafeLog.add("TAKEAWAY", "ASKED_WHICH");
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            busy = false;
+            Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         if (TakeAway.asks(work)) {
             String named = TakeAway.name(work);
             Reminders.decode(readReminders());

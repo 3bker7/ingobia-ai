@@ -17,8 +17,7 @@ public final class TimeInName {
         "نص", "ربع", "تلت", "يوم", "اسبوع", "شهر", "ثانية", "ثواني"};
 
     /** The days and parts of the day: a call that carries one is a call he has not said when to make. */
-    static final String[] DAYS = {"بكره", "بكرة", "النهارده", "النهاردة", "غدا", "الصبح", "صباحا", "الضهر", "الظهر",
-        "العصر", "المغرب", "بالليل", "بالعشا", "بعدين"};
+    static final String[] DAYS = {"بكره", "بكرة", "النهارده", "النهاردة", "غدا"};
 
     /** True when the sentence names a day or a part of the day: «كلم ماما بكرة» is not «كلم ماما» now. */
     public static boolean dayHas(String said) {

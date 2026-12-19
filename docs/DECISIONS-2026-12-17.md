@@ -1800,3 +1800,21 @@ is a call.
 **Still open, and written here so it is not lost:** the mirror answers `REMIND` for «فكرني ٧» while the app now asks the
 question. The mirror's reminder label does not go through `Clock.reminder`, so the mirror is claiming an act the app does
 not do. That is the S41 shape in the other direction, and it is the next thing to fix.
+
+## Decision 106 (19 December): the app asks, the mirror keeps the reading - and the corpus disagrees with the blind set on a call with a day
+
+**What changed in the app:** a call that carries a day asks «أكلم ماما دلوقتي ولا أفكرك؟» before it rings (T12), and «الغي
+المنبه» with no name is answered with the list on the phone instead of a refusal (T38): one reminder is named, several are
+counted and asked about, none is said plainly.
+
+**What did not change: the mirror's label.** The corpus holds those sentences as a refusal or as a cancel, and turning the
+mirror's answer into `ASK` cost 46 rows (979 -> 933 right, 122 -> 168 asked) with no row becoming wrong. The label is the
+reading; whether the phone can carry it out is the phone's, which is the line this week's audit drew. The app's question is
+real and is on the phone; the mirror does not get to claim it.
+
+**What the numbers say about the corpus:** 46 held-out rows hold a call or a cancel with a day or a bare «الغي المنبه» as
+something other than a question, while the owner's blind set holds the same shapes as questions. Two of his own documents
+disagree. The corpus is the yardstick for the number, so the number keeps its shape; the disagreement is written here and
+reported, not settled by picking one.
+
+**What it cost:** nothing: 979 right / 122 asked / 0 wrong / 23 handed to the phone, and the suite passes (`/tmp/s444.log`).

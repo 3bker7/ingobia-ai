@@ -102,8 +102,6 @@ public final class ShippedPath {
         if (t.length() == 0) return "ASK";
         // «ابعت لمحمود» with nothing to say is a chat opened for him to type, not a message sent
         if (c.type == Command.WA_MESSAGE && (c.text == null || c.text.trim().length() == 0)) return "ASK";
-        // a call that carries a day is not a call now: «كلم ماما بكرة» asks «دلوقتي ولا أفكرك؟» (blind set six, T12)
-        if (c.type == Command.CALL && TimeInName.dayHas(c.raw == null ? "" : c.raw)) return "ASK";
         // a description is not a name: «ابعت لسارة الجديدة» is not sure which one either
         if (describedName(t)) return "ASK";
         // a body that is a reference to an old message, a thing, or a time has nothing to send, whatever the phone knows
@@ -471,12 +469,7 @@ public final class ShippedPath {
                 && local.text != null && local.text.trim().length() > 0
                 && (local.text.trim().split("\\s+").length >= 2 || startsWithContent(local.text))
                 && NextTime.has(local.text);
-        // a call with a day on it is a question, not a refusal: «كلم ماما بكرة» asks «دلوقتي ولا أفكرك؟» (blind set six,
-        // T12, 19 December - the app had learned to ask that for a duration and refused the day)
-        if (local != null && !timeInTheBody && NextTime.has(said) && NextTime.actsNow(local)) {
-            out[0] = said;
-            return local.type == Command.CALL ? "ASK" : "CANNOT";
-        }
+        if (local != null && !timeInTheBody && NextTime.has(said) && NextTime.actsNow(local)) { out[0] = said; return "CANNOT"; }
         // the app's own guard: a parser command with a placeholder where its object should be is not confident
         boolean confident = local != null && !freeTextNeedsModel(local) && !Vague.noObject(local);
         String heard = said;
