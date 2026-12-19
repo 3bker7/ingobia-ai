@@ -1,9 +1,10 @@
 {
- "versionCode": 225,
- "versionName": "6.93",
+ "versionCode": 226,
+ "versionName": "6.94",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "c701f381ab549700106f7c16bf432742267954efd9318f276ecec9cc24057641",
+ "sha256": "b679ad0caf21dcd1580a81a88580fcbf2845e1d8b67b4bdc177f95e3385f55d5",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.93.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.92.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.91.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.90.apk",
@@ -172,13 +173,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«كلم ماما ومحمود» بقى يسأل واحدة واحدة بدل ما يدخل مكالمة باسم مركّب.",
+ "notes": "«ارجع اللي عملته امبارح» بقى يقول الحقيقة (بيرجّع آخر ٥ دقايق بس) بدل ما يرجّع حاجة حديثة غلط.",
  "patch": {
-  "fromCode": 224,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/224-225.bin",
-  "sha256": "a9c7e21a06822847717079efebb261fd0d7389e988396a3135765faa564fc39a",
-  "size": 665933,
-  "resultSha256": "c701f381ab549700106f7c16bf432742267954efd9318f276ecec9cc24057641"
+  "fromCode": 225,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/225-226.bin",
+  "sha256": "9fe39cd175fae05286c7af3baf89cee75da243d2d331da653a11514d6a5f1093",
+  "size": 664075,
+  "resultSha256": "b679ad0caf21dcd1580a81a88580fcbf2845e1d8b67b4bdc177f95e3385f55d5"
  },
  "apkSize": 15083012
 }
