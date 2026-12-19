@@ -1,9 +1,10 @@
 {
-  "versionCode": 284,
-  "versionName": "7.52",
+  "versionCode": 285,
+  "versionName": "7.53",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "bc57edf75e417b2b575d7216be5b6b31c4451e24adf2acefd7b81e6cb514e681",
+  "sha256": "49f8d9faf2e53a9a1b488f49e3314dc88ecd75aa919df2f6e691233f62c73820",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.52.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.51.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.50.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.49.apk",
@@ -231,13 +232,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "النص اللي هينشر في تأكيد الحالة بقى أكبر حاجة على الشاشة، ومفيش سطر تحت ١٨sp فيها.",
+  "notes": "زرار المايك بقى ليه اسم بيقوله لـTalkBack، وبيقوله صح وهو بيسمع.",
   "patch": {
-    "fromCode": 283,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/283-284.bin",
-    "sha256": "64e8a038c7e61c718d01635e94925ecb3cb6757bdf6e829c4e473347b7d589a8",
-    "size": 679878,
-    "resultSha256": "bc57edf75e417b2b575d7216be5b6b31c4451e24adf2acefd7b81e6cb514e681"
+    "fromCode": 284,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/284-285.bin",
+    "sha256": "8f703f4b8cf19dd0543830a8e0e132811c2cdda11dba4613cda7939e0aa77d22",
+    "size": 680839,
+    "resultSha256": "49f8d9faf2e53a9a1b488f49e3314dc88ecd75aa919df2f6e691233f62c73820"
   },
   "apkSize": 15099396
 }
