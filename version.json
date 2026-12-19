@@ -1,9 +1,10 @@
 {
- "versionCode": 255,
- "versionName": "7.23",
+ "versionCode": 256,
+ "versionName": "7.24",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "964832df65182041fa2ef166e66c8551e8951727740654cb1bcb98835e6990da",
+ "sha256": "855de7178e950b7e467704a4ee8801483965a62fa9a2a7870e0414dd40888063",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.23.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.22.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.21.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.20.apk",
@@ -202,13 +203,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "لما تقول «احسلي ٨ على ٨»، بقى يحسبها ويقولك الناتج بدل ما يسألك بتحسب إيه.",
+ "notes": "لما تسأل عن حاجة في التليفون نفسه أو تشتكي منها (زي «ازاي أغير الخلفية» أو «التاتش مش مظبوط»)، بقى يقولك إنها حاجة في إعدادات التليفون مش بيعرف يغيرها، بدل ما يسكت.",
  "patch": {
-  "fromCode": 254,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/254-255.bin",
-  "sha256": "07bd0357e8b4b2d99f01694ca493216b0d3d62742416b2d966cbaaa1e5cfab3a",
-  "size": 674159,
-  "resultSha256": "964832df65182041fa2ef166e66c8551e8951727740654cb1bcb98835e6990da"
+  "fromCode": 255,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/255-256.bin",
+  "sha256": "a0e86bca6c0215233a61b91f01ef822882747dcfeded650e5885b5ddeef3a06f",
+  "size": 674622,
+  "resultSha256": "855de7178e950b7e467704a4ee8801483965a62fa9a2a7870e0414dd40888063"
  },
  "apkSize": 15095300
 }

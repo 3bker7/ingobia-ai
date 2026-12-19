@@ -106,4 +106,4 @@
 {"id": "build-253", "outcome": "note", "reason": "build", "version": "7.21", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-254", "outcome": "note", "reason": "build", "version": "7.22", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-255", "outcome": "note", "reason": "build", "version": "7.23", "note": "gates: kb selftest, kb audit, test suite"}
-{"id": "build-256", "outcome": "fix", "reason": "build", "version": "7.24", "note": "a question or complaint about the phone's own settings is answered out loud («دي حاجة في إعدادات التليفون مش بعرف أغيرها») and counted as cannot: the asked column now has 0 rows that say nothing"}
+{"id": "build-256", "outcome": "note", "reason": "build", "version": "7.24", "note": "gates: kb selftest, kb audit, test suite"}
