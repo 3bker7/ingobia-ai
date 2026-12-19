@@ -1,9 +1,10 @@
 {
- "versionCode": 230,
- "versionName": "6.98",
+ "versionCode": 231,
+ "versionName": "6.99",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "e99e50784ec08e1eb194c0a818e5963d8eed0fdf3a1f2d07a4676915aada5760",
+ "sha256": "319d251c15487da7af4734953293483abeb1dc5011771b10b96132e1f5355bbe",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.98.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.97.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.96.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.95.apk",
@@ -177,13 +178,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«كمّل» لوحدها بقت تكرر آخر جملة، و«كمّل السطور الأول» فضلت شغل مش ترديد.",
+ "notes": "حدود الرجوع بقت تتقال: المنبه والرسالة مش بيرجعوا، والرجوع لحاجة واحدة بس.",
  "patch": {
-  "fromCode": 229,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/229-230.bin",
-  "sha256": "b1a278e5a322797a4cf956d677d2f86f411d464113a2eb3fbf257e725f6ce094",
-  "size": 660182,
-  "resultSha256": "e99e50784ec08e1eb194c0a818e5963d8eed0fdf3a1f2d07a4676915aada5760"
+  "fromCode": 230,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/230-231.bin",
+  "sha256": "910a831c760116fdbf8f797718786411a4d71fc131abd99eac65e7a23e4b0813",
+  "size": 670359,
+  "resultSha256": "319d251c15487da7af4734953293483abeb1dc5011771b10b96132e1f5355bbe"
  },
- "apkSize": 15083012
+ "apkSize": 15087108
 }
