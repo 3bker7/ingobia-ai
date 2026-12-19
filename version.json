@@ -1,9 +1,10 @@
 {
-  "versionCode": 276,
-  "versionName": "7.44",
+  "versionCode": 277,
+  "versionName": "7.45",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "b29b3ea3e9df4579104c24592c2307ff62aa3621791d1e214aa5617d05d1e984",
+  "sha256": "5de7af1087b2e7b88ebb31212cdabb9e959d1df39a2fe6e0ef0d2f10502dd185",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.44.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.43.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.42.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.41.apk",
@@ -223,13 +224,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "«إلغاء» بقى زرار باين ومقروء بدل كلمة رمادية.",
+  "notes": "«إلغاء» بقى باين ومقروء على كل شاشة، وكل لون بيتقاس على خلفية شاشته.",
   "patch": {
-    "fromCode": 275,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/275-276.bin",
-    "sha256": "a1fcbd52d03184006da48f0082b2e9860ad6b636047a5ef308f51a4a3cf3f83b",
-    "size": 679793,
-    "resultSha256": "b29b3ea3e9df4579104c24592c2307ff62aa3621791d1e214aa5617d05d1e984"
+    "fromCode": 276,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/276-277.bin",
+    "sha256": "e6bc9192e78e03edad5bfee961e70cb17a6f843143264dcbcce8fcf207feeea5",
+    "size": 682033,
+    "resultSha256": "5de7af1087b2e7b88ebb31212cdabb9e959d1df39a2fe6e0ef0d2f10502dd185"
   },
   "apkSize": 15099396
 }
