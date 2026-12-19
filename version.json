@@ -1,9 +1,10 @@
 {
-  "versionCode": 298,
-  "versionName": "7.66",
+  "versionCode": 299,
+  "versionName": "7.67",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "d2e32201dec2398bdcc5df8301264ad9e7b7a82f2b70ce6871d5bd237985d1de",
+  "sha256": "693203239f4ba781554e3796200c6819005b6e4c2e52c9e653dc63da73a13f14",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.66.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.65.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.64.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.63.apk",
@@ -245,13 +246,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "«بعت رسالة» و«ابعت واتس» مش فلوس: التطبيق بقى يسأل «أبعت لمين وأقول إيه؟» بدل ما يرفض.",
+  "notes": "«وريني» لوحدها بقت تفتح شاشة آخر جملة سمعتها، بدل ما تسكت.",
   "patch": {
-    "fromCode": 297,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/297-298.bin",
-    "sha256": "3e218ed971b23a5a5216204695423823bbc87768f710929cff62b553348b9c0c",
-    "size": 679983,
-    "resultSha256": "d2e32201dec2398bdcc5df8301264ad9e7b7a82f2b70ce6871d5bd237985d1de"
+    "fromCode": 298,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/298-299.bin",
+    "sha256": "cea5beef1c57081957cb92639a0e9e1c44f750b609af1aad8b5057cdd71ba779",
+    "size": 682615,
+    "resultSha256": "693203239f4ba781554e3796200c6819005b6e4c2e52c9e653dc63da73a13f14"
   },
   "apkSize": 15103492
 }
