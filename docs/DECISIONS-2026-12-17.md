@@ -2258,3 +2258,21 @@ first open is exactly when he needs it. It waits; it is not dropped.
 
 **What it cost:** nothing: `ShapePickTest` 42 checks (3 of them new), suite PASS in both halves. Published as 7.43
 (275).
+
+## Decision 137 (19 December): «إلغاء» is a button, and the measure says why
+
+**Ahmed's screen review, item 4:** «إلغاء» reads weak.
+
+**The measure first, because the obvious answer was wrong:** the grey it was drawn in, #B8BEC6 on #101418, is 9.88:1
+- it was never below the 4.5:1 rule. So this was not a contrast failure on the dark confirm screens, and changing a
+colour to chase a number that already passed would have been a fix for a defect that was not there.
+
+**What was actually wrong:** a thin grey word with no shape around it, on a dark screen, reads as a disabled label.
+A cancel that looks disabled is a cancel he will not press. So `ConfirmPlan`, `ConfirmRoute`, `ConfirmRecords` and
+`ConfirmStatus` now draw «إلغاء» as a button: the same ink as the words around it (`Ink.CANCEL_DARK` 13.85:1 on the
+dark ground, `Ink.CANCEL_CREAM` 13.91:1 on the cream one), a 2dp outline, and at least 88dp of height to press.
+
+**Where the number lives:** `Ink.ratio` computes the WCAG ratio from the colours that ship, and `InkTest` prints it.
+The old grey is kept in the class so the test can say what its measure was instead of claiming it failed.
+
+**What it cost:** nothing: `InkTest` 20 checks, suite PASS in both halves. Published as 7.44 (276).

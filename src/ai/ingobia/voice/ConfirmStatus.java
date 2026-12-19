@@ -2,6 +2,7 @@ package ai.ingobia.voice;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
@@ -149,7 +150,14 @@ public class ConfirmStatus extends Activity {
         no.setText("إلغاء");
         no.setTextSize(18);
         no.setGravity(Gravity.CENTER);
-        no.setTextColor(0xFF6B6B6B);
+        no.setTextColor(Ink.CANCEL_CREAM);
+        no.setMinHeight(dp(88));
+        GradientDrawable cancelBg = new GradientDrawable();
+        cancelBg.setShape(GradientDrawable.RECTANGLE);
+        cancelBg.setCornerRadius(dp(18));
+        cancelBg.setColor(Color.TRANSPARENT);
+        cancelBg.setStroke(dp(2), Ink.CANCEL_CREAM);
+        no.setBackground(cancelBg);
         no.setPadding(dp(16), dp(16), dp(16), dp(16));
         no.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
