@@ -62,6 +62,8 @@ public final class ClockQ {
      * language it speaks instead of staying silent (Muse's fifth set, S07, 19 December: «قولي الوقت بالإنجليزي»).
      */
     public static String answerFor(String said, long now) {
+        String part = dayPart(said);
+        if (part.length() > 0) return part;
         String kind = which(said);
         if (kind.length() == 0) return "";
         String line = answer(kind, now);
@@ -70,6 +72,24 @@ public final class ClockQ {
                 || has(t, "بالانجليزي") || has(t, "بالانجليزى") || has(t, "بالانكليزي");
         if (english && TIME.equals(kind)) return "بقول الوقت بالعربي بس — " + line;
         return line;
+    }
+
+    /**
+     * «امتى الضهر»: when a part of the day begins, answered with the hour people mean by it.
+     *
+     * <p>Owner's seventh set, U45 (19 December): the app asked a question back. The parts of the day have hours people agree on,
+     * and the answer is short.
+     */
+    public static String dayPart(String said) {
+        String t = " " + NameSlot.norm(Normalize.of(said)) + " ";
+        boolean when = has(t, "امتى") || has(t, "إمتى") || has(t, "امتي") || has(t, "امته");
+        if (!when) return "";
+        String[][] parts = {{"الضهر", "١٢"}, {"الظهر", "١٢"}, {"العصر", "٣"}, {"المغرب", "٦"}, {"الفجر", "٤"},
+            {"الصبح", "٦"}, {"بالليل", "٧"}, {"العشا", "٨"}};
+        for (int i = 0; i < parts.length; i++) {
+            if (has(t, parts[i][0])) return parts[i][0] + " الساعة " + parts[i][1];
+        }
+        return "";
     }
 
     /** The answer, said in his words. `now` is the phone's clock in milliseconds. */

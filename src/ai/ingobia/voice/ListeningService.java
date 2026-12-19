@@ -956,6 +956,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // the time, the date and the day are questions about now, answered from the phone's own clock before anything
         // reads the words as a command or refuses the sentence (owner's fifth list, 18 December)
         String nowQ = ClockQ.which(said);
+        // «امتى الضهر» is the same kind of question: when a part of the day begins (seventh set, U45, 19 December)
+        if (nowQ.length() == 0 && ClockQ.dayPart(said).length() > 0) nowQ = "PART";
         if (nowQ.length() > 0) {
             String line = ClockQ.answerFor(said, System.currentTimeMillis());
             Trail.add(this, "سؤال عن الوقت: " + nowQ);

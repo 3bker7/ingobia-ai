@@ -1,9 +1,10 @@
 {
- "versionCode": 244,
- "versionName": "7.12",
+ "versionCode": 245,
+ "versionName": "7.13",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "21cedded0f58e37505096e6e9320b7ec4abe87c5bf1fb5bacfc37d5a748dba7b",
+ "sha256": "e5975b04f694de3170c652d397909e3dc3fe38454f743858e5324f10bd901c7b",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.12.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.11.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.10.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.09.apk",
@@ -191,13 +192,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«اقفل واتساب» بقى يقولك إنه مش قادر يقفل البرامج ويوريك ازاي تقفلها، بدل ما يسألك سؤال. و«قفل الشاشة» زي ما هو.",
+ "notes": "«امتى الضهر» بقى يرد «الضهر الساعة ١٢» بدل ما يسأل سؤال. ونفس الحاجة للعصر والمغرب والفجر والعشا.",
  "patch": {
-  "fromCode": 243,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/243-244.bin",
-  "sha256": "173a234d2fd10d6d62dec2a6f75c45283cb48ba4bd29cb4a66c114cb094a941e",
-  "size": 669970,
-  "resultSha256": "21cedded0f58e37505096e6e9320b7ec4abe87c5bf1fb5bacfc37d5a748dba7b"
+  "fromCode": 244,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/244-245.bin",
+  "sha256": "70d7115a90fa3a365fe3c27881fcf2ea59a45b26e5d17c8796055f7d8cea58ba",
+  "size": 671415,
+  "resultSha256": "e5975b04f694de3170c652d397909e3dc3fe38454f743858e5324f10bd901c7b"
  },
  "apkSize": 15087108
 }

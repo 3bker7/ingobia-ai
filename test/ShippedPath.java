@@ -453,7 +453,7 @@ public final class ShippedPath {
         if (c.type == Command.CALL || c.type == Command.WA_MESSAGE) return "to=" + c.target;
         if (c.type == Command.WA_STATUS) return "post=" + (c.text == null || c.text.trim().length() == 0 ? "nothing" : c.text);
         // a question about the clock is answered, and the answer is the detail: «الساعة كام» is not an alarm at sixteen
-        if (ClockQ.which(s).length() > 0) return "answer=" + ClockQ.answerFor(s, NOW);
+        if (ClockQ.which(s).length() > 0 || ClockQ.dayPart(s).length() > 0) return "answer=" + ClockQ.answerFor(s, NOW);
         // where the mirror says the app asks, the detail is the question itself - nothing else is claimed
         boolean asking = "ASK".equals(act(s, true, true, new String[1]));
         Clock.Alarm al = Clock.alarm(s, NOW);
@@ -607,6 +607,7 @@ public final class ShippedPath {
         // the time, the date and the day: answered from the phone's clock before the shape door, the same place the
         // app answers them (owner's fifth list, 18 December)
         if (ClockQ.which(said).length() > 0) { out[0] = said; return "STATE"; }
+        if (ClockQ.dayPart(said).length() > 0) { out[0] = said; return "STATE"; }
         // «الصوت واطي» is a statement about the level, answered from the phone, not a request to change it (T43);
         // a command or a wish («وطي الصوت»، «عايز الصوت عالي») is a request and the app moves it (owner's correction)
         if (Volume.stateOnly(said)) { out[0] = said; return "STATE"; }

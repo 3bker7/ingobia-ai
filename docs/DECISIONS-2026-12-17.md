@@ -2109,3 +2109,14 @@ of choosing an hour. Inventing a time is the one thing a reminder must never do 
 
 **What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. Three more cases in `RoleTest`. Suite passes
 (`/tmp/s472.log`). Published as 7.12 (244).
+
+## Decision 127 (19 December): when a part of the day begins, answered - seventh set, row 9 (U45)
+
+**What the baseline showed:** «امتى الضهر» came back as a question. The parts of the day have hours people agree on, and the answer
+is one line.
+
+**What changed:** `ClockQ.dayPart` answers «امتى/إمتى + الضهر/العصر/المغرب/الفجر/الصبح/العشا» with the hour those words mean, in both
+the app and the mirror.
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. One more case in `AskQuestionTest`. Suite
+passes (`/tmp/s473.log`). Published as 7.13 (245).

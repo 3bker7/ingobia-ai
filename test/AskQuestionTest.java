@@ -26,6 +26,7 @@ public final class AskQuestionTest {
         // «الساعة ٩» is a clock reading, not an hour of waiting (U18): the reminder resolves 09:00, daily
         asks("فكرني كل يوم الساعة ٩ بالدوا", "at=2026-12-20 09:00");
         asks("فكرني كل يوم الساعة ٩ بالدوا", "every=daily");
+        asks("امتى الضهر", "الضهر الساعة ١٢");   // when a part of the day begins (U45)
         asks("نبهني ٥ ونص", "ونص");            // the question carries back what he said, half included (U04)
         asks("دور على وصفة كيك", "query=وصفة كيك");
         asks("ابحثلي في يوتيوب عن جيم قريب", "query=جيم قريب");
