@@ -99,6 +99,8 @@ public class PathHeld {
         }
         System.out.println("THE FULL PATH, " + n + " held-out rows: " + right + " right, " + asked + " asked, " + wrong + " wrong");
         System.out.println("  " + phone + " handed to the phone (an app name the mirror cannot check)");
+        System.out.println("  what this number measures: the reading, not the execution - an app opened, a message sent,"
+                + " a picture saved, the screen locked and a reminder ringing are DEVICE_TESTS, listed and not counted");
         System.out.println("  of the asked: " + quiet[0] + " questions, " + quiet[1] + " said nothing, "
                 + quiet[2] + " refused out loud, " + quiet[3] + " answered by the phone");
         if (bad.length() > 0) System.out.println("first wrong ones:\n" + bad);
