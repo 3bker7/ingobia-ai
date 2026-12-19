@@ -71,6 +71,12 @@ public final class ConfirmWaitTest {
         ok("the app question still has «ده مش هو»",
                 has(r, "src/ai/ingobia/voice/ChooseApp.java", "ده مش هو"));
 
+        // --- item 10 (19 December): the sentence he must check is the biggest thing on the screen
+        String cs = read(r, "src/ai/ingobia/voice/ConfirmStatus.java");
+        ok("the sentence to publish is at least 22sp", cs.indexOf("body.setTextSize(22)") >= 0);
+        ok("and nothing on that screen is smaller than 18sp",
+                cs.indexOf("setTextSize(17)") < 0 && cs.indexOf("setTextSize(15)") < 0 && cs.indexOf("setTextSize(11)") < 0);
+
         // --- the one that does close on a timer is the plan, and it says what happened before it goes
         ok("the plan still expires", has(r, "src/ai/ingobia/voice/ConfirmPlan.java", "AUTO_CLOSE_MS"));
         ok("and it says nothing was done before it closes",

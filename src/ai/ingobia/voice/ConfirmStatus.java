@@ -99,7 +99,9 @@ public class ConfirmStatus extends Activity {
 
         TextView body = new TextView(this);
         body.setText("«" + text + "»");
-        body.setTextSize(17);
+        // the sentence he is about to publish is the biggest thing on the screen, not the smallest (item 10,
+        // 19 December: it was 17sp while the buttons were 22sp, so the thing he must check was the hardest to read)
+        body.setTextSize(22);
         body.setTextColor(0xFF3A3A3A);
         body.setPadding(0, dp(14), 0, dp(22));
         root.addView(body);
@@ -152,7 +154,7 @@ public class ConfirmStatus extends Activity {
 
         TextView no = new TextView(this);
         no.setText("إلغاء");
-        no.setTextSize(18);
+        no.setTextSize(20);
         no.setGravity(Gravity.CENTER);
         no.setTextColor(Ink.CANCEL_CREAM);
         no.setMinHeight(dp(88));
@@ -176,7 +178,7 @@ public class ConfirmStatus extends Activity {
         // the seconds he has, on the screen and said out loud (19 December): a timer he cannot see is a screen
         // that closes behind his back
         clock = new TextView(this);
-        clock.setTextSize(15);
+        clock.setTextSize(18);
         clock.setTextColor(Ink.CANCEL_CREAM);
         clock.setGravity(Gravity.CENTER);
         clock.setPadding(0, dp(10), 0, 0);

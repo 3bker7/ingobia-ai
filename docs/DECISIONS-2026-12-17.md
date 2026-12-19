@@ -2390,3 +2390,14 @@ about 28dp. They are 18sp with 48dp of height now, like the example chips, and t
 header chips loses its 18sp or its 48dp.
 
 **What it cost:** nothing: `TouchTest` 14 checks, suite PASS in both halves. Published as 7.51 (283).
+
+## Decision 145 (19 December): the sentence he must check is the biggest thing on the screen
+
+**Item 10:** on the status confirm, the sentence that is about to be published was 17sp - the smallest thing on the
+screen - while the two buttons were 22sp. The one line he has to read before anything leaves his phone was the
+hardest line to read, and «إلغاء» was 18sp.
+
+**What ships:** the sentence is 22sp, the same as the buttons; «إلغاء» is 20sp; the countdown line is 18sp. Nothing on
+that screen is under 18sp now, and `ConfirmWaitTest` fails if a 17sp, 15sp or 11sp line comes back to it.
+
+**What it cost:** nothing: `ConfirmWaitTest` 14 checks, suite PASS in both halves.
