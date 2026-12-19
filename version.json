@@ -1,9 +1,10 @@
 {
- "versionCode": 232,
- "versionName": "7.00",
+ "versionCode": 233,
+ "versionName": "7.01",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "4041bdc98c42c39684cd7a0b8b28d218b53d0d4634968c95d46c82edcebcad1c",
+ "sha256": "6bab31727792d10d7344a934479b081083346a7bd2639f2a14a9275d7b0e4f73",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.00.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.99.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.98.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.97.apk",
@@ -179,13 +180,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "إذن مدير الجهاز بقى يقول إنه اختياري، وإنه بيتلغي من نفس الشاشة، وإنه لازم يتلغي قبل ما تشيل التطبيق.",
+ "notes": "«فكرني كل يوم بالدوا» بقى يسأل «كل يوم الساعة كام؟» — اليومي مابيضيعش في السؤال.",
  "patch": {
-  "fromCode": 231,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/231-232.bin",
-  "sha256": "15c8210fd0bdcbd06940f5d9f7797269ff8e7847ea2da749e9a1da46a944121a",
-  "size": 664167,
-  "resultSha256": "4041bdc98c42c39684cd7a0b8b28d218b53d0d4634968c95d46c82edcebcad1c"
+  "fromCode": 232,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/232-233.bin",
+  "sha256": "b9f8d1c708da8c623460af6c70a126195e9dafe7aea1dd4c2134240a01d50dfb",
+  "size": 670687,
+  "resultSha256": "6bab31727792d10d7344a934479b081083346a7bd2639f2a14a9275d7b0e4f73"
  },
- "apkSize": 15083012
+ "apkSize": 15087108
 }
