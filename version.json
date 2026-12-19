@@ -1,9 +1,10 @@
 {
-  "versionCode": 296,
-  "versionName": "7.64",
+  "versionCode": 297,
+  "versionName": "7.65",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "64d18b1fa04b83a5c7e364e28fba5a8abdd4c7275a8b450f41841795c8907154",
+  "sha256": "d97c03053b809b767b6b44cd37a861381d06425a3e832ae50af883a3028bbdd7",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.64.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.63.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.62.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.61.apk",
@@ -243,13 +244,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "أل التعريف مش جزء من اسم المكان جوه البرنامج: «الجروبات» بقت معروفة زي «جروبات».",
+  "notes": "جزء اليوم المسموع بحرف غلط بقى يتفهم: «١١ العظهر» بقت ١١ الصبح بدل ما يسأل «صبح ولا بالليل؟».",
   "patch": {
-    "fromCode": 295,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/295-296.bin",
-    "sha256": "368bcc89be5c738a894be2902aa18605ecb5ee5a64bb9c64b84f19c20f3a6d58",
-    "size": 629763,
-    "resultSha256": "64d18b1fa04b83a5c7e364e28fba5a8abdd4c7275a8b450f41841795c8907154"
+    "fromCode": 296,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/296-297.bin",
+    "sha256": "b29242a2b6e6237ccbd65142592c34bc5d6024b1104ad144337c80cce37400d7",
+    "size": 685550,
+    "resultSha256": "d97c03053b809b767b6b44cd37a861381d06425a3e832ae50af883a3028bbdd7"
   },
-  "apkSize": 15099396
+  "apkSize": 15103492
 }
