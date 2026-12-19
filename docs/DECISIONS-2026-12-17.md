@@ -2025,3 +2025,16 @@ and «بتعرف تعمل إيه» were right and invisible.
 
 **What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides, detail on 946 of 1124 rows. `GreetingTest`
 holds nine cases. Suite passes (`/tmp/s465.log`). Published as 7.05 (237).
+
+## Decision 120 (19 December): reading something back is its own request - seventh set, row 2 (U14, U07)
+
+**What the baseline showed:** «اقرا الملاحظات» was written down as a note whose text was «اقرا الملاحظات», and «اقرا آخر رسالة»
+asked «أبعت لمين». Both are the opposite of what was said, and reading back is the thing he asks for when he cannot see the screen.
+
+**What changed:** `ReadOut` reads the verb and the object as whole words («اقرا/اقرألي/قوللي» + «الملاحظات/ملاحظاتي» or «آخر
+رسالة/الرسايل»). The app answers the notes from his own store (`Notes.readBack`), and a message it cannot read is said plainly:
+«مش بقدر أقرا الرسايل لوحدي — افتحلي واتساب وأنا أقرا اللي على الشاشة». It sits at the top of the path, before the note and the
+message branches, because both were catching it first. Writing a note and sending a message are untouched.
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. `ReadOutTest` holds nine cases. Suite passes
+(`/tmp/s466.log`). Published as 7.06 (238).

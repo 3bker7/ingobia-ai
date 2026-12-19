@@ -1,9 +1,10 @@
 {
- "versionCode": 237,
- "versionName": "7.05",
+ "versionCode": 238,
+ "versionName": "7.06",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "1105d767fb40d5b31f77012303c74a79aa6ef09902cf6a2b983efe7ba352c374",
+ "sha256": "a069cce1fa24ff25ab8ae0b061492a6d92b2cd3975337255cf1623b58babc652",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.05.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.04.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.03.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.02.apk",
@@ -184,13 +185,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«صباح الخير» و«إيه الأخبار» و«إزيك» بقى يرد عليهم بدل ما يسأل. وأي كلام هو بيقوله ليه بقى بيظهر في القياس بالنص اللي بيقوله.",
+ "notes": "«اقرا الملاحظات» بقى يقرا ملاحظاتك بصوت عالي بدل ما يكتبها، و«اقرا آخر رسالة» بيقولك إنه مش قادر يقرا رسايلك بدل ما يسألك تبعت لمين.",
  "patch": {
-  "fromCode": 236,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/236-237.bin",
-  "sha256": "db93be548a757c0926005c9900e6554ab3c02cc62232ae3cc50bdc905b524fb7",
-  "size": 670705,
-  "resultSha256": "1105d767fb40d5b31f77012303c74a79aa6ef09902cf6a2b983efe7ba352c374"
+  "fromCode": 237,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/237-238.bin",
+  "sha256": "93b9e666885807627f4491dba2c3d70289868f8095a5167c6cd934d13abc9a9c",
+  "size": 669672,
+  "resultSha256": "a069cce1fa24ff25ab8ae0b061492a6d92b2cd3975337255cf1623b58babc652"
  },
  "apkSize": 15087108
 }

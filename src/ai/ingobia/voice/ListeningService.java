@@ -1130,6 +1130,26 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // a request to read something back: the notes are read from his own store, and a message he cannot be read to him
+        // is said plainly instead of turning into a note or a question about who to send to (seventh set, U14, U07)
+        String readOut = ReadOut.what(work);
+        if (readOut.length() > 0) {
+            String line;
+            if (ReadOut.NOTES.equals(readOut)) {
+                Notes n = loadNotes();
+                line = n == null ? "مش قادر أقرا ملاحظاتك" : n.readBack(3);
+            } else {
+                line = ReadOut.cannotReadMessage();
+            }
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            Trail.add(this, "قراءة: " + line);
+            SafeLog.add("READ_OUT", ReadOut.NOTES.equals(readOut) ? "NOTES" : "MESSAGE");
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         if (StateAsk.volume(said)) {
             String line = StateAsk.volumeLine(volumeLevel(), volumeMax());
             // «الصوت واطي» is a statement: the level first, then the offer to move it (owner's correction, 19 December)

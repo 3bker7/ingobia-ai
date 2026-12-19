@@ -216,6 +216,8 @@ public final class ShippedPath {
         // three narrow rules (owner's decision, 17 December): a search needs a search word, a sum needs an
         // operation or a calculation word, opening needs an app by its whole name
         if (!Goal.enough(intent, said)) return "NOTHING";
+        // a request to read something back comes before anything that would write or send (U14, U07, 19 December)
+        if (ReadOut.what(said).length() > 0) return "SAY";
         Command c = IntentRoute.from(intent, said);
         // a message or a call needs a recipient that exists: «ابعت للبنك» is not a message to send, and a name
         // that is nobody in his contacts is a question (owner's rule, 17 December: the recipient must be a name
@@ -248,6 +250,7 @@ public final class ShippedPath {
         // the rest are the assistant's: a calculation, a note, an alarm, a timer, a reminder. It answers with
         // either a proposal he approves (confirm), a moment it resolved (at), or a question when the sentence
         // has no time or no content in it yet (ListeningService.java:670)
+        // a request to read something back is not a note and not a message (seventh set, U14 and U07, 19 December)
         // «الساعة سبعة» names the clock and asks for nothing (blind set six, T20, 19 December)
         if (Clock.namesOnlyHour(said)) return "ASK";
         Assist.Reply r = Assist.decide(intent, said, NOW);
@@ -362,6 +365,9 @@ public final class ShippedPath {
         // «ابعت رسالة لـطارق وافتح الانستجرام») would read as a promise the app does not make (found 19 December)
         // a reply is a reply: the mirror prints what the app says back
         if ("SAY".equals(act(s, true, true, new String[1]))) {
+            String read = ReadOut.what(s);
+            if (ReadOut.NOTES.equals(read)) return "read=notes (the store is on the phone)";
+            if (ReadOut.MESSAGE.equals(read)) return "say=" + ReadOut.cannotReadMessage();
             String said2 = Reply.to(s);
             return said2.length() > 0 ? "say=" + said2 : "";
         }
@@ -551,6 +557,12 @@ public final class ShippedPath {
         // «عايز الصوت عالي» is a request to raise it, and the wish is what makes it one: the wish is stripped further
         // down, so the volume is read before that happens (found 19 December, tracing why the mirror said STATE for a
         // sentence the app acts on)
+        // a request to read something back comes before any path that would write or send (U14, U07, 19 December)
+        String read0 = ReadOut.what(said);
+        if (read0.length() > 0) {
+            out[0] = ReadOut.NOTES.equals(read0) ? "الملاحظات" : ReadOut.cannotReadMessage();
+            return "SAY";
+        }
         if (Volume.id(said).length() > 0) { out[0] = said; return "VOLUME"; }
         // «دور على سباك في جوجل» was read as an app named «دور على سباك في جوجل»: a search verb with «على/عن» is a search
         // the wish is not part of the request: «أنا عايز تصحيني بكرة» is «صحيني بكرة» from here on
