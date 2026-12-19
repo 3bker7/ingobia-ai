@@ -70,6 +70,14 @@ public final class CannotTest {
                 Cannot.PHONE_LINE.contains("إعدادات التليفون") && Cannot.PHONE_LINE.contains("مش بعرف"));
         ok("a real request about an app is not one of them", !Cannot.phoneThing("افتح الواتس"));
         ok("and the level he states is still a statement", !Cannot.phoneThing("الصوت واطي"));
+        // the phone's own parts he complains about (measured 19 December): each one is a phone thing, said out loud
+        ok("a picture that will not load is a phone thing", Cannot.phoneThing("الصور مش بتتحمل"));
+        ok("a keyboard that closes is a phone thing", Cannot.phoneThing("الكيبورد بيقفل"));
+        ok("touch that hangs is a phone thing", Cannot.phoneThing("اللمس بيعلق"));
+        ok("a clock that changes by itself is a phone thing", Cannot.phoneThing("الوقت بيغيّر لوحده ليه"));
+        ok("a notification sound that does not play is a phone thing", Cannot.phoneThing("صوت الإشعار مش بيطلع"));
+        // and a request that opens one of those is still a request
+        ok("«افتح الصور» is still a request to open, not a complaint", !Cannot.phoneThing("افتح الصور"));
 
         System.out.println("CannotTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
