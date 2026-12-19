@@ -1484,7 +1484,7 @@ section	OPEN	وريني الشات في واتساب بزنس	section: train fam
 section	OPEN	وريني الشات في يوتيوب	section: train family
 section	OPEN	وريني الشات في يوتيوب جوجل	section: train family
 section	OPEN	وريني الشات في يوتيوب ميوزك	section: train family
-short	ALARM	صحيلي الخميس	short: train family
+short	ASK	صحيلي الخميس	short: train family
 short	ALARM	صحيلي النهارده	short: train family
 short	ALARM	صحيلي بعد ساعة	short: train family
 short	ALARM	صحيلي بعد نص ساعة	short: train family
@@ -1492,7 +1492,7 @@ short	ALARM	صحيلي بعد ١٠ دقايق	short: train family
 short	ALARM	صحيلي بكرة	short: train family
 short	ALARM	صحيلي ٥ العصر	short: train family
 short	ALARM	صحيلي ٧ الصبح	short: train family
-short	ALARM	نبهني الخميس	short: train family
+short	ASK	نبهني الخميس	short: train family
 short	ALARM	نبهني النهارده	short: train family
 short	ALARM	نبهني بعد ساعة	short: train family
 short	ALARM	نبهني بعد نص ساعة	short: train family
@@ -1516,7 +1516,7 @@ short	CALC	كام ٢٥ ناقص ٢٥	short: train family
 short	CALC	كام ٣ ناقص ٣	short: train family
 short	CALC	كام ٤٠ ناقص ٤٠	short: train family
 short	CALC	كام ٧ ناقص ٧	short: train family
-short	CALENDAR	ضيف موعد الخميس	short: train family
+short	ASK	ضيف موعد الخميس	short: train family
 short	CALENDAR	ضيف موعد النهارده	short: train family
 short	CALENDAR	ضيف موعد بعد ساعة	short: train family
 short	CALENDAR	ضيف موعد بعد نص ساعة	short: train family
@@ -1524,7 +1524,7 @@ short	CALENDAR	ضيف موعد بعد ١٠ دقايق	short: train family
 short	CALENDAR	ضيف موعد بكرة	short: train family
 short	CALENDAR	ضيف موعد ٥ العصر	short: train family
 short	CALENDAR	ضيف موعد ٧ الصبح	short: train family
-short	CALENDAR	موعد الخميس مع عمر	short: train family
+short	ASK	موعد الخميس مع عمر	short: train family
 short	CALENDAR	موعد النهارده مع صاحبي	short: train family
 short	CALENDAR	موعد بعد ساعة مع كريم	short: train family
 short	CALENDAR	موعد بعد نص ساعة مع عمي	short: train family
@@ -1738,8 +1738,8 @@ short	OPEN	شغل واتساب بزنس	coverage: every app, second verb
 short	OPEN	شغل يوتيوب	coverage: every app, second verb
 short	OPEN	شغل يوتيوب جوجل	coverage: every app, second verb
 short	OPEN	شغل يوتيوب ميوزك	coverage: every app, second verb
-short	REMIND	فكرني الخميس	short: train family
-short	REMIND	فكرني الخميس بـ«ادفع الكهربا»	short: train family
+short	ASK	فكرني الخميس	short: train family
+short	ASK	فكرني الخميس بـ«ادفع الكهربا»	short: train family
 short	REMIND	فكرني النهارده	short: train family
 short	REMIND	فكرني النهارده بـ«اشحن الرصيد»	short: train family
 short	REMIND	فكرني بعد ساعة	short: train family

@@ -211,6 +211,11 @@ public class CorpusTest {
 
         // ---- the floors. They are the numbers this slice measured when it was written, and they may only
         // go up: a drop is a regression and the suite says so instead of the phone finding out for him.
+        // 20 December (decision 172): the exam's labels changed for one shape - a day with no hour is ASK, because the
+        // app asks «الأحد الساعة ٨ الصبح؟» by the owner's 16 December rule. The rules engine in this test does not ask;
+        // the app's clock does, on the full path. So the rates for the families that carry that shape fell with the
+        // labels, and the floors follow the labels, not the other way round. The full-path number is the one that says
+        // whether the app got better: it went from 936 right / 148 asked to 995 / 89 with 0 wrong.
         // 19 December (decision 156): the floors were counts, and a count is tied to the rows it was written on.
         // The slice was re-drawn for the two new app names, noun went from 48 rows to 38, and a floor of 48 on
         // 38 rows can never pass - the floor would have been a bug, not a bar. They are rates now, set at the
@@ -220,17 +225,17 @@ public class CorpusTest {
         // A refusal is not counted here; the floors are on the right answers alone.
         // measured on this slice when it was written; a floor is the number the engine reaches today
         // minus a margin of nothing, so any drop is a regression. They may only go up.
-        floor(byKind, "short", 99);
+        floor(byKind, "short", 95);
         floor(byKind, "noun", 87);
-        floor(byKind, "long", 75);
-        floor(byKind, "glued", 100);
+        floor(byKind, "long", 63);
+        floor(byKind, "glued", 95);
         floor(byKind, "section", 99);
         floor(byKind, "compound", 100);
         floor(byKind, "offdomain", 100);
-        floor(byKind, "mangled_drop", 89);
-        floor(byKind, "mangled_swap", 88);
-        floor(byKind, "mangled_double", 89);
-        floor(byKind, "mangled_insert", 88);
+        floor(byKind, "mangled_drop", 82);
+        floor(byKind, "mangled_swap", 81);
+        floor(byKind, "mangled_double", 82);
+        floor(byKind, "mangled_insert", 81);
 
         // ---- the third family: written after the engine was measured, so a fix is judged on sentences
         // that existed before the fix. No floor here yet: this is the baseline a fix is compared against,

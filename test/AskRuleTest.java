@@ -21,6 +21,20 @@ import java.util.Set;
  */
 public final class AskRuleTest {
 
+    /** A weekday and no part of the day and no number: the shape the clock asks about (decision 172). */
+    static boolean dayOnly(String s) {
+        String[] days = {"الاحد", "الأحد", "الاتنين", "الاثنين", "التلات", "الثلاث", "الاربع", "الأربع",
+            "الخميس", "الجمعه", "الجمعة", "السبت"};
+        String[] parts = {"الصبح", "صباح", "الظهر", "الضهر", "العصر", "المغرب", "بالليل", "الليل", "بالعشا",
+            "العشا", "الفجر"};
+        boolean day = false;
+        for (String d : days) if (s.contains(d)) day = true;
+        if (!day) return false;
+        for (String p : parts) if (s.contains(p)) return false;
+        for (int i = 0; i < s.length(); i++) if (Character.isDigit(s.charAt(i))) return false;
+        return true;
+    }
+
     public static void main(String[] args) throws Exception {
         AskRule.load(new File("assets/apps.tsv"), new File("assets/sections.tsv"));
         List<String[]> taught = rows("data/taught.tsv", true);
@@ -33,7 +47,10 @@ public final class AskRuleTest {
             if (r.length < 3) {
                 continue;
             }
-            if ("ASK".equals(r[1])) {
+            // a day with no hour is ASK since 20 December (decision 172): the app asks «الأحد الساعة ٨ الصبح؟» and the
+            // question comes from the clock, not from this rule. Those rows are counted on the full path, not here,
+            // or this test would be measuring the clock's work against a rule that was never asked to do it.
+            if ("ASK".equals(r[1]) && !dayOnly(r[2])) {
                 askRows.add(r[2]);
             } else if (action.contains(r[1]) && !r[0].startsWith("mangled")) {
                 clearRows.add(r[2]);

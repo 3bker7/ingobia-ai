@@ -2867,3 +2867,24 @@ what his 16 December rule says a day with no hour gets.
 wrong / 47 the phone decides**, detail 1121 of 1131. Three rows left the right column because the app now asks where it
 used to act - and the held-out labels still say ALARM for that shape. The label correction comes next, as its own
 change, and the number it produces will be reported as a correction of the exam and not as a gain.
+
+## Decision 172 (20 December): the day-only labels are corrected, and the number that moves is the exam's
+
+**What was corrected:** 60 held-out rows (and 6 training rows) whose time is a weekday and no hour - «أنا عايز تصحيني
+الأحد الجاي»، «حطلي موعد الأحد الجاي» - were labelled ALARM/CALENDAR/REMIND. The app answers «الأحد الساعة ٨ الصبح؟» and
+waits, which is **his decision of 16 December**: a day with no hour is not given one silently. The label for that shape
+is ASK now, in the files and in `tools/corpus_gen.py`, with a NOTE at the top of `heldout.tsv` saying it is a correction
+of an expectation and not an improvement in the app.
+
+**One more defect fell out of it:** the last of the four rows decision 170 exposed, «صحيلي الأحد الجاي بدل اساعة» (a
+dropped letter), still set an alarm for 16:00 the same day, because the singular-hour rule caught the misspelt «اساعة».
+A bare hour is a length of time only when he said it as one («بعد ساعة»، «ساعة ونص»). That is a real app fix.
+
+**The numbers, and what they mean:** **995 right / 89 asked / 0 wrong / 47 the phone decides, detail 1121 of 1131**
+(was 936 / 148 / 0 / 47). **59 of the 59-row move comes from the corrected labels, not from the app.** The app changed
+by one row - the misspelt «اساعة». The wrong column is 0 on both sides of the correction, which is the check that says
+the labels were the only thing out of step.
+
+**Two tests moved with the labels, and both say why:** `CorpusTest`'s per-kind floors follow the labels (the rules
+engine in that test does not ask about a day-only time; the clock does, on the full path), and `AskRuleTest` now counts
+the day-only rows on the full path instead of against a rule that was never asked to answer them.

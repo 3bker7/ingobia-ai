@@ -266,6 +266,10 @@ public final class Clock {
                 // «ساعة ونص»: the half comes after the unit, and the number layer writes it as a «0.5» of its own
                 double half = 0;
                 if (i + 1 < tok.length && (tok[i + 1].equals("0.5") || tok[i + 1].equals("ونص") || tok[i + 1].equals("والنص"))) half = 0.5;
+                // a bare hour is a length only when he said it as one: «بعد ساعة»، «ساعة ونص». «بدل الساعة» and its
+                // misspelling «بدل اساعة» are the clock, and reading them as one hour set an alarm for 16:00 on a
+                // sentence about next Sunday (19 December, decision 171 - the last of the four rows)
+                if (!s.contains(" بعد ") && !s.startsWith("بعد ") && half <= 0) continue;
                 return hours(1 + half - off);
             }
         }

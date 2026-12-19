@@ -95,13 +95,13 @@ compound	COMPOUND	نبهني بعد ربع ساعة وافتح الماسنجر	
 compound	COMPOUND	نبهني بعد يومين وافتح لينكد ان	compound: held family
 compound	COMPOUND	نبهني ١١ الظهر وافتح سناب شات	compound: held family
 compound	COMPOUND	نبهني ٦ المغرب وافتح الانستجرام	compound: held family
-glued	ALARM	صحيلي الأحد الجاي بدل الساعة	glued: held family
+glued	ASK	صحيلي الأحد الجاي بدل الساعة	glued: held family
 glued	ALARM	صحيلي السبت الصبح بدل الساعة	glued: held family
 glued	ALARM	صحيلي بعد ربع ساعة بدل الساعة	glued: held family
 glued	ALARM	صحيلي بعد يومين بدل الساعة	glued: held family
 glued	ALARM	صحيلي ١١ الظهر بدل الساعة	glued: held family
 glued	ALARM	صحيلي ٦ المغرب بدل الساعة	glued: held family
-glued	CALENDAR	حطلي موعد الأحد الجاي	glued: held family
+glued	ASK	حطلي موعد الأحد الجاي	glued: held family
 glued	CALENDAR	حطلي موعد السبت الصبح	glued: held family
 glued	CALENDAR	حطلي موعد بعد ربع ساعة	glued: held family
 glued	CALENDAR	حطلي موعد بعد يومين	glued: held family
@@ -167,54 +167,54 @@ lead	TIMER	خلاص عد تنازلي ٤ دقايق	lead: held, body from a shor
 lead	TIMER	معلش عايز مؤقت ٤ دقيقة	lead: held, body from a short row
 lead	TORCH	معلش طفي الفلاش	lead: held, body from a short row
 lead	VOLUME	خلاص خلي الصوت واطي	lead: held, body from a short row
-long	ALARM	أنا عايز تصحيني الأحد الجاي عشان مش هعرف أفتكر	long: held family
-long	ALARM	أنا عايز تصحيني الأحد الجاي لو ينفع	long: held family
-long	ALARM	أنا عايز تصحيني الأحد الجاي من فضلك	long: held family
+long	ASK	أنا عايز تصحيني الأحد الجاي عشان مش هعرف أفتكر	long: held family
+long	ASK	أنا عايز تصحيني الأحد الجاي لو ينفع	long: held family
+long	ASK	أنا عايز تصحيني الأحد الجاي من فضلك	long: held family
 long	ALARM	أنا عايز تصحيني بعد ربع ساعة عشان مش هعرف أفتكر	long: held family
 long	ALARM	أنا عايز تصحيني بعد ربع ساعة لو ينفع	long: held family
 long	ALARM	أنا عايز تصحيني بعد ربع ساعة من فضلك	long: held family
 long	ALARM	أنا عايز تصحيني ٦ المغرب عشان مش هعرف أفتكر	long: held family
 long	ALARM	أنا عايز تصحيني ٦ المغرب لو ينفع	long: held family
 long	ALARM	أنا عايز تصحيني ٦ المغرب من فضلك	long: held family
-long	ALARM	تقدر تصحيني الأحد الجاي عشان مش هعرف أفتكر	long: held family
-long	ALARM	تقدر تصحيني الأحد الجاي لو ينفع	long: held family
-long	ALARM	تقدر تصحيني الأحد الجاي من فضلك	long: held family
+long	ASK	تقدر تصحيني الأحد الجاي عشان مش هعرف أفتكر	long: held family
+long	ASK	تقدر تصحيني الأحد الجاي لو ينفع	long: held family
+long	ASK	تقدر تصحيني الأحد الجاي من فضلك	long: held family
 long	ALARM	تقدر تصحيني بعد ربع ساعة عشان مش هعرف أفتكر	long: held family
 long	ALARM	تقدر تصحيني بعد ربع ساعة لو ينفع	long: held family
 long	ALARM	تقدر تصحيني بعد ربع ساعة من فضلك	long: held family
 long	ALARM	تقدر تصحيني ٦ المغرب عشان مش هعرف أفتكر	long: held family
 long	ALARM	تقدر تصحيني ٦ المغرب لو ينفع	long: held family
 long	ALARM	تقدر تصحيني ٦ المغرب من فضلك	long: held family
-long	ALARM	محتاج تصحيني الأحد الجاي عشان مش هعرف أفتكر	long: held family
-long	ALARM	محتاج تصحيني الأحد الجاي لو ينفع	long: held family
-long	ALARM	محتاج تصحيني الأحد الجاي من فضلك	long: held family
+long	ASK	محتاج تصحيني الأحد الجاي عشان مش هعرف أفتكر	long: held family
+long	ASK	محتاج تصحيني الأحد الجاي لو ينفع	long: held family
+long	ASK	محتاج تصحيني الأحد الجاي من فضلك	long: held family
 long	ALARM	محتاج تصحيني بعد ربع ساعة عشان مش هعرف أفتكر	long: held family
 long	ALARM	محتاج تصحيني بعد ربع ساعة لو ينفع	long: held family
 long	ALARM	محتاج تصحيني بعد ربع ساعة من فضلك	long: held family
 long	ALARM	محتاج تصحيني ٦ المغرب عشان مش هعرف أفتكر	long: held family
 long	ALARM	محتاج تصحيني ٦ المغرب لو ينفع	long: held family
 long	ALARM	محتاج تصحيني ٦ المغرب من فضلك	long: held family
-long	CALENDAR	أنا عايز تحط موعد الأحد الجاي عشان مش هعرف أفتكر	long: held family
-long	CALENDAR	أنا عايز تحط موعد الأحد الجاي لو ينفع	long: held family
-long	CALENDAR	أنا عايز تحط موعد الأحد الجاي من فضلك	long: held family
+long	ASK	أنا عايز تحط موعد الأحد الجاي عشان مش هعرف أفتكر	long: held family
+long	ASK	أنا عايز تحط موعد الأحد الجاي لو ينفع	long: held family
+long	ASK	أنا عايز تحط موعد الأحد الجاي من فضلك	long: held family
 long	CALENDAR	أنا عايز تحط موعد بعد ربع ساعة عشان مش هعرف أفتكر	long: held family
 long	CALENDAR	أنا عايز تحط موعد بعد ربع ساعة لو ينفع	long: held family
 long	CALENDAR	أنا عايز تحط موعد بعد ربع ساعة من فضلك	long: held family
 long	CALENDAR	أنا عايز تحط موعد ٦ المغرب عشان مش هعرف أفتكر	long: held family
 long	CALENDAR	أنا عايز تحط موعد ٦ المغرب لو ينفع	long: held family
 long	CALENDAR	أنا عايز تحط موعد ٦ المغرب من فضلك	long: held family
-long	CALENDAR	تقدر تحط موعد الأحد الجاي عشان مش هعرف أفتكر	long: held family
-long	CALENDAR	تقدر تحط موعد الأحد الجاي لو ينفع	long: held family
-long	CALENDAR	تقدر تحط موعد الأحد الجاي من فضلك	long: held family
+long	ASK	تقدر تحط موعد الأحد الجاي عشان مش هعرف أفتكر	long: held family
+long	ASK	تقدر تحط موعد الأحد الجاي لو ينفع	long: held family
+long	ASK	تقدر تحط موعد الأحد الجاي من فضلك	long: held family
 long	CALENDAR	تقدر تحط موعد بعد ربع ساعة عشان مش هعرف أفتكر	long: held family
 long	CALENDAR	تقدر تحط موعد بعد ربع ساعة لو ينفع	long: held family
 long	CALENDAR	تقدر تحط موعد بعد ربع ساعة من فضلك	long: held family
 long	CALENDAR	تقدر تحط موعد ٦ المغرب عشان مش هعرف أفتكر	long: held family
 long	CALENDAR	تقدر تحط موعد ٦ المغرب لو ينفع	long: held family
 long	CALENDAR	تقدر تحط موعد ٦ المغرب من فضلك	long: held family
-long	CALENDAR	محتاج تحط موعد الأحد الجاي عشان مش هعرف أفتكر	long: held family
-long	CALENDAR	محتاج تحط موعد الأحد الجاي لو ينفع	long: held family
-long	CALENDAR	محتاج تحط موعد الأحد الجاي من فضلك	long: held family
+long	ASK	محتاج تحط موعد الأحد الجاي عشان مش هعرف أفتكر	long: held family
+long	ASK	محتاج تحط موعد الأحد الجاي لو ينفع	long: held family
+long	ASK	محتاج تحط موعد الأحد الجاي من فضلك	long: held family
 long	CALENDAR	محتاج تحط موعد بعد ربع ساعة عشان مش هعرف أفتكر	long: held family
 long	CALENDAR	محتاج تحط موعد بعد ربع ساعة لو ينفع	long: held family
 long	CALENDAR	محتاج تحط موعد بعد ربع ساعة من فضلك	long: held family
@@ -302,27 +302,27 @@ long	OPEN	محتاج تشغل الواتساب حالا لو ينفع	long: held
 long	OPEN	محتاج تشغل واتساب بزنس بعد ما أرجع	long: held family
 long	OPEN	محتاج تشغل واتساب بزنس بكرة الصبح	long: held family
 long	OPEN	محتاج تشغل واتساب بزنس حالا لو ينفع	long: held family
-long	REMIND	أنا عايز تذكرني الأحد الجاي عشان مش هعرف أفتكر	long: held family
-long	REMIND	أنا عايز تذكرني الأحد الجاي لو ينفع	long: held family
-long	REMIND	أنا عايز تذكرني الأحد الجاي من فضلك	long: held family
+long	ASK	أنا عايز تذكرني الأحد الجاي عشان مش هعرف أفتكر	long: held family
+long	ASK	أنا عايز تذكرني الأحد الجاي لو ينفع	long: held family
+long	ASK	أنا عايز تذكرني الأحد الجاي من فضلك	long: held family
 long	REMIND	أنا عايز تذكرني بعد ربع ساعة عشان مش هعرف أفتكر	long: held family
 long	REMIND	أنا عايز تذكرني بعد ربع ساعة لو ينفع	long: held family
 long	REMIND	أنا عايز تذكرني بعد ربع ساعة من فضلك	long: held family
 long	REMIND	أنا عايز تذكرني ٦ المغرب عشان مش هعرف أفتكر	long: held family
 long	REMIND	أنا عايز تذكرني ٦ المغرب لو ينفع	long: held family
 long	REMIND	أنا عايز تذكرني ٦ المغرب من فضلك	long: held family
-long	REMIND	تقدر تذكرني الأحد الجاي عشان مش هعرف أفتكر	long: held family
-long	REMIND	تقدر تذكرني الأحد الجاي لو ينفع	long: held family
-long	REMIND	تقدر تذكرني الأحد الجاي من فضلك	long: held family
+long	ASK	تقدر تذكرني الأحد الجاي عشان مش هعرف أفتكر	long: held family
+long	ASK	تقدر تذكرني الأحد الجاي لو ينفع	long: held family
+long	ASK	تقدر تذكرني الأحد الجاي من فضلك	long: held family
 long	REMIND	تقدر تذكرني بعد ربع ساعة عشان مش هعرف أفتكر	long: held family
 long	REMIND	تقدر تذكرني بعد ربع ساعة لو ينفع	long: held family
 long	REMIND	تقدر تذكرني بعد ربع ساعة من فضلك	long: held family
 long	REMIND	تقدر تذكرني ٦ المغرب عشان مش هعرف أفتكر	long: held family
 long	REMIND	تقدر تذكرني ٦ المغرب لو ينفع	long: held family
 long	REMIND	تقدر تذكرني ٦ المغرب من فضلك	long: held family
-long	REMIND	محتاج تذكرني الأحد الجاي عشان مش هعرف أفتكر	long: held family
-long	REMIND	محتاج تذكرني الأحد الجاي لو ينفع	long: held family
-long	REMIND	محتاج تذكرني الأحد الجاي من فضلك	long: held family
+long	ASK	محتاج تذكرني الأحد الجاي عشان مش هعرف أفتكر	long: held family
+long	ASK	محتاج تذكرني الأحد الجاي لو ينفع	long: held family
+long	ASK	محتاج تذكرني الأحد الجاي من فضلك	long: held family
 long	REMIND	محتاج تذكرني بعد ربع ساعة عشان مش هعرف أفتكر	long: held family
 long	REMIND	محتاج تذكرني بعد ربع ساعة لو ينفع	long: held family
 long	REMIND	محتاج تذكرني بعد ربع ساعة من فضلك	long: held family
@@ -388,11 +388,11 @@ mangled_double	ALARM	الممنبه ١١ الظهر	damage: one double on a cont
 mangled_double	ALARM	المنببه السبت الصبح	damage: one double on a content word, held-out slots
 mangled_double	ALARM	المنببه بعد ربع ساعة	damage: one double on a content word, held-out slots
 mangled_double	ALARM	حط منبه الأححد الجاي	damage: one double on a content word, held-out slots
-mangled_double	ALARM	صحيلي الأحد الجاي بدل السساعة	damage: one double on a content word, held-out slots
+mangled_double	ASK	صحيلي الأحد الجاي بدل السساعة	damage: one double on a content word, held-out slots
 mangled_double	ALARM	صحيلي بعد ربع ساعة بدل الساععة	damage: one double on a content word, held-out slots
 mangled_double	ALARM	عايز أصحى السسبت الصبح	damage: one double on a content word, held-out slots
 mangled_double	ALARM	عايز أصحى ١١ الظظهر	damage: one double on a content word, held-out slots
-mangled_double	ALARM	محتاج تصححيني الأحد الجاي من فضلك	damage: one double on a content word, held-out slots
+mangled_double	ASK	محتاج تصححيني الأحد الجاي من فضلك	damage: one double on a content word, held-out slots
 mangled_double	CALENDAR	أنا عاايز تحط موعد بعد ربع ساعة من فضلك	damage: one double on a content word, held-out slots
 mangled_double	CALENDAR	أنا عايز تحط موعد الأححد الجاي من فضلك	damage: one double on a content word, held-out slots
 mangled_double	CALENDAR	أنا عايز تحط موعد ٦ اللمغرب عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
@@ -406,8 +406,8 @@ mangled_double	CALENDAR	حطلي موعد ٦ اللمغرب	damage: one double o
 mangled_double	CALENDAR	عايز أضيف موعد السببت الصبح	damage: one double on a content word, held-out slots
 mangled_double	CALENDAR	محتااج تحط موعد بعد ربع ساعة لو ينفع	damage: one double on a content word, held-out slots
 mangled_double	CALENDAR	محتاج تحط موعد ٦ المغررب لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	CALENDAR	مححتاج تحط موعد الأحد الجاي لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	CALENDAR	مححتاج تحط موعد الأحد الجاي من فضلك	damage: one double on a content word, held-out slots
+mangled_double	ASK	مححتاج تحط موعد الأحد الجاي لو ينفع	damage: one double on a content word, held-out slots
+mangled_double	ASK	مححتاج تحط موعد الأحد الجاي من فضلك	damage: one double on a content word, held-out slots
 mangled_double	CALL	اتصصل بيه	damage: one double on a content word, held-out slots
 mangled_double	CALL	تقددر ترن على نور	damage: one double on a content word, held-out slots
 mangled_double	CALL	تقددر ترن على هدير بعد ما أرجع	damage: one double on a content word, held-out slots
@@ -442,10 +442,10 @@ mangled_double	OPEN	وريني الففيسبوك	damage: one double on a conten
 mangled_double	REMIND	أنا عايز تذكرنني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
 mangled_double	REMIND	أنا عايز تذكرنني ٦ المغرب من فضلك	damage: one double on a content word, held-out slots
 mangled_double	REMIND	تقدر تذذكرني ٦ المغرب لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	REMIND	تقدر تذكررني الأحد الجاي من فضلك	damage: one double on a content word, held-out slots
+mangled_double	ASK	تقدر تذكررني الأحد الجاي من فضلك	damage: one double on a content word, held-out slots
 mangled_double	REMIND	تقدر تذكررني بعد ربع ساعة من فضلك	damage: one double on a content word, held-out slots
 mangled_double	REMIND	تقدر تذكرنني ٦ المغرب من فضلك	damage: one double on a content word, held-out slots
-mangled_double	REMIND	تقدر تذككرني الأحد الجاي عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
+mangled_double	ASK	تقدر تذككرني الأحد الجاي عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
 mangled_double	REMIND	تقدر تذككرني ٦ المغرب عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
 mangled_double	REMIND	ذكرني ٦ اللمغرب	damage: one double on a content word, held-out slots
 mangled_double	REMIND	محتاج تذكرنني بعد ربع ساعة لو ينفع	damage: one double on a content word, held-out slots
@@ -478,11 +478,11 @@ mangled_drop	ALARM	المبه بعد ربع ساعة	damage: one drop on a conte
 mangled_drop	ALARM	المنه ١١ الظهر	damage: one drop on a content word, held-out slots
 mangled_drop	ALARM	النبه السبت الصبح	damage: one drop on a content word, held-out slots
 mangled_drop	ALARM	حط منبه الأد الجاي	damage: one drop on a content word, held-out slots
-mangled_drop	ALARM	صحيلي الأحد الجاي بدل اساعة	damage: one drop on a content word, held-out slots
+mangled_drop	ASK	صحيلي الأحد الجاي بدل اساعة	damage: one drop on a content word, held-out slots
 mangled_drop	ALARM	صحيلي بعد ربع ساعة بدل الساة	damage: one drop on a content word, held-out slots
 mangled_drop	ALARM	عايز أصحى البت الصبح	damage: one drop on a content word, held-out slots
 mangled_drop	ALARM	عايز أصحى ١١ اظهر	damage: one drop on a content word, held-out slots
-mangled_drop	ALARM	محتاج تصيني الأحد الجاي من فضلك	damage: one drop on a content word, held-out slots
+mangled_drop	ASK	محتاج تصيني الأحد الجاي من فضلك	damage: one drop on a content word, held-out slots
 mangled_drop	CALENDAR	أنا عايز تحط موعد الحد الجاي من فضلك	damage: one drop on a content word, held-out slots
 mangled_drop	CALENDAR	أنا عايز تحط موعد ٦ المغب عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
 mangled_drop	CALENDAR	أنا عايز تحط موعد ٦ امغرب من فضلك	damage: one drop on a content word, held-out slots
@@ -494,10 +494,10 @@ mangled_drop	CALENDAR	حط موعد ١١ الهر	damage: one drop on a content 
 mangled_drop	CALENDAR	حطلي موعد البت الصبح	damage: one drop on a content word, held-out slots
 mangled_drop	CALENDAR	حطلي موعد ٦ امغرب	damage: one drop on a content word, held-out slots
 mangled_drop	CALENDAR	عايز أضيف موعد اسبت الصبح	damage: one drop on a content word, held-out slots
-mangled_drop	CALENDAR	محاج تحط موعد الأحد الجاي لو ينفع	damage: one drop on a content word, held-out slots
+mangled_drop	ASK	محاج تحط موعد الأحد الجاي لو ينفع	damage: one drop on a content word, held-out slots
 mangled_drop	CALENDAR	محاج تحط موعد بعد ربع ساعة لو ينفع	damage: one drop on a content word, held-out slots
 mangled_drop	CALENDAR	محتاج تحط موعد ٦ الغرب لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	CALENDAR	محتج تحط موعد الأحد الجاي من فضلك	damage: one drop on a content word, held-out slots
+mangled_drop	ASK	محتج تحط موعد الأحد الجاي من فضلك	damage: one drop on a content word, held-out slots
 mangled_drop	CALL	اتل بيه	damage: one drop on a content word, held-out slots
 mangled_drop	CALL	تقر ترن على طارق حالا لو ينفع	damage: one drop on a content word, held-out slots
 mangled_drop	CALL	تقر ترن على نور	damage: one drop on a content word, held-out slots
@@ -531,11 +531,11 @@ mangled_drop	OPEN	وريني اانستجرام	damage: one drop on a content wo
 mangled_drop	OPEN	وريني الفيبوك	damage: one drop on a content word, held-out slots
 mangled_drop	REMIND	أنا عايز تذرني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
 mangled_drop	REMIND	أنا عايز تذكني ٦ المغرب من فضلك	damage: one drop on a content word, held-out slots
-mangled_drop	REMIND	تقدر تذرني الأحد الجاي من فضلك	damage: one drop on a content word, held-out slots
+mangled_drop	ASK	تقدر تذرني الأحد الجاي من فضلك	damage: one drop on a content word, held-out slots
 mangled_drop	REMIND	تقدر تذرني ٦ المغرب عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
 mangled_drop	REMIND	تقدر تذرني ٦ المغرب لو ينفع	damage: one drop on a content word, held-out slots
 mangled_drop	REMIND	تقدر تذرني ٦ المغرب من فضلك	damage: one drop on a content word, held-out slots
-mangled_drop	REMIND	تقدر تذكني الأحد الجاي عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
+mangled_drop	ASK	تقدر تذكني الأحد الجاي عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
 mangled_drop	REMIND	تقدر تذكني بعد ربع ساعة من فضلك	damage: one drop on a content word, held-out slots
 mangled_drop	REMIND	ذكرني ٦ المرب	damage: one drop on a content word, held-out slots
 mangled_drop	REMIND	محتاج تذرني ٦ المغرب لو ينفع	damage: one drop on a content word, held-out slots
@@ -568,11 +568,11 @@ mangled_insert	ALARM	اةلمنبه ١١ الظهر	damage: one insert on a cont
 mangled_insert	ALARM	المدنبه بعد ربع ساعة	damage: one insert on a content word, held-out slots
 mangled_insert	ALARM	المنلبه السبت الصبح	damage: one insert on a content word, held-out slots
 mangled_insert	ALARM	حط منبه القأحد الجاي	damage: one insert on a content word, held-out slots
-mangled_insert	ALARM	صحيلي الأحد الجاي بدل األساعة	damage: one insert on a content word, held-out slots
+mangled_insert	ASK	صحيلي الأحد الجاي بدل األساعة	damage: one insert on a content word, held-out slots
 mangled_insert	ALARM	صحيلي بعد ربع ساعة بدل اجلساعة	damage: one insert on a content word, held-out slots
 mangled_insert	ALARM	عايز أصحى اتلسبت الصبح	damage: one insert on a content word, held-out slots
 mangled_insert	ALARM	عايز أصحى ١١ العظهر	damage: one insert on a content word, held-out slots
-mangled_insert	ALARM	محتاج تصيحيني الأحد الجاي من فضلك	damage: one insert on a content word, held-out slots
+mangled_insert	ASK	محتاج تصيحيني الأحد الجاي من فضلك	damage: one insert on a content word, held-out slots
 mangled_insert	CALENDAR	أنا عايز تحط موعد الأمحد الجاي من فضلك	damage: one insert on a content word, held-out slots
 mangled_insert	CALENDAR	أنا عايز تحط موعد ٦ الكمغرب عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
 mangled_insert	CALENDAR	أنا عايز تحط موعد ٦ المغترب من فضلك	damage: one insert on a content word, held-out slots
@@ -585,9 +585,9 @@ mangled_insert	CALENDAR	حطلي موعد اللسبت الصبح	damage: one in
 mangled_insert	CALENDAR	حطلي موعد ٦ اإلمغرب	damage: one insert on a content word, held-out slots
 mangled_insert	CALENDAR	عايز أضيف موعد الخسبت الصبح	damage: one insert on a content word, held-out slots
 mangled_insert	CALENDAR	محتاج تحط موعد ٦ اغلمغرب لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	CALENDAR	محتجاج تحط موعد الأحد الجاي لو ينفع	damage: one insert on a content word, held-out slots
+mangled_insert	ASK	محتجاج تحط موعد الأحد الجاي لو ينفع	damage: one insert on a content word, held-out slots
 mangled_insert	CALENDAR	محتىاج تحط موعد بعد ربع ساعة لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	CALENDAR	محنتاج تحط موعد الأحد الجاي من فضلك	damage: one insert on a content word, held-out slots
+mangled_insert	ASK	محنتاج تحط موعد الأحد الجاي من فضلك	damage: one insert on a content word, held-out slots
 mangled_insert	CALL	اتتصل بيه	damage: one insert on a content word, held-out slots
 mangled_insert	CALL	تآقدر ترن على نور	damage: one insert on a content word, held-out slots
 mangled_insert	CALL	تأقدر ترن على طارق حالا لو ينفع	damage: one insert on a content word, held-out slots
@@ -623,10 +623,10 @@ mangled_insert	REMIND	أنا عايز تذكرنني ٦ المغرب من فضل
 mangled_insert	REMIND	أنا عايز تذكلرني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
 mangled_insert	REMIND	تقدر تذبكرني ٦ المغرب من فضلك	damage: one insert on a content word, held-out slots
 mangled_insert	REMIND	تقدر تذتكرني ٦ المغرب لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	REMIND	تقدر تذظكرني الأحد الجاي عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
+mangled_insert	ASK	تقدر تذظكرني الأحد الجاي عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
 mangled_insert	REMIND	تقدر تذعكرني بعد ربع ساعة من فضلك	damage: one insert on a content word, held-out slots
 mangled_insert	REMIND	تقدر تذكرخني ٦ المغرب عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
-mangled_insert	REMIND	تقدر تعذكرني الأحد الجاي من فضلك	damage: one insert on a content word, held-out slots
+mangled_insert	ASK	تقدر تعذكرني الأحد الجاي من فضلك	damage: one insert on a content word, held-out slots
 mangled_insert	REMIND	ذكرني ٦ المغارب	damage: one insert on a content word, held-out slots
 mangled_insert	REMIND	محتاج تذكرطني ٦ المغرب لو ينفع	damage: one insert on a content word, held-out slots
 mangled_insert	REMIND	محتاج تفكبرني بعد يومين	damage: one insert on a content word, held-out slots
@@ -658,11 +658,11 @@ mangled_swap	ALARM	النمبه بعد ربع ساعة	damage: one swap on a con
 mangled_swap	ALARM	املنبه السبت الصبح	damage: one swap on a content word, held-out slots
 mangled_swap	ALARM	املنبه ١١ الظهر	damage: one swap on a content word, held-out slots
 mangled_swap	ALARM	حط منبه الحأد الجاي	damage: one swap on a content word, held-out slots
-mangled_swap	ALARM	صحيلي الأحد الجاي بدل الاسعة	damage: one swap on a content word, held-out slots
+mangled_swap	ASK	صحيلي الأحد الجاي بدل الاسعة	damage: one swap on a content word, held-out slots
 mangled_swap	ALARM	صحيلي بعد ربع ساعة بدل الاسعة	damage: one swap on a content word, held-out slots
 mangled_swap	ALARM	عايز أصحى البست الصبح	damage: one swap on a content word, held-out slots
 mangled_swap	ALARM	عايز أصحى ١١ اظلهر	damage: one swap on a content word, held-out slots
-mangled_swap	ALARM	محتاج تحصيني الأحد الجاي من فضلك	damage: one swap on a content word, held-out slots
+mangled_swap	ASK	محتاج تحصيني الأحد الجاي من فضلك	damage: one swap on a content word, held-out slots
 mangled_swap	CALENDAR	أنا عازي تحط موعد بعد ربع ساعة من فضلك	damage: one swap on a content word, held-out slots
 mangled_swap	CALENDAR	أنا عايز تحط موعد الأدح الجاي من فضلك	damage: one swap on a content word, held-out slots
 mangled_swap	CALENDAR	أنا عايز تحط موعد ٦ المغبر عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
@@ -674,8 +674,8 @@ mangled_swap	CALENDAR	حط موعد ١١ الظره	damage: one swap on a conten
 mangled_swap	CALENDAR	حطلي موعد اسلبت الصبح	damage: one swap on a content word, held-out slots
 mangled_swap	CALENDAR	حطلي موعد ٦ المغبر	damage: one swap on a content word, held-out slots
 mangled_swap	CALENDAR	عايز أضيف موعد اسلبت الصبح	damage: one swap on a content word, held-out slots
-mangled_swap	CALENDAR	متحاج تحط موعد الأحد الجاي لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	CALENDAR	متحاج تحط موعد الأحد الجاي من فضلك	damage: one swap on a content word, held-out slots
+mangled_swap	ASK	متحاج تحط موعد الأحد الجاي لو ينفع	damage: one swap on a content word, held-out slots
+mangled_swap	ASK	متحاج تحط موعد الأحد الجاي من فضلك	damage: one swap on a content word, held-out slots
 mangled_swap	CALENDAR	محاتج تحط موعد بعد ربع ساعة لو ينفع	damage: one swap on a content word, held-out slots
 mangled_swap	CALENDAR	محتاج تحط موعد ٦ المغبر لو ينفع	damage: one swap on a content word, held-out slots
 mangled_swap	CALL	اصتل بيه	damage: one swap on a content word, held-out slots
@@ -711,11 +711,11 @@ mangled_swap	OPEN	وريني الانسجترام	damage: one swap on a content 
 mangled_swap	OPEN	وريني الفيسوبك	damage: one swap on a content word, held-out slots
 mangled_swap	REMIND	أنا عايز تكذرني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
 mangled_swap	REMIND	أنا عايز تكذرني ٦ المغرب من فضلك	damage: one swap on a content word, held-out slots
-mangled_swap	REMIND	تقدر تذركني الأحد الجاي من فضلك	damage: one swap on a content word, held-out slots
+mangled_swap	ASK	تقدر تذركني الأحد الجاي من فضلك	damage: one swap on a content word, held-out slots
 mangled_swap	REMIND	تقدر تذكرين ٦ المغرب عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
 mangled_swap	REMIND	تقدر تذكرين ٦ المغرب لو ينفع	damage: one swap on a content word, held-out slots
 mangled_swap	REMIND	تقدر تذكنري ٦ المغرب من فضلك	damage: one swap on a content word, held-out slots
-mangled_swap	REMIND	تقدر تكذرني الأحد الجاي عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
+mangled_swap	ASK	تقدر تكذرني الأحد الجاي عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
 mangled_swap	REMIND	تقدر تكذرني بعد ربع ساعة من فضلك	damage: one swap on a content word, held-out slots
 mangled_swap	REMIND	ذكرني ٦ املغرب	damage: one swap on a content word, held-out slots
 mangled_swap	REMIND	محتاج تذركني بعد ربع ساعة لو ينفع	damage: one swap on a content word, held-out slots
@@ -1019,19 +1019,19 @@ section	OPEN	وريني الجروبات في موسيقى يوتيوب	section:
 section	OPEN	وريني الجروبات في واتساب اعمال	section: held family
 section	OPEN	وريني الجروبات في واتساب بزنس	section: held family
 section	OPEN	وريني الجروبات في يوتيوب ميوزك	section: held family
-short	ALARM	المنبه الأحد الجاي	short: held family
+short	ASK	المنبه الأحد الجاي	short: held family
 short	ALARM	المنبه السبت الصبح	short: held family
 short	ALARM	المنبه بعد ربع ساعة	short: held family
 short	ALARM	المنبه بعد يومين	short: held family
 short	ALARM	المنبه ١١ الظهر	short: held family
 short	ALARM	المنبه ٦ المغرب	short: held family
-short	ALARM	حط منبه الأحد الجاي	short: held family
+short	ASK	حط منبه الأحد الجاي	short: held family
 short	ALARM	حط منبه السبت الصبح	short: held family
 short	ALARM	حط منبه بعد ربع ساعة	short: held family
 short	ALARM	حط منبه بعد يومين	short: held family
 short	ALARM	حط منبه ١١ الظهر	short: held family
 short	ALARM	حط منبه ٦ المغرب	short: held family
-short	ALARM	عايز أصحى الأحد الجاي	short: held family
+short	ASK	عايز أصحى الأحد الجاي	short: held family
 short	ALARM	عايز أصحى السبت الصبح	short: held family
 short	ALARM	عايز أصحى بعد ربع ساعة	short: held family
 short	ALARM	عايز أصحى بعد يومين	short: held family
@@ -1049,13 +1049,13 @@ short	CALC	كام ٣٠ زايد ٣٠	short: held family
 short	CALC	كام ٤ زايد ٤	short: held family
 short	CALC	كام ٥٠ زايد ٥٠	short: held family
 short	CALC	كام ٨ زايد ٨	short: held family
-short	CALENDAR	حط موعد الأحد الجاي	short: held family
+short	ASK	حط موعد الأحد الجاي	short: held family
 short	CALENDAR	حط موعد السبت الصبح	short: held family
 short	CALENDAR	حط موعد بعد ربع ساعة	short: held family
 short	CALENDAR	حط موعد بعد يومين	short: held family
 short	CALENDAR	حط موعد ١١ الظهر	short: held family
 short	CALENDAR	حط موعد ٦ المغرب	short: held family
-short	CALENDAR	عايز أضيف موعد الأحد الجاي	short: held family
+short	ASK	عايز أضيف موعد الأحد الجاي	short: held family
 short	CALENDAR	عايز أضيف موعد السبت الصبح	short: held family
 short	CALENDAR	عايز أضيف موعد بعد ربع ساعة	short: held family
 short	CALENDAR	عايز أضيف موعد بعد يومين	short: held family
@@ -1109,13 +1109,13 @@ short	OPEN	محتاج أشوف الماسنجر	short: held family
 short	OPEN	محتاج أشوف الواتساب	short: held family
 short	OPEN	محتاج أشوف فيسبوك لايت	short: held family
 short	OPEN	محتاج أشوف واتساب بزنس	short: held family
-short	REMIND	ذكرني الأحد الجاي	short: held family
+short	ASK	ذكرني الأحد الجاي	short: held family
 short	REMIND	ذكرني السبت الصبح	short: held family
 short	REMIND	ذكرني بعد ربع ساعة	short: held family
 short	REMIND	ذكرني بعد يومين	short: held family
 short	REMIND	ذكرني ١١ الظهر	short: held family
 short	REMIND	ذكرني ٦ المغرب	short: held family
-short	REMIND	محتاج تفكرني الأحد الجاي	short: held family
+short	ASK	محتاج تفكرني الأحد الجاي	short: held family
 short	REMIND	محتاج تفكرني السبت الصبح	short: held family
 short	REMIND	محتاج تفكرني بعد ربع ساعة	short: held family
 short	REMIND	محتاج تفكرني بعد يومين	short: held family
