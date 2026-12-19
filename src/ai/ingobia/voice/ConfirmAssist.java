@@ -44,6 +44,11 @@ public final class ConfirmAssist extends Activity {
     /** Kept for source compatibility with older callers; unused. */
     public static final class ContextHolder { }
 
+    /** His font size, wrapped around this screen's context (item 12, 19 December). */
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(FontScale.wrap(base));
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         final String say = getIntent().getStringExtra(EXTRA_SAY);

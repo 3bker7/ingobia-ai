@@ -40,6 +40,11 @@ public final class ConfirmNames extends Activity {
         try { c.startActivity(i); } catch (Throwable t) { Speak.say(c, ScreenMap.askLine(names)); }
     }
 
+    /** His font size, wrapped around this screen's context (item 12, 19 December). */
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(FontScale.wrap(base));
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         final List<String> names = getIntent().getStringArrayListExtra(EXTRA_NAMES);

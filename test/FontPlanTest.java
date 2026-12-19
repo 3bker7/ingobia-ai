@@ -72,6 +72,20 @@ public final class FontPlanTest {
         }
         ok("the choice is kept in one place", has(r, "src/ai/ingobia/voice/FontScale.java", "putInt(KEY, FontPlan.step(step))"));
 
+        // --- every screen in the app takes his size, not only the five above (main's item 16, 19 December).
+        // This is the guard that matters: a screen added tomorrow without the override fails here, not on his phone.
+        java.io.File dir = new java.io.File(r, "src/ai/ingobia/voice");
+        String[] all = dir.list();
+        int everyScreen = 0;
+        for (int i = 0; all != null && i < all.length; i++) {
+            if (!all[i].endsWith(".java")) continue;
+            String src = read(r, "src/ai/ingobia/voice/" + all[i]);
+            if (src.indexOf("extends Activity") < 0 && src.indexOf("extends android.app.Activity") < 0) continue;
+            everyScreen++;
+            ok("his size reaches " + all[i], src.indexOf("attachBaseContext(FontScale.wrap(base))") >= 0);
+        }
+        ok("and there really are screens to check: " + everyScreen, everyScreen >= 20);
+
         System.out.println("FontPlanTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

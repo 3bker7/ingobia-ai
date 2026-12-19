@@ -35,6 +35,11 @@ public final class ChooseNext extends Activity {
     /** Pixels are not a size: the same 24 is a thumb-sized gap on one phone and a hairline on another (item 9). */
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
 
+    /** His font size, wrapped around this screen's context (item 12, 19 December). */
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(FontScale.wrap(base));
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         String say = getIntent().getStringExtra(EXTRA_SAY);

@@ -2454,3 +2454,17 @@ full copy contains his own words are untouched.
 
 **What it cost:** nothing: `LogCopyTest` 40 checks (7 of them new), suite PASS in both halves. Published as 7.55
 (287).
+
+## Decision 149 (19 December): the size reaches every screen, and a new screen that forgets it fails the suite
+
+**Main's item 16, from the pass over 7.55:** the font size was applied on fourteen screens and ten were left out -
+`ConfirmRecords`, `AiSettingsPage`, `LearnedPage`, `LogPage`, `SpendChatPage`, `TryRoutine`, `RecordEditScreen`,
+`ConfirmAssist`, `ChooseNext`, `ChooseTap` (and `ConfirmNames` and `ElderDoor` while sweeping). A man who chose «أكبر»
+would find the smallest text in exactly the places he has to read carefully - a record confirm, the settings, the log.
+
+**What ships:** every Activity in the app overrides `attachBaseContext` with `FontScale.wrap`, and `FontPlanTest` walks
+every `src` file that extends Activity and fails on any one that does not. The guard is the point: a screen added
+tomorrow without the override fails in the suite, not on his phone.
+
+**What it cost:** nothing: `FontPlanTest` 51 checks (27 of them the per-screen sweep), suite PASS in both halves.
+Published as 7.56 (288).

@@ -29,6 +29,11 @@ public final class AiSettingsPage extends Activity {
 
     private LinearLayout col;
 
+    /** His font size, wrapped around this screen's context (item 12, 19 December). */
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(FontScale.wrap(base));
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(build());
