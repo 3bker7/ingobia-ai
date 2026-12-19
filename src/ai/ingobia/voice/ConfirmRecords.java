@@ -100,7 +100,7 @@ public class ConfirmRecords extends Activity {
             String where = route == null || route.length() == 0 ? "الشاشة" : route;
             from.setText("اللي قريته من " + where + ": " + ReadScreen.preview(read, 4, 40));
             from.setTextColor(Color.parseColor("#B8BEC6"));
-            from.setTextSize(14);
+            from.setTextSize(18);
             from.setGravity(Gravity.CENTER);
             from.setPadding(0, dp(10), 0, dp(6));
             outer.addView(from);

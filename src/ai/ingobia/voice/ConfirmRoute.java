@@ -76,7 +76,7 @@ public class ConfirmRoute extends Activity {
         TextView hint = new TextView(this);
         hint.setText("هيدوس في البرنامج خطوة خطوة، وبعد كل خطوة بيتأكد إن الشاشة بقت اللي قال عليها. لو حاجة مش زي ما قال، بيقف");
         hint.setTextColor(0xFF4A463C);
-        hint.setTextSize(14);
+        hint.setTextSize(18);
         hint.setGravity(Gravity.CENTER);
         hint.setPadding(0, dp(10), 0, dp(18));
         col.addView(hint);
@@ -182,7 +182,7 @@ public class ConfirmRoute extends Activity {
 
         // seen and said (19 December): the seconds left, and one warning ten seconds before it closes
         clock = new TextView(this);
-        clock.setTextSize(15);
+        clock.setTextSize(18);
         clock.setTextColor(Ink.CANCEL_CREAM);
         clock.setGravity(Gravity.CENTER);
         clock.setPadding(0, dp(10), 0, 0);
@@ -193,7 +193,7 @@ public class ConfirmRoute extends Activity {
 
         status = new TextView(this);
         status.setTextColor(0xFF4A463C);
-        status.setTextSize(15);
+        status.setTextSize(18);
         status.setPadding(0, dp(14), 0, 0);
         col.addView(status);
         return scroll;

@@ -2494,3 +2494,16 @@ the days support needs it, and «رجوع» goes back.
 
 **What it cost:** nothing: `LogCopyTest` 53 checks (13 of them new), suite PASS in both halves. Published as 7.58
 (290).
+
+## Decision 152 (19 December): the last two pages join the 18sp floor, and a delete is a button
+
+**Main's items 19 and 20, from the pass over 7.58:** `LearnedPage` was still 12-13sp in the words that matter (the
+explanation, «لسه مفيش شاشات اتعلمت», «امسح البرنامج ده», «شاشة · N عنصر», «حذف», «امسح كل الشاشات المتعلمة», «رجوع»),
+`ConfirmRecords` drew the read-back line at 14sp, and `ConfirmRoute` had its explanation at 14sp and its status at 15sp.
+The man who chose «أكبر» was finding the smallest text on the pages that explain what the app learned about him.
+
+**What ships:** every text on those three pages is at least 18sp (20 for the names and the two delete controls), and
+«حذف» and «امسح» are 48dp tall because they are pressed, not read. `TouchTest` reads the smallest `setTextSize` in each
+of the three files and fails under 18, and checks both delete controls keep their 48dp body.
+
+**What it cost:** nothing: `TouchTest` 23 checks (5 of them new), suite PASS in both halves. Published as 7.59 (291).

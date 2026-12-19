@@ -62,6 +62,22 @@ public final class TouchTest {
         }
     }
 
+    /** The smallest text size written in a file, or 99 when it writes none. */
+    static int smallestText(String src) {
+        int smallest = 99;
+        int at = 0;
+        while (true) {
+            at = src.indexOf("setTextSize(", at);
+            if (at < 0) return smallest;
+            int open = at + "setTextSize(".length();
+            int close = src.indexOf(")", open);
+            if (close < 0) return smallest;
+            String v = src.substring(open, close).trim();
+            try { smallest = Math.min(smallest, Integer.parseInt(v)); } catch (NumberFormatException ignored) { }
+            at = close;
+        }
+    }
+
     public static void main(String[] a) {
         File r = root();
         String[] screens = {"src/ai/ingobia/voice/ChooseNext.java", "src/ai/ingobia/voice/ChooseTap.java"};
@@ -86,6 +102,18 @@ public final class TouchTest {
         ok("the log chip takes the 48dp floor", main.indexOf("logBtn.setMinHeight(dp(48))") >= 0);
         ok("the try chip takes it too", main.indexOf("tryBtn.setMinHeight(dp(48))") >= 0);
         ok("and the lookup chip as well", main.indexOf("lookupSwitch.setMinHeight(dp(48))") >= 0);
+
+        // --- items 19 and 20 (19 December): no text under 18sp on the pages he reads, and the delete controls are
+        // buttons with a 48dp body, not small words that happen to be pressable
+        String[] pages = {"src/ai/ingobia/voice/LearnedPage.java", "src/ai/ingobia/voice/ConfirmRecords.java",
+                "src/ai/ingobia/voice/ConfirmRoute.java"};
+        for (int i = 0; i < pages.length; i++) {
+            String src = read(r, pages[i]);
+            ok("nothing under 18sp in " + pages[i], smallestText(src) >= 18);
+        }
+        String learned = read(r, "src/ai/ingobia/voice/LearnedPage.java");
+        ok("the delete control is a button", learned.indexOf("del.setMinHeight(dp(48))") >= 0);
+        ok("and so is the wipe control", learned.indexOf("wipe.setMinHeight(dp(48))") >= 0);
 
         System.out.println("TouchTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

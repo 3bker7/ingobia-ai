@@ -88,14 +88,14 @@ public final class LearnedPage extends Activity {
 
         TextView sub = new TextView(this);
         sub.setText("كل ده متخزن على التليفون بس. مفيش حاجة منه بتطلع لأي مكان.");
-        sub.setTextSize(12);
+        sub.setTextSize(18);
         sub.setTextColor(MUTED);
         sub.setPadding(0, dp(8), 0, dp(12));
         root.addView(sub);
 
         empty = new TextView(this);
         empty.setText("لسه مفيش شاشات اتعلمت. من جوه أي برنامج، اسحب الإشعار واضغط «علّم الشاشة دي».");
-        empty.setTextSize(13);
+        empty.setTextSize(18);
         empty.setTextColor(MUTED);
         root.addView(empty);
 
@@ -127,13 +127,13 @@ public final class LearnedPage extends Activity {
             appHead.setGravity(Gravity.CENTER_VERTICAL);
             TextView appName = new TextView(this);
             appName.setText(name);
-            appName.setTextSize(16);
+            appName.setTextSize(20);
             appName.setTextColor(INK);
             appName.setTypeface(Typeface.DEFAULT_BOLD);
             appHead.addView(appName, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             TextView all2 = new TextView(this);
             all2.setText("امسح البرنامج ده");
-            all2.setTextSize(12);
+            all2.setTextSize(18);
             all2.setTextColor(BAD);
             all2.setPadding(dp(8), dp(6), dp(8), dp(6));
             all2.setOnClickListener(new View.OnClickListener() {
@@ -154,13 +154,14 @@ public final class LearnedPage extends Activity {
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 TextView what = new TextView(this);
                 what.setText("شاشة · " + Calc.toArabicDigits(String.valueOf(s.nodes.size())) + " عنصر");
-                what.setTextSize(13);
+                what.setTextSize(18);
                 what.setTextColor(INK);
                 what.setPadding(dp(8), dp(10), dp(8), dp(10));
                 row.addView(what, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                 TextView del = new TextView(this);
                 del.setText("حذف");
-                del.setTextSize(13);
+                del.setTextSize(20);
+                del.setMinHeight(dp(48));
                 del.setTextColor(BAD);
                 del.setPadding(dp(12), dp(10), dp(8), dp(10));
                 del.setOnClickListener(new View.OnClickListener() {
@@ -176,7 +177,8 @@ public final class LearnedPage extends Activity {
 
         TextView wipe = new TextView(this);
         wipe.setText("امسح كل الشاشات المتعلمة");
-        wipe.setTextSize(14);
+        wipe.setTextSize(20);
+        wipe.setMinHeight(dp(48));
         wipe.setTextColor(0xFFFFFFFF);
         wipe.setGravity(Gravity.CENTER);
         wipe.setBackground(box(BAD, 12));
