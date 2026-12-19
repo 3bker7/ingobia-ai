@@ -2626,3 +2626,17 @@ of the asked column and nothing was lost. The other three still ask - and rightl
 and no hour, so «أصحيك الاحد الساعة ٨ الصبح؟» is the question it should ask.
 
 **Published as 7.61 (293).**
+
+## Decision 160 (19 December): the detail names the app he said, not the part of it the table matched
+
+**What was wrong:** the place rule printed `app=الاله` for «افتح الجروبات في الالة الحاسبة», because `appIn` matched the
+first word of the name. A detail that names an app he did not say is a wrong claim in the measure - the same kind of
+error as the phone's rows printed under «wrong» earlier today.
+
+**What changed:** when the words after «في» are three or fewer, the detail prints them whole; `appIn` is only used for
+longer phrases. The four numbers of the path do not move (958 / 104 / 0 / 62) and detail stays at 1119 of 1124.
+
+**And a defect found while checking it, not fixed:** «وريني الجروبات في الالة الحاسبة» and its twin still ask «أفتح إيه؟»
+while «افتح الجروبات في الالة الحاسبة» opens. The «وريني» verb does not take the open path in this shape. That is a
+real understanding defect in two held-out rows, and it is written here for the next pass rather than rushed at the end
+of the day.

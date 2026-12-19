@@ -463,11 +463,10 @@ public final class ShippedPath {
                 String place = before.substring(lead[i].length()).trim();
                 if (place.length() == 0 || !Split.sectionWord(place)) break;
                 String after = IngobiaModel.norm(s).substring(inAt + 4).trim();
-                String app = appIn(after);
-                if (app.length() == 0) {
-                    String[] words = after.split("\\s+");
-                    app = words.length <= 3 ? after : "";
-                }
+                // the name he said, whole: appIn matched «الالة» out of «الالة الحاسبة», and a detail that names an
+                // app he did not say is a wrong claim in the measure (found 19 December)
+                String[] words = after.split("\\s+");
+                String app = words.length <= 3 ? after : appIn(after);
                 if (app.length() > 0) return "app=" + app + " place=" + place;
                 break;
             }
