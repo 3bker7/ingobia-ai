@@ -1,9 +1,10 @@
 {
-  "versionCode": 287,
-  "versionName": "7.55",
+  "versionCode": 288,
+  "versionName": "7.56",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "d1b360c8f19856835f1881e353713cace4baa755955c1f95cbfac17479103df2",
+  "sha256": "37715478a3c457cdd11b4680c38276c7fd7a5bbeb3cc9e557a1c3740928316ec",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.55.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.54.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.53.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.52.apk",
@@ -234,13 +235,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "«اللوج» بقى «اللي حصل» في كل مكان على الشاشة.",
+  "notes": "حجم الخط بقى بيوصل لكل شاشة في التطبيق، مش ١٤ بس.",
   "patch": {
-    "fromCode": 286,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/286-287.bin",
-    "sha256": "aac8d3dd2f8909fb7324830ebb3a90c24b65cfa172904e6c226d13591263f137",
-    "size": 684788,
-    "resultSha256": "d1b360c8f19856835f1881e353713cace4baa755955c1f95cbfac17479103df2"
+    "fromCode": 287,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/287-288.bin",
+    "sha256": "7a2f7f9dbe1df7a721d0a4e79c1d71545d1e5628db957fb3922b140f0986c452",
+    "size": 682760,
+    "resultSha256": "37715478a3c457cdd11b4680c38276c7fd7a5bbeb3cc9e557a1c3740928316ec"
   },
   "apkSize": 15099396
 }
