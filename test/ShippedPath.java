@@ -242,6 +242,13 @@ public final class ShippedPath {
             if (Capability.handles(c.target)) return Capability.intent(c.target);
             int o = opens(c.target);
             if (o == KNOWN) return "OPEN";
+            // «افتح البحث في التليجرام»: the app it opens is the one after «في», and that one the table knows
+            String target = c.target == null ? "" : c.target;
+            int in = target.indexOf(" في ");
+            if (in > 0) {
+                String app = target.substring(in + 4).trim();
+                if (opens(app) == KNOWN) return "OPEN";
+            }
             if (o == UNKNOWN) return "PHONE";
             return "NOTHING";
         }
