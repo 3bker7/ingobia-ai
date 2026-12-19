@@ -1,9 +1,10 @@
 {
- "versionCode": 222,
- "versionName": "6.90",
+ "versionCode": 223,
+ "versionName": "6.91",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "df48c186d8f6acae7294b2be2391c02e3cd49346dcd19084ac89794206ed0c82",
+ "sha256": "ce37773e82d6f072b7756008f15d985d0bc3c66c405f151fc0381324ce58d199",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.90.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.89.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.88.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.87.apk",
@@ -169,13 +170,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "الكلمة اليومية اللي التفريغ بيسمعها بحرف مكرر («الفللاش»، «الصصوت»، «دققيقة») بقت تترجع صح.",
+ "notes": "«امسح سجل المكالمات» بقى يرفض ويقول مش من شغله، بدل ما يكتبه ملاحظة في الدفتر.",
  "patch": {
-  "fromCode": 221,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/221-222.bin",
-  "sha256": "e20876eace4356b0d0e57e0bd3bff4580b9aadf4de2bfa23e3bc46e7249bfb62",
-  "size": 660909,
-  "resultSha256": "df48c186d8f6acae7294b2be2391c02e3cd49346dcd19084ac89794206ed0c82"
+  "fromCode": 222,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/222-223.bin",
+  "sha256": "dca893694172628703ecbbe6a29dc59e0f0070a2c4b244132949a7764b0ddaf9",
+  "size": 664612,
+  "resultSha256": "ce37773e82d6f072b7756008f15d985d0bc3c66c405f151fc0381324ce58d199"
  },
  "apkSize": 15083012
 }
