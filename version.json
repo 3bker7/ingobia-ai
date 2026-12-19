@@ -1,9 +1,10 @@
 {
-  "versionCode": 290,
-  "versionName": "7.58",
+  "versionCode": 291,
+  "versionName": "7.59",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "8555a5bc3adff54566092195d2069a0013e9599584f6b809c88988f034f80b0f",
+  "sha256": "52c5a2997696ae94d09985b42775926796d91f349d6c7c99bfc6aea93cc45654",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.58.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.57.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.56.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.55.apk",
@@ -237,13 +238,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "«اللي حصل» بقت صفحة عربي بسيطة: آخر ١٢ حاجة حصلت، كل واحدة في سطر — من غير إنجليزي ولا مونوسبيس.",
+  "notes": "صفحة «يتعلم من كلامي» والتأكيدات بقوا ١٨sp على الأقل، و«حذف» و«امسح» بقوا زراير ٤٨dp.",
   "patch": {
-    "fromCode": 289,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/289-290.bin",
-    "sha256": "d2dc1ba431c25bb8cccb31ba70a7b8c105f78400d66be602148285a3f535732d",
-    "size": 679731,
-    "resultSha256": "8555a5bc3adff54566092195d2069a0013e9599584f6b809c88988f034f80b0f"
+    "fromCode": 290,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/290-291.bin",
+    "sha256": "9908dd74ba56172801c7e5105a3e93ca223e2e6de56ace1df1513d9391bbc607",
+    "size": 678404,
+    "resultSha256": "52c5a2997696ae94d09985b42775926796d91f349d6c7c99bfc6aea93cc45654"
   },
   "apkSize": 15099396
 }
