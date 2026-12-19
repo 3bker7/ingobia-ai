@@ -30,6 +30,8 @@ public final class CommandParser {
     // of opening it.
     private static final String[] OPEN_WORDS = {"افتح", "فتح", "شغل", "شغلي", "شغللي", "شغللى",
             "open", "launch", "start", "run"};
+    /** The show-me verbs: an open only with an app the shipped table knows behind them (decision 162). */
+    private static final String[] SHOW_WORDS = {"وريني", "وريهم", "وريه"};
     private static final String[] CONNECTORS = {"علي", "لي", "ل", "ب", "با", "مع", "ع", "في", "الي", "رقم", "لو", "بالرقم", "الرقم", "للرقم",
             "to", "the", "a", "an", "on", "for", "please"};
     // «الحالة» with the article is how he actually says it, and an exact match on «حاله» alone missed it: the
@@ -370,6 +372,19 @@ public final class CommandParser {
         if (openIdx >= 0) {
             parseOpen(c, n, ts, openIdx);
             return c;
+        }
+        // «وريني» is show-me, and it is an open only when the sentence names an app the phone ships:
+        // «وريني الجروبات في الالة الحاسبة» names an app and a place in it, and it asked «أفتح إيه؟» because the
+        // parser knew no such verb (decision 162, 19 December). «وريني أخبار النهاردة» names a subject, not an app,
+        // and stays what it was; putting «وريني» in OPEN_WORDS with no guard turned two rows into searches.
+        int showIdx = find(ts, 0, SHOW_WORDS);
+        if (showIdx >= 0 && showIdx + 1 < ts.size() && KnownApps.loaded()) {
+            if (Inside.of(c.raw, Sections.shipped()).app.length() > 0) {
+                c.type = Command.OPEN_APP;
+                c.target = n.rawSlice(c.raw, ts.get(showIdx + 1).s, ts.get(ts.size() - 1).e).trim();
+                c.text = "";
+                return c;
+            }
         }
         // a post in another app: «انشر بوست ع الفيسبوك» names the app it goes to, and that is not a WhatsApp status
         Command post = parsePost(c.raw, n, ts);

@@ -2700,3 +2700,21 @@ reaches the place-inside-app path, so it needs the whole path measured before an
 «وريني» as an open verb **only when what follows is an app the shipped table knows**, so «وريني أخبار النهاردة» stays
 a subject and «وريني الجروبات» stays what it is. Both are one change each, measured on the full path, and neither is
 started here.
+
+## Decision 163 (19 December): «وريني» is an open when an app is named, and only then
+
+**What changed:** `CommandParser` reads the show-me verbs («وريني»، «وريهم»، «وريه») as an open **only when
+`Inside.of` finds an app the shipped table carries** in the sentence. Two held-out rows move out of the asked column:
+«وريني الجروبات في الالة الحاسبة» and «وريني الالة الحاسبة» both opened, and the path reads **937 right / 147 asked /
+0 wrong / 47 the phone decides, detail 1118 of 1131** (was 936 / 148 / 0 / 47).
+
+**Why the guard, and not just the verb:** putting «وريني» in the parser's open verbs with no guard was measured
+first (decision 162): it turned «وريني الجروبات في تيك تيك» from OPEN into SEARCH and «وريني الجروبات» from NOTHING into
+SEARCH - two rows lost for one gained, and a search for an app name is a wrong action, not a question. With the
+guard, «وريني أخبار النهاردة» is still a subject, «وريني الجروبات» is still nothing, and «وريني» alone still shows the
+last sentence heard (item 6).
+
+**What is still open from decision 162:** `Sections.resolve` still does not fold the article, so `Inside.of` cannot
+see «الجروبات» as a place. The row opens now because the app it names is read; the place inside it is not, and the
+read-back path does not fire for it. That fix touches every sentence that reaches the place-inside-app path, so it
+gets its own change and its own before-and-after.

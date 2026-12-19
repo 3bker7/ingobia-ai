@@ -53,6 +53,18 @@ public class InsideTest {
                 "the path is said back in his words: " + say);
         t(Inside.readBack(p("افتح الستوري")).indexOf("أدور على") < 0, "a person he did not name is not said");
 
+        // «وريني» is show-me, and it is an open only with an app the shipped table knows behind it: the row
+        // «وريني الجروبات في الالة الحاسبة» asked «أفتح إيه؟» while «افتح …» opened (decision 162, 19 December).
+        // The subject stays a subject: «وريني أخبار النهاردة» is not an app called اخبار النهاردة.
+        t(ai.ingobia.voice.CommandParser.parse("وريني الجروبات في الالة الحاسبة").type
+                == ai.ingobia.voice.Command.OPEN_APP, "«وريني الجروبات في الالة الحاسبة» opens the app");
+        t(ai.ingobia.voice.CommandParser.parse("وريني الالة الحاسبة").type
+                == ai.ingobia.voice.Command.OPEN_APP, "«وريني الالة الحاسبة» opens the app");
+        t(ai.ingobia.voice.CommandParser.parse("وريني أخبار النهاردة").type
+                != ai.ingobia.voice.Command.OPEN_APP, "«وريني أخبار النهاردة» is not an app");
+        t(ai.ingobia.voice.CommandParser.parse("وريني").type != ai.ingobia.voice.Command.OPEN_APP,
+                "«وريني» alone is not an app");
+
         System.out.println(bad == 0 ? "INSIDE: PASS" : "INSIDE: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }
