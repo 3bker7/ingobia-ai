@@ -35,6 +35,12 @@ public final class ClockQTest {
         ok("«فاضل كام على بكرة» is how much is left", ClockQ.LEFT.equals(ClockQ.which("فاضل كام على بكرة")));
         ok("and it counts the minutes: " + ClockQ.answer(ClockQ.LEFT, LATE), ClockQ.answer(ClockQ.LEFT, LATE).contains("٧ دقيقة"));
         ok("«فاضل كام على الفطار» is not this question", ClockQ.which("فاضل كام على الفطار").length() == 0);
+        // Muse's fifth set, S07 (19 December): the time asked for in English
+        ok("«قولي الوقت بالإنجليزي» is the time", ClockQ.TIME.equals(ClockQ.which("قولي الوقت بالإنجليزي")));
+        ok("and the app says which language it speaks: " + ClockQ.answerFor("قولي الوقت بالإنجليزي", LATE),
+                ClockQ.answerFor("قولي الوقت بالإنجليزي", LATE).contains("بالعربي"));
+        ok("«قولي الوقت» on its own is the time too", ClockQ.TIME.equals(ClockQ.which("قولي الوقت")));
+        ok("and it is answered plainly", !ClockQ.answerFor("قولي الوقت", LATE).contains("بالعربي بس"));
         // and what is not a question about now
         ok("«نبهني الساعة ٧» is not a question", ClockQ.which("نبهني الساعة ٧").length() == 0);
         ok("«فكرني بكرة الصبح» is not a question", ClockQ.which("فكرني بكرة الصبح").length() == 0);

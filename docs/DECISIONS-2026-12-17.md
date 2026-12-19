@@ -1574,3 +1574,17 @@ neither acts on anything.
 non-question, and the three older ones unchanged. `ClockQTest` grew to 21, full path 997 right / 127 asked / 0 wrong.
 
 **Owner's words:** «الباقي «مش فاهم» ودي نقص تغطية: S04 الشهر، S05 «فاضل كام على بكرة»…».
+
+## 92. «قولي الوقت» and «بالإنجليزي» (19 December)
+
+**The lines:** Muse's fifth set, S07, «قولي الوقت بالإنجليزي». Two gaps in one sentence: a request with no question word
+(«قولي الوقت») was not read as a question at all, and a request for English had no answer.
+
+**The decision:** `ClockQ` reads the imperative too («قولي»، «هات»، «اعرف») as asking for the clock. And when the sentence
+asks for English, the app says which language it speaks and then answers anyway: «بقول الوقت بالعربي بس — الساعة ١١ و٥٣
+دقيقة بالليل». The set allows either answer; saying both is the honest one, and it is not silence.
+
+**Measured:** the English request, the plain «قولي الوقت», and the older three all answer on a fixed instant,
+`ClockQTest` grew to 25, full path 997 right / 127 asked / 0 wrong on 1,124 held-out rows.
+
+**Owner's words:** «S07 «قولي الوقت بالإنجليزي» — يقول الوقت، أو يقول إنه بيقول بالعربي بس».

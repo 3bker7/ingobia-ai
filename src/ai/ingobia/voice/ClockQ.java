@@ -35,7 +35,9 @@ public final class ClockQ {
     /** "TIME", "DATE", "DAY", or "" when the sentence asks none of the three. */
     public static String which(String said) {
         String t = " " + NameSlot.norm(Normalize.of(said)) + " ";
-        boolean asks = has(t, "كام") || has(t, "كم") || has(t, "ايه") || has(t, "إيه");
+        // «قولي الوقت» carries no question word and is still the question (Muse's fifth set, S07, 19 December)
+        boolean asks = has(t, "كام") || has(t, "كم") || has(t, "ايه") || has(t, "إيه")
+                || has(t, "قولي") || has(t, "قولى") || has(t, "هات") || has(t, "اعرف");
         boolean clock = has(t, "الساعه") || has(t, "الساعة") || has(t, "الوقت") || has(t, "ساعه");
         boolean day = has(t, "يوم");
         boolean date = has(t, "تاريخ") || has(t, "التاريخ");
@@ -53,6 +55,21 @@ public final class ClockQ {
         if (clock && !day && asks) return TIME;
         if (today && !clock && asks) return DATE;
         return "";
+    }
+
+    /**
+     * The answer for the whole sentence: the same clock answers, and when he asked for it in English the app says which
+     * language it speaks instead of staying silent (Muse's fifth set, S07, 19 December: «قولي الوقت بالإنجليزي»).
+     */
+    public static String answerFor(String said, long now) {
+        String kind = which(said);
+        if (kind.length() == 0) return "";
+        String line = answer(kind, now);
+        String t = " " + NameSlot.norm(Normalize.of(said)) + " ";
+        boolean english = has(t, "انجليزي") || has(t, "الانجليزي") || has(t, "انجليزى") || has(t, "english")
+                || has(t, "بالانجليزي") || has(t, "بالانجليزى") || has(t, "بالانكليزي");
+        if (english && TIME.equals(kind)) return "بقول الوقت بالعربي بس — " + line;
+        return line;
     }
 
     /** The answer, said in his words. `now` is the phone's clock in milliseconds. */

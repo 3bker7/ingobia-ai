@@ -929,7 +929,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // reads the words as a command or refuses the sentence (owner's fifth list, 18 December)
         String nowQ = ClockQ.which(said);
         if (nowQ.length() > 0) {
-            String line = ClockQ.answer(nowQ, System.currentTimeMillis());
+            String line = ClockQ.answerFor(said, System.currentTimeMillis());
             Trail.add(this, "سؤال عن الوقت: " + nowQ);
             SafeLog.add("CLOCK", nowQ);
             setNote(line);
