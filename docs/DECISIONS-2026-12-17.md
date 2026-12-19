@@ -1989,3 +1989,15 @@ the alarm's own question where the sentence names a time («الساعة ٧ ال
 
 **Coverage: 748 of 1124 rows**, slightly fewer than before and more honest for it. The number is unchanged: 933 read right /
 122 asked / 0 wrong / 69 the phone decides. Suite passes (`/tmp/s462.log`).
+
+## Decision 117 (19 December): the detail judged the sentence with the corrector and the model switched off
+
+**What was wrong:** `detail` asked the mirror what it would do with `act(s, false, false, ...)` - the corrector off and the model
+off - while the measurement runs the full path. So a sentence the full path reads as a search («ابحثلي في يوتيوب عن كهربائي»)
+came back `ASK` inside the detail, and 186 rows were reported as having no detail at all. The measure was the defect, not the app.
+
+**What changed:** the detail reads the sentence through the same path the measurement does. Coverage went from **748 to 934 of
+1124 rows**.
+
+**The number is unchanged** - 933 read right / 122 asked / 0 wrong / 69 the phone decides - because the label was always measured
+on the full path; only the detail was reading a different app. Suite passes (`/tmp/s463.log`).

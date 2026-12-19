@@ -360,7 +360,7 @@ public final class ShippedPath {
         Command c = CommandParser.parse(s);
         // when the mirror says the app asks, the detail is the question and nothing else: a partial parse («to=طارق» for
         // «ابعت رسالة لـطارق وافتح الانستجرام») would read as a promise the app does not make (found 19 December)
-        if ("ASK".equals(act(s, false, false, new String[1]))) {
+        if ("ASK".equals(act(s, true, true, new String[1]))) {
             if (Clock.namesOnlyHour(s)) return "ask=" + Clock.offer(s);
             // the alarm's own question is more specific than the general one («الساعة ٧ الصبح ولا بالليل؟» before
             // «المنبه الساعة كام؟»), so it is asked first
@@ -370,7 +370,7 @@ public final class ShippedPath {
             if (Needs.specific(need0)) return "ask=" + need0;
             return "";
         }
-        if ("SEARCH".equals(act(s, false, false, new String[1])) && c.type == Command.OPEN_APP) {
+        if ("SEARCH".equals(act(s, true, true, new String[1])) && c.type == Command.OPEN_APP) {
             // the corpus holds «دور على سباك في جوجل» as an open and the mirror keeps that label, but the detail says what
             // would be looked up rather than pretending the whole sentence is an app's name
             int an = s.lastIndexOf(" على ");
@@ -383,7 +383,7 @@ public final class ShippedPath {
             return c.target != null && c.target.trim().split("\\s+").length <= 3 ? "app=" + c.target : "";
         }
         // the label can name an act the parser did not: «وريني الماسنجر» opens the app, and the note rows keep their words
-        String label = act(s, false, false, new String[1]);
+        String label = act(s, true, true, new String[1]);
         if ("OPEN".equals(label)) {
             String app = appIn(s);
             if (app.length() > 0) return "app=" + app;
@@ -419,7 +419,7 @@ public final class ShippedPath {
         // a question about the clock is answered, and the answer is the detail: «الساعة كام» is not an alarm at sixteen
         if (ClockQ.which(s).length() > 0) return "answer=" + ClockQ.answerFor(s, NOW);
         // where the mirror says the app asks, the detail is the question itself - nothing else is claimed
-        boolean asking = "ASK".equals(act(s, false, false, new String[1]));
+        boolean asking = "ASK".equals(act(s, true, true, new String[1]));
         Clock.Alarm al = Clock.alarm(s, NOW);
         if (asking) {
             if (Clock.namesOnlyHour(s)) return "ask=" + Clock.offer(s);
