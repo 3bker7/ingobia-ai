@@ -1,9 +1,10 @@
 {
- "versionCode": 270,
- "versionName": "7.38",
+ "versionCode": 271,
+ "versionName": "7.39",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "b3cfd91f260e559f4dc2e9a23ceaac69e4f1fdcfe64ac6b2dc0c0dd9b265ec89",
+ "sha256": "eb96c6e3fc8bfcf9e1264ce7970533b76e0c669114beeb921cbdc333d46eafc0",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.38.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.37.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.36.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.35.apk",
@@ -219,11 +220,11 @@
  ],
  "notes": "لو الرسالة اتكتبت وما اتبعتتش، التطبيق بقى يقولك كده بدل ما يقولك مش متأكد.",
  "patch": {
-  "fromCode": 269,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/269-270.bin",
-  "sha256": "27812ee7ba50a15602caf0f903b161461c1f1fb3334c6d92d7c88ef4b61fb52e",
-  "size": 677598,
-  "resultSha256": "b3cfd91f260e559f4dc2e9a23ceaac69e4f1fdcfe64ac6b2dc0c0dd9b265ec89"
+  "fromCode": 270,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/270-271.bin",
+  "sha256": "a07f9760c22fc9cb39ce091e3f122aaf7a08999fb3c9f8dac98fab72a660f804",
+  "size": 679327,
+  "resultSha256": "eb96c6e3fc8bfcf9e1264ce7970533b76e0c669114beeb921cbdc333d46eafc0"
  },
  "apkSize": 15095300
 }
