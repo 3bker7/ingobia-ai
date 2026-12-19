@@ -1,9 +1,10 @@
 {
- "versionCode": 267,
- "versionName": "7.35",
+ "versionCode": 268,
+ "versionName": "7.36",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "c2a6eb3c4e87187b94bbee12328b7ae4077e7a23ed666e094abf8a0e6c803fe0",
+ "sha256": "d4df8387f4cb8976a45c4ad63c4ad66ddd50734f127429bbd7efb45bb03cd02a",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.35.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.34.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.33.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.32.apk",
@@ -214,13 +215,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "شكاوى التليفون التانية («الصور مش بتتحمل»، «الكيبورد بيقفل»، «اللمس بيعلق») بقت تترد بصراحة بدل السكوت.",
+ "notes": "«عايز أكلم طارق» بقى مكالمة، والكلمة اللي في الآخر زي «حالا» مش بتبقى جزء من الاسم.",
  "patch": {
-  "fromCode": 266,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/266-267.bin",
-  "sha256": "517cab170dde41272439b3eee7a5408448f406641325d24396dba5c7453c25ec",
-  "size": 677809,
-  "resultSha256": "c2a6eb3c4e87187b94bbee12328b7ae4077e7a23ed666e094abf8a0e6c803fe0"
+  "fromCode": 267,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/267-268.bin",
+  "sha256": "d6126c3e089d24979d0e9798c86b50e3f38a38694105274f6322a887b954e04b",
+  "size": 677927,
+  "resultSha256": "d4df8387f4cb8976a45c4ad63c4ad66ddd50734f127429bbd7efb45bb03cd02a"
  },
  "apkSize": 15095300
 }
