@@ -114,4 +114,4 @@
 {"id": "build-261", "outcome": "note", "reason": "build", "version": "7.29", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-262", "outcome": "note", "reason": "build", "version": "7.30", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-263", "outcome": "note", "reason": "build", "version": "7.31", "note": "gates: kb selftest, kb audit, test suite"}
-{"id": "build-264", "outcome": "fix", "reason": "build", "version": "7.32", "note": "the mirror prints the app's own calendar question instead of its own «موعد إيه وامتى؟»; the question itself is left as 16 December decided (offer the hour it would use) and the conflict with the 19 December alarm rule is reported to the owner"}
+{"id": "build-264", "outcome": "note", "reason": "build", "version": "7.32", "note": "gates: kb selftest, kb audit, test suite"}

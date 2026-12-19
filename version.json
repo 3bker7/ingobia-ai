@@ -1,9 +1,10 @@
 {
- "versionCode": 263,
- "versionName": "7.31",
+ "versionCode": 264,
+ "versionName": "7.32",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "0ea47ef222dc8e0d6f7b38add9c3edc05a99cd1a1d06408f650cdda635c18b83",
+ "sha256": "aa080a63c1552f864fc6d8e1f26c82850c15648db087c8204cb57ee2a0571be2",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.31.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.30.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.29.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.28.apk",
@@ -210,13 +211,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "المنبه بالغلطة الحرف («تصحيي»، «أصحى»، «النبه») بقى يسأل «الساعة كام يوم الأحد؟» بدل السؤال العام.",
+ "notes": "القياس بقى يقول نفس كلام التطبيق عن طلب الموعد، بدل ما يقول حاجة تانية.",
  "patch": {
-  "fromCode": 262,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/262-263.bin",
-  "sha256": "facd4aa0cc6578e65d365561423de606e776a8e629f6c49c50c1287f249f1e81",
-  "size": 678712,
-  "resultSha256": "0ea47ef222dc8e0d6f7b38add9c3edc05a99cd1a1d06408f650cdda635c18b83"
+  "fromCode": 263,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/263-264.bin",
+  "sha256": "827b60593b6a061f0f96d43a0fe3db6ce7760ac74000626c221e509fc58dd0ab",
+  "size": 27342,
+  "resultSha256": "aa080a63c1552f864fc6d8e1f26c82850c15648db087c8204cb57ee2a0571be2"
  },
  "apkSize": 15095300
 }
