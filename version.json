@@ -1,9 +1,10 @@
 {
-  "versionCode": 285,
-  "versionName": "7.53",
+  "versionCode": 286,
+  "versionName": "7.54",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "49f8d9faf2e53a9a1b488f49e3314dc88ecd75aa919df2f6e691233f62c73820",
+  "sha256": "c13ebae61657a05b5f14bc6fec2231c40834d8fd3676b0672a977760388fe650",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.53.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.52.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.51.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.50.apk",
@@ -232,13 +233,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "زرار المايك بقى ليه اسم بيقوله لـTalkBack، وبيقوله صح وهو بيسمع.",
+  "notes": "بقى فيه تحكم في حجم الخط جوه «ادخل» — تلات مقاسات ودوسة واحدة تنقّل بينهم.",
   "patch": {
-    "fromCode": 284,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/284-285.bin",
-    "sha256": "8f703f4b8cf19dd0543830a8e0e132811c2cdda11dba4613cda7939e0aa77d22",
-    "size": 680839,
-    "resultSha256": "49f8d9faf2e53a9a1b488f49e3314dc88ecd75aa919df2f6e691233f62c73820"
+    "fromCode": 285,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/285-286.bin",
+    "sha256": "8350fba137e7d3a1020f96f236348e7b9e55ad69901784e8972f2fe2a69bc2ac",
+    "size": 680540,
+    "resultSha256": "c13ebae61657a05b5f14bc6fec2231c40834d8fd3676b0672a977760388fe650"
   },
   "apkSize": 15099396
 }
