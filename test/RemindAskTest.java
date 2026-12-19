@@ -1,0 +1,43 @@
+import ai.ingobia.voice.Clock;
+
+/**
+ * A reminder at an hour with no part of the day is two different hours, exactly as an alarm is.
+ *
+ * <p>Blind set six, T04 (19 December): «فكرني ٧» set a reminder with nothing to remind him of and rang at an hour the
+ * app had picked for him. The alarm family had learned to ask that question; the reminder family had not, though it
+ * reads the same hour from the same words.
+ */
+public final class RemindAskTest {
+
+    static final long NOW = 1797685200000L;   // Saturday 19 December 2026, 15:00 Cairo
+    static int pass = 0, fail = 0;
+
+    static void ok(boolean cond, String what) {
+        if (cond) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what);
+    }
+
+    public static void main(String[] a) {
+        Clock.Timer t = Clock.reminder("فكرني ٧", NOW);
+        ok(t.ms == 0, "«فكرني ٧» sets nothing: an hour with no part of the day is two hours");
+        ok(t.say.contains("الصبح ولا بالليل"), "«فكرني ٧» asks which half of the day, and says so: " + t.say);
+
+        Clock.Timer night = Clock.reminder("فكرني ٧ بالليل", NOW);
+        ok(night.ms > 0, "«فكرني ٧ بالليل» is set, not asked about");
+        ok(night.firesAt > NOW && night.firesAt - NOW <= 5L * 3600 * 1000, "«فكرني ٧ بالليل» is seven tonight");
+
+        Clock.Timer later = Clock.reminder("فكرني بعد ساعتين أروح للدكتور", NOW);
+        ok(later.ms == 2L * 3600 * 1000, "«فكرني بعد ساعتين» is two hours, not a question: " + later.ms);
+        ok(later.what.contains("دكتور"), "«فكرني بعد ساعتين أروح للدكتور» keeps what he said: " + later.what);
+
+        Clock.Timer tomorrow = Clock.reminder("فكرني بكرة ٧", NOW);
+        ok(tomorrow.ms > 0, "«فكرني بكرة ٧» names its day, so the hour is settled and it is set");
+
+        Clock.Alarm al = Clock.alarm("نبهني ٧", NOW);
+        ok(al.at == 0, "the alarm family still asks the same question: «نبهني ٧»");
+
+        System.out.println(pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}

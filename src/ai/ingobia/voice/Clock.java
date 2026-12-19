@@ -69,6 +69,15 @@ public final class Clock {
     public static Timer reminder(String said, long now) {
         long ms = duration(said);
         if (ms <= 0) {
+            // an hour with no part of the day is two different hours for a reminder exactly as it is for an alarm:
+            // «فكرني ٧» rang at seven in the morning or at seven at night with nothing said, and the app had already
+            // learned to ask that question about an alarm (blind set six, T04, 19 December)
+            String rn = NameSlot.norm(said);
+            if (When.clockHour(rn) >= 0 && !hasDayPart(rn) && !rn.contains(" بعد ") && !rn.contains(" بكره")
+                    && !rn.contains(" بكرة") && !rn.contains(" النهارده") && !rn.contains(" النهاردة")
+                    && !rn.contains(" الفجر") && !rn.contains(" قبل النوم") && !rn.contains(" قبل ما انام")) {
+                return new Timer(0, 0, "", "الساعة " + When.clockHour(rn) + " الصبح ولا بالليل؟");
+            }
             // a reminder at a clock time or at an event, not only after a stretch of time: «نبهني ٧ الصبح»
             // and «فكرني لما أرجع البيت» were answered with a question because only a duration was read
             // (measured on the held-out slice, 15 December)

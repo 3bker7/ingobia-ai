@@ -1733,3 +1733,18 @@ an open, and the app after «في» is the one the table checks, so 97 of them c
 reminder - so each one is either represented honestly by the mirror or moved to `DEVICE_TESTS`.
 
 **Owner's words:** «رقم من ميرور مش بيمثل التليفون أسوأ من مفيش رقم».
+
+## Decision 102 (19 December): a reminder asks the half of the day, like an alarm
+
+**What happened:** blind set six, T04. «فكرني ٧» set a reminder with nothing to remind him of, at an hour the app had
+picked for him. T05 «فكرني ٧ بالليل» set it at seven at night, correctly. The two sentences differ by one word and the
+app treated them the same.
+
+**What changed:** `Clock.reminder` now asks «الساعة ٧ الصبح ولا بالليل؟» when the sentence names an hour and no part of the
+day, no day, and no stretch of time after «بعد». The rule is the alarm's rule, word for word, because it is the same hour
+read from the same words. A day named («بكرة») still settles it, as it does for the alarm.
+
+**What it cost:** nothing on the full path; the reminder family was not asking at all, so no row that worked stopped
+working. `RemindAskTest` holds the five shapes: the ask, the night, the two hours, the named day, and the alarm unchanged.
+
+**Owner's words (through Muse):** «فكرني ٧ بينفّذ تذكير فاضي في ساعة مش متحددة — أخطرهم».
