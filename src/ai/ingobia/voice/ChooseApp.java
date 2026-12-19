@@ -22,7 +22,6 @@ import android.widget.TextView;
 public class ChooseApp extends Activity {
 
     public static final String EXTRA_QUERY = "query";
-    private static final long AUTO_CLOSE_MS = 30000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private LinearLayout list;
@@ -116,11 +115,11 @@ public class ChooseApp extends Activity {
                     }
                 });
             }
-            handler.postDelayed(new Runnable() { public void run() { finish(); } }, AUTO_CLOSE_MS);
+            // no timer: «ده هو؟» waits for his answer (19 December)
             return;
         }
         Speak.say(this, "اختار برنامج الأغاني");
-        handler.postDelayed(new Runnable() { public void run() { finish(); } }, AUTO_CLOSE_MS);
+        // no timer: the list of apps waits for him to pick one (19 December)
         final String query = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_QUERY);
         new Thread(new Runnable() {
             public void run() {

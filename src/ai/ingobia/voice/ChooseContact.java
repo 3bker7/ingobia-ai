@@ -29,7 +29,6 @@ public class ChooseContact extends Activity {
     public static final String MODE_CALL = "call";
     public static final String MODE_MESSAGE = "message";
 
-    private static final long AUTO_CLOSE_MS = 25000L;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override protected void onCreate(Bundle b) {
@@ -50,7 +49,7 @@ public class ChooseContact extends Activity {
         if (names.length == 1) Speak.say(this, "أكد الاسم");
         else if (sameName(names)) Speak.say(this, names[0] + " عنده أكتر من رقم");
         else Speak.say(this, "أكتر من واحد بنفس الاسم");
-        handler.postDelayed(new Runnable() { public void run() { finish(); } }, AUTO_CLOSE_MS);
+        // no timer: which number, or which person, is his answer to give (19 December)
     }
 
     @Override protected void onDestroy() {

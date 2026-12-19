@@ -28,7 +28,6 @@ public class ConfirmRoute extends Activity {
 
     public static final String EXTRA_PKG = "pkg";
     public static final String EXTRA_TOKEN = "token";
-    private static final long AUTO_CLOSE_MS = 45000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean ran;
@@ -47,9 +46,7 @@ public class ConfirmRoute extends Activity {
         setContentView(build(plan));
         Notice.waiting();
         Speak.say(this, plan.describe());
-        handler.postDelayed(new Runnable() {
-            public void run() { if (!ran) finish(); }
-        }, AUTO_CLOSE_MS);
+        // no timer: the route question waits for his answer (19 December)
     }
 
     private View build(final RoutePlan plan) {

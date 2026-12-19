@@ -2224,3 +2224,21 @@ itself, and a way that cannot be found is the defect being fixed. `HomePlan.part
 design, and `ShapePickTest` holds the new button.
 
 **What it cost:** nothing: 39 checks in `ShapePickTest`, suite PASS in both halves. Published as 7.41 (273).
+
+## Decision 135 (19 December): a question the app asks him waits for his answer
+
+**Ahmed's screen review, item 3:** the confirm screens closed themselves. Five screens did it on a timer:
+`ConfirmCall` (15s), `ConfirmStatus` (20s), `ChooseContact` (25s), `ChooseApp` (30s, twice), `ConfirmRoute` (45s).
+
+**Why it is a defect and not a kindness:** a confirm that closes on a clock takes his choice away and says nothing
+about what happened. He is left not knowing whether the call went or the message was sent, and "I did not answer"
+looks exactly like "it did not happen". The app's own rule is that silence is the worst answer.
+
+**The fix:** the timer is gone from those five screens. The question stays until he presses «اتصل» / «ابعت» /
+«إلغاء» or picks a row, and back still works. Nothing is left waiting on the screen's return value, so nothing
+hangs.
+
+**The one that keeps a timer:** `ConfirmPlan` waits on a plan that expires by itself, and it already cancels the
+pending plan and says «مفيش حاجة اتعملت» before it closes. That is not silence, so it stays as it is.
+
+**What it cost:** nothing: `ConfirmWaitTest` 15 checks, suite PASS in both halves. Published as 7.42 (274).

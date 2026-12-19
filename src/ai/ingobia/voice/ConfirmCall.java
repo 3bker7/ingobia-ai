@@ -23,7 +23,6 @@ public class ConfirmCall extends Activity {
 
     public static final String EXTRA_TOKEN = "token";
     private static final int REQ_CALL = 91;
-    private static final long AUTO_CLOSE_MS = 15000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private String number = "";
@@ -58,11 +57,9 @@ public class ConfirmCall extends Activity {
         setContentView(build(name, number));
         Notice.waiting();
         Speak.say(this, "هتتكلم مع " + name + "؟");
-        handler.postDelayed(new Runnable() {
-            public void run() {
-                if (!dialled && !asking) finish();
-            }
-        }, AUTO_CLOSE_MS);
+        // no timer: the question stays until he answers it (19 December). A confirm that closes by itself takes his
+        // choice away and says nothing about what happened, and «مفيش حاجة اتعملت» is only honest while he can see
+        // the two buttons. He leaves by «اتصل» or «إلغاء», and back still works.
     }
 
     @Override protected void onDestroy() {

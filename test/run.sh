@@ -479,6 +479,7 @@ run AiSettingsPlanTest 60
 run ListeningPlanTest 60
 run EnterPlanTest 60
 run ShapePickTest 60
+run ConfirmWaitTest 60
 run WakeNameTest 60
 run DeltaTest 60
 run PatchPickTest 60

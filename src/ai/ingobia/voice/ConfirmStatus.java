@@ -21,7 +21,6 @@ import android.widget.TextView;
 public class ConfirmStatus extends Activity {
 
     public static final String EXTRA_TOKEN = "token";
-    private static final long AUTO_CLOSE_MS = 20000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     public static final String EXTRA_RAW = "raw";
@@ -52,9 +51,7 @@ public class ConfirmStatus extends Activity {
         setContentView(build(text));
         Notice.waiting();
         Speak.say(this, "هتنشر الحالة دي؟");
-        handler.postDelayed(new Runnable() {
-            public void run() { if (!posted) finish(); }
-        }, AUTO_CLOSE_MS);
+        // no timer: «هتنشر الحالة دي؟» waits for his answer (19 December)
     }
 
     @Override protected void onDestroy() {
