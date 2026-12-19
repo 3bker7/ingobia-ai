@@ -1,9 +1,10 @@
 {
- "versionCode": 223,
- "versionName": "6.91",
+ "versionCode": 224,
+ "versionName": "6.92",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "ce37773e82d6f072b7756008f15d985d0bc3c66c405f151fc0381324ce58d199",
+ "sha256": "a1f46b9b3245b253529af74ede45afab1048b1022c74dd62185e28c9da46f075",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.91.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.90.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.89.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.88.apk",
@@ -170,13 +171,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«امسح سجل المكالمات» بقى يرفض ويقول مش من شغله، بدل ما يكتبه ملاحظة في الدفتر.",
+ "notes": "«يوم الحد» بقى يوم الأحد فعلاً — الأيام بأسمائها القصيرة اللي بتقولها اتبقت تتقرا.",
  "patch": {
-  "fromCode": 222,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/222-223.bin",
-  "sha256": "dca893694172628703ecbbe6a29dc59e0f0070a2c4b244132949a7764b0ddaf9",
-  "size": 664612,
-  "resultSha256": "ce37773e82d6f072b7756008f15d985d0bc3c66c405f151fc0381324ce58d199"
+  "fromCode": 223,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/223-224.bin",
+  "sha256": "1eaa3e2c07eeaba2c1a469477af6c1f060940f0d78eb633325c3159b857b0a86",
+  "size": 666621,
+  "resultSha256": "a1f46b9b3245b253529af74ede45afab1048b1022c74dd62185e28c9da46f075"
  },
  "apkSize": 15083012
 }
