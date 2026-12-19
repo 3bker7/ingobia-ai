@@ -1,9 +1,10 @@
 {
- "versionCode": 228,
- "versionName": "6.96",
+ "versionCode": 229,
+ "versionName": "6.97",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "97d31e37c90306ba18efd4baceaf236de2dc395c5dae875ddb48d28fd26199a1",
+ "sha256": "9971e0d3026dcda247153329c6f9de82a46ec4458b083187e90c4e3fd9d22890",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.96.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.95.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.94.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.93.apk",
@@ -175,13 +176,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«قولي الوقت» بقى يتقرا سؤال، ولو طلبت بالإنجليزي يقول بيقول بالعربي ويجاوب برضه.",
+ "notes": "«مين آخر حد كلمته» و«فيه مكالمات من محمود» بقوا بيتجاوبوا من سجل المكالمات.",
  "patch": {
-  "fromCode": 227,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/227-228.bin",
-  "sha256": "7c033546f9f61a0715e5521a0022e0bb09f2132fd750c5c1f5e4e47abdd0cda1",
-  "size": 666322,
-  "resultSha256": "97d31e37c90306ba18efd4baceaf236de2dc395c5dae875ddb48d28fd26199a1"
+  "fromCode": 228,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/228-229.bin",
+  "sha256": "e55fd4ee62055e6aa1406761ac97116dd109f53e38791026c6b00bfef2c5de39",
+  "size": 666186,
+  "resultSha256": "9971e0d3026dcda247153329c6f9de82a46ec4458b083187e90c4e3fd9d22890"
  },
  "apkSize": 15083012
 }
