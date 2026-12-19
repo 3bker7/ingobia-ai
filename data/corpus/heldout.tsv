@@ -1,3 +1,4 @@
+# NOTE 19 December, owner's correction: a state word on its own is a statement about the volume, not a command - the level is said and then the offer «أعلّيه؟». 5 rows that held it as VOLUME were corrected to STATE; this is a correction of an expectation built on the wrong rule, not an improvement in the app.
 # NOTE 17 December, owner decision: a request with a time to come («بكرة الصبح»، «بعد ما أرجع») is not a
 # request to do it now. The app says it cannot act at a time to come and offers to do it now, so these rows
 # are labelled CANNOT, not OPEN/CALL/SEND. This is a naming change with a reason, not a number fix.
@@ -469,7 +470,7 @@ mangled_double	TIMER	عايز مؤقت ١١ دقيققة	damage: one double on a
 mangled_double	TIMER	عايز مؤقت ٤ دققيقة	damage: one double on a content word, held-out slots
 mangled_double	TIMER	عد تنازللي ٤ دقايق	damage: one double on a content word, held-out slots
 mangled_double	TORCH	طفي الفللاش	damage: one double on a content word, held-out slots
-mangled_double	VOLUME	الصصوت واطي	damage: one double on a content word, held-out slots
+mangled_double	STATE	الصصوت واطي	damage: one double on a content word, held-out slots
 mangled_drop	ALARM	أنا عايز تصحيي الأحد الجاي عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
 mangled_drop	ALARM	أنا عايز تصحيي الأحد الجاي لو ينفع	damage: one drop on a content word, held-out slots
 mangled_drop	ALARM	أنا عايز تصحيي ٦ المغرب لو ينفع	damage: one drop on a content word, held-out slots
@@ -739,7 +740,7 @@ mangled_swap	TIMER	عايز مؤقت ١١ دقيةق	damage: one swap on a conte
 mangled_swap	TIMER	عايز مؤقت ٤ دقيةق	damage: one swap on a content word, held-out slots
 mangled_swap	TIMER	عد تنزالي ٤ دقايق	damage: one swap on a content word, held-out slots
 mangled_swap	TORCH	طفي اللفاش	damage: one swap on a content word, held-out slots
-mangled_swap	VOLUME	الوصت واطي	damage: one swap on a content word, held-out slots
+mangled_swap	STATE	الوصت واطي	damage: one swap on a content word, held-out slots
 noun	OPEN	الاكس	noun: held, the app name alone in its other spelling
 noun	OPEN	الايميل	noun: held, the app's other name
 noun	OPEN	البريد	noun: held, the app's other name
@@ -791,8 +792,8 @@ noun	OPEN	يوتوب	noun: held, the app's other name
 noun	OPEN	يوتيوب جوجل	noun: held, the app's other name
 noun	TORCH	الفلاش مفتوح	noun: held; NOTE 17 December: the label stays TORCH and the app answers it as a question - the model itself reads «الفلاش» as a switch (IntentModel EVERYDAY seed), so the two disagree and the seed is the next row. Relabelling the row would have hidden a model defect behind a name.
 noun	TORCH	الكشاف شغال؟	noun: held; NOTE 17 December: the label stays TORCH and the app answers it as a question - the model itself reads «الفلاش» as a switch (IntentModel EVERYDAY seed), so the two disagree and the seed is the next row. Relabelling the row would have hidden a model defect behind a name.
-noun	VOLUME	الصوت عالي	noun: held
-noun	VOLUME	الصوت واطي	noun: held
+noun	STATE	الصوت عالي	noun: held
+noun	STATE	الصوت واطي	noun: held
 offdomain	OTHER	ازاي أغير الخلفية	offdomain: held
 offdomain	OTHER	ازاي أفضى مساحة	offdomain: held
 offdomain	OTHER	ازاي أنقل الواتس من موبايل لموبايل	offdomain: held
@@ -1170,7 +1171,7 @@ short	TIMER	عد تنازلي ٨ دقايق	short: held family
 short	TORCH	افتح الفلاش	short: held family
 short	TORCH	النور شغال؟	short: held family
 short	VOLUME	ارفع الصوت	short: held family
-short	VOLUME	الصوت واطي	short: held family
+short	STATE	الصوت واطي	short: held family
 short	VOLUME	خلي الصوت واطي	short: held family
 short	VOLUME	نزل الصوت	short: held family
 cannot	CANNOT	لو النت فصل تاني نبهني	rule 17 December (owner): a condition that asks the app to watch the world is refused out loud in one line - «مش بعرف أراقب حاجة تحصل لوحدها» - and every other condition is read as before

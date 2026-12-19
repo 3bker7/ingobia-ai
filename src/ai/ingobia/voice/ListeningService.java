@@ -1119,6 +1119,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // 1. a question about the phone is answered, never acted on
         if (StateAsk.volume(said)) {
             String line = StateAsk.volumeLine(volumeLevel(), volumeMax());
+            // «الصوت واطي» is a statement: the level first, then the offer to move it (owner's correction, 19 December)
+            String offer = Volume.offer(said);
+            if (offer.length() > 0) line = line + " — " + offer;
             Trail.add(this, "سؤال عن الصوت: " + said);
             SafeLog.add("STATE", "VOLUME");
             setNote(line);

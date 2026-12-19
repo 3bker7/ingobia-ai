@@ -39,8 +39,9 @@ public class VolumeTest {
         id("نزل الصوت", Utilities.VOLUME_DOWN);
 
         // ---- a state word on its own is a complaint: the opposite of the state is what he wants
-        id("الصوت واطي", Utilities.VOLUME_UP);
-        id("الصوت عالي", Utilities.VOLUME_DOWN);
+        // owner's correction, 19 December: a state word on its own is a statement, answered with the level and the offer
+        id("الصوت واطي", "");
+        id("الصوت عالي", "");
 
         // ---- a wish or a «خلي» makes the state word the target
         id("عايز الصوت عالي", Utilities.VOLUME_UP);
@@ -53,7 +54,7 @@ public class VolumeTest {
         id("صوت المكالمة كام", "");
         t(StateAsk.volume("الصوت كام"), "and the state rule still answers «الصوت كام»");
         t(StateAsk.volume("صوت المكالمة كام"), "and «صوت المكالمة كام»");
-        t(!StateAsk.volume("الصوت واطي"), "while «الصوت واطي» is no longer a question: it is a request");
+        t(StateAsk.volume("الصوت واطي"), "and «الصوت واطي» is a statement, answered with the level");
         t(!StateAsk.volume("عايز الصوت عالي"), "and neither is «عايز الصوت عالي»");
 
         // ---- something that is not about the volume at all is not caught by it
@@ -62,7 +63,8 @@ public class VolumeTest {
 
         // ---- the sentences, through the shipped path: the same seven rows the corpus stands on
         String[] out = new String[1];
-        String[] rows = {"الصوت واطي", "الصوت عالي", "ارفع الصوت", "نزل الصوت", "خلي الصوت واطي",
+        // the statements («الصوت واطي»، «الصوت عالي») are answered, not acted: they are checked just below
+        String[] rows = {"ارفع الصوت", "نزل الصوت", "خلي الصوت واطي",
                 "خلاص خلي الصوت واطي", "عايز الصوت عالي", "علي الصوت", "وطي الصوت"};
         int acted = 0;
         StringBuilder missed = new StringBuilder();
@@ -73,6 +75,10 @@ public class VolumeTest {
         }
         t(acted == rows.length, "every volume sentence acts on the shipped path: " + acted + " of " + rows.length
                 + (missed.length() == 0 ? "" : " - not acting:" + missed));
+        for (String st : new String[]{"الصوت واطي", "الصوت عالي"}) {
+            String got = ShippedPath.act(st, true, true, out);
+            t("STATE".equals(got), "«" + st + "» is answered with the level, not acted on: " + got);
+        }
         String asked = ShippedPath.act("الصوت كام", true, true, out);
         t(!"VOLUME".equals(asked), "and «الصوت كام» is still answered, not acted on: " + asked);
 

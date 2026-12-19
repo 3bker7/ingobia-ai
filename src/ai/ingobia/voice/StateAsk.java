@@ -27,6 +27,8 @@ public final class StateAsk {
         if (!has(w, VOLUME)) return false;
         // a request to change it is not a question about it: «الصوت واطي» raises and «عايز الصوت عالي» raises
         // (owner order, 17 December: act at once, one step, and say the truth when it is already at the end).
+        // a state word on its own is a statement about the level: answered with the level, then the offer to move it
+        if (Volume.stateOnly(said)) return true;
         // The direction is Volume's decision, so the two rules cannot disagree about the same sentence.
         if (Volume.is(said)) return false;
         // «عايز الصوت عالي» is a request to raise it, not a question: every way he asks for the change is here

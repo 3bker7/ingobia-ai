@@ -45,9 +45,31 @@ public final class Volume {
         if (downVerb && !upVerb) return Utilities.VOLUME_DOWN;
         boolean upState = has(w, UP_STATE);
         boolean downState = has(w, DOWN_STATE);
+        // a state word on its own is what he sees, not what he wants done: «الصوت واطي» is answered with the level and
+        // then the offer to change it (owner's correction, 19 December: «أنا اللي خلطت بينهم في ١٧ ديسمبر»)
+        if (!upVerb && !downVerb && !target && (upState || downState)) return "";
         if (upState && downState) return "";
         if (upState) return target ? Utilities.VOLUME_UP : Utilities.VOLUME_DOWN;
         if (downState) return target ? Utilities.VOLUME_DOWN : Utilities.VOLUME_UP;
+        return "";
+    }
+
+    /** True when he said the volume is low or high and asked for nothing: the sentence is a statement to be answered. */
+    public static boolean stateOnly(String said) {
+        String[] w = words(said);
+        if (w.length == 0) return false;
+        if (!has(w, THING)) return false;
+        if (has(w, ASK)) return false;
+        if (has(w, TARGET)) return false;
+        if (has(w, UP_VERB) || has(w, DOWN_VERB)) return false;
+        return has(w, UP_STATE) || has(w, DOWN_STATE);
+    }
+
+    /** Which way he would want it moved after saying it is low or high: the offer the answer ends with. */
+    public static String offer(String said) {
+        String[] w = words(said);
+        if (has(w, DOWN_STATE) && !has(w, UP_STATE)) return "أعلّيه؟";
+        if (has(w, UP_STATE) && !has(w, DOWN_STATE)) return "أوطّيه؟";
         return "";
     }
 

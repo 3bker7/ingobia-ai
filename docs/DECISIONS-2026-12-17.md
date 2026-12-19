@@ -1836,3 +1836,22 @@ app raises the volume; blind set six says it reports the level. Applying the new
 right column (933 -> 928), and I could not name those 5 rows from the corpus (no held-out sentence carries «صوت»), which
 means my measurement of that rule is not trustworthy yet. It is written here rather than shipped on a number I cannot
 explain.
+
+## Decision 108 (19 December): a state word alone is a statement, and the wish is what makes it a request
+
+**The owner's correction:** «قاعدة ١٧ ديسمبر كانت غلط، والجديدة صح... واحد بيقولك الصوت واطي مش بيقولك وطّيه». A statement about
+the level is answered with the level and then the offer «أعلّيه؟»; a command («وطي الصوت»، «علي الصوت») acts at once; neither
+happens without the level being said.
+
+**What changed:** `Volume.stateOnly` names the statement, `Volume.id` no longer moves the volume for it, `Volume.offer` is the
+question the answer ends with, and the app says `volumeLine + " — " + offer` in the same breath. `StateAsk.volume` answers the
+statement from the phone.
+
+**One mirror defect found while tracing it:** «عايز الصوت عالي» came back `STATE` from the mirror while the app raised the
+volume. The cause was the wish strip at the top of `actOnce`: it removes «عايز», and what is left reads as a statement. The
+volume is now read before the wish comes off. This is why the mirror and the app disagreed on that sentence.
+
+**The five corpus rows:** «الصصوت واطي»، «الوصت واطي»، «الصوت عالي»، and «الصوت واطي» twice held `VOLUME`, which was the old
+rule's shape. Their expectation is corrected to `STATE`, with a NOTE at the top of `heldout.tsv` saying it is a correction of
+an expectation, not an improvement. The number is unchanged by the correction: **933 read right / 122 asked / 0 wrong / 69 the
+phone decides**, at the fixed clock, and the suite passes (`/tmp/s448.log`).

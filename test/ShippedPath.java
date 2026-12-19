@@ -368,6 +368,10 @@ public final class ShippedPath {
     }
 
     static String actOnce(String said, boolean correctorOn, boolean modelLive, String[] out) {
+        // «عايز الصوت عالي» is a request to raise it, and the wish is what makes it one: the wish is stripped further
+        // down, so the volume is read before that happens (found 19 December, tracing why the mirror said STATE for a
+        // sentence the app acts on)
+        if (Volume.id(said).length() > 0) { out[0] = said; return "VOLUME"; }
         // the wish is not part of the request: «أنا عايز تصحيني بكرة» is «صحيني بكرة» from here on
         // a «و» stuck to the front of the first word is not a second request: the shape door used to refuse the
         // whole sentence as two requests, so «وافتح واتساب» went silent (measured 16 December: 7 of 10)
@@ -390,6 +394,9 @@ public final class ShippedPath {
         // the time, the date and the day: answered from the phone's clock before the shape door, the same place the
         // app answers them (owner's fifth list, 18 December)
         if (ClockQ.which(said).length() > 0) { out[0] = said; return "STATE"; }
+        // «الصوت واطي» is a statement about the level, answered from the phone, not a request to change it (T43);
+        // a command or a wish («وطي الصوت»، «عايز الصوت عالي») is a request and the app moves it (owner's correction)
+        if (Volume.stateOnly(said)) { out[0] = said; return "STATE"; }
         // «الغي المنبه» with no name: the reading is a cancel, and which alarm is on the phone (blind set six, T38)
         if (TakeAway.asksWhich(said)) { out[0] = said; return "PHONE"; }
         if (!Shape.single(said)) {

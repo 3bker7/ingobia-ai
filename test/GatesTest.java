@@ -70,8 +70,11 @@ public class GatesTest {
         // order of 17 December is the opposite - «الصوت واطي» and «علي الصوت» act at once - and the review item
         // the old line came from was about «عايز الصوت عالي». The decision is entry 4 in
         // docs/DECISIONS-2026-12-17.md, and the direction is Volume's, measured in test/VolumeTest.java.
-        t(!StateAsk.volume("الصوت واطي"), "«الصوت واطي» is a request to raise it, not a question");
-        t(Utilities.VOLUME_UP.equals(Volume.id("الصوت واطي")), "and it raises it");
+        // owner's correction, 19 December: a state word on its own is what he sees, not what he wants done. The level is
+        // said and then the offer «أعلّيه؟»; the command forms still act.
+        t(StateAsk.volume("الصوت واطي"), "«الصوت واطي» is a statement about the level, answered with it");
+        t("".equals(Volume.id("الصوت واطي")), "and it moves nothing by itself");
+        t(Utilities.VOLUME_UP.equals(Volume.id("عايز الصوت عالي")), "while «عايز الصوت عالي» still raises it");
         t(!StateAsk.volume("عايز الصوت عالي"), "«عايز الصوت عالي» is a request to raise it, not a question");
         t(!StateAsk.volume("وطي الصوت"), "and so is «وطي الصوت»");
         t(!StateAsk.volume("ارفع الصوت"), "and «ارفع الصوت»");
