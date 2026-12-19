@@ -1,9 +1,10 @@
 {
-  "versionCode": 273,
-  "versionName": "7.41",
+  "versionCode": 274,
+  "versionName": "7.42",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "feb560ce4547fd80515bf033ede2c394ae9b66bc72f24d4c60a27c8184083619",
+  "sha256": "f76e1f4f9a06eed513b94a9d27f0fcd1ca88b1b471e730e18168f6388e3b85fa",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.41.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.40.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.39.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.38.apk",
@@ -220,13 +221,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "أول ما تفتح التطبيق بيسألك تحب الشكل إيه — شاشة كبيرة وزرار واحد، ولا الشاشة العادية. وكل شكل فيه طريقة ترجع بيها للتاني.",
+  "notes": "شاشة السؤال بقت تستنى ردك — مش بتقفل لوحدها قبل ما تجاوب.",
   "patch": {
-    "fromCode": 272,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/272-273.bin",
-    "sha256": "ae4f890389a40200ae2b0d99240dfe7e9596e182f8f26b7be90e058bf5d66d2d",
-    "size": 684747,
-    "resultSha256": "feb560ce4547fd80515bf033ede2c394ae9b66bc72f24d4c60a27c8184083619"
+    "fromCode": 273,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/273-274.bin",
+    "sha256": "efbea89e71b25c66e4c98bdd131cb4e908c93906a73001799af1a66093831395",
+    "size": 677362,
+    "resultSha256": "f76e1f4f9a06eed513b94a9d27f0fcd1ca88b1b471e730e18168f6388e3b85fa"
   },
   "apkSize": 15099396
 }
