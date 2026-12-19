@@ -49,7 +49,7 @@ public class PathHeld {
         // first set stays as the "before" number
         List<Row> held = load(a.length > 0 ? a[0] : "data/corpus/heldout.tsv");
         Map<String, int[]> byKind = new LinkedHashMap<String, int[]>();
-        int right = 0, asked = 0, wrong = 0, n = 0;
+        int right = 0, asked = 0, wrong = 0, n = 0, phone = 0;
         // of the asked column: 0 = a question, 1 = nothing said, 2 = refused out loud, 3 = the phone answered
         final int[] quiet = new int[4];
         StringBuilder bad = new StringBuilder();
@@ -74,6 +74,9 @@ public class PathHeld {
             // to a request outside what it does is the correct answer, not a question. And a row whose intent
             // is ASK is a request with the thing left out, so the question IS the right answer: counting it as
             // hesitation inflated the ask rate by every incomplete sentence in the corpus
+            // the phone is the only thing that can say whether an app is installed: a row the mirror hands to the phone
+            // is counted on its own, never as right and never as asked (owner's order, 19 December, after S41)
+            if ("PHONE".equals(got)) { phone++; t[3]++; continue; }
             if (r.intent.equals(got) || ("ASK".equals(r.intent)
                     && ("NOTHING".equals(got) || "ASK".equals(got) || got.length() == 0))) { right++; t[1]++; }
             else if ("NOTHING".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || "STATE".equals(got)
@@ -95,6 +98,7 @@ public class PathHeld {
             System.out.println(String.format("%-16s %5d %7d %6d %6d", e.getKey(), t[0], t[1], t[2], t[3]));
         }
         System.out.println("THE FULL PATH, " + n + " held-out rows: " + right + " right, " + asked + " asked, " + wrong + " wrong");
+        System.out.println("  " + phone + " handed to the phone (an app name the mirror cannot check)");
         System.out.println("  of the asked: " + quiet[0] + " questions, " + quiet[1] + " said nothing, "
                 + quiet[2] + " refused out loud, " + quiet[3] + " answered by the phone");
         if (bad.length() > 0) System.out.println("first wrong ones:\n" + bad);

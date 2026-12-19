@@ -199,6 +199,22 @@ public final class ShippedPath {
      * «مش لاقي تطبيق اسمه …» when nothing fits; the mirror counted every «افتح <كلمة>» as an action, which is how
      * «افتح الحساب» and «افتح التلاجات» were reported as opening the calculator and the fridge app (17 December).
      */
+    /**
+     * Three answers, not two (owner's order, 19 December, after S41): KNOWN - the mirror's own app table has this name;
+     * NO - it is a lookalike of a name it knows, so it is not an app; UNKNOWN - the mirror has never heard of it, and the
+     * phone is the only thing that can say whether it is installed. Saying OPEN for an UNKNOWN was the mirror claiming an
+     * open that the phone answers with «مش لاقي تطبيق بالاسم ده».
+     */
+    static final int KNOWN = 1, NO = 0, UNKNOWN = 2;
+
+    static int opens(String target) {
+        if (target == null || target.trim().length() == 0) return NO;
+        if (Capability.handles(target)) return KNOWN;
+        if (KnownApps.exact(target) || KnownApps.names(target)) return KNOWN;
+        if (KnownApps.lookalike(target)) return NO;
+        return UNKNOWN;
+    }
+
     static boolean openable(String target) {
         if (target == null || target.trim().length() == 0) return false;
         if (Capability.handles(target)) return true;
@@ -224,7 +240,10 @@ public final class ShippedPath {
         if (c != null && c.type == Command.OPEN_APP && Describes.is(c.target)) return "ASK";
         if (c.type == Command.OPEN_APP) {
             if (Capability.handles(c.target)) return Capability.intent(c.target);
-            return openable(c.target) ? "OPEN" : "NOTHING";
+            int o = opens(c.target);
+            if (o == KNOWN) return "OPEN";
+            if (o == UNKNOWN) return "PHONE";
+            return "NOTHING";
         }
         if (c.type == Command.WA_STATUS) return "STATUS";
         if (c.type == Command.WA_MESSAGE) {

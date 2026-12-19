@@ -235,6 +235,7 @@ run StateQTest 60
 run GoalTest 60
 run RecipientRuleTest 60
 run PronounContextTest 60
+run OpenReadTest 60
 run TwoPeopleTest 60
 run WordFixTest 60
 run SettingTest 60

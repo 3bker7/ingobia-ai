@@ -1713,3 +1713,22 @@ the four rows as "a time of day that has already passed asking instead of meanin
 does not support it, and it is withdrawn. The number is fixed, printed, and comparable; nothing else is claimed about it.
 
 **Owner's words:** «رقم بيتغير مع الساعة مش رقم بيتعتمد عليه».
+
+## 101. The mirror hands an unknown app name to the phone (19 December)
+
+**The line, and the owner's order:** Muse's S41 «افتح برنامج مش متسطب». The mirror said OPEN; the phone says «مش لاقي تطبيق
+بالاسم ده». The owner's reading: a mirror that claims something the phone does not do is worse than no number at all, and
+anything the mirror cannot represent honestly belongs to the phone.
+
+**The decision:** an app name now has three answers in the mirror, not two. **Known** - the mirror's own table has it -
+opens. **Lookalike** - a grammatical ending of a name it knows - is not an app. **Unknown** - the mirror has never heard of
+it - is handed to the phone, because only the phone can say what is installed.
+
+**What that does to the number, said plainly:** the full path is now **882 right / 131 asked / 0 wrong / 111 handed to the
+phone** on 1,124 held-out rows. The 111 are exactly the rows that used to be counted as right on the assumption that any
+name is an app. The number is smaller and it is true; the old one was bigger and partly an assumption.
+
+**Next:** the same audit for every action that touches the phone - a call, a message, a screenshot, the lock, the undo, a
+reminder - so each one is either represented honestly by the mirror or moved to `DEVICE_TESTS`.
+
+**Owner's words:** «رقم من ميرور مش بيمثل التليفون أسوأ من مفيش رقم».
