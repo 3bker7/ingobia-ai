@@ -1706,9 +1706,10 @@ releases impossible to compare - the one thing a held-out number is for.
 December 2026, 15:00 in Cairo** and prints that with the number. The app itself always reads the real clock; the seam is
 in the measurement only.
 
-**What pinning it exposed:** at 15:00 the number is **993 right / 131 asked / 0 wrong**; at 23:00 the same build reads
-**997**. The four rows are the ones whose time of day has already passed - «نبهني ٧ الصبح» asked at three in the afternoon.
-That is a real defect in the app (an hour that has passed today should mean tomorrow, not a question), and it is the next
-row. The number is not chosen by picking a friendly clock: it is fixed, printed, and comparable.
+**What pinning it showed, and one claim taken back:** with the seam in place the number is **993 right / 131 asked / 0
+wrong** and it is the same at 15:00 and at 23:00, and the per-sentence dump of the two instants is identical line for line.
+So the 997 measured at 06:39 came from a run whose clock was the wall clock, not from a defect in the app. I first reported
+the four rows as "a time of day that has already passed asking instead of meaning tomorrow" - that was a guess, the seam
+does not support it, and it is withdrawn. The number is fixed, printed, and comparable; nothing else is claimed about it.
 
 **Owner's words:** «رقم بيتغير مع الساعة مش رقم بيتعتمد عليه».
