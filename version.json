@@ -1,9 +1,10 @@
 {
- "versionCode": 250,
- "versionName": "7.18",
+ "versionCode": 251,
+ "versionName": "7.19",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "bcf90738bfa91fd921c3ab55ce54a22429ac5e3d88c470b1411625f9edc32da8",
+ "sha256": "97ad7e7e16d297b8b47751f74c4c55b3a3187e4e52babd842c5e945efe2f5972",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.18.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.17.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.16.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.15.apk",
@@ -197,13 +198,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«خلاص مفيش داعي، أنا عملته بنفسي» بقى يرد «تمام» وميعملش حاجة، بدل ما يسأل سؤال.",
+ "notes": "لما تطلب موعد من غير ما تقول الساعة، بقى يسألك «موعد إيه وامتى؟» بدل ما يسكت.",
  "patch": {
-  "fromCode": 249,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/249-250.bin",
-  "sha256": "bdd67c0fb8e35353387eb06c5656df4de40fb72d2ed7a6d88ef8d3f6ad244b8f",
-  "size": 673738,
-  "resultSha256": "bcf90738bfa91fd921c3ab55ce54a22429ac5e3d88c470b1411625f9edc32da8"
+  "fromCode": 250,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/250-251.bin",
+  "sha256": "246002d97a11d0b8b26c1f66df68faf4ddbb5f9f5454ccef934f3f43ba1c4df6",
+  "size": 28235,
+  "resultSha256": "97ad7e7e16d297b8b47751f74c4c55b3a3187e4e52babd842c5e945efe2f5972"
  },
- "apkSize": 15087108
+ "apkSize": 15091204
 }
