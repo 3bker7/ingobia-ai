@@ -58,6 +58,12 @@
             android:name=".TryRoutine"
             android:label="جرّب حركة"
             android:exported="false" />
+        <!-- the first morning's one question: two big buttons, and the answer decides which screen the app opens.
+             Closed to other apps: nothing outside has any business choosing his shape for him. -->
+        <activity
+            android:name=".ShapeScreen"
+            android:label="إنجوبيا"
+            android:exported="false" />
 
         <!-- «عالم إنجوبيا»: the sections. Nothing here writes; a row is corrected from the list it opens. -->
         <activity

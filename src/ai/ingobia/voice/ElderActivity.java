@@ -80,6 +80,21 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
         col.addView(primary);
         col.addView(space(16));
         col.addView(secondary);
+
+        // the way out of this shape, at the very bottom and small, so nobody is trapped in it (19 December): it is
+        // a line his father will not press by accident, and the hand that set the app up can undo it from here
+        TextView back = text(18, Color.parseColor("#8FA6B8"), false);
+        back.setText(ShapePick.BACK);
+        back.setGravity(Gravity.CENTER);
+        back.setPadding(0, dp(34), 0, dp(8));
+        back.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                ShapeScreen.remember(ElderActivity.this, ShapePick.NORMAL);
+                try { startActivity(new Intent(ElderActivity.this, Home.class)); } catch (Throwable t) { }
+                finish();
+            }
+        });
+        col.addView(back);
         // the screen scrolls: at the system's largest text size the confirm button was pushed off the bottom and
         // the big screen had no way to reach it (review of 16 December, item 3)
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);

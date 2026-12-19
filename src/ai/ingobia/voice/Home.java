@@ -165,9 +165,23 @@ public class Home extends Activity implements VoiceEngine.Listener {
         try { Crash.install(this); } catch (Throwable ignored) { }
         try { Crash.onStart(this); } catch (Throwable ignored) { }
         try { measureIfAsked(); } catch (Throwable ignored) { }
+        // the shape he chose on the first morning (19 December): the simple screen opens instead of this one, and
+        // the device run is not redirected - a measurement asked for from adb must still land on this screen
+        boolean measured = getIntent() != null && getIntent().getStringExtra("measure") != null;
+        if (!measured) {
+            try {
+                if (ShapeScreen.shouldOpenElder(this)) {
+                    startActivity(ElderActivity.intent(this));
+                    finish();
+                    return;
+                }
+            } catch (Throwable ignored) { }
+        }
         voice = new VoiceEngine(this, this);
         setContentView(build());
         Notice.attach(noticeScreen);
+        // the one question, asked once and only while nothing is stored: which shape do you want
+        if (!measured) ShapeScreen.askIfNew(this);
         // the index and the dictionary are disk reads that parse a large file, and both used to happen here, on
         // the drawing thread, before the first screen could be shown: that is the freeze he described, in the
         // one place every launch passes through. They go to a worker, and the screen is not held for them.
@@ -416,6 +430,28 @@ public class Home extends Activity implements VoiceEngine.Listener {
             public void onClick(View v) { startActivity(new Intent(Home.this, WorldScreen.class)); }
         });
         root.addView(world, wlp);
+
+        // the way back to the simple screen, at any time (main's review, 19 December): a button, not a grey label,
+        // because a line that looks like a label is a line nobody presses. It sits under the two places, so the
+        // first screen is still the microphone and his two places, with this one way out below them.
+        TextView simple = new TextView(this);
+        simple.setText(ShapePick.HOME_LINE);
+        simple.setTextSize(22);
+        simple.setTextColor(INK);
+        simple.setGravity(Gravity.CENTER);
+        GradientDrawable sg = new GradientDrawable();
+        sg.setShape(GradientDrawable.RECTANGLE);
+        sg.setCornerRadius(dp(20));
+        sg.setColor(0xFFF6F0E4);
+        sg.setStroke(dp(2), INK);
+        simple.setBackground(sg);
+        LinearLayout.LayoutParams smp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(76));
+        smp.topMargin = dp(10);
+        simple.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(ElderActivity.intent(Home.this)); }
+        });
+        root.addView(simple, smp);
         // the pack line and the working line live here, under his two places, small (Ahmed, 16 December)
         LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);

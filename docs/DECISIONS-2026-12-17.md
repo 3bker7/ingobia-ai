@@ -2197,3 +2197,30 @@ screen draws.
 stays closed to other apps.
 
 **What it cost:** nothing: the suite passes in both halves, `EnterPlanTest` 28 passed 0 failed. Published as 7.40 (272).
+
+## Decision 134 (19 December): the shape is a question on the first morning, not a line inside «ادخل»
+
+**Main's review of item 2:** the simple screen was reached by a grey line inside «ادخل». That is backwards. The man
+who needs the big screen is the man who will not find his way into «ادخل», and a grey line reads as a label, not a
+button.
+
+**What ships instead:**
+1. `ShapeScreen` asks once, on the first open: «تحب الشكل يكون إيه؟» with two big buttons, «شاشة كبيرة وزرار واحد»
+   and «الشاشة العادية». The answer is kept under `shape` in the app's own preferences, and the chosen screen opens
+   at once. From then on `Home` opens the simple screen instead of itself when that was the answer.
+2. `Home` carries a real button, «الشكل البسيط», under his two places, so the simple screen can be reached at any
+   time from the first screen. It is under «ادخل» and «عالم إنجوبيا», not instead of them.
+3. The line inside «ادخل» stays as the third route.
+4. The simple screen carries one small line at the very bottom, «الشكل العادي», that stores the ordinary shape and
+   goes back to the first screen. Without it a wrong answer traps the phone in the simple screen for good.
+
+**Why the words are in `ShapePick`:** the question, both answers and both ways back are read by the screens and by
+`ShapePickTest` from one place. An answer the class does not know is no answer, so the app asks again rather than
+guessing a shape for him.
+
+**The design cost, said plainly:** the first screen gains one button. Ahmed's 16 December rule was the microphone,
+«ادخل» and «عالم إنجوبيا» and nothing else; main asked for a permanent way to the simple shape on the first screen
+itself, and a way that cannot be found is the defect being fixed. `HomePlan.parts` still lists the five parts of the
+design, and `ShapePickTest` holds the new button.
+
+**What it cost:** nothing: 39 checks in `ShapePickTest`, suite PASS in both halves. Published as 7.41 (273).
