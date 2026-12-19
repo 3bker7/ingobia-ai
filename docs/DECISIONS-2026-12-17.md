@@ -2076,3 +2076,15 @@ passes (`/tmp/s469.log`). Published as 7.09 (241).
 
 **Smaller defect left for the next row:** the reminder's words keep the «ب» of «بالدوا» («what=بالدوا»); the time and the repetition
 are right, the words are one letter off.
+
+## Decision 124 (19 December): a role is not a name - seventh set, row 6 (U22)
+
+**What the baseline showed:** «كلم الدكتور» went into a call. A call cannot be taken back, and a role describes a man he has in mind
+and has not named.
+
+**What changed:** `Roles` (a new pure class) holds the roles he calls people by - الدكتور، المهندس، البواب، السواق، الجزار، الحلاق،
+الاستاذ، الشيخ، الممرضه، الصيدلي - and a call to one of them asks «أنهي دكتور؟» in both the app and the mirror. A name is untouched:
+«كلم محمود» still rings.
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. `RoleTest` holds seven cases. Suite passes
+(`/tmp/s470.log`). Published as 7.10 (242).

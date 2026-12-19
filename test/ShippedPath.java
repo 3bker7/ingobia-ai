@@ -108,6 +108,8 @@ public final class ShippedPath {
         if (c.type == Command.CALL && TimeInName.dayHas(c.raw == null ? "" : c.raw)) return "PHONE";
         // a description is not a name: «ابعت لسارة الجديدة» is not sure which one either
         if (describedName(t)) return "ASK";
+        // a role is not a name: «كلم الدكتور» is a call to a man he has not named (owner's seventh set, U22, 19 December)
+        if (Roles.of(t).length() > 0) return "ASK";
         // a body that is a reference to an old message, a thing, or a time has nothing to send, whatever the phone knows
         if (c.type == Command.WA_MESSAGE && Body.asksInstead(c.text).length() > 0) return "ASK";
         if (isPerson(t)) return "OK";
@@ -384,6 +386,8 @@ public final class ShippedPath {
             // «المنبه الساعة كام؟»), so it is asked first
             // two requests in one breath: the app asks for them one at a time, and that is the question to print
             if (Split.compound(s)) return "ask=" + Split.ONE_AT_A_TIME;
+            Command cr = CommandParser.parse(s);
+            if (Roles.of(cr.target).length() > 0) return "ask=" + Roles.question(Roles.of(cr.target));
             // a message with a name and nothing to say asks what to say, not who to say it to
             Command cp = CommandParser.parse(s);
             if (cp.type == Command.WA_MESSAGE && cp.target != null && cp.target.trim().length() > 0

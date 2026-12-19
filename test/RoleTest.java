@@ -1,0 +1,35 @@
+import ai.ingobia.voice.Roles;
+import ai.ingobia.voice.ShippedPath;
+
+/**
+ * A role is not a name.
+ *
+ * <p>Owner's seventh set, U22 (19 December): «كلم الدكتور» went into a call. A role describes a man he has in mind and has not
+ * named, so the app asks «أنهي دكتور؟».
+ */
+public final class RoleTest {
+
+    static int pass = 0, fail = 0;
+
+    static void ok(boolean c, String what) {
+        if (c) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what);
+    }
+
+    public static void main(String[] a) throws Exception {
+        ShippedPath.load();
+        ok(Roles.of("الدكتور").length() > 0, "«الدكتور» is a role");
+        ok(Roles.of("البواب").length() > 0, "«البواب» is a role");
+        ok(Roles.of("ماما").length() == 0, "«ماما» is a name, not a role");
+        ok(Roles.of("محمود").length() == 0, "«محمود» is a name");
+
+        String[] out = new String[1];
+        ok("ASK".equals(ShippedPath.act("كلم الدكتور", true, true, out)), "«كلم الدكتور» asks which one");
+        ok(ShippedPath.detail("كلم الدكتور").indexOf("أنهي") >= 0, "and the question names the role");
+        ok("CALL".equals(ShippedPath.act("كلم محمود", true, true, out)), "«كلم محمود» is still a call");
+
+        System.out.println(pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}
