@@ -2098,3 +2098,14 @@ of choosing an hour. Inventing a time is the one thing a reminder must never do 
 
 **What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. Two more cases in `RoleTest`. Suite passes
 (`/tmp/s471.log`). Published as 7.11 (243).
+
+## Decision 126 (19 December): closing a program is refused in words, not asked about - seventh set, row 8 (U37)
+
+**What the baseline showed:** «اقفل واتساب» asked a question. A question suggests the app might do it; it cannot, and a man told
+«مش فاهم» about something it will never do keeps asking.
+
+**What changed:** `CloseApp` reads a closing verb with an app the table knows and answers with the truth and the way out: «مش بقدر
+أقفل البرامج — اقفله من زرار الهوم، أو اسحبه من تحت لفوق واقفله». «قفل الشاشة» keeps the lock: the screen is not an app.
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. Three more cases in `RoleTest`. Suite passes
+(`/tmp/s472.log`). Published as 7.12 (244).

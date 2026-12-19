@@ -1,9 +1,10 @@
 {
- "versionCode": 243,
- "versionName": "7.11",
+ "versionCode": 244,
+ "versionName": "7.12",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "0180157692db8e43dbabfdbcaf67c031de95a208266ac1aa0c6a720f5b2ea75b",
+ "sha256": "21cedded0f58e37505096e6e9320b7ec4abe87c5bf1fb5bacfc37d5a748dba7b",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.11.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.10.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.09.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.08.apk",
@@ -190,13 +191,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«فكرني قبل ما أنام» بقى يسألك «قبل ما تنام يعني الساعة كام؟» بدل ما يخترع ١١ بالليل من نفسه.",
+ "notes": "«اقفل واتساب» بقى يقولك إنه مش قادر يقفل البرامج ويوريك ازاي تقفلها، بدل ما يسألك سؤال. و«قفل الشاشة» زي ما هو.",
  "patch": {
-  "fromCode": 242,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/242-243.bin",
-  "sha256": "e0c4e7e0f7a9e982f9669449df97f74935c8b83aa4fdb4520e99249ca4cfa0a9",
-  "size": 670968,
-  "resultSha256": "0180157692db8e43dbabfdbcaf67c031de95a208266ac1aa0c6a720f5b2ea75b"
+  "fromCode": 243,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/243-244.bin",
+  "sha256": "173a234d2fd10d6d62dec2a6f75c45283cb48ba4bd29cb4a66c114cb094a941e",
+  "size": 669970,
+  "resultSha256": "21cedded0f58e37505096e6e9320b7ec4abe87c5bf1fb5bacfc37d5a748dba7b"
  },
  "apkSize": 15087108
 }

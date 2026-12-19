@@ -33,6 +33,11 @@ public final class RoleTest {
         ok("ASK".equals(ShippedPath.act("فكرني قبل ما أنام أشحن التليفون", true, true, out)), "bedtime is asked, not assumed");
         ok(ShippedPath.detail("فكرني قبل ما أنام أشحن التليفون").indexOf("الساعة كام") >= 0, "and the question asks for the hour");
 
+        // closing a program is something it cannot do, and it says so (U37)
+        ok("CANNOT".equals(ShippedPath.act("اقفل واتساب", true, true, out)), "«اقفل واتساب» is refused, not asked");
+        ok(ShippedPath.detail("اقفل واتساب").indexOf("مش بقدر") >= 0, "and the refusal says it cannot close a program");
+        ok("LOCK".equals(ShippedPath.act("قفل الشاشة", true, true, out)), "«قفل الشاشة» is still the lock");
+
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

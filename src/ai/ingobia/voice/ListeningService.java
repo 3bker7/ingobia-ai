@@ -1130,6 +1130,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // «اقفل واتساب»: the app cannot close a program, and it says so instead of asking (seventh set, U37, 19 December)
+        if (CloseApp.is(work)) {
+            String line = CloseApp.LINE;
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            Trail.add(this, "قفل برنامج — مش قادر: " + line);
+            SafeLog.add("CLOSE_APP", "SAID");
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // a role is not a name: «كلم الدكتور» asks which one instead of ringing whoever it finds (seventh set, U22, 19 December)
         Command roleC = CommandParser.parse(work);
         if ((roleC.type == Command.CALL || roleC.type == Command.DIAL) && Roles.of(roleC.target).length() > 0) {

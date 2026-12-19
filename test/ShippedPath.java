@@ -373,6 +373,8 @@ public final class ShippedPath {
             String said2 = Reply.to(s);
             return said2.length() > 0 ? "say=" + said2 : "";
         }
+        // a refusal says what the app says it cannot do
+        if (CloseApp.is(s)) return "say=" + CloseApp.LINE;
         // a row handed to the phone says what the phone is deciding: the app's name, the contact, the alarm list
         if ("PHONE".equals(act(s, true, true, new String[1]))) {
             if (c.type == Command.OPEN_APP) return "phone=app " + (c.target == null ? "" : c.target);
@@ -573,6 +575,8 @@ public final class ShippedPath {
         // «عايز الصوت عالي» is a request to raise it, and the wish is what makes it one: the wish is stripped further
         // down, so the volume is read before that happens (found 19 December, tracing why the mirror said STATE for a
         // sentence the app acts on)
+        // «اقفل واتساب» asks the app to close a program, which it cannot do: it says so instead of asking (U37, 19 December)
+        if (CloseApp.is(said)) { out[0] = CloseApp.LINE; return "CANNOT"; }
         // a request to read something back comes before any path that would write or send (U14, U07, 19 December)
         String read0 = ReadOut.what(said);
         if (read0.length() > 0) {
