@@ -31,7 +31,8 @@ public class MainActivity extends Activity {
 
     private static final int CREAM = 0xFFF6F0E4;
     private static final int INK = 0xFF141414;
-    private static final int MUTED = 0xFF7A7364;
+    // item 8 (19 December): #7A7364 was 4.15:1 on this screen's cream, under the 4.5:1 rule
+    private static final int MUTED = Ink.QUIET_ON_CREAM;
     private static final int SOFT = 0xFFFFFFFF;
     private static final int LINE = 0xFFE2D9C6;
     private static final int GOOD = 0xFF2E7D5B;
@@ -350,7 +351,8 @@ public class MainActivity extends Activity {
         // rest of the screen now
         input.setTextSize(20);
         input.setTextColor(INK);
-        input.setHintTextColor(0xFF9C9584);
+        // the hint was 2.63:1: a placeholder he cannot read is a field he does not know how to fill
+        input.setHintTextColor(Ink.QUIET_ON_CREAM);
         input.setBackground(box(SOFT, 16, LINE));
         input.setPadding(dp(14), dp(10), dp(14), dp(10));
         input.setSingleLine(true);
@@ -466,9 +468,11 @@ public class MainActivity extends Activity {
         };
         for (int i = 0; i < examples.length; i++) {
             final String ex = examples[i];
-            TextView chip = label(ex, 14, INK, false);
+            // a chip is pressed like a button: the 48dp and 18sp floor applies to it too (19 December, item 7/8)
+            TextView chip = label(ex, 18, INK, false);
+            chip.setMinHeight(dp(48));
             chip.setBackground(box(SOFT, 14, LINE));
-            chip.setPadding(dp(14), dp(11), dp(14), dp(11));
+            chip.setPadding(dp(14), dp(12), dp(14), dp(12));
             chip.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) { runCommand(ex); }
             });
@@ -506,7 +510,7 @@ public class MainActivity extends Activity {
         });
         permCard.addView(acc, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 6));
 
-        TextView accHint = label("لو المفتاح مش بيتفعّل: الإعدادات › التطبيقات › إنجوبيا AI › النقط الثلاثة › «السماح بالإعدادات المقيدة»، وبعدها ارجع للشاشة دي وشغّله.", 11, MUTED, false);
+        TextView accHint = label("لو المفتاح مش بيتفعّل: الإعدادات › التطبيقات › إنجوبيا AI › النقط الثلاثة › «السماح بالإعدادات المقيدة»، وبعدها ارجع للشاشة دي وشغّله.", 15, MUTED, false);
         accHint.setPadding(dp(2), 0, dp(2), dp(8));
         permCard.addView(accHint);
 
@@ -542,10 +546,10 @@ public class MainActivity extends Activity {
         setCard.setBackground(box(SOFT, 20, LINE));
         setCard.setPadding(dp(16), dp(16), dp(16), dp(16));
         setCard.addView(label("الصلاحيات والإعدادات", 14, INK, true));
-        TextView setHint = label("كل سطر بيوريك مفعّل ولا مقفول، والزرار بيفتح شاشته", 11, MUTED, false);
+        TextView setHint = label("كل سطر بيوريك مفعّل ولا مقفول، والزرار بيفتح شاشته", 15, MUTED, false);
         setHint.setPadding(0, dp(4), 0, dp(10));
         setCard.addView(setHint);
-        settingsMsg = label("", 11, MUTED, false);
+        settingsMsg = label("", 15, MUTED, false);
         settingsMsg.setPadding(0, dp(8), 0, 0);
 
         final String[][] rows = {
@@ -630,7 +634,7 @@ public class MainActivity extends Activity {
                 : "بيدور دلوقتي على ويكيبيديا — من غير مفتاح", 12, INK, false);
         searchState.setPadding(0, dp(4), 0, dp(6));
         searchCard.addView(searchState);
-        TextView searchWhat = label("من غير مفتاح: سؤال زي «مين رئيس مصر» بيتقال جوابه ومعاه مصدره. بمفتاح Tavily: بيجيب نص أول نتيجتين", 11, MUTED, false);
+        TextView searchWhat = label("من غير مفتاح: سؤال زي «مين رئيس مصر» بيتقال جوابه ومعاه مصدره. بمفتاح Tavily: بيجيب نص أول نتيجتين", 15, MUTED, false);
         searchWhat.setPadding(0, 0, 0, dp(8));
         searchCard.addView(searchWhat);
         final android.widget.EditText tavilyField = new android.widget.EditText(this);

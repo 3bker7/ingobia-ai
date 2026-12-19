@@ -25,6 +25,14 @@ public final class Ink {
     public static final int CANCEL_DARK = 0xFFD8E4EE;
     public static final int CANCEL_CREAM = 0xFF141414;
 
+    /**
+     * The quiet grey: small print and hints on the cream screens.
+     *
+     * <p>Ahmed, 19 December (item 8, added 16:14): #7A7364 on the cream is 4.15:1 and the hint grey was 2.63:1, both
+     * under the rule. This one is 6.12:1 on #F6F0E4 and 6.37:1 on #F7F5F0.
+     */
+    public static final int QUIET_ON_CREAM = 0xFF5F594E;
+
     /** The grey it used to be drawn in, kept so the test can say what the measure of it was. */
     public static final int OLD_GREY = 0xFFB8BEC6;
 

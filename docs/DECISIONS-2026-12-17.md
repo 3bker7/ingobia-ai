@@ -2361,3 +2361,17 @@ this app is for is not holding a stylus.
 
 **What it cost:** nothing: `EnterPlanTest` 34 checks (6 of them new), suite PASS in both halves. Published as 7.49
 (281).
+
+## Decision 143 (19 December): the settings screen's small print is readable, and its chips are buttons
+
+**Ahmed's screen review, item 8 (with his addition of 16:14):** on «إعدادات إنجوبيا» the example chips were 13-14sp in
+a 28-40dp row, the placeholder was 2.98:1, the explanation of the accessibility switch was 11sp, and the grey #7A7364
+on the cream was 4.15:1 - under the 4.5:1 rule.
+
+**What ships:** one quiet grey for the cream screens, `Ink.QUIET_ON_CREAM` = #5F594E, measured at 6.12:1 on #F6F0E4
+and 6.37:1 on #F7F5F0. `MainActivity` takes its muted colour and its hint colour from it - the old #7A7364 and #9C9584
+are gone from that file, and the test fails if either comes back. The three explanations that were 11sp are 15sp. The
+example chips are 18sp and at least 48dp tall, because a chip is pressed like a button and the floor from item 7
+applies to it.
+
+**What it cost:** nothing: `InkTest` 38 checks (7 of them new), suite PASS in both halves. Published as 7.50 (282).

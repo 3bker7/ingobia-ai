@@ -81,6 +81,16 @@ public final class InkTest {
         ok("«إلغاء» on the route screen's cream: " + Ink.ratio(Ink.CANCEL_CREAM, Ink.CREAM_ROUTE),
                 Ink.readable(Ink.CANCEL_CREAM, Ink.CREAM_ROUTE));
 
+        // --- the quiet grey on the cream screens (item 8, 19 December): #7A7364 was 4.15:1 and the hint 2.63:1
+        ok("the quiet grey on #F6F0E4: " + Ink.ratio(Ink.QUIET_ON_CREAM, 0xFFF6F0E4),
+                Ink.readable(Ink.QUIET_ON_CREAM, 0xFFF6F0E4));
+        ok("the quiet grey on #F7F5F0: " + Ink.ratio(Ink.QUIET_ON_CREAM, 0xFFF7F5F0),
+                Ink.readable(Ink.QUIET_ON_CREAM, 0xFFF7F5F0));
+        ok("the grey the settings screen used was under the rule: " + Ink.ratio(0xFF7A7364, 0xFFF6F0E4),
+                !Ink.readable(0xFF7A7364, 0xFFF6F0E4));
+        ok("and so was its hint: " + Ink.ratio(0xFF9C9584, 0xFFF6F0E4),
+                !Ink.readable(0xFF9C9584, 0xFFF6F0E4));
+
         // --- and the old grey, said plainly: it was never a ratio failure on dark, and the test records the number
         double old = Ink.ratio(Ink.OLD_GREY, Ink.DARK);
         ok("the old grey was already past the rule on the dark ground: " + old, old >= Ink.MIN);
@@ -109,6 +119,14 @@ public final class InkTest {
             ok("and it has a shape he can see in " + screens[i], has(r, screens[i], "cancelBg.setStroke"));
             ok("and it is big enough to press in " + screens[i], has(r, screens[i], "no.setMinHeight(dp(88))"));
         }
+
+        // --- the settings screen draws its small print in the quiet grey, not in the two greys that failed
+        ok("the settings screen takes the quiet grey from here",
+                has(r, "src/ai/ingobia/voice/MainActivity.java", "MUTED = Ink.QUIET_ON_CREAM"));
+        ok("and its hint too", has(r, "src/ai/ingobia/voice/MainActivity.java", "setHintTextColor(Ink.QUIET_ON_CREAM)"));
+        ok("and the old greys are gone from it",
+                !has(r, "src/ai/ingobia/voice/MainActivity.java", "0xFF7A7364")
+                        && !has(r, "src/ai/ingobia/voice/MainActivity.java", "0xFF9C9584"));
 
         System.out.println("InkTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
