@@ -104,6 +104,14 @@ public final class ShapePickTest {
         ok("in the app own preferences, under one word", has(r, "src/ai/ingobia/voice/ShapeScreen.java", "putString(KEY, shape)"));
         ok("the third route inside «ادخل» is still there", has(r, "src/ai/ingobia/voice/EnterScreen.java", "EnterPlan.ELDER_LINE"));
 
+        // --- the question speaks alone: on the first open two lines were spoken at once and one cut the other
+        ok("the first screen holds its own line while the question is up",
+                has(r, "src/ai/ingobia/voice/Home.java", "holdSpeech = !measured && !ShapePick.asked(ShapeScreen.saved(this))"));
+        ok("and the pack line goes through the hold, not straight to the voice",
+                has(r, "src/ai/ingobia/voice/Home.java", "sayOrHold(\"الحزمة مية وأربعة ميجا، مرة واحدة بس\")"));
+        ok("and it is said once, when he has answered",
+                has(r, "src/ai/ingobia/voice/Home.java", "if (holdSpeech && ShapePick.asked(ShapeScreen.saved(this)))"));
+
         // --- the question screen is closed to other apps: nothing outside chooses his shape for him
         String man = read(r, "AndroidManifest.xml");
         int at = man.indexOf(".ShapeScreen");

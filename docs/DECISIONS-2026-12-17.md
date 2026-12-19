@@ -2242,3 +2242,19 @@ hangs.
 pending plan and says «مفيش حاجة اتعملت» before it closes. That is not silence, so it stays as it is.
 
 **What it cost:** nothing: `ConfirmWaitTest` 15 checks, suite PASS in both halves. Published as 7.42 (274).
+
+## Decision 136 (19 December): the shape question speaks first, and alone
+
+**Item 15 of the simulation:** on the first open two lines were spoken in the same moment - the shape question and
+«الحزمة مية وأربعة ميجا، مرة واحدة بس» from `Home.showDownload` - so one cut the other off. A man hearing two
+sentences at once hears neither, and the question is the one thing that must be heard once.
+
+**The fix:** `Home` sets `holdSpeech` when the question is due, and `showDownload` says its line through
+`sayOrHold`, which stores it instead of speaking. `onResume` sees that an answer is now stored, releases the hold
+and says the held line once. Nothing else about the first screen changed.
+
+**Why not just delete the pack line:** it is the only place he is told the size and that it is one time, and the
+first open is exactly when he needs it. It waits; it is not dropped.
+
+**What it cost:** nothing: `ShapePickTest` 42 checks (3 of them new), suite PASS in both halves. Published as 7.43
+(275).

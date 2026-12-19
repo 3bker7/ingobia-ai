@@ -180,7 +180,9 @@ public class Home extends Activity implements VoiceEngine.Listener {
         voice = new VoiceEngine(this, this);
         setContentView(build());
         Notice.attach(noticeScreen);
-        // the one question, asked once and only while nothing is stored: which shape do you want
+        // the one question, asked once and only while nothing is stored: which shape do you want. The question
+        // speaks alone: this screen holds its own line until he has answered (19 December)
+        holdSpeech = !measured && !ShapePick.asked(ShapeScreen.saved(this));
         if (!measured) ShapeScreen.askIfNew(this);
         // the index and the dictionary are disk reads that parse a large file, and both used to happen here, on
         // the drawing thread, before the first screen could be shown: that is the freeze he described, in the
@@ -212,6 +214,32 @@ public class Home extends Activity implements VoiceEngine.Listener {
         if (live == this) live = null;
         if (voice != null) voice.destroy();
         super.onDestroy();
+    }
+
+    /**
+     * True while the shape question is on the screen: this screen keeps its own line for later (19 December).
+     * On the first open the question and «الحزمة مية وأربعة ميجا» were spoken in the same moment and one cut the
+     * other off. The question speaks first and alone; what this screen was going to say is said once, after he
+     * has answered.
+     */
+    private boolean holdSpeech;
+    private String heldLine;
+
+    /** Say a line now, or hold it while the shape question is up and say it when he has answered. */
+    private void sayOrHold(String line) {
+        if (line == null || line.length() == 0) return;
+        if (holdSpeech) { heldLine = line; return; }
+        Speak.say(this, line);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (holdSpeech && ShapePick.asked(ShapeScreen.saved(this))) {
+            holdSpeech = false;
+            String line = heldLine;
+            heldLine = null;
+            if (line != null && line.length() > 0) Speak.say(this, line);
+        }
     }
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
@@ -786,7 +814,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
         setStatus(HomePlan.PACK_LINE);
         if (action != null) action.setVisibility(View.GONE);
         if (stop != null) stop.setVisibility(View.GONE);
-        Speak.say(this, "الحزمة مية وأربعة ميجا، مرة واحدة بس");
+        sayOrHold("الحزمة مية وأربعة ميجا، مرة واحدة بس");
     }
 
     /** One button, one job: fetch the pack, say the progress, then hand the microphone back. */
