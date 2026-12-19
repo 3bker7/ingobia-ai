@@ -3719,3 +3719,86 @@ com.google.android.youtube	يوتيوب جوجل	YouTube	eg	1	YouTu be	space-spl
 	البنك التجاري الدولي	CIB	eg	0	البنك التجاري ال دولي	space-split
 	البنك التجاري الدولي	CIB	eg	0	البنك التجاري الد ولي	space-split
 	البنك التجاري الدولي	CIB	eg	0	البنك التجاري الدو لي	space-split
+com.google.android.gm	الايميل	Gmail	eg	1	الGmail	prefix-ال
+com.google.android.gm	الايميل	Gmail	eg	1	وGmail	prefix-و
+com.google.android.gm	الايميل	Gmail	eg	1	بGmail	prefix-ب
+com.google.android.gm	الايميل	Gmail	eg	1	لGmail	prefix-ل
+com.google.android.gm	الايميل	Gmail	eg	1	Gmailه	suffix-ه
+com.google.android.gm	الايميل	Gmail	eg	1	Gmailها	suffix-ها
+com.google.android.gm	الايميل	Gmail	eg	1	Gmailات	suffix-ات
+com.google.android.gm	الايميل	Gmail	eg	1	Gmaail	double-expand
+com.google.android.gm	الايميل	Gmail	eg	1	mGail	swap
+com.google.android.gm	الايميل	Gmail	eg	1	Gail	drop
+com.google.android.gm	الايميل	Gmail	eg	1	Gmil	drop
+com.google.android.gm	الايميل	Gmail	eg	1	Gmal	drop
+com.google.android.gm	الايميل	Gmail	eg	1	Gاmail	insert
+com.google.android.gm	الايميل	Gmail	eg	1	Gmاail	insert
+com.google.android.gm	الايميل	Gmail	eg	1	Gmaاil	insert
+com.google.android.gm	الايميل	Gmail	eg	1	Gmaiاl	insert
+com.google.android.gm	الايميل	Gmail	eg	1	Gm ail	space-split
+com.google.android.gm	الايميل	Gmail	eg	1	Gma il	space-split
+com.google.android.gm	الايميل	Gmail	eg	1	الالايميل	prefix-ال
+com.google.android.gm	الايميل	Gmail	eg	1	والايميل	prefix-و
+com.google.android.gm	الايميل	Gmail	eg	1	بالايميل	prefix-ب
+com.google.android.gm	الايميل	Gmail	eg	1	لالايميل	prefix-ل
+com.google.android.gm	الايميل	Gmail	eg	1	الايميله	suffix-ه
+com.google.android.gm	الايميل	Gmail	eg	1	الايميلها	suffix-ها
+com.google.android.gm	الايميل	Gmail	eg	1	الايميلات	suffix-ات
+com.google.android.gm	الايميل	Gmail	eg	1	الاييميل	double-expand
+com.google.android.gm	الايميل	Gmail	eg	1	لاايميل	swap
+com.google.android.gm	الايميل	Gmail	eg	1	اايميل	drop
+com.google.android.gm	الايميل	Gmail	eg	1	اليميل	drop
+com.google.android.gm	الايميل	Gmail	eg	1	الاميل	drop
+com.google.android.gm	الايميل	Gmail	eg	1	الاييل	drop
+com.google.android.gm	الايميل	Gmail	eg	1	الايمل	drop
+com.google.android.gm	الايميل	Gmail	eg	1	االايميل	insert
+com.google.android.gm	الايميل	Gmail	eg	1	الاايميل	insert
+com.google.android.gm	الايميل	Gmail	eg	1	الاياميل	insert
+com.google.android.gm	الايميل	Gmail	eg	1	الايمايل	insert
+com.google.android.gm	الايميل	Gmail	eg	1	الايميال	insert
+com.google.android.gm	الايميل	Gmail	eg	1	ال ايميل	space-split
+com.google.android.gm	الايميل	Gmail	eg	1	الا يميل	space-split
+com.google.android.gm	الايميل	Gmail	eg	1	الاي ميل	space-split
+com.google.android.gm	الايميل	Gmail	eg	1	الايم يل	space-split
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	الGoogle	prefix-ال
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	وGoogle	prefix-و
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	بGoogle	prefix-ب
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	لGoogle	prefix-ل
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	Googleه	suffix-ه
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	Googleها	suffix-ها
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	Googleات	suffix-ات
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	Googgle	double-expand
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	oGogle	swap
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	Gogle	drop
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	Goole	drop
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	Googe	drop
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	Gاoogle	insert
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	Goاogle	insert
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	Gooاgle	insert
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	Googاle	insert
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	Googlاe	insert
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	Go ogle	space-split
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	Goo gle	space-split
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	Goog le	space-split
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	الجوجل اب	prefix-ال
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	وجوجل اب	prefix-و
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	بجوجل اب	prefix-ب
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	لجوجل اب	prefix-ل
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	جوجل ابه	suffix-ه
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	جوجل ابها	suffix-ها
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	جوجل ابات	suffix-ات
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	جوجلل اب	double-expand
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	وججل اب	swap
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	ججل اب	drop
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	جول اب	drop
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	جوج اب	drop
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	جوجلاب	drop
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	جوجل ب	drop
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	جاوجل اب	insert
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	جواجل اب	insert
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	جوجال اب	insert
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	جوجلا اب	insert
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	جوجل ااب	insert
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	جو جل اب	space-split
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	جوج ل اب	space-split
+com.google.android.googlequicksearchbox	جوجل اب	Google	eg	1	جوجل  اب	space-split

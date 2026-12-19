@@ -2640,3 +2640,38 @@ longer phrases. The four numbers of the path do not move (958 / 104 / 0 / 62) an
 while «افتح الجروبات في الالة الحاسبة» opens. The «وريني» verb does not take the open path in this shape. That is a
 real understanding defect in two held-out rows, and it is written here for the next pass rather than rushed at the end
 of the day.
+
+## Decision 161 (19 December): the two app names went in, and the held-out set was re-drawn with them
+
+**What decision 156 was waiting for, done:** «الايميل» and «جوجل اب» are rows in `data/apps-seed.tsv` now
+(`com.google.android.gm` and `com.google.android.googlequicksearchbox`, both `verified=1`), `tools/app_variants.py`
+rebuilt `assets/apps.tsv` from them (81 apps, 3802 names, 32 ambiguous), and the app reads both as OPEN - checked
+through the path, not by reading the table: «الايميل» -> OPEN, «جوجل اب» -> OPEN, where both were «مفهمتش» before.
+`AppResolveTest` holds the two names against the shipped table, not the seed file.
+
+**The generator was weaker than its own guard.** `corpus_check.py` has compared sentences in their folded form since
+17 December (owner review: «خرائط» and «خرايط» are one sentence to the app). `corpus_gen.py` still compared literal
+text, so the rows it wrote for the new names leaked two sentences into training and the check caught them. The
+generator now folds before it dedupes or drops, the same way the check does.
+
+**The set is new, so today's numbers are not comparable row for row.** The generator draws from the app list, and the
+list grew from 79 to 81, so the draw moved: 851 of the 1181 held-out lines are different rows, and the set is 1131
+rows instead of 1124. The NOTE block at the top of `heldout.tsv` was carried over by hand, as decision 156 said it
+must be. The baseline on the new set, at the same fixed clock (Saturday 19 December 2026, 15:00 Cairo):
+
+| | old set (1124 rows) | new set (1131 rows) |
+|---|---|---|
+| right | 958 | 936 |
+| asked | 104 | 148 |
+| wrong | 0 | 0 |
+| the phone decides | 62 | 47 |
+| rows with a detail | 1119 | 1118 |
+
+The drop is not a regression and the gain is not a gain: it is a different, larger slice, and the two columns are
+different exams. What carries over is the wrong column, which is 0 on both.
+
+**The floors became rates.** `CorpusTest` pinned each kind as an absolute count ("the numbers this slice measured
+when it was written"). On the new slice noun went from 48 rows to 38, so a floor of 48 could never pass - the floor
+had become a bug rather than a bar. The floors are percentages now, set at the rate this slice measured when it was
+written (short 99%, noun 87%, long 75%, glued 100%, section 99%, compound 100%, outside the domain 100%, the four
+misspelling kinds 88-89%), so a drop still fails the suite and a re-drawn slice cannot make a bar impossible.

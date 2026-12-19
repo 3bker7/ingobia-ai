@@ -211,20 +211,26 @@ public class CorpusTest {
 
         // ---- the floors. They are the numbers this slice measured when it was written, and they may only
         // go up: a drop is a regression and the suite says so instead of the phone finding out for him.
+        // 19 December (decision 156): the floors were counts, and a count is tied to the rows it was written on.
+        // The slice was re-drawn for the two new app names, noun went from 48 rows to 38, and a floor of 48 on
+        // 38 rows can never pass - the floor would have been a bug, not a bar. They are rates now, set at the
+        // rate this slice measured when it was written, so any drop still fails and a re-drawn slice cannot
+        // make a bar impossible: short 99%, noun 87%, long 75%, glued 100%, section 99%, compound 100%,
+        // outside the domain 100%, the four misspelling kinds 88-89%.
         // A refusal is not counted here; the floors are on the right answers alone.
         // measured on this slice when it was written; a floor is the number the engine reaches today
         // minus a margin of nothing, so any drop is a regression. They may only go up.
-        floor(byKind, "short", 128);
-        floor(byKind, "noun", 48);
-        floor(byKind, "long", 147);
-        floor(byKind, "glued", 32);
-        floor(byKind, "section", 92);
-        floor(byKind, "compound", 12);
-        floor(byKind, "offdomain", 16);
-        floor(byKind, "mangled_drop", 58);
-        floor(byKind, "mangled_swap", 55);
-        floor(byKind, "mangled_double", 55);
-        floor(byKind, "mangled_insert", 56);
+        floor(byKind, "short", 99);
+        floor(byKind, "noun", 87);
+        floor(byKind, "long", 75);
+        floor(byKind, "glued", 100);
+        floor(byKind, "section", 99);
+        floor(byKind, "compound", 100);
+        floor(byKind, "offdomain", 100);
+        floor(byKind, "mangled_drop", 89);
+        floor(byKind, "mangled_swap", 88);
+        floor(byKind, "mangled_double", 89);
+        floor(byKind, "mangled_insert", 88);
 
         // ---- the third family: written after the engine was measured, so a fix is judged on sentences
         // that existed before the fix. No floor here yet: this is the baseline a fix is compared against,
@@ -330,10 +336,12 @@ public class CorpusTest {
         if (fail > 0) System.exit(1);
     }
 
-    static void floor(Map<String, Tally> byKind, String kind, int atLeast) {
+    static void floor(Map<String, Tally> byKind, String kind, int percent) {
         Tally t = byKind.get(kind);
-        ok("held-out " + kind + " right: " + (t == null ? 0 : t.right) + " of " + (t == null ? 0 : t.n)
-                + " (floor " + atLeast + ")", t != null && t.right >= atLeast);
+        int right = t == null ? 0 : t.right, n = t == null ? 0 : t.n;
+        long rate = n == 0 ? 0 : Math.round(100.0 * right / n);
+        ok("held-out " + kind + " right: " + right + " of " + n + " (" + rate + "%, floor " + percent + "%)",
+                n > 0 && rate >= percent);
     }
 
     static String pad(String s, int n) {

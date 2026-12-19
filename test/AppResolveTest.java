@@ -31,6 +31,11 @@ public class AppResolveTest {
         ok("التليجرام", "com.telegram.messenger".equals(pkg(t, "التليجرام")));
         ok("تلجرام", "com.telegram.messenger".equals(pkg(t, "تلجرام")));
         ok("يوتيوب is YouTube, not YouTube Music", "com.google.android.youtube".equals(pkg(t, "يوتيوب")));
+        // 19 December, decision 156: he says «الايميل» and «جوجل اب» and the table had neither, so both were
+        // «مفهمتش» while «جيميل» and «جوجل» opened. The two spellings are seed rows now, and this test reads
+        // the shipped table the phone loads, not the seed file the generator reads.
+        ok("الايميل is Gmail", "com.google.android.gm".equals(pkg(t, "الايميل")));
+        ok("جوجل اب is the Google app", "com.google.android.googlequicksearchbox".equals(pkg(t, "جوجل اب")));
         ok("واتس is still WhatsApp by prefix", "com.whatsapp".equals(pkg(t, "واتس")));
         ok("every resolved name has a package", noEmptyPackages(t));
 

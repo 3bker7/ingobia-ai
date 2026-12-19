@@ -1,147 +1,144 @@
 {
- "dropped_from_heldout": 22,
- "generator": "tools/corpus_gen.py",
- "intents_train": {
-  "ALARM": 100,
-  "ASK": 13,
-  "CALC": 22,
-  "CALENDAR": 84,
-  "CALL": 106,
-  "CANNOT": 10,
-  "COMPOUND": 66,
-  "NOTE": 90,
-  "OPEN": 835,
-  "OTHER": 20,
-  "REMIND": 84,
-  "SEARCH": 118,
-  "SEND": 99,
-  "STATUS": 38,
-  "TIMER": 26,
-  "TORCH": 11,
-  "VOLUME": 17
- },
- "kinds": [
-  {
-   "arabic": "أمر قصير: فعل واسم",
-   "heldout": 166,
-   "heldout2": 165,
-   "kind": "short",
-   "train": 349
+  "dropped_from_heldout": 35,
+  "generator": "tools/corpus_gen.py",
+  "intents_train": {
+    "ALARM": 95,
+    "ASK": 13,
+    "CALC": 30,
+    "CALENDAR": 116,
+    "CALL": 99,
+    "CANNOT": 10,
+    "COMPOUND": 66,
+    "NOTE": 97,
+    "OPEN": 921,
+    "OTHER": 20,
+    "REMIND": 85,
+    "SEARCH": 103,
+    "SEND": 111,
+    "STATUS": 30,
+    "TIMER": 35,
+    "TORCH": 15,
+    "VOLUME": 13
   },
-  {
-   "arabic": "اسم لوحده من غير فعل",
-   "heldout": 53,
-   "heldout2": 0,
-   "kind": "noun",
-   "train": 88
+  "kinds": [
+    {
+      "arabic": "أمر قصير: فعل واسم",
+      "heldout": 166,
+      "heldout2": 165,
+      "kind": "short",
+      "train": 375
+    },
+    {
+      "arabic": "اسم لوحده من غير فعل",
+      "heldout": 38,
+      "heldout2": 0,
+      "kind": "noun",
+      "train": 101
+    },
+    {
+      "arabic": "جملة طويلة فيها طلب وميعاد",
+      "heldout": 216,
+      "heldout2": 0,
+      "kind": "long",
+      "train": 384
+    },
+    {
+      "arabic": "كلمة ملزوقة: افتحلي، كلمها، ابعتلها",
+      "heldout": 44,
+      "heldout2": 0,
+      "kind": "glued",
+      "train": 51
+    },
+    {
+      "arabic": "جزء جوه التطبيق: الستوري، الشات، البوست",
+      "heldout": 222,
+      "heldout2": 13,
+      "kind": "section",
+      "train": 510
+    },
+    {
+      "arabic": "مقدمة قبل الطلب: تمام، طب، هو، لا",
+      "heldout": 28,
+      "heldout2": 0,
+      "kind": "lead",
+      "train": 43
+    },
+    {
+      "arabic": "طلب ناقص: الفعل موجود واللي بيتكلم عنه مش موجود",
+      "heldout": 20,
+      "heldout2": 0,
+      "kind": "ask",
+      "train": 13
+    },
+    {
+      "arabic": "طلب بره قدرة التطبيق: فلوس، حجز، شراء",
+      "heldout": 21,
+      "heldout2": 0,
+      "kind": "cannot",
+      "train": 10
+    },
+    {
+      "arabic": "طلبين في نفس الجملة",
+      "heldout": 47,
+      "heldout2": 0,
+      "kind": "compound",
+      "train": 66
+    },
+    {
+      "arabic": "كلام بره المجال: أسئلة عامة وتقنية",
+      "heldout": 16,
+      "heldout2": 6,
+      "kind": "offdomain",
+      "train": 20
+    },
+    {
+      "arabic": "حرف ناقص",
+      "heldout": 90,
+      "heldout2": 40,
+      "kind": "mangled_drop",
+      "train": 76
+    },
+    {
+      "arabic": "حرفين مكان بعض",
+      "heldout": 90,
+      "heldout2": 40,
+      "kind": "mangled_swap",
+      "train": 70
+    },
+    {
+      "arabic": "حرف مكرر",
+      "heldout": 90,
+      "heldout2": 40,
+      "kind": "mangled_double",
+      "train": 70
+    },
+    {
+      "arabic": "حرف زيادة",
+      "heldout": 90,
+      "heldout2": 40,
+      "kind": "mangled_insert",
+      "train": 70
+    }
+  ],
+  "rows": {
+    "heldout": 1178,
+    "heldout2": 344,
+    "train": 1859
   },
-  {
-   "arabic": "جملة طويلة فيها طلب وميعاد",
-   "heldout": 216,
-   "heldout2": 0,
-   "kind": "long",
-   "train": 384
-  },
-  {
-   "arabic": "كلمة ملزوقة: افتحلي، كلمها، ابعتلها",
-   "heldout": 44,
-   "heldout2": 0,
-   "kind": "glued",
-   "train": 51
-  },
-  {
-   "arabic": "جزء جوه التطبيق: الستوري، الشات، البوست",
-   "heldout": 198,
-   "heldout2": 13,
-   "kind": "section",
-   "train": 432
-  },
-  {
-   "arabic": "مقدمة قبل الطلب: تمام، طب، هو، لا",
-   "heldout": 28,
-   "heldout2": 0,
-   "kind": "lead",
-   "train": 40
-  },
-  {
-   "arabic": "طلب ناقص: الفعل موجود واللي بيتكلم عنه مش موجود",
-   "heldout": 21,
-   "heldout2": 0,
-   "kind": "ask",
-   "train": 13
-  },
-  {
-   "arabic": "طلب بره قدرة التطبيق: فلوس، حجز، شراء",
-   "heldout": 21,
-   "heldout2": 0,
-   "kind": "cannot",
-   "train": 10
-  },
-  {
-   "arabic": "طلبين في نفس الجملة",
-   "heldout": 47,
-   "heldout2": 0,
-   "kind": "compound",
-   "train": 66
-  },
-  {
-   "arabic": "كلام بره المجال: أسئلة عامة وتقنية",
-   "heldout": 16,
-   "heldout2": 6,
-   "kind": "offdomain",
-   "train": 20
-  },
-  {
-   "arabic": "حرف ناقص",
-   "heldout": 90,
-   "heldout2": 40,
-   "kind": "mangled_drop",
-   "train": 76
-  },
-  {
-   "arabic": "حرفين مكان بعض",
-   "heldout": 90,
-   "heldout2": 40,
-   "kind": "mangled_swap",
-   "train": 70
-  },
-  {
-   "arabic": "حرف مكرر",
-   "heldout": 90,
-   "heldout2": 40,
-   "kind": "mangled_double",
-   "train": 70
-  },
-  {
-   "arabic": "حرف زيادة",
-   "heldout": 90,
-   "heldout2": 40,
-   "kind": "mangled_insert",
-   "train": 70
+  "rules": [
+    "train and held-out templates are two separately written families",
+    "slot vocabularies (names, times, notes, queries, status bodies, questions) are disjoint",
+    "an app's training spelling and its held-out spelling are different spellings of the same name",
+    "a held-out row that matches a training row or a taught phrase is dropped, and counted",
+    "the third family was written after the engine was measured, so a fix is judged on sentences that existed before the fix",
+    "every row carries the kind of sentence it is, and the number is reported per kind",
+    "no closed model's output is in this corpus: the rows are generated from our own grammar"
+  ],
+  "seed": 20261212,
+  "sources": {
+    "apps": "data/apps-seed.tsv (65 apps) and assets/apps.tsv (their real spellings)",
+    "his_examples": "data/his-examples.tsv (his own misspellings, training only)",
+    "sections": "assets/sections.tsv (15 places inside an app)",
+    "taught": "src/ai/ingobia/voice/IntentModel.java (the phrases the app was already taught)"
   }
- ],
- "rows": {
-  "heldout": 1171,
-  "heldout2": 344,
-  "train": 1789
- },
- "rules": [
-  "a row added by a rule after the set was generated says so in its own line: «لو النت فصل تاني نبهني» is the owner's decision of 17 December that a condition asking the app to watch the world is refused out loud",
-  "train and held-out templates are two separately written families",
-  "slot vocabularies (names, times, notes, queries, status bodies, questions) are disjoint",
-  "an app's training spelling and its held-out spelling are different spellings of the same name",
-  "a held-out row that matches a training row or a taught phrase is dropped, and counted",
-  "the third family was written after the engine was measured, so a fix is judged on sentences that existed before the fix",
-  "every row carries the kind of sentence it is, and the number is reported per kind",
-  "no closed model's output is in this corpus: the rows are generated from our own grammar",
-  "32 rows from data/corpus/misheard.tsv are in the training corpus: the shapes the recogniser produces, measured before they were taught (Muse, 17 December). Held-out slices unchanged."
- ],
- "seed": 20261212,
- "sources": {
-  "apps": "data/apps-seed.tsv (65 apps) and assets/apps.tsv (their real spellings)",
-  "his_examples": "data/his-examples.tsv (his own misspellings, training only)",
-  "sections": "assets/sections.tsv (15 places inside an app)",
-  "taught": "src/ai/ingobia/voice/IntentModel.java (the phrases the app was already taught)"
- },
- "note_17_dec": "32 rows from data/corpus/misheard.tsv were added to the training corpus: the shapes the recogniser produces, which were measured but never taught (Muse, 17 December). The held-out slices are unchanged."
 }

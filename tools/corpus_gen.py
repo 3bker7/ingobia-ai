@@ -678,12 +678,30 @@ def build():
     return train, held, third
 
 
+def fold(s):
+    """The sentence as the app compares it: letters folded, diacritics gone, spacing collapsed.
+
+    The guard in tools/corpus_check.py has compared the folded form since 17 December (owner review: a held-out
+    «خرائط» and a training «خرايط» are one sentence to the app). This generator still compared literal text, so on
+    19 December two rows it wrote for the new app names were the same sentence as a training row and the check
+    caught them - the generator was weaker than its own guard. It now folds the same way before it drops anything.
+    """
+    s = (s or "").strip()
+    s = re.sub(r"[\u064B-\u0652\u0640]", "", s)
+    s = s.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ى", "ي").replace("ة", "ه")
+    s = s.replace("ؤ", "و").replace("ئ", "ي")
+    s = re.sub(r"\s+", " ", s)
+    return s.strip()
+
+
 def clean(train, held, taught, third=None):
     """Dedupe, then drop every held-out row that is not really held out."""
+    taught = set(fold(t) for t in taught)
+
     def dedupe(bucket):
         seen, out = set(), []
         for kind, intent, sentence, source in bucket:
-            key = (kind, sentence)
+            key = (kind, fold(sentence))
             if key in seen:
                 continue
             seen.add(key)
@@ -693,17 +711,17 @@ def clean(train, held, taught, third=None):
     train = dedupe(train)
     held = dedupe(held)
     third = dedupe(third or [])
-    seen = set(s for _, _, s, _ in train)
+    seen = set(fold(s) for _, _, s, _ in train)
     kept, dropped = [], []
     for row in held:
-        if row[2] in seen or row[2] in taught:
+        if fold(row[2]) in seen or fold(row[2]) in taught:
             dropped.append(row)
             continue
         kept.append(row)
-    seen.update(s for _, _, s, _ in kept)
+    seen.update(fold(s) for _, _, s, _ in kept)
     kept3, dropped3 = [], []
     for row in third:
-        if row[2] in seen or row[2] in taught:
+        if fold(row[2]) in seen or fold(row[2]) in taught:
             dropped3.append(row)
             continue
         kept3.append(row)
@@ -732,7 +750,7 @@ def seed2(n):
     old = set()
     for f in rows("data/corpus/heldout.tsv"):
         if len(f) >= 3:
-            old.add(f[2].strip())
+            old.add(fold(f[2]))
     # the ask and cannot families are fixed lists, so a second seed would drop all of them as already seen.
     # They are generated instead, mechanically, from the verbs and the placeholder words: every pairing is a
     # request with the thing left out, and it is a sentence nobody has measured before.
@@ -761,7 +779,7 @@ def seed2(n):
         put("cannot", "CANNOT", "ابعت فلوس ل" + n, "second seed: money is not this app's work")
     kept, reused = [], 0
     for row in held:
-        if row[2] in old:
+        if fold(row[2]) in old:
             reused += 1
             continue
         kept.append(row)
