@@ -2888,3 +2888,20 @@ the labels were the only thing out of step.
 **Two tests moved with the labels, and both say why:** `CorpusTest`'s per-kind floors follow the labels (the rules
 engine in that test does not ask about a day-only time; the clock does, on the full path), and `AskRuleTest` now counts
 the day-only rows on the full path instead of against a rule that was never asked to answer them.
+
+## Decision 173 (20 December): the four «حالة» rows post an empty status, and the detail now says so
+
+**What was found in the detail sweep:** «انززل حالة تصبح على خير» and its three misspelling siblings are counted right
+(the label is STATUS and the app decides STATUS) and carried no detail at all. The reason is not a missing detail: the
+parser returns UNKNOWN with **no text**, so the app would post a status with nothing in it. `Needs.ask` already has the
+right question for it - «أنشر إيه، وفين؟» - and the app does not ask it, because the decision comes from the model, not
+from the parser.
+
+**What changed here:** the detail says `post=nothing (the parser has no text)`. That is not the fix; it is the row
+telling the truth. The measure's detail goes from **1121 to 1125 of 1131** and the four numbers do not move: **995
+right / 89 asked / 0 wrong / 47 the phone decides**.
+
+**The next change, written down so it is not lost:** a status request with no text asks «أنشر إيه، وفين؟» instead of
+posting an empty status - in the app's path and in the mirror, in the same order. It will move these four rows out of
+the right column until the label for that shape is corrected the same way decision 172 corrected the day-only shape,
+and both steps get reported together with the sentence that says which part is the app and which part is the exam.

@@ -550,6 +550,11 @@ public final class ShippedPath {
         }
         if (c.type == Command.CALL || c.type == Command.WA_MESSAGE) return "to=" + c.target;
         if (c.type == Command.WA_STATUS) return "post=" + (c.text == null || c.text.trim().length() == 0 ? "nothing" : c.text);
+        // the label says STATUS and the parser has no text to post: the app posts an empty status. The detail says so
+        // instead of saying nothing, because the row is counted right and the phone would post nothing (found 19
+        // December on the four mangled «انززل حالة …» rows; the fix is the next change, not this one)
+        if ("STATUS".equals(act(s, true, true, new String[1])) && c.type != Command.WA_STATUS)
+            return "post=nothing (the parser has no text)";
         // a question about the clock is answered, and the answer is the detail: «الساعة كام» is not an alarm at sixteen
         if (ClockQ.which(s).length() > 0 || ClockQ.dayPart(s).length() > 0) return "answer=" + ClockQ.answerFor(s, NOW);
         if (Schedule.ask(s).length() > 0) return "answer=the reminders on the phone (" + Schedule.ask(s) + ")";
