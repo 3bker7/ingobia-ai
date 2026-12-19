@@ -29,7 +29,10 @@ public final class AskQuestionTest {
         // «الساعة ٩» is a clock reading, not an hour of waiting (U18): the reminder resolves 09:00, daily
         asks("فكرني كل يوم الساعة ٩ بالدوا", "at=2026-12-20 09:00");
         asks("فكرني كل يوم الساعة ٩ بالدوا", "every=daily");
-        asks("فكرني أدفع فاتورة الميه", "أفكرك إمتى؟");   // a reminder with no time asks when, in its own words
+        asks("فكرني أدفع فاتورة الميه", "أفكرك إمتى؟");
+        // the day is heard and the hour is what is missing, so the question names the hour (owner, 19 December)
+        asks("خلاص ذكرني السبت الصبح", "الساعة كام يوم السبت؟");
+        asks("معلش محتاج تفكرني السبت الصبح", "الساعة كام يوم السبت؟");   // a reminder with no time asks when, in its own words
         asks("امتى الضهر", "الضهر الساعة ١٢");   // when a part of the day begins (U45)
         asks("نبهني ٥ ونص", "ونص");            // the question carries back what he said, half included (U04)
         asks("دور على وصفة كيك", "query=وصفة كيك");

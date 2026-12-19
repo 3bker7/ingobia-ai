@@ -166,7 +166,13 @@ public final class Clock {
             }
             // a reminder with no time in it at all asks when in its own words, not the alarm's «الساعة كام تقريبًا؟»
             // (owner's seventh set, U11 and U17, 19 December)
-            if (When.clockHour(NameSlot.norm(said)) < 0) return new Timer(0, 0, "", "أفكرك إمتى؟");
+            if (When.clockHour(NameSlot.norm(said)) < 0) {
+                // the day is heard and the hour is the missing part: the question names the hour, not the whole time
+                // (owner, 19 December: «خلاص ذكرني السبت الصبح» asked «أفكرك إمتى؟» though «السبت الصبح» was said)
+                String day = When.dayWord(said);
+                if (day.length() > 0) return new Timer(0, 0, "", "الساعة كام يوم " + day + "؟");
+                return new Timer(0, 0, "", "أفكرك إمتى؟");
+            }
             return new Timer(0, 0, "", "قوللي بعد قد إيه — مثلاً «فكرني بعد ساعة»");
         }
         String what = text(said);

@@ -107,6 +107,14 @@ public final class When {
         return false;
     }
 
+    /** The day of the week as he said it («السبت»), or empty when he named none: the question about the hour says it back. */
+    public static String dayWord(String said) {
+        String s = " " + NameSlot.norm(said) + " ";
+        for (int i = 0; i < DAYS.length; i++) if (s.contains(" " + DAYS[i] + " ")) return DAYS[i];
+        for (int i = 0; i < DAYS_SHORT.length; i++) if (s.contains(" " + DAYS_SHORT[i] + " ")) return DAYS_SHORT[i];
+        return "";
+    }
+
     public static int clockHour(String said) {
         String s = " " + NameSlot.norm(said) + " ";
         String[] tok = s.trim().split("\\s+");
