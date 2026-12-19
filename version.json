@@ -1,9 +1,10 @@
 {
- "versionCode": 245,
- "versionName": "7.13",
+ "versionCode": 246,
+ "versionName": "7.14",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "e5975b04f694de3170c652d397909e3dc3fe38454f743858e5324f10bd901c7b",
+ "sha256": "894fd2e3ae50c004972c253309a34b8faa6e065ba17204c92c0774fadd3cee7d",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.13.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.12.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.11.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.10.apk",
@@ -192,13 +193,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«امتى الضهر» بقى يرد «الضهر الساعة ١٢» بدل ما يسأل سؤال. ونفس الحاجة للعصر والمغرب والفجر والعشا.",
+ "notes": "«هو أنا عندي حاجة بكرة؟» بقى يرد عليك من التذكيرات اللي عندك بدل ما يكتبها ملاحظة — يقولك اللي متظبط ولا يقولك مفيش حاجة.",
  "patch": {
-  "fromCode": 244,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/244-245.bin",
-  "sha256": "70d7115a90fa3a365fe3c27881fcf2ea59a45b26e5d17c8796055f7d8cea58ba",
-  "size": 671415,
-  "resultSha256": "e5975b04f694de3170c652d397909e3dc3fe38454f743858e5324f10bd901c7b"
+  "fromCode": 245,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/245-246.bin",
+  "sha256": "38da2225ab32c50efe5a281d80edd602760b7291b55ed98ce2d9e64327090f1f",
+  "size": 674674,
+  "resultSha256": "894fd2e3ae50c004972c253309a34b8faa6e065ba17204c92c0774fadd3cee7d"
  },
  "apkSize": 15087108
 }

@@ -454,6 +454,7 @@ public final class ShippedPath {
         if (c.type == Command.WA_STATUS) return "post=" + (c.text == null || c.text.trim().length() == 0 ? "nothing" : c.text);
         // a question about the clock is answered, and the answer is the detail: «الساعة كام» is not an alarm at sixteen
         if (ClockQ.which(s).length() > 0 || ClockQ.dayPart(s).length() > 0) return "answer=" + ClockQ.answerFor(s, NOW);
+        if (Schedule.ask(s).length() > 0) return "answer=the reminders on the phone (" + Schedule.ask(s) + ")";
         // where the mirror says the app asks, the detail is the question itself - nothing else is claimed
         boolean asking = "ASK".equals(act(s, true, true, new String[1]));
         Clock.Alarm al = Clock.alarm(s, NOW);
@@ -575,6 +576,9 @@ public final class ShippedPath {
         // «عايز الصوت عالي» is a request to raise it, and the wish is what makes it one: the wish is stripped further
         // down, so the volume is read before that happens (found 19 December, tracing why the mirror said STATE for a
         // sentence the app acts on)
+        // «هو أنا عندي حاجة بكرة؟» is a question about his own list, answered from the phone (U50, 19 December)
+        String sched = Schedule.ask(said);
+        if (sched.length() > 0) { out[0] = sched; return "STATE"; }
         // «اقفل واتساب» asks the app to close a program, which it cannot do: it says so instead of asking (U37, 19 December)
         if (CloseApp.is(said)) { out[0] = CloseApp.LINE; return "CANNOT"; }
         // a request to read something back comes before any path that would write or send (U14, U07, 19 December)

@@ -2120,3 +2120,15 @@ the app and the mirror.
 
 **What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. One more case in `AskQuestionTest`. Suite
 passes (`/tmp/s473.log`). Published as 7.13 (245).
+
+## Decision 128 (19 December): a question about his own list is answered from it - seventh set, row 9 (U50)
+
+**What the baseline showed:** «هو أنا عندي حاجة بكرة؟» was written down as a note whose text was the question. He was asking whether
+anything is waiting for him - the question a man asks when he has forgotten what he set - and the answer was already in the app.
+
+**What changed:** `Schedule` reads «عندي + حاجة/مواعيد/ميعاد + بكرة/النهاردة» and answers from the reminders the app keeps: the ones
+inside that day, said back, or «مفيش عندك حاجة بكرة». The mirror answers `STATE` and says where the answer comes from (the phone's
+own list).
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. `ScheduleTest` holds six cases. Suite passes
+(`/tmp/s474.log`). Published as 7.14 (246).

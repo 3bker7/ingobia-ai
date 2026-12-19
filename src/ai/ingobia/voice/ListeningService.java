@@ -1132,6 +1132,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // «هو أنا عندي حاجة بكرة؟»: answered from the reminders the app already keeps (seventh set, U50, 19 December)
+        String sched = Schedule.ask(work);
+        if (sched.length() > 0) {
+            Reminders.decode(readReminders());
+            String line = Schedule.answer(sched, Reminders.list(), System.currentTimeMillis());
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            Trail.add(this, "سؤال عن مواعيده: " + line);
+            SafeLog.add("SCHEDULE", sched);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // «اقفل واتساب»: the app cannot close a program, and it says so instead of asking (seventh set, U37, 19 December)
         if (CloseApp.is(work)) {
             String line = CloseApp.LINE;
