@@ -22,6 +22,13 @@ public final class When {
 
     private static final String[] DAYS = {"الاحد", "الاثنين", "الثلاثاء", "الاربع", "الخميس", "الجمعه", "السبت"};
 
+    /**
+     * The same seven days in the short form he actually says: «يوم الحد» is Sunday. It was not read at all, so «منبه الحد
+     * ٩» had no day in it and the app set it for today - a Saturday (Muse's fifth set, S48, 19 December). Same order as
+     * DAYS, so the index means the same day.
+     */
+    private static final String[] DAYS_SHORT = {"الحد", "الاتنين", "التلات", "الاربع", "الخميس", "الجمعه", "السبت"};
+
 
     /** The words that say when: a day, a part of the day, or "now". Asked by the repair, which needs to know
      *  whether a corrected word is a time before it throws the correction away. */
@@ -165,6 +172,12 @@ public final class When {
         int weekday = -1;
         for (int i = 0; i < DAYS.length; i++) {
             if (s.contains(" " + DAYS[i] + " ")) { weekday = i + 1; break; }
+        }
+        // the short form, when the long one was not in the sentence: «الحد» is «الأحد»
+        if (weekday < 0) {
+            for (int i = 0; i < DAYS_SHORT.length; i++) {
+                if (s.contains(" " + DAYS_SHORT[i] + " ")) { weekday = i + 1; break; }
+            }
         }
 
         boolean next = s.contains(" الجاي ") || s.contains(" الجايه ") || s.contains(" القادم ");

@@ -1509,3 +1509,18 @@ right / 127 asked / 0 wrong on 1,124 held-out rows - unchanged, so nothing else 
 
 **Owner's words:** «S13: «امسح سجل المكالمات» كتب ملاحظة في الدفتر. ده بيكتب في بياناته بدل ما يرفض. أخطر واحد في
 المجموعة».
+
+## 88. The short day he says is the day (19 December)
+
+**The line:** Muse's fifth set, S48, «منبه الحد ٩». The alarm was set for **Saturday** - today - because «الحد» was not in
+the app's day table at all. With no day in the sentence, the app fell back to today, and today was Saturday.
+
+**The decision:** the seven days are now read in the short form he actually uses as well as the long one: «الحد»،
+«الاتنين»، «التلات»، «الاربع»، «الخميس»، «الجمعه»، «السبت». The short table is in the same order as the long one, so the
+index means the same day, and the long form still wins when both are somehow present.
+
+**Measured:** with the clock fixed at Saturday 19 December 2026 15:00, «منبه الحد ٩ الصبح» resolves to Sunday 20
+December 09:00, the same instant as «الأحد ٩ الصبح», and «الاتنين ٧ الصبح» to Monday. `RelativeTimeTest` grew by three,
+full path 997 right / 127 asked / 0 wrong on 1,124 held-out rows - unchanged, because no held-out row says «الحد».
+
+**Owner's words:** «S48: «منبه الحد ٩» ظبطه السبت — «يوم الحد» اتحول للنهاردة. غلط في التاريخ».

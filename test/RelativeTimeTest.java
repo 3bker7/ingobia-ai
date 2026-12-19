@@ -63,6 +63,22 @@ public class RelativeTimeTest {
         t(!tomorrow.ok(), "a bare «بكرة» still asks instead of guessing an hour");
         When.Out morning = When.resolve("فكرني بكرة الصبح آخد الدوا", now);
         t(morning.ok() && morning.said.indexOf("٨:٠٠ ص") > 0, "and «بكرة الصبح» resolves: «" + morning.said + "»");
+        // Muse's fifth set, S48 (19 December): «منبه الحد ٩» was set for today, a Saturday, because «الحد» was not read
+        // as a day at all. The short form is the same day as the long one.
+        java.util.Calendar sat = java.util.Calendar.getInstance();
+        sat.set(2026, java.util.Calendar.DECEMBER, 19, 15, 0, 0);
+        sat.set(java.util.Calendar.MILLISECOND, 0);
+        long satNow = sat.getTimeInMillis();
+        When.Out shortDay = When.resolve("منبه الحد ٩ الصبح", satNow);
+        java.util.Calendar got = java.util.Calendar.getInstance();
+        got.setTimeInMillis(shortDay.at);
+        t(got.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.SUNDAY, "«الحد» is Sunday, not today");
+        When.Out longForm = When.resolve("منبه الأحد ٩ الصبح", satNow);
+        t(longForm.at == shortDay.at, "and «الحد» is the same day as «الأحد»");
+        When.Out monday = When.resolve("منبه الاتنين ٧ الصبح", satNow);
+        java.util.Calendar gotM = java.util.Calendar.getInstance();
+        gotM.setTimeInMillis(monday.at);
+        t(gotM.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.MONDAY, "«الاتنين» is Monday");
         System.out.println(bad == 0 ? "RELATIVE: PASS" : "RELATIVE: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }
