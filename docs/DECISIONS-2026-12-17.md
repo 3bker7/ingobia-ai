@@ -1607,3 +1607,16 @@ three, full path 997 right / 127 asked / 0 wrong on 1,124 held-out rows.
 
 **Owner's words:** «S11 «مين آخر حد كلمته» — يقول آخر مكالمة صادرة بالاسم. S12 «فيه مكالمات من محمود» — يقول آخر مكالمة
 من محمود، أو إن مفيش».
+
+## 94. A bare «كمّل» is the request too (19 December)
+
+**The line:** Muse's fifth set, S14, «كمّل» on its own. It asked «مش فاهم».
+
+**What changed from decision 79:** that decision kept a bare «كمّل» out of the repeat rule on purpose, because «كمّل» is
+also how he tells the app to carry on with a job («كمّل السطور الأول»). The repeat rule matches the **whole sentence**, so
+the bare word and the job are two different sentences and both can be right: the bare word is the repeat, the job is not.
+
+**Measured:** «كمّل» and «كمل» are a repeat request on the full path (SAY), «كمّل السطور الأول» is not and still asks,
+`AppWordTest` grew by two, full path 997 right / 127 asked / 0 wrong on 1,124 held-out rows.
+
+**Owner's words:** «S14 «كمّل» — يعيد أو يكمّل آخر جملة قالها التطبيق».

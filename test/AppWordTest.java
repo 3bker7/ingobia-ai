@@ -118,7 +118,10 @@ public final class AppWordTest {
         ok("«كمّل اللي كنت بتقوله» is a repeat request", ai.ingobia.voice.Repeat.is("كمّل اللي كنت بتقوله"));
         ok("and without the shadda", ai.ingobia.voice.Repeat.is("كمل اللي كنت بتقوله"));
         ok("«كمّل كلامك» too", ai.ingobia.voice.Repeat.is("كمّل كلامك"));
-        ok("a bare «كمّل» is not a repeat request", !ai.ingobia.voice.Repeat.is("كمّل"));
+        // Muse's fifth set, S14 (19 December): the bare «كمّل» IS the request - it is the whole sentence, and the match
+        // is whole-sentence, so «كمّل السطور الأول» still is not
+        ok("a bare «كمّل» is a repeat request", ai.ingobia.voice.Repeat.is("كمّل"));
+        ok("and «كمّل السطور الأول» still is not", !ai.ingobia.voice.Repeat.is("كمّل السطور الأول"));
         String[] ro = new String[1];
         ok("on the path it says the last answer", "SAY".equals(ShippedPath.act("كرر", true, true, ro)));
         // stopping what is ringing says where the button is, and the sentences it must not touch stay untouched

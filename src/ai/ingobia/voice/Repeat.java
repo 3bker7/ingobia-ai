@@ -26,6 +26,9 @@ public final class Repeat {
         // lines and keeps no half-spoken sentence, so continuing and saying it again are the same act here - and saying
         // it again is the honest one. «كمّل» on its own is NOT here: it is also how he tells the app to carry on with
         // a job, and that would turn a job into a repeat.
+        // «كمّل» on its own is the whole sentence and is the same request (Muse's fifth set, S14, 19 December). It is safe
+        // here precisely because the match is the whole sentence: «كمّل السطور الأول» has more words and is not this.
+        {"كمّل"}, {"كمل"},
         {"كمّل", "اللي", "كنت", "بتقوله"}, {"كمل", "اللي", "كنت", "بتقوله"},
         {"كمّل", "اللي", "كنت", "بتقوله"}, {"كمّل", "كلامك"}, {"كمل", "كلامك"}
     };
