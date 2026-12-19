@@ -1,9 +1,10 @@
 {
-  "versionCode": 292,
-  "versionName": "7.60",
+  "versionCode": 293,
+  "versionName": "7.61",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "b2f6d02510510a1df66e8a98635499eba52a185be7ab0f856c9d2afc41588836",
+  "sha256": "d44cf5cfb381af8f69b4ea15faae1c3f63ab4eeb81b3ee3c0ef269f5b095f1f3",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.60.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.59.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.58.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.57.apk",
@@ -239,13 +240,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "«افتح واتساب وشات سمر» بقت خطوتين: يفتح واتساب، وبعدها يفتح الشات.",
+  "notes": "فعل التذكير لما يتسمع بحرف في غير مكانه بقى يتفهم — «تفكري» زي «فكرني».",
   "patch": {
-    "fromCode": 291,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/291-292.bin",
-    "sha256": "cc1171ebd3cefaeb911387f2ab715b135d4baa9685fdaad7d253cc3b9ecb2c38",
-    "size": 683406,
-    "resultSha256": "b2f6d02510510a1df66e8a98635499eba52a185be7ab0f856c9d2afc41588836"
+    "fromCode": 292,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/292-293.bin",
+    "sha256": "af43d6362c6f6b9027a567ce79b8e2cbfaca3ad5ce2694daaca776fc993b74a9",
+    "size": 682495,
+    "resultSha256": "d44cf5cfb381af8f69b4ea15faae1c3f63ab4eeb81b3ee3c0ef269f5b095f1f3"
   },
   "apkSize": 15099396
 }

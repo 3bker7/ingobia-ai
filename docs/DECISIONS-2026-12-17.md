@@ -2625,4 +2625,4 @@ verbs and nothing else, which is the difference between it and the general corre
 of the asked column and nothing was lost. The other three still ask - and rightly: «المشنبه الأحد الجاي» names a day
 and no hour, so «أصحيك الاحد الساعة ٨ الصبح؟» is the question it should ask.
 
-**Published as 7.62 (294).**
+**Published as 7.61 (293).**

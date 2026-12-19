@@ -145,3 +145,5 @@
 {"id": "build-290", "outcome": "note", "reason": "build", "version": "7.58", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-291", "outcome": "note", "reason": "build", "version": "7.59", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-292", "outcome": "note", "reason": "build", "version": "7.60", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-294", "outcome": "note", "reason": "build", "version": "7.62", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-293", "outcome": "note", "reason": "build", "version": "7.61", "note": "gates: kb selftest, kb audit, test suite"}
