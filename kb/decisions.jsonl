@@ -109,4 +109,4 @@
 {"id": "build-256", "outcome": "note", "reason": "build", "version": "7.24", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-257", "outcome": "note", "reason": "build", "version": "7.25", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-258", "outcome": "note", "reason": "build", "version": "7.26", "note": "gates: kb selftest, kb audit, test suite"}
-{"id": "build-259", "outcome": "fix", "reason": "build", "version": "7.27", "note": "KnownApps folds the long vowels out of a name when exactly one shipped name owns that shape: 938->941 right, 69->66 phone, 0 wrong. Two other routes were tried and taken back: seed rows + training rows moved the trained model and cost a noun row (floor 48), and launcher names in apps.tsv broke the Java/Python ask parity"}
+{"id": "build-259", "outcome": "note", "reason": "build", "version": "7.27", "note": "gates: kb selftest, kb audit, test suite"}

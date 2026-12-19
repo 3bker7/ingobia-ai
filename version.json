@@ -1,9 +1,10 @@
 {
- "versionCode": 258,
- "versionName": "7.26",
+ "versionCode": 259,
+ "versionName": "7.27",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "0c3a4b8a665a37959ebd75239ed648f7c25dc04b7c34ac2b539d79d432223a6f",
+ "sha256": "7ff58ea0cf7230a1082bd1cd8e1664355afd6274dc096ad2dfbb455674239042",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.26.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.24.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.23.apk",
@@ -205,13 +206,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "لما تقول منبه في يوم معين من غير ساعة، بقى يسألك «الساعة كام يوم كذا؟» بدل ما يعيد كلامك كله ويحط ساعة من عنده.",
+ "notes": "اسم البرنامج لما تقوله بالمدّ («بينتريست») بقى يتعرف زي ما هو مكتوب في الجدول («بنترست»).",
  "patch": {
-  "fromCode": 257,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/257-258.bin",
-  "sha256": "862eba5a6edbf754700c2a0246dd3eee5e62643ab0a6cf56391a59e34ee811f4",
-  "size": 674971,
-  "resultSha256": "0c3a4b8a665a37959ebd75239ed648f7c25dc04b7c34ac2b539d79d432223a6f"
+  "fromCode": 258,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/258-259.bin",
+  "sha256": "20333327ce6bae6827bab801dc21cfd8b042c20d021c21f87f6f05ccb5b82a66",
+  "size": 661587,
+  "resultSha256": "7ff58ea0cf7230a1082bd1cd8e1664355afd6274dc096ad2dfbb455674239042"
  },
  "apkSize": 15095300
 }
