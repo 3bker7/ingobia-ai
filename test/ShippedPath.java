@@ -396,6 +396,9 @@ public final class ShippedPath {
             Command cp = CommandParser.parse(s);
             if (cp.type == Command.WA_MESSAGE && cp.target != null && cp.target.trim().length() > 0
                     && (cp.text == null || cp.text.trim().length() == 0)) return "ask=" + Body.ASK;
+            // a reminder with no time asks when, not about the alarm's hour: «فكرني أدفع فاتورة الميه» is «أفكرك إمتى؟»
+            Clock.Timer r0 = Clock.reminder(s, NOW);
+            if (r0.say != null && r0.say.indexOf('؟') >= 0 && namesReminder(s)) return "ask=" + r0.say;
             Clock.Alarm al0 = Clock.alarm(s, NOW);
             if (al0.say != null && al0.say.indexOf('؟') >= 0 && namesTime(s)) return "ask=" + al0.say;
             String need0 = Needs.ask(s);
@@ -490,6 +493,13 @@ public final class ShippedPath {
         if (Volume.stateOnly(s)) return "level statement";
         // the question the app asks when a reminder or an alarm sentence leaves something out
         return "";
+    }
+
+    /** The words that make a sentence a reminder rather than an alarm. */
+    static boolean namesReminder(String said) {
+        String n = IngobiaModel.norm(said);
+        return n.contains("فكرني") || n.contains("فكرنى") || n.contains("ذكرني") || n.contains("ذكرنى")
+                || n.contains("افتكرني");
     }
 
     /** The words that make a sentence an alarm or a reminder: only those carry the app's time question. */

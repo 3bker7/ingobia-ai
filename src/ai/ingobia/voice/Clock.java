@@ -164,6 +164,9 @@ public final class Clock {
                 if (what.length() > 0) say = say + " بـ«" + what + "»";
                 return new Timer(w.at - now, w.at, what, say);
             }
+            // a reminder with no time in it at all asks when in its own words, not the alarm's «الساعة كام تقريبًا؟»
+            // (owner's seventh set, U11 and U17, 19 December)
+            if (When.clockHour(NameSlot.norm(said)) < 0) return new Timer(0, 0, "", "أفكرك إمتى؟");
             return new Timer(0, 0, "", "قوللي بعد قد إيه — مثلاً «فكرني بعد ساعة»");
         }
         String what = text(said);

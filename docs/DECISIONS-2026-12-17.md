@@ -2147,3 +2147,14 @@ question: the first is a request to answer a message, which needs the phone, and
 
 **What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. Three more cases in `ReadOutTest`. Suite
 passes (`/tmp/s475.log`). Published as 7.15 (247).
+
+## Decision 130 (19 December): a reminder with no time asks when, in its own words - seventh set (U11, U17)
+
+**What the baseline showed:** «فكرني أدفع فاتورة الميه» and «فكرني أشرب الدوا» both asked «يعني الساعة كام تقريبًا؟» - the alarm's
+question, on a sentence with no hour in it at all.
+
+**What changed:** `Clock.reminder` asks «أفكرك إمتى؟» when the sentence carries neither an hour nor a stretch of time, and the mirror
+prints the reminder's own question before the alarm's.
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. One more case in `AskQuestionTest`. Suite
+passes (`/tmp/s476.log`). Published as 7.16 (248).
