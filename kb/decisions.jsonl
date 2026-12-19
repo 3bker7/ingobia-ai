@@ -115,4 +115,4 @@
 {"id": "build-262", "outcome": "note", "reason": "build", "version": "7.30", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-263", "outcome": "note", "reason": "build", "version": "7.31", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-264", "outcome": "note", "reason": "build", "version": "7.32", "note": "gates: kb selftest, kb audit, test suite"}
-{"id": "build-265", "outcome": "fix", "reason": "build", "version": "7.33", "note": "owner decision 19 December supersedes both earlier rules: a day with no hour gets the default hour and a one-breath question («أحطه الأحد الساعة ٨ الصبح؟» / «أصحيك …» / «أفكرك …»), no day and no hour asks «إمتى؟», and his sentence is never read back"}
+{"id": "build-265", "outcome": "note", "reason": "build", "version": "7.33", "note": "gates: kb selftest, kb audit, test suite"}
