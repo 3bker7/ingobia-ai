@@ -1636,3 +1636,21 @@ was made: «الرجوع للتذكير بس — المنبه والرسالة �
 right / 127 asked / 0 wrong on 1,124 held-out rows.
 
 **Owner's words:** «S20 يرفض: المنبه مش بيترجع، والرجوع للتذكير بس. S23 يرفض: الرجوع لحاجة واحدة بس».
+
+## 96. The permission says it can be taken back, before anyone turns it on (19 December)
+
+**The owner's order:** the device-admin permission has to be revoked **before** an Android app can be uninstalled. A man
+who turns it on and later wants the app gone would find he cannot remove it and not know why - the worst first-use
+experience there is.
+
+**The decision:** the same sentence that says where to turn the permission on also says three things, in one line
+(`LockNow.ADMIN_NOTE`): it is optional, it is revoked from the same screen (مديري الجهاز), and it must be revoked before
+the app can be removed. The app runs entirely without the permission - the lock is the only thing that asks for it.
+
+**Listed for the phone:** `DEVICE_TESTS` now carries the permission turned on, the lock after it, the permission revoked,
+the app uninstalled after the revocation, and the app running with no permission at all. Listed, never counted as passed.
+
+**Measured here:** `LockTest` 17 of 17, including the three facts the line has to carry. Nothing about the permission
+itself can be measured off a phone, and that is said plainly.
+
+**Owner's words:** «الإذن ده اختياري، بيتلغي من إعدادات مديري الجهاز في أي وقت، ولازم يتلغي قبل ما تشيل التطبيق».

@@ -15,6 +15,14 @@ public final class LockNow {
     /** Said once, the first time, when the permission is not on. The app never asks for it by itself. */
     public static final String NEEDS_ADMIN =
             "محتاج إذن مدير الجهاز من إيدك مرة واحدة — من إعدادات التليفون: الأمان، مديري الجهاز، وفعّل إنجوبيا";
+
+    /**
+     * Said next to the permission, in the same breath (owner's order, 19 December): it is optional, it is taken back from
+     * the same screen, and it has to be taken back before the app can be uninstalled. A permission that quietly keeps a
+     * man from removing an app he does not want is the worst first-use experience there is.
+     */
+    public static final String ADMIN_NOTE =
+            "الإذن ده اختياري — بيتلغي من نفس الشاشة (مديري الجهاز) في أي وقت، ولازم يتلغي قبل ما تشيل التطبيق";
     public static final String LOCKED = "قفلت الشاشة";
     public static final String CANNOT = "مش قادر أقفل، محتاج إذن من إعدادات التليفون";
     /** A lock setting was asked for: refused, and named. */

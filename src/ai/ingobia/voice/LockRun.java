@@ -20,7 +20,7 @@ public final class LockRun {
             DevicePolicyManager dpm = (DevicePolicyManager) c.getSystemService(Context.DEVICE_POLICY_SERVICE);
             if (dpm == null) return LockNow.CANNOT;
             ComponentName admin = new ComponentName(c, LockAdmin.class);
-            if (!dpm.isAdminActive(admin)) return LockNow.NEEDS_ADMIN;
+            if (!dpm.isAdminActive(admin)) return LockNow.NEEDS_ADMIN + ". " + LockNow.ADMIN_NOTE;
             dpm.lockNow();
             return LockNow.LOCKED;
         } catch (Throwable t) {

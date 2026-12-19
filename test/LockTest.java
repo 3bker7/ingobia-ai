@@ -34,6 +34,11 @@ public final class LockTest {
                 setting.type == Command.LOCK && LockNow.NOT_SETTINGS.equals(setting.text));
         // the three answers are sentences he can hear
         ok("a missing permission is explained in one sentence", LockNow.NEEDS_ADMIN.length() > 0);
+        // owner's order, 19 December: the same breath says it is optional, where to take it back, and that it has to be
+        // taken back before the app can be uninstalled
+        ok("and it says the permission is optional", LockNow.ADMIN_NOTE.contains("اختياري"));
+        ok("and where it is taken back", LockNow.ADMIN_NOTE.contains("مديري الجهاز"));
+        ok("and that it must come off before the app is removed", LockNow.ADMIN_NOTE.contains("قبل ما تشيل التطبيق"));
         ok("a refusal is said out loud", LockNow.CANNOT.length() > 0);
         ok("a lock that happened is said", LockNow.LOCKED.length() > 0);
         System.out.println("LockTest: " + pass + " passed, " + fail + " failed");
