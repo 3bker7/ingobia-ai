@@ -23,6 +23,13 @@ public final class WordFixTest {
         ok("a swapped pair is repaired", WordFix.fix("الوصت واطي").contains("الصوت"));
         // and the rule stays off what it must not touch: a plain substitution is not this rule
         ok("«اكلم» is not «اكتم»", WordFix.fix("محتاج اكلم هدير حالا").contains("اكلم"));
+        // a swallowed letter, on the words the corpus actually lost it on (19 December): «الوت» is «الصوت»
+        ok("«الوت» is «الصوت»", WordFix.fix("الوت واطي").contains("الصوت"));
+        ok("«ارلصوت» is «الصوت»", WordFix.fix("ارلصوت واطي").contains("الصوت"));
+        ok("«افلاش» is «الفلاش»", WordFix.fix("طفي افلاش").contains("الفلاش"));
+        ok("«دققة» is «دقيقة»", WordFix.fix("عايز مؤقت ١١ دققة").contains("دقيقة"));
+        // and it stays inside that short list: applied to the whole table it cost 9 rows, so a word outside it is left alone
+        ok("a swallowed letter outside the list is left alone", WordFix.fix("بعدين").equals("بعدين"));
         ok("«الصور» is not «النور»", WordFix.fix("افتح الاشعارات في الصور").contains("الصور"));
         ok("a sentence with nothing to repair is unchanged", "افتح الواتساب".equals(WordFix.fix("افتح الواتساب")));
         ok("a short word is left alone", "كلم ماما".equals(WordFix.fix("كلم ماما")));

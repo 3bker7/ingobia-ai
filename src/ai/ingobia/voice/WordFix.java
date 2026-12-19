@@ -40,6 +40,9 @@ public final class WordFix {
                 String cand = NameSlot.norm(Normalize.of(WORDS[k]));
                 if (cand.length() < 4) continue;
                 if (sameButDoubledOrSwapped(n, cand)) { best = WORDS[k]; break; }
+                // a swallowed letter is repaired only for the few everyday words the corpus actually lost it on:
+                // applied to the whole table it cost 9 rows on the held-out slice (19 December), so it is not a rule
+                if (swallowable(cand) && sameButSwallowedALetter(n, cand)) { best = WORDS[k]; break; }
             }
             if (best.length() > 0) { w[i] = best; changed = true; }
         }
@@ -55,6 +58,30 @@ public final class WordFix {
      * one-edit match, and «اكلم» became «اكتم» (mute) and «الصور» became «النور»، which cost 8 rows on the held-out slice
      * and turned «محتاج اكلم هدير» into a note. A rule that fixes 20 rows and breaks 8 is not a rule.
      */
+    /** The words the recogniser was measured swallowing a letter out of («الوت»، «ارلصوت»، «دققة»، «افلاش»). */
+    private static final String[] SWALLOWED = {"الصوت", "صوت", "الفلاش", "فلاش", "الكشاف", "كشاف", "دقيقة"};
+
+    private static boolean swallowable(String word) {
+        String n = NameSlot.norm(Normalize.of(word));
+        for (int i = 0; i < SWALLOWED.length; i++) if (n.equals(NameSlot.norm(Normalize.of(SWALLOWED[i])))) return true;
+        return false;
+    }
+
+    /**
+     * A letter the recogniser swallowed: «الوت» for «الصوت»، «دققة» for «دقيقة»، «ارلصوت» for «الصوت». One letter
+     * missing, never a substitution - the substitution rule is the one that cost 8 rows.
+     */
+    static boolean sameButSwallowedALetter(String a, String b) {
+        if (a == null || b == null || a.equals(b)) return false;
+        String longer = a.length() > b.length() ? a : b;
+        String shorter = a.length() > b.length() ? b : a;
+        if (longer.length() != shorter.length() + 1) return false;
+        for (int i = 0; i < longer.length(); i++) {
+            if ((longer.substring(0, i) + longer.substring(i + 1)).equals(shorter)) return true;
+        }
+        return false;
+    }
+
     static boolean sameButDoubledOrSwapped(String a, String b) {
         if (a == null || b == null) return false;
         if (a.equals(b)) return false;
