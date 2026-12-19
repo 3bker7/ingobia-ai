@@ -1,9 +1,10 @@
 {
- "versionCode": 248,
- "versionName": "7.16",
+ "versionCode": 249,
+ "versionName": "7.17",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "41ab9ad27a3c4db2371fffe748444bb74f66712991c27c595993d6a5c6f57db5",
+ "sha256": "e1b202386ec6ee882c7495e8c15ddbd4e9c42089b1e9fcbd978392edef34a228",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.16.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.15.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.14.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.13.apk",
@@ -195,13 +196,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«فكرني أدفع فاتورة الميه» بقى يسألك «أفكرك إمتى؟» بس، بدل ما يسأل عن ساعة المنبه.",
+ "notes": "«خد صورة» بقى يفتحلك الكاميرا عشان تصور، بدل ما يسأل سؤال. و«شوف مين كلمني» بقى بيقول إن الإجابة من سجل المكالمات.",
  "patch": {
-  "fromCode": 247,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/247-248.bin",
-  "sha256": "853386879a6a4a07981f8a8990a8892c5dacffe66749f8c6b43894e73002144d",
-  "size": 673473,
-  "resultSha256": "41ab9ad27a3c4db2371fffe748444bb74f66712991c27c595993d6a5c6f57db5"
+  "fromCode": 248,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/248-249.bin",
+  "sha256": "c46ef7e0ade15576b4755017e165946368bef9362973d0804c3caa537653480c",
+  "size": 672337,
+  "resultSha256": "e1b202386ec6ee882c7495e8c15ddbd4e9c42089b1e9fcbd978392edef34a228"
  },
  "apkSize": 15087108
 }

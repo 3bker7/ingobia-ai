@@ -1132,6 +1132,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // «خد صورة»: the camera opened in his hand - the shutter is his, and the app does not press it (seventh set, U35)
+        String photo = Photo.rewrite(work);
+        if (photo.length() > 0) work = photo;
         // «هو أنا عندي حاجة بكرة؟»: answered from the reminders the app already keeps (seventh set, U50, 19 December)
         String sched = Schedule.ask(work);
         if (sched.length() > 0) {

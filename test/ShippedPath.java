@@ -419,6 +419,7 @@ public final class ShippedPath {
         }
         // the label can name an act the parser did not: «وريني الماسنجر» opens the app, and the note rows keep their words
         String label = act(s, true, true, new String[1]);
+        if ("OPEN".equals(label) && Photo.rewrite(s).length() > 0) return "app=CAMERA";
         if ("OPEN".equals(label)) {
             String app = appIn(s);
             if (app.length() > 0) return "app=" + app;
@@ -460,6 +461,10 @@ public final class ShippedPath {
         // a question about the clock is answered, and the answer is the detail: «الساعة كام» is not an alarm at sixteen
         if (ClockQ.which(s).length() > 0 || ClockQ.dayPart(s).length() > 0) return "answer=" + ClockQ.answerFor(s, NOW);
         if (Schedule.ask(s).length() > 0) return "answer=the reminders on the phone (" + Schedule.ask(s) + ")";
+        // the call log is the phone's: «شوف مين كلمني» is answered from it (U06, 19 December)
+        Command cc = CommandParser.parse(s);
+        if (cc.type == Command.LAST_CALL || cc.type == Command.LAST_OUT || cc.type == Command.MISSED_CALLS
+                || cc.type == Command.CALLS_FROM) return "answer=the call log (phone)";
         // where the mirror says the app asks, the detail is the question itself - nothing else is claimed
         boolean asking = "ASK".equals(act(s, true, true, new String[1]));
         Clock.Alarm al = Clock.alarm(s, NOW);
@@ -600,6 +605,8 @@ public final class ShippedPath {
         // «عايز الصوت عالي» is a request to raise it, and the wish is what makes it one: the wish is stripped further
         // down, so the volume is read before that happens (found 19 December, tracing why the mirror said STATE for a
         // sentence the app acts on)
+        // «خد صورة» is the camera, opened for him (U35, 19 December)
+        if (Photo.rewrite(said).length() > 0) { out[0] = said; return "OPEN"; }
         // «هاتلي أخبار النهاردة» asks to be shown something, not a question about what the app can do (U46, 19 December)
         if (newsShape(said)) { out[0] = said; return "SEARCH"; }
         // «هو أنا عندي حاجة بكرة؟» is a question about his own list, answered from the phone (U50, 19 December)

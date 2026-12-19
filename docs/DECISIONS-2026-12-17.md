@@ -2158,3 +2158,15 @@ prints the reminder's own question before the alarm's.
 
 **What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. One more case in `AskQuestionTest`. Suite
 passes (`/tmp/s476.log`). Published as 7.16 (248).
+
+## Decision 131 (19 December): «خد صورة» opens the camera, and the call log is named as the phone's - seventh set (U35, U06)
+
+**U35:** the app asked a question. It cannot press the shutter behind his back and should not, but «خد صورة» is a request to take a
+photo, so `Photo` rewrites it to the request the app already knows - «افتح الكاميرا» - and both the app and the mirror take that
+path. A screenshot («خد لقطة شاشة») is a different thing and stays `SHOT`.
+
+**U06:** «شوف مين كلمني» is answered by the app from the call log, and the mirror now says where the answer comes from
+(`answer=the call log (phone)`) instead of showing nothing.
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides, detail on 948 rows. `PhotoTest` holds six
+cases. Suite passes (`/tmp/s477.log`). Published as 7.17 (249).
