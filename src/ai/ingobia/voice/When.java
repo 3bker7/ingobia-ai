@@ -104,6 +104,10 @@ public final class When {
     public static boolean namesDay(String said) {
         String s = " " + NameSlot.norm(said) + " ";
         for (int i = 0; i < DAYS.length; i++) if (s.contains(" " + DAYS[i] + " ")) return true;
+        // «الحد» is «الأحد» with a letter the recogniser dropped, and it is how he says it: the short forms were in
+        // the table for reading a date but not for asking about the hour, so «عايز أصحى الحد الجاي» asked
+        // «المنبه الساعة كام؟» with the day sitting in the sentence (measured 19 December)
+        for (int i = 0; i < DAYS_SHORT.length; i++) if (s.contains(" " + DAYS_SHORT[i] + " ")) return true;
         return false;
     }
 

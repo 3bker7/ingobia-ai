@@ -521,6 +521,17 @@ public final class ShippedPath {
         for (int i = 0; i < TIME_WORDS.length; i++) {
             if (n.contains(IngobiaModel.norm(TIME_WORDS[i]))) return true;
         }
+        // the same verbs with a letter stretched or dropped: «تصحيي»، «أصحى»، «النبه»، «تذرني». Without this the
+        // alarm's own question was skipped and a sentence with the day in it asked the general «المنبه الساعة كام؟»
+        // (measured 19 December)
+        String[] stems = {"نبه", "منبه", "صح", "تصح", "اصح", "أصح", "فكر", "ذكر", "تذر"};
+        for (String w : n.split("\\s+")) {
+            String bare = w.startsWith("ال") && w.length() > 3 ? w.substring(2) : w;
+            for (int i = 0; i < stems.length; i++) {
+                String st = IngobiaModel.norm(stems[i]);
+                if (bare.startsWith(st) && (bare.length() > st.length() || st.length() >= 3)) return true;
+            }
+        }
         return false;
     }
 

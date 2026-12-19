@@ -113,3 +113,4 @@
 {"id": "build-260", "outcome": "note", "reason": "build", "version": "7.28", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-261", "outcome": "note", "reason": "build", "version": "7.29", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-262", "outcome": "note", "reason": "build", "version": "7.30", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-263", "outcome": "fix", "reason": "build", "version": "7.31", "note": "the alarm's own question is reached for a misspelt verb («تصحيي»، «أصحى»، «النبه») and for the short day form «الحد», so the question names the hour in the day he said; number unchanged 949/112/0/63"}
