@@ -32,13 +32,16 @@ public final class ChooseNext extends Activity {
         try { c.startActivity(i); } catch (Throwable t) { Speak.say(c, say); }
     }
 
+    /** Pixels are not a size: the same 24 is a thumb-sized gap on one phone and a hairline on another (item 9). */
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         String say = getIntent().getStringExtra(EXTRA_SAY);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
-        root.setPadding(40, 60, 40, 60);
+        root.setPadding(dp(20), dp(28), dp(20), dp(28));
 
         TextView t = new TextView(this);
         t.setText(say == null ? "الخطوة وقفت" : say);
@@ -55,10 +58,11 @@ public final class ChooseNext extends Activity {
         Button btn = new Button(this);
         btn.setText(label);
         btn.setTextSize(20);
-        btn.setPadding(24, 28, 24, 28);
+        btn.setPadding(dp(16), dp(14), dp(16), dp(14));
+        btn.setMinHeight(dp(48));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = 20;
+        lp.topMargin = dp(10);
         btn.setLayoutParams(lp);
         btn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {

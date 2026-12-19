@@ -273,9 +273,11 @@ public class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
         // the lookup's own switch, next to the route's: a question may go to the internet, and the moment he
         // wants it to stop, this is the switch that stops it. It is not hidden in a submenu.
+        // the header chips are pressed like buttons: 18sp and 48dp, the floor from items 7 and 8 (19 December)
         final TextView lookupSwitch = label(lookupOn() ? "البحث على النت: مفتوح" : "البحث على النت: مقفول",
-                13, SOFT, true);
-        lookupSwitch.setPadding(dp(10), dp(6), dp(10), dp(6));
+                18, SOFT, true);
+        lookupSwitch.setPadding(dp(12), dp(12), dp(12), dp(12));
+        lookupSwitch.setMinHeight(dp(48));
         lookupSwitch.setBackground(box(INK, 10, 0));
         LinearLayout.LayoutParams lkp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -290,8 +292,9 @@ public class MainActivity extends Activity {
             }
         });
         header.addView(lookupSwitch, lkp);
-        TextView logBtn = label("اللوج", 13, SOFT, true);
-        logBtn.setPadding(dp(10), dp(6), dp(10), dp(6));
+        TextView logBtn = label("اللوج", 18, SOFT, true);
+        logBtn.setPadding(dp(12), dp(12), dp(12), dp(12));
+        logBtn.setMinHeight(dp(48));
         logBtn.setBackground(box(INK, 10, 0));
         LinearLayout.LayoutParams lbp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -304,8 +307,9 @@ public class MainActivity extends Activity {
         });
         header.addView(logBtn, lbp);
         // «جرّب حركة» left the home screen with the new design, so its way in lives here (16 December)
-        TextView tryBtn = label("جرّب حركة", 13, SOFT, true);
-        tryBtn.setPadding(dp(10), dp(6), dp(10), dp(6));
+        TextView tryBtn = label("جرّب حركة", 18, SOFT, true);
+        tryBtn.setPadding(dp(12), dp(12), dp(12), dp(12));
+        tryBtn.setMinHeight(dp(48));
         tryBtn.setBackground(box(INK, 10, 0));
         LinearLayout.LayoutParams tbp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);

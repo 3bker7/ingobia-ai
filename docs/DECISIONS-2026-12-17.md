@@ -2375,3 +2375,18 @@ example chips are 18sp and at least 48dp tall, because a chip is pressed like a 
 applies to it.
 
 **What it cost:** nothing: `InkTest` 38 checks (7 of them new), suite PASS in both halves. Published as 7.50 (282).
+
+## Decision 144 (19 December): no size is written in pixels, and the header chips are buttons
+
+**Item 9:** `ChooseNext` and `ChooseTap` set padding in raw pixels - 40/60/24/28 px. On a 3x screen that is 8-9dp, so
+the same code drew a hairline gap on his phone and a thumb-sized one on a cheap one. A number without a unit is a
+guess about the phone it will run on.
+
+**Main's addition to item 8:** the header chips on «إعدادات إنجوبيا» (اللوج / جرّب حركة / البحث على النت) were 13sp in
+about 28dp. They are 18sp with 48dp of height now, like the example chips, and the explanations stay at 15sp.
+
+**What ships:** both choice screens take every size through `dp()`, and their buttons take the 48dp floor.
+`TouchTest` fails if a raw `setPadding(40` or `setPadding(24` comes back, if `dp()` disappears, or if any of the three
+header chips loses its 18sp or its 48dp.
+
+**What it cost:** nothing: `TouchTest` 14 checks, suite PASS in both halves. Published as 7.51 (283).

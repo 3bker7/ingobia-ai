@@ -483,6 +483,7 @@ run ConfirmWaitTest 60
 run InkTest 60
 run CountdownTest 60
 run LastPlanTest 60
+run TouchTest 60
 run WakeNameTest 60
 run DeltaTest 60
 run PatchPickTest 60
