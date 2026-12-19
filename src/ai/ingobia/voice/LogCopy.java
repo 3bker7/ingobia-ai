@@ -19,6 +19,32 @@ public final class LogCopy {
      * is what happened in the app, in his words, and the button says so.
      */
     public static final String TITLE = "اللي حصل في التطبيق";
+
+    /** What the page says it is showing, and what it says when there is nothing yet. */
+    public static final String SUB = "آخر حاجة حصلت في التطبيق — من غير كلامك";
+    public static final String EMPTY = "لسه مفيش حاجة اتسجلت";
+
+    /**
+     * The lines he is shown: the last few that are in his Arabic, newest first.
+     *
+     * <p>A line with Latin in it is the app talking to itself - a package name, an engine name - and it is left out
+     * (item 18, 19 December: the page was a developer's log in English).
+     */
+    public static String readable(String trail, int lines) {
+        if (trail == null || trail.trim().length() == 0) return "";
+        String[] all = trail.split("\n");
+        StringBuilder out = new StringBuilder();
+        int kept = 0;
+        for (int i = all.length - 1; i >= 0 && kept < lines; i--) {
+            String l = all[i].trim();
+            if (l.length() == 0) continue;
+            if (l.matches(".*[A-Za-z].*")) continue;
+            if (out.length() > 0) out.append("\n");
+            out.append(l);
+            kept++;
+        }
+        return out.toString();
+    }
     public static final String CHIP = "اللي حصل";
 
     public static final String SAFE_LABEL = "انسخ اللي حصل";

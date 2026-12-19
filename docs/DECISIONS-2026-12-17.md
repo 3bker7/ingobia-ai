@@ -2478,3 +2478,19 @@ was 15sp in grey, under three buttons. It is the instruction; it read as a footn
 takes both from the plan. `HomePlanTest` fails if either goes back.
 
 **What it cost:** nothing: `HomePlanTest` 38 checks, suite PASS in both halves. Published as 7.57 (289).
+
+## Decision 151 (19 December): «اللي حصل» is a page he can read, not the developer's page
+
+**Main's item 18:** changing the title was not the fix. Inside, the page was still the developer's: a monospaced log at
+11sp, an English field list, a privacy statement, and switches marked as being for the developer. He is not a
+developer, and a page that says it is not for him should not be in front of him.
+
+**What ships:** the page shows the last twelve things the app did, newest first, one per line, in the app's own Arabic,
+at 18sp, in the app's own face - no monospace, no English, no «مطوّر», no privacy statement. Lines with Latin in them
+are left out, because those are the app talking to itself (`LogCopy.readable`). One button copies what happened, for
+the days support needs it, and «رجوع» goes back.
+
+**What did not change:** the log is still written, and the copy still hides his own words (`LogCopy.safe`).
+
+**What it cost:** nothing: `LogCopyTest` 53 checks (13 of them new), suite PASS in both halves. Published as 7.58
+(290).

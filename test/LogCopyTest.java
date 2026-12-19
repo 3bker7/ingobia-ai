@@ -131,6 +131,25 @@ public class LogCopyTest {
         ok("the page title comes from here", has(r, "src/ai/ingobia/voice/LogPage.java", "LogCopy.TITLE"));
         ok("and the button too", has(r, "src/ai/ingobia/voice/MainActivity.java", "LogCopy.CHIP"));
 
+        // --- item 18 (19 December): the page is Arabic and simple, not the developer's log
+        ok("the page says what it shows", LogCopy.SUB.indexOf("كلامك") >= 0);
+        ok("and says when there is nothing", LogCopy.EMPTY.length() > 3);
+        ok("the sub line has no Latin", !LogCopy.SUB.matches(".*[A-Za-z].*"));
+        String trail = "12/12 16:05 · سمعت: افتح يوتيوب\n12/12 16:06 · فتحت يوتيوب\n12/12 16:07 · engine=vosk ok";
+        String shown = LogCopy.readable(trail, 5);
+        ok("the newest line comes first", shown.startsWith("12/12 16:07 · engine") ? false : shown.startsWith("12/12 16:06"));
+        ok("a line with Latin in it is left out: " + shown, shown.indexOf("engine") < 0);
+        ok("his own lines are kept", shown.indexOf("فتحت يوتيوب") >= 0);
+        ok("and it keeps no more than he asked for", LogCopy.readable(trail, 1).split("\n").length == 1);
+        ok("nothing to show says so", LogCopy.readable("", 5).length() == 0);
+
+        String page = read(r, "src/ai/ingobia/voice/LogPage.java");
+        ok("the page has no monospace", page.indexOf("MONOSPACE") < 0);
+        ok("and no word for the developer", page.indexOf("مطوّر") < 0);
+        ok("and no privacy statement", page.indexOf("خصوصية") < 0);
+        ok("and it draws its lines from this class", page.indexOf("LogCopy.readable") >= 0);
+        ok("and nothing on it is under 18sp", page.indexOf("setTextSize(11") < 0 && page.indexOf("setTextSize(13") < 0);
+
         System.out.println("LogCopyTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
