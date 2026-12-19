@@ -1952,3 +1952,14 @@ than pretending the sentence is an app.
 
 **Coverage: 672 of 1124 rows.** The number is unchanged: 933 read right / 122 asked / 0 wrong / 69 the phone decides. Suite
 passes (`/tmp/s458.log`).
+
+## Release 7.04 (236), 19 December
+
+**What is in it:** the five answers the sixth set asked for - «فكرني ٧» asks which half of the day, «ابعت لماما بكرة» asks when to
+send, «ابعت واتس لسارة» goes to the phone instead of becoming a question, «كلم ماما بكرة» asks now or later, «الغي المنبه» lists
+what is armed and asks which, «الصوت واطي» says the level and offers to move it, «انشر حالة» asks what to post, and «الساعة
+سبعة» asks what he means instead of reading an alarm.
+
+**The chain:** the previous APK (7.03, 235) is now a numbered file in the repo as well - it had been published without one, so the
+patch had nothing to be built from and the gap is closed here. The patch is 235-236, built from the published 7.03 and checked to
+rebuild 7.04 exactly (`resultSha256`).
