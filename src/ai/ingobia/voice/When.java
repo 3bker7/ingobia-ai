@@ -303,7 +303,12 @@ public final class When {
         // press (Ahmed, 16 December: «يوم الحد» and «الأحد الجاي» are the same question, and guessing an hour is the
         // thing that must not happen)
         if (hour < 0 && weekday >= 0 && Clock.duration(said) <= 0) {
-            return new Out(0, "يعني " + said.trim() + " الساعة ٨ الصبح؟", "");
+            // owner, 19 December: the day and the hour it would use, in one short breath - «أحطه الأحد الساعة ٨ الصبح؟».
+            // Reading his whole sentence back with eight in the morning pushed into it is not a question, it is his
+            // words read at him, and it is what was wrong on 19 December, not the hour itself
+            String d = dayWord(said);
+            if (d.length() > 0) return new Out(0, d + " الساعة ٨ الصبح؟", "");
+            return new Out(0, "الساعة ٨ الصبح؟", "");
         }
         if (hour < 0) {
             // a relative time is a time: «بعد تلات ساعات» is three hours from now, and asking for the hour is a delay,

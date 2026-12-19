@@ -408,7 +408,11 @@ public final class ShippedPath {
             if (ns.contains("موعد") || ns.contains("ميعاد") || ns.contains("معاد")) {
                 // the app's own question for it, which now names the hour in the day he said (19 December)
                 ai.ingobia.voice.When.Out wc = ai.ingobia.voice.When.resolve(s, NOW);
-                if (!wc.ok() && wc.why.length() > 0) return "ask=" + wc.why;
+                if (!wc.ok() && wc.why.length() > 0) {
+                    if (ai.ingobia.voice.When.clockHour(IngobiaModel.norm(s)) < 0
+                            && ai.ingobia.voice.When.namesDay(s)) return "ask=أحطه " + wc.why;
+                    return "ask=" + wc.why;
+                }
                 return "ask=" + "موعد إيه وامتى؟";
             }
             String need0 = Needs.ask(s);

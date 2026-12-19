@@ -58,7 +58,7 @@ public final class Clock {
             // whole sentence read back with an hour guessed onto it (owner, 19 December: «أنا عايز تصحيني الأحد الجاي»
             // was answered «يعني أنا عايز تصحيني الأحد الجاي عشان مش هعرف أفتكر الساعة ٨ الصبح؟»)
             if (When.clockHour(n) < 0 && When.namesDay(n)) {
-                return new Alarm(0, "الساعة كام يوم " + When.dayWord(said) + "؟");
+                return new Alarm(0, "أصحيك " + w.why);
             }
             return new Alarm(0, w.why);
         }
@@ -178,7 +178,7 @@ public final class Clock {
                 // the day is heard and the hour is the missing part: the question names the hour, not the whole time
                 // (owner, 19 December: «خلاص ذكرني السبت الصبح» asked «أفكرك إمتى؟» though «السبت الصبح» was said)
                 String day = When.dayWord(said);
-                if (day.length() > 0) return new Timer(0, 0, "", "الساعة كام يوم " + day + "؟");
+                if (day.length() > 0) return new Timer(0, 0, "", "أفكرك " + day + " الساعة ٨ الصبح؟");
                 return new Timer(0, 0, "", "أفكرك إمتى؟");
             }
             return new Timer(0, 0, "", "قوللي بعد قد إيه — مثلاً «فكرني بعد ساعة»");

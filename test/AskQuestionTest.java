@@ -31,21 +31,21 @@ public final class AskQuestionTest {
         asks("فكرني كل يوم الساعة ٩ بالدوا", "every=daily");
         asks("فكرني أدفع فاتورة الميه", "أفكرك إمتى؟");
         // the day is heard and the hour is what is missing, so the question names the hour (owner, 19 December)
-        asks("خلاص ذكرني السبت الصبح", "الساعة كام يوم السبت؟");
-        asks("معلش محتاج تفكرني السبت الصبح", "الساعة كام يوم السبت؟");
+        asks("خلاص ذكرني السبت الصبح", "أفكرك السبت الساعة ٨ الصبح؟");
+        asks("معلش محتاج تفكرني السبت الصبح", "أفكرك السبت الساعة ٨ الصبح؟");
         // an alarm with a day and no hour: the question asks for the hour in that day, not the whole sentence read
         // back with eight in the morning guessed onto it (owner, 19 December)
-        asks("أنا عايز تصحيني الأحد الجاي عشان مش هعرف أفتكر", "الساعة كام يوم الاحد؟");
+        asks("أنا عايز تصحيني الأحد الجاي عشان مش هعرف أفتكر", "أصحيك الاحد الساعة ٨ الصبح؟");
         // the same sentence with a letter the recogniser stretched or dropped: the day is still heard, and the
         // question is still about the hour (measured 19 December)
-        asks("أنا عايز تصحيي الأحد الجاي عشان مش هعرف أفتكر", "الساعة كام يوم الاحد؟");
-        asks("عايز أصحى الحد الجاي", "الساعة كام يوم الحد؟");
-        asks("النبه الأحد الجاي", "الساعة كام يوم الاحد؟");
+        asks("أنا عايز تصحيي الأحد الجاي عشان مش هعرف أفتكر", "أصحيك الاحد الساعة ٨ الصبح؟");
+        asks("عايز أصحى الحد الجاي", "أصحيك الحد الساعة ٨ الصبح؟");
+        asks("النبه الأحد الجاي", "أصحيك الاحد الساعة ٨ الصبح؟");
         // a calendar request with a day and no hour: the mirror prints the app's own words. The app offers the hour it
         // would use (owner, 16 December: «يقول الساعة اللي هيستخدمها ويرد بكلمة»), and the mirror said «موعد إيه
         // وامتى؟» instead - two different answers for one sentence (found 19 December)
-        asks("حط موعد الأحد الجاي", "الساعة ٨ الصبح؟");
-        asks("حطلي موعد الحد الجاي", "الساعة ٨ الصبح؟");   // a reminder with no time asks when, in its own words
+        asks("حط موعد الأحد الجاي", "أحطه الاحد الساعة ٨ الصبح؟");
+        asks("حطلي موعد الحد الجاي", "أحطه الحد الساعة ٨ الصبح؟");   // a reminder with no time asks when, in its own words
         asks("امتى الضهر", "الضهر الساعة ١٢");   // when a part of the day begins (U45)
         asks("نبهني ٥ ونص", "ونص");            // the question carries back what he said, half included (U04)
         asks("دور على وصفة كيك", "query=وصفة كيك");

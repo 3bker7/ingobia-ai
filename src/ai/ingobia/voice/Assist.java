@@ -78,6 +78,11 @@ public final class Assist {
         }
         if ("CALENDAR".equals(intent)) {
             When.Out w = When.resolve(said, now);
+            // the day said and the hour not: «أحطه الأحد الساعة ٨ الصبح؟», the same short shape as the alarm and the
+            // reminder (owner, 19 December: one rule for all three)
+            if (!w.ok() && When.clockHour(NameSlot.norm(said)) < 0 && When.namesDay(said)) {
+                return new Reply(CALENDAR, "أحطه " + w.why, "", 0);
+            }
             if (!w.ok()) return new Reply(CALENDAR, w.why, "", 0);
             return new Reply(CALENDAR, "", "موعد " + w.said + " — أضيفه في التقويم؟", w.at);
         }
