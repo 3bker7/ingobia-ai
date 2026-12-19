@@ -1,9 +1,10 @@
 {
- "versionCode": 262,
- "versionName": "7.30",
+ "versionCode": 263,
+ "versionName": "7.31",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "3766c55a4634d272a0ed725882356c572982317ba0bf89516574825a71a31533",
+ "sha256": "0ea47ef222dc8e0d6f7b38add9c3edc05a99cd1a1d06408f650cdda635c18b83",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.30.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.29.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.28.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.27.apk",
@@ -209,13 +210,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«جوجل كروم» و«جوجل درايف» لما تقولهم لوحدهم بقوا يفتحوا البرنامج، زي ما بيحصل جوه الجملة.",
+ "notes": "المنبه بالغلطة الحرف («تصحيي»، «أصحى»، «النبه») بقى يسأل «الساعة كام يوم الأحد؟» بدل السؤال العام.",
  "patch": {
-  "fromCode": 261,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/261-262.bin",
-  "sha256": "b7fb7662ad6e457c56f416119835bfe174d249574963800a554f20e223d6229a",
-  "size": 675693,
-  "resultSha256": "3766c55a4634d272a0ed725882356c572982317ba0bf89516574825a71a31533"
+  "fromCode": 262,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/262-263.bin",
+  "sha256": "facd4aa0cc6578e65d365561423de606e776a8e629f6c49c50c1287f249f1e81",
+  "size": 678712,
+  "resultSha256": "0ea47ef222dc8e0d6f7b38add9c3edc05a99cd1a1d06408f650cdda635c18b83"
  },
  "apkSize": 15095300
 }
