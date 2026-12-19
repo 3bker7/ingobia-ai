@@ -2292,3 +2292,24 @@ A colour added without its screen's ground now fails the suite instead of shippi
 
 **What it cost:** nothing: `InkTest` 31 checks (11 of them the per-screen measure), suite PASS in both halves.
 Published as 7.45 (277).
+
+## Decision 139 (19 December): the timers come back, seen and heard
+
+**Ahmed's decision on item 3, in his own words:** «شيل المؤقت من تأكيد المكالمة والاسم (دول خطر)، وخلي المؤقت في
+الباقي بشرط يبان ويسمع.»
+
+**What decision 135 got wrong:** it removed the timer from all five screens. That is right for the two dangerous ones
+- the call confirm and the name choice - and wrong for the rest: his decision keeps a timer there, on condition that
+it is shown and said.
+
+**What ships now:** `ConfirmStatus` (20s), `ConfirmRoute` (45s) and `ChooseApp` (30s) keep their timer, and it is a
+timer a man can see and hear: a line on the screen counting the seconds left («فاضل ٢٠ ثانية»), one warning said out
+loud at ten seconds («فاضل عشر ثواني وهقفل السؤال — اضغط لو لسه عايز»), and, when it closes, «قفلت السؤال — مفيش حاجة
+اتعملت» before the screen goes. `ConfirmCall` and `ChooseContact` have no timer at all.
+
+**One class for the words and one for the ticking:** `Countdown` holds the sentence, the rounding (the last second
+says one, never zero while the screen is open) and the digits he reads; `CountdownWatch` ticks it, says the warning
+and runs the screen's own close. Three screens cannot drift apart.
+
+**What it cost:** nothing: `CountdownTest` 26 checks and `ConfirmWaitTest` 12 (now holding only the two dangerous
+screens), suite PASS in both halves. Published as 7.46 (278).

@@ -26,6 +26,10 @@ public class ConfirmStatus extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     public static final String EXTRA_RAW = "raw";
     private boolean posted;
+    private TextView clock;
+
+    /** How long the question waits now that the wait is shown and said (Ahmed, 19 December). */
+    private static final long AUTO_CLOSE_MS = 20000L;
 
     /** Bring the app back in front of whatever it had to open, so the result is seen and not only heard. */
     private void comeBack() {
@@ -168,6 +172,18 @@ public class ConfirmStatus extends Activity {
         LinearLayout.LayoutParams lpNo = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lpNo.topMargin = dp(10);
         root.addView(no, lpNo);
+
+        // the seconds he has, on the screen and said out loud (19 December): a timer he cannot see is a screen
+        // that closes behind his back
+        clock = new TextView(this);
+        clock.setTextSize(15);
+        clock.setTextColor(Ink.CANCEL_CREAM);
+        clock.setGravity(Gravity.CENTER);
+        clock.setPadding(0, dp(10), 0, 0);
+        root.addView(clock);
+        CountdownWatch.start(this, handler, clock, AUTO_CLOSE_MS, new Runnable() {
+            public void run() { if (!posted) finish(); }
+        });
 
         scroll.addView(root);
         return scroll;

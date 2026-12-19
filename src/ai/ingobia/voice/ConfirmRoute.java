@@ -31,6 +31,10 @@ public class ConfirmRoute extends Activity {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean ran;
+    private TextView clock;
+
+    /** How long the route question waits now that the wait is shown and said (Ahmed, 19 December). */
+    private static final long AUTO_CLOSE_MS = 45000L;
     private TextView status;
     private TextView goButton;
 
@@ -170,6 +174,17 @@ public class ConfirmRoute extends Activity {
             public void onClick(View v) { finish(); }
         });
         col.addView(no);
+
+        // seen and said (19 December): the seconds left, and one warning ten seconds before it closes
+        clock = new TextView(this);
+        clock.setTextSize(15);
+        clock.setTextColor(Ink.CANCEL_CREAM);
+        clock.setGravity(Gravity.CENTER);
+        clock.setPadding(0, dp(10), 0, 0);
+        col.addView(clock);
+        CountdownWatch.start(this, handler, clock, AUTO_CLOSE_MS, new Runnable() {
+            public void run() { if (!ran) finish(); }
+        });
 
         status = new TextView(this);
         status.setTextColor(0xFF4A463C);

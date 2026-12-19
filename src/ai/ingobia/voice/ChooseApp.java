@@ -24,6 +24,10 @@ public class ChooseApp extends Activity {
     public static final String EXTRA_QUERY = "query";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private TextView clock;
+
+    /** How long the app question waits now that the wait is shown and said (Ahmed, 19 December). */
+    private static final long AUTO_CLOSE_MS = 30000L;
     private LinearLayout list;
     private TextView head;
 
@@ -184,6 +188,17 @@ public class ChooseApp extends Activity {
             public void onClick(View v) { finish(); }
         });
         root.addView(cancel, clp);
+
+        // seen and said (19 December): the seconds left on the list, and one warning before it closes
+        clock = new TextView(this);
+        clock.setTextSize(15);
+        clock.setTextColor(0xFF4A4438);
+        clock.setGravity(Gravity.CENTER);
+        clock.setPadding(0, dp(10), 0, 0);
+        root.addView(clock);
+        CountdownWatch.start(this, handler, clock, AUTO_CLOSE_MS, new Runnable() {
+            public void run() { finish(); }
+        });
 
         sc.addView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return sc;

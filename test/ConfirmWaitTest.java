@@ -47,12 +47,11 @@ public final class ConfirmWaitTest {
 
     public static void main(String[] a) {
         File r = root();
+        // the two dangerous ones lose the timer altogether (Ahmed, 19 December); the rest keep it only shown and
+        // said, and CountdownTest holds that half
         String[] waits = {
             "src/ai/ingobia/voice/ConfirmCall.java",
-            "src/ai/ingobia/voice/ConfirmStatus.java",
-            "src/ai/ingobia/voice/ConfirmRoute.java",
             "src/ai/ingobia/voice/ChooseContact.java",
-            "src/ai/ingobia/voice/ChooseApp.java",
         };
         // --- none of them closes itself while the question is unanswered
         for (int i = 0; i < waits.length; i++) {

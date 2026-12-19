@@ -97,3 +97,4 @@ src/ai/ingobia/voice/LockAdmin.java  needs the phone: DeviceAdminReceiver is an 
 src/ai/ingobia/voice/LockRun.java  needs the phone: DevicePolicyManager.lockNow is the phone locking itself
 src/ai/ingobia/voice/SettingRun.java  needs the phone: the settings screens are Android intents
 src/ai/ingobia/voice/ShapeScreen.java Android only: needs android.app.Activity
+src/ai/ingobia/voice/CountdownWatch.java Android only: needs android.app.Activity
