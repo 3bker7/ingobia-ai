@@ -122,3 +122,4 @@
 {"id": "measure-1060", "outcome": "note", "reason": "measure", "version": "7.35", "note": "the mirror prints the app's refusal line for every CANNOT shape, including a request with a time to come: detail 1042->1060 of 1124, number unchanged 950/111/0/63. Measurement only"}
 {"id": "build-268", "outcome": "note", "reason": "build", "version": "7.36", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-269", "outcome": "note", "reason": "build", "version": "7.37", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-270", "outcome": "fix", "reason": "build", "version": "7.38", "note": "owner decision 19 December: a time after the message boundary word is content (send now), a time before it is the send time (ask now or later). «تقول» added as a message verb; five corpus rows corrected from CANNOT to SEND with a NOTE, not counted as gains. 955 right / 107 asked / 0 wrong / 62 phone, detail 1097"}

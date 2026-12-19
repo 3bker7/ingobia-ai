@@ -1,3 +1,7 @@
+# NOTE 19 December, owner's correction: «بكرة» after the message's boundary word (إن / قوله / أقول / تقول) is what
+# the message says, not when it goes - «قول لماما إني جاي بكرة» is sent now. Five damaged rows of that same sentence
+# still expected a refusal while their undamaged copies expected SEND; the expectation was wrong, not the app. This is
+# a correction of an expectation, not an improvement, and it is not counted as a gain.
 # NOTE 19 December, owner's correction: a state word on its own is a statement about the volume, not a command - the level is said and then the offer «أعلّيه؟». 5 rows that held it as VOLUME were corrected to STATE; this is a correction of an expectation built on the wrong rule, not an improvement in the app.
 # NOTE 17 December, owner decision: a request with a time to come («بكرة الصبح»، «بعد ما أرجع») is not a
 # request to do it now. The app says it cannot act at a time to come and offers to do it now, so these rows
@@ -462,7 +466,7 @@ mangled_double	CANNOT	تقدر تقول لـنوور اني جاي بعد ما �
 mangled_double	SEND	عايز ابعت واتس لـططارق	damage: one double on a content word, held-out slots
 mangled_double	SEND	قول لـنور ان الموععد اتأجل	damage: one double on a content word, held-out slots
 mangled_double	SEND	محتاج تقول لـهددير اني جاي بكرة الصبح	damage: one double on a content word, held-out slots — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
-mangled_double	CANNOT	مححتاج تقول لـنور اني جاي بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	SEND	مححتاج تقول لـنور اني جاي بكرة الصبح	damage: one double on a content word, held-out slots — corrected 19 December: the time is inside the message, so the message goes now (owner decision, same rule as the long rows)
 mangled_double	SEND	ممكن تبعت لــابني رسالة	damage: one double on a content word, held-out slots
 mangled_double	STATUS	انزل حالة ربنا يحفظككم	damage: one double on a content word, held-out slots
 mangled_double	STATUS	اننزل حالة صباح الفل	damage: one double on a content word, held-out slots
@@ -547,11 +551,11 @@ mangled_drop	SEARCH	محتاج أبحث عن كربائي	damage: one drop on a 
 mangled_drop	SEND	أنا عايز تقول لـهير اني جاي حالا لو ينفع	damage: one drop on a content word, held-out slots
 mangled_drop	SEND	أنا عايز تقول لنور اني جاي بعد ما أرجع	damage: one drop on a content word, held-out slots — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 mangled_drop	SEND	تقدر تقول لطارق اني جاي حالا لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	CANNOT	تقدر تقول لـهدر اني جاي بكرة الصبح	damage: one drop on a content word, held-out slots
+mangled_drop	SEND	تقدر تقول لـهدر اني جاي بكرة الصبح	damage: one drop on a content word, held-out slots — corrected 19 December: the time is inside the message, so the message goes now (owner decision, same rule as the long rows)
 mangled_drop	CANNOT	تقدر تقول لـور اني جاي بعد ما أرجع	damage: one drop on a content word, held-out slots
 mangled_drop	SEND	عايز ابعت واتس لـارق	damage: one drop on a content word, held-out slots
 mangled_drop	SEND	قول لـنور ان المعد اتأجل	damage: one drop on a content word, held-out slots
-mangled_drop	CANNOT	محاج تقول لـنور اني جاي بكرة الصبح	damage: one drop on a content word, held-out slots
+mangled_drop	SEND	محاج تقول لـنور اني جاي بكرة الصبح	damage: one drop on a content word, held-out slots — corrected 19 December: the time is inside the message, so the message goes now (owner decision, same rule as the long rows)
 mangled_drop	SEND	محتاج تقول لـدير اني جاي بكرة الصبح	damage: one drop on a content word, held-out slots — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
 mangled_drop	SEND	ممكن تبعت لـبني رسالة	damage: one drop on a content word, held-out slots
 mangled_drop	STATUS	انزل حالة ربنا يحفكم	damage: one drop on a content word, held-out slots
@@ -642,7 +646,7 @@ mangled_insert	SEND	تقدر تقول لـهدشير اني جاي بكرة ال
 mangled_insert	SEND	عايز ابعت واتس لـطةارق	damage: one insert on a content word, held-out slots
 mangled_insert	SEND	قول لـنور ان الموجعد اتأجل	damage: one insert on a content word, held-out slots
 mangled_insert	SEND	محتاج تقول لـهقدير اني جاي بكرة الصبح	damage: one insert on a content word, held-out slots — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
-mangled_insert	CANNOT	محتذاج تقول لـنور اني جاي بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	SEND	محتذاج تقول لـنور اني جاي بكرة الصبح	damage: one insert on a content word, held-out slots — corrected 19 December: the time is inside the message, so the message goes now (owner decision, same rule as the long rows)
 mangled_insert	SEND	ممكن تبعت لـابثني رسالة	damage: one insert on a content word, held-out slots
 mangled_insert	STATUS	اقنزل حالة صباح الفل	damage: one insert on a content word, held-out slots
 mangled_insert	STATUS	انزل حالة ربنا يحبفظكم	damage: one insert on a content word, held-out slots
@@ -732,7 +736,7 @@ mangled_swap	CANNOT	تقدر تقول لـونر اني جاي بعد ما أر�
 mangled_swap	SEND	عايز ابعت واتس لـطاقر	damage: one swap on a content word, held-out slots
 mangled_swap	SEND	قول لـنور ان المعود اتأجل	damage: one swap on a content word, held-out slots
 mangled_swap	SEND	محتاج تقول لـهدري اني جاي بكرة الصبح	damage: one swap on a content word, held-out slots — الوقت اللي جوّه نص الرسالة جزء من الكلام مش ميعاد إرسال، فالرسالة تتبعت دلوقتي (قرار المالك ١٧ ديسمبر، بعد سطر موس في المجموعة العمياء)
-mangled_swap	CANNOT	محتجا تقول لـنور اني جاي بكرة الصبح	damage: one swap on a content word, held-out slots
+mangled_swap	SEND	محتجا تقول لـنور اني جاي بكرة الصبح	damage: one swap on a content word, held-out slots — corrected 19 December: the time is inside the message, so the message goes now (owner decision, same rule as the long rows)
 mangled_swap	SEND	ممكن تبعت لـباني رسالة	damage: one swap on a content word, held-out slots
 mangled_swap	STATUS	ازنل حالة صباح الفل	damage: one swap on a content word, held-out slots
 mangled_swap	STATUS	انزل حالة ربنا يحفكظم	damage: one swap on a content word, held-out slots

@@ -405,6 +405,12 @@ public final class ShippedPath {
             Command cp = CommandParser.parse(s);
             if (cp.type == Command.WA_MESSAGE && cp.target != null && cp.target.trim().length() > 0
                     && (cp.text == null || cp.text.trim().length() == 0)) return "ask=" + Body.ASK;
+            // a message whose body opens with a time asks now or later: «ابعت لماما بكرة إني جاي» is not the same
+            // sentence as «ابعت لماما إني جاي بكرة», and the two must stay different (owner, 19 December)
+            if (cp.type == Command.WA_MESSAGE && cp.text != null) {
+                String instead = Body.asksInstead(cp.text);
+                if (instead.length() > 0) return "ask=" + instead;
+            }
             // a reminder with no time asks when, not about the alarm's hour: «فكرني أدفع فاتورة الميه» is «أفكرك إمتى؟»
             Clock.Timer r0 = Clock.reminder(s, NOW);
             if (r0.say != null && r0.say.indexOf('؟') >= 0 && namesReminder(s)) return "ask=" + r0.say;

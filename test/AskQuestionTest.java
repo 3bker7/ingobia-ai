@@ -45,7 +45,13 @@ public final class AskQuestionTest {
         // would use (owner, 16 December: «يقول الساعة اللي هيستخدمها ويرد بكلمة»), and the mirror said «موعد إيه
         // وامتى؟» instead - two different answers for one sentence (found 19 December)
         asks("حط موعد الأحد الجاي", "أحطه الاحد الساعة ٨ الصبح؟");
-        asks("حطلي موعد الحد الجاي", "أحطه الحد الساعة ٨ الصبح؟");   // a reminder with no time asks when, in its own words
+        asks("حطلي موعد الحد الجاي", "أحطه الحد الساعة ٨ الصبح؟");
+        // owner, 19 December: «بكرة» after the message's boundary word is what the message says (sent now), and «بكرة»
+        // before it is when to send (the app asks now or later). The two must stay different.
+        asks("ابعت لماما بكرة إني جاي", "دلوقتي ولا");
+        if (!"SEND".equals(ShippedPath.act("قول لماما إني جاي بكرة", true, true, new String[1]))) {
+            fail++; System.out.println("FAIL «قول لماما إني جاي بكرة» should be a message sent now");
+        } else { pass++; }   // a reminder with no time asks when, in its own words
         asks("امتى الضهر", "الضهر الساعة ١٢");   // when a part of the day begins (U45)
         asks("نبهني ٥ ونص", "ونص");            // the question carries back what he said, half included (U04)
         asks("دور على وصفة كيك", "query=وصفة كيك");

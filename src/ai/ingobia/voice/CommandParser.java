@@ -40,7 +40,10 @@ public final class CommandParser {
     private static final String[] PUBLISH_WORDS = {"انشر", "انزل", "نشر", "حط", "ارفع", "post", "publish", "upload"};
     // «أقول» is how he says «قول»: «عايز أقول لطارق اني جاي» was not parsed at all (measured 19 December)
     private static final String[] MSG_TRIGGERS = {"رساله", "مسج", "ابعت", "بعت", "بلغ", "قول", "send", "message", "tell", "text",
-            "اقول", "أقول", "اقوله", "أقوله", "اقولها", "أقولها", "اقولهم", "أقولهم"};
+            "اقول", "أقول", "اقوله", "أقوله", "اقولها", "أقولها", "اقولهم", "أقولهم",
+            // owner, 19 December: «بكرة» after the message's boundary word (إن / قوله / أقول / تقول / بلغه / خبره)
+            // is what the message says, not when it goes - so «تقول» is a message verb like «أقول»
+            "تقول", "تقوله", "تقولها", "تقولهم", "تقولي"};
 
     /**
      * The names of the parts of an app, which are actions and never message bodies. «ابعت لفلان ستوري» used to
@@ -334,7 +337,8 @@ public final class CommandParser {
         int msgTrig = find(ts, 0, MSG_TRIGGERS);
         boolean msgWord = find(ts, 0, "رساله", "مسج") >= 0;
         boolean strongMsg = msgWord || eq(ts.get(msgTrig < 0 ? 0 : msgTrig).w, "قول", "بلغ", "send", "tell", "message", "text", "ابعت", "بعت",
-                "اقول", "أقول", "اقوله", "أقوله", "اقولها", "أقولها", "اقولهم", "أقولهم");
+                "اقول", "أقول", "اقوله", "أقوله", "اقولها", "أقولها", "اقولهم", "أقولهم",
+                "تقول", "تقوله", "تقولها", "تقولهم", "تقولي");
         if (msgTrig >= 0 && (hasWa || strongMsg)) {
             parseMessage(c, n, ts);
             if (c.type == Command.WA_MESSAGE && partNameIn(ts)) {
