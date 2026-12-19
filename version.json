@@ -1,9 +1,10 @@
 {
- "versionCode": 261,
- "versionName": "7.29",
+ "versionCode": 262,
+ "versionName": "7.30",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "3f1c9bbd9dcd8aa84c04e2f7509beff706ee5264456b6c83ddcf7d83f1de29ec",
+ "sha256": "3766c55a4634d272a0ed725882356c572982317ba0bf89516574825a71a31533",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.29.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.28.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.27.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.26.apk",
@@ -208,13 +209,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "اسم البرنامج لما تقوله لوحده بالمدّ («بينترست») بقى يفتحه، مش بس جوه الجملة.",
+ "notes": "«جوجل كروم» و«جوجل درايف» لما تقولهم لوحدهم بقوا يفتحوا البرنامج، زي ما بيحصل جوه الجملة.",
  "patch": {
-  "fromCode": 260,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/260-261.bin",
-  "sha256": "4e6b1bcc7b749372fed85a460afccd63133c766b885658215aae3bbc90325126",
-  "size": 638285,
-  "resultSha256": "3f1c9bbd9dcd8aa84c04e2f7509beff706ee5264456b6c83ddcf7d83f1de29ec"
+  "fromCode": 261,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/261-262.bin",
+  "sha256": "b7fb7662ad6e457c56f416119835bfe174d249574963800a554f20e223d6229a",
+  "size": 675693,
+  "resultSha256": "3766c55a4634d272a0ed725882356c572982317ba0bf89516574825a71a31533"
  },
  "apkSize": 15095300
 }
