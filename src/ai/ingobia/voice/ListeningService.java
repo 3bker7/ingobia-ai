@@ -1176,7 +1176,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             // the five families' verbs the recogniser misheard are put back here, at the door, before the frame, the
             // parser or the model reads the sentence (16 December: ten of the bot's thirty-one voice failures were
             // a verb heard as another verb)
-            String heardText = VerbFix.fix(said);
+            String heardText = WordFix.fix(VerbFix.fix(said));
             // kept before the general corrector: the sentence the recogniser delivered is the only one that may be
             // learned
             heardAsHeard = heardText;

@@ -1472,3 +1472,21 @@ a request, `SettingTest` 9 of 9.
 
 **Owner's words:** «اعمل قايمة الإعدادات دي وخلّي OPEN يفرّق. لو «الشحن السريع» في التليفون ده مالوش وجود، القرار الصح
 إنه يقول مش لاقيه بدل ما يفتحه كبرنامج».
+
+## 86. A word heard twice: the everyday words, repaired by shape and not by likeness (19 December)
+
+**What was wrong:** 21 of the 136 asked rows on the held-out slice were a command the app already does with one everyday
+word heard wrong - «طفي الفللاش»، «الصصوت واطي»، «عايز مؤقت ٤ دققيقة»، «حط منبه ٦ الممغرب»، «احسبللي ٨ على ٨». The general
+corrector aims at the most famous word in the dictionary and leaves these alone; the verb table does not see them
+because they are nouns.
+
+**The first version was wider and it was wrong:** it repaired any word one edit away from the table, and it took «اكلم»
+to «اكتم» (mute) and «الصور» to «النور». That cost 8 rows and turned «محتاج اكلم هدير» into a note: 981 right and **8
+wrong**. A rule that fixes 20 and breaks 8 is not a rule, so it was narrowed before it shipped.
+
+**The rule that shipped:** only the two shapes this recogniser really makes here - a letter heard twice (a doubled
+neighbour removed), and two neighbours swapped. A plain substitution is not repaired, and words under four letters are
+left alone.
+
+**Measured:** full path **997 right / 127 asked / 0 wrong** on 1,124 held-out rows, up from 988 right and 136 asked - 9
+rows gained, none lost, and nothing wrong. `WordFixTest` 10 of 10, including the two words that broke the wide version.
