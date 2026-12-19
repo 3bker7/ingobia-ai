@@ -237,6 +237,12 @@ public final class ShippedPath {
                 String capIntent = Capability.intent(c.target);
                 return capIntent == null || capIntent.length() == 0 ? "NOTHING" : capIntent;
             }
+            // «انشر حالة» with nothing to post asks what to post (blind set six, T47, 19 December): the model's label is
+            // right and the sentence still leaves the words out, so the question comes before the label is returned
+            if ("STATUS".equals(intent)) {
+                Command own = CommandParser.parse(said);
+                if (own.type == Command.WA_STATUS && (own.text == null || own.text.trim().length() == 0)) return "ASK";
+            }
             return intent;
         }
         // the rest are the assistant's: a calculation, a note, an alarm, a timer, a reminder. It answers with
@@ -312,7 +318,13 @@ public final class ShippedPath {
             if (o == UNKNOWN) return "PHONE";
             return "NOTHING";
         }
-        if (c.type == Command.WA_STATUS) return "STATUS";
+        if (c.type == Command.WA_STATUS) {
+            // «انشر حالة» with nothing to post asks what to post (blind set six, T47, 19 December). The route puts the
+            // whole sentence in the text, so the parser's own reading is what says whether anything was named
+            Command own = CommandParser.parse(c.raw == null ? "" : c.raw);
+            if (own.type == Command.WA_STATUS && (own.text == null || own.text.trim().length() == 0)) return "ASK";
+            return "STATUS";
+        }
         if (c.type == Command.WA_MESSAGE) {
             // a body that is only the name of a thing asks what to send: «ابعت صورة لمحمود» sent the word «صورة»
             if (Body.asksInstead(c.text).length() > 0) return "ASK";

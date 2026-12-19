@@ -1855,3 +1855,15 @@ volume is now read before the wish comes off. This is why the mirror and the app
 rule's shape. Their expectation is corrected to `STATE`, with a NOTE at the top of `heldout.tsv` saying it is a correction of
 an expectation, not an improvement. The number is unchanged by the correction: **933 read right / 122 asked / 0 wrong / 69 the
 phone decides**, at the fixed clock, and the suite passes (`/tmp/s448.log`).
+
+## Decision 109 (19 December): a status with nothing to post asks what to post
+
+**What happened:** blind set six, T47. «انشر حالة» went straight to posting with the words left out.
+
+**What changed:** the app asks «أنشر إيه؟» before anything is posted, and the mirror answers `ASK` for the shape. The place
+matters: the model's label for the sentence is right (it is a status), and the sentence still leaves the words out, so the
+question sits in front of the label - the same lesson as the volume row, where the label was returned from a branch I had not
+patched.
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides, and «انشر حالة اني تعبان» still
+posts. `StatusAskTest` holds the four shapes. Suite passes (`/tmp/s450.log`).

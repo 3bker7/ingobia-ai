@@ -2406,6 +2406,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // a body that is only the name of a thing is not a message: «ابعت صورة لمحمود» sent the word «صورة» to a real
         // person, and a message that has left cannot be taken back (owner's blind set, 18 December)
+        // «انشر حالة» with nothing to post is a question, not a trip to the model (blind set six, T47, 19 December)
+        if (c != null && c.type == Command.WA_STATUS && (c.text == null || c.text.trim().length() == 0)) {
+            String line = "أنشر إيه؟";
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            Trail.add(this, "حالة من غير نص — هسأل: " + (c.raw == null ? "" : c.raw));
+            SafeLog.add("WA_STATUS", "ASKED");
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         String bodyAsk = c != null && c.type == Command.WA_MESSAGE ? Body.asksInstead(c.text) : "";
         if (bodyAsk.length() > 0) {
             setNote(bodyAsk);
