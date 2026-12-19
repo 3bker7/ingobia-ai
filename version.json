@@ -1,9 +1,10 @@
 {
- "versionCode": 251,
- "versionName": "7.19",
+ "versionCode": 252,
+ "versionName": "7.20",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "97ad7e7e16d297b8b47751f74c4c55b3a3187e4e52babd842c5e945efe2f5972",
+ "sha256": "58fa0117b2f9f3ae9c4afb3c87cf5d927b3266c76ace2de27818ae15a2a52e85",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.19.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.18.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.17.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.16.apk",
@@ -198,13 +199,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "لما تطلب موعد من غير ما تقول الساعة، بقى يسألك «موعد إيه وامتى؟» بدل ما يسكت.",
+ "notes": "لما تقول الفعل بغلطة حرف، بقى يسألك سؤالك الصح بدل ما يسكت.",
  "patch": {
-  "fromCode": 250,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/250-251.bin",
-  "sha256": "246002d97a11d0b8b26c1f66df68faf4ddbb5f9f5454ccef934f3f43ba1c4df6",
-  "size": 28235,
-  "resultSha256": "97ad7e7e16d297b8b47751f74c4c55b3a3187e4e52babd842c5e945efe2f5972"
+  "fromCode": 251,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/251-252.bin",
+  "sha256": "278845ee13f3c3455272562fd9bb5fc00e13bac4c40142fca44eaa2270240e00",
+  "size": 681248,
+  "resultSha256": "58fa0117b2f9f3ae9c4afb3c87cf5d927b3266c76ace2de27818ae15a2a52e85"
  },
- "apkSize": 15091204
+ "apkSize": 15095300
 }
