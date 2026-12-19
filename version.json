@@ -1,9 +1,10 @@
 {
-  "versionCode": 289,
-  "versionName": "7.57",
+  "versionCode": 290,
+  "versionName": "7.58",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "86d46aff7aabbf418d4b7bf0697ec73aa7ec1c8960b98b439bf1783434b6c97e",
+  "sha256": "8555a5bc3adff54566092195d2069a0013e9599584f6b809c88988f034f80b0f",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.57.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.56.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.55.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.54.apk",
@@ -236,13 +237,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "سطر الحالة في الشاشة الرئيسية بقى ٢٠sp وبحبر واضح — هو اللي بيقولك تعمل إيه.",
+  "notes": "«اللي حصل» بقت صفحة عربي بسيطة: آخر ١٢ حاجة حصلت، كل واحدة في سطر — من غير إنجليزي ولا مونوسبيس.",
   "patch": {
-    "fromCode": 288,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/288-289.bin",
-    "sha256": "5ee90a82a0cb1407c8e44c0d174c64009800e4f1a0f79ec3fe7d497ef6cfbf6f",
-    "size": 681800,
-    "resultSha256": "86d46aff7aabbf418d4b7bf0697ec73aa7ec1c8960b98b439bf1783434b6c97e"
+    "fromCode": 289,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/289-290.bin",
+    "sha256": "d2dc1ba431c25bb8cccb31ba70a7b8c105f78400d66be602148285a3f535732d",
+    "size": 679731,
+    "resultSha256": "8555a5bc3adff54566092195d2069a0013e9599584f6b809c88988f034f80b0f"
   },
   "apkSize": 15099396
 }
