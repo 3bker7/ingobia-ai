@@ -20,6 +20,8 @@ import java.util.Set;
 public final class KnownApps {
 
     private static Set<String> names;
+    /** a name with the long vowels taken out -> the one name that owns that shape, built at load */
+    private static java.util.Map<String, String> foldedMap;
     /** One name per app, the name the list itself gives it: what a mangled name is corrected to. */
     private static java.util.List<String> canon;
 
@@ -52,6 +54,30 @@ public final class KnownApps {
         r.close();
         names = set;
         canon = new java.util.ArrayList<String>(one);
+        // he says «بينتريست» and the table writes «بينترست»: the long vowels are the same name, kept only when one
+        // name owns the shape so a fold can never choose between two apps (19 December)
+        java.util.Map<String, String> fold = new java.util.HashMap<String, String>();
+        java.util.Set<String> blocked = new java.util.HashSet<String>();
+        for (String w : set) {
+            String b = folded(w);
+            if (b.length() < 3) continue;
+            if (blocked.contains(b)) continue;
+            String old = fold.get(b);
+            if (old == null) { fold.put(b, w); continue; }
+            if (!old.equals(w)) { fold.remove(b); blocked.add(b); }
+        }
+        foldedMap = fold;
+    }
+
+    /** A name with its long vowels taken out: «بينتريست» and «بينترست» are the same name to a listener. */
+    public static String folded(String w) {
+        StringBuilder b = new StringBuilder(w.length());
+        for (int i = 0; i < w.length(); i++) {
+            char c = w.charAt(i);
+            if (c == '\u0627' || c == '\u0648' || c == '\u064A') continue;
+            b.append(c);
+        }
+        return b.toString();
     }
 
     /** Whether the shipped list is loaded. Before it is, nothing may be called a subject either. */
@@ -67,7 +93,9 @@ public final class KnownApps {
     public static boolean exact(String said) {
         if (names == null) return false;
         String w = key(said);
-        return w.length() > 0 && names.contains(w);
+        if (w.length() == 0) return false;
+        if (names.contains(w)) return true;
+        return foldedMap != null && foldedMap.containsKey(folded(w));
     }
 
     /** Whether this word or phrase is one of the app names he says. False until the list is loaded: no guessing. */

@@ -32,6 +32,11 @@ public class BareNameTest {
         t(open == names.length, "a program he names on its own is opened: " + open + " of " + names.length
                 + (silent.length() == 0 ? "" : " - not opened:" + silent));
 
+        // the long vowels are the same name: «بينتريست» is «بينترست», the name the table ships (19 December). The
+        // rule only answers when one name owns the shape, so a fold can never choose between two apps.
+        t(ai.ingobia.voice.KnownApps.folded("بينتريست").equals(ai.ingobia.voice.KnownApps.folded("بنترست")),
+                "a name with its long vowels taken out is the same name");
+
         // a capability on its own is not a program: the alarm has no time in it, so the question is the answer
         String alarm = ShippedPath.act("المنبه", true, true, out);
         t(!"OPEN".equals(alarm), "«المنبه» alone is not opened as a program: " + alarm);
