@@ -217,7 +217,7 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«بكرة» جوه نص الرسالة كلام والرسالة تتبعت دلوقتي، وقبل النص بتبقى ميعاد إرسال.",
+ "notes": "لو الرسالة اتكتبت وما اتبعتتش، التطبيق بقى يقولك كده بدل ما يقولك مش متأكد.",
  "patch": {
   "fromCode": 269,
   "url": "https://3bker7.github.io/ingobia-ai/patches/269-270.bin",

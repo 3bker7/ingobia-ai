@@ -17,13 +17,17 @@ public final class Say {
         if (text == null) return false;
         String n = ArabicText.normText(text);
         String[] tok = n.split("\\s+");
+        if (tok.length == 0) return false;
+        // an order starts with the verb. A sentence that reports what happened carries the verb in the middle -
+        // «كتبت الرسالة بس ماقدرتش أبعت — ابعت من هناك» - and it was being replaced with «مش متأكد من اللي اتقال»
+        // before it reached the speaker, so he heard that nothing happened and could not tell the message was
+        // written and not sent (owner's review of every screen, 19 December). The microphone can only pick up an
+        // order, and an order is what starts with one.
+        String first = tok[0];
         for (int i = 0; i < COMMAND_WORDS.length; i++) {
             String w = ArabicText.normText(COMMAND_WORDS[i]);
-            for (int j = 0; j < tok.length; j++) {
-                // a whole word, never a piece of one: «بتتكلم» contains «كلم» and is a state, not an order,
-                // and replacing it with «مفيش مكالمة» took away the one thing he needed to hear
-                if (tok[j].equals(w)) return true;
-            }
+            // a whole word, never a piece of one: «بتتكلم» contains «كلم» and is a state, not an order
+            if (first.equals(w)) return true;
         }
         return false;
     }

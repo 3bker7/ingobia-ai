@@ -226,6 +226,7 @@ run SearchAskTest 8
 run ModelPortTest 10
 run EthicsTest 6
 run CalcTest 4
+run SayTest 60
 run NeedsTest 60
 run ElderDoorTest 60
 run ReleaseTest 60
