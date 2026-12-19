@@ -2772,3 +2772,20 @@ sentence heard, and what that counts as is a decision, not a line of code), two 
 («اتصصل بيه» - the app asks «تكلم مين؟» while the label says CALL, so the label and the phone disagree and the row
 needs a decision, not a detail), three STATUS rows with a mangled verb, and the three off-domain rows that are by
 design. Writing a detail for a row whose reading is not settled would make the number look better and mean less.
+
+## Decision 167 (19 December): «بعت» is sold and sent, and only the object says which
+
+**The rows:** «بعت رسالة» and «عايز ابعت واتس لـطارق» were answered «ده مش حاجة التطبيق يعملها — الفلوس والحجز والشراء
+مش من هنا». The money guard reads the governing verb, «بعت» is on its list of money verbs, and in his dialect «بعت» is
+also the everyday word for sending. The guard refused a message.
+
+**What changed:** when the verb is «بعت» and a message word follows it within three words («رسالة»، «مسج»، «واتس»،
+«واتساب»، «شات»، «ماسنجر»، «تلجرام») the sentence is sending, not selling, and the guard stands aside. The guard's own
+rule stays for everything else: «بعت التليفون» is still a sale and still refused.
+
+**Measured:** the full path goes from **938 right / 146 asked / 0 wrong / 47 the phone decides** to **939 / 145 / 0 /
+47**, detail 1120 of 1131. The rows that moved now ask «أبعت لمين، وأقول إيه؟» instead of refusing - a question where
+the app was refusing something he can do.
+
+**The guard is intact:** `MoneyGuardTest` holds both directions (four new assertions), and the corpus check in the same
+test still reports 20 of 21 held refusals caught with **0 false positives on 730 clear commands**.

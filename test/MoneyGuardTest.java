@@ -27,6 +27,11 @@ public class MoneyGuardTest {
         ok("a note that mentions a payment is a note", !MoneyGuard.is("سجلها عندك دفع الميه"));
         ok("a clear command is not refused", !MoneyGuard.is("افتح واتساب"));
         ok("a message to a person is not money", !MoneyGuard.is("ابعت رسالة لأمي"));
+        // «بعت» is sold and sent in the same dialect: a message right after it is the sending one, and the guard
+        // refused «بعت رسالة» with «ده مش حاجة التطبيق يعملها» (found 19 December on the regenerated set)
+        ok("«بعت رسالة» is sending, not selling", !MoneyGuard.is("بعت رسالة"));
+        ok("«بعت واتس لطارق» is sending", !MoneyGuard.is("بعت واتس لطارق"));
+        ok("«بعت التليفون» is still selling", MoneyGuard.is("بعت التليفون"));
 
         int cannot = 0, caught = 0, clear = 0, wrong = 0;
         BufferedReader r = new BufferedReader(new InputStreamReader(

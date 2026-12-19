@@ -40,12 +40,28 @@ public final class MoneyGuard {
             String tok = t[i];
             if (tok.length() == 0) continue;
             if (in(NOTE_VERBS, tok)) return false;     // a note that mentions a payment is a note
+            // «بعت» is two verbs in his dialect: he sold something, and he sent something. «بعت رسالة» was refused
+            // with «ده مش حاجة التطبيق يعملها» because the guard read «بعت» as a sale (found 19 December on the
+            // regenerated held-out set). A message word right after it is the sending one.
+            if (in(SENT_VERBS, tok) && nextIsMessage(t, i)) continue;
             if (in(MONEY_VERB, tok)) return true;
             if (in(REQ_VERBS, tok)) {
                 for (int j = i + 1; j < Math.min(t.length, i + 4); j++) {
                     if (in(MONEY_NOUN, t[j])) return true;
                 }
             }
+        }
+        return false;
+    }
+
+    /** «بعت» said as sending rather than selling: the object is a message, not a thing with a price. */
+    private static final String[] SENT_VERBS = {"بعت", "بعتت", "بعتلها"};
+    private static final String[] MESSAGE_WORDS = {"رساله", "رسالة", "مسج", "مسدج", "واتس", "واتساب", "شات",
+            "ماسنجر", "تلجرام", "تليجرام"};
+
+    private static boolean nextIsMessage(String[] t, int at) {
+        for (int j = at + 1; j < Math.min(t.length, at + 4); j++) {
+            if (in(MESSAGE_WORDS, t[j])) return true;
         }
         return false;
     }
