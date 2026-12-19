@@ -112,3 +112,4 @@
 {"id": "build-259", "outcome": "note", "reason": "build", "version": "7.27", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-260", "outcome": "note", "reason": "build", "version": "7.28", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-261", "outcome": "note", "reason": "build", "version": "7.29", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-262", "outcome": "fix", "reason": "build", "version": "7.30", "note": "the bare-name door applies the maker-prefix rule the app already uses inside a request: «جوجل كروم» and «جوجل درايف» alone open now; 947->949 right, 114->112 asked, 0 wrong"}

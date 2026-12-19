@@ -40,6 +40,10 @@ public class BareNameTest {
         // are not an ambiguity - only two different apps sharing a shape make the fold answer nothing (19 December)
         t("OPEN".equals(ShippedPath.act("بينترست", true, true, out)), "«بينترست» alone opens Pinterest");
         t("OPEN".equals(ShippedPath.act("بينتريست", true, true, out)), "and so does «بينتريست» with the long vowels");
+        // «جوجل كروم»: the maker's name in front of the app's own name, the rule the app already uses inside a
+        // request; said on its own it asked what to open (measured 19 December)
+        t("OPEN".equals(ShippedPath.act("جوجل كروم", true, true, out)), "«جوجل كروم» alone opens Chrome");
+        t("OPEN".equals(ShippedPath.act("جوجل درايف", true, true, out)), "and «جوجل درايف» opens Drive");
 
         // a capability on its own is not a program: the alarm has no time in it, so the question is the answer
         String alarm = ShippedPath.act("المنبه", true, true, out);

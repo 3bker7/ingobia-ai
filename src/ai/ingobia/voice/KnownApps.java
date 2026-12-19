@@ -102,7 +102,18 @@ public final class KnownApps {
         String w = key(said);
         if (w.length() == 0) return false;
         if (names.contains(w)) return true;
-        return foldedMap != null && foldedMap.containsKey(folded(w));
+        if (foldedMap != null && foldedMap.containsKey(folded(w))) return true;
+        // «جوجل كروم»: the maker's name in front of the app's own name, the same rule the app already applies to a
+        // name inside a request (AppNames) - said on its own it asked what to open (measured 19 December)
+        String[] maker = {"جوجل", "google", "فيسبوك", "فيس بوك", "مايكروسوفت", "ابل", "apple"};
+        for (int i = 0; i < maker.length; i++) {
+            String m = key(maker[i]);
+            if (!w.startsWith(m + " ") || w.length() <= m.length() + 2) continue;
+            String rest = w.substring(m.length()).trim();
+            if (names.contains(rest)) return true;
+            if (foldedMap != null && foldedMap.containsKey(folded(rest))) return true;
+        }
+        return false;
     }
 
     /** Whether this word or phrase is one of the app names he says. False until the list is loaded: no guessing. */
