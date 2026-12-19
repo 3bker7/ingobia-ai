@@ -1,9 +1,10 @@
 {
-  "versionCode": 297,
-  "versionName": "7.65",
+  "versionCode": 298,
+  "versionName": "7.66",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "d97c03053b809b767b6b44cd37a861381d06425a3e832ae50af883a3028bbdd7",
+  "sha256": "d2e32201dec2398bdcc5df8301264ad9e7b7a82f2b70ce6871d5bd237985d1de",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.65.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.64.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.63.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.62.apk",
@@ -244,13 +245,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "جزء اليوم المسموع بحرف غلط بقى يتفهم: «١١ العظهر» بقت ١١ الصبح بدل ما يسأل «صبح ولا بالليل؟».",
+  "notes": "«بعت رسالة» و«ابعت واتس» مش فلوس: التطبيق بقى يسأل «أبعت لمين وأقول إيه؟» بدل ما يرفض.",
   "patch": {
-    "fromCode": 296,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/296-297.bin",
-    "sha256": "b29242a2b6e6237ccbd65142592c34bc5d6024b1104ad144337c80cce37400d7",
-    "size": 685550,
-    "resultSha256": "d97c03053b809b767b6b44cd37a861381d06425a3e832ae50af883a3028bbdd7"
+    "fromCode": 297,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/297-298.bin",
+    "sha256": "3e218ed971b23a5a5216204695423823bbc87768f710929cff62b553348b9c0c",
+    "size": 679983,
+    "resultSha256": "d2e32201dec2398bdcc5df8301264ad9e7b7a82f2b70ce6871d5bd237985d1de"
   },
   "apkSize": 15103492
 }
