@@ -1,9 +1,10 @@
 {
-  "versionCode": 279,
-  "versionName": "7.47",
+  "versionCode": 280,
+  "versionName": "7.48",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "e8b1856babc2660899af77c9fc80522e895cc6a81882952d8c509f818c45172b",
+  "sha256": "5d362be07fd6da4004e6001346c7d26b7f74f55f47b895cbb7ba612d3349cb02",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.47.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.46.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.45.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.44.apk",
@@ -226,13 +227,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "أول دوسة على المايك بقت تقولك تنزّل الصوت، مش إن الحزمة باظت.",
+  "notes": "«وريني» بقت توريك آخر جملة سمعها التطبيق، مش صفحة سجل.",
   "patch": {
-    "fromCode": 278,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/278-279.bin",
-    "sha256": "3af815721a81c59b06988d18053b95553e62857f1a04de2947fe2f08ea9a9eb3",
-    "size": 680896,
-    "resultSha256": "e8b1856babc2660899af77c9fc80522e895cc6a81882952d8c509f818c45172b"
+    "fromCode": 279,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/279-280.bin",
+    "sha256": "6e34b2dba125d3ffe94f09e006339c0d713aafdf503e16809f60def0bc4f9184",
+    "size": 685753,
+    "resultSha256": "5d362be07fd6da4004e6001346c7d26b7f74f55f47b895cbb7ba612d3349cb02"
   },
   "apkSize": 15099396
 }
