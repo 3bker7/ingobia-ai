@@ -176,6 +176,8 @@ public final class CommandParser {
         }
         if (Undo.asks(raw)) {
             c.type = Command.UNDO;
+            // a day that has passed is not the last thing: the app says so instead of undoing something recent
+            if (Undo.pastDay(raw)) c.text = Undo.PAST;
             return c;
         }
         // call log questions first: «كلمني» would otherwise be read as the verb "call"

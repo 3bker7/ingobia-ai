@@ -67,6 +67,22 @@ public final class Undo {
         return back && thing;
     }
 
+    /**
+     * True when the sentence names a day that has passed: «ارجع اللي عملته امبارح» is not «ارجع» (Muse's fifth set, S22,
+     * 19 December). The app keeps five minutes, so a yesterday request would undo a thing from five minutes ago that has
+     * nothing to do with what he asked - a wrong action he would never catch.
+     */
+    public static boolean pastDay(String said) {
+        if (said == null) return false;
+        String t = " " + NameSlot.norm(Normalize.of(said)) + " ";
+        t = t.replaceAll("\\s+", " ");
+        return has(t, "امبارح") || has(t, "أمس") || has(t, "امس") || has(t, "البارحه") || has(t, "البارحة")
+                || has(t, "قبل") && has(t, "كده") || has(t, "اسبوع") || has(t, "شهر");
+    }
+
+    /** Said instead, so he hears why the recent thing is not what he asked about. */
+    public static final String PAST = "مش بقدر أرجّع حاجة من يوم فات — التطبيق بيرجّع آخر حاجة عملها في آخر خمس دقايق بس";
+
     /** The answer after a reminder was taken back. */
     public static String line(long atMs, String whatSaid) {
         String when = When.readBack(atMs, "");

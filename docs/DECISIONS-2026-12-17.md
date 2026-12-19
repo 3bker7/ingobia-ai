@@ -1540,3 +1540,21 @@ a person who does not exist instead of asking which of the two to call first.
 8 of 8, full path 997 right / 127 asked / 0 wrong on 1,124 held-out rows - unchanged.
 
 **Owner's words:** «S32: «كلم ماما ومحمود» دخل مكالمة باسم واحد مركّب. المفروض يسأل واحدة واحدة».
+
+## 90. A day that has passed is not the last thing (19 December)
+
+**The line:** Muse's fifth set, S22, «ارجع اللي عملته امبارح». The undo keeps five minutes. Read as a plain undo, the
+sentence would take back whatever happened in the last five minutes - a thing that has nothing to do with what he asked,
+and a wrong action he would never catch.
+
+**The decision:** `Undo.pastDay` reads «امبارح»، «أمس»، «البارحة»، «الأسبوع»، «الشهر»، «قبل كده». When the sentence names
+a day that has passed, the app says the truth instead of undoing: «مش بقدر أرجّع حاجة من يوم فات — التطبيق بيرجّع آخر
+حاجة عملها في آخر خمس دقايق بس».
+
+**The narrow edge:** «ارجع اللي عملته» and «شيل اللي عملته النهاردة» are still the last thing and still undo.
+
+**Measured:** the three past-day phrasings are refused in his words, the plain undo still undoes, `UndoTest` grew by
+four, full path 997 right / 127 asked / 0 wrong on 1,124 held-out rows - unchanged.
+
+**Owner's words:** «S22: الرجوع مابيقراش «امبارح». بيسأل بس «فيه حاجة في آخر ٥ دقايق؟» — فلو فيه حاجة حديثة هيرجّعها وهي مش
+المقصودة».

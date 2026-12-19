@@ -117,7 +117,7 @@ public final class Runner {
             case Command.UPDATE: update(ctx, sink); break;
             case Command.REMEMBER: remember(ctx, c.text, sink); break;
             case Command.RECALL: recall(ctx, c.text, sink); break;
-            case Command.UNDO: undo(ctx, sink); break;
+            case Command.UNDO: undo(ctx, c, sink); break;
             case Command.SHOT: shot(ctx, sink); break;
             case Command.LOCK: lock(ctx, c, sink); break;
             case Command.SETTING: sink.say(SettingRun.open(ctx, c.target)); break;
@@ -154,6 +154,12 @@ public final class Runner {
      * a message that has left cannot be brought back, and pretending otherwise is worse than saying so.
      */
     private static void undo(Context ctx, Sink sink) {
+        undo(ctx, null, sink);
+    }
+
+    private static void undo(Context ctx, Command c, Sink sink) {
+        // a day that has passed: said out loud, and nothing is taken back
+        if (c != null && c.text != null && c.text.length() > 0) { sink.say(c.text); return; }
         long now = System.currentTimeMillis();
         if (!Undo.has(now)) { sink.say(Undo.NOTHING); return; }
         String kind = Undo.kind(now);

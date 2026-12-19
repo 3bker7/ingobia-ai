@@ -31,6 +31,11 @@ public final class UndoTest {
         // a bare «شيل» names nothing: it is not an undo, and «شيل التذكير» is the named cancel, not this
         ok("a bare «شيل» is not an undo", !Undo.asks("شيل"));
         ok("«شيل التذكير» is not an undo", !Undo.asks("شيل التذكير"));
+        // a day that has passed is not the last thing (Muse's fifth set, S22, 19 December)
+        ok("«ارجع اللي عملته امبارح» is not the last thing", Undo.pastDay("ارجع اللي عملته امبارح"));
+        ok("«أمس» too", Undo.pastDay("ارجع اللي عملته أمس"));
+        ok("and it is said out loud instead", CommandParser.parse("ارجع اللي عملته امبارح").text.equals(Undo.PAST));
+        ok("«ارجع اللي عملته» is still the last thing", !Undo.pastDay("ارجع اللي عملته"));
         // the window: five minutes, and nothing to take back says so
         Undo.clear();
         ok("nothing remembered means nothing to take back", !Undo.has(1000L));

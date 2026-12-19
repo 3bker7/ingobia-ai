@@ -307,7 +307,7 @@ public final class ShippedPath {
         if (place.needsPath(said)) { out[0] = said; return "INSIDE"; }
         // the app's own rule, in the app's own place: a request this phone cannot carry out is answered, not acted on
         // the undo is read before the refusals, at the same place the app reads it
-        if (Undo.asks(said)) { out[0] = said; return "CANCEL"; }
+        if (Undo.asks(said)) { out[0] = said; return Undo.pastDay(said) ? "CANNOT" : "CANCEL"; }
         if (Cannot.is(said)) { out[0] = said; return "CANNOT"; }
         // the entry decision comes first, ahead of the parser and the model (Ahmed's rule, 15 December): a rule that
         // lives only in the route function is not a rule the app has
