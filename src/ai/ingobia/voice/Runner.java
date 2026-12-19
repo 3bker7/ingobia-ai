@@ -426,7 +426,10 @@ public final class Runner {
 
 
     private static void status(Context ctx, String text, String raw, final Sink sink) {
-        if (text == null || text.trim().length() == 0) { sink.say("مفيش نص"); return; }
+        // the same question the parser path asks when a status carries no text (ListeningService, «انشر حالة» alone):
+        // a mangled verb like «انززل حالة تصبح على خير» reaches here through the model, and «مفيش نص» tells him
+        // nothing he can answer (19 December, decision 174)
+        if (text == null || text.trim().length() == 0) { sink.say("أنشر إيه؟"); return; }
         WhatsAppStatusService service = WhatsAppStatusService.instance();
         if (service == null) { sink.say("الحالة محتاجة إذن"); return; }
         // nothing is published from here: the screen asks first, and only its «انشر» posts

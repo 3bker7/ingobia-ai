@@ -900,6 +900,12 @@ public final class ShippedPath {
         // an empty intent is not a decision: the reading said «I am sure» and named nothing, and acting on nothing
         // made the mirror return an empty answer where the app says it did not understand (17 December:
         // «امتى التحديث الجديد» was the last wrong action on the full path)
+        // a status with nothing to post is a question, not a post: the app asks «أنشر إيه؟» (decision 174)
+        if (tg != null && tg.score >= Understanding.THRESHOLD && "STATUS".equals(tg.intent)
+                && (local == null || local.type != Command.WA_STATUS || local.text == null || local.text.trim().length() == 0)) {
+            out[0] = "أنشر إيه؟";
+            return "ASK";
+        }
         boolean decides = tg != null && tg.score >= Understanding.THRESHOLD
                 && tg.intent != null && tg.intent.length() > 0
                 && !"ASK".equals(tg.intent) && !"CANNOT".equals(tg.intent);
@@ -910,6 +916,13 @@ public final class ShippedPath {
         }
         if (modelLive) {
             IntentModel.Guess g = rules.classify(target, 1000L);
+            // the same question, from the rules model's reading: a status with nothing to post is «أنشر إيه؟», which
+            // is what the app says in Runner.status now (decision 174)
+            if (g.sure() && "STATUS".equals(g.intent)
+                    && (local == null || local.type != Command.WA_STATUS || local.text == null || local.text.trim().length() == 0)) {
+                out[0] = "أنشر إيه؟";
+                return "ASK";
+            }
             if (g.sure()) {
                 if (Split.secondClause(said)) return "NOTHING";
                 return g.intent == null || g.intent.length() == 0 ? "NOTHING" : acted(g.intent, heard);

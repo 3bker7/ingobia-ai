@@ -2905,3 +2905,22 @@ right / 89 asked / 0 wrong / 47 the phone decides**.
 posting an empty status - in the app's path and in the mirror, in the same order. It will move these four rows out of
 the right column until the label for that shape is corrected the same way decision 172 corrected the day-only shape,
 and both steps get reported together with the sentence that says which part is the app and which part is the exam.
+
+## Decision 174 (20 December): a status with nothing to post asks instead of posting nothing, and the number goes down
+
+**The defect:** «انززل حالة تصبح على خير» and six like it (mangled verbs: «انل»، «ازنل»، «امنزل»، «اننزل»، «ازل»،
+«اشنزل») are read as a status by the model, and the parser has **no text** for them. `Runner.status` answered «مفيش نص»
+and nothing was posted. The row was counted right the whole time.
+
+**What changed:** `Runner.status` now says «أنشر إيه؟» - the same question the parser path already asks for a status with
+no text - and the mirror asks in the same two places the app can decide a status (the trained reading and the rules
+reading). The four empty-status rows in the detail now read `ask=أنشر إيه، وفين؟` instead of `post=nothing`.
+
+**Measured, and it is a dip that tells the truth:** the path goes from 995 right / 89 asked to **988 right / 96 asked /
+0 wrong / 47 the phone decides**, detail 1125 of 1131. Seven rows left the right column because the app used to be
+credited for posting nothing. The labels stay STATUS: he did mean to post, so these are **misses in reading**, not a
+question the app is right to ask.
+
+**The next fix, named:** the verb repair does not cover these seven («انشر» mangled into «انززل»، «اشنزل»، «اننزل»).
+A repair that reads them as «انشر» would post the status he meant, and these rows go back to the right column by the
+app's own work rather than by a label.
