@@ -123,6 +123,7 @@ public final class Runner {
             case Command.SETTING: sink.say(SettingRun.open(ctx, c.target)); break;
             case Command.LAST_OUT: lastOut(ctx, sink); break;
             case Command.CALLS_FROM: callsFrom(ctx, c.target, sink); break;
+            case Command.SAY: sink.say(c.text == null || c.text.length() == 0 ? "مش فاهم" : c.text); break;
             default: sink.say("مش فاهم الأمر");
         }
     }

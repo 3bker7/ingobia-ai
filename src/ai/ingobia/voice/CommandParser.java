@@ -185,6 +185,12 @@ public final class CommandParser {
             c.target = CallAsk.person(raw);
             return c;
         }
+        // «كمّل من غير ما تقولها من الأول»: the app keeps no half-spoken line, and says so (S17)
+        if (Repeat.asksHalf(raw)) {
+            c.type = Command.SAY;
+            c.text = Repeat.NO_HALF;
+            return c;
+        }
         // the undo's own limits: an alarm, a sent message, two things (S20, S23)
         String undoLimit = Undo.limit(raw);
         if (undoLimit.length() > 0) {

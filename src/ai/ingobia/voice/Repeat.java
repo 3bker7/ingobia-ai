@@ -33,6 +33,25 @@ public final class Repeat {
         {"كمّل", "اللي", "كنت", "بتقوله"}, {"كمّل", "كلامك"}, {"كمل", "كلامك"}
     };
 
+    /**
+     * The one repeat the app cannot do (Muse's fifth set, S17, 19 December): «كمّل من غير ما تقولها من الأول». The app
+     * speaks in whole lines and keeps no half-spoken sentence, so it cannot carry on from a point. The set accepts «مش
+     * بعرف»; saying the line again from the start and calling it «كمّل» would be pretending.
+     */
+    public static final String NO_HALF = "مش بعرف أكمّل من نص الكلام — أقدر أقول آخر جملة تاني من الأول";
+
+    /** True when the sentence asks to carry on from a point the app does not keep. */
+    public static boolean asksHalf(String said) {
+        if (said == null) return false;
+        String t = " " + NameSlot.norm(Normalize.of(said)) + " ";
+        t = t.replaceAll("\\s+", " ");
+        boolean carry = t.contains(" كمّل ") || t.contains(" كمل ") || t.contains(" كملي ") || t.contains(" كمل ");
+        if (!carry) return false;
+        return t.contains(" من غير ما تقولها ") || t.contains(" من غير ما تقوله ") || t.contains(" من الاول ")
+                || t.contains(" من النص ") || t.contains(" من نص ") || t.contains(" من الاخر ")
+                || t.contains(" من غير البداية ");
+    }
+
     /** True when the sentence is only a request to say the last answer again. */
     public static boolean is(String said) {
         if (said == null) return false;

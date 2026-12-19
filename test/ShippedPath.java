@@ -231,6 +231,7 @@ public final class ShippedPath {
         if (c.type == Command.SETTING) return "SETTING";
         // the two call-log questions are answered from the phone's own log, like the other two
         if (c.type == Command.LAST_OUT || c.type == Command.CALLS_FROM) return "STATE";
+        if (c.type == Command.SAY) return "SAY";
         return "";
     }
 
