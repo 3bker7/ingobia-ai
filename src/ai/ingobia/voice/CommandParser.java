@@ -139,6 +139,8 @@ public final class CommandParser {
             else if (t.startsWith("ال ") || t.startsWith("الـ ")) t = t.substring(t.indexOf(' ') + 1).trim();
             c.target = t;
         }
+        // two names in one call is a question, not a dial: «كلم ماما ومحمود» (Muse's fifth set, S32, 19 December)
+        if (c != null && c.type == Command.CALL && TwoPeople.asks(raw)) c.text = TwoPeople.ONE_AT_A_TIME;
         return c;
     }
 

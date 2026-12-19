@@ -101,7 +101,11 @@ public final class Runner {
 
     private static void runNow(Context ctx, Command c, Sink sink) {
         switch (c.type) {
-            case Command.CALL: call(ctx, c.target, sink); break;
+            case Command.CALL:
+                // two names in one call: the app asks which one first instead of dialling a name that is not a person
+                if (c.text != null && c.text.length() > 0) { sink.say(c.text); break; }
+                call(ctx, c.target, sink);
+                break;
             case Command.DIAL: dial(ctx, c.target, sink); break;
             case Command.OPEN_APP: open(ctx, c, c.target, sink); break;
             case Command.WA_STATUS: status(ctx, c.text, c.raw, sink); break;

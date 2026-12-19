@@ -1524,3 +1524,19 @@ December 09:00, the same instant as «الأحد ٩ الصبح», and «الات
 full path 997 right / 127 asked / 0 wrong on 1,124 held-out rows - unchanged, because no held-out row says «الحد».
 
 **Owner's words:** «S48: «منبه الحد ٩» ظبطه السبت — «يوم الحد» اتحول للنهاردة. غلط في التاريخ».
+
+## 89. Two names in one call is a question, not a dial (19 December)
+
+**The line:** Muse's fifth set, S32, «كلم ماما ومحمود». The «و» between two names made one long name, and the app dialled
+a person who does not exist instead of asking which of the two to call first.
+
+**The decision:** `TwoPeople` reads a call request whose name carries a joined second name («ومحمود») as a question:
+«واحدة واحدة — أكلم مين الأول؟». The question is the answer; nothing is dialled.
+
+**The narrow edge:** only the call. A message to two people is a real thing he may mean - a group - so «ابعت لماما
+ومحمود» is still a send. «كلم ماما» and «كلم وليد» are one person and still a call.
+
+**Measured:** the two two-name calls ask, the message is untouched, the single-name calls still dial, `TwoPeopleTest`
+8 of 8, full path 997 right / 127 asked / 0 wrong on 1,124 held-out rows - unchanged.
+
+**Owner's words:** «S32: «كلم ماما ومحمود» دخل مكالمة باسم واحد مركّب. المفروض يسأل واحدة واحدة».

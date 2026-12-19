@@ -201,6 +201,8 @@ public final class ShippedPath {
 
     static String parserIntent(Command c) {
         if (c.type == Command.CALL || c.type == Command.DIAL) {
+            // two names in one call: the app asks which one first (Muse's S32)
+            if (TwoPeople.asks(c.raw)) return "ASK";
             // a time phrase is not a name: «كلم مها بعد نص ساعة» rang whoever it found (owner's blind set, 18 December)
             if (TimeInName.has(c.raw == null ? "" : c.raw)) return "ASK";
             return "CALL";
