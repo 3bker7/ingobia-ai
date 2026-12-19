@@ -1,9 +1,10 @@
 {
-  "versionCode": 272,
-  "versionName": "7.40",
+  "versionCode": 273,
+  "versionName": "7.41",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "d5248f3278d57fb50ef7e5cf63d817b5bcd3954468647db63f9198d05171d6e4",
+  "sha256": "feb560ce4547fd80515bf033ede2c394ae9b66bc72f24d4c60a27c8184083619",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.40.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.39.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.38.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.37.apk",
@@ -219,13 +220,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "بقى فيه سطر تحت الكروت في «ادخل» بيفتح الشاشة البسيطة — شاشة كبيرة وزرار واحد.",
+  "notes": "أول ما تفتح التطبيق بيسألك تحب الشكل إيه — شاشة كبيرة وزرار واحد، ولا الشاشة العادية. وكل شكل فيه طريقة ترجع بيها للتاني.",
   "patch": {
-    "fromCode": 271,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/271-272.bin",
-    "sha256": "8f3cf4049e5d72e7a7c7fe18db462bb5400fd523f8bc666b43904988b05a25fd",
-    "size": 676209,
-    "resultSha256": "d5248f3278d57fb50ef7e5cf63d817b5bcd3954468647db63f9198d05171d6e4"
+    "fromCode": 272,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/272-273.bin",
+    "sha256": "ae4f890389a40200ae2b0d99240dfe7e9596e182f8f26b7be90e058bf5d66d2d",
+    "size": 684747,
+    "resultSha256": "feb560ce4547fd80515bf033ede2c394ae9b66bc72f24d4c60a27c8184083619"
   },
-  "apkSize": 15095300
+  "apkSize": 15099396
 }
