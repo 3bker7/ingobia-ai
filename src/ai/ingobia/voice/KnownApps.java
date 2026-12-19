@@ -36,6 +36,7 @@ public final class KnownApps {
     /** Load from an open stream, for the tests. */
     public static synchronized void load(InputStream in) throws IOException {
         Set<String> set = new HashSet<String>();
+        java.util.Map<String, String> pkgOf = new java.util.HashMap<String, String>();
         java.util.LinkedHashSet<String> one = new java.util.LinkedHashSet<String>();
         BufferedReader r = new BufferedReader(new InputStreamReader(in, "UTF-8"));
         String line;
@@ -43,9 +44,10 @@ public final class KnownApps {
             if (line.length() == 0 || line.charAt(0) == '#') continue;
             String[] cells = line.split("\t");
             if (cells.length < 5) continue;
+            String pkg = cells[0].trim();
             for (int i = 1; i < cells.length; i++) {
                 String w = key(cells[i]);
-                if (w.length() > 0) set.add(w);
+                if (w.length() > 0) { set.add(w); if (!pkgOf.containsKey(w)) pkgOf.put(w, pkg); }
             }
             // the app's own name is the second column; the rest are the variants he says it by
             String own = ScreenNames.trimSpace(cells[1]);
@@ -64,7 +66,12 @@ public final class KnownApps {
             if (blocked.contains(b)) continue;
             String old = fold.get(b);
             if (old == null) { fold.put(b, w); continue; }
-            if (!old.equals(w)) { fold.remove(b); blocked.add(b); }
+            // several spellings of one app are not an ambiguity: «بنترست» and «بانترست» are both Pinterest, and
+            // only two different apps sharing a shape make the fold answer nothing (19 December)
+            String p1 = pkgOf.get(old), p2 = pkgOf.get(w);
+            if (p1 != null && p1.length() > 0 && p1.equals(p2)) continue;
+            fold.remove(b);
+            blocked.add(b);
         }
         foldedMap = fold;
     }

@@ -111,3 +111,4 @@
 {"id": "build-258", "outcome": "note", "reason": "build", "version": "7.26", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-259", "outcome": "note", "reason": "build", "version": "7.27", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-260", "outcome": "note", "reason": "build", "version": "7.28", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-261", "outcome": "fix", "reason": "build", "version": "7.29", "note": "the long-vowel fold counts as an ambiguity only when two different apps share the shape, not when one app has several spellings; «بينترست» alone opens now: 941->947 right, 66->63 phone, 0 wrong, detail 1004"}

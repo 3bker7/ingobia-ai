@@ -36,6 +36,10 @@ public class BareNameTest {
         // rule only answers when one name owns the shape, so a fold can never choose between two apps.
         t(ai.ingobia.voice.KnownApps.folded("بينتريست").equals(ai.ingobia.voice.KnownApps.folded("بنترست")),
                 "a name with its long vowels taken out is the same name");
+        // and the name said alone opens: «بينترست» with the long vowels is «بنترست», and several spellings of one app
+        // are not an ambiguity - only two different apps sharing a shape make the fold answer nothing (19 December)
+        t("OPEN".equals(ShippedPath.act("بينترست", true, true, out)), "«بينترست» alone opens Pinterest");
+        t("OPEN".equals(ShippedPath.act("بينتريست", true, true, out)), "and so does «بينتريست» with the long vowels");
 
         // a capability on its own is not a program: the alarm has no time in it, so the question is the answer
         String alarm = ShippedPath.act("المنبه", true, true, out);
