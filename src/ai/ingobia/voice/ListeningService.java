@@ -1117,6 +1117,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // THE GATES, before every execution path. The fast path below runs a confident local command with no
         // other check, so a gate placed after it is a gate that never closes (owner review, 17 December).
         // 1. a question about the phone is answered, never acted on
+        // «الساعة سبعة» names the clock and asks for nothing: the app says it did not understand and offers the alarm
+        // (owner's rule, 19 December, blind set six T20) - but not when a question is waiting and this is its answer
+        if (Clock.namesOnlyHour(work) && AskTime.pending(System.currentTimeMillis()).length() == 0) {
+            String hourLine = Clock.offer(work);
+            setNote(hourLine);
+            Notice.result(hourLine);
+            Speak.say(this, hourLine);
+            Trail.add(this, "ساعة من غير فعل — هسأل: " + hourLine);
+            SafeLog.add("HOUR_ONLY", "ASKED");
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         if (StateAsk.volume(said)) {
             String line = StateAsk.volumeLine(volumeLevel(), volumeMax());
             // «الصوت واطي» is a statement: the level first, then the offer to move it (owner's correction, 19 December)

@@ -41,6 +41,13 @@ public final class DetailTest {
         has("وطي الصوت", "VOL_DOWN");
         has("الصوت واطي", "level");
 
+        // «الساعة سبعة» names the clock and asks for nothing (T20); a time inside a message is part of the message
+        String[] out = new String[1];
+        if ("ASK".equals(ShippedPath.act("الساعة سبعة", true, true, out)) && out[0].indexOf("مش فاهم") >= 0) pass++;
+        else { fail++; System.out.println("FAIL «الساعة سبعة» should ask what he means, was " + out[0]); }
+        if ("SEND".equals(ShippedPath.act("ابعت لمحمود إني هعدي الساعة ٨", true, true, out))) pass++;
+        else { fail++; System.out.println("FAIL a time inside a message is part of the message, was " + out[0]); }
+
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

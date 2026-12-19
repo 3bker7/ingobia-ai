@@ -57,6 +57,39 @@ public final class Clock {
         return new Alarm(w.at, "المنبه اتظبط على " + When.readBack(w.at, said));
     }
 
+    /**
+     * «الساعة سبعة» names the clock and asks for nothing: there is no verb in it.
+     *
+     * <p>Owner's rule, 19 December (blind set six, T20): the app answered it with the alarm's question «الساعة ٧ الصبح ولا
+     * بالليل؟», which means it read the sentence as a request to set an alarm - and nothing in the sentence asks for one.
+     * The answer is «مش فاهم تقصد إيه» and then the offer, so he can say yes if that is what he meant.
+     */
+    public static boolean namesOnlyHour(String said) {
+        String n = NameSlot.norm(said).trim();
+        // the sentence opens with the clock: «الساعة سبعة». A time inside a message - «ابعت لمحمود إني هعدي الساعة ٨» - is
+        // part of what he is saying, not a sentence about the clock (found 19 December, on the corpus row that broke)
+        String first = n.split("\\s+")[0];
+        if (!first.equals("الساعه") && !first.equals("الساعة")) return false;
+        if (n.split("\\s+").length > 3) return false;
+        if (When.clockHour(n) < 0) return false;
+        String[] verbs = {"نبهني", "نبهنى", "نبه", "صحيني", "صحينى", "صحيلي", "صحى", "فكرني", "فكرنى", "ذكرني",
+            "ذكرنى", "حط", "ظبط", "اضبط", "أظبط", "منبه", "المنبه", "مؤقت", "المؤقت", "تذكير", "التذكير"};
+        for (int i = 0; i < verbs.length; i++) {
+            if (n.indexOf(NameSlot.norm(Normalize.of(verbs[i]))) >= 0) return false;
+        }
+        String[] asks = {"كام", "فاضل", "باقي", "امتى", "إمتى", "امتي"};
+        for (int i = 0; i < asks.length; i++) {
+            if (n.indexOf(NameSlot.norm(Normalize.of(asks[i]))) >= 0) return false;
+        }
+        return true;
+    }
+
+    /** The line the app says when an hour is named and nothing is asked: the question, then the offer. */
+    public static String offer(String said) {
+        int h = When.clockHour(NameSlot.norm(said));
+        return "مش فاهم تقصد إيه — عايز أظبط منبه الساعة " + h + "؟";
+    }
+
     /** «مؤقت ١٠ دقايق» — minutes, or hours, read straight off the sentence. */
     public static Timer timer(String said, long now) {
         long ms = duration(said);

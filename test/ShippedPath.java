@@ -248,6 +248,8 @@ public final class ShippedPath {
         // the rest are the assistant's: a calculation, a note, an alarm, a timer, a reminder. It answers with
         // either a proposal he approves (confirm), a moment it resolved (at), or a question when the sentence
         // has no time or no content in it yet (ListeningService.java:670)
+        // «الساعة سبعة» names the clock and asks for nothing (blind set six, T20, 19 December)
+        if (Clock.namesOnlyHour(said)) return "ASK";
         Assist.Reply r = Assist.decide(intent, said, NOW);
         if (r == null) return "ASK";
         boolean acts = r.at > 0 || r.needsConfirm()
@@ -365,6 +367,12 @@ public final class ShippedPath {
         boolean asking = "ASK".equals(act(s, false, false, new String[1]));
         Clock.Alarm al = Clock.alarm(s, NOW);
         if (asking) {
+            if (Clock.namesOnlyHour(s)) return "ask=" + Clock.offer(s);
+            // the app's own question, from the same decision the app makes
+            String intent = rules == null ? "" : rules.classify(s).intent;
+            Assist.Reply ar = intent == null || intent.length() == 0 ? null : Assist.decide(intent, s, NOW);
+            if (ar != null && ar.say != null && ar.say.indexOf('؟') >= 0) return "ask=" + ar.say;
+            if (!namesTime(s)) return "";
             if (al.say != null && al.say.indexOf('؟') >= 0) return "ask=" + al.say;
             Clock.Timer at = Clock.reminder(s, NOW);
             if (at.say != null && at.say.indexOf('؟') >= 0) return "ask=" + at.say;
@@ -481,6 +489,8 @@ public final class ShippedPath {
         // «الصوت واطي» is a statement about the level, answered from the phone, not a request to change it (T43);
         // a command or a wish («وطي الصوت»، «عايز الصوت عالي») is a request and the app moves it (owner's correction)
         if (Volume.stateOnly(said)) { out[0] = said; return "STATE"; }
+        // «الساعة سبعة» names the clock and asks for nothing: the app asks what he means and offers the alarm (T20)
+        if (Clock.namesOnlyHour(said)) { out[0] = Clock.offer(said); return "ASK"; }
         // «الغي المنبه» with no name: the reading is a cancel, and which alarm is on the phone (blind set six, T38)
         if (TakeAway.asksWhich(said)) { out[0] = said; return "PHONE"; }
         if (!Shape.single(said)) {

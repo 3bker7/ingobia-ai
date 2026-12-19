@@ -1905,3 +1905,19 @@ lock, a screenshot.
 
 **What is left:** «الساعة سبعة» (T20) comes back as the alarm's question «الساعة ٧ الصبح ولا بالليل؟» where the blind set
 expects «يعني إيه؟» - a sentence that names no request at all. That is the next row.
+
+## Decision 112 (19 December): an hour with no verb is not a request
+
+**Owner's rule:** «الساعة سبعة» فيها كلام عن الساعة ومفيش فعل، فمفيش طلب — يقول «مش فاهم تقصد إيه — عايز أظبط منبه الساعة ٧؟».
+The app had answered it with the alarm's own question, which meant it had read the sentence as a request to set an alarm.
+
+**What changed:** `Clock.namesOnlyHour` - a sentence that opens with «الساعة» and a number, has no alarm or reminder verb and no
+clock question in it. The app says the line above, and the mirror answers `ASK` with that same line as its detail. A sentence
+with the hour inside a message («ابعت لمحمود إني هعدي الساعة ٨») is untouched: the rule only holds when the sentence opens with
+the clock, which is what the corpus row that broke taught it.
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. Detail coverage is 543 rows; the rest are
+labels that are the whole answer (a refusal, a lock, a screenshot) or questions the app builds in its own service code, which
+the mirror cannot reproduce without the phone.
+
+**Also in this row:** `DetailDump` (a tool that prints id, label and detail for a blind set), and two more `DetailTest` cases.
