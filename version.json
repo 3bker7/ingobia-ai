@@ -1,9 +1,10 @@
 {
- "versionCode": 226,
- "versionName": "6.94",
+ "versionCode": 227,
+ "versionName": "6.95",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "b679ad0caf21dcd1580a81a88580fcbf2845e1d8b67b4bdc177f95e3385f55d5",
+ "sha256": "f5b0a99e4a37f3bbd6442ce527a8b119cb014122545ff839f07af3a52aad1400",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.94.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.93.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.92.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.91.apk",
@@ -173,13 +174,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«ارجع اللي عملته امبارح» بقى يقول الحقيقة (بيرجّع آخر ٥ دقايق بس) بدل ما يرجّع حاجة حديثة غلط.",
+ "notes": "«إحنا في شهر إيه» و«فاضل كام على بكرة» بقوا بيتجاوبوا من ساعة التليفون.",
  "patch": {
-  "fromCode": 225,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/225-226.bin",
-  "sha256": "9fe39cd175fae05286c7af3baf89cee75da243d2d331da653a11514d6a5f1093",
-  "size": 664075,
-  "resultSha256": "b679ad0caf21dcd1580a81a88580fcbf2845e1d8b67b4bdc177f95e3385f55d5"
+  "fromCode": 226,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/226-227.bin",
+  "sha256": "ab21f3fcc66f7bb395f17cbd7eda8b669ba0d624f49b9fb15eabe517e1171a75",
+  "size": 666465,
+  "resultSha256": "f5b0a99e4a37f3bbd6442ce527a8b119cb014122545ff839f07af3a52aad1400"
  },
  "apkSize": 15083012
 }
