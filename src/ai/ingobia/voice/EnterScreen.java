@@ -269,7 +269,8 @@ public final class EnterScreen extends Activity {
             return;
         }
         if (EnterPlan.ACT_LAST.equals(c.action)) {
-            try { startActivity(new Intent(this, LogPage.class)); }
+            // «وريني» means show me, not show me the log (Ahmed, 19 December, item 6)
+            try { startActivity(new Intent(this, LastScreen.class)); }
             catch (Throwable t) { Speak.say(this, "مش قادر أفتح اللوج"); }
             return;
         }

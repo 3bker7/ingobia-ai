@@ -64,6 +64,11 @@
             android:name=".ShapeScreen"
             android:label="إنجوبيا"
             android:exported="false" />
+        <!-- «وريني»: the last sentence it heard, in Arabic, with what to do if it is wrong. Closed to other apps. -->
+        <activity
+            android:name=".LastScreen"
+            android:label="آخر حاجة سمعتها"
+            android:exported="false" />
 
         <!-- «عالم إنجوبيا»: the sections. Nothing here writes; a row is corrected from the list it opens. -->
         <activity

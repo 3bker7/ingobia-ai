@@ -2330,3 +2330,17 @@ instead of only by the phone.
 
 **What it cost:** nothing: `HomePlanTest` 29 checks (7 of them new), suite PASS in both halves. Published as 7.47
 (279).
+
+## Decision 141 (19 December): «وريني» shows the last sentence, not the log
+
+**Ahmed's screen review, item 6:** the «وريني» card on «ادخل» opened `LogPage` - a developer log with English in it
+and a privacy statement. «وريني» means show me. It is not a request for a log, and a card on his own screen should
+not lead to one.
+
+**What it opens now:** `LastScreen`, a plain Arabic page with the last sentence the app heard (quoted the way the app
+quotes his words elsewhere), one line saying what to do if that sentence is wrong, and «رجوع». The words are in
+`LastPlan` so a test reads them. Nothing heard yet says so instead of showing an empty page.
+
+**The log is not gone:** it is still a screen for the days it is needed. It is simply not what a card opens.
+
+**What it cost:** nothing: `LastPlanTest` 11 checks, suite PASS in both halves. Published as 7.48 (280).
