@@ -1,9 +1,10 @@
 {
-  "versionCode": 291,
-  "versionName": "7.59",
+  "versionCode": 292,
+  "versionName": "7.60",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "52c5a2997696ae94d09985b42775926796d91f349d6c7c99bfc6aea93cc45654",
+  "sha256": "b2f6d02510510a1df66e8a98635499eba52a185be7ab0f856c9d2afc41588836",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.59.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.58.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.57.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.56.apk",
@@ -238,13 +239,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "صفحة «يتعلم من كلامي» والتأكيدات بقوا ١٨sp على الأقل، و«حذف» و«امسح» بقوا زراير ٤٨dp.",
+  "notes": "«افتح واتساب وشات سمر» بقت خطوتين: يفتح واتساب، وبعدها يفتح الشات.",
   "patch": {
-    "fromCode": 290,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/290-291.bin",
-    "sha256": "9908dd74ba56172801c7e5105a3e93ca223e2e6de56ace1df1513d9391bbc607",
-    "size": 678404,
-    "resultSha256": "52c5a2997696ae94d09985b42775926796d91f349d6c7c99bfc6aea93cc45654"
+    "fromCode": 291,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/291-292.bin",
+    "sha256": "cc1171ebd3cefaeb911387f2ab715b135d4baa9685fdaad7d253cc3b9ecb2c38",
+    "size": 683406,
+    "resultSha256": "b2f6d02510510a1df66e8a98635499eba52a185be7ab0f856c9d2afc41588836"
   },
   "apkSize": 15099396
 }
