@@ -2850,3 +2850,20 @@ and the four rows it exposed need to be fixed first so the correction and the de
 **The next two steps, in order:** (1) find the four rows where the app sets a day-only alarm instead of asking, and
 make the app ask - that is a defect by his own rule; (2) then correct the label for the shape, in the generator, with
 the NOTE that says it is a correction and not a gain, and report the number with that sentence attached.
+
+## Decision 171 (20 December): «بدل الساعة» is the clock, not an hour to add
+
+**The defect the trial in decision 170 found:** «صحيلي الأحد الجاي بدل الساعة» set an alarm for **16:00 the same day** -
+one hour from the moment it was said - on a sentence about next Sunday. `Clock.duration` strips «الساعة» when a number
+follows it (so «الساعة ٩» is a clock reading), but a bare «الساعة» with nothing after it fell through to the unit rule
+and was read as a length of one hour. The four rows decision 170 exposed are this one sentence and its three
+misspelling variants.
+
+**What changed:** a bare «الساعة» with no number after it and no «بعد» before it is not a length of time and is taken
+out before the unit rules run. The sentence now reaches the day rule and asks «أصحيك الاحد الساعة ٨ الصبح؟», which is
+what his 16 December rule says a day with no hour gets.
+
+**Measured, and it looks worse on purpose:** the path goes from 939 right / 145 asked to **936 right / 148 asked / 0
+wrong / 47 the phone decides**, detail 1121 of 1131. Three rows left the right column because the app now asks where it
+used to act - and the held-out labels still say ALARM for that shape. The label correction comes next, as its own
+change, and the number it produces will be reported as a correction of the exam and not as a gain.

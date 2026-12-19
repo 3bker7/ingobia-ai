@@ -200,6 +200,12 @@ public final class Clock {
         // يوم الساعة ٩ بالدوا» came back as one hour from now, ١٦:٠٠, and the hour it named was ٩)
         String dur = NameSlot.norm(said);
         dur = dur.replaceAll("الساعه\\s+(\\p{IsArabic}|[0-9])", "$1");
+        // «بدل الساعة» is the clock, not an hour to add: a bare «الساعة» with no number after it and no «بعد» before
+        // it is not a length of time. It set an alarm for 16:00 - one hour from now - for «صحيلي الأحد الجاي بدل
+        // الساعة», a sentence about next Sunday (found 19 December, decision 170's four rows).
+        if (!dur.contains("بعد") && !java.util.regex.Pattern.compile("الساعه\\s*(\\p{IsArabic}|[0-9])").matcher(dur).find()) {
+            dur = dur.replace("الساعه", " ").replace("الساعة", " ");
+        }
         String s = " " + Calc.spoken(dur) + " ";
         // «ساعة إلا ربع» is three quarters of an hour: the «إلا» takes from the unit in front of it. The number layer
         // has usually turned the words into a «-0.25» token by the time this runs, so both shapes are read here.
