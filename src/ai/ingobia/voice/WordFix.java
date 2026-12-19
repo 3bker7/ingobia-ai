@@ -59,7 +59,8 @@ public final class WordFix {
      * and turned «محتاج اكلم هدير» into a note. A rule that fixes 20 rows and breaks 8 is not a rule.
      */
     /** The words the recogniser was measured swallowing a letter out of («الوت»، «ارلصوت»، «دققة»، «افلاش»). */
-    private static final String[] SWALLOWED = {"الصوت", "صوت", "الفلاش", "فلاش", "الكشاف", "كشاف", "دقيقة"};
+    private static final String[] SWALLOWED = {"الصوت", "صوت", "الفلاش", "فلاش", "الكشاف", "كشاف", "دقيقة",
+            "احسبلي"};
 
     private static boolean swallowable(String word) {
         String n = NameSlot.norm(Normalize.of(word));

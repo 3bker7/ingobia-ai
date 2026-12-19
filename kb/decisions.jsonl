@@ -105,3 +105,4 @@
 {"id": "build-252", "outcome": "note", "reason": "build", "version": "7.20", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-253", "outcome": "note", "reason": "build", "version": "7.21", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-254", "outcome": "note", "reason": "build", "version": "7.22", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-255", "outcome": "fix", "reason": "build", "version": "7.23", "note": "«احسلي» is «احسبلي»: the swallowed-letter list gains the sum word, so the expression in the sentence is computed instead of asked for; 936->938 right, 119->117 asked"}

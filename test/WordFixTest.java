@@ -28,6 +28,7 @@ public final class WordFixTest {
         ok("«ارلصوت» is «الصوت»", WordFix.fix("ارلصوت واطي").contains("الصوت"));
         ok("«افلاش» is «الفلاش»", WordFix.fix("طفي افلاش").contains("الفلاش"));
         ok("«دققة» is «دقيقة»", WordFix.fix("عايز مؤقت ١١ دققة").contains("دقيقة"));
+        ok("«احسلي» is «احسبلي»", WordFix.fix("احسلي ٨ على ٨").contains("احسبلي"));
         // and it stays inside that short list: applied to the whole table it cost 9 rows, so a word outside it is left alone
         ok("a swallowed letter outside the list is left alone", WordFix.fix("بعدين").equals("بعدين"));
         ok("«الصور» is not «النور»", WordFix.fix("افتح الاشعارات في الصور").contains("الصور"));
