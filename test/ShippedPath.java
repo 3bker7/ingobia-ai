@@ -415,6 +415,9 @@ public final class ShippedPath {
             String intent = rules == null ? "" : rules.classify(s).intent;
             Assist.Reply ar = intent == null || intent.length() == 0 ? null : Assist.decide(intent, s, NOW);
             if (ar != null && ar.say != null && ar.say.indexOf('؟') >= 0) return "ask=" + ar.say;
+            // the app's own question for a sentence that leaves something out (Needs, the same table the app reads)
+            String need = Needs.ask(s);
+            if (Needs.specific(need)) return "ask=" + need;
             if (!namesTime(s)) return "";
             if (al.say != null && al.say.indexOf('؟') >= 0) return "ask=" + al.say;
             Clock.Timer at = Clock.reminder(s, NOW);

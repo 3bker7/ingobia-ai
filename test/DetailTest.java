@@ -41,6 +41,8 @@ public final class DetailTest {
         has("وطي الصوت", "VOL_DOWN");
         has("الصوت واطي", "level");
 
+        has("ابحث عن", "ask=أدور على إيه؟");     // the app's own question for a sentence that leaves something out
+        has("احسب لي", "ask=أحسب إيه؟");
         has("ابحثلي في يوتيوب عن جيم قريب", "query=جيم قريب");
         has("ضيف موعد بكرة الساعة ٥ اجتماع", "at=");
         has("وريني يوتيوب", "app=");   // an app the mirror's own table holds

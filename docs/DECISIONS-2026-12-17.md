@@ -1963,3 +1963,17 @@ what is armed and asks which, «الصوت واطي» says the level and offers 
 **The chain:** the previous APK (7.03, 235) is now a numbered file in the repo as well - it had been published without one, so the
 patch had nothing to be built from and the gap is closed here. The patch is 235-236, built from the published 7.03 and checked to
 rebuild 7.04 exactly (`resultSha256`).
+
+## Decision 115 (19 December): the questions a sentence leaves out are printed too
+
+**What the review found:** 101 rows the mirror answers with `ASK` and no text - the question the app asks lived only in its
+service code. Half of them are not in the service at all: `Needs.ask` holds the app's own question for a sentence that leaves
+something out («أدور على إيه؟»، «أحسب إيه؟»، «أكلم مين؟»، «أفكرك بإيه، وإمتى؟»), and the mirror can read the same table.
+
+**What changed:** an `ASK` row's detail now carries the app's question from `Needs` when the assistant has none.
+
+**Coverage: 672 -> 752 of 1124 rows.** The number is unchanged: 933 read right / 122 asked / 0 wrong / 69 the phone decides. Suite
+passes (`/tmp/s460.log`). Two `DetailTest` cases hold it.
+
+**Also fixed in this row:** `version.json`'s previous list had been cut to three entries and `ReleaseTest` refused it - the way
+back goes to 5.24, as it did before, with 7.03 at the front.
