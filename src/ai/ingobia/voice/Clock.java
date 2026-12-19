@@ -43,7 +43,7 @@ public final class Clock {
         }
         // an hour with no part of the day is two different hours: «٤ ونص» is four in the morning or four in the
         // afternoon, and the app asks instead of picking one (the same family)
-        if (When.clockHour(n) >= 0 && !hasDayPart(n) && !n.contains(" بعد ") && !n.contains(" بكره")
+        if (When.clockHour(n) >= 0 && !hasDayPart(n) && !nearDayPart(n) && !n.contains(" بعد ") && !n.contains(" بكره")
                 && !n.contains(" بكرة") && !n.contains(" النهارده") && !n.contains(" النهاردة")) {
             return new Alarm(0, "الساعة " + hourWords(n) + " الصبح ولا بالليل؟");
         }
@@ -293,6 +293,42 @@ public final class Clock {
             }
         }
         return count;
+    }
+
+    /**
+     * A part of the day misspelt by one letter is still the part of the day: «١١ العظهر» is eleven in the morning.
+     *
+     * <p>Found 19 December on the regenerated held-out set: the app read the hour and then asked «الساعة ١١ الصبح ولا
+     * بالليل؟» for a sentence that said noon, because «العظهر» is one letter from «الظهر» and the day-part list only
+     * matched whole words. The misspelling families are a quarter of the corpus, and the day part had no near match
+     * while the verbs and the app names both had one.
+     */
+    static boolean nearDayPart(String n) {
+        String[] parts = {"الصبح", "صباح", "الظهر", "الضهر", "العصر", "المغرب", "بالليل", "الليل", "بالعشا",
+                "العشا", "الفجر"};
+        String[] w = n.split(" ");
+        for (int i = 0; i < w.length; i++) {
+            if (w[i].length() < 4) continue;
+            for (int k = 0; k < parts.length; k++) {
+                if (Math.abs(w[i].length() - parts[k].length()) > 1) continue;
+                if (oneApart(w[i], parts[k])) return true;
+            }
+        }
+        return false;
+    }
+
+    /** Two words one letter apart: an inserted, dropped or swapped letter. */
+    static boolean oneApart(String a, String b) {
+        if (a.equals(b)) return true;
+        int i = 0, j = 0, slips = 0;
+        while (i < a.length() && j < b.length()) {
+            if (a.charAt(i) == b.charAt(j)) { i++; j++; continue; }
+            if (++slips > 1) return false;
+            if (a.length() > b.length()) i++;
+            else if (b.length() > a.length()) j++;
+            else { i++; j++; }
+        }
+        return slips + (a.length() - i) + (b.length() - j) <= 1;
     }
 
     /** Whether the sentence names the part of the day the hour belongs to. */

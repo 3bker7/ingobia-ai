@@ -19,6 +19,13 @@ public final class RemindAskTest {
     }
 
     public static void main(String[] a) {
+        // a day part misspelt by one letter is still the day part: «١١ العظهر» was read as an hour with no part of
+        // the day and answered «الساعة ١١ الصبح ولا بالليل؟» for a sentence that said noon (19 December)
+        Clock.Alarm noon = Clock.alarm("عايز أصحى ١١ العظهر", NOW);
+        ok(noon.at > 0, "«عايز أصحى ١١ العظهر» is set at an hour, not asked about: " + noon.say);
+        ok(Clock.alarm("عايز أصحى ١١ الكمبيوتر", NOW).at == 0,
+                "a word that is not a day part still asks which half of the day");
+
         Clock.Timer t = Clock.reminder("فكرني ٧", NOW);
         ok(t.ms == 0, "«فكرني ٧» sets nothing: an hour with no part of the day is two hours");
         ok(t.say.contains("الصبح ولا بالليل"), "«فكرني ٧» asks which half of the day, and says so: " + t.say);

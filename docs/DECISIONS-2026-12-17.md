@@ -2735,3 +2735,21 @@ wrong / 47 the phone decides, detail 1118 of 1131** - the same as before the cha
 that `Inside.of` now returns `section=group` for «وريني الجروبات في الالة الحاسبة» where it returned nothing, so the
 app can take the step inside the app once it has a map of that app's screens. The rows that would move are the ones
 waiting on a phone (DEVICE_TESTS), and they are not counted here.
+
+## Decision 165 (19 December): a day part misspelt by one letter is still the day part
+
+**The row:** «عايز أصحى ١١ العظهر» is eleven in the morning and the app answered «الساعة ١١ الصبح ولا بالليل؟» - it read
+the hour and then asked about a part of the day the sentence had already given, because «العظهر» is one letter from
+«الظهر» and the day-part list only ever matched whole words. The corpus counts the misspelling families as a quarter of
+its rows, and the verbs and the app names both had a near match while the day part had none.
+
+**What changed:** `Clock.nearDayPart` - a word one letter from a part of the day (an inserted, dropped or swapped
+letter) counts as that part, and the alarm no longer asks which half of the day. The check is used only where the
+alarm decides whether to ask; nothing else in the clock reads it.
+
+**Measured:** the full path goes from **937 right / 147 asked / 0 wrong / 47 the phone decides, detail 1118 of 1131**
+to **938 right / 146 asked / 0 wrong / 47, detail 1119 of 1131**. One row out of the asked column, and the alarm it
+sets is 11:00 in the morning on the 20th, which is what «١١ العظهر» means.
+
+**The guard:** the repair is one letter, not a nearest guess. «عايز أصحى ١١ الكمبيوتر» still asks which half of the day,
+and the test holds both directions.
