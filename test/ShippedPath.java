@@ -359,6 +359,16 @@ public final class ShippedPath {
         String s = WordFix.fix(VerbFix.fix(said == null ? "" : said));
         Command c = CommandParser.parse(s);
         if (c.type == Command.OPEN_APP) return "app=" + c.target;
+        // the label can name an act the parser did not: «وريني الماسنجر» opens the app, and the note rows keep their words
+        String label = act(s, false, false, new String[1]);
+        if ("OPEN".equals(label)) {
+            String app = appIn(s);
+            if (app.length() > 0) return "app=" + app;
+        }
+        if ("NOTE".equals(label)) {
+            String body = Assist.stripVerb(s);
+            if (body.length() > 0) return "note=" + body;
+        }
         if (c.type == Command.CALL || c.type == Command.WA_MESSAGE) return "to=" + c.target;
         if (c.type == Command.WA_STATUS) return "post=" + (c.text == null || c.text.trim().length() == 0 ? "nothing" : c.text);
         // a question about the clock is answered, and the answer is the detail: «الساعة كام» is not an alarm at sixteen
@@ -405,6 +415,17 @@ public final class ShippedPath {
             if (n.contains(IngobiaModel.norm(TIME_WORDS[i]))) return true;
         }
         return false;
+    }
+
+    /** The app a sentence names, when the mirror's own table knows it: «وريني الماسنجر» is الماسنجر. */
+    static String appIn(String said) {
+        String[] w = IngobiaModel.norm(said).split(" ");
+        for (int i = w.length - 1; i >= 0; i--) {
+            if (KnownApps.exact(w[i])) return w[i];
+            String near = KnownApps.close(w[i]);
+            if (near != null && near.length() > 0) return near;
+        }
+        return "";
     }
 
     /** The repetition in words, not in the rule's own code. */

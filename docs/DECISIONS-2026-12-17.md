@@ -1921,3 +1921,18 @@ labels that are the whole answer (a refusal, a lock, a screenshot) or questions 
 the mirror cannot reproduce without the phone.
 
 **Also in this row:** `DetailDump` (a tool that prints id, label and detail for a blind set), and two more `DetailTest` cases.
+
+## Decision 113 (19 December): the detail covers the app and the note too
+
+**What the review of the 543 detail-less rows found:** 156 rows the mirror reads as an open, and 70 notes, with no detail -
+because the parser's own reading did not carry the app name («وريني الماسنجر») and a note's body lives in the assistant.
+Neither is a label that is the whole answer; both are acts whose content is the thing to check.
+
+**What changed:** `detail` now asks the label itself. An `OPEN` row reports the app the mirror's own table found in the sentence,
+and a `NOTE` row reports the words that will be written down.
+
+**Coverage: 543 -> 655 of 1124 rows.** What is left without a detail is 101 asks (the question is built in the app's service
+code, which the mirror cannot reproduce without the phone), 116 searches (the words and the app inside), 92 opens (names the
+mirror's table does not hold - those rows are `PHONE` anyway), 34 calendar entries, 35 refusals and a few single rows.
+
+**The number:** 933 read right / 122 asked / 0 wrong / 69 the phone decides, unchanged. Suite passes (`/tmp/s456.log`).
