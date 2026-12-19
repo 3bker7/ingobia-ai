@@ -96,6 +96,11 @@ public final class Undo {
         t = t.replaceAll("\\s+", " ");
         boolean back = has(t, "ارجع") || has(t, "رجّع") || has(t, "رجع") || has(t, "شيل") || has(t, "امسح");
         if (!back) return "";
+        // the sentence has to be shaped like an undo: «رجّع المنبه» is not this request at all
+        boolean shape = has(t, "اخر") || has(t, "آخر") || has(t, "اللي")
+                || has(t, "حاجتين") || has(t, "اتنين") || has(t, "التنين")
+                || has(t, "تلاته") || has(t, "التلاته") || has(t, "تلات");
+        if (!shape) return "";
         // more than one thing
         if (has(t, "حاجتين") || has(t, "اتنين") || has(t, "التنين") || has(t, "تلاته") || has(t, "التلاته")
                 || has(t, "تلات") || has(t, "كل") && has(t, "حاجه")) return ONE_ONLY;
