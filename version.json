@@ -1,9 +1,10 @@
 {
-  "versionCode": 277,
-  "versionName": "7.45",
+  "versionCode": 278,
+  "versionName": "7.46",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "5de7af1087b2e7b88ebb31212cdabb9e959d1df39a2fe6e0ef0d2f10502dd185",
+  "sha256": "bd0ff64df6130f262678ef8bc4be4a9f47678c2a7437d3b6cb5f7b47f1dcb970",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.45.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.44.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.43.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.42.apk",
@@ -224,13 +225,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "«إلغاء» بقى باين ومقروء على كل شاشة، وكل لون بيتقاس على خلفية شاشته.",
+  "notes": "الشاشات اللي فيها مؤقت بقت تعده على الشاشة وتقولك قبل ما تقفل — وتقولك حصل إيه لما تقفل.",
   "patch": {
-    "fromCode": 276,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/276-277.bin",
-    "sha256": "e6bc9192e78e03edad5bfee961e70cb17a6f843143264dcbcce8fcf207feeea5",
-    "size": 682033,
-    "resultSha256": "5de7af1087b2e7b88ebb31212cdabb9e959d1df39a2fe6e0ef0d2f10502dd185"
+    "fromCode": 277,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/277-278.bin",
+    "sha256": "eac8a4cc61274babee7365eafc7f965b0c2cfbccb59eb8febf4d63b5721a3300",
+    "size": 681024,
+    "resultSha256": "bd0ff64df6130f262678ef8bc4be4a9f47678c2a7437d3b6cb5f7b47f1dcb970"
   },
   "apkSize": 15099396
 }
