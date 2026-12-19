@@ -1620,3 +1620,19 @@ the bare word and the job are two different sentences and both can be right: the
 `AppWordTest` grew by two, full path 997 right / 127 asked / 0 wrong on 1,124 held-out rows.
 
 **Owner's words:** «S14 «كمّل» — يعيد أو يكمّل آخر جملة قالها التطبيق».
+
+## 95. The undo's own limits, said out loud (19 December)
+
+**The lines:** Muse's fifth set, S20 «ارجع آخر منبه» and S23 «ارجع آخر حاجتين». Both came back as a question, which hides
+the answer: the app does undo, and it does not undo those.
+
+**The decision:** `Undo.limit` names the two limits in his words. An alarm, a timer, a message that has left, a call that
+was made: «الرجوع للتذكير بس — المنبه والرسالة اللي اتبعتت مش بيرجعوا». More than one thing: «الرجوع لحاجة واحدة بس — آخر
+حاجة عملتها». A refusal is an answer; a question is not.
+
+**The narrow edge:** the plain undo still undoes, and «ارجع اللي عملته» carries no refusal line.
+
+**Measured:** the four limit phrasings are refused, the plain undo is unchanged, `UndoTest` grew by five, full path 997
+right / 127 asked / 0 wrong on 1,124 held-out rows.
+
+**Owner's words:** «S20 يرفض: المنبه مش بيترجع، والرجوع للتذكير بس. S23 يرفض: الرجوع لحاجة واحدة بس».

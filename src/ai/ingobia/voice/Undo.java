@@ -83,6 +83,29 @@ public final class Undo {
     /** Said instead, so he hears why the recent thing is not what he asked about. */
     public static final String PAST = "مش بقدر أرجّع حاجة من يوم فات — التطبيق بيرجّع آخر حاجة عملها في آخر خمس دقايق بس";
 
+    public static final String ONLY_REMINDER = "الرجوع للتذكير بس — المنبه والرسالة اللي اتبعتت مش بيرجعوا";
+    public static final String ONE_ONLY = "الرجوع لحاجة واحدة بس — آخر حاجة عملتها";
+
+    /**
+     * The limits of the undo, said out loud (Muse's fifth set, S20 and S23, 19 December): the alarm and the sent message
+     * cannot be taken back, and the undo is one thing, not a list. Asking instead of refusing hid both behind a question.
+     */
+    public static String limit(String said) {
+        if (said == null) return "";
+        String t = " " + NameSlot.norm(Normalize.of(said)).replaceAll("[\\p{Punct}؟،]", " ") + " ";
+        t = t.replaceAll("\\s+", " ");
+        boolean back = has(t, "ارجع") || has(t, "رجّع") || has(t, "رجع") || has(t, "شيل") || has(t, "امسح");
+        if (!back) return "";
+        // more than one thing
+        if (has(t, "حاجتين") || has(t, "اتنين") || has(t, "التنين") || has(t, "تلاته") || has(t, "التلاته")
+                || has(t, "تلات") || has(t, "كل") && has(t, "حاجه")) return ONE_ONLY;
+        // a thing that cannot be taken back
+        if (has(t, "منبه") || has(t, "المنبه") || has(t, "مؤقت") || has(t, "المؤقت")
+                || has(t, "رساله") || has(t, "الرساله") || has(t, "رسالة") || has(t, "الرسالة")
+                || has(t, "مكالمه") || has(t, "مكالمة") || has(t, "المكالمه")) return ONLY_REMINDER;
+        return "";
+    }
+
     /** The answer after a reminder was taken back. */
     public static String line(long atMs, String whatSaid) {
         String when = When.readBack(atMs, "");

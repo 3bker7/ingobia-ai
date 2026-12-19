@@ -36,6 +36,12 @@ public final class UndoTest {
         ok("«أمس» too", Undo.pastDay("ارجع اللي عملته أمس"));
         ok("and it is said out loud instead", CommandParser.parse("ارجع اللي عملته امبارح").text.equals(Undo.PAST));
         ok("«ارجع اللي عملته» is still the last thing", !Undo.pastDay("ارجع اللي عملته"));
+        // the undo's own limits (Muse's fifth set, S20 and S23, 19 December): an alarm, a sent message, two things
+        ok("«ارجع آخر منبه» is refused", Undo.ONLY_REMINDER.equals(CommandParser.parse("ارجع آخر منبه").text));
+        ok("«ارجع آخر رسالة بعتها» too", Undo.ONLY_REMINDER.equals(CommandParser.parse("ارجع آخر رسالة بعتها").text));
+        ok("«ارجع آخر حاجتين» is one thing only", Undo.ONE_ONLY.equals(CommandParser.parse("ارجع آخر حاجتين").text));
+        ok("«ارجع التلاتة» too", Undo.ONE_ONLY.equals(CommandParser.parse("ارجع التلاتة").text));
+        ok("and the plain undo carries no refusal", CommandParser.parse("ارجع اللي عملته").text.length() == 0);
         // the window: five minutes, and nothing to take back says so
         Undo.clear();
         ok("nothing remembered means nothing to take back", !Undo.has(1000L));

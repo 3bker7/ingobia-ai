@@ -185,6 +185,13 @@ public final class CommandParser {
             c.target = CallAsk.person(raw);
             return c;
         }
+        // the undo's own limits: an alarm, a sent message, two things (S20, S23)
+        String undoLimit = Undo.limit(raw);
+        if (undoLimit.length() > 0) {
+            c.type = Command.UNDO;
+            c.text = undoLimit;
+            return c;
+        }
         if (Undo.asks(raw)) {
             c.type = Command.UNDO;
             // a day that has passed is not the last thing: the app says so instead of undoing something recent
