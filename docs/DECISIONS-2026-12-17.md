@@ -2789,3 +2789,23 @@ the app was refusing something he can do.
 
 **The guard is intact:** `MoneyGuardTest` holds both directions (four new assertions), and the corpus check in the same
 test still reports 20 of 21 held refusals caught with **0 false positives on 730 clear commands**.
+
+## Decision 168 (19 December): «وريني» on its own is a question for Ahmed, and the app is silent today
+
+**What the row is:** the held-out set has «وريني» alone as `ask ASK`, the mirror answers NOTHING (silence), and the app
+has no voice path for it at all - the word «وريني» exists on the main screen as a button that shows the last requests
+he made (`MainActivity`, the «اللي سمعته» card), and `LastScreen` exists to show the last sentence heard, but nothing
+routes the spoken word to either. So the phone says nothing when he says it.
+
+**Why it is not fixed here:** silence is the worst answer by his own rule, so something has to happen - but which
+something is his call, not mine:
+1. the spoken word opens the screen that shows the last sentence he said (that is what the button does, and it is what
+   item 6 asked for when the log page with English in it was wrong), or
+2. the app asks «أوريك إيه؟» and he says what he wants to see.
+
+Both are one small change. The first opens a screen from the voice path and cannot be checked here without a phone;
+the second is a spoken line and can be checked in the suite. **The question for Ahmed:** لما أقول «وريني» لوحدها، تفتح
+لي آخر جملة سمعتها، ولا أسألك «أوريك إيه؟»؟
+
+**What the measure says meanwhile:** the row stays in the asked column as "said nothing", which is what the phone
+does. Nothing was changed to make it look better.
