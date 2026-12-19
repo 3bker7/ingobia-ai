@@ -2050,3 +2050,14 @@ the preposition (`SearchAsk.QUESTION_STARTS` now carries «دور على»، «�
 
 **What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. `AskQuestionTest` holds four cases. Suite
 passes (`/tmp/s467.log`). Published as 7.07 (239).
+
+## Decision 122 (19 December): the question carries back what he said, half included - seventh set, row 4 (U04)
+
+**What the baseline showed:** «نبهني ٥ ونص» asked «الساعة ٥ الصبح ولا بالليل؟». The question dropped the «ونص», so it was asking
+about a time he never named.
+
+**What changed:** `Clock.hourWords` builds the hour from the sentence's own words - «٥ ونص»، «٧ وربع»، «٧ إلا ربع»، «٥ وتلت» - and
+the alarm's question uses it.
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. One more case in `AskQuestionTest`. Suite
+passes (`/tmp/s468.log`). Published as 7.08 (240).

@@ -45,7 +45,7 @@ public final class Clock {
         // afternoon, and the app asks instead of picking one (the same family)
         if (When.clockHour(n) >= 0 && !hasDayPart(n) && !n.contains(" بعد ") && !n.contains(" بكره")
                 && !n.contains(" بكرة") && !n.contains(" النهارده") && !n.contains(" النهاردة")) {
-            return new Alarm(0, "الساعة " + When.clockHour(n) + " الصبح ولا بالليل؟");
+            return new Alarm(0, "الساعة " + hourWords(n) + " الصبح ولا بالليل؟");
         }
         // two alarms in one breath is two requests: «حط منبه ٨ الصبح وواحد تاني ٩» set only the second one and said
         // nothing about the first (Muse's alarm family, 16 December)
@@ -88,6 +88,22 @@ public final class Clock {
     public static String offer(String said) {
         int h = When.clockHour(NameSlot.norm(said));
         return "مش فاهم تقصد إيه — عايز أظبط منبه الساعة " + h + "؟";
+    }
+
+    /**
+     * The hour as he said it, half or quarter included: «نبهني ٥ ونص» asked «الساعة ٥ الصبح ولا بالليل؟» and dropped the «ونص»
+     * (owner's seventh set, U04, 19 December). The question has to carry back what he said, or it is asking about a time he
+     * never named.
+     */
+    static String hourWords(String n) {
+        int h = When.clockHour(n);
+        String base = h < 0 ? "" : String.valueOf(h);
+        if (n.contains(" ونص") || n.contains(" ونصه") || n.contains(" والنص")) return base + " ونص";
+        if (n.contains(" الا ربع") || n.contains(" إلا ربع") || n.contains(" وربع")) {
+            return n.contains(" وربع") ? base + " وربع" : base + " إلا ربع";
+        }
+        if (n.contains(" وتلت") || n.contains(" وتلته")) return base + " وتلت";
+        return base;
     }
 
     /** «مؤقت ١٠ دقايق» — minutes, or hours, read straight off the sentence. */
