@@ -155,13 +155,13 @@ public class ConfirmRoute extends Activity {
 
         TextView no = new TextView(this);
         no.setText("إلغاء");
-        no.setTextColor(Ink.CANCEL_DARK);
+        no.setTextColor(Ink.CANCEL_CREAM);
         no.setMinHeight(dp(88));
         GradientDrawable cancelBg = new GradientDrawable();
         cancelBg.setShape(GradientDrawable.RECTANGLE);
         cancelBg.setCornerRadius(dp(18));
         cancelBg.setColor(Color.TRANSPARENT);
-        cancelBg.setStroke(dp(2), Ink.CANCEL_DARK);
+        cancelBg.setStroke(dp(2), Ink.CANCEL_CREAM);
         no.setBackground(cancelBg);
         no.setTextSize(20);
         no.setGravity(Gravity.CENTER);

@@ -2276,3 +2276,19 @@ dark ground, `Ink.CANCEL_CREAM` 13.91:1 on the cream one), a 2dp outline, and at
 The old grey is kept in the class so the test can say what its measure was instead of claiming it failed.
 
 **What it cost:** nothing: `InkTest` 20 checks, suite PASS in both halves. Published as 7.44 (276).
+
+## Decision 138 (19 December): every colour is measured against its own screen's ground
+
+**The regression that made this decision:** decision 137 gave `ConfirmRoute` the dark screens' ink (`Ink.CANCEL_DARK`,
+#D8E4EE) and it is drawn on cream (#F6F1E7). That is 1.15:1 - the cancel button disappeared, which is worse than the
+grey word it replaced. The colour was chosen from the list of colours instead of from the screen it is drawn on.
+
+**The fix:** `ConfirmRoute` takes `Ink.CANCEL_CREAM` (#141414) - 16.36:1 on its own ground.
+
+**The rule, and it is main's from the same day:** a colour is only readable against the ground it is drawn on, and
+every screen has its own ground. So `Ink` names each ground (`DARK`, `CREAM`, `CREAM_ROUTE`), and `InkTest` reads the
+ground out of each screen's own source with `groundOf` and computes the ratio for the ink that screen actually uses.
+A colour added without its screen's ground now fails the suite instead of shipping.
+
+**What it cost:** nothing: `InkTest` 31 checks (11 of them the per-screen measure), suite PASS in both halves.
+Published as 7.45 (277).

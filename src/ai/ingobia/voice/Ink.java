@@ -16,9 +16,10 @@ public final class Ink {
     /** The smallest ratio a normal-sized text may have against its background (WCAG AA). */
     public static final double MIN = 4.5;
 
-    /** The screens' two grounds. */
-    public static final int DARK = 0xFF101418;
-    public static final int CREAM = 0xFFF7F5F0;
+    /** The screens' grounds, one per screen, because a colour is only readable against the ground it is drawn on. */
+    public static final int DARK = 0xFF101418;        // ConfirmPlan, ConfirmRecords
+    public static final int CREAM = 0xFFF7F5F0;       // ConfirmStatus
+    public static final int CREAM_ROUTE = 0xFFF6F1E7; // ConfirmRoute
 
     /** «إلغاء»: the same ink as the words around it, so it does not read as something that cannot be pressed. */
     public static final int CANCEL_DARK = 0xFFD8E4EE;
