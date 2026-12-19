@@ -13,6 +13,19 @@ import java.util.List;
 public final class EnterPlan {
 
     public static final String TITLE = "ادخل";
+
+    /**
+     * The smallest a button on this screen may be, and the smallest its words may be.
+     *
+     * <p>Ahmed's screen review, 19 December, item 7: the back arrow was 46dp and the buttons were 15-18sp inside
+     * rows 36-40dp high, under the 48dp floor. A thumb that misses a button is the same as a button that is not
+     * there.
+     */
+    public static final int MIN_TOUCH_DP = 48;
+    public static final int MIN_WORDS_SP = 18;
+
+    /** The way back says a word, not a bare arrow: an arrow on its own is a puzzle, not a door. */
+    public static final String BACK = "رجوع";
     public static final String CAP_EAR = "السماع";
     public static final String CAP_UPDATE = "التحديث";
     public static final String CAP_LAST = "اللي سمعته آخر مرة";

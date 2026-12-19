@@ -77,7 +77,7 @@ public final class EnterScreen extends Activity {
         title.setTextColor(INK);
         title.setGravity(Gravity.CENTER);
         head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        head.addView(roundButton("›", new View.OnClickListener() {
+        head.addView(backButton(new View.OnClickListener() {
             public void onClick(View v) { finish(); }
         }));
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -99,8 +99,9 @@ public final class EnterScreen extends Activity {
     private View elderRow() {
         TextView row = new TextView(this);
         row.setText(EnterPlan.ELDER_LINE);
-        row.setTextSize(16);
+        row.setTextSize(EnterPlan.MIN_WORDS_SP);
         row.setTextColor(MUTED);
+        row.setMinHeight(dp(EnterPlan.MIN_TOUCH_DP));
         row.setGravity(Gravity.CENTER);
         row.setPadding(dp(10), dp(16), dp(10), dp(16));
         row.setOnClickListener(new View.OnClickListener() {
@@ -236,8 +237,9 @@ public final class EnterScreen extends Activity {
     private View button(final EnterPlan.Card c) {
         TextView b = new TextView(this);
         b.setText(c.action);
-        b.setTextSize(c.strong ? 18 : 15);
-        b.setTextColor(c.strong ? 0xFFFFFFFF : MUTED);
+        b.setTextSize(c.strong ? EnterPlan.MIN_WORDS_SP + 2 : EnterPlan.MIN_WORDS_SP);
+        b.setTextColor(c.strong ? 0xFFFFFFFF : INK);
+        b.setMinHeight(dp(EnterPlan.MIN_TOUCH_DP));
         b.setGravity(Gravity.CENTER);
         if (c.strong) {
             GradientDrawable g = new GradientDrawable();
@@ -245,7 +247,7 @@ public final class EnterScreen extends Activity {
             g.setCornerRadius(dp(22));
             g.setColor(INK);
             b.setBackground(g);
-            b.setPadding(dp(18), dp(9), dp(18), dp(9));
+            b.setPadding(dp(18), dp(12), dp(18), dp(12));
         }
         b.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { press(c); }
@@ -279,19 +281,26 @@ public final class EnterScreen extends Activity {
         catch (Throwable t) { Speak.say(this, "مش قادر أفتح الإعدادات"); }
     }
 
-    private TextView roundButton(String mark, View.OnClickListener l) {
+    /**
+     * The way back: a word and a shape, at the 48dp floor (Ahmed's screen review, 19 December, item 7).
+     *
+     * <p>It was a 46dp circle with a bare «›» in it. A word says where it goes; an arrow on its own is a puzzle.
+     */
+    private TextView backButton(View.OnClickListener l) {
         TextView t = new TextView(this);
-        t.setText(mark);
-        t.setTextSize(20);
+        t.setText(EnterPlan.BACK);
+        t.setTextSize(EnterPlan.MIN_WORDS_SP);
         t.setTextColor(INK);
         t.setGravity(Gravity.CENTER);
         GradientDrawable g = new GradientDrawable();
-        g.setShape(GradientDrawable.OVAL);
+        g.setShape(GradientDrawable.RECTANGLE);
+        g.setCornerRadius(dp(18));
         g.setColor(CARD);
         g.setStroke(dp(1), BORDER);
         t.setBackground(g);
         t.setOnClickListener(l);
-        t.setLayoutParams(new LinearLayout.LayoutParams(dp(46), dp(46)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(96), dp(EnterPlan.MIN_TOUCH_DP));
+        t.setLayoutParams(lp);
         return t;
     }
 }

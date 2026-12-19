@@ -2344,3 +2344,20 @@ quotes his words elsewhere), one line saying what to do if that sentence is wron
 **The log is not gone:** it is still a screen for the days it is needed. It is simply not what a card opens.
 
 **What it cost:** nothing: `LastPlanTest` 11 checks, suite PASS in both halves. Published as 7.48 (280).
+
+## Decision 142 (19 December): the floor on «ادخل» is 48dp and 18sp, and the way back says a word
+
+**Ahmed's screen review, item 7:** the back arrow was 46dp, the buttons were 15-18sp inside rows 36-40dp high, and the
+floor is 48dp. The way back was a bare «›» with no word.
+
+**What ships:** `EnterPlan` carries the floor - `MIN_TOUCH_DP` = 48 and `MIN_WORDS_SP` = 18 - and `EnterScreen` takes
+both from it, so the screen and the test cannot drift apart. The back button is `EnterPlan.BACK` = «رجوع», 96dp by
+48dp, drawn as a rounded rectangle: a word says where it goes, an arrow on its own is a puzzle. Every card button is
+18sp (20 when it is the strong one) and at least 48dp tall, and the third route line to the simple screen takes the
+same floor.
+
+**Why the floor is not a taste:** a thumb that misses a button is the same as a button that is not there, and the man
+this app is for is not holding a stylus.
+
+**What it cost:** nothing: `EnterPlanTest` 34 checks (6 of them new), suite PASS in both halves. Published as 7.49
+(281).

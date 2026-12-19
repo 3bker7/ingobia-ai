@@ -1,4 +1,5 @@
 import ai.ingobia.voice.EnterPlan;
+import java.io.File;
 import ai.ingobia.voice.EnginePick;
 import java.util.List;
 
@@ -8,6 +9,27 @@ import java.util.List;
 public final class EnterPlanTest {
 
     static int pass = 0, fail = 0;
+
+
+    static File root7() {
+        File d = new File(".").getAbsoluteFile();
+        for (int i = 0; i < 3 && d != null; i++) {
+            if (new File(d, "AndroidManifest.xml").exists()) return d;
+            d = d.getParentFile();
+        }
+        return new File(".");
+    }
+
+    static boolean has(File r, String path, String needle) {
+        try {
+            String t = new String(java.nio.file.Files.readAllBytes(new File(r, path).toPath()),
+                    java.nio.charset.Charset.forName("UTF-8"));
+            return t.indexOf(needle) >= 0;
+        } catch (Exception e) {
+            System.out.println("could not read " + path + ": " + e);
+            return false;
+        }
+    }
 
     static void ok(String what, boolean b) {
         if (b) { pass++; return; }
@@ -27,6 +49,18 @@ public final class EnterPlanTest {
         // the elder screen is reached from this screen, and it does not become a fifth card (19 December)
         ok("the elder line names the simple screen", EnterPlan.ELDER_LINE.contains("إنجوبيا بسيطة"));
         ok("and the four cards stay four", c.size() == 4);
+
+        // --- item 7 (19 December): the floor is 48dp and 18sp, and the way back says a word
+        ok("the touch floor is 48dp: " + EnterPlan.MIN_TOUCH_DP, EnterPlan.MIN_TOUCH_DP >= 48);
+        ok("the words floor is 18sp: " + EnterPlan.MIN_WORDS_SP, EnterPlan.MIN_WORDS_SP >= 18);
+        ok("the way back is a word, not a bare arrow: " + EnterPlan.BACK,
+                EnterPlan.BACK.length() > 2 && !EnterPlan.BACK.equals("›"));
+        File r7 = root7();
+        ok("the screen draws a worded back button", has(r7, "src/ai/ingobia/voice/EnterScreen.java", "backButton("));
+        ok("and no longer draws the bare arrow", !has(r7, "src/ai/ingobia/voice/EnterScreen.java", "roundButton(\"›\""));
+        ok("the screen takes both floors from the plan",
+                has(r7, "src/ai/ingobia/voice/EnterScreen.java", "EnterPlan.MIN_TOUCH_DP")
+                        && has(r7, "src/ai/ingobia/voice/EnterScreen.java", "EnterPlan.MIN_WORDS_SP"));
         ok("the ear is first", EnterPlan.CAP_EAR.equals(c.get(0).cap));
         ok("then the update", EnterPlan.CAP_UPDATE.equals(c.get(1).cap));
         ok("then what was heard last", EnterPlan.CAP_LAST.equals(c.get(2).cap));
