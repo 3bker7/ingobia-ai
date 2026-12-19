@@ -1,9 +1,10 @@
 {
-  "versionCode": 302,
-  "versionName": "7.70",
+  "versionCode": 303,
+  "versionName": "7.71",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "6dc2b30511a8602d6f260dcfefd264d21a324904feb07694e20d66b6d96ad894",
+  "sha256": "b73c11af12cbc45a85502d017fead6c221fcd0ea1a2341a408a26a6b8ab63114",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.70.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.69.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.68.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.67.apk",
@@ -249,13 +250,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "حالة من غير نص بقت تسأل «أنشر إيه؟» بدل ما تنشر حالة فاضية.",
+  "notes": "فعل الحالة المكسور بحرف بقى يتفهم: «انززل حالة …» بتنشر زي «انزل حالة …».",
   "patch": {
-    "fromCode": 301,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/301-302.bin",
-    "sha256": "b3cbba193a97ff4e27be525bfbf3829b947bec8ce4b9b8a89407dc23879aa494",
-    "size": 682804,
-    "resultSha256": "6dc2b30511a8602d6f260dcfefd264d21a324904feb07694e20d66b6d96ad894"
+    "fromCode": 302,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/302-303.bin",
+    "sha256": "b7213db159104a0f15c925ad614747ef59030a63a1ba9707aab4d6cd12aefdfe",
+    "size": 635531,
+    "resultSha256": "b73c11af12cbc45a85502d017fead6c221fcd0ea1a2341a408a26a6b8ab63114"
   },
   "apkSize": 15103492
 }
