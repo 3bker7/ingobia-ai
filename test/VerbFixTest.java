@@ -21,8 +21,29 @@ public class VerbFixTest {
         return ShippedPath.act(s, true, true, out);
     }
 
+    /** The sentence without the hour and the day, so the test reads the verb and not the time. */
+    static String strip(String fixed) {
+        String t = fixed == null ? "" : fixed.trim();
+        String[] stop = {" ٦", " الاحد", " الأحد", " الجاي"};
+        for (int i = 0; i < stop.length; i++) {
+            int at = t.indexOf(stop[i]);
+            if (at > 0) t = t.substring(0, at).trim();
+        }
+        return t;
+    }
+
     public static void main(String[] a) throws Exception {
         ShippedPath.load();
+
+        // item 22 (19 December): the reminder verb and the alarm noun with a letter swapped, dropped or added.
+        // Six held-out rows said these and the app answered «مفهمتش» while it could read the hour.
+        t("محتاج فكرني".equals(strip(VerbFix.fix("محتاج تفكري ٦ المغرب"))), "«تفكري» is «فكرني»");
+        t("محتاج فكرني".equals(strip(VerbFix.fix("محتاج تفكإرني ٦ المغرب"))), "and «تفكإرني» too");
+        t("محتاج فكرني".equals(strip(VerbFix.fix("محتاج تفكنري ٦ المغرب"))), "and «تفكنري» too");
+        t("المنبه".equals(strip(VerbFix.fix("المشنبه الأحد الجاي"))), "«المشنبه» is «المنبه»");
+        t("المنبه".equals(strip(VerbFix.fix("المنهب الأحد الجاي"))), "and «المنهب» too");
+        t("صحيني".equals(strip(VerbFix.fix("تحصيني"))), "«تحصيني» is «صحيني»");
+
 
         // الخمس أشكال اللي البوت سمعها، وكل واحد لازم يوصل لعائلته
         t("ALARM".equals(act("حتى منبه ٧ الصبح")), "«حتى منبه ٧ الصبح» is an alarm: " + act("حتى منبه ٧ الصبح"));

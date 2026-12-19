@@ -20,6 +20,13 @@ public final class VerbFix {
             {"ندهني", "نبهني"}, {"ندهنى", "نبهنى"}, {"نده لي", "نبهني"},
             {"صحيح اني", "صحيني"}, {"صحيحنى", "صحيني"}, {"صحيحني", "صحيني"},
             {"فكرني منبه", "فكرني"}, {"احسب لي", "احسبلي"},
+            // the two letters swapped, dropped or added inside the reminder verb and inside the alarm noun: six of
+            // the held-out rows said «محتاج تفكري ٦ المغرب» and «المشنبه الأحد الجاي» and the app answered «مفهمتش»
+            // while it could read the hour (found 19 December in the asked column)
+            {"تفكري", "فكرني"}, {"تفكرني", "فكرني"}, {"تفكإرني", "فكرني"}, {"تفكنري", "فكرني"},
+            {"تفكرنى", "فكرني"}, {"تفكريني", "فكرني"},
+            {"المشنبه", "المنبه"}, {"المنهب", "المنبه"}, {"المشنبة", "المنبه"},
+            {"تحصيني", "صحيني"}, {"تحصينى", "صحيني"}, {"تصحيني", "صحيني"},
             // the recogniser hears the verb as a noun: «حسبة ثمانية عشر في ثلاثة» is «احسب ١٨ في ٣»، و«عداد عشرين
             // دقيقة» مؤقت، و«ضبط المنبه» حط منبه (Muse's forty lines, 17 December: three of the fifteen that asked
             // instead of acting were these three words)

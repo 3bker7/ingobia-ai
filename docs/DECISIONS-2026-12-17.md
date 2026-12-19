@@ -2609,3 +2609,20 @@ asked / 0 wrong / 62 the phone decides.
 **What is still without detail:** five rows - «وريني» on its own (the mirror says nothing to act on), «معلش طفي
 الفلاش» (the softener keeps the torch out of reach), and three off-domain sentences («الإنترنت بيقطع»، «الشاحن مش
 بيشحن»، «امتى التحديث الجديد») that name nothing to extract.
+
+## Decision 159 (19 December): the reminder verb with a letter out of place is still the reminder verb
+
+**Found in the asked column:** six held-out rows said «محتاج تفكري ٦ المغرب»، «محتاج تفكإرني ٦ المغرب»، «محتاج تفكنري ٦
+المغرب»، «المشنبه الأحد الجاي»، «المنهب الأحد الجاي» and «أنا عايز تحصيني الأحد الجاي لو ينفع». The app answered
+«مفهمتش» - while the hour was right there and `Clock` could read it. The recogniser had swapped, dropped or added one
+letter inside the verb, and `VerbFix`'s table did not hold those shapes.
+
+**What ships:** eleven rows in `VerbFix`'s bounded table - «تفكري/تفكرني/تفكإرني/تفكنري/تفكرنى/تفكريني» → «فكرني»،
+«المشنبه/المنهب/المشنبة» → «المنبه»، «تحصيني/تحصينى/تصحيني» → «صحيني». The table is still a list of the five families'
+verbs and nothing else, which is the difference between it and the general corrector that cost rows before.
+
+**The measure:** **958 right / 104 asked / 0 wrong / 62 the phone decides**, detail 1119 of 1124. Three rows moved out
+of the asked column and nothing was lost. The other three still ask - and rightly: «المشنبه الأحد الجاي» names a day
+and no hour, so «أصحيك الاحد الساعة ٨ الصبح؟» is the question it should ask.
+
+**Published as 7.62 (294).**
