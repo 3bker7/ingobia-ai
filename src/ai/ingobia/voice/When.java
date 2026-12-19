@@ -303,7 +303,10 @@ public final class When {
                 return new Out(at, "", readBack(at, said));
             }
             // his words, and the one thing the sentence did not say
-            return new Out(0, "يعني الساعة كام تقريبًا؟", "");
+            // the repeat he said is kept in the question: «فكرني كل يوم بالدوا» must hear «كل يوم» back, or the app has
+            // quietly dropped the one thing that makes it a daily reminder (Muse's fifth set, S45, 19 December)
+            String repeat = Every.spoken(Every.parse(said));
+            return new Out(0, repeat.length() > 0 ? repeat + " الساعة كام تقريبًا؟" : "يعني الساعة كام تقريبًا؟", "");
         }
         if (weekday >= 0) {
             int today = c.get(Calendar.DAY_OF_WEEK);

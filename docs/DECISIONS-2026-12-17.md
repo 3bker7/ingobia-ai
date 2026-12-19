@@ -1654,3 +1654,16 @@ the app uninstalled after the revocation, and the app running with no permission
 itself can be measured off a phone, and that is said plainly.
 
 **Owner's words:** «الإذن ده اختياري، بيتلغي من إعدادات مديري الجهاز في أي وقت، ولازم يتلغي قبل ما تشيل التطبيق».
+
+## 97. The repeat he said comes back in the question (19 December)
+
+**The line:** Muse's fifth set, S45, «فكرني كل يوم بالدوا». Asking for the hour was right - the hour was never said -
+but the question dropped «كل يوم»، so a daily reminder was being set up with the app asking as if it were a one-off.
+
+**The decision:** the question carries the repeat he said: «كل يوم الساعة كام تقريبًا؟»، «كل ساعة الساعة كام تقريبًا؟».
+A one-off reminder still asks plainly.
+
+**Measured:** the daily and the hourly keep their repeat in the question, the one-off does not, `RelativeTimeTest` grew by
+two, full path 997 right / 127 asked / 0 wrong on 1,124 held-out rows.
+
+**Owner's words:** «S45 «فكرني كل يوم بالدوا» — تأكيد تذكير متكرر يومي، ويقول «كل يوم» بصوته».

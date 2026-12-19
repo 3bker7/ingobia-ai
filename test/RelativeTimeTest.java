@@ -79,6 +79,12 @@ public class RelativeTimeTest {
         java.util.Calendar gotM = java.util.Calendar.getInstance();
         gotM.setTimeInMillis(monday.at);
         t(gotM.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.MONDAY, "«الاتنين» is Monday");
+        // Muse's fifth set, S45 (19 December): the repeat he said comes back in the question, or the app has quietly
+        // dropped the one thing that makes it a daily reminder
+        When.Out daily = When.resolve("فكرني كل يوم بالدوا", satNow);
+        t(!daily.ok() && daily.why.contains("كل يوم"), "the daily repeat is kept in the question: «" + daily.why + "»");
+        When.Out plain = When.resolve("فكرني بالدوا", satNow);
+        t(!plain.ok() && !plain.why.contains("كل يوم"), "and a one-off reminder asks without it: «" + plain.why + "»");
         System.out.println(bad == 0 ? "RELATIVE: PASS" : "RELATIVE: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }
