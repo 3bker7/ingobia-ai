@@ -99,7 +99,9 @@ public final class IntentRoute {
     /** The words after «شوف» or «أشوف» when the sentence opens with one, else empty. */
     static String afterView(String said) {
         String n = NameSlot.norm(Normalize.of(said)).trim();
-        String[] openers = {"شوف", "اشوف", "أشوف", "تشوف", "نشوف"};
+        // «هاتلي أخبار النهاردة» is the same request as «شوف أخبار النهاردة»: he wants to be shown something, and the app
+        // list decides whether it is an app or a subject to search (owner's seventh set, U46, 19 December)
+        String[] openers = {"شوف", "اشوف", "أشوف", "تشوف", "نشوف", "هاتلي"};
         for (int i = 0; i < openers.length; i++) {
             String v = NameSlot.norm(Normalize.of(openers[i]));
             if (n.equals(v)) return "";

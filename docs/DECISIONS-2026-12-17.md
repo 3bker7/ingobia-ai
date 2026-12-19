@@ -2132,3 +2132,18 @@ own list).
 
 **What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. `ScheduleTest` holds six cases. Suite passes
 (`/tmp/s474.log`). Published as 7.14 (246).
+
+## Decision 129 (19 December): a reply it cannot write, and a news request it can answer - seventh set, row 9 (U08, U46)
+
+**What the baseline showed:** «رد على ماما» came back as a question, and «هاتلي أخبار النهاردة» as a question too. Neither is a
+question: the first is a request to answer a message, which needs the phone, and the second is a request to be shown something.
+
+**What changed:** `ReadOut` gained `REPLY` - a replying verb with «على» - and the app answers «مش بقدر أرد على الرسايل لوحدي —
+افتحلي واتساب وأنا أرد», the same honest shape as reading a message. And «هاتلي» now leads a view the way «شوف» does, so «هاتلي
+أخبار النهاردة» searches for «أخبار النهاردة».
+
+**One wide rule measured and withdrawn:** adding «هات/جيبلي/جيب/وريني» to the view openers cost 31 rows (902 right, 33 wrong). Only
+«هاتلي» was kept, and it costs nothing.
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. Three more cases in `ReadOutTest`. Suite
+passes (`/tmp/s475.log`). Published as 7.15 (247).

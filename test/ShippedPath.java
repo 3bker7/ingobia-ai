@@ -370,6 +370,7 @@ public final class ShippedPath {
             String read = ReadOut.what(s);
             if (ReadOut.NOTES.equals(read)) return "read=notes (the store is on the phone)";
             if (ReadOut.MESSAGE.equals(read)) return "say=" + ReadOut.cannotReadMessage();
+            if (ReadOut.REPLY.equals(read)) return "say=" + ReadOut.cannotReply();
             String said2 = Reply.to(s);
             return said2.length() > 0 ? "say=" + said2 : "";
         }
@@ -437,7 +438,8 @@ public final class ShippedPath {
                 q = an > 0 ? s.substring(an + 4).trim() : s;
             }
             // and the verb is not part of what he is looking for: «دور على وصفة كيك» searches for «وصفة كيك»
-            String[] lead = {"دور على ", "دورلي على ", "ابحث عن ", "ابحثلي عن ", "ابحثلي على ", "بحث عن "};
+            String[] lead = {"دور على ", "دورلي على ", "ابحث عن ", "ابحثلي عن ", "ابحثلي على ", "بحث عن ",
+                "هاتلي ", "هات ", "جيبلي ", "جيب ", "وريني ", "شوف ", "اقرا ", "قوللي "};
             for (int i = 0; i < lead.length; i++) {
                 if (q.startsWith(lead[i])) { q = q.substring(lead[i].length()).trim(); break; }
             }
@@ -500,6 +502,18 @@ public final class ShippedPath {
             if (n.contains(IngobiaModel.norm(TIME_WORDS[i]))) return true;
         }
         return false;
+    }
+
+    /** A "bring me" verb with a subject he wants to see: «هاتلي أخبار النهاردة»، «وريني أخبار الأهلي». */
+    static boolean newsShape(String said) {
+        String n = IngobiaModel.norm(said);
+        String[] verbs = {"هاتلي", "هات", "جيبلي", "جيب", "وريني", "شوف", "اقرا", "قوللي"};
+        boolean verb = false;
+        for (int i = 0; i < verbs.length; i++) {
+            if (n.startsWith(IngobiaModel.norm(verbs[i]) + " ")) verb = true;
+        }
+        if (!verb) return false;
+        return n.contains("اخبار") || n.contains("أخبار");
     }
 
     /** A search verb with «على» or «عن»: the sentence asks to look something up, not to open an app. */
@@ -576,6 +590,8 @@ public final class ShippedPath {
         // «عايز الصوت عالي» is a request to raise it, and the wish is what makes it one: the wish is stripped further
         // down, so the volume is read before that happens (found 19 December, tracing why the mirror said STATE for a
         // sentence the app acts on)
+        // «هاتلي أخبار النهاردة» asks to be shown something, not a question about what the app can do (U46, 19 December)
+        if (newsShape(said)) { out[0] = said; return "SEARCH"; }
         // «هو أنا عندي حاجة بكرة؟» is a question about his own list, answered from the phone (U50, 19 December)
         String sched = Schedule.ask(said);
         if (sched.length() > 0) { out[0] = sched; return "STATE"; }
@@ -584,7 +600,8 @@ public final class ShippedPath {
         // a request to read something back comes before any path that would write or send (U14, U07, 19 December)
         String read0 = ReadOut.what(said);
         if (read0.length() > 0) {
-            out[0] = ReadOut.NOTES.equals(read0) ? "الملاحظات" : ReadOut.cannotReadMessage();
+            out[0] = ReadOut.NOTES.equals(read0) ? "الملاحظات"
+                    : (ReadOut.REPLY.equals(read0) ? ReadOut.cannotReply() : ReadOut.cannotReadMessage());
             return "SAY";
         }
         if (Volume.id(said).length() > 0) { out[0] = said; return "VOLUME"; }

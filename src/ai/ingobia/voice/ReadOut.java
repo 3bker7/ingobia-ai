@@ -11,7 +11,7 @@ package ai.ingobia.voice;
  */
 public final class ReadOut {
 
-    public static final String NOTES = "NOTES", MESSAGE = "MESSAGE";
+    public static final String NOTES = "NOTES", MESSAGE = "MESSAGE", REPLY = "REPLY";
 
     private ReadOut() { }
 
@@ -24,6 +24,8 @@ public final class ReadOut {
     public static String what(String said) {
         String[] w = words(said);
         if (w.length == 0) return "";
+        // «رد على ماما» is answered by the app's own line before the reading verbs are looked at
+        if (has(w, new String[]{"رد", "ردي", "ردى", "جاوب", "جاوبي"}) && has(w, new String[]{"على", "علي"})) return REPLY;
         if (!has(w, VERBS)) return "";
         boolean notes = has(w, NOTE_WORDS);
         boolean msg = has(w, MESSAGE_WORDS);
@@ -36,6 +38,11 @@ public final class ReadOut {
     /** What the app says when it cannot read a message: the truth, not a question about who to send to. */
     public static String cannotReadMessage() {
         return "مش بقدر أقرا الرسايل لوحدي — افتحلي واتساب وأنا أقرا اللي على الشاشة";
+    }
+
+    /** What the app says when he asks it to answer a message by itself. */
+    public static String cannotReply() {
+        return "مش بقدر أرد على الرسايل لوحدي — افتحلي واتساب وأنا أرد";
     }
 
     static String[] words(String s) {

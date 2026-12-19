@@ -97,3 +97,4 @@
 {"id": "build-244", "outcome": "note", "reason": "build", "version": "7.12", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-245", "outcome": "note", "reason": "build", "version": "7.13", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-246", "outcome": "note", "reason": "build", "version": "7.14", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-247", "outcome": "note", "reason": "build", "version": "7.15", "note": "gates: kb selftest, kb audit, test suite"}

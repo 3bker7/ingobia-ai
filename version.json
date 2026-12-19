@@ -1,9 +1,10 @@
 {
- "versionCode": 246,
- "versionName": "7.14",
+ "versionCode": 247,
+ "versionName": "7.15",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "894fd2e3ae50c004972c253309a34b8faa6e065ba17204c92c0774fadd3cee7d",
+ "sha256": "f04694151e28ba9feb1ec1f4274c752029e633bface226fcfa90974f4014b413",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.14.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.13.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.12.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.11.apk",
@@ -193,13 +194,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«هو أنا عندي حاجة بكرة؟» بقى يرد عليك من التذكيرات اللي عندك بدل ما يكتبها ملاحظة — يقولك اللي متظبط ولا يقولك مفيش حاجة.",
+ "notes": "«رد على ماما» بقى يقولك إنه مش قادر يرد على الرسايل لوحده ويفتحلك واتساب، و«هاتلي أخبار النهاردة» بقى يدور على «أخبار النهاردة» بدل ما يسأل سؤال.",
  "patch": {
-  "fromCode": 245,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/245-246.bin",
-  "sha256": "38da2225ab32c50efe5a281d80edd602760b7291b55ed98ce2d9e64327090f1f",
-  "size": 674674,
-  "resultSha256": "894fd2e3ae50c004972c253309a34b8faa6e065ba17204c92c0774fadd3cee7d"
+  "fromCode": 246,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/246-247.bin",
+  "sha256": "879d13ba7f36b7e76cf6daed4119329144eac9b52e608c3b34d6bfa36c2fe96d",
+  "size": 674328,
+  "resultSha256": "f04694151e28ba9feb1ec1f4274c752029e633bface226fcfa90974f4014b413"
  },
  "apkSize": 15087108
 }
