@@ -21,7 +21,9 @@ public final class CommandParser {
         NAMES = names == null ? AppNames.empty() : names;
     }
 
+    // «أكلم» is how he says «كلم»: «عايز أكلم طارق» was not parsed at all while «كلم طارق» was (measured 19 December)
     private static final String[] CALL_WORDS = {"اتصل", "اتصلي", "اتصال", "كلم", "كلمي", "رن", "رني", "ترن", "ترني", "اترن", "كلمه", "اتصلو", "رنو",
+            "اكلم", "أكلم", "اكلمه", "أكلمه", "اكلمها", "أكلمها", "اكلمهم", "أكلمهم", "نتكلم",
             "call", "dial", "ring", "phone"};
     // «شغللي» is how he asks for something to be played or opened, and it was not a verb at all: the sentence
     // fell through to the model, which read it as a search and went looking for «القرآن» inside an app instead
@@ -106,6 +108,18 @@ public final class CommandParser {
 
     private static boolean isConnector(String w) { return eq(w, CONNECTORS); }
 
+    /** True when a reminder or alarm verb comes before the call verb: the reminder is the request, the call is its subject. */
+    private static boolean reminderBefore(String raw) {
+        if (raw == null) return false;
+        String n = NameSlot.norm(Normalize.of(raw)).trim();
+        String[] words = {"ذكرني", "ذكرنى", "فكرني", "فكرنى", "نبهني", "نبهنى", "صحيني", "صحينى", "ذكرنى"};
+        for (String r : words) {
+            String rn = NameSlot.norm(Normalize.of(r));
+            if (n.startsWith(rn + " ") || n.startsWith("و" + rn + " ") || n.startsWith("ه" + rn + " ")) return true;
+        }
+        return false;
+    }
+
     private static int find(List<T> ts, int from, String... words) {
         for (int i = Math.max(0, from); i < ts.size(); i++) {
             if (eq(ts.get(i).w, words)) return i;
@@ -122,7 +136,9 @@ public final class CommandParser {
         if (c != null && (c.type == Command.CALL || c.type == Command.DIAL) && c.target != null) {
             String t = c.target.trim();
             String[] tail = {" على الموبايل", " على الموبايل؟", " على التليفون", " على التلفون", " على الأرضي",
-                " على الواتس", " على الواتساب", " بالموبايل", " على الموبيل"};
+                " على الواتس", " على الواتساب", " بالموبايل", " على الموبيل",
+                // a word for when is not part of the name: «اكلم طارق حالا» looked for a contact called «طارق حالا»
+                " حالا", " دلوقتي", " بسرعة", " بكرة", " بكره", " النهارده", " النهاردة"};
             for (int k = 0; k < tail.length; k++) {
                 if (t.endsWith(tail[k])) { t = t.substring(0, t.length() - tail[k].length()).trim(); break; }
             }
@@ -130,7 +146,10 @@ public final class CommandParser {
         }
         // the same on a message: a time phrase is not part of the name he is sending to, and the rule has to be one
         // rule for calls and messages alike (owner's decision, 18 December) - the phone is what matters, not the mirror
-        if (c != null && c.type == Command.WA_MESSAGE && c.target != null && TimeInName.has(c.target)) {
+        // a time word after the name is not part of the name, for a call as for a message: «اكلم طارق حالا» was
+        // looking for a contact called «طارق حالا» (measured 19 December)
+        if (c != null && (c.type == Command.WA_MESSAGE || c.type == Command.CALL) && c.target != null
+                && TimeInName.has(c.target)) {
             c.target = TimeInName.without(c.target).trim();
         }
         if (c != null && c.target != null) {
@@ -333,6 +352,9 @@ public final class CommandParser {
             return c;
         }
         int callIdx = find(ts, 0, CALL_WORDS);
+        // a reminder to call someone tomorrow is a reminder, not a call now: «ذكرني أكلم طارق بكرة» became a CALL the
+        // moment «أكلم» was added to the call words (measured 19 December, GatesTest caught it)
+        if (callIdx >= 0 && reminderBefore(raw)) callIdx = -1;
         if (callIdx >= 0) {
             parseCall(c, n, ts, callIdx);
             return c;

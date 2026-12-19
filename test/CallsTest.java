@@ -38,6 +38,15 @@ public final class CallsTest {
         ok("«المكالمات» on its own does not pick one of the two questions",
                 CommandParser.parse("المكالمات").type != Command.MISSED_CALLS
                         && CommandParser.parse("المكالمات").type != Command.LAST_CALL);
+        // «أكلم» is how he says «كلم»: «عايز أكلم طارق» was not parsed at all (measured 19 December)
+        ai.ingobia.voice.Command ak = ai.ingobia.voice.CommandParser.parse("عايز أكلم طارق");
+        ok("«عايز أكلم طارق» is a call to طارق: type " + ak.type + " target «" + ak.target + "»",
+                ak.type == ai.ingobia.voice.Command.CALL && "طارق".equals(ak.target));
+        // and a word for when is not part of the name
+        ai.ingobia.voice.Command now = ai.ingobia.voice.CommandParser.parse("اكلم طارق حالا");
+        ok("«اكلم طارق حالا» is a call to طارق: target «" + now.target + "»",
+                now.type == ai.ingobia.voice.Command.CALL && "طارق".equals(now.target));
+
         System.out.println("CallsTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
