@@ -1,9 +1,10 @@
 {
- "versionCode": 252,
- "versionName": "7.20",
+ "versionCode": 253,
+ "versionName": "7.21",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "58fa0117b2f9f3ae9c4afb3c87cf5d927b3266c76ace2de27818ae15a2a52e85",
+ "sha256": "44cbdaed6beeed10e5263142e58ebc352be511b4cbc65990d136ac83ddaf6091",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.20.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.19.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.18.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.17.apk",
@@ -199,13 +200,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "لما تقول الفعل بغلطة حرف، بقى يسألك سؤالك الصح بدل ما يسكت.",
+ "notes": "لما تقول طلبين في نفس واحد، بقى يقولك الطلبين بكلامك ويسألك تعملهم واحد واحد، بدل ما يقول «واحدة واحدة» وبس.",
  "patch": {
-  "fromCode": 251,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/251-252.bin",
-  "sha256": "278845ee13f3c3455272562fd9bb5fc00e13bac4c40142fca44eaa2270240e00",
-  "size": 681248,
-  "resultSha256": "58fa0117b2f9f3ae9c4afb3c87cf5d927b3266c76ace2de27818ae15a2a52e85"
+  "fromCode": 252,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/252-253.bin",
+  "sha256": "4ee46f0ad5db1a0922290c26570f52fb8927b698efae305b492688a535a10b90",
+  "size": 674887,
+  "resultSha256": "44cbdaed6beeed10e5263142e58ebc352be511b4cbc65990d136ac83ddaf6091"
  },
  "apkSize": 15095300
 }
