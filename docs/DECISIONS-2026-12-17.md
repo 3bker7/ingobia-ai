@@ -2468,3 +2468,13 @@ tomorrow without the override fails in the suite, not on his phone.
 
 **What it cost:** nothing: `FontPlanTest` 51 checks (27 of them the per-screen sweep), suite PASS in both halves.
 Published as 7.56 (288).
+
+## Decision 150 (19 December): the line that says what to do next is not the smallest line
+
+**Main's item 17:** on the first screen, the status line - the only line that says «نزّل الصوت» or «المايك» or «النت» -
+was 15sp in grey, under three buttons. It is the instruction; it read as a footnote.
+
+**What ships:** `HomePlan.STATUS_SP` = 20 and `HomePlan.STATUS_INK` = the same ink as the words around it, and `Home`
+takes both from the plan. `HomePlanTest` fails if either goes back.
+
+**What it cost:** nothing: `HomePlanTest` 38 checks, suite PASS in both halves. Published as 7.57 (289).

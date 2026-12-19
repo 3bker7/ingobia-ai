@@ -380,10 +380,13 @@ public class Home extends Activity implements VoiceEngine.Listener {
         root.addView(sub);
 
         status = new TextView(this);
-        // the working line: it says what the app is doing, and it sits under the two buttons, small
+        // the working line: it is the only line that tells him what to do next («نزّل الصوت»، «المايك»، «النت»),
+        // so it is not the smallest thing on the screen (main's item 17, 19 December: it was 15sp grey, under three
+        // buttons). It is 20sp and it is drawn in the same ink as the words around it, so it reads as the instruction
+        // it is.
         status.setText("");
-        status.setTextSize(15);
-        status.setTextColor(0xFF6E655A);
+        status.setTextSize(HomePlan.STATUS_SP);
+        status.setTextColor(HomePlan.STATUS_INK);
         status.setGravity(Gravity.CENTER);
         status.setPadding(0, dp(6), 0, dp(10));
 

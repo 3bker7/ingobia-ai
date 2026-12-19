@@ -20,6 +20,15 @@ public final class HomePlan {
     public static final String PACK_LINE = "نزّل الصوت من «ادخل» — مرة واحدة بس";
     public static final String TRY_IT = "جرّب حركة";
 
+    /**
+     * The status line: the one line that tells him what to do next, so it is the biggest of the small print.
+     *
+     * <p>Main's item 17, 19 December: it was 15sp grey under three buttons, and it is the only thing on the screen
+     * that says «نزّل الصوت» or «المايك» or «النت».
+     */
+    public static final int STATUS_SP = 20;
+    public static final int STATUS_INK = 0xFF141414;
+
     /** What the microphone button says about itself while it is listening. */
     public static final String MIC_STOP = "وقف السماع";
 

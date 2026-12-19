@@ -80,6 +80,12 @@ public final class HomePlanTest {
 
         // --- the three faces ship inside the app, or the design changes with the phone's own font
         File r = root();
+        // --- item 17 (19 December): the status line is the instruction, so it is not the smallest thing
+        ok("the status line is at least 20sp: " + HomePlan.STATUS_SP, HomePlan.STATUS_SP >= 20);
+        ok("and it is the darkest ink, not the grey", HomePlan.STATUS_INK == 0xFF141414);
+        ok("the screen takes both from the plan", has(root(), "src/ai/ingobia/voice/Home.java", "HomePlan.STATUS_SP")
+                && has(root(), "src/ai/ingobia/voice/Home.java", "HomePlan.STATUS_INK"));
+
         // --- item 11 (19 December): the microphone button has a name for TalkBack, and it is true in both states
         ok("the microphone has a name", HomePlan.micDescription(false) != null
                 && HomePlan.micDescription(false).length() > 3);
