@@ -110,4 +110,4 @@
 {"id": "build-257", "outcome": "note", "reason": "build", "version": "7.25", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-258", "outcome": "note", "reason": "build", "version": "7.26", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-259", "outcome": "note", "reason": "build", "version": "7.27", "note": "gates: kb selftest, kb audit, test suite"}
-{"id": "build-260", "outcome": "fix", "reason": "build", "version": "7.28", "note": "«النور شغال؟» is the torch's state question like «الفلاش شغال؟»; number 941/117/0/66, the asked column gains one answered by the phone"}
+{"id": "build-260", "outcome": "note", "reason": "build", "version": "7.28", "note": "gates: kb selftest, kb audit, test suite"}
