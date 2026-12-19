@@ -1,9 +1,10 @@
 {
- "versionCode": 234,
- "versionName": "7.02",
+ "versionCode": 235,
+ "versionName": "7.03",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "aa535183e8a1fc425f1b208fa94a628679b4816417d4a79d4717dbe37b551411",
+ "sha256": "2306e2c7dcb96774e47f1b58c866123f3ee564664e6f4d376b7a7f2e82d8f181",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.02.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.01.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.00.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.99.apk",
@@ -181,13 +182,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«كلمني على رقمي التاني» بقى يقول مش بعرف أتصل بنفسي، بدل ما يسأل.",
+ "notes": "«كمّل من غير ما تقولها من الأول» بقى يقول إنه مش قادر يكمّل من نص الكلام، بدل ما يعيد من الأول ويسكت.",
  "patch": {
-  "fromCode": 233,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/233-234.bin",
-  "sha256": "977a8602324cfbf3f9c55442c8f91fb576ab363dd3a9ba54085ae62b6a780269",
-  "size": 663990,
-  "resultSha256": "aa535183e8a1fc425f1b208fa94a628679b4816417d4a79d4717dbe37b551411"
+  "fromCode": 234,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/234-235.bin",
+  "sha256": "99a382153c59d37ba083bee826c125c24a62864e85c2c82c96c74a0f016755f0",
+  "size": 664474,
+  "resultSha256": "2306e2c7dcb96774e47f1b58c866123f3ee564664e6f4d376b7a7f2e82d8f181"
  },
  "apkSize": 15087108
 }
