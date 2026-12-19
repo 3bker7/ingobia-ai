@@ -359,10 +359,20 @@ public final class ShippedPath {
         if (c.type == Command.OPEN_APP) return "app=" + c.target;
         if (c.type == Command.CALL || c.type == Command.WA_MESSAGE) return "to=" + c.target;
         if (c.type == Command.WA_STATUS) return "post=" + (c.text == null || c.text.trim().length() == 0 ? "nothing" : c.text);
+        // a question about the clock is answered, and the answer is the detail: «الساعة كام» is not an alarm at sixteen
+        if (ClockQ.which(s).length() > 0) return "answer=" + ClockQ.answerFor(s, NOW);
+        // where the mirror says the app asks, the detail is the question itself - nothing else is claimed
+        boolean asking = "ASK".equals(act(s, false, false, new String[1]));
         Clock.Alarm al = Clock.alarm(s, NOW);
-        if (al.at > 0) return "at=" + clock(al.at) + " every=" + every(s);
+        if (asking) {
+            if (al.say != null && al.say.indexOf('؟') >= 0) return "ask=" + al.say;
+            Clock.Timer at = Clock.reminder(s, NOW);
+            if (at.say != null && at.say.indexOf('؟') >= 0) return "ask=" + at.say;
+            return "";
+        }
+        if (!asking && al.at > 0) return "at=" + clock(al.at) + " every=" + every(s);
         Clock.Timer t = Clock.reminder(s, NOW);
-        if (t.ms > 0) {
+        if (!asking && t.ms > 0) {
             String d = "at=" + clock(t.firesAt) + " every=" + every(s);
             if (t.what != null && t.what.length() > 0) d = d + " what=" + t.what;
             return d;
@@ -374,11 +384,6 @@ public final class ShippedPath {
         if (Volume.id(s).length() > 0) return "volume=" + Volume.id(s);
         if (Volume.stateOnly(s)) return "level statement";
         // the question the app asks when a reminder or an alarm sentence leaves something out
-        if (ClockQ.which(s).length() > 0) return "clock question";
-        if (namesTime(s)) {
-            if (al.say != null && al.say.indexOf('؟') >= 0) return "ask=" + al.say;
-            if (t.say != null && t.say.indexOf('؟') >= 0) return "ask=" + t.say;
-        }
         return "";
     }
 

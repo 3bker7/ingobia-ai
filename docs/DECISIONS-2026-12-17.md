@@ -1883,3 +1883,25 @@ the direction of a volume change, and the question the app asks when something i
 eleven shapes, including that the two alarm sentences no longer read the same.
 
 **What is still open:** the detail does not yet judge the blind sets on its own; that table is the next step.
+
+## Decision 111 (19 December): the sixth set read with the details - the twenty unclear are gone
+
+**What this is:** the sixth set is burnt for a blind number (the owner's rule: a set the agent has seen is a fix list, not a
+measure). Read through `ShippedPath.detail` it still answers the question the owner asked of it - *does the app tell these
+pairs apart* - because each row now carries its answer instead of only its kind.
+
+**What the detail shows, row by row:** «نبهني ٧ الصبح» → `07:00` tomorrow and «نبهني ٧ بالليل» → `19:00` today (different
+lines, both right at the fixed clock); «نبهني كل يوم ٧ الصبح» → `every=daily`; «نبهني ٧ إلا ربع الصبح» → `06:45`; «فكرني بعد
+ساعتين» → `17:00`; «احسب ٤٥ في ٢» → `=٩٠`; «الساعة كام» → `الساعة ٣ بعد الضهر`; «فاضل كام على بكرة» → `فاضل ٩ ساعات على بكرة`;
+«بكرة يوم إيه» → `النهاردة السبت، وبكرة الأحد`; «النهاردة كام» → `١٩ ديسمبر ٢٠٢٦`; «الصوت واطي» → `level statement` and «وطي
+الصوت» → `volume=VOL_DOWN`.
+
+**Two defects the table found in the detail itself, both fixed:** «الساعة كام» was being read as an alarm at sixteen (a clock
+question now answers with the clock), and a question's line carried a time it had not set (an `ASK` row now shows only the
+question the app asks).
+
+**Coverage:** 846 of 1124 held-out rows now carry a detail. The rest are labels that are the whole answer - a refusal, a
+lock, a screenshot.
+
+**What is left:** «الساعة سبعة» (T20) comes back as the alarm's question «الساعة ٧ الصبح ولا بالليل؟» where the blind set
+expects «يعني إيه؟» - a sentence that names no request at all. That is the next row.
