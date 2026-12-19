@@ -204,7 +204,7 @@ public class VoiceEngine {
                 } catch (Throwable t) {
                     String m = t.getMessage();
                     Trail.add(ctx, "السماع وقع: " + t.getClass().getSimpleName() + (m == null ? "" : ": " + m));
-                    whisperProblem("حصلت مشكلة في الصوت — افتح «ادخل جوا» وشوف اللوج");
+                    whisperProblem("حصلت مشكلة في الصوت — افتح «ادخل» وشوف اللي حصل");
                 }
             }
         });

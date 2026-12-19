@@ -90,7 +90,7 @@ public final class LogPage extends Activity {
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
-        title.setText("اللوج");
+        title.setText(LogCopy.TITLE);
         title.setTextSize(26);
         title.setTextColor(INK);
         head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

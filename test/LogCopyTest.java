@@ -1,5 +1,6 @@
 import ai.ingobia.voice.LogBook;
 import ai.ingobia.voice.LogCopy;
+import java.io.File;
 
 /** The two copies out of the log: the safe one carries no dictated words, the full one says it does. */
 public class LogCopyTest {
@@ -17,6 +18,28 @@ public class LogCopyTest {
         fail++;
         System.out.println("FAIL " + what);
     }
+
+
+    static File root() {
+        File d = new File(".").getAbsoluteFile();
+        for (int i = 0; i < 3 && d != null; i++) {
+            if (new File(d, "AndroidManifest.xml").exists()) return d;
+            d = d.getParentFile();
+        }
+        return new File(".");
+    }
+
+    static String read(File r, String path) {
+        try {
+            return new String(java.nio.file.Files.readAllBytes(new File(r, path).toPath()),
+                    java.nio.charset.Charset.forName("UTF-8"));
+        } catch (Exception e) {
+            System.out.println("could not read " + path + ": " + e);
+            return "";
+        }
+    }
+
+    static boolean has(File r, String path, String needle) { return read(r, path).indexOf(needle) >= 0; }
 
     public static void main(String[] a) {
         String log = "الصوت سمع: اتصل على محمود · CALL\n"
@@ -92,6 +115,21 @@ public class LogCopyTest {
         eq("the book stops at its cap", "" + LogBook.size(), "" + LogBook.MAX_LINES);
         ok("the cap keeps the newest", LogBook.text().startsWith("سطر " + (LogBook.MAX_LINES + 39)));
         LogBook.clear();
+
+        // --- item 13 (19 December): «اللوج» is a word from a workshop, not from his kitchen
+        ok("the page is called what happened, not the log", LogCopy.TITLE.indexOf("اللوج") < 0);
+        ok("and the button says it in two words", LogCopy.CHIP.indexOf("اللوج") < 0 && LogCopy.CHIP.length() > 3);
+        ok("the copy buttons say it too", LogCopy.SAFE_LABEL.indexOf("اللوج") < 0 && LogCopy.FULL_LABEL.indexOf("اللوج") < 0);
+
+        File r = root();
+        String[] screens = {"src/ai/ingobia/voice/LogPage.java", "src/ai/ingobia/voice/MainActivity.java",
+                "src/ai/ingobia/voice/EnterScreen.java", "src/ai/ingobia/voice/VoiceEngine.java"};
+        for (int i = 0; i < screens.length; i++) {
+            String src = read(r, screens[i]);
+            ok("no «اللوج» left in the words of " + screens[i], src.indexOf("\"اللوج\"") < 0);
+        }
+        ok("the page title comes from here", has(r, "src/ai/ingobia/voice/LogPage.java", "LogCopy.TITLE"));
+        ok("and the button too", has(r, "src/ai/ingobia/voice/MainActivity.java", "LogCopy.CHIP"));
 
         System.out.println("LogCopyTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

@@ -312,7 +312,7 @@ public final class EnterScreen extends Activity {
         if (EnterPlan.ACT_LAST.equals(c.action)) {
             // «وريني» means show me, not show me the log (Ahmed, 19 December, item 6)
             try { startActivity(new Intent(this, LastScreen.class)); }
-            catch (Throwable t) { Speak.say(this, "مش قادر أفتح اللوج"); }
+            catch (Throwable t) { Speak.say(this, "مش قادر أفتح اللي حصل"); }
             return;
         }
         // «تفاصيل»: everything he can change today, on the settings screen that already holds it

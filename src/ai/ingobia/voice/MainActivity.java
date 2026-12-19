@@ -297,7 +297,7 @@ public class MainActivity extends Activity {
             }
         });
         header.addView(lookupSwitch, lkp);
-        TextView logBtn = label("اللوج", 18, SOFT, true);
+        TextView logBtn = label(LogCopy.CHIP, 18, SOFT, true);
         logBtn.setPadding(dp(12), dp(12), dp(12), dp(12));
         logBtn.setMinHeight(dp(48));
         logBtn.setBackground(box(INK, 10, 0));
@@ -307,7 +307,7 @@ public class MainActivity extends Activity {
         logBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 try { startActivity(new Intent(MainActivity.this, LogPage.class)); }
-                catch (Throwable t) { setStatus("مش قادر أفتح اللوج"); }
+                catch (Throwable t) { setStatus("مش قادر أفتح اللي حصل"); }
             }
         });
         header.addView(logBtn, lbp);
@@ -1012,14 +1012,14 @@ public class MainActivity extends Activity {
         logHead.setGravity(Gravity.CENTER_VERTICAL);
         TextView logTitle = label("آخر الأخطاء", 13, INK, true);
         logHead.addView(logTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        logAll = label("كل اللوج", 12, SOFT, true);
+        logAll = label("كل اللي حصل", 12, SOFT, true);
         logAll.setGravity(Gravity.CENTER);
         logAll.setBackground(box(INK, 10, 0));
         logAll.setPadding(dp(12), dp(8), dp(12), dp(8));
         logAll.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 logOpen = !logOpen;
-                if (logAll != null) logAll.setText(logOpen ? "أقل" : "كل اللوج");
+                if (logAll != null) logAll.setText(logOpen ? "أقل" : "كل اللي حصل");
                 renderLog();
             }
         });
@@ -1431,7 +1431,7 @@ public class MainActivity extends Activity {
         card.addView(modelBtn, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, dp(8)));
         card.addView(modelLine);
         // the condition for turning it on, written down before it is turned on, not after
-        TextView flip = label("مش هيتشغّل غير لما اللوج يبيّن: بيكسب البارسر في الحاجات اللي البارسر بيفهمها، وبيساعد في اللي مش بيفهمها، ومفيش زيادة في الأخطاء الواثقة، والرد في أقل من ثانيتين.", 11, MUTED, false);
+        TextView flip = label("مش هيتشغّل غير لما اللي حصل يبيّن: بيكسب البارسر في الحاجات اللي البارسر بيفهمها، وبيساعد في اللي مش بيفهمها، ومفيش زيادة في الأخطاء الواثقة، والرد في أقل من ثانيتين.", 11, MUTED, false);
         flip.setPadding(0, dp(2), 0, dp(8));
         card.addView(flip);
 
@@ -1473,7 +1473,7 @@ public class MainActivity extends Activity {
         renderLog();
     }
 
-    /** Two lines by default: the newest reason first. «كل اللوج» opens the rest. */
+    /** Two lines by default: the newest reason first. «كل اللي حصل» opens the rest. */
     private void renderLog() {
         if (logView == null) return;
         // what he copies leaves the phone: the command shape stays, the dictated body becomes «…»

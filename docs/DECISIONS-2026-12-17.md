@@ -2438,3 +2438,19 @@ multiplies with the system's, so 1.3 on top of a large system font may overflow 
 clips, but nobody has photographed it yet.
 
 **What it cost:** nothing: `FontPlanTest` 24 checks, suite PASS in both halves. Published as 7.54 (286).
+
+## Decision 148 (19 December): «اللوج» leaves the screen's words
+
+**Item 13:** the technical screen was called «اللوج», a word from a workshop, and the button that opened it said the
+same. Everything Ahmed reads is plain Egyptian Arabic, and this was the last term in the app's own voice.
+
+**What ships:** `LogCopy.TITLE` = «اللي حصل في التطبيق» for the page, `LogCopy.CHIP` = «اللي حصل» for the button that
+opens it, and the copy buttons are «انسخ اللي حصل» and «انسخ اللي حصل كامل» - the second one still says it is the full
+one, because that is the difference that matters when he sends it. The spoken failure line and the two places that said
+«كل اللوج» follow.
+
+**What did not change:** the log itself. What is written down, what the copy buttons hide, and the warning that the
+full copy contains his own words are untouched.
+
+**What it cost:** nothing: `LogCopyTest` 40 checks (7 of them new), suite PASS in both halves. Published as 7.55
+(287).

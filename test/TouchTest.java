@@ -81,7 +81,7 @@ public final class TouchTest {
         // --- the header chips on the settings screen are buttons too
         String main = read(r, "src/ai/ingobia/voice/MainActivity.java");
         ok("the lookup chip is 18sp", main.indexOf("lookupSwitch") >= 0 && main.indexOf("18, SOFT, true") >= 0);
-        ok("the log chip is 18sp", main.indexOf("label(\"اللوج\", 18, SOFT, true)") >= 0);
+        ok("the log chip is 18sp", main.indexOf("label(LogCopy.CHIP, 18, SOFT, true)") >= 0);
         ok("the try chip is 18sp", main.indexOf("label(\"جرّب حركة\", 18, SOFT, true)") >= 0);
         ok("the log chip takes the 48dp floor", main.indexOf("logBtn.setMinHeight(dp(48))") >= 0);
         ok("the try chip takes it too", main.indexOf("tryBtn.setMinHeight(dp(48))") >= 0);
