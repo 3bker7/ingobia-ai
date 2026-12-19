@@ -2001,3 +2001,14 @@ came back `ASK` inside the detail, and 186 rows were reported as having no detai
 
 **The number is unchanged** - 933 read right / 122 asked / 0 wrong / 69 the phone decides - because the label was always measured
 on the full path; only the detail was reading a different app. Suite passes (`/tmp/s463.log`).
+
+## Decision 118 (19 December): the phone's column says what the phone is deciding
+
+**Why:** the owner's rule is three columns, and a row in the phone's column that says only `PHONE` does not tell him what the phone
+had to know. The reading is right and the missing fact has a name: an app the mirror has never heard of, a contact it cannot
+check, an alarm list that lives on the phone.
+
+**What changed:** those rows now print `phone=app <name>`, `phone=contact <name>` or `phone=which alarm`.
+
+**Coverage: 946 of 1124 rows.** The number is unchanged: 933 read right / 122 asked / 0 wrong / 69 the phone decides. Suite passes
+(`/tmp/s464.log`).

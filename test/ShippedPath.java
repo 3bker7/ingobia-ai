@@ -360,6 +360,13 @@ public final class ShippedPath {
         Command c = CommandParser.parse(s);
         // when the mirror says the app asks, the detail is the question and nothing else: a partial parse («to=طارق» for
         // «ابعت رسالة لـطارق وافتح الانستجرام») would read as a promise the app does not make (found 19 December)
+        // a row handed to the phone says what the phone is deciding: the app's name, the contact, the alarm list
+        if ("PHONE".equals(act(s, true, true, new String[1]))) {
+            if (c.type == Command.OPEN_APP) return "phone=app " + (c.target == null ? "" : c.target);
+            if (c.type == Command.CALL || c.type == Command.WA_MESSAGE) return "phone=contact " + (c.target == null ? "" : c.target);
+            if (TakeAway.asksWhich(s)) return "phone=which alarm";
+            return "phone";
+        }
         if ("ASK".equals(act(s, true, true, new String[1]))) {
             if (Clock.namesOnlyHour(s)) return "ask=" + Clock.offer(s);
             // the alarm's own question is more specific than the general one («الساعة ٧ الصبح ولا بالليل؟» before
