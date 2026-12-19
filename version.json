@@ -1,9 +1,10 @@
 {
-  "versionCode": 275,
-  "versionName": "7.43",
+  "versionCode": 276,
+  "versionName": "7.44",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "baa828d1c0a1aa0fe98a50694975fee67479df6852f2ecc25b8fb4d042ff4301",
+  "sha256": "b29b3ea3e9df4579104c24592c2307ff62aa3621791d1e214aa5617d05d1e984",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.43.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.42.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.41.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.40.apk",
@@ -222,13 +223,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "أول ما تفتح التطبيق، سؤال الشكل بيتقال لوحده — وبعد ما تختار بيقولك سطر الحزمة.",
+  "notes": "«إلغاء» بقى زرار باين ومقروء بدل كلمة رمادية.",
   "patch": {
-    "fromCode": 274,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/274-275.bin",
-    "sha256": "fda39d28bbf6cd68b731b29e36d3cce9b59b27c1d89a7f9ff2dea5e6871c4d23",
-    "size": 654152,
-    "resultSha256": "baa828d1c0a1aa0fe98a50694975fee67479df6852f2ecc25b8fb4d042ff4301"
+    "fromCode": 275,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/275-276.bin",
+    "sha256": "a1fcbd52d03184006da48f0082b2e9860ad6b636047a5ef308f51a4a3cf3f83b",
+    "size": 679793,
+    "resultSha256": "b29b3ea3e9df4579104c24592c2307ff62aa3621791d1e214aa5617d05d1e984"
   },
   "apkSize": 15099396
 }
