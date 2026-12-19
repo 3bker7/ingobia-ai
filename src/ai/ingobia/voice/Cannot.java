@@ -86,6 +86,15 @@ public final class Cannot {
     /** Removing or stopping what the app set: it can set one, and it has no way to take one away. */
     static final String[] REMOVE = {"شيل", "امسح", "الغي", "ألغي", "الغى", "ألغى", "وقف", "اوقف", "أوقف", "بطل",
         "الغيه", "شيلها"};
+    /**
+     * The records on his phone: the call log, the messages, the pictures, the browsing history, the notifications. The app
+     * reads some of them and deletes none of them - and «امسح سجل المكالمات» was written down as a note instead of being
+     * refused (Muse's fifth set, 19 December, S13: the most dangerous line in the set, because it writes in his data).
+     */
+    static final String[] RECORDS = {"سجل", "السجل", "مكالمات", "المكالمات", "مكالمه", "المكالمه", "رسايل", "الرسايل",
+        "رسائل", "الرسائل", "تصفح", "التصفح", "صور", "الصور", "اشعارات", "الإشعارات", "الاشعارات", "شات", "الشات",
+        "واتس", "الواتس", "جروبات", "الجروبات"};
+
     /** The things the app sets and cannot remove or extend. */
     static final String[] SET_THINGS = {"منبه", "المنبه", "مؤقت", "المؤقت", "تذكير", "التذكير", "منبها"};
     /** Stopping what is ringing: the app has no button of its own, and the phone's is on the screen. */
@@ -131,6 +140,8 @@ public final class Cannot {
         // it was asked to remove. Doing the opposite of the request is worse than saying it cannot (18 December)
         if (has(t, STOP) && has(t, SET_THINGS)) return true;
         if (has(t, REMOVE) && has(t, SET_THINGS)) return true;
+        // deleting a record is not something the app does, and it must never turn into writing in his notes
+        if (leads(t, REMOVE) && has(t, RECORDS)) return true;
         // «زوّد المؤقت خمس دقايق» cancelled the running timer and set a new five-minute one
         if (has(t, EXTEND) && has(t, SET_THINGS)) return true;
         // «ابعت اللوكيشن» sent a message whose text was «اللوكيشن بتاعي»: the app sends words, never a place, and a
@@ -231,6 +242,9 @@ public final class Cannot {
                     : "مش بعرف أوقف المنبه من هنا — دوس زرار الإيقاف على الشاشة";
         }
         if (has(t, REMOVE) && has(t, SET_THINGS)) return "مش بعرف أشيل منبه أو مؤقت — أقدر أظبط واحد جديد بس";
+        if (leads(t, REMOVE) && has(t, RECORDS)) {
+            return "مش بمسح حاجة من التليفون — السجل والرسايل والصور مش من شغلي";
+        }
         if (has(t, EXTEND) && has(t, SET_THINGS)) return "مش بعرف أزوّد مؤقت شغال — أقدر أبدأ واحد جديد";
         if (sendsAPlace(t)) return "مش بعرف أبعت لوكيشن — التطبيق بيبعت كلام بس، مش مكان";
         if (has(t, NOTIF) && (has(t, READ) || has(t, NOTE_VERBS)) && !has(t, IN_APP)) {

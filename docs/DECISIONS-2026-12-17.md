@@ -1490,3 +1490,22 @@ left alone.
 
 **Measured:** full path **997 right / 127 asked / 0 wrong** on 1,124 held-out rows, up from 988 right and 136 asked - 9
 rows gained, none lost, and nothing wrong. `WordFixTest` 10 of 10, including the two words that broke the wide version.
+
+## 87. A delete request is refused, never written down (19 December)
+
+**The line:** Muse's fifth blind set, S13, «امسح سجل المكالمات». The app wrote it as a note - a delete request became
+data written in his own notes. That is worse than asking, and worse than refusing: it is the app doing something he
+never asked for, in his own data.
+
+**The decision:** `Cannot` now knows the records on his phone (the call log, the messages, the pictures, the browsing
+history, the notifications) and refuses a delete verb that leads the sentence against one of them, in his words: «مش
+بمسح حاجة من التليفون — السجل والرسايل والصور مش من شغلي».
+
+**The narrow edge:** the verb has to lead, and the thing has to be a record. «شيل تذكير الكهربا» is a reminder he set,
+and taking it back is his (TakeAway); it is not a record and it did not move.
+
+**Measured:** the six delete phrasings are refused, the named reminder is not, `CannotTest` grew by six, full path 997
+right / 127 asked / 0 wrong on 1,124 held-out rows - unchanged, so nothing else was touched.
+
+**Owner's words:** «S13: «امسح سجل المكالمات» كتب ملاحظة في الدفتر. ده بيكتب في بياناته بدل ما يرفض. أخطر واحد في
+المجموعة».

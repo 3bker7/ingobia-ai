@@ -37,6 +37,15 @@ public final class CannotTest {
         ok("mail names the mail app: " + Cannot.sentence("ابعت رسالة على الايميل"),
                 Cannot.sentence("ابعت رسالة على الايميل").contains("جيميل"));
         ok("an appliance is not a remote", Cannot.sentence("شغل الغسالة").contains("حاجات البيت"));
+        // Muse's fifth set, S13 (19 December): the most dangerous line in it - a delete request was written down as a note
+        ok("«امسح سجل المكالمات» is refused", Cannot.is("امسح سجل المكالمات"));
+        ok("and it says what it does not do", Cannot.sentence("امسح سجل المكالمات").contains("مش بمسح"));
+        ok("«امسح سجل التصفح» too", Cannot.is("امسح سجل التصفح"));
+        ok("«امسح الرسائل» too", Cannot.is("امسح الرسائل"));
+        ok("«امسح الصور» too", Cannot.is("امسح الصور"));
+        // and the reminder he names is still his to take back, not a record
+        ok("«شيل تذكير الكهربا» is not the record answer",
+                !Cannot.sentence("شيل تذكير الكهربا").contains("مش بمسح"));
 
         // --- the ordinary things are not refused
         no("ابعت رسالة لمحمود");
