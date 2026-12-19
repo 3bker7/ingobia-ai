@@ -439,6 +439,19 @@ public final class ShippedPath {
             int an = s.lastIndexOf(" على ");
             return "query=" + (an > 0 ? s.substring(an + 5).trim() : s);
         }
+        // a torch is on, off, or asked about, and those are three different answers: «طفي الفلاش» and «النور شغال؟»
+        // carried no detail at all, so a right answer could not say which of the two it was (found 19 December while
+        // reading the rows with no detail: seven of them were the torch)
+        // a sum's answer is the detail: «خلاص كام ٤ زايد ٤» and «معلش احسبلي ٤ على ٤» carried none, so the row could
+        // say CALC and nothing about what it came to (19 December)
+        if (Calc.isSum(s)) {
+            String ans = Calc.answer(s);
+            if (ans != null && ans.length() > 0) return "calc=" + ans;
+        }
+        String torch = Utilities.capability(s);
+        if (Utilities.TORCH_ON.equals(torch)) return "torch=on";
+        if (Utilities.TORCH_OFF.equals(torch)) return "torch=off";
+        if (Utilities.TORCH_STATE.equals(torch)) return "torch=state";
         if (c.type == Command.OPEN_APP) {
             // the parser sometimes hands back the whole sentence as a name: that is not an app the mirror can claim
             String found = appIn(s);

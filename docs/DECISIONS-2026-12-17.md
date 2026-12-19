@@ -2537,3 +2537,17 @@ splits it now, so the check reads the first half the way the app does, and the s
 
 **The result:** the simulation runs, and it passes: 11 journeys, 87 checks, 87 passed, 0 failed. The one that was
 failing was the sentence item 21 fixed.
+
+## Decision 155 (19 December): the torch and the sum say what they are, in the detail column
+
+**What the measure was hiding:** 27 held-out rows carried no detail, so their «right» could not say whether the hour,
+the number or the app was read right. Nine of them were the torch (seven: on, off, or asked about) and the two sums
+that name their numbers in words («خلاص كام ٤ زايد ٤»، «معلش احسبلي ٤ على ٤»).
+
+**What changed:** `ShippedPath.detail` now prints `torch=on`, `torch=off` or `torch=state` from `Utilities.capability`,
+and `calc=<answer>` from `Calc.answer`. The measure goes from **1097 to 1106 of 1124**; the four numbers of the path are
+unchanged at 955 right / 107 asked / 0 wrong / 62 the phone decides, because nothing in the app changed.
+
+**What is left, said plainly:** 18 rows still carry no detail - seven app names with no verb («الايميل»، «جى ميل»، «سي
+أي بي»)، six reminders and alarms with a misspelt verb whose hour the mirror does not extract, three off-domain
+sentences («الإنترنت بيقطع») and one «وريني» on its own. Those are the next pass.
