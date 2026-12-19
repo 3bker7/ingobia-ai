@@ -2675,3 +2675,28 @@ when it was written"). On the new slice noun went from 48 rows to 38, so a floor
 had become a bug rather than a bar. The floors are percentages now, set at the rate this slice measured when it was
 written (short 99%, noun 87%, long 75%, glued 100%, section 99%, compound 100%, outside the domain 100%, the four
 misspelling kinds 88-89%), so a drop still fails the suite and a re-drawn slice cannot make a bar impossible.
+
+## Decision 162 (19 December): why «وريني الجروبات في …» asks, and the wide fix that was measured and thrown away
+
+**The row:** «وريني الجروبات في الالة الحاسبة» answers «أفتح إيه؟» while «افتح الجروبات في الالة الحاسبة» opens, and
+«وريني الجروبات في تيك تيك» opens too. Two held-out rows, both labelled OPEN.
+
+**The cause, traced, not guessed:**
+1. `Inside.of` cannot see the place. On «وريني الجروبات في الالة الحاسبة» it returns app=`الاله الحاسبه`,
+   **section empty**, person empty - so `complete()` is false and the place-inside-app path never runs. The section
+   table's `resolve` folds the letters but not the article: `assets/sections.tsv` carries «جروب,جروبات» and he says
+   «الجروبات». `Split.sectionWord` (which the measure's detail uses) has «الجروبات» in its own list, which is why the
+   detail printed `place=الجروبات` on a row the app itself never read as a place.
+2. `CommandParser.OPEN_WORDS` has no «وريني». «افتح …» reaches the parser as an open; «وريني …» does not, so it falls
+   to the trained model, which is sure of the verb and not of the app, and the app asks.
+
+**The wide fix, measured and reverted:** adding «وريني»، «وريهم»، «وريه» to `IntentRoute.afterView`'s openers makes
+the one row open - and turns «وريني الجروبات في تيك تيك» from OPEN into SEARCH and «وريني الجروبات» from NOTHING into
+SEARCH, two rows lost for one gained. A search for an app name is a wrong action, not a question. It is not shipped;
+the tree is clean.
+
+**What the next change has to be:** either `Sections.resolve` folds the article (which touches every sentence that
+reaches the place-inside-app path, so it needs the whole path measured before and after), or the parser learns
+«وريني» as an open verb **only when what follows is an app the shipped table knows**, so «وريني أخبار النهاردة» stays
+a subject and «وريني الجروبات» stays what it is. Both are one change each, measured on the full path, and neither is
+started here.
