@@ -379,11 +379,9 @@ public final class ShippedPath {
         if (Cannot.phoneThing(s)) return "say=" + Cannot.PHONE_LINE;
         // a refusal the app speaks: the mirror printed nothing for «احجز دكتور» and the eighteen rows like it, so the
         // report understated what the app says (found 19 December). The line is the app's own, from Cannot.
-        if (Cannot.is(s)) {
-            String line = Cannot.sentence(s);
-            if (line != null && line.length() > 0) return "say=" + line;
-        }
-        if (Cannot.watches(s)) {
+        // the line the app speaks when it refuses, whatever the refusal is about: a booking, a house appliance, money,
+        // or a request with a time to come («أنا عايز تشغل الفيسبوك بعد ما أرجع»)
+        if ("CANNOT".equals(act(s, true, true, new String[1]))) {
             String line = Cannot.sentence(s);
             if (line != null && line.length() > 0) return "say=" + line;
         }
