@@ -1,9 +1,10 @@
 {
- "versionCode": 233,
- "versionName": "7.01",
+ "versionCode": 234,
+ "versionName": "7.02",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "6bab31727792d10d7344a934479b081083346a7bd2639f2a14a9275d7b0e4f73",
+ "sha256": "aa535183e8a1fc425f1b208fa94a628679b4816417d4a79d4717dbe37b551411",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.01.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.00.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.99.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.98.apk",
@@ -180,13 +181,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«فكرني كل يوم بالدوا» بقى يسأل «كل يوم الساعة كام؟» — اليومي مابيضيعش في السؤال.",
+ "notes": "«كلمني على رقمي التاني» بقى يقول مش بعرف أتصل بنفسي، بدل ما يسأل.",
  "patch": {
-  "fromCode": 232,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/232-233.bin",
-  "sha256": "b9f8d1c708da8c623460af6c70a126195e9dafe7aea1dd4c2134240a01d50dfb",
-  "size": 670687,
-  "resultSha256": "6bab31727792d10d7344a934479b081083346a7bd2639f2a14a9275d7b0e4f73"
+  "fromCode": 233,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/233-234.bin",
+  "sha256": "977a8602324cfbf3f9c55442c8f91fb576ab363dd3a9ba54085ae62b6a780269",
+  "size": 663990,
+  "resultSha256": "aa535183e8a1fc425f1b208fa94a628679b4816417d4a79d4717dbe37b551411"
  },
  "apkSize": 15087108
 }
