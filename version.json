@@ -1,9 +1,10 @@
 {
-  "versionCode": 278,
-  "versionName": "7.46",
+  "versionCode": 279,
+  "versionName": "7.47",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "bd0ff64df6130f262678ef8bc4be4a9f47678c2a7437d3b6cb5f7b47f1dcb970",
+  "sha256": "e8b1856babc2660899af77c9fc80522e895cc6a81882952d8c509f818c45172b",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.46.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.45.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.44.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.43.apk",
@@ -225,13 +226,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "الشاشات اللي فيها مؤقت بقت تعده على الشاشة وتقولك قبل ما تقفل — وتقولك حصل إيه لما تقفل.",
+  "notes": "أول دوسة على المايك بقت تقولك تنزّل الصوت، مش إن الحزمة باظت.",
   "patch": {
-    "fromCode": 277,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/277-278.bin",
-    "sha256": "eac8a4cc61274babee7365eafc7f965b0c2cfbccb59eb8febf4d63b5721a3300",
-    "size": 681024,
-    "resultSha256": "bd0ff64df6130f262678ef8bc4be4a9f47678c2a7437d3b6cb5f7b47f1dcb970"
+    "fromCode": 278,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/278-279.bin",
+    "sha256": "3af815721a81c59b06988d18053b95553e62857f1a04de2947fe2f08ea9a9eb3",
+    "size": 680896,
+    "resultSha256": "e8b1856babc2660899af77c9fc80522e895cc6a81882952d8c509f818c45172b"
   },
   "apkSize": 15099396
 }
