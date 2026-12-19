@@ -358,7 +358,18 @@ public final class ShippedPath {
     public static String detail(String said) {
         String s = WordFix.fix(VerbFix.fix(said == null ? "" : said));
         Command c = CommandParser.parse(s);
-        if (c.type == Command.OPEN_APP) return "app=" + c.target;
+        if ("SEARCH".equals(act(s, false, false, new String[1])) && c.type == Command.OPEN_APP) {
+            // the corpus holds «دور على سباك في جوجل» as an open and the mirror keeps that label, but the detail says what
+            // would be looked up rather than pretending the whole sentence is an app's name
+            int an = s.lastIndexOf(" على ");
+            return "query=" + (an > 0 ? s.substring(an + 5).trim() : s);
+        }
+        if (c.type == Command.OPEN_APP) {
+            // the parser sometimes hands back the whole sentence as a name: that is not an app the mirror can claim
+            String found = appIn(s);
+            if (found.length() > 0) return "app=" + found;
+            return c.target != null && c.target.trim().split("\\s+").length <= 3 ? "app=" + c.target : "";
+        }
         // the label can name an act the parser did not: «وريني الماسنجر» opens the app, and the note rows keep their words
         String label = act(s, false, false, new String[1]);
         if ("OPEN".equals(label)) {
@@ -368,6 +379,28 @@ public final class ShippedPath {
         if ("NOTE".equals(label)) {
             String body = Assist.stripVerb(s);
             if (body.length() > 0) return "note=" + body;
+        }
+        if ("SEARCH".equals(label)) {
+            String q = SearchAsk.query(s);
+            String in = "";
+            int at = IngobiaModel.norm(s).indexOf(" في ");
+            if (at > 0) {
+                String app = appIn(IngobiaModel.norm(s).substring(at + 4));
+                if (app.length() > 0) in = " in=" + app;
+            }
+            if (q == null || q.length() == 0 || IngobiaModel.norm(q).equals(IngobiaModel.norm(s))) {
+                // the query is what comes after «عن»: «ابحثلي في يوتيوب عن جيم قريب» searches for «جيم قريب»
+                int an = s.lastIndexOf(" عن ");
+                q = an > 0 ? s.substring(an + 4).trim() : s;
+            }
+            return "query=" + q + in;
+        }
+        if ("CALENDAR".equals(label)) {
+            When.Out w = When.resolve(s, NOW);
+            if (!w.ok()) return "ask=" + w.why;
+            String what = Assist.stripVerb(s);
+            if (IngobiaModel.norm(what).equals(IngobiaModel.norm(s))) what = "";
+            return "at=" + clock(w.at) + (what.length() > 0 ? " what=" + what : "");
         }
         if (c.type == Command.CALL || c.type == Command.WA_MESSAGE) return "to=" + c.target;
         if (c.type == Command.WA_STATUS) return "post=" + (c.text == null || c.text.trim().length() == 0 ? "nothing" : c.text);
@@ -415,6 +448,13 @@ public final class ShippedPath {
             if (n.contains(IngobiaModel.norm(TIME_WORDS[i]))) return true;
         }
         return false;
+    }
+
+    /** A search verb with «على» or «عن»: the sentence asks to look something up, not to open an app. */
+    static boolean searchShape(String said) {
+        String n = IngobiaModel.norm(said);
+        boolean verb = n.indexOf("دور") >= 0 || n.indexOf("ابحث") >= 0 || n.indexOf("بحثلي") >= 0;
+        return verb && (n.indexOf(" علي ") >= 0 || n.indexOf(" عن ") >= 0 || n.startsWith("دور علي "));
     }
 
     /** The app a sentence names, when the mirror's own table knows it: «وريني الماسنجر» is الماسنجر. */
@@ -485,6 +525,7 @@ public final class ShippedPath {
         // down, so the volume is read before that happens (found 19 December, tracing why the mirror said STATE for a
         // sentence the app acts on)
         if (Volume.id(said).length() > 0) { out[0] = said; return "VOLUME"; }
+        // «دور على سباك في جوجل» was read as an app named «دور على سباك في جوجل»: a search verb with «على/عن» is a search
         // the wish is not part of the request: «أنا عايز تصحيني بكرة» is «صحيني بكرة» from here on
         // a «و» stuck to the front of the first word is not a second request: the shape door used to refuse the
         // whole sentence as two requests, so «وافتح واتساب» went silent (measured 16 December: 7 of 10)

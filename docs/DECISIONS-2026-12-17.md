@@ -1936,3 +1936,19 @@ code, which the mirror cannot reproduce without the phone), 116 searches (the wo
 mirror's table does not hold - those rows are `PHONE` anyway), 34 calendar entries, 35 refusals and a few single rows.
 
 **The number:** 933 read right / 122 asked / 0 wrong / 69 the phone decides, unchanged. Suite passes (`/tmp/s456.log`).
+
+## Decision 114 (19 December): the search and the calendar entry say what they are
+
+**What the review found:** 116 search rows and 34 calendar rows with no detail. A search said nothing about what would be looked
+up or where, and a calendar entry said nothing about the moment or the event.
+
+**What changed:** a `SEARCH` row reports `query=` and, when the sentence names an app, `in=`: «ابحثلي في يوتيوب عن جيم قريب» is
+`query=جيم قريب in=يوتيوب`. A `CALENDAR` row reports `at=` and the event's words. Two smaller ones came with it: an `OPEN` row no
+longer claims the whole sentence is an app's name when the parser hands one back, and a note's detail is its words.
+
+**One rule measured and withdrawn:** «دور على سباك في جوجل» read as an open is what the corpus holds, and reading it as a search
+cost two rows (931 right, 2 wrong). The label stays as the corpus has it, and the detail says what would be looked up rather
+than pretending the sentence is an app.
+
+**Coverage: 672 of 1124 rows.** The number is unchanged: 933 read right / 122 asked / 0 wrong / 69 the phone decides. Suite
+passes (`/tmp/s458.log`).

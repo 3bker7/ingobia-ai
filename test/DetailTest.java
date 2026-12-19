@@ -41,6 +41,11 @@ public final class DetailTest {
         has("وطي الصوت", "VOL_DOWN");
         has("الصوت واطي", "level");
 
+        has("ابحثلي في يوتيوب عن جيم قريب", "query=جيم قريب");
+        has("ضيف موعد بكرة الساعة ٥ اجتماع", "at=");
+        has("وريني يوتيوب", "app=");   // an app the mirror's own table holds
+        has("سجلها عندك اشتري لبس", "note=");
+
         // «الساعة سبعة» names the clock and asks for nothing (T20); a time inside a message is part of the message
         String[] out = new String[1];
         if ("ASK".equals(ShippedPath.act("الساعة سبعة", true, true, out)) && out[0].indexOf("مش فاهم") >= 0) pass++;
