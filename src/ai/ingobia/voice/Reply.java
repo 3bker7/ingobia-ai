@@ -67,7 +67,15 @@ public final class Reply {
         {"ازيك يا ابني", "تمام الحمد لله، إنت إزيك؟"},
         {"شكرا", "العفو"},
         {"شكرًا", "العفو"},
-        {"تسلم", "ربنا يكرمك"}
+        {"تسلم", "ربنا يكرمك"},
+        // «خلاص مفيش داعي، أنا عملته بنفسي»: he changed his mind, and the app does nothing and says so (seventh set, V05,
+        // 19 December - a man who says «never mind» to it should not be asked a question back)
+        {"خلاص مفيش داعي أنا عملته بنفسي", "تمام"},
+        {"خلاص مفيش داعي انا عملته بنفسي", "تمام"},
+        {"خلاص مفيش داعي", "تمام"},
+        {"مفيش داعي", "تمام"},
+        {"أنا عملته بنفسي", "تمام"},
+        {"انا عملته بنفسي", "تمام"}
     };
 
     /** The words that carry no meaning of their own here: «اسكت شوية» and «استنى لحظة» are the same as «اسكت» و«استنى». */

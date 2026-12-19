@@ -150,8 +150,17 @@ if [ -f test/PictureE2E.java ]; then
 fi
 set +e
 FAILS=0
+# Two optional bounds so the suite can be run in two halves on a machine that cannot hold it in one go: TEST_SKIP
+# skips that many programs, TEST_ONLY stops after that many. Unset means every program runs, which is what the build
+# and the release gate use.
+SKIP="${TEST_SKIP:-0}"
+ONLY="${TEST_ONLY:-0}"
+RAN=0
 run() {
   prog=$1; n=$2; shift 2
+  if [ "$SKIP" -gt 0 ]; then SKIP=$((SKIP - 1)); return 0; fi
+  if [ "$ONLY" -gt 0 ] && [ "$RAN" -ge "$ONLY" ]; then return 0; fi
+  RAN=$((RAN + 1))
   out=$(java -Dfile.encoding=UTF-8 -cp out-test "$prog" "$@" 2>&1)
   code=$?
   echo "$out" | tail -n "$n"

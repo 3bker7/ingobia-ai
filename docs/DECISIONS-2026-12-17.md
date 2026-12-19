@@ -2170,3 +2170,15 @@ path. A screenshot («خد لقطة شاشة») is a different thing and stays `
 
 **What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides, detail on 948 rows. `PhotoTest` holds six
 cases. Suite passes (`/tmp/s477.log`). Published as 7.17 (249).
+
+## Decision 132 (19 December): «never mind» is answered, and the harness can run in two halves
+
+**V05:** «خلاص مفيش داعي، أنا عملته بنفسي» was answered with a question. It is a man changing his mind, and the app now says «تمام»
+and does nothing (`Reply`), like the other short things he says.
+
+**The harness:** the suite grew past what one run can finish on this machine (316 programs, more than two minutes). `test/run.sh` now
+takes `TEST_SKIP` and `TEST_ONLY` so it can be run in two halves; unset, it runs everything exactly as before, and the build uses it
+unset. Both halves pass today: the first 150 in `/tmp/h1.log`, the rest in `/tmp/h2.log`.
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. Suite passes in both halves. Published as 7.18
+(250).

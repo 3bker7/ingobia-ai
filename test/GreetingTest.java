@@ -38,6 +38,10 @@ public final class GreetingTest {
         if ("SAY".equals(ShippedPath.act("صباح الخير يا ابني", true, true, new String[1]))) pass++;
         else { fail++; System.out.println("FAIL «صباح الخير يا ابني» should be answered"); }
 
+        // «never mind» is answered and nothing is done (seventh set, V05)
+        says("خلاص مفيش داعي", "تمام");
+        replies("خلاص مفيش داعي، أنا عملته بنفسي");
+
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

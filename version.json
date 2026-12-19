@@ -1,9 +1,10 @@
 {
- "versionCode": 249,
- "versionName": "7.17",
+ "versionCode": 250,
+ "versionName": "7.18",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "e1b202386ec6ee882c7495e8c15ddbd4e9c42089b1e9fcbd978392edef34a228",
+ "sha256": "bcf90738bfa91fd921c3ab55ce54a22429ac5e3d88c470b1411625f9edc32da8",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.17.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.16.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.15.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.14.apk",
@@ -196,13 +197,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«خد صورة» بقى يفتحلك الكاميرا عشان تصور، بدل ما يسأل سؤال. و«شوف مين كلمني» بقى بيقول إن الإجابة من سجل المكالمات.",
+ "notes": "«خلاص مفيش داعي، أنا عملته بنفسي» بقى يرد «تمام» وميعملش حاجة، بدل ما يسأل سؤال.",
  "patch": {
-  "fromCode": 248,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/248-249.bin",
-  "sha256": "c46ef7e0ade15576b4755017e165946368bef9362973d0804c3caa537653480c",
-  "size": 672337,
-  "resultSha256": "e1b202386ec6ee882c7495e8c15ddbd4e9c42089b1e9fcbd978392edef34a228"
+  "fromCode": 249,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/249-250.bin",
+  "sha256": "bdd67c0fb8e35353387eb06c5656df4de40fb72d2ed7a6d88ef8d3f6ad244b8f",
+  "size": 673738,
+  "resultSha256": "bcf90738bfa91fd921c3ab55ce54a22429ac5e3d88c470b1411625f9edc32da8"
  },
  "apkSize": 15087108
 }
