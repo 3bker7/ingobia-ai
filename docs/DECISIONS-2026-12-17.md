@@ -2551,3 +2551,23 @@ unchanged at 955 right / 107 asked / 0 wrong / 62 the phone decides, because not
 **What is left, said plainly:** 18 rows still carry no detail - seven app names with no verb («الايميل»، «جى ميل»، «سي
 أي بي»)، six reminders and alarms with a misspelt verb whose hour the mirror does not extract, three off-domain
 sentences («الإنترنت بيقطع») and one «وريني» on its own. Those are the next pass.
+
+## Decision 156 (19 December): two app names are missing from the table, and the fix waits for a corpus regeneration
+
+**Found while reading the rows with no detail:** the held-out set says «الايميل» and «جوجل اب» are app names the app
+should open (`noun OPEN`), and the app answers «مفهمتش — قولها تاني بكلامك» for both. «جيميل» and «جوجل» open, so the
+table simply does not hold the two spellings he uses.
+
+**The fix is ready and measured:** two rows in `data/apps-seed.tsv` (`الايميل` and `جوجل اب`, both `verified=1`), a
+rebuild of `assets/apps.tsv`, and the path reads **957 right / 105 asked / 0 wrong / 62 the phone decides, detail 1108
+of 1124** - two rows move out of the asked column and nothing is lost.
+
+**Why it is not shipped tonight:** `tools/corpus_check.py` requires every app name in the seed to have at least two
+training phrasings, and the only honest way to get them is `tools/corpus_gen.py` - which rewrites `train.tsv`,
+`heldout.tsv` and `heldout2.tsv`. That resets the held-out set every number today is measured on, and it would wipe
+the NOTE block at the top of `heldout.tsv` that records the 19 December correction. A baseline is not something to
+change at the end of a working day: the change is written down here with its number, and it goes in at the start of a
+session, with the new held-out set measured from scratch and the NOTE block carried over by hand.
+
+**What was reverted:** the seed rows, the rebuilt `apps.tsv`, the four hand-added training rows and the manifest
+count. The tree is back at 955 / 107 / 0 / 62 with detail 1106, and `corpus_check` passes.
