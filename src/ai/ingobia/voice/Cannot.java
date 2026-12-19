@@ -25,6 +25,42 @@ public final class Cannot {
      */
     static final String[] CALL_THINGS = {"المكالمة", "المكالمه", "السماعة", "السماعه", "السبيكر", "speaker"};
 
+    /**
+     * The phone's own settings: asked about («ازاي أغير الخلفية»، «ازاي أفضى مساحة») or complained about («التاتش مش
+     * مظبوط»، «السماعة فيها وش»، «التطبيق بيهنج»). Owner, 19 December: this is answered out loud and counted as
+     * «مش قادر» - never silence, and never a question about what to open.
+     */
+    static final String[] SETTINGS = {"الخلفية", "الخلفيه", "المساحة", "المساحه", "التاتش", "اللمس", "الشاشة",
+            "الشاشه", "السماعة", "السماعه", "البطارية", "البطاريه", "الفورمات", "الواي", "الوايفاي", "البلوتوث",
+            "الكاميرا", "الذاكرة", "الذاكره", "التخزين", "النظام", "الاندرويد", "التطبيق", "الجهاز", "الموبايل",
+            "التليفون", "النت", "الشبكة", "الشبكه"};
+
+    /** How he opens such a sentence: a question about how, or a complaint that it is not right. */
+    static final String[] ASKING = {"ازاي", "إزاي", "ليه", "ليش", "هل", "ينفع", "عايز أعرف"};
+
+    static final String[] BROKEN = {"مش مظبوط", "مش مظبوطة", "مش مظبوطه", "بيهنج", "بيهنج", "وحش", "بطيء",
+            "بطيئة", "بايت", "بايتة", "خربان", "خربانة", "فيها وش", "مش شغال", "مش شغالة", "مش شغاله",
+            "مش راضي", "مش عارف أظبط"};
+
+    /** What it says for one of them: a phone thing, said plainly, with where to look. */
+    public static final String PHONE_LINE =
+            "دي حاجة في إعدادات التليفون مش بعرف أغيرها — افتح الإعدادات وأنا أقولك فين";
+
+    /** Whether this is a question or a complaint about the phone's own settings, rather than a request. */
+    public static boolean phoneThing(String said) {
+        String s = said == null ? "" : said.trim();
+        if (s.length() == 0) return false;
+        String n = Normalize.of(s);
+        boolean thing = false;
+        for (int i = 0; i < SETTINGS.length; i++) {
+            if (WordMatch.has(n, Normalize.of(SETTINGS[i]))) { thing = true; break; }
+        }
+        if (!thing) return false;
+        for (int i = 0; i < ASKING.length; i++) if (WordMatch.has(n, Normalize.of(ASKING[i]))) return true;
+        for (int i = 0; i < BROKEN.length; i++) if (n.indexOf(Normalize.of(BROKEN[i])) >= 0) return true;
+        return false;
+    }
+
     /** The verbs that ask the phone to run one of them. */
     static final String[] RUN = {"شغل", "افتح", "اقفل", "قفل", "طفي", "اطفي", "ولع", "شغلي"};
 

@@ -61,6 +61,16 @@ public final class CannotTest {
         no("اطلب مني حاجة");
         no("الفلوس اللي في الحساب كام");
 
+        // the phone's own settings, asked about or complained about (owner, 19 December): answered out loud,
+        // never silence, and never a question about what to open
+        ok("a question about a phone setting is a phone thing", Cannot.phoneThing("ازاي أغير الخلفية"));
+        ok("a complaint about the touch is a phone thing", Cannot.phoneThing("التاتش مش مظبوط"));
+        ok("an app that hangs is a phone thing", Cannot.phoneThing("التطبيق بيهنج لما أفتحه"));
+        ok("and the line says it is the phone's and where to look",
+                Cannot.PHONE_LINE.contains("إعدادات التليفون") && Cannot.PHONE_LINE.contains("مش بعرف"));
+        ok("a real request about an app is not one of them", !Cannot.phoneThing("افتح الواتس"));
+        ok("and the level he states is still a statement", !Cannot.phoneThing("الصوت واطي"));
+
         System.out.println("CannotTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

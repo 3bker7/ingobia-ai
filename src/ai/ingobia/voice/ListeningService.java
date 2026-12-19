@@ -2059,6 +2059,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             onResults(one);
             return;
         }
+        // a question or a complaint about the phone's own settings is answered out loud, not asked about
+        // (owner, 19 December: silence is the worst answer, and «أفتح إيه؟» on «التطبيق بيهنج» is a question out of place)
+        if (Cannot.phoneThing(said)) {
+            setNote(Cannot.PHONE_LINE);
+            Notice.result(Cannot.PHONE_LINE);
+            Speak.say(this, Cannot.PHONE_LINE);
+            SafeLog.add("CANNOT", "PHONE_SETTING");
+            Trail.add(this, "حاجة في التليفون — قلت له: " + Cannot.PHONE_LINE);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         String q = Needs.ask(said);
         setNote(fallback == null || fallback.length() == 0 ? q : fallback + " · " + q);
         Notice.result(q);

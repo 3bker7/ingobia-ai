@@ -376,6 +376,7 @@ public final class ShippedPath {
         }
         // a refusal says what the app says it cannot do
         if (CloseApp.is(s)) return "say=" + CloseApp.LINE;
+        if (Cannot.phoneThing(s)) return "say=" + Cannot.PHONE_LINE;
         // a row handed to the phone says what the phone is deciding: the app's name, the contact, the alarm list
         if ("PHONE".equals(act(s, true, true, new String[1]))) {
             if (c.type == Command.OPEN_APP) return "phone=app " + (c.target == null ? "" : c.target);
@@ -676,6 +677,8 @@ public final class ShippedPath {
         if (Undo.limit(said).length() > 0) { out[0] = said; return "CANNOT"; }
         if (Undo.asks(said)) { out[0] = said; return Undo.pastDay(said) ? "CANNOT" : "CANCEL"; }
         if (Cannot.is(said)) { out[0] = said; return "CANNOT"; }
+        // a question or a complaint about the phone's own settings: answered out loud, counted as «مش قادر»
+        if (Cannot.phoneThing(said)) { out[0] = Cannot.PHONE_LINE; return "CANNOT"; }
         // the entry decision comes first, ahead of the parser and the model (Ahmed's rule, 15 December): a rule that
         // lives only in the route function is not a rule the app has
         // talk is not a request: «افتكرت أكلم المدير» is him saying he remembered, and it made a call
