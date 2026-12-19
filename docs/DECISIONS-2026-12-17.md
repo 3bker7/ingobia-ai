@@ -2012,3 +2012,16 @@ check, an alarm list that lives on the phone.
 
 **Coverage: 946 of 1124 rows.** The number is unchanged: 933 read right / 122 asked / 0 wrong / 69 the phone decides. Suite passes
 (`/tmp/s464.log`).
+
+## Decision 119 (19 December): a greeting is answered - seventh set, row 1 (U01, U02)
+
+**What the owner's baseline showed:** 18 of 50 rows of ordinary talk wrong, and the first two are the first thing anyone says:
+«صباح الخير» and «إيه الأخبار» came back as questions. The app already answers «انت مين» and «بتعرف تعمل إيه»; a greeting had no
+answer at all.
+
+**What changed:** `Reply` holds the greetings (صباح/مساء الخير والنور، إيه الأخبار، إزيك، شكرا، تسلم), whole sentences only, so a
+word inside a longer sentence is still not this. The mirror also prints what a reply says (`say=`), which it never did - «انت مين»
+and «بتعرف تعمل إيه» were right and invisible.
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides, detail on 946 of 1124 rows. `GreetingTest`
+holds nine cases. Suite passes (`/tmp/s465.log`). Published as 7.05 (237).

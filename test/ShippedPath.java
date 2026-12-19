@@ -360,6 +360,11 @@ public final class ShippedPath {
         Command c = CommandParser.parse(s);
         // when the mirror says the app asks, the detail is the question and nothing else: a partial parse («to=طارق» for
         // «ابعت رسالة لـطارق وافتح الانستجرام») would read as a promise the app does not make (found 19 December)
+        // a reply is a reply: the mirror prints what the app says back
+        if ("SAY".equals(act(s, true, true, new String[1]))) {
+            String said2 = Reply.to(s);
+            return said2.length() > 0 ? "say=" + said2 : "";
+        }
         // a row handed to the phone says what the phone is deciding: the app's name, the contact, the alarm list
         if ("PHONE".equals(act(s, true, true, new String[1]))) {
             if (c.type == Command.OPEN_APP) return "phone=app " + (c.target == null ? "" : c.target);
