@@ -1818,3 +1818,21 @@ disagree. The corpus is the yardstick for the number, so the number keeps its sh
 reported, not settled by picking one.
 
 **What it cost:** nothing: 979 right / 122 asked / 0 wrong / 23 handed to the phone, and the suite passes (`/tmp/s444.log`).
+
+## Decision 107 (19 December): every number has three columns, and the phone's column is not a question
+
+**Owner's rule (through Muse, 19 December):** «كل رقم تبعته يكون فيه تلات خانات: قرأ صح / التليفون بيحكم / غلط».
+
+**What changed:** a call that carries a day, and «الغي المنبه» with no name, were counted as `CANNOT` (or as a question).
+The reading in both is right - a call, a cancel - and what is missing is on the phone. Both are now `PHONE`: the reading
+counts as read right, and the row goes in the phone's column, not in the asked column and not in the wrong column.
+
+**The number now reads: 933 read right / 69 the phone decides / 0 wrong**, with 122 asked (a sentence that leaves something
+out) at the fixed clock. Before this rule the same rows were split as 979 right / 23 phone, which counted 46 rows as right
+that the mirror could not actually stand behind.
+
+**What is still open: T43 «الصوت واطي».** The owner's 17 December decision says a state word alone is a complaint and the
+app raises the volume; blind set six says it reports the level. Applying the newer rule moved 5 held-out rows out of the
+right column (933 -> 928), and I could not name those 5 rows from the corpus (no held-out sentence carries «صوت»), which
+means my measurement of that rule is not trustworthy yet. It is written here rather than shipped on a number I cannot
+explain.

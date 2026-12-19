@@ -102,6 +102,10 @@ public final class ShippedPath {
         if (t.length() == 0) return "ASK";
         // «ابعت لمحمود» with nothing to say is a chat opened for him to type, not a message sent
         if (c.type == Command.WA_MESSAGE && (c.text == null || c.text.trim().length() == 0)) return "ASK";
+        // a call that carries a day is a call the phone has to settle: it asks «دلوقتي ولا أفكرك؟» before it rings
+        // (blind set six, T12). The reading is a call; whether it can happen now is the phone's, so it goes in the
+        // phone column and not in the asked column (owner's rule, 19 December: three columns)
+        if (c.type == Command.CALL && TimeInName.dayHas(c.raw == null ? "" : c.raw)) return "PHONE";
         // a description is not a name: «ابعت لسارة الجديدة» is not sure which one either
         if (describedName(t)) return "ASK";
         // a body that is a reference to an old message, a thing, or a time has nothing to send, whatever the phone knows
@@ -386,6 +390,8 @@ public final class ShippedPath {
         // the time, the date and the day: answered from the phone's clock before the shape door, the same place the
         // app answers them (owner's fifth list, 18 December)
         if (ClockQ.which(said).length() > 0) { out[0] = said; return "STATE"; }
+        // «الغي المنبه» with no name: the reading is a cancel, and which alarm is on the phone (blind set six, T38)
+        if (TakeAway.asksWhich(said)) { out[0] = said; return "PHONE"; }
         if (!Shape.single(said)) {
             out[0] = said;
             // a condition that asks the app to watch the world is one request it cannot keep, and the app says so out
@@ -469,7 +475,12 @@ public final class ShippedPath {
                 && local.text != null && local.text.trim().length() > 0
                 && (local.text.trim().split("\\s+").length >= 2 || startsWithContent(local.text))
                 && NextTime.has(local.text);
-        if (local != null && !timeInTheBody && NextTime.has(said) && NextTime.actsNow(local)) { out[0] = said; return "CANNOT"; }
+        // a call with a time to come is the phone's to settle: the reading is a call, and whether it happens now or
+        // becomes a reminder is decided on the phone (blind set six, T12; owner's three columns, 19 December)
+        if (local != null && !timeInTheBody && NextTime.has(said) && NextTime.actsNow(local)) {
+            out[0] = said;
+            return local.type == Command.CALL ? "PHONE" : "CANNOT";
+        }
         // the app's own guard: a parser command with a placeholder where its object should be is not confident
         boolean confident = local != null && !freeTextNeedsModel(local) && !Vague.noObject(local);
         String heard = said;

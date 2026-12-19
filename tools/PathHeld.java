@@ -98,7 +98,8 @@ public class PathHeld {
             System.out.println(String.format("%-16s %5d %7d %6d %6d", e.getKey(), t[0], t[1], t[2], t[3]));
         }
         System.out.println("THE FULL PATH, " + n + " held-out rows: " + right + " right, " + asked + " asked, " + wrong + " wrong");
-        System.out.println("  " + phone + " handed to the phone (an app name the mirror cannot check)");
+        System.out.println("  " + phone + " the phone decides (a contact, an installed app, the call log, an alarm list,"
+                + " a permission - the reading is right and the phone is what knows)");
         System.out.println("  what this number measures: the reading, not the execution - an app opened, a message sent,"
                 + " a picture saved, the screen locked and a reminder ringing are DEVICE_TESTS, listed and not counted");
         System.out.println("  of the asked: " + quiet[0] + " questions, " + quiet[1] + " said nothing, "
