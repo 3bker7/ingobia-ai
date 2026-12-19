@@ -1,9 +1,10 @@
 {
- "versionCode": 268,
- "versionName": "7.36",
+ "versionCode": 269,
+ "versionName": "7.37",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "d4df8387f4cb8976a45c4ad63c4ad66ddd50734f127429bbd7efb45bb03cd02a",
+ "sha256": "e93e267c82b6d026df4c1a08a98258389801f4bbe29fd8099332205fbd0f9417",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.36.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.35.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.34.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.33.apk",
@@ -215,13 +216,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«عايز أكلم طارق» بقى مكالمة، والكلمة اللي في الآخر زي «حالا» مش بتبقى جزء من الاسم.",
+ "notes": "«عايز أقول لطارق اني جاي» بقى رسالة زي «عايز أقول»، بدل ما مايتفهمش.",
  "patch": {
-  "fromCode": 267,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/267-268.bin",
-  "sha256": "d6126c3e089d24979d0e9798c86b50e3f38a38694105274f6322a887b954e04b",
-  "size": 677927,
-  "resultSha256": "d4df8387f4cb8976a45c4ad63c4ad66ddd50734f127429bbd7efb45bb03cd02a"
+  "fromCode": 268,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/268-269.bin",
+  "sha256": "0e97701b063f5ef53e429394e04a8f4fc0a4771b86640cecf0f023875f83c7aa",
+  "size": 642048,
+  "resultSha256": "e93e267c82b6d026df4c1a08a98258389801f4bbe29fd8099332205fbd0f9417"
  },
  "apkSize": 15095300
 }
