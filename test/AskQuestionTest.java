@@ -40,7 +40,12 @@ public final class AskQuestionTest {
         // question is still about the hour (measured 19 December)
         asks("أنا عايز تصحيي الأحد الجاي عشان مش هعرف أفتكر", "الساعة كام يوم الاحد؟");
         asks("عايز أصحى الحد الجاي", "الساعة كام يوم الحد؟");
-        asks("النبه الأحد الجاي", "الساعة كام يوم الاحد؟");   // a reminder with no time asks when, in its own words
+        asks("النبه الأحد الجاي", "الساعة كام يوم الاحد؟");
+        // a calendar request with a day and no hour: the mirror prints the app's own words. The app offers the hour it
+        // would use (owner, 16 December: «يقول الساعة اللي هيستخدمها ويرد بكلمة»), and the mirror said «موعد إيه
+        // وامتى؟» instead - two different answers for one sentence (found 19 December)
+        asks("حط موعد الأحد الجاي", "الساعة ٨ الصبح؟");
+        asks("حطلي موعد الحد الجاي", "الساعة ٨ الصبح؟");   // a reminder with no time asks when, in its own words
         asks("امتى الضهر", "الضهر الساعة ١٢");   // when a part of the day begins (U45)
         asks("نبهني ٥ ونص", "ونص");            // the question carries back what he said, half included (U04)
         asks("دور على وصفة كيك", "query=وصفة كيك");

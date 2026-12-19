@@ -405,7 +405,12 @@ public final class ShippedPath {
             // a calendar request with no hour asks the app's own question for it (the polite long forms of «حطلي موعد
             // الأحد الجاي» all land here, 19 December)
             String ns = IngobiaModel.norm(s);
-            if (ns.contains("موعد") || ns.contains("ميعاد") || ns.contains("معاد")) return "ask=" + "موعد إيه وامتى؟";
+            if (ns.contains("موعد") || ns.contains("ميعاد") || ns.contains("معاد")) {
+                // the app's own question for it, which now names the hour in the day he said (19 December)
+                ai.ingobia.voice.When.Out wc = ai.ingobia.voice.When.resolve(s, NOW);
+                if (!wc.ok() && wc.why.length() > 0) return "ask=" + wc.why;
+                return "ask=" + "موعد إيه وامتى؟";
+            }
             String need0 = Needs.ask(s);
             if (Needs.specific(need0)) return "ask=" + need0;
             return "";
