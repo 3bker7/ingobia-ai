@@ -32,7 +32,10 @@ public final class AskQuestionTest {
         asks("فكرني أدفع فاتورة الميه", "أفكرك إمتى؟");
         // the day is heard and the hour is what is missing, so the question names the hour (owner, 19 December)
         asks("خلاص ذكرني السبت الصبح", "الساعة كام يوم السبت؟");
-        asks("معلش محتاج تفكرني السبت الصبح", "الساعة كام يوم السبت؟");   // a reminder with no time asks when, in its own words
+        asks("معلش محتاج تفكرني السبت الصبح", "الساعة كام يوم السبت؟");
+        // an alarm with a day and no hour: the question asks for the hour in that day, not the whole sentence read
+        // back with eight in the morning guessed onto it (owner, 19 December)
+        asks("أنا عايز تصحيني الأحد الجاي عشان مش هعرف أفتكر", "الساعة كام يوم الاحد؟");   // a reminder with no time asks when, in its own words
         asks("امتى الضهر", "الضهر الساعة ١٢");   // when a part of the day begins (U45)
         asks("نبهني ٥ ونص", "ونص");            // the question carries back what he said, half included (U04)
         asks("دور على وصفة كيك", "query=وصفة كيك");

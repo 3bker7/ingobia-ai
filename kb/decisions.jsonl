@@ -108,3 +108,4 @@
 {"id": "build-255", "outcome": "note", "reason": "build", "version": "7.23", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-256", "outcome": "note", "reason": "build", "version": "7.24", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-257", "outcome": "note", "reason": "build", "version": "7.25", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-258", "outcome": "fix", "reason": "build", "version": "7.26", "note": "an alarm that names a day and no hour asks «الساعة كام يوم الاحد؟» instead of reading the sentence back with eight in the morning guessed onto it; number unchanged 938/117/0/69"}

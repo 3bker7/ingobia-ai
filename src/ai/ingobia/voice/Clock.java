@@ -53,7 +53,15 @@ public final class Clock {
             return new Alarm(0, "منبهين في جملة واحدة — قوللي كل منبه لوحده");
         }
         When.Out w = When.resolve(said, now);
-        if (!w.ok()) return new Alarm(0, w.why);
+        if (!w.ok()) {
+            // the day is heard and the hour is what is missing: the question asks for the hour in that day, not for the
+            // whole sentence read back with an hour guessed onto it (owner, 19 December: «أنا عايز تصحيني الأحد الجاي»
+            // was answered «يعني أنا عايز تصحيني الأحد الجاي عشان مش هعرف أفتكر الساعة ٨ الصبح؟»)
+            if (When.clockHour(n) < 0 && When.namesDay(n)) {
+                return new Alarm(0, "الساعة كام يوم " + When.dayWord(said) + "؟");
+            }
+            return new Alarm(0, w.why);
+        }
         return new Alarm(w.at, "المنبه اتظبط على " + When.readBack(w.at, said));
     }
 

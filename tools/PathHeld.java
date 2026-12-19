@@ -60,7 +60,10 @@ public class PathHeld {
             String got = ShippedPath.act(r.sentence, true, true, out);
             if (ShippedPath.detail(r.sentence).length() > 0) detailed++;
             int[] t = byKind.get(r.kind);
-            if (t == null) { t = new int[4]; byKind.put(r.kind, t); }
+            // five slots, because the phone's column and the wrong column are two different answers: the old
+            // four-slot table printed the phone's rows under "wrong" and made a clean day look like 69 mistakes
+            // (found 19 December while reading this very table)
+            if (t == null) { t = new int[5]; byKind.put(r.kind, t); }
             n++;
             t[0]++;
             // a state question is answered with what the phone is on, not acted on and not refused: «الصوت كام»
@@ -68,7 +71,7 @@ public class PathHeld {
             if ("OTHER".equals(r.intent)) {
                 if ("OTHER".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || "NOTHING".equals(got)
                         || "STATE".equals(got)) { right++; t[1]++; }
-                else { wrong++; t[3]++; if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append("\n"); }
+                else { wrong++; t[4]++; if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append("\n"); }
                 continue;
             }
             // an answer that is the intent is right, including "this phone cannot": the app saying "I cannot"
@@ -91,12 +94,12 @@ public class PathHeld {
                 else if ("CANNOT".equals(got)) quiet[2]++;
                 else quiet[3]++;
             }
-            else { wrong++; t[3]++; if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append(" wanted ").append(r.intent).append("\n"); }
+            else { wrong++; t[4]++; if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append(" wanted ").append(r.intent).append("\n"); }
         }
-        System.out.println("kind             rows   right  asked  wrong");
+        System.out.println("kind             rows   right  asked  phone  wrong");
         for (Map.Entry<String, int[]> e : byKind.entrySet()) {
             int[] t = e.getValue();
-            System.out.println(String.format("%-16s %5d %7d %6d %6d", e.getKey(), t[0], t[1], t[2], t[3]));
+            System.out.println(String.format("%-16s %5d %7d %6d %6d %6d", e.getKey(), t[0], t[1], t[2], t[3], t[4]));
         }
         System.out.println("THE FULL PATH, " + n + " held-out rows: " + right + " right, " + asked + " asked, " + wrong + " wrong");
         System.out.println("  " + phone + " the phone decides (a contact, an installed app, the call log, an alarm list,"
