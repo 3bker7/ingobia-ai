@@ -44,6 +44,9 @@ public class BareNameTest {
         // request; said on its own it asked what to open (measured 19 December)
         t("OPEN".equals(ShippedPath.act("جوجل كروم", true, true, out)), "«جوجل كروم» alone opens Chrome");
         t("OPEN".equals(ShippedPath.act("جوجل درايف", true, true, out)), "and «جوجل درايف» opens Drive");
+        // the first word of a two-word name: «سناب» is «سناب شات», and only when one app owns that first word -
+        // «جوجل» starts كروم ودرايف وماب, so it opens the search app and nothing else (19 December)
+        t("OPEN".equals(ShippedPath.act("سناب", true, true, out)), "«سناب» alone opens Snapchat");
 
         // a capability on its own is not a program: the alarm has no time in it, so the question is the answer
         String alarm = ShippedPath.act("المنبه", true, true, out);

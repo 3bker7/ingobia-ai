@@ -22,6 +22,8 @@ public final class KnownApps {
     private static Set<String> names;
     /** a name with the long vowels taken out -> the one name that owns that shape, built at load */
     private static java.util.Map<String, String> foldedMap;
+    /** the first word of a two-word name -> the one app that owns it, built at load («سناب» is «سناب شات») */
+    private static java.util.Map<String, String> firstWordMap;
     /** One name per app, the name the list itself gives it: what a mangled name is corrected to. */
     private static java.util.List<String> canon;
 
@@ -74,6 +76,24 @@ public final class KnownApps {
             blocked.add(b);
         }
         foldedMap = fold;
+        // «سناب» for «سناب شات»: he says the first word of a two-word name on its own. Only when one app owns that
+        // first word, so «جوجل» (which starts كروم ودرايف وماب) opens nothing (measured 19 December)
+        java.util.Map<String, String> firsts = new java.util.HashMap<String, String>();
+        java.util.Set<String> blockedFirst = new java.util.HashSet<String>();
+        for (String w : set) {
+            String[] tok = w.split("\\s+");
+            if (tok.length < 2 || tok[0].length() < 4) continue;
+            String f = tok[0];
+            if (blockedFirst.contains(f)) continue;
+            String old = firsts.get(f);
+            if (old == null) { firsts.put(f, w); continue; }
+            // several spellings of one app are not an ambiguity, the same rule as the fold
+            String pa = pkgOf.get(old), pb = pkgOf.get(w);
+            if (pa != null && pa.length() > 0 && pa.equals(pb)) continue;
+            firsts.remove(f);
+            blockedFirst.add(f);
+        }
+        firstWordMap = firsts;
     }
 
     /** A name with its long vowels taken out: «بينتريست» and «بينترست» are the same name to a listener. */
@@ -113,6 +133,7 @@ public final class KnownApps {
             if (names.contains(rest)) return true;
             if (foldedMap != null && foldedMap.containsKey(folded(rest))) return true;
         }
+        if (firstWordMap != null && firstWordMap.containsKey(w)) return true;
         return false;
     }
 
