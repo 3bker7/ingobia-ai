@@ -1,9 +1,10 @@
 {
- "versionCode": 256,
- "versionName": "7.24",
+ "versionCode": 257,
+ "versionName": "7.25",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "855de7178e950b7e467704a4ee8801483965a62fa9a2a7870e0414dd40888063",
+ "sha256": "7fb8e65863a1359ddabe1dd89286ddc77e52781b7c22f5485f55efc8817d1d14",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.24.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.23.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.22.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.21.apk",
@@ -203,13 +204,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "لما تسأل عن حاجة في التليفون نفسه أو تشتكي منها (زي «ازاي أغير الخلفية» أو «التاتش مش مظبوط»)، بقى يقولك إنها حاجة في إعدادات التليفون مش بيعرف يغيرها، بدل ما يسكت.",
+ "notes": "لما تقول تذكير في يوم معين من غير ساعة، بقى يسألك الساعة كام في اليوم ده، بدل ما يسألك «أفكرك إمتى؟» وإنت قلت اليوم خلاص.",
  "patch": {
-  "fromCode": 255,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/255-256.bin",
-  "sha256": "a0e86bca6c0215233a61b91f01ef822882747dcfeded650e5885b5ddeef3a06f",
-  "size": 674622,
-  "resultSha256": "855de7178e950b7e467704a4ee8801483965a62fa9a2a7870e0414dd40888063"
+  "fromCode": 256,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/256-257.bin",
+  "sha256": "9df34ca14f1df7e07f5a42b0d68d3abfdc09440bfffe97ba8ade67426a0d3731",
+  "size": 675168,
+  "resultSha256": "7fb8e65863a1359ddabe1dd89286ddc77e52781b7c22f5485f55efc8817d1d14"
  },
  "apkSize": 15095300
 }
