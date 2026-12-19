@@ -439,6 +439,28 @@ public final class ShippedPath {
             int an = s.lastIndexOf(" على ");
             return "query=" + (an > 0 ? s.substring(an + 5).trim() : s);
         }
+        // a place inside an app: «افتح الاشعارات في تيك تيك» names the app and the place, and the detail says both.
+        // It is only this shape when the sentence opens with an open verb AND what follows names a place inside an
+        // app - the first try did not ask that, and «ابحثلي في يوتيوب عن جيم قريب» became «app=يوتيوب place=ابحثلي»
+        // and «احسب ٤٥ في ٢» became «app=٢ place=احسب ٤٥» (the suite caught both, 19 December)
+        int inAt = IngobiaModel.norm(s).indexOf(" في ");
+        if (inAt > 0) {
+            String before = s.substring(0, inAt).trim();
+            String[] lead = {"افتح ", "خش على ", "خش في ", "وريني ", "شغل ", "دخل ", "روح على "};
+            for (int i = 0; i < lead.length; i++) {
+                if (!before.startsWith(lead[i])) continue;
+                String place = before.substring(lead[i].length()).trim();
+                if (place.length() == 0 || !Split.sectionWord(place)) break;
+                String after = IngobiaModel.norm(s).substring(inAt + 4).trim();
+                String app = appIn(after);
+                if (app.length() == 0) {
+                    String[] words = after.split("\\s+");
+                    app = words.length <= 3 ? after : "";
+                }
+                if (app.length() > 0) return "app=" + app + " place=" + place;
+                break;
+            }
+        }
         // a torch is on, off, or asked about, and those are three different answers: «طفي الفلاش» and «النور شغال؟»
         // carried no detail at all, so a right answer could not say which of the two it was (found 19 December while
         // reading the rows with no detail: seven of them were the torch)

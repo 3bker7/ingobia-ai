@@ -2571,3 +2571,20 @@ session, with the new held-out set measured from scratch and the NOTE block carr
 
 **What was reverted:** the seed rows, the rebuilt `apps.tsv`, the four hand-added training rows and the manifest
 count. The tree is back at 955 / 107 / 0 / 62 with detail 1106, and `corpus_check` passes.
+
+## Decision 157 (19 December): the place inside an app is a detail, and the first try at it cost two rows
+
+**What was added:** the three held-out rows shaped «افتح الاشعارات في تيك تيك» name an app and a place inside it, and
+carried no detail - so a right answer could not show that the app was read. `ShippedPath.detail` now prints
+`app=<app> place=<place>` for them, and the measure goes from **1106 to 1109 of 1124**. The four numbers of the path do
+not move: 955 right / 107 asked / 0 wrong / 62 the phone decides.
+
+**The first try, and what it cost:** the rule fired on any «… في …» with a short name after it, so «ابحثلي في يوتيوب عن
+جيم قريب» became `app=يوتيوب place=ابحثلي` and «احسب ٤٥ في ٢» became `app=٢ place=احسب ٤٥`. Two tests failed, and the
+rule was narrowed before it went anywhere: the sentence must open with an open verb (افتح، خش، وريني، شغل، دخل، روح)
+and what follows must be a place inside an app, which `Split.sectionWord` already knows from item 21. A wide rule that
+fixes three rows and costs two is not a fix.
+
+**What is still without detail:** fifteen rows - six reminders and alarms with a misspelt verb whose hour the app reads
+but then asks about, two app names missing from the table (decision 156), three off-domain sentences («الإنترنت
+بيقطع»)، «وريني» on its own, and «جى ميل».
