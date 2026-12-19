@@ -116,4 +116,4 @@
 {"id": "build-263", "outcome": "note", "reason": "build", "version": "7.31", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-264", "outcome": "note", "reason": "build", "version": "7.32", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-265", "outcome": "note", "reason": "build", "version": "7.33", "note": "gates: kb selftest, kb audit, test suite"}
-{"id": "build-266", "outcome": "fix", "reason": "build", "version": "7.34", "note": "the first word of a two-word app name opens it when one app owns that word («سناب» for «سناب شات»); 949->950 right, 112->111 asked, detail 1006->1020, 0 wrong"}
+{"id": "build-266", "outcome": "note", "reason": "build", "version": "7.34", "note": "gates: kb selftest, kb audit, test suite"}

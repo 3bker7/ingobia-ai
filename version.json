@@ -1,9 +1,10 @@
 {
- "versionCode": 265,
- "versionName": "7.33",
+ "versionCode": 266,
+ "versionName": "7.34",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "f30562dffdf6867ce9ed1ab196a827e8f06e6f499780691c4d576d33d66f4a40",
+ "sha256": "4a881f4b64710f1bd1dd534cce12c22579bae8c05eeea7e522e731b7ad6bd3f1",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.33.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.32.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.31.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.30.apk",
@@ -212,13 +213,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "الموعد والمنبه والتذكير بقوا قاعدة واحدة: اليوم متقال والساعة لأ ← «أحطه الأحد الساعة ٨ الصبح؟» و«أصحيك الأحد الساعة ٨ الصبح؟» و«أفكرك السبت الساعة ٨ الصبح؟» — ومش بيعيد كلامك.",
+ "notes": "«سناب» لوحده بقى يفتح سناب شات، زي «جوجل كروم».",
  "patch": {
-  "fromCode": 264,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/264-265.bin",
-  "sha256": "32350587f7a7afe70e17dc2c040f15c0b12da0f06076a031d174f2bdf267e370",
-  "size": 678767,
-  "resultSha256": "f30562dffdf6867ce9ed1ab196a827e8f06e6f499780691c4d576d33d66f4a40"
+  "fromCode": 265,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/265-266.bin",
+  "sha256": "878be1a16cb2573061db70c19b1e98841ce6abd9e24099d798a7f472cdc4eb14",
+  "size": 677792,
+  "resultSha256": "4a881f4b64710f1bd1dd534cce12c22579bae8c05eeea7e522e731b7ad6bd3f1"
  },
  "apkSize": 15095300
 }
