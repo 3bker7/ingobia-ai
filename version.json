@@ -1,9 +1,10 @@
 {
-  "versionCode": 295,
-  "versionName": "7.63",
+  "versionCode": 296,
+  "versionName": "7.64",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "a4591ab86aa806d1d4fec670be5444aa56d36b61bc6f6901c2822f30d5e380b4",
+  "sha256": "64d18b1fa04b83a5c7e364e28fba5a8abdd4c7275a8b450f41841795c8907154",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.63.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.62.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.61.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.60.apk",
@@ -242,13 +243,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "«وريني» بقى بيفتح البرنامج لما تقول اسم برنامج معروف — «وريني الجروبات في الالة الحاسبة» و«وريني الالة الحاسبة».",
+  "notes": "أل التعريف مش جزء من اسم المكان جوه البرنامج: «الجروبات» بقت معروفة زي «جروبات».",
   "patch": {
-    "fromCode": 294,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/294-295.bin",
-    "sha256": "83d6ca181ae0f7d78b7e498e79be470d73d2b3b654001dcb58b657f4e8c8ec43",
-    "size": 681071,
-    "resultSha256": "a4591ab86aa806d1d4fec670be5444aa56d36b61bc6f6901c2822f30d5e380b4"
+    "fromCode": 295,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/295-296.bin",
+    "sha256": "368bcc89be5c738a894be2902aa18605ecb5ee5a64bb9c64b84f19c20f3a6d58",
+    "size": 629763,
+    "resultSha256": "64d18b1fa04b83a5c7e364e28fba5a8abdd4c7275a8b450f41841795c8907154"
   },
   "apkSize": 15099396
 }
