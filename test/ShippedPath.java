@@ -88,7 +88,60 @@ public final class ShippedPath {
 
 
     /** A message or a call needs a recipient that exists, and a message needs words in it. */
+    /**
+     * Whether the sentence names someone to call or write to - and who is the one that knows the name.
+     *
+     * <p>Owner's rule (through Muse, 19 December, after blind set six T32 «ابعت واتس لسارة إني هتأخر»): a message does not
+     * need the name to be in his contacts. The phone is what searches for the name; a name the mirror cannot check is
+     * handed to the phone in its own column, exactly as an app name it has never heard of is. The mirror's question
+     * «أبعت إيه؟» is for a sentence that leaves something out, never for what the mirror does not know.
+     */
+    public static String recipientState(Command c) {
+        if (c.type != Command.CALL && c.type != Command.WA_MESSAGE) return "OK";
+        String t = c.target == null ? "" : c.target.trim();
+        if (t.length() == 0) return "ASK";
+        // «ابعت لمحمود» with nothing to say is a chat opened for him to type, not a message sent
+        if (c.type == Command.WA_MESSAGE && (c.text == null || c.text.trim().length() == 0)) return "ASK";
+        // a description is not a name: «ابعت لسارة الجديدة» is not sure which one either
+        if (describedName(t)) return "ASK";
+        // a body that is a reference to an old message, a thing, or a time has nothing to send, whatever the phone knows
+        if (c.type == Command.WA_MESSAGE && Body.asksInstead(c.text).length() > 0) return "ASK";
+        if (isPerson(t)) return "OK";
+        // a word that is a thing rather than a person - «ابعت للبنك»، «ابعت للتلاجة» - is a sentence with no recipient
+        if (Body.isThing(t) || notAPerson(t)) return "ASK";
+        return "PHONE";
+    }
+
     public static boolean recipientOk(Command c) {
+        return "OK".equals(recipientState(c));
+    }
+
+    /** Places, businesses and objects people name after «ابعت لـ»: a message to one of them is a sentence with no recipient. */
+    static final String[] NOT_PERSON = {"البنك", "بنك", "المصرف", "الحساب", "الشركه", "الشركة", "الشغل", "المستشفى",
+        "المدرسه", "المدرسة", "الجامعه", "الجامعة", "المحل", "المطعم", "الصيدليه", "الصيدلية", "التلاجه", "التلاجة",
+        "العربيه", "العربية", "الموبايل", "التليفون", "النت", "الجروب", "الجروپ", "الكافيه", "الكافيهات"};
+
+    static boolean notAPerson(String t) {
+        String n = NameSlot.norm(Normalize.of(t)).trim();
+        // «ابعت للبنك»: the «ل» of «to» is on the word
+        if (n.length() > 2 && (n.startsWith("لل") || n.startsWith("ل"))) n = n.substring(n.startsWith("لل") ? 2 : 1).trim();
+        for (int i = 0; i < NOT_PERSON.length; i++) {
+            if (n.equals(NameSlot.norm(Normalize.of(NOT_PERSON[i])))) return true;
+        }
+        return false;
+    }
+
+    /** One of the descriptions that point at a person instead of naming one. */
+    static boolean describedName(String t) {
+        String n = NameSlot.norm(Normalize.of(t)).trim();
+        for (int i = 0; i < DESCRIBED.length; i++) {
+            String d = NameSlot.norm(Normalize.of(DESCRIBED[i]));
+            if (n.equals(d) || n.endsWith(" " + d)) return true;
+        }
+        return false;
+    }
+
+    static boolean recipientOkOld(Command c) {
         if (c.type != Command.CALL && c.type != Command.WA_MESSAGE) return true;
         String t = c.target == null ? "" : c.target.trim();
         if (t.length() == 0 || !isPerson(t)) return false;
@@ -164,7 +217,10 @@ public final class ShippedPath {
         // that is nobody in his contacts is a question (owner's rule, 17 December: the recipient must be a name
         // that is in the contacts). The mirror's contact book is the corpus' own name pools, so a word that is
         // not a person in any of them - «البنك»، «التلاجات»، «الحساب» - is not a recipient.
-        if (c != null && !recipientOk(c)) return "ASK";
+        // a body that is a reference to an old message, or a thing, or a time, asks before the recipient is looked at:
+        // «ابعت لسارة نفس الرسالة اللي بعتها لمحمود» has nothing to send, whatever the phone knows about سارة
+        if (c != null && c.type == Command.WA_MESSAGE && Body.asksInstead(c.text).length() > 0) return "ASK";
+        if (c != null && !"OK".equals(recipientState(c))) return recipientState(c);
         // «ابعت لسارة الجديدة»: a description after the name means he is not sure which one either, and a
         // message that has left cannot be taken back (owner's rule, 17 December)
         if (c != null && (c.type == Command.CALL || c.type == Command.WA_MESSAGE) && described(said)) return "ASK";
@@ -381,7 +437,7 @@ public final class ShippedPath {
         Command fromEntry = Entry.command(said, cor);
         if (fromEntry != null) {
             out[0] = said;
-            if (!recipientOk(fromEntry)) return "ASK";
+            if (!"OK".equals(recipientState(fromEntry))) return recipientState(fromEntry);
             if ((fromEntry.type == Command.CALL || fromEntry.type == Command.WA_MESSAGE) && described(said)) return "ASK";
             if (Capability.handles(fromEntry.target)) {
                 String capIntent = Capability.intent(fromEntry.target);
@@ -429,7 +485,8 @@ public final class ShippedPath {
             // the same two rules on the parser's own reading: a recipient that is nobody or is described, and a
             // message with nothing in it (owner's rules, 17 December). They sat only on the model's reading, so
             // «ابعت لسارة الجديدة» and «كلم سارة» went through here.
-            if ((local.type == Command.CALL || local.type == Command.WA_MESSAGE) && !recipientOk(local)) return "ASK";
+            if ((local.type == Command.CALL || local.type == Command.WA_MESSAGE) && !"OK".equals(recipientState(local)))
+                return recipientState(local);
             if ((local.type == Command.CALL || local.type == Command.WA_MESSAGE) && described(said)) return "ASK";
             return parserIntent(local);
         }

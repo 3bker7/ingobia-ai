@@ -1766,3 +1766,21 @@ word («ابعت لماما إننا جايين» sends) and a new line holds th
 measured at the fixed clock. `SendTimeTest` holds eight shapes.
 
 **Owner's words (through Muse):** «ابعت لماما بكرة إني جاي» بيبعت دلوقتي — «الرسالة وصلت قبل ميعادها».
+
+## Decision 104 (19 December): a name the mirror cannot check is the phone's, not a question
+
+**What happened:** blind set six, T32. «ابعت واتس لسارة إني هتأخر» asked «أبعت إيه؟», because «سارة» is not in the mirror's
+name pools. The sentence was complete; the mirror was the one that did not know the name.
+
+**What changed:** `ShippedPath.recipientState` returns three answers instead of two: `OK` when the sentence names someone
+the mirror's pools hold, `ASK` when the sentence leaves the recipient out («ابعت لمحمود» with nothing to say, «ابعت للبنك»,
+«ابعت لسارة الجديدة»), and `PHONE` when the name is there and only the phone can say whether it is a contact. This is the
+S41 shape: the mirror does not claim what it cannot check, and does not turn its own gap into a question. The body's own
+questions («نفس الرسالة اللي بعتها لمحمود», a thing, a time, a description at the front) are asked before the recipient is
+looked at.
+
+**What it cost:** 9 rows moved out of the asked column into the phone column, and no row became wrong: 979 right / 122
+asked / 0 wrong / 23 handed to the phone, at the fixed clock. `RecipientStateTest` holds seven shapes.
+
+**Owner's words (through Muse):** «الرسالة لأ — التطبيق بيكتب رسالة لاسم، ولو الاسم مش موجود على التليفون ده سؤال التليفون
+مش سؤال الميرور».

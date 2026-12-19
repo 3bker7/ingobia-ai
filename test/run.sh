@@ -242,6 +242,7 @@ run SettingTest 60
 run LockTest 60
 run ShotTest 60
 run UndoTest 60
+run RecipientStateTest 60
 run SendTimeTest 60
 run RemindAskTest 60
 run ClockQTest 60

@@ -39,6 +39,7 @@ public final class Body {
         if (refersToOld(body)) return ASK;
         if (TimeInName.has(body) && !timeIsContent(body)) return ASK_TIME;
         if (timeOpens(body)) return ASK_TIME;
+        if (describedOpens(body)) return ASK;
         return "";
     }
 
@@ -54,6 +55,26 @@ public final class Body {
      * border is the same one {@link #timeIsContent} draws: a time before the words «إني/قوله» is when to send it, a time
      * after them is part of what he is saying.
      */
+    /** The descriptions that point at a person instead of naming one, at the front of what he wants to say. */
+    static final String[] DESCRIBED_OPENS = {"الجديده", "الجديدة", "الجديد", "التانيه", "التانية", "التاني", "التانى",
+        "القديمه", "القديمة", "القديم", "الكبيره", "الكبيرة", "الصغيره", "الصغيرة"};
+
+    /**
+     * True when the body opens with a description: «ابعت لسارة الجديدة إني جاي» left «الجديدة» in the message, and the
+     * parser hands it there, so the description has to be caught in the body - he is not sure which سارة either, and a
+     * message that has left cannot be taken back (blind set six, T32's family, 19 December).
+     */
+    public static boolean describedOpens(String body) {
+        if (body == null) return false;
+        String t = IngobiaModel.norm(body).trim();
+        if (t.length() == 0) return false;
+        String first = t.split(" ")[0];
+        for (int i = 0; i < DESCRIBED_OPENS.length; i++) {
+            if (first.equals(IngobiaModel.norm(DESCRIBED_OPENS[i]))) return true;
+        }
+        return false;
+    }
+
     public static boolean timeOpens(String body) {
         if (body == null) return false;
         String t = IngobiaModel.norm(body).trim();
