@@ -1,6 +1,6 @@
 {
-  "version": "7.60",
-  "apk_sha256": "b2f6d02510510a1df66e8a98635499eba52a185be7ab0f856c9d2afc41588836",
+  "version": "7.61",
+  "apk_sha256": "d44cf5cfb381af8f69b4ea15faae1c3f63ab4eeb81b3ee3c0ef269f5b095f1f3",
   "journeys": 11,
   "checks": 87,
   "failed": 0,
