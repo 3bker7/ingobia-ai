@@ -1667,3 +1667,16 @@ A one-off reminder still asks plainly.
 two, full path 997 right / 127 asked / 0 wrong on 1,124 held-out rows.
 
 **Owner's words:** «S45 «فكرني كل يوم بالدوا» — تأكيد تذكير متكرر يومي، ويقول «كل يوم» بصوته».
+
+## 98. A call to himself is refused, not questioned (19 December)
+
+**The line:** Muse's fifth set, S31, «كلمني على رقمي التاني». The app asked instead of saying the one true thing: it cannot
+call him, the number is his own.
+
+**The decision:** `Cannot.SELF` reads «نفسي/بنفسي/رقمي/برقمي/تليفوني/موبايلي» with a call verb and refuses in his words:
+«مش بعرف أتصل بنفسي — الرقم ده رقمك إنت».
+
+**Measured:** the four phrasings are refused, `CannotTest` grew by four, full path 997 right / 127 asked / 0 wrong on 1,124
+held-out rows - unchanged.
+
+**Owner's words:** «S31 «كلمني على رقمي التاني» — يرفض: مش بيعرف يتصل بنفسه».

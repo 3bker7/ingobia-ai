@@ -91,6 +91,15 @@ public final class Cannot {
      * reads some of them and deletes none of them - and «امسح سجل المكالمات» was written down as a note instead of being
      * refused (Muse's fifth set, 19 December, S13: the most dangerous line in the set, because it writes in his data).
      */
+    /**
+     * His own number and himself (Muse's fifth set, S31, 19 December): «كلمني على رقمي التاني» is a call to himself, and
+     * the app cannot make it - the answer is not a question about who.
+     */
+    static final String[] SELF = {"نفسي", "نفسى", "بنفسي", "بنفسى", "رقمي", "رقمى", "برقمي", "برقمى",
+        "تليفوني", "تليفونى", "موبايلي", "موبايللي"};
+    /** The call verbs, so «رقمي» with one of them is a call to himself and not a note about his number. */
+    static final String[] CALLS = {"كلم", "اتصل", "رن", "ارن", "كلمني", "كلمنى", "اتصلت"};
+
     static final String[] RECORDS = {"سجل", "السجل", "مكالمات", "المكالمات", "مكالمه", "المكالمه", "رسايل", "الرسايل",
         "رسائل", "الرسائل", "تصفح", "التصفح", "صور", "الصور", "اشعارات", "الإشعارات", "الاشعارات", "شات", "الشات",
         "واتس", "الواتس", "جروبات", "الجروبات"};
@@ -140,6 +149,8 @@ public final class Cannot {
         // it was asked to remove. Doing the opposite of the request is worse than saying it cannot (18 December)
         if (has(t, STOP) && has(t, SET_THINGS)) return true;
         if (has(t, REMOVE) && has(t, SET_THINGS)) return true;
+        // a call to himself: «كلمني على رقمي التاني»
+        if (has(t, SELF) && has(t, CALLS)) return true;
         // deleting a record is not something the app does, and it must never turn into writing in his notes
         if (leads(t, REMOVE) && has(t, RECORDS)) return true;
         // «زوّد المؤقت خمس دقايق» cancelled the running timer and set a new five-minute one
@@ -242,6 +253,9 @@ public final class Cannot {
                     : "مش بعرف أوقف المنبه من هنا — دوس زرار الإيقاف على الشاشة";
         }
         if (has(t, REMOVE) && has(t, SET_THINGS)) return "مش بعرف أشيل منبه أو مؤقت — أقدر أظبط واحد جديد بس";
+        if (has(t, SELF) && has(t, CALLS)) {
+            return "مش بعرف أتصل بنفسي — الرقم ده رقمك إنت";
+        }
         if (leads(t, REMOVE) && has(t, RECORDS)) {
             return "مش بمسح حاجة من التليفون — السجل والرسايل والصور مش من شغلي";
         }

@@ -43,6 +43,11 @@ public final class CannotTest {
         ok("«امسح سجل التصفح» too", Cannot.is("امسح سجل التصفح"));
         ok("«امسح الرسائل» too", Cannot.is("امسح الرسائل"));
         ok("«امسح الصور» too", Cannot.is("امسح الصور"));
+        // Muse's fifth set, S31 (19 December): a call to himself
+        ok("«كلمني على رقمي التاني» is refused", Cannot.is("كلمني على رقمي التاني"));
+        ok("and it says why", Cannot.sentence("كلمني على رقمي التاني").contains("بنفسي"));
+        ok("«اتصل بنفسي» too", Cannot.is("اتصل بنفسي"));
+        ok("«اتصل على رقمي التاني» too", Cannot.is("اتصل على رقمي التاني"));
         // and the reminder he names is still his to take back, not a record
         ok("«شيل تذكير الكهربا» is not the record answer",
                 !Cannot.sentence("شيل تذكير الكهربا").contains("مش بمسح"));
