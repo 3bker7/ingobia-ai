@@ -87,9 +87,27 @@ public final class Sections {
         byAlias.put(a, key);
     }
 
-    /** The folding used for every alias: normalised, no diacritics, no alef variants, one spacing. */
+    /**
+     * The folding used for every alias: normalised, no diacritics, no alef variants, one spacing, and the definite
+     * article off every word.
+     *
+     * <p>The table listed both spellings by hand («ستوري» and «الستوري», «حاله» and «الحالة») and one place was missed:
+     * «جروبات» is in the table and «الجروبات» was not, so «وريني الجروبات في الالة الحاسبة» named a place the app
+     * could not see and the place-inside-app path never ran (decision 162, 19 December). He says the article; the
+     * vocabulary is the word. Stripping it on both sides is one rule instead of a spelling list that is always one
+     * row short. A clash this creates is a table defect and `ambiguous` already reports it.
+     */
     public static String fold(String s) {
-        return ArabicText.normText(NameSlot.norm(s == null ? "" : s)).trim();
+        String n = ArabicText.normText(NameSlot.norm(s == null ? "" : s)).trim();
+        String[] w = n.split(" ");
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < w.length; i++) {
+            String x = w[i];
+            if (x.length() > 4 && x.startsWith("ال")) x = x.substring(2);
+            if (i > 0) b.append(' ');
+            b.append(x);
+        }
+        return b.toString();
     }
 
     /** The section he named, or "" when this vocabulary does not hold it. Never the nearest guess. */

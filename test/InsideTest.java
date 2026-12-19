@@ -53,6 +53,11 @@ public class InsideTest {
                 "the path is said back in his words: " + say);
         t(Inside.readBack(p("افتح الستوري")).indexOf("أدور على") < 0, "a person he did not name is not said");
 
+        // the article is not part of the word: the table listed «جروبات» and he says «الجروبات», so the place was
+        // invisible to Inside and the place-inside-app path never ran for it (decision 164, 19 December)
+        t(p("وريني الجروبات في الالة الحاسبة").section.equals("group"), "«الجروبات» with the article is the group place");
+        t(p("افتح الجروبات في تيك تيك").complete(), "and it is a place inside the app he named");
+
         // «وريني» is show-me, and it is an open only with an app the shipped table knows behind it: the row
         // «وريني الجروبات في الالة الحاسبة» asked «أفتح إيه؟» while «افتح …» opened (decision 162, 19 December).
         // The subject stays a subject: «وريني أخبار النهاردة» is not an app called اخبار النهاردة.

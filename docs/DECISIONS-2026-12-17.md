@@ -2718,3 +2718,20 @@ last sentence heard (item 6).
 see «الجروبات» as a place. The row opens now because the app it names is read; the place inside it is not, and the
 read-back path does not fire for it. That fix touches every sentence that reaches the place-inside-app path, so it
 gets its own change and its own before-and-after.
+
+## Decision 164 (19 December): the article is not part of a section's name
+
+**What was wrong:** `assets/sections.tsv` listed the two spellings by hand for some places («ستوري» and «الستوري»,
+«حاله» and «الحالة») and one was missed: the table has «جروبات» and he says «الجروبات». `Sections.resolve` folds the
+letters and the alef forms but not the article, so `Inside.of` returned an empty section for «الجروبات», the
+place-inside-app path never ran, and the app could not take a step inside an app he had named (decision 162).
+
+**What changed:** `Sections.fold` takes the definite article off every word on both sides - the vocabulary he is
+matched against and the sentence he said. One rule instead of a spelling list that is always one row short. A clash
+the rule creates is a table defect, and `ambiguous` already reports those.
+
+**What it measured:** nothing moved, and that is the honest report. The full path is **937 right / 147 asked / 0
+wrong / 47 the phone decides, detail 1118 of 1131** - the same as before the change. The gain is not in a row: it is
+that `Inside.of` now returns `section=group` for «وريني الجروبات في الالة الحاسبة» where it returned nothing, so the
+app can take the step inside the app once it has a map of that app's screens. The rows that would move are the ones
+waiting on a phone (DEVICE_TESTS), and they are not counted here.
