@@ -401,6 +401,10 @@ public final class ShippedPath {
             if (r0.say != null && r0.say.indexOf('؟') >= 0 && namesReminder(s)) return "ask=" + r0.say;
             Clock.Alarm al0 = Clock.alarm(s, NOW);
             if (al0.say != null && al0.say.indexOf('؟') >= 0 && namesTime(s)) return "ask=" + al0.say;
+            // a calendar request with no hour asks the app's own question for it (the polite long forms of «حطلي موعد
+            // الأحد الجاي» all land here, 19 December)
+            String ns = IngobiaModel.norm(s);
+            if (ns.contains("موعد") || ns.contains("ميعاد") || ns.contains("معاد")) return "ask=" + "موعد إيه وامتى؟";
             String need0 = Needs.ask(s);
             if (Needs.specific(need0)) return "ask=" + need0;
             return "";
