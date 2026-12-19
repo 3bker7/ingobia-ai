@@ -2924,3 +2924,22 @@ question the app is right to ask.
 **The next fix, named:** the verb repair does not cover these seven («انشر» mangled into «انززل»، «اشنزل»، «اننزل»).
 A repair that reads them as «انشر» would post the status he meant, and these rows go back to the right column by the
 app's own work rather than by a label.
+
+## Decision 175 (20 December): a status verb one letter off is still the status verb
+
+**The defect:** eight held-out rows - «انززل حالة تصبح على خير»، «ازل حالة صباح الفل»، «انل حالة …»، «اشنزل …»،
+«امنزل …»، «ازنل …»، «انلز …»، «اننزل …» - reached the app as nothing, the model called them a status, and the parser
+had no text, so the app asked «أنشر إيه؟» for a sentence that said what to post (decision 174 made that question the
+answer instead of a silent empty post).
+
+**What changed:** `VerbFix` repairs the first word when it is one letter from «انزل» or «انشر» **and** the next word is
+«حالة» or «ستوري». Nothing else in the sentence is touched, and a sentence whose second word is anything else is left
+exactly as it was.
+
+**Measured:** the path goes from **988 right / 96 asked / 0 wrong / 47 the phone decides** to **994 / 90 / 0 / 47**,
+detail 1125 of 1131. Six of the eight rows came back to the right column by the app's own work - no label changed, no
+row removed.
+
+**What is still asking out of those eight:** two rows keep a question, and they are the next thing to read, not a
+correction to hide: the repair is one letter and one word, and a row that needs two repairs is a different sentence,
+not this one.

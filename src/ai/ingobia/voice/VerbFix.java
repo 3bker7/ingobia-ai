@@ -54,7 +54,29 @@ public final class VerbFix {
         for (int i = 0; i < PAIRS.length; i++) {
             out = replace(out, PAIRS[i][0], PAIRS[i][1]);
         }
-        return undouble(out);
+        return statusVerb(undouble(out));
+    }
+
+    /**
+     * The status family's verb, one letter off: «انززل حالة …»، «ازل حالة …»، «انل حالة …» are «انزل حالة …».
+     *
+     * <p>Found 20 December (decision 175): eight held-out rows with a mangled status verb reached the app as nothing,
+     * the model called them a status, and the parser had no text - so the app asked «أنشر إيه؟» for a sentence that
+     * said what to post. The repair is one letter, only on the first word, and only when the next word is «حالة» or
+     * «ستوري»: nothing else in the sentence is touched.
+     */
+    static String statusVerb(String said) {
+        String[] t = said.trim().split("\\s+");
+        if (t.length < 2) return said;
+        String next = NameSlot.norm(t[1]);
+        if (!next.startsWith("حاله") && !next.startsWith("ستوري")) return said;
+        String v = NameSlot.norm(t[0]);
+        String[] verbs = {"انزل", "انشر"};
+        for (int i = 0; i < verbs.length; i++) {
+            if (v.equals(verbs[i])) return said;
+            if (Clock.oneApart(v, verbs[i])) return verbs[i] + said.trim().substring(t[0].length());
+        }
+        return said;
     }
 
     /** «ككلم» ← «كلم»: أول حرف مكرر على فعل معروف بس. */
