@@ -24,6 +24,9 @@ public final class EnterPlanTest {
         List<EnterPlan.Card> c = EnterPlan.cards(s);
 
         ok("four cards, as the design: " + c.size(), c.size() == 4);
+        // the elder screen is reached from this screen, and it does not become a fifth card (19 December)
+        ok("the elder line names the simple screen", EnterPlan.ELDER_LINE.contains("إنجوبيا بسيطة"));
+        ok("and the four cards stay four", c.size() == 4);
         ok("the ear is first", EnterPlan.CAP_EAR.equals(c.get(0).cap));
         ok("then the update", EnterPlan.CAP_UPDATE.equals(c.get(1).cap));
         ok("then what was heard last", EnterPlan.CAP_LAST.equals(c.get(2).cap));

@@ -85,8 +85,31 @@ public final class EnterScreen extends Activity {
         col.addView(head, hlp);
 
         cards();
+        col.addView(elderRow());
         Home.face(sc, false);
         return sc;
+    }
+
+    /**
+     * The elder screen's way in: a quiet line under the cards, and one press opens it.
+     *
+     * <p>Owner's review of every screen, 19 December: the screen was dead. It stays closed to other apps (that is
+     * what keeps another app's words out of his father's screen) and is opened from inside the app instead.
+     */
+    private View elderRow() {
+        TextView row = new TextView(this);
+        row.setText(EnterPlan.ELDER_LINE);
+        row.setTextSize(16);
+        row.setTextColor(MUTED);
+        row.setGravity(Gravity.CENTER);
+        row.setPadding(dp(10), dp(16), dp(10), dp(16));
+        row.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try { startActivity(ElderActivity.intent(EnterScreen.this)); }
+                catch (Throwable t) { Speak.say(EnterScreen.this, "مش قادر أفتح الشاشة البسيطة"); }
+            }
+        });
+        return row;
     }
 
     /** The voice pack: one big button while it is missing, and a plain «نازلة ✓» once it is on the phone. */

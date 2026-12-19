@@ -2182,3 +2182,18 @@ unset. Both halves pass today: the first 150 in `/tmp/h1.log`, the rest in `/tmp
 
 **What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. Suite passes in both halves. Published as 7.18
 (250).
+
+## Decision 133 (19 December): the elder screen is reached from inside the app
+
+**V06 (owner's screen review, item 2):** `ElderActivity` was dead. It is `exported="false"` on purpose, so another app
+cannot push its words onto his father's screen, and the only thing that started it was `ElderIcon`, a door nothing in
+the app called. A screen nobody can open is not a screen.
+
+**The fix:** one quiet line under the four cards on «ادخل» - «إنجوبيا بسيطة — شاشة كبيرة وزرار واحد» - and one press
+opens it through `ElderActivity.intent`. The line is `EnterPlan.ELDER_LINE`, so the test reads the same sentence the
+screen draws.
+
+**What it is not:** not a fifth card. The four cards are the design he asked for; a fifth would be a menu. The screen
+stays closed to other apps.
+
+**What it cost:** nothing: the suite passes in both halves, `EnterPlanTest` 28 passed 0 failed. Published as 7.40 (272).

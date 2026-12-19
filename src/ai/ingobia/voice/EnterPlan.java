@@ -61,6 +61,15 @@ public final class EnterPlan {
         return packReady ? PACK_DONE : PACK_MISSING;
     }
 
+    /**
+     * The elder screen's way in, said as the line he reads at the bottom of this screen.
+     *
+     * <p>Owner's review of every screen, 19 December: the elder screen was dead - it is closed to other apps, and the
+     * only thing that started it was a door nothing in the app called. It is reached from inside the app now, and the
+     * four cards above it are untouched: a fifth card would be a menu he did not ask for.
+     */
+    public static final String ELDER_LINE = "إنجوبيا بسيطة — شاشة كبيرة وزرار واحد";
+
     /** What the four cards show right now. */
     public static final class State {
         public String engine = EnginePick.VOSK;
