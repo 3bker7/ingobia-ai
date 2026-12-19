@@ -1,9 +1,10 @@
 {
- "versionCode": 229,
- "versionName": "6.97",
+ "versionCode": 230,
+ "versionName": "6.98",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "9971e0d3026dcda247153329c6f9de82a46ec4458b083187e90c4e3fd9d22890",
+ "sha256": "e99e50784ec08e1eb194c0a818e5963d8eed0fdf3a1f2d07a4676915aada5760",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.97.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.96.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.95.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.94.apk",
@@ -176,13 +177,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«مين آخر حد كلمته» و«فيه مكالمات من محمود» بقوا بيتجاوبوا من سجل المكالمات.",
+ "notes": "«كمّل» لوحدها بقت تكرر آخر جملة، و«كمّل السطور الأول» فضلت شغل مش ترديد.",
  "patch": {
-  "fromCode": 228,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/228-229.bin",
-  "sha256": "e55fd4ee62055e6aa1406761ac97116dd109f53e38791026c6b00bfef2c5de39",
-  "size": 666186,
-  "resultSha256": "9971e0d3026dcda247153329c6f9de82a46ec4458b083187e90c4e3fd9d22890"
+  "fromCode": 229,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/229-230.bin",
+  "sha256": "b1a278e5a322797a4cf956d677d2f86f411d464113a2eb3fbf257e725f6ce094",
+  "size": 660182,
+  "resultSha256": "e99e50784ec08e1eb194c0a818e5963d8eed0fdf3a1f2d07a4676915aada5760"
  },
  "apkSize": 15083012
 }
