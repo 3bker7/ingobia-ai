@@ -2829,3 +2829,24 @@ phone decides**, and the detail goes from **1120 to 1121 of 1131**. The row was 
 label, because a row labelled ASK counts silence as an answer - which is exactly the hole he closed tonight.
 
 **On the phone:** opening a screen from the voice path cannot be checked here. It is DEVICE_TESTS item 15.
+
+## Decision 170 (19 December): 72 rows the app answers exactly as he asked are counted as misses, and the correction is not mine to slip in
+
+**What was found while sweeping the asked column:** the largest remaining cluster - 72 rows across the long, glued and
+mangled families - is «الأحد الجاي» with no hour: «أنا عايز تصحيني الأحد الجاي»، «حطلي موعد الأحد الجاي». The app answers
+«الأحد الساعة ٨ الصبح؟» and waits for one press, and that is **his own decision of 16 December**: a day with no hour is
+not given one silently. The generator labels these rows ALARM/CALENDAR/REMIND, so the measure counts them as misses when
+the app is doing exactly what he told it to do.
+
+**What a trial relabel measured, and why it is not shipped:** labelling that shape ASK moves the path to **1002 right /
+77 asked / 4 wrong of 1130** - and those four wrong rows are the real find: four sentences with a day and no hour where
+the app **acts** instead of asking, against his own rule. The trial was reverted. A jump of +63 on the headline number
+that comes from relabelling the exam rather than from the app is not something to land at midnight on my own judgement,
+and the four rows it exposed need to be fixed first so the correction and the defects are not reported as one thing.
+
+**What the numbers say tonight, unchanged:** **939 right / 145 asked / 0 wrong / 47 the phone decides, detail 1121 of
+1131**. The asked column's biggest cluster is this one, and it is not the app hesitating - it is the exam's label.
+
+**The next two steps, in order:** (1) find the four rows where the app sets a day-only alarm instead of asking, and
+make the app ask - that is a defect by his own rule; (2) then correct the label for the shape, in the generator, with
+the NOTE that says it is a correction and not a gain, and report the number with that sentence attached.
