@@ -122,6 +122,19 @@ public final class Clock {
             // «فكرني ٧» rang at seven in the morning or at seven at night with nothing said, and the app had already
             // learned to ask that question about an alarm (blind set six, T04, 19 December)
             String rn = NameSlot.norm(said);
+            // a reminder that repeats every day at nine needs no half of the day: the hour it names is the one it rings at
+            // (owner's seventh set, U18, 19 December: «فكرني كل يوم الساعة ٩ بالدوا» is nine in the morning, every day)
+            String rule18 = Every.parse(rn);
+            if (rule18 != null && rule18.length() > 0) {
+                When.Out w18 = When.resolve(said, now);
+                if (w18.ok()) {
+                    String what18 = text(said);
+                    if (what18.length() == 0) what18 = rest(said);
+                    String say18 = "هفكرك " + w18.said + "، " + Every.spoken(rule18);
+                    if (what18.length() > 0) say18 = say18 + " بـ«" + what18 + "»";
+                    return new Timer(w18.at - now, w18.at, what18, say18);
+                }
+            }
             if (When.clockHour(rn) >= 0 && !hasDayPart(rn) && !rn.contains(" بعد ") && !rn.contains(" بكره")
                     && !rn.contains(" بكرة") && !rn.contains(" النهارده") && !rn.contains(" النهاردة")
                     && !rn.contains(" الفجر") && !rn.contains(" قبل النوم") && !rn.contains(" قبل ما انام")) {
@@ -152,7 +165,12 @@ public final class Clock {
     public static long duration(String said) {
         // the spoken numbers first, so a teen is one number: «خمسه عشر دقيقه» is fifteen minutes and not ten (the
         // calculator's own table decides what a number is, so the two cannot disagree)
-        String s = " " + Calc.spoken(NameSlot.norm(said)) + " ";
+        // «الساعة ٩» is a clock reading, not a stretch of an hour: the definite «الساعة» before a number is taken out here so
+        // the reminder resolves the hour it names instead of reading «ساعة» as one hour (owner's seventh set, U18: «فكرني كل
+        // يوم الساعة ٩ بالدوا» came back as one hour from now, ١٦:٠٠, and the hour it named was ٩)
+        String dur = NameSlot.norm(said);
+        dur = dur.replaceAll("الساعه\\s+(\\p{IsArabic}|[0-9])", "$1");
+        String s = " " + Calc.spoken(dur) + " ";
         // «ساعة إلا ربع» is three quarters of an hour: the «إلا» takes from the unit in front of it. The number layer
         // has usually turned the words into a «-0.25» token by the time this runs, so both shapes are read here.
         // (the bot's parser, 16 December: ours said a whole hour where its said forty five minutes)

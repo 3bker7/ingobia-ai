@@ -1,9 +1,10 @@
 {
- "versionCode": 240,
- "versionName": "7.08",
+ "versionCode": 241,
+ "versionName": "7.09",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "261877993e05457a8004eb50c000076bf52df2abfeb34af0a9ae8f8fdc8e626d",
+ "sha256": "39499805f72998beb2d0dee66a0f67682a4025cae28b350390599b3717e3854d",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.08.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.07.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.06.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.05.apk",
@@ -187,13 +188,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«نبهني ٥ ونص» بقى يسألك «الساعة ٥ ونص الصبح ولا بالليل؟» بدل ما يرمي الونص ويسأل عن ٥.",
+ "notes": "«فكرني كل يوم الساعة ٩ بالدوا» بقى يظبطه ٩ الصبح كل يوم، بدل ما يفهم «الساعة» غلط ويحسبها ساعة من دلوقتي.",
  "patch": {
-  "fromCode": 239,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/239-240.bin",
-  "sha256": "29f155c12348c62cd7890efd5e2af5eacf8993d5f1883ab343d3dccb3ac27775",
-  "size": 648731,
-  "resultSha256": "261877993e05457a8004eb50c000076bf52df2abfeb34af0a9ae8f8fdc8e626d"
+  "fromCode": 240,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/240-241.bin",
+  "sha256": "1e58209b70b58a73f70db6eb86ea00bd4d2bf65119ade53b8bfb0eff5e06fd77",
+  "size": 670624,
+  "resultSha256": "39499805f72998beb2d0dee66a0f67682a4025cae28b350390599b3717e3854d"
  },
  "apkSize": 15087108
 }

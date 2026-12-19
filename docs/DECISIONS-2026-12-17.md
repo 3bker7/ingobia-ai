@@ -2061,3 +2061,18 @@ the alarm's question uses it.
 
 **What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. One more case in `AskQuestionTest`. Suite
 passes (`/tmp/s468.log`). Published as 7.08 (240).
+
+## Decision 123 (19 December): «الساعة ٩» is a clock reading, not an hour of waiting - seventh set, row 5 (U18)
+
+**What the baseline showed:** «فكرني كل يوم الساعة ٩ بالدوا» came back as a reminder one hour from now (١٦:٠٠), because the duration
+reader took the «ساعة» inside «الساعة» as a stretch of an hour.
+
+**What changed:** the definite «الساعة» before a number is taken out before the duration is read, so the reminder resolves the hour
+the sentence names - 09:00 the next morning, every day. And a reminder that repeats every day needs no half of the day: the hour it
+names is the hour it rings at, which is what the owner's seventh set expects.
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides. Two cases added to `AskQuestionTest`. Suite
+passes (`/tmp/s469.log`). Published as 7.09 (241).
+
+**Smaller defect left for the next row:** the reminder's words keep the «ب» of «بالدوا» («what=بالدوا»); the time and the repetition
+are right, the words are one letter off.
