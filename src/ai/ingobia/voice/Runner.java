@@ -121,6 +121,8 @@ public final class Runner {
             case Command.SHOT: shot(ctx, sink); break;
             case Command.LOCK: lock(ctx, c, sink); break;
             case Command.SETTING: sink.say(SettingRun.open(ctx, c.target)); break;
+            case Command.LAST_OUT: lastOut(ctx, sink); break;
+            case Command.CALLS_FROM: callsFrom(ctx, c.target, sink); break;
             default: sink.say("مش فاهم الأمر");
         }
     }
@@ -510,6 +512,85 @@ public final class Runner {
             sink.say("القراءة نفسها فشلت: " + why);
         } finally {
             if (cur != null) cur.close();
+        }
+    }
+
+    /**
+     * «مين آخر حد كلمته»: the last call he made (Muse's fifth set, S11, 19 December). Read from the same log as the
+     * other two questions, with the type that means outgoing.
+     */
+    private static void lastOut(Context ctx, Sink sink) {
+        if (!allowed(ctx, Manifest.permission.READ_CALL_LOG)) {
+            Command again = new Command();
+            again.type = Command.LAST_OUT;
+            ask(ctx, again, sink, Manifest.permission.READ_CALL_LOG, REQ_CALLLOG, "محتاج سجل المكالمات");
+            return;
+        }
+        android.database.Cursor cur = null;
+        try {
+            cur = ctx.getContentResolver().query(android.provider.CallLog.Calls.CONTENT_URI,
+                    new String[]{android.provider.CallLog.Calls.NUMBER,
+                                 android.provider.CallLog.Calls.CACHED_NAME,
+                                 android.provider.CallLog.Calls.DATE},
+                    android.provider.CallLog.Calls.TYPE + " = " + android.provider.CallLog.Calls.OUTGOING_TYPE,
+                    null, android.provider.CallLog.Calls.DATE + " DESC");
+            if (cur == null || !cur.moveToNext()) { sink.say("مفيش مكالمات طالعة من عندك"); return; }
+            String number = cur.getString(0);
+            String name = cur.getString(1);
+            String who = name != null && name.trim().length() > 0 ? name
+                    : (number == null || number.trim().length() == 0 ? "رقم مجهول" : number);
+            String ago = (String) android.text.format.DateUtils.getRelativeTimeSpanString(cur.getLong(2),
+                    System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS);
+            sink.say("آخر حد كلمته " + who + " — " + ago);
+        } catch (Throwable t) {
+            sink.say("مقدرتش أقرا سجل المكالمات");
+        } finally {
+            if (cur != null) try { cur.close(); } catch (Throwable ignored) { }
+        }
+    }
+
+    /**
+     * «فيه مكالمات من محمود»: the calls from one person (S12). The log is searched by the name he said, and when the
+     * name is in none of them the app says so instead of staying silent.
+     */
+    private static void callsFrom(Context ctx, String who, Sink sink) {
+        if (who == null || who.trim().length() == 0) { sink.say("مكالمات من مين؟"); return; }
+        if (!allowed(ctx, Manifest.permission.READ_CALL_LOG)) {
+            Command again = new Command();
+            again.type = Command.CALLS_FROM;
+            again.target = who;
+            ask(ctx, again, sink, Manifest.permission.READ_CALL_LOG, REQ_CALLLOG, "محتاج سجل المكالمات");
+            return;
+        }
+        android.database.Cursor cur = null;
+        try {
+            cur = ctx.getContentResolver().query(android.provider.CallLog.Calls.CONTENT_URI,
+                    new String[]{android.provider.CallLog.Calls.NUMBER,
+                                 android.provider.CallLog.Calls.CACHED_NAME,
+                                 android.provider.CallLog.Calls.TYPE,
+                                 android.provider.CallLog.Calls.DATE},
+                    null, null, android.provider.CallLog.Calls.DATE + " DESC");
+            if (cur == null) { sink.say("مقدرتش أقرا سجل المكالمات"); return; }
+            String wanted = NameSlot.norm(Normalize.of(who));
+            int count = 0;
+            String lastWhen = "";
+            while (cur.moveToNext() && count < 500) {
+                String name = cur.getString(1);
+                String number = cur.getString(0);
+                String n = NameSlot.norm(Normalize.of(name == null ? "" : name));
+                if (n.length() == 0 || !n.contains(wanted)) continue;
+                count++;
+                if (count == 1) {
+                    lastWhen = (String) android.text.format.DateUtils.getRelativeTimeSpanString(cur.getLong(3),
+                            System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS);
+                }
+            }
+            if (count == 0) { sink.say("مفيش مكالمات من " + who); return; }
+            sink.say("فيه " + Calc.toArabicDigits("" + count) + " مكالمة من " + who + " — آخرها " + lastWhen);
+        } catch (Throwable t) {
+            sink.say("مقدرتش أقرا سجل المكالمات");
+        } finally {
+            if (cur != null) try { cur.close(); } catch (Throwable ignored) { }
         }
     }
 

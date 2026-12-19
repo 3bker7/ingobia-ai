@@ -23,6 +23,11 @@ public final class CallsTest {
         ok("«المكالمات اللي فاتت» asks the missed calls", CommandParser.parse("المكالمات اللي فاتت").type == Command.MISSED_CALLS);
         ok("«المكالمات اللي مردتش عليها» still asks the missed calls",
                 CommandParser.parse("المكالمات اللي مردتش عليها").type == Command.MISSED_CALLS);
+        // Muse's fifth set, S11 and S12 (19 December): the last call he made, and the calls from one person
+        ok("«مين آخر حد كلمته» is the last call he made", CommandParser.parse("مين آخر حد كلمته").type == Command.LAST_OUT);
+        ok("«فيه مكالمات من محمود» names the person", CommandParser.parse("فيه مكالمات من محمود").type == Command.CALLS_FROM
+                && "محمود".equals(CommandParser.parse("فيه مكالمات من محمود").target));
+        ok("and «فيه مكالمات من مين» is a question, not a name", CommandParser.parse("فيه مكالمات من مين").type != Command.CALLS_FROM);
         // the two that must not be taken by this rule: a call to a person, and a message
         ok("«كلم مها» is a call, not the log", CommandParser.parse("كلم مها").type == Command.CALL);
         ok("«ابعت واتساب» is not the log", CommandParser.parse("ابعت واتساب").type != Command.LAST_CALL

@@ -174,6 +174,17 @@ public final class CommandParser {
             c.type = Command.SHOT;
             return c;
         }
+        // the two call-log questions (S11, S12): read before the general call reading
+        String callKind = CallAsk.kind(raw);
+        if (CallAsk.OUTGOING.equals(callKind)) {
+            c.type = Command.LAST_OUT;
+            return c;
+        }
+        if (CallAsk.FROM.equals(callKind)) {
+            c.type = Command.CALLS_FROM;
+            c.target = CallAsk.person(raw);
+            return c;
+        }
         if (Undo.asks(raw)) {
             c.type = Command.UNDO;
             // a day that has passed is not the last thing: the app says so instead of undoing something recent

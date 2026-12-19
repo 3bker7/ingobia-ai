@@ -17,7 +17,9 @@ public class Command {
     public static final int UNDO = 14;
     public static final int SHOT = 15;
     public static final int LOCK = 16;
-    public static final int SETTING = 17;          // «افتح الإشعارات»: a setting, not an app (R41/R21, 19 December)             // «اقفل الشاشة»: the power button, said out loud (19 December)             // «خد لقطة شاشة»: the screen saved as a picture (19 December)             // «ارجع اللي عملته»: the last reminder taken back (19 December)           // «فاكر إيه عن …»: answered from what was kept           // update the app itself (17 December row)
+    public static final int SETTING = 17;
+    public static final int LAST_OUT = 18;         // «مين آخر حد كلمته»: the last call he made (S11, 19 December)
+    public static final int CALLS_FROM = 19;       // «فيه مكالمات من محمود»: the calls from one person (S12)          // «افتح الإشعارات»: a setting, not an app (R41/R21, 19 December)             // «اقفل الشاشة»: the power button, said out loud (19 December)             // «خد لقطة شاشة»: the screen saved as a picture (19 December)             // «ارجع اللي عملته»: the last reminder taken back (19 December)           // «فاكر إيه عن …»: answered from what was kept           // update the app itself (17 December row)
     public static final int BROWSE = 10;           // read about something on the web, on the screen (18:04 row)              // post something in another app (row 17/123)
 
     public int type = UNKNOWN;
@@ -40,6 +42,8 @@ public class Command {
             case SHOT: return "SHOT";
             case LOCK: return "LOCK";
             case SETTING: return "SETTING";
+            case LAST_OUT: return "LAST_OUT";
+            case CALLS_FROM: return "CALLS_FROM";
             default: return "UNKNOWN";
         }
     }

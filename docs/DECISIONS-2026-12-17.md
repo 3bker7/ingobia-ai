@@ -1588,3 +1588,22 @@ asks for English, the app says which language it speaks and then answers anyway:
 `ClockQTest` grew to 25, full path 997 right / 127 asked / 0 wrong on 1,124 held-out rows.
 
 **Owner's words:** «S07 «قولي الوقت بالإنجليزي» — يقول الوقت، أو يقول إنه بيقول بالعربي بس».
+
+## 93. The two call-log questions that were never read (19 December)
+
+**The lines:** Muse's fifth set, S11 «مين آخر حد كلمته» and S12 «فيه مكالمات من محمود». The app could say who called
+(«مين كلمني») and which calls were missed, and had nothing for the call he made or the calls from one person.
+
+**The decision:** `CallAsk` reads which of the two it is, and whose calls, off the phone; `Runner.lastOut` reads the log
+with the outgoing type, and `Runner.callsFrom` searches the log by the name he said and answers with the count and the
+last one - «فيه ٣ مكالمة من محمود — آخرها امبارح». When the log has none of them the app says so, and when the sentence
+names nobody («فيه مكالمات من مين») it asks who.
+
+**The narrow edge:** the two questions the app already answered (who called, which were missed) still go to their own
+readings, and «كلم مها» is still a call.
+
+**Measured:** both reach the call log on the full path (STATE), the unnamed sentence is not a name, `CallsTest` grew by
+three, full path 997 right / 127 asked / 0 wrong on 1,124 held-out rows.
+
+**Owner's words:** «S11 «مين آخر حد كلمته» — يقول آخر مكالمة صادرة بالاسم. S12 «فيه مكالمات من محمود» — يقول آخر مكالمة
+من محمود، أو إن مفيش».
