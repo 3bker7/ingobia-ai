@@ -1,0 +1,16 @@
+key	arabic	english	kind	note
+status	الحالة,حاله,ستوري,الستوري,الاستوري,حالتي	status,story,stories	inside	the ring of a status or a story at the top of an app
+post	بوست,البوست,بوستات,منشور,منشورات	post,posts	inside	one thing published on a feed
+chat	شات,الشات,محادثة,محادثات,رسايل,الرسايل	chat,chats,conversation,messages	inside	the conversation list, or one conversation
+comment	كومنت,كومنتات,تعليق,تعليقات	comment,comments	inside	what is written under a post
+search	بحث,البحث,سيرش	search	inside	the box that finds things inside an app
+profile	بروفايل,البروفايل,حسابي,الصفحة الشخصية	profile,account	inside	his own page or someone else's
+settings	إعدادات,الاعدادات,ضبط	settings,preferences	app	the app's own settings, not the phone's
+notifications	إشعارات,الاشعارات,تنبيهات	notifications,alerts	inside	the list of what happened while he was away
+feed	الرئيسية,الصفحة الرئيسية,هوم,فيد	home,feed,timeline	inside	the first screen that shows content
+group	جروب,جروبات,مجموعة,مجموعات	group,groups	inside	a conversation with more than one person
+call	مكالمة,مكالمات,كول	call,calls	inside	the call list or the button that starts one
+camera	كاميرا,الكاميرا	camera	inside	the camera the app opens for a story or a post
+reels	ريلز,ريل,ريلزات	reels,reel	inside	the short video strip
+video	فيديو,فيديوهات	video,videos	inside	one video, or the place videos live
+message	رسالة خاصة,مسج,ماسنجر	direct message,dm,messenger	inside	one private message to one person

@@ -1,0 +1,12 @@
+# Compound requests: two actions in one breath. The second column is the order he said them in.
+# A line whose steps a plan cannot carry is marked - and the honest answer there is a refusal.
+كلمها وقولها اني جاي	CALL,SEND
+رن عليها وقولها اني جاي	CALL,SEND
+افتح الواتساب وانشر حالة	OPEN,STATUS
+اتصل على محمود وبعدين ابعت رسالة لسارة	CALL,SEND
+ابعت لمحمود رسالة وكلم سارة	SEND,CALL
+افتح يوتيوب ودور على قرآن	OPEN,SEARCH
+كلم ماما وفكرني بعد ساعة	-
+قول لمحمود اني جاي واتصل بسارة	SEND,CALL
+افتح الواتساب وكمان ابعت لمحمود رسالة	OPEN,SEND
+دور على صيدلية واتصل بمحمود	SEARCH,CALL

@@ -2524,3 +2524,16 @@ decides, detail 1097 of 1124 - the row is in the simulation, not in the held-out
 and not the count. `SplitTest` holds the new case and the three neighbours that must not split.
 
 **Published as 7.60 (292).**
+
+## Decision 154 (19 December): the simulation builds with the app's classpath, and reads journey 5 the way the app does
+
+**What was wrong with the harness, not the app:** `sim/run.sh` compiled the pure files with no `android.jar`, so it
+failed on `RouteExec` and `SkelBuild` before it ran a single journey - the app builds those files fine, because
+`test/run.sh` and `build.sh` both put the SDK's jar on the classpath. The simulation now finds the newest
+`platforms/android-*/android.jar` the same way `build.sh` does and says so plainly if there is none.
+
+**Journey 5, after item 21:** the check read the whole sentence as one `OPEN_APP` target («واتساب وشات سمر»). The app
+splits it now, so the check reads the first half the way the app does, and the second half must be an open of its own.
+
+**The result:** the simulation runs, and it passes: 11 journeys, 87 checks, 87 passed, 0 failed. The one that was
+failing was the sentence item 21 fixed.

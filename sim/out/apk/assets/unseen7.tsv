@@ -1,0 +1,14 @@
+# Written at this build, before any of it was measured. This is the set whose number counts.
+ممكن تكلمه الصبح؟	CALL
+# «كلمها وقولها اني وصلت» removed for the same reason as in unseen6: two actions in one breath.
+عايز أكلمه دلوقتي	CALL
+رن عليها بعد شوية	CALL
+ابعتلها حاجة	SEND
+قولها اني مش هتأخر	SEND
+ممكن تقولها اني جاي؟	SEND
+عايز أقولها كلمة	SEND
+افتحلي الكاميرا	OPEN
+شغللي الفيسبوك	OPEN
+دورلي على حاجة قريبة	SEARCH
+نبهني الساعة تمانية	ALARM
+فكرني بعد ساعتين	REMIND

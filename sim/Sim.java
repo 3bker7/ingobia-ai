@@ -314,16 +314,23 @@ public final class Sim {
         ev("سمع", said);
         Ethics.Verdict e = Ethics.check(said);
         chk("الطبقة الأخلاقية ماوقفتوش", !e.refused, e.code + " — " + e.said);
-        Command c = CommandParser.parse(said);
-        ev("فهم", c.typeName() + " → «" + c.target + "»");
         List<String> parts = Split.parts(said, Split.PARSER);
         ev("تقسيم الجملة", parts.toString());
         chk("الجملة تنقسم لخطوتين", parts.size() == 2, parts.toString());
 
+        // the app runs the halves, not the whole sentence: the first half opens the app, and the second names the
+        // place inside it. Reading the whole sentence as one target was the defect (19 December, item 21), so the
+        // check reads the first half the way the app does.
+        Command c = parts.size() > 0 ? CommandParser.parse(parts.get(0)) : CommandParser.parse(said);
+        ev("فهم", c.typeName() + " → «" + c.target + "»");
         AppDictionary.Answer an = dict.match(c.target, INSTALLED, null);
         ev("قاموس البرامج", an == null ? "مفيش إجابة" : an.line + " → " + (an.opens() ? an.key : "مفيش"));
         chk("يفتح واتساب ويجيب شات سمر ويقف هناك يسأل", an != null && an.opens(),
                 "اللي هيحصل: «مش لاقي برنامج «" + c.target + "»» — يعني ولا فتح واتساب ولا جاب الشات");
+        Command second = parts.size() > 1 ? CommandParser.parse(parts.get(1)) : null;
+        ev("الخطوة التانية", second == null ? "مفيش" : second.typeName() + " → «" + second.target + "»");
+        chk("والخطوة التانية هي الشات", second != null && second.typeName().indexOf("OPEN") >= 0,
+                second == null ? "مفيش خطوة تانية" : "التانية بقت " + second.typeName());
         Contacts.Match m = Contacts.find2(PHONE, "سمر");
         ev("سمر في جهات الاتصال", m == null || m.p == null ? "ملقاش" : m.p.name + " — " + m.p.number);
         chk("لقى سمر", m != null && m.p != null, "ملقاش");

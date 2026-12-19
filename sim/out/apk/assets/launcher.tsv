@@ -1,0 +1,87 @@
+# Ingobia launcher dictionary v1. Built from the labels on his own home screens.
+# label(launcher, as shown)  spoken names(|)  package (or ? when unresolved off-device)  family  verified(1/0)
+Google	جوجل|جوجل ابليكيشن	com.google.android.googlequicksearchbox	google	1
+Gmail	جيميل|جى ميل	com.google.android.gm	google	1
+Chrome	كروم|جوجل كروم	com.android.chrome	google	1
+خرائط	خرايط|جوجل ماب|ماب	com.google.android.apps.maps	google	1
+YT Music	يوتيوب ميوزيك|موسيقى	com.google.android.apps.youtube.music	media	1
+Drive	درايف|جوجل درايف	com.google.android.apps.docs	google	1
+Google TV	جوجل تي في	com.google.android.videos	media	1
+Google One	جوجل ون	com.google.android.apps.subscriptions.red	google	1
+صور	الصور|صور	com.google.android.apps.photos	google	1
+جهات الاتصال	جهات الاتصال|الكونتاكت	com.google.android.contacts	google	1
+الهاتف	التليفون|تليفون	com.google.android.dialer	google	1
+الساعة	الساعه|المنبه	com.google.android.deskclock	system	1
+الآلة الحاسبة	الحاسبه|الاله الحاسبه	com.google.android.calculator	system	1
+ترجمة	ترجمه|جوجل ترجمه	com.google.android.apps.translate	tools	1
+المتجر	المتجر|بلاي ستور	com.android.vending	system	1
+السلامة الشخصية	السلامه|ديجيتال ويلبينج	com.google.android.apps.wellbeing	system	1
+تطبيقات النظام	تطبيقات النظام	?	system	0
+الحماية	الحمايه	?	system	0
+مدير كلمات المرور	مدير كلمات المرور|الباسورد	?	system	0
+السوق	السوق	?	system	0
+أعمال	اعمال	?	system	0
+إنتاج	انتاج	?	system	0
+أذكار	اذكار	?	tools	0
+أذكار المسلم	اذكار المسلم	?	tools	0
+Facebook	فيسبوك|فيس	com.facebook.katana	social	1
+Facebook Lite	فيسبوك لايت|فيس لايت	com.facebook.lite	social	1
+Messenger	ماسنجر|مسانجر	com.facebook.orca	social	1
+WhatsApp	واتساب|واتس	com.whatsapp	social	1
+WhatsApp Business	واتساب بزنس	com.whatsapp.w4b	social	1
+Instagram Lite	انستجرام لايت|انستا لايت	com.instagram.lite	social	1
+LinkedIn	لينكد إن|لينكدان	com.linkedin.android	social	1
+Discord	ديسكورد	com.discord	social	1
+Snapchat	سناب|سناب شات	com.snapchat.android	social	1
+Pinterest	بينترست	com.pinterest	social	1
+Reddit	ريديت	com.reddit.frontpage	social	1
+Tor Browser	تور	org.torproject.torbrowser	tools	1
+1.1.1.1	ون ون ون	com.cloudflare.onedotonedotonedotone	tools	1
+Pushover	بوش أوفر	net.superblock.pushover	tools	1
+Trendyol	ترينديول	com.trendyol	tools	1
+ColorNote	كولور نوت|نوت	com.socialnmobile.dictapps.notepad.color.note	tools	1
+Notion	نوشن	notion.id	tools	1
+Canva	كانفا	com.canva.editor	tools	1
+TickTick	تيك تيك	com.ticktick.task	tools	1
+1DM	ون دي إم	idm.internet.download.manager	tools	1
+ADM	ايه دي إم	com.dv.adm	tools	1
+Spck Editor	اس بي سي كي	io.spck	tools	1
+ZArchiver	زاركيفر	ru.zdevs.zarchiver	tools	1
+RAR	رار	com.rarlab.rar	tools	1
+ChatGPT	شات جي بي تي	com.openai.chatgpt	tools	0
+Gemini	جيميني	com.google.android.apps.bard	tools	0
+Claude	كلود	com.anthropic.claude	tools	0
+DeepSeek	ديب سيك	com.deepseek.chat	tools	0
+Grok	جروك	ai.x.grok	tools	0
+Muse	ميوز	?	tools	0
+FreeLLMAPI	فري إل إم	?	tools	0
+مدير الملفات +	مدير الملفات	?	tools	0
+Maxit	ماكسيت	?	tools	0
+أورنج	اورنج	?	system	0
+هواتفون أنا	هواتفون	?	system	0
+Secure VPN	سكيور في بي ان	?	tools	0
+VPN Super	في بي ان سوبر	?	tools	0
+Hamo Tunnel	هامو تونل	?	tools	0
+الماسح	الماسح	?	tools	0
+Codec	كوديك	?	tools	0
+anWriter	ان رايتر	?	tools	0
+resigning	ري سايننج	?	tools	0
+مدير المصاريف	مدير المصاريف	?	tools	0
+مركز المعذور	مركز المعذور	?	tools	0
+أنا مسلم	انا مسلم	?	tools	0
+MemeOS Editor	ميم	?	tools	0
+My NTRA	ماي ان تي ار ايه	?	tools	0
+GYM	جيم	?	tools	0
+بائع بأمازون	بائع امازون	?	tools	0
+Free Movie	فري موفي	?	media	0
+CS	سي اس	?	games	0
+Pure Sniper	بيور سنايبر	?	games	0
+AW Player	ايه دبليو بلاير	?	media	0
+ASD Player	ايه اس دي بلاير	?	media	0
+EZV Player	ايزي في بلاير	?	media	0
+ASD IPTV	ايه اس دي اي بي تي في	?	media	0
+5ivetv	فايف تي في	?	media	0
+Anime Slayer	انيمي سلاير	?	media	0
+SAnime	اس انيمي	?	media	0
+Anime Witch	انيمي ويتش	?	media	0
+اوربوت	اوربوت	?	tools	0

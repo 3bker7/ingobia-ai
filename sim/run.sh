@@ -87,11 +87,19 @@ if [ ! -f sim/out/apk/assets/apps.json ]; then
 fi
 
 # ---- ٣ البناء: كود البرنامج اللي بيشتغل من غير تليفون + المحاكاة + الأجزاء البديلة من أندرويد
+# the android classes the pure files still import (an AccessibilityNodeInfo parameter, a Context): the app builds
+# them against android.jar, so the simulation must too, or the build fails on files the app compiles fine
+SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
+AJAR="$(ls "$SDK"/platforms/android-*/android.jar 2>/dev/null | sort -V | tail -1)"
+if [ -z "$AJAR" ]; then
+  echo "FAIL: مفيش android.jar — المحاكاة بتبني بنفس الكلاسpath بتاع التطبيق"
+  exit 1
+fi
 PURE=$(grep -o 'src/ai/ingobia/voice/[A-Za-z0-9]*\.java' test/run.sh | sort -u)
 STUB=$(find sim/stub -name '*.java')
 rm -rf sim/out/classes
 mkdir -p sim/out/classes
-if ! $JAVAC -encoding UTF-8 -nowarn -d sim/out/classes $PURE $STUB sim/Sim.java src/ai/ingobia/voice/Contacts.java src/ai/ingobia/voice/Say.java 2> sim/out/javac.log; then
+if ! $JAVAC -encoding UTF-8 -nowarn -classpath "$AJAR" -d sim/out/classes $PURE $STUB sim/Sim.java src/ai/ingobia/voice/Contacts.java src/ai/ingobia/voice/Say.java 2> sim/out/javac.log; then
   echo "FAIL: الكود مابنيش. الأخطاء:"
   head -20 sim/out/javac.log
   exit 1
