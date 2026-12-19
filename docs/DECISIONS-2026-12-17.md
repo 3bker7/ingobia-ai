@@ -1724,9 +1724,10 @@ anything the mirror cannot represent honestly belongs to the phone.
 opens. **Lookalike** - a grammatical ending of a name it knows - is not an app. **Unknown** - the mirror has never heard of
 it - is handed to the phone, because only the phone can say what is installed.
 
-**What that does to the number, said plainly:** the full path is now **882 right / 131 asked / 0 wrong / 111 handed to the
-phone** on 1,124 held-out rows. The 111 are exactly the rows that used to be counted as right on the assumption that any
-name is an app. The number is smaller and it is true; the old one was bigger and partly an assumption.
+**What that does to the number, said plainly:** the full path is now **979 right / 131 asked / 0 wrong / 14 handed to the
+phone** on 1,124 held-out rows. The 14 are the rows whose app name the mirror cannot check at all. The first run of the
+rule handed over 111 - because «افتح البحث في التليجرام» was read as one unknown app name; a place inside a known app is
+an open, and the app after «في» is the one the table checks, so 97 of them came back. The number is smaller and it is true; the old one was bigger and partly an assumption.
 
 **Next:** the same audit for every action that touches the phone - a call, a message, a screenshot, the lock, the undo, a
 reminder - so each one is either represented honestly by the mirror or moved to `DEVICE_TESTS`.
