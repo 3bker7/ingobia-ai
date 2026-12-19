@@ -31,6 +31,11 @@ public class ConfirmCall extends Activity {
     /** True while the dial permission dialog is up: the screen must not close itself under the dialog. */
     private boolean asking;
 
+    /** His font size, wrapped around this screen's context (item 12, 19 December). */
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(FontScale.wrap(base));
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         // one press, one dial: the name and the number come out of a token that can be taken exactly once

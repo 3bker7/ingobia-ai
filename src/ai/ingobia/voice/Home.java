@@ -148,6 +148,11 @@ public class Home extends Activity implements VoiceEngine.Listener {
         try { measureIfAsked(); } catch (Throwable ignored) { }
     }
 
+    /** His font size, wrapped around this screen's context (item 12, 19 December). */
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(FontScale.wrap(base));
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         live = this;

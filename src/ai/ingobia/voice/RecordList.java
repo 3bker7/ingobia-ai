@@ -100,6 +100,11 @@ public class RecordList extends Activity {
         return d;
     }
 
+    /** His font size, wrapped around this screen's context (item 12, 19 December). */
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(FontScale.wrap(base));
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Records.Ledger ledger = Records.Ledger.of(RecordStore.read(this));

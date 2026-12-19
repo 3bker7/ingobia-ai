@@ -19,6 +19,11 @@ import android.widget.TextView;
  */
 public class LastScreen extends Activity {
 
+    /** His font size, wrapped around this screen's context (item 12, 19 December). */
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(FontScale.wrap(base));
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         String said = "";

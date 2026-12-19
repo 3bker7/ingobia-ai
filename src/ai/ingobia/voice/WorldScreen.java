@@ -31,6 +31,11 @@ public class WorldScreen extends Activity {
 
     private static final int CREAM = 0xFFF6F2EA, INK = 0xFF17130F, CARD = 0xFFFFFDF8, LINE = 0xFFE4DCCB;
 
+    /** His font size, wrapped around this screen's context (item 12, 19 December). */
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(FontScale.wrap(base));
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(build());

@@ -27,6 +27,11 @@ public final class EnterScreen extends Activity {
 
     private LinearLayout col;
 
+    /** His font size, wrapped around this screen's context (item 12, 19 December). */
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(FontScale.wrap(base));
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(build());
@@ -85,6 +90,7 @@ public final class EnterScreen extends Activity {
         col.addView(head, hlp);
 
         cards();
+        col.addView(fontRow());
         col.addView(elderRow());
         Home.face(sc, false);
         return sc;
@@ -108,6 +114,39 @@ public final class EnterScreen extends Activity {
             public void onClick(View v) {
                 try { startActivity(ElderActivity.intent(EnterScreen.this)); }
                 catch (Throwable t) { Speak.say(EnterScreen.this, "مش قادر أفتح الشاشة البسيطة"); }
+            }
+        });
+        return row;
+    }
+
+    /**
+     * The font size control (Ahmed's screen review, 19 December, item 12): one press, three sizes, and the screen
+     * redraws at the size he chose. It says what it is now and what the press will do, because a control that only
+     * says «حجم الخط» makes him press it to find out.
+     */
+    private View fontRow() {
+        TextView row = new TextView(this);
+        row.setText(FontPlan.HEAD + ": " + FontPlan.pressLine(FontScale.saved(this)));
+        row.setTextSize(EnterPlan.MIN_WORDS_SP);
+        row.setTextColor(INK);
+        row.setGravity(Gravity.CENTER);
+        row.setMinHeight(dp(EnterPlan.MIN_TOUCH_DP));
+        row.setPadding(dp(10), dp(12), dp(10), dp(12));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.RECTANGLE);
+        bg.setCornerRadius(dp(18));
+        bg.setColor(CARD);
+        bg.setStroke(dp(2), INK);
+        row.setBackground(bg);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(12);
+        row.setLayoutParams(lp);
+        row.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                int next = FontPlan.next(FontScale.saved(EnterScreen.this));
+                FontScale.save(EnterScreen.this, next);
+                Speak.say(EnterScreen.this, "الخط بقى " + FontPlan.label(next));
+                recreate();
             }
         });
         return row;

@@ -31,6 +31,11 @@ public class ChooseContact extends Activity {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
 
+    /** His font size, wrapped around this screen's context (item 12, 19 December). */
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(FontScale.wrap(base));
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         String[] names = getIntent().getStringArrayExtra(EXTRA_NAMES);

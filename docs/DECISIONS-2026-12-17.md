@@ -2417,3 +2417,24 @@ fails on any size argument that is not wrapped in `dp(...)` (0 and MATCH_PARENT/
 
 **What it cost:** nothing: `HomePlanTest` 35 checks and `TouchTest` 18, suite PASS in both halves. Published as 7.53
 (285).
+
+## Decision 147 (19 December): the size of the words is his to choose, inside the app
+
+**Item 12:** there was no way to change the size of the words inside the app. The phone's own setting changes every
+app on it, and a man who needs bigger words should not have to make the rest of his phone bigger to get them.
+
+**What ships:** a row on «ادخل» that says what the size is now and what a press will do («حجم الخط: دوس تكبّر — دلوقتي
+عادي»), three sizes (1.0, 1.15, 1.3 of the design), and one press moves to the next and wraps. `FontPlan` holds the
+sizes, the names and the cycling, so a test reads them; `FontScale` keeps the choice under one word and wraps each
+Activity's context in it, so the screens he reads are drawn at his size and the rest of his phone is untouched.
+
+**Where it reaches:** fourteen screens override `attachBaseContext` with `FontScale.wrap` - Home, «ادخل», the simple
+screen, the shape question, the last-sentence page, the five confirm/choice screens, the settings screen, «عالم
+إنجوبيا» and the records list. A new screen that does not do this is a screen that ignores his size, and `FontPlanTest`
+holds the five that matter most.
+
+**What is not measured:** how it looks at 1.3 on a real phone with the phone's own font size already large. The scale
+multiplies with the system's, so 1.3 on top of a large system font may overflow a line; the layout wraps rather than
+clips, but nobody has photographed it yet.
+
+**What it cost:** nothing: `FontPlanTest` 24 checks, suite PASS in both halves. Published as 7.54 (286).

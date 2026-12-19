@@ -41,6 +41,11 @@ public class ConfirmStatus extends Activity {
         } catch (Throwable ignored) { }
     }
 
+    /** His font size, wrapped around this screen's context (item 12, 19 December). */
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(FontScale.wrap(base));
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         // one press, one post: the payload comes out of a token that can be taken exactly once, so a rotation
