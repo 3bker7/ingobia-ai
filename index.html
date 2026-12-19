@@ -5,61 +5,29 @@
 <style>
   body{margin:0;background:#F6F0E4;color:#141414;font-family:"Noto Sans Arabic",system-ui,sans-serif;
        display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px}
-  .card{max-width:440px;width:100%;text-align:center}
-  h1{font-size:34px;margin:0 0 6px}
-  p{color:#6B6455;font-size:15px;line-height:1.7;margin:0 0 18px}
-  a.btn{display:block;background:#141414;color:#fff;text-decoration:none;border-radius:18px;
+  .card{max-width:420px;width:100%;text-align:center}
+  h1{font-size:32px;margin:0 0 10px;letter-spacing:-.5px}
+  .lead{color:#4A463C;font-size:16px;line-height:1.8;margin:0 0 22px}
+  a.btn{display:block;background:#141414;color:#fff;text-decoration:none;border-radius:16px;
         padding:18px;font-size:17px;font-weight:700}
-  .box{background:#fff;border-radius:16px;padding:14px 16px;margin:0 0 16px;text-align:right}
-  .box h2{font-size:14px;margin:0 0 8px}
-  .box ul{margin:0;padding-inline-start:18px;color:#4A463C;font-size:14px;line-height:1.9}
-  .soon{background:#EDE7D9}
-  .small{font-size:13px;color:#8A8271;margin-top:16px;line-height:1.8}
+  .new{color:#4A463C;font-size:14px;line-height:1.8;margin:16px 0 0}
+  .new b{color:#141414}
+  .small{font-size:12.5px;color:#8A8271;margin-top:14px;line-height:1.9}
+  .small a{color:#8A8271}
 </style></head><body><div class="card">
   <h1>إنجوبيا AI</h1>
-  <p>تحكم في تليفونك بصوتك: اتصال باسم، فتح تطبيق، حالة واتساب، ورسالة واتساب — عربي وإنجليزي.</p>
-
-  <div class="box">
-    <h2>اللي بيشتغل في النسخة الحالية</h2>
-    <ul>
-      <li>الأوامر نفسها بتتنفذ على التليفون من غير سيرفر.</li>
-      <li>السماع بمحرك التليفون. لو حزمة العربي أوفلاين متسطبة على جهازك، بيسمعك من غير نت.</li>
-      <li>ولو الحزمة مش موجودة، زي حالات كتير، بيسأل جوجل بالنت ويقولك إنه بقى أونلاين بدل ما يقف.</li>
-      <li>زرار تحديث جوه البرنامج بينزّل النسخة الجديدة من غير ما تروح للصفحة.</li>
-      <li>«مين آخر حد كلمني» و«المكالمات اللي مردتش عليها» من سجل المكالمات، ويقولهم بصوت عربي.</li>
-      <li>لما يرن التليفون يقول مين بيتصل، ولو الرقم مش متسجل يقول «رقم مجهول».</li>
-      <li>الأسماء بالإنجليزي بتوصل لجهات الاتصال المكتوبة بالعربي (Mahmoud = محمود).</li>
-      <li>السماع الدائم بيرجع لوحده بعد ما التليفون يرستَر، وبعد ما تسحب البرنامج من شاشة التطبيقات الأخيرة.</li>
-      <li>أول مرة تقول «شغل …» بيسألك تختار برنامج الأغاني والقرآن من اللي على تليفونك، وبيفضل محفوظ بعد كده.</li>
-      <li>«شغل قرآن» أو «شغل سورة البقرة»: بيدوّر على حاجة تتشغل في برامج الصوت، ولو مفيش، بيفتح بحث يوتيوب.</li>
-      <li>كارت «الصلاحيات والإعدادات» فيه زرار لكل شاشة: الإذن، إعفاء البطارية، الإشعارات، إمكانية الوصول، شاشة البرنامج، والتشغيل التلقائي حسب نوع التليفون — ولو شاشة مش بتفتح من برّه بيكتبلك الطريق بالكلام.</li>
-      <li>«دور في يوتيوب على …»: بيفتح البحث جوّه البرنامج في البرامج اللي بتسمح (يوتيوب، سبوتيفاي، فيسبوك، انستجرام)، واللي مش بيسمح بيقولك كده صريح.</li>
-      <li>زرار «نزّل حزمة العربي» جوه البرنامج بينزّل 30.7 ميجا ويكمّل لو النت قطع، وبعدها السماع بيبقى من غير نت خالص (لسه متجربش على تليفون).</li>
-    </ul>
-  </div>
-
-  <div class="box soon">
-    <h2>لسه مش شغال — قادم</h2>
-    <ul>
-      <li>المحرك اللي جوه البرنامج اتحط في النسخة دي (المكتبات جوه الـAPK)، والتنزيل شغال من جوه البرنامج — اللي ناقص هو التأكيد على تليفون حقيقي.</li>
-      <li>البقاء في الخلفية بعد إغلاق البرنامج من قائمة التطبيقات، والترجمة بين الإنجليزي والعربي في أسماء جهات الاتصال.</li>
-    </ul>
-  </div>
-
-  <div class="box">
-    <h2>الجديد في <span id="v-name">…</span></h2>
-    <p id="v-notes" style="color:#4A463C;font-size:14px;line-height:1.9;margin:0">…</p>
-    <p class="small" id="v-meta" style="margin-top:10px">…</p>
-  </div>
-
-  <div class="box soon">
-    <h2>نسخة تانية: من غير المحرك الأوفلاين</h2>
-    <p style="color:#4A463C;font-size:14px;line-height:1.9;margin:0">دي مش النسخة الأساسية. نفس البرنامج بالظبط، بس من غير مكتبات السماع الأوفلاين، فبتسمع بمحرك التليفون نفسه. بتنفع على أي معمارية تليفون. لو النسخة الأساسية رفضت تتسطّب على تليفونك، جرّب دي.</p>
-  </div>
+  <p class="lead">تحكم في تليفونك بصوتك: كلم، ابعت رسالة، افتح برنامج، واسأل عن حاجة.<br>عربي وإنجليزي، والشغل كله على التليفون.</p>
 
   <a class="btn" href="ingobia-ai.apk" download>نزّل البرنامج</a>
-  <a class="btn" style="margin-top:10px;background:#6B6455" href="ingobia-ai-nonative.apk" download>نزّل النسخة اللي من غير المحرك الأوفلاين</a>
-  <div class="small">أندرويد 7 وأحدث · <span id="v-size">…</span> · الإصدار <span id="v-name-2">…</span><br>بعد التنزيل: افتح الملف واسمح بالتثبيت من المصدر ده مرة واحدة.</div>
+
+  <p class="new"><b>الجديد في <span id="v-name">…</span>:</b> <span id="v-notes">…</span></p>
+
+  <div class="small">
+    أندرويد 7 وأحدث · <span id="v-size">…</span> · الإصدار <span id="v-name-2">…</span><br>
+    بعد التنزيل: افتح الملف واسمح بالتثبيت من المصدر ده مرة واحدة.<br>
+    لسه مش شغال: التأكيد على تليفون حقيقي، والبقاء في الخلفية بعد الإغلاق.<br>
+    لو النسخة الكبيرة ما اشتغلتش على تليفونك، فيه <a href="ingobia-ai-nonative.apk" download>نسخة أصغر من غير السماع الأوفلاين</a>.
+  </div>
 </div><script>
 // كل رقم على الصفحة بيتقري من version.json وقت الفتح: مفيش نسختين من الحقيقة (owner order, 17 December)
 (function () {
@@ -79,12 +47,11 @@
       setText('v-name-2', name);
       setText('v-notes', v.notes || '');
       setText('v-size', mb(v.apkSize));
-      setText('v-meta', v.apkSize ? ('الحجم ' + mb(v.apkSize) + ' · الإصدار ' + name) : ('الإصدار ' + name));
       document.title = 'إنجوبيا AI — الإصدار ' + name;
     })
     .catch(function () {
       setText('v-name', 'النسخة الحالية');
-      setText('v-notes', 'مش قادر أقرا رقم الإصدار دلوقتي — نزّل من الزرار اللي تحت، والرقم جواه.');
+      setText('v-notes', 'مش قادر أقرا رقم الإصدار دلوقتي — نزّل من الزرار اللي فوق، والرقم جواه.');
     });
 })();
 </script>
