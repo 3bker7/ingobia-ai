@@ -1,9 +1,10 @@
 {
- "versionCode": 224,
- "versionName": "6.92",
+ "versionCode": 225,
+ "versionName": "6.93",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "a1f46b9b3245b253529af74ede45afab1048b1022c74dd62185e28c9da46f075",
+ "sha256": "c701f381ab549700106f7c16bf432742267954efd9318f276ecec9cc24057641",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.92.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.91.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.90.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-6.89.apk",
@@ -171,13 +172,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«يوم الحد» بقى يوم الأحد فعلاً — الأيام بأسمائها القصيرة اللي بتقولها اتبقت تتقرا.",
+ "notes": "«كلم ماما ومحمود» بقى يسأل واحدة واحدة بدل ما يدخل مكالمة باسم مركّب.",
  "patch": {
-  "fromCode": 223,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/223-224.bin",
-  "sha256": "1eaa3e2c07eeaba2c1a469477af6c1f060940f0d78eb633325c3159b857b0a86",
-  "size": 666621,
-  "resultSha256": "a1f46b9b3245b253529af74ede45afab1048b1022c74dd62185e28c9da46f075"
+  "fromCode": 224,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/224-225.bin",
+  "sha256": "a9c7e21a06822847717079efebb261fd0d7389e988396a3135765faa564fc39a",
+  "size": 665933,
+  "resultSha256": "c701f381ab549700106f7c16bf432742267954efd9318f276ecec9cc24057641"
  },
  "apkSize": 15083012
 }
