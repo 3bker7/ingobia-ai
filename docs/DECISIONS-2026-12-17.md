@@ -1558,3 +1558,19 @@ four, full path 997 right / 127 asked / 0 wrong on 1,124 held-out rows - unchang
 
 **Owner's words:** «S22: الرجوع مابيقراش «امبارح». بيسأل بس «فيه حاجة في آخر ٥ دقايق؟» — فلو فيه حاجة حديثة هيرجّعها وهي مش
 المقصودة».
+
+## 91. The month, and how much is left until tomorrow (19 December)
+
+**The lines:** Muse's fifth set, S04 «إحنا في شهر إيه» and S05 «فاضل كام على بكرة». Both came back as «مش فاهم» - the app
+could already say the time, the date and the day (decision 80) and had nothing for the month or for a countdown.
+
+**The decision:** two more questions on the same clock. `MONTH` answers «إحنا في ديسمبر»; `LEFT` counts from now to
+midnight in his words - «فاضل ٧ دقيقة على بكرة»، «فاضل ٣ ساعات و٢٠ دقيقة على بكرة». Both are read from the phone's clock,
+neither acts on anything.
+
+**The narrow edge:** «فاضل» needs «بكرة» and a question word. «فاضل كام على الفطار» is not this question and still asks.
+
+**Measured:** six phrasings on a fixed instant (19 December 2026, 23:53 Cairo) - month, month, countdown, countdown, the
+non-question, and the three older ones unchanged. `ClockQTest` grew to 21, full path 997 right / 127 asked / 0 wrong.
+
+**Owner's words:** «الباقي «مش فاهم» ودي نقص تغطية: S04 الشهر، S05 «فاضل كام على بكرة»…».

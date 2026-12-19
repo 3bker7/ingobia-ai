@@ -17,6 +17,8 @@ public final class ClockQ {
     public static final String TIME = "TIME";
     public static final String DATE = "DATE";
     public static final String DAY = "DAY";
+    public static final String MONTH = "MONTH";
+    public static final String LEFT = "LEFT";
 
     static final String[] MONTHS = {
         "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
@@ -38,6 +40,11 @@ public final class ClockQ {
         boolean day = has(t, "يوم");
         boolean date = has(t, "تاريخ") || has(t, "التاريخ");
         boolean today = has(t, "النهارده") || has(t, "النهاردة") || has(t, "اليوم") || has(t, "دلوقتي");
+        // how much is left until tomorrow: «فاضل كام على بكرة» (Muse's fifth set, S05, 19 December)
+        boolean left = has(t, "فاضل") || has(t, "باقي") || has(t, "باقى") || has(t, "فاضل");
+        if (left && (has(t, "بكره") || has(t, "بكرة")) && asks) return LEFT;
+        // the month is its own question: «إحنا في شهر إيه» (Muse's fifth set, S04, 19 December)
+        if ((has(t, "شهر") || has(t, "الشهر")) && asks && !day) return MONTH;
         // the day of a date is the day question, and it comes first: «بكرة يوم إيه» has no clock in it
         if (day && (today || has(t, "بكره") || has(t, "بكرة") || has(t, "امبارح"))) return DAY;
         // «تاريخ النهاردة» carries no question word and is still the question: the word «تاريخ» with today asks it.
@@ -55,6 +62,25 @@ public final class ClockQ {
         if (TIME.equals(kind)) return time(c);
         if (DATE.equals(kind)) return "النهاردة " + Calc.toArabicDigits("" + c.get(Calendar.DAY_OF_MONTH))
                 + " " + MONTHS[c.get(Calendar.MONTH)] + " " + Calc.toArabicDigits("" + c.get(Calendar.YEAR));
+        if (MONTH.equals(kind)) return "إحنا في " + MONTHS[c.get(Calendar.MONTH)];
+        if (LEFT.equals(kind)) {
+            // from now to midnight, the way he would say it out loud
+            Calendar midnight = Calendar.getInstance();
+            midnight.setTimeInMillis(now);
+            midnight.set(Calendar.HOUR_OF_DAY, 24);
+            midnight.set(Calendar.MINUTE, 0);
+            midnight.set(Calendar.SECOND, 0);
+            midnight.set(Calendar.MILLISECOND, 0);
+            long ms = midnight.getTimeInMillis() - now;
+            if (ms < 0) ms = 0;
+            int hours = (int) (ms / 3600000L);
+            int mins = (int) ((ms % 3600000L) / 60000L);
+            String h = hours == 0 ? "" : Calc.toArabicDigits("" + hours) + (hours == 1 ? " ساعة" : " ساعات");
+            String m = mins == 0 ? "" : Calc.toArabicDigits("" + mins) + " دقيقة";
+            if (h.length() == 0) return "فاضل " + m + " على بكرة";
+            if (m.length() == 0) return "فاضل " + h + " على بكرة";
+            return "فاضل " + h + " و" + m + " على بكرة";
+        }
         if (DAY.equals(kind)) {
             // the calendar's Sunday is 1; the table starts at Saturday
             int idx = c.get(Calendar.DAY_OF_WEEK) % 7;

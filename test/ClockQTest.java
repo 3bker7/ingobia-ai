@@ -28,6 +28,13 @@ public final class ClockQTest {
         ok("«تاريخ النهاردة» too", ClockQ.DATE.equals(ClockQ.which("تاريخ النهاردة")));
         ok("«بكرة يوم إيه» is the day", ClockQ.DAY.equals(ClockQ.which("بكرة يوم إيه")));
         ok("«يوم إيه بكرة» too", ClockQ.DAY.equals(ClockQ.which("يوم إيه بكرة")));
+        // Muse's fifth set, S04 and S05 (19 December): the month, and how much is left until tomorrow
+        ok("«إحنا في شهر إيه» is the month", ClockQ.MONTH.equals(ClockQ.which("إحنا في شهر إيه")));
+        ok("«الشهر كام» too", ClockQ.MONTH.equals(ClockQ.which("الشهر كام")));
+        ok("and the answer names it: " + ClockQ.answer(ClockQ.MONTH, LATE), ClockQ.answer(ClockQ.MONTH, LATE).contains("ديسمبر"));
+        ok("«فاضل كام على بكرة» is how much is left", ClockQ.LEFT.equals(ClockQ.which("فاضل كام على بكرة")));
+        ok("and it counts the minutes: " + ClockQ.answer(ClockQ.LEFT, LATE), ClockQ.answer(ClockQ.LEFT, LATE).contains("٧ دقيقة"));
+        ok("«فاضل كام على الفطار» is not this question", ClockQ.which("فاضل كام على الفطار").length() == 0);
         // and what is not a question about now
         ok("«نبهني الساعة ٧» is not a question", ClockQ.which("نبهني الساعة ٧").length() == 0);
         ok("«فكرني بكرة الصبح» is not a question", ClockQ.which("فكرني بكرة الصبح").length() == 0);
