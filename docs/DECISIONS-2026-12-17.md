@@ -2753,3 +2753,22 @@ sets is 11:00 in the morning on the 20th, which is what «١١ العظهر» me
 
 **The guard:** the repair is one letter, not a nearest guess. «عايز أصحى ١١ الكمبيوتر» still asks which half of the day,
 and the test holds both directions.
+
+## Decision 166 (19 December): the detail takes a leading softener off, the same way the app does
+
+**The row:** «معلش طفي الفلاش» is counted right (the torch goes off) and carried no detail at all, so the report could
+not say whether the app switched the torch off or on. The measure's torch block tried the sentence as heard and then
+the trailing softener (`Lead.tail`); the app strips a softener at the **front** (`Lead.once`), and the measure never
+did.
+
+**What changed:** the torch block tries `Lead.once` as well, in the app's own order. The row now reads `torch=off`.
+
+**Measured:** the four numbers of the path do not move - **938 right / 146 asked / 0 wrong / 47 the phone decides** -
+and the detail goes from **1119 to 1120 of 1131**. This is a measure change only: no APK, because the app already did
+the right thing here and only the report was silent about it.
+
+**What is still without a detail, and why it was not forced:** eleven rows. «وريني» alone (the app shows the last
+sentence heard, and what that counts as is a decision, not a line of code), two CALL rows with no recipient
+(«اتصصل بيه» - the app asks «تكلم مين؟» while the label says CALL, so the label and the phone disagree and the row
+needs a decision, not a detail), three STATUS rows with a mangled verb, and the three off-domain rows that are by
+design. Writing a detail for a row whose reading is not settled would make the number look better and mean less.

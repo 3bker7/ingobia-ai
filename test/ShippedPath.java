@@ -487,6 +487,13 @@ public final class ShippedPath {
             String bare = Lead.tail(s);
             if (bare.length() > 0 && !bare.equals(s)) torch = Utilities.capability(bare);
         }
+        // and a softener at the front comes off the same way the app takes it off: «معلش طفي الفلاش» was counted right
+        // with no detail at all, because this line only tried the trailing softener (found 19 December reading the rows
+        // without a detail; Lead.once is the app's own strip)
+        if (torch.length() == 0) {
+            String bare = Lead.once(s);
+            if (bare.length() > 0 && !bare.equals(s)) torch = Utilities.capability(bare);
+        }
         if (Utilities.TORCH_ON.equals(torch)) return "torch=on";
         if (Utilities.TORCH_OFF.equals(torch)) return "torch=off";
         if (Utilities.TORCH_STATE.equals(torch)) return "torch=state";
