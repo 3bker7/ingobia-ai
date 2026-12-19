@@ -63,6 +63,11 @@ public class GatesTest {
         t(StateAsk.torch("الكشاف شغال؟"), "and so is «الكشاف شغال؟»");
         t(!StateAsk.torch("شغل الكشاف"), "and «شغل الكشاف» is not a question");
         t(!StateAsk.torch("اطفي الفلاش"), "and «اطفي الفلاش» is not a question");
+        // «النور» is his word for the torch: the question list named «الفلاش» and «الكشاف» only, so «النور شغال؟»
+        // asked nothing while «الفلاش شغال؟» was answered (measured on the held-out slice, 19 December)
+        t("TORCH_STATE".equals(ai.ingobia.voice.Utilities.capability("النور شغال؟")), "«النور شغال؟» is the torch's state question");
+        t("TORCH_STATE".equals(ai.ingobia.voice.Utilities.capability("النور مقفول")), "«النور مقفول» too");
+        t("TORCH_ON".equals(ai.ingobia.voice.Utilities.capability("شغل النور")), "and «شغل النور» is still the switch");
 
         // ---- 3. a request to change the volume is not a question about it
         // THIS EXPECTATION CHANGED, with its reason written down: the line used to assert that «الصوت واطي» is a

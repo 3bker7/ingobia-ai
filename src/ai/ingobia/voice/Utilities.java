@@ -44,7 +44,10 @@ public final class Utilities {
             // the question forms are named here by the whole phrase - «الفلاش مفتوح» is not «شغل الفلاش»
             {TORCH_STATE, "الكشاف شغال ولا مقفول|حالة الكشاف|torch state|الفلاش مفتوح|الفلاشة مفتوحة|الكشاف مفتوح"
                     + "|الفلاش مقفول|الفلاشة مقفولة|الكشاف مقفول|الكشاف شغال|الفلاش شغال|الفلاشة شغالة"
-                    + "|الفلاش شغال ولا لأ|الكشاف شغال ولا لأ|الفلاش طافي|الكشاف طافي"},
+                    + "|الفلاش شغال ولا لأ|الكشاف شغال ولا لأ|الفلاش طافي|الكشاف طافي"
+                    // «النور» is his word for the torch, and it was in the switch list but not in the question
+                    // list: «النور شغال؟» asked nothing while «الفلاش شغال؟» answered (measured 19 December)
+                    + "|النور شغال|النور مقفول|النور مفتوح|النور طافي|النور منور|النور شغال ولا لأ|حالة النور"},
             {CAMERA, "الكاميرا|افتح الكاميرا|صور|camera"},
             {WIFI_ON, "شغل الواي فاي|شغل الوايفاي|الواي فاي|wifi on|wi-fi"},
             {WIFI_OFF, "اقفل الواي فاي|اقفل الوايفاي|wifi off"},
