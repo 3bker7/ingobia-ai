@@ -2427,6 +2427,25 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             busy = false;
             return;
         }
+        // «وريني» on its own: he wants to see what the app heard, and the screen for it already exists
+        // (Ahmed, 19 December: a bare «وريني» opens the last sentence heard - one vague word is not worth a second
+        // question, and saying nothing at all is the worst answer). It is the same screen the button opens.
+        String saidShow = c == null || c.raw == null ? "" : c.raw;
+        if (AskWhen.onlyShow(saidShow)) {
+            String line = "دي آخر حاجة سمعتها";
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            Trail.add(this, "وريني لوحدها: الشاشة اللي بتعرض آخر حاجة سمعها");
+            SafeLog.add("LAST", "SCREEN");
+            try {
+                Intent last = new Intent(this, LastScreen.class);
+                last.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(last);
+            } catch (Throwable t) { }
+            busy = false;
+            return;
+        }
         // the short things he says that are not orders and not questions: an answer, not «مش فاهم»
         String saidSmall = c == null || c.raw == null ? "" : c.raw;
         String smallReply = Reply.to(saidSmall);

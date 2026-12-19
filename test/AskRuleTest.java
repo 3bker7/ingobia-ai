@@ -107,7 +107,10 @@ public final class AskRuleTest {
         // 21, not 20: the port now catches one more than the Python did - «فكرني في معاد» is a reminder with a time
         // that is not a time, and the vague-placeholder rule asks about it. Measured 17 December; the false asks on
         // clear sentences did not rise with it (13 at level 4, same as before).
-        if (caught[0] < 20 || caught[0] > 21) {
+        // 19 of 20, not 20 of 21: the held ASK family lost one row on 19 December when the owner decided a bare
+        // «وريني» opens the last sentence heard instead of asking (decision 169). The port did not get worse - the
+        // row it used to catch is no longer in this family.
+        if (caught[0] < 19 || caught[0] > 20) {
             System.out.println("FAIL: the port catches " + caught[0] + " of the held ASK rows, the Python caught 20");
             fails++;
         }

@@ -374,6 +374,8 @@ public final class ShippedPath {
             String said2 = Reply.to(s);
             return said2.length() > 0 ? "say=" + said2 : "";
         }
+        // «وريني» on its own: the app opens the screen with the last sentence heard, and the detail says which screen
+        if (AskWhen.onlyShow(s)) return "screen=last heard";
         // a refusal says what the app says it cannot do
         if (CloseApp.is(s)) return "say=" + CloseApp.LINE;
         if (Cannot.phoneThing(s)) return "say=" + Cannot.PHONE_LINE;
@@ -796,6 +798,9 @@ public final class ShippedPath {
         if (Target.playOnly(said)) { out[0] = said; return "ASK"; }
         if (Target.cancelOnly(said)) { out[0] = said; return "ASK"; }
         if (Target.mustAsk(said)) { out[0] = said; return "ASK"; }
+        // «وريني» on its own opens the screen that shows the last sentence heard (Ahmed, 19 December): the app acts,
+        // so the mirror says OPEN and not NOTHING - silence was the one answer he ruled out
+        if (AskWhen.onlyShow(said)) { out[0] = said; return "OPEN"; }
         // a state word on its own is a question (Entry, owner order 17 December)
         // a bare state word is a question, and the app asks it (ListeningService.java:994): counting it as
         // NOTHING made the mirror report silence where the phone speaks (17 December)

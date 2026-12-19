@@ -2809,3 +2809,23 @@ the second is a spoken line and can be checked in the suite. **The question for 
 
 **What the measure says meanwhile:** the row stays in the asked column as "said nothing", which is what the phone
 does. Nothing was changed to make it look better.
+
+## Decision 169 (19 December): «وريني» on its own opens the last sentence heard - his call, and it is in
+
+**His decision, in his words:** a bare «وريني» opens the screen that shows the last sentence he said, it does not ask
+«أوريك إيه؟». One vague word is not worth a second question, and saying nothing at all is the worst answer. He also
+said, for the future: design questions like this are mine to decide from what serves him, recorded here, and he
+corrects the reports if the call was wrong.
+
+**What changed in the app:** `ListeningService` now routes the spoken word - «وريني»، «وريهم»، «وريه» on their own - to
+`LastScreen`, the same screen the button on the main screen opens, and says «دي آخر حاجة سمعتها» so the app is not
+silent while the screen comes up. `AskWhen.onlyShow` is the one-word test, and the screen is opened with
+`FLAG_ACTIVITY_NEW_TASK` because the voice path is a service.
+
+**What changed in the measure:** the mirror returns OPEN with `screen=last heard` where it used to return NOTHING. The
+held-out row was `ask ASK` and is `ask OPEN` now, with a NOTE at the top of `heldout.tsv` saying it is a correction of
+an expectation, not an improvement in the app. The numbers do not move: **939 right / 145 asked / 0 wrong / 47 the
+phone decides**, and the detail goes from **1120 to 1121 of 1131**. The row was already counted right under the old
+label, because a row labelled ASK counts silence as an answer - which is exactly the hole he closed tonight.
+
+**On the phone:** opening a screen from the voice path cannot be checked here. It is DEVICE_TESTS item 15.

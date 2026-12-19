@@ -56,6 +56,13 @@ public final class AskWhen {
     /** «وريني» on its own: a verb that shows something, with nothing said to show. */
     static final String[] SHOW = {"وريني", "وريهم", "وريه"};
 
+    /** The sentence is the show verb and nothing else: «وريني»، «وريهم»، «وريه». */
+    public static boolean onlyShow(String said) {
+        if (said == null) return false;
+        String[] t = NameSlot.norm(Normalize.of(said)).trim().split("\\s+");
+        return t.length == 1 && contains(SHOW, t[0]);
+    }
+
     /**
      * True when the sentence names a placeholder instead of the thing, whoever scored it.
      *
