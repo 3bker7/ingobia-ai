@@ -242,6 +242,7 @@ run SettingTest 60
 run LockTest 60
 run ShotTest 60
 run UndoTest 60
+run DetailTest 60
 run StatusAskTest 60
 run VolumeStateTest 60
 run RecipientStateTest 60

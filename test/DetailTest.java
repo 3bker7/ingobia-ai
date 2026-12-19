@@ -1,0 +1,47 @@
+import ai.ingobia.voice.ShippedPath;
+
+/**
+ * The answer's detail, not only its kind.
+ *
+ * <p>Owner's rule through Muse, 19 December: a mirror that prints «ALARM» for both «نبهني ٧ الصبح» and «نبهني ٧ بالليل»
+ * cannot say whether the hour was read right, and 20 of his blind rows came back «unclear» for that reason alone. The
+ * detail names the moment, the repetition, the number and the app.
+ */
+public final class DetailTest {
+
+    static final long NOW = 1797685200000L;   // Saturday 19 December 2026, 15:00 Cairo
+    static int pass = 0, fail = 0;
+
+    static void has(String said, String want) {
+        String got = ShippedPath.detail(said);
+        if (got.indexOf(want) >= 0) { pass++; return; }
+        fail++;
+        System.out.println("FAIL «" + said + "» detail should hold " + want + ", was «" + got + "»");
+    }
+
+    static void differs(String a, String b) {
+        if (!ShippedPath.detail(a).equals(ShippedPath.detail(b))) { pass++; return; }
+        fail++;
+        System.out.println("FAIL «" + a + "» and «" + b + "» read the same: " + ShippedPath.detail(a));
+    }
+
+    public static void main(String[] x) throws Exception {
+        ShippedPath.load();
+        ShippedPath.fixNow(NOW);
+
+        has("نبهني ٧ الصبح", "07:00");
+        has("نبهني ٧ بالليل", "19:00");
+        differs("نبهني ٧ الصبح", "نبهني ٧ بالليل");
+        has("نبهني كل يوم ٧ الصبح", "every=daily");
+        has("نبهني ٧", "الصبح ولا بالليل");
+        has("فكرني بعد ساعتين أروح للدكتور", "17:00");
+        has("احسب ٤٥ في ٢", "٩٠");
+        has("افتح واتساب", "واتساب");
+        has("ابعت لماما إني جاي", "ماما");
+        has("وطي الصوت", "VOL_DOWN");
+        has("الصوت واطي", "level");
+
+        System.out.println(pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}

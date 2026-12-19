@@ -347,6 +347,73 @@ public final class ShippedPath {
      * One sentence through the shipped order. Returns what the app acts on ("NOTHING" when it acts on nothing),
      * and writes into out[0] the text the app ends up understanding.
      */
+    /**
+     * What the answer actually is, not only what kind it is: the hour an alarm is set for, the repetition, the number a sum
+     * comes to, the app an open names. The owner's rule (through Muse, 19 December): a number that says «ALARM» for both
+     * «نبهني ٧ الصبح» and «نبهني ٧ بالليل» cannot say whether the hour was read right, and 20 of his blind rows came back
+     * «unclear» for that reason alone.
+     */
+    public static String detail(String said) {
+        String s = WordFix.fix(VerbFix.fix(said == null ? "" : said));
+        Command c = CommandParser.parse(s);
+        if (c.type == Command.OPEN_APP) return "app=" + c.target;
+        if (c.type == Command.CALL || c.type == Command.WA_MESSAGE) return "to=" + c.target;
+        if (c.type == Command.WA_STATUS) return "post=" + (c.text == null || c.text.trim().length() == 0 ? "nothing" : c.text);
+        Clock.Alarm al = Clock.alarm(s, NOW);
+        if (al.at > 0) return "at=" + clock(al.at) + " every=" + every(s);
+        Clock.Timer t = Clock.reminder(s, NOW);
+        if (t.ms > 0) {
+            String d = "at=" + clock(t.firesAt) + " every=" + every(s);
+            if (t.what != null && t.what.length() > 0) d = d + " what=" + t.what;
+            return d;
+        }
+        Clock.Timer tm = Clock.timer(s, NOW);
+        if (tm.ms > 0) return "in=" + (tm.ms / 60000) + "min";
+        String calc = Calc.answer(s);
+        if (calc != null && calc.length() > 0 && !Calc.UNSURE.equals(calc)) return "=" + calc;
+        if (Volume.id(s).length() > 0) return "volume=" + Volume.id(s);
+        if (Volume.stateOnly(s)) return "level statement";
+        // the question the app asks when a reminder or an alarm sentence leaves something out
+        if (ClockQ.which(s).length() > 0) return "clock question";
+        if (namesTime(s)) {
+            if (al.say != null && al.say.indexOf('؟') >= 0) return "ask=" + al.say;
+            if (t.say != null && t.say.indexOf('؟') >= 0) return "ask=" + t.say;
+        }
+        return "";
+    }
+
+    /** The words that make a sentence an alarm or a reminder: only those carry the app's time question. */
+    static final String[] TIME_WORDS = {"نبهني", "نبهنى", "صحيني", "صحينى", "صحيلي", "فكرني", "فكرنى", "ذكرني",
+        "ذكرنى", "منبه", "المنبه", "مؤقت", "المؤقت", "تذكير", "التذكير"};
+
+    static boolean namesTime(String said) {
+        String n = IngobiaModel.norm(said);
+        for (int i = 0; i < TIME_WORDS.length; i++) {
+            if (n.contains(IngobiaModel.norm(TIME_WORDS[i]))) return true;
+        }
+        return false;
+    }
+
+    /** The repetition in words, not in the rule's own code. */
+    static String every(String said) {
+        String rule = Every.parse(said);
+        if (rule == null || rule.length() == 0) return "no";
+        if (rule.startsWith("D:")) return "daily";
+        if (rule.startsWith("W:")) return "weekly";
+        return rule;
+    }
+
+    /** The moment as a clock reading, in the phone's own words: «07:00» or «tomorrow 07:00». */
+    static String clock(long at) {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US);
+        f.setTimeZone(java.util.TimeZone.getTimeZone("Africa/Cairo"));
+        java.text.SimpleDateFormat d = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US);
+        d.setTimeZone(java.util.TimeZone.getTimeZone("Africa/Cairo"));
+        String day = d.format(new java.util.Date(at));
+        String nowDay = d.format(new java.util.Date(NOW));
+        return (day.equals(nowDay) ? "" : day + " ") + f.format(new java.util.Date(at));
+    }
+
     public static String act(String said, boolean correctorOn, boolean modelLive, String[] out) {
         String answer = actRaw(said, correctorOn, modelLive, out);
         // an empty answer is not an action. The app said nothing it could act on, and an empty string sitting in the

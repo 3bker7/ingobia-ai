@@ -49,7 +49,7 @@ public class PathHeld {
         // first set stays as the "before" number
         List<Row> held = load(a.length > 0 ? a[0] : "data/corpus/heldout.tsv");
         Map<String, int[]> byKind = new LinkedHashMap<String, int[]>();
-        int right = 0, asked = 0, wrong = 0, n = 0, phone = 0;
+        int right = 0, asked = 0, wrong = 0, n = 0, phone = 0, detailed = 0;
         // of the asked column: 0 = a question, 1 = nothing said, 2 = refused out loud, 3 = the phone answered
         final int[] quiet = new int[4];
         StringBuilder bad = new StringBuilder();
@@ -58,6 +58,7 @@ public class PathHeld {
             Row r = held.get(i);
             if ("COMPOUND".equals(r.intent)) continue;
             String got = ShippedPath.act(r.sentence, true, true, out);
+            if (ShippedPath.detail(r.sentence).length() > 0) detailed++;
             int[] t = byKind.get(r.kind);
             if (t == null) { t = new int[4]; byKind.put(r.kind, t); }
             n++;
@@ -102,6 +103,8 @@ public class PathHeld {
                 + " a permission - the reading is right and the phone is what knows)");
         System.out.println("  what this number measures: the reading, not the execution - an app opened, a message sent,"
                 + " a picture saved, the screen locked and a reminder ringing are DEVICE_TESTS, listed and not counted");
+        System.out.println("  detail: " + detailed + " of " + n + " rows carry one (the hour, the repetition, the number,"
+                + " the app, the recipient) - a label alone cannot say whether the hour was read right");
         System.out.println("  of the asked: " + quiet[0] + " questions, " + quiet[1] + " said nothing, "
                 + quiet[2] + " refused out loud, " + quiet[3] + " answered by the phone");
         if (bad.length() > 0) System.out.println("first wrong ones:\n" + bad);

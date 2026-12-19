@@ -1867,3 +1867,19 @@ patched.
 
 **What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides, and «انشر حالة اني تعبان» still
 posts. `StatusAskTest` holds the four shapes. Suite passes (`/tmp/s450.log`).
+
+## Decision 110 (19 December): the mirror prints the answer, not only its kind
+
+**Why:** the owner's report on the sixth set through Muse: 23 agreed, 7 different, and **20 unclear**. The mirror printed
+`ASK`, `ALARM`, `REMIND`, `STATE` and nothing else, so «نبهني ٧ الصبح» and «نبهني ٧ بالليل» were the same line, and «الساعة كام»
+never showed the time it answered. A number with 20 unclear rows is not a number you can decide with.
+
+**What changed:** `ShippedPath.detail` returns what the answer actually is - the moment (`at=07:00`), the repetition
+(`every=daily`), the reminder's words, the number a sum comes to (`=٩٠`), the app an open names, the recipient of a message,
+the direction of a volume change, and the question the app asks when something is missing (`ask=الساعة ٧ الصبح ولا بالليل؟`).
+`PathHeld` counts the rows that carry one: **614 of 1124**.
+
+**What it cost:** nothing: 933 read right / 122 asked / 0 wrong / 69 the phone decides, unchanged. `DetailTest` holds the
+eleven shapes, including that the two alarm sentences no longer read the same.
+
+**What is still open:** the detail does not yet judge the blind sets on its own; that table is the next step.
