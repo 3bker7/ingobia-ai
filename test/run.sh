@@ -527,3 +527,4 @@ run NameBoundaryTest 60
 run AlarmPartTest 60
 run CloseAppTest 60
 run UpdateAskTest 60
+run DurationTest 60

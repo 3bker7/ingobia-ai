@@ -1,9 +1,10 @@
 {
- "versionCode": 329,
- "versionName": "7.97",
+ "versionCode": 330,
+ "versionName": "7.98",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "88b4df90f64699e8d0f562865e9beb88f2c375b82375c479ac772f76cf757574",
+ "sha256": "fdf95dae1f19d26615c985ba2c88f9a0cba9e930088b36790ade7128056d541b",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.97.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.96.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.95.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.94.apk",
@@ -276,13 +277,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "لو سألت عن التحديث («امتى التحديث الجديد»)، التطبيق بقى يرد ويقولك تشوف الكارت — بدل ما يسكت.",
+ "notes": "«فكرني بعد دقيقة» بقى يظبط تذكير بعد دقيقة — كان بيسأل «أفكرك إمتى؟».",
  "patch": {
-  "fromCode": 328,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/328-329.bin",
-  "sha256": "172e1aa6659e60ba1a601dde3f9b748d3cd5b33373ddc5230a62db03332c648b",
-  "size": 690122,
-  "resultSha256": "88b4df90f64699e8d0f562865e9beb88f2c375b82375c479ac772f76cf757574"
+  "fromCode": 329,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/329-330.bin",
+  "sha256": "2fc0f1d6d4a1924d0a35325acafe16fa1457fd35894577a923e99b06e19f3e3c",
+  "size": 689280,
+  "resultSha256": "fdf95dae1f19d26615c985ba2c88f9a0cba9e930088b36790ade7128056d541b"
  },
  "apkSize": 15107588
 }

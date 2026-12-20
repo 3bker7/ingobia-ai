@@ -237,6 +237,10 @@ public final class Clock {
         }
         // the pairs he says without a number: «بعد دقيقتين», «بعد يومين», «بعد أسبوعين»
         if (s.contains(" دقيقتين ") || s.contains(" دقيقتين")) return 2L * 60 * 1000;
+        // one of a thing, said with no number: «بعد دقيقة» asked «أفكرك إمتى؟» and «بعد ثانية» the same
+        // (measured 20 December, sweeping every length he says in a reminder and an alarm)
+        if (s.contains(" بعد دقيقه") || s.contains(" بعد دقيقة")) return 60L * 1000;
+        if (s.contains(" بعد ثانيه") || s.contains(" بعد ثانية")) return 1000L;
         if (s.contains(" ثانيتين ")) return 2L * 1000;
         if (s.contains(" يومين ")) return 2 * 24L * 60 * 60 * 1000;
         if (s.contains(" بعد يوم ") || s.endsWith(" بعد يوم")) return 24L * 60 * 60 * 1000;
