@@ -108,7 +108,21 @@ public final class When {
         // the table for reading a date but not for asking about the hour, so «عايز أصحى الحد الجاي» asked
         // «المنبه الساعة كام؟» with the day sitting in the sentence (measured 19 December)
         for (int i = 0; i < DAYS_SHORT.length; i++) if (s.contains(" " + DAYS_SHORT[i] + " ")) return true;
-        return false;
+        // and a day misspelt by one letter is still the day he named: «السسبت» is «السبت». Without this the alarm asked
+        // «الصبح يعني الساعة كام؟» for a sentence that named its day (found 20 December, decision 178)
+        return nearDayIndex(said) >= 0;
+    }
+
+    /** The day misspelt by one letter, as an index into DAYS, or -1. The same rule the reader uses. */
+    static int nearDayIndex(String said) {
+        String[] w = NameSlot.norm(said).trim().split("\\s+");
+        for (int i = 0; i < w.length; i++) {
+            if (w[i].length() < 4) continue;
+            for (int d = 0; d < DAYS.length; d++) {
+                if (Clock.oneApart(w[i], DAYS[d])) return d;
+            }
+        }
+        return -1;
     }
 
     /** The day of the week as he said it («السبت»), or empty when he named none: the question about the hour says it back. */
@@ -190,6 +204,13 @@ public final class When {
             for (int i = 0; i < DAYS_SHORT.length; i++) {
                 if (s.contains(" " + DAYS_SHORT[i] + " ")) { weekday = i + 1; break; }
             }
+        }
+        // and a day misspelt by one letter is still the day: «الأد» and «الأححد» are «الأحد», and the app asked the
+        // generic hour question instead of naming the day it had read (found 20 December, decision 178). Same repair
+        // as the day part (decision 165), on the same rule: one letter, and only when no day was found exactly.
+        if (weekday < 0) {
+            int near = nearDayIndex(said);
+            if (near >= 0) weekday = near + 1;
         }
 
         boolean next = s.contains(" الجاي ") || s.contains(" الجايه ") || s.contains(" القادم ");

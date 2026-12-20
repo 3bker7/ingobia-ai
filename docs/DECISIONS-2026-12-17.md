@@ -2971,3 +2971,17 @@ order as the alarm.
 **Measured:** the path goes from **996 right / 86 asked / 0 wrong / 47 the phone decides**... it was 996 / 88 before the
 change and reads **998 / 86 / 0 / 47** after, detail 1125 of 1131. `RemindAskTest` holds it: «ذكرني ٦ المرب أدفع
 الفاتورة» is a time now, not a question.
+
+## Decision 178 (20 December): a day misspelt by one letter is still the day he named
+
+**The rows:** «عايز أصحى السسبت الصبح»، «عايز أصحى اتلسبت الصبح»، «عايز أصحى البست الصبح» - «السبت» with one letter
+wrong. The app answered «الصبح يعني الساعة كام؟» for a sentence that named its day and its part of the day, and the
+detail went empty with it.
+
+**What changed:** the day reader accepts a weekday one letter away (`When.nearDayIndex`, the same rule and the same
+`Clock.oneApart` the day part uses), and `namesDay` asks the same question so the alarm's gate and its reader cannot
+disagree - the first attempt moved only the reader and cost three rows their detail, which is how the split was found.
+
+**Measured:** the path goes from **998 right / 86 asked / 0 wrong / 47 the phone decides** to **999 / 85 / 0 / 47**,
+detail 1125 of 1131 (it fell to 1122 with the half-fix and came back with the whole one). `RemindAskTest` holds that
+«السسبت الصبح» sets the same moment as «السبت الصبح».
