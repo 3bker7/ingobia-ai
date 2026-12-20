@@ -1,9 +1,10 @@
 {
-  "versionCode": 315,
-  "versionName": "7.83",
+  "versionCode": 316,
+  "versionName": "7.84",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "ec897e36388fe34e60e86016dd2123a86b9bb72091d1ee136564bff6d6f53a17",
+  "sha256": "a36faa898798b79dba75bbde6e494fd233219bcf5e85f8163220d8535ad934a8",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.83.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.82.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.81.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.80.apk",
@@ -262,13 +263,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "مفيش أي نت في الخلفية: التحديث بيتفحص بس لما تدوس، والكارت يقول الحجم قبل ما ينزّل («صغير ٦٦٩ كيلو» أو «الملف الكامل ١٤ ميجا») ويستنى دوسة تانية.",
+  "notes": "«كل جمعة» بقت أسبوعية بدل مرة واحدة، و«كل يوم الاتنين» بقت الاتنين مش كل يوم، و«كل ٣ ساعات» بقت كل ٣ ساعات.",
   "patch": {
-    "fromCode": 314,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/314-315.bin",
-    "sha256": "bf5da3a278221e6c706f08950de3ad922da70a9e37fc4e300c6c6171776ea01b",
-    "size": 684463,
-    "resultSha256": "ec897e36388fe34e60e86016dd2123a86b9bb72091d1ee136564bff6d6f53a17"
+    "fromCode": 315,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/315-316.bin",
+    "sha256": "6598650dfb3d19f7796146b1348a1f490ed13346b0d7cb6a5aec7325280cff83",
+    "size": 684429,
+    "resultSha256": "a36faa898798b79dba75bbde6e494fd233219bcf5e85f8163220d8535ad934a8"
   },
   "apkSize": 15103492
 }
