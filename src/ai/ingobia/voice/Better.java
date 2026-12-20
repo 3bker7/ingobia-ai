@@ -37,6 +37,48 @@ public final class Better {
     }
 
     /**
+     * A correction may not change or drop a word that carries meaning: a day of the week, a part of the day, an app's
+     * name (or a word of it), a name he calls a person by, a number, or a command verb.
+     *
+     * <p>Swept on the 1178 held-out sentences on 20 December: 467 of them were corrected, and 590 words of those
+     * classes came out different — «٤ دقيقة» became «٤٠ دقيقة», «واتساب بزنس» became «واتساب بنفس», «فيسبوك لايت»
+     * became «فيسبوك تلات», «جهات الاتصال» became «جابت الاتصال». The day of the week that started this was one case
+     * of the class, not the class itself. A word that is part of a two-word app name counts as the name.
+     */
+    public static boolean keepsMeaning(String before, String after) {
+        if (before == null || after == null) return true;
+        String[] b = IngobiaModel.norm(before).split(" ");
+        String a = " " + IngobiaModel.norm(after) + " ";
+        for (int i = 0; i < b.length; i++) {
+            String w = b[i];
+            if (w.length() == 0) continue;
+            boolean guarded = isGuarded(b, i);
+            if (!guarded) continue;
+            // the same word, with or without the «و» the corrector may put in front of it, at the start too
+            boolean kept = a.indexOf(" " + w + " ") >= 0 || a.indexOf(" و" + w + " ") >= 0
+                    || a.startsWith(" " + w + " ") || a.startsWith(" و" + w + " ");
+            if (!kept) return false;
+        }
+        return true;
+    }
+
+    /** Whether this word of the sentence is one the corrector may not touch. */
+    static boolean isGuarded(String[] w, int i) {
+        String t = w[i];
+        // the token is handed over with spaces around it, because the day reader looks for a whole word
+        if (When.dayWord(" " + t + " ").length() > 0) return true;  // a day of the week
+        if (When.timeWord(t)) return true;                          // a part of the day
+        if (KnownApps.exact(t)) return true;                        // an app's whole name
+        if (IntentRoute.verb(t)) return true;                       // a command verb
+        if (Roles.of(t).length() > 0) return true;                  // a person he names by role
+        if (Numbers.digits(t).length() > 0) return true;            // a number
+        // a word of a two-word app's name: «بزنس» in «واتساب بزنس», «لايت» in «فيسبوك لايت»
+        if (i + 1 < w.length && KnownApps.exact(t + " " + w[i + 1])) return true;
+        if (i > 0 && KnownApps.exact(w[i - 1] + " " + t)) return true;
+        return false;
+    }
+
+    /**
      * A correction may not take a day out of the sentence. «صحيني يوم الأربع الصبح» was rewritten to «صحيني يوم الا ربع
      * الصبح» — the corrector read «الأربع» as «إلا ربع», a time it knows, and the alarm asked for an hour the day had
      * already given (found 20 December, tracing why «صحيني» asked while «نبهني» set the same words).
@@ -57,6 +99,7 @@ public final class Better {
         // count went up because the replacement is a word the corpus knows (owner's rule, 18 December)
         if (!keepsOrders(before, after)) return false;
         if (!keepsDays(before, after)) return false;
+        if (!keepsMeaning(before, after)) return false;
         return known(cor, after) > known(cor, before);
     }
 
