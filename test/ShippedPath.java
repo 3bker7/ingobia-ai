@@ -825,6 +825,8 @@ public final class ShippedPath {
         if (Cannot.is(said)) { out[0] = said; return "CANNOT"; }
         // a question or a complaint about the phone's own settings: answered out loud, counted as «مش قادر»
         if (Cannot.phoneThing(said)) { out[0] = Cannot.PHONE_LINE; return "CANNOT"; }
+        // and the phone's own switches: airplane mode and mobile data, in the same place the app answers them
+        if (Cannot.switchThing(said)) { out[0] = Cannot.PHONE_LINE; return "CANNOT"; }
         // the entry decision comes first, ahead of the parser and the model (Ahmed's rule, 15 December): a rule that
         // lives only in the route function is not a rule the app has
         // talk is not a request: «افتكرت أكلم المدير» is him saying he remembered, and it made a call

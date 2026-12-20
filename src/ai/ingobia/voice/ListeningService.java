@@ -2109,6 +2109,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // a request to flip the phone's own switch (airplane, mobile data): heard, and this app cannot do it,
+        // so it says so instead of asking «مفهمتش» (swept 20 December, every capability word with every verb)
+        if (Cannot.switchThing(said)) {
+            setNote(Cannot.PHONE_LINE);
+            Notice.result(Cannot.PHONE_LINE);
+            Speak.say(this, Cannot.PHONE_LINE);
+            SafeLog.add("CANNOT", "PHONE_SWITCH");
+            Trail.add(this, "مفتاح في التليفون — قلت له: " + Cannot.PHONE_LINE);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         String q = Needs.ask(said);
         setNote(fallback == null || fallback.length() == 0 ? q : fallback + " · " + q);
         Notice.result(q);

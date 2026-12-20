@@ -20,6 +20,11 @@ public final class CloseApp {
 
     static final String[] VERBS = {"اقفل", "اقفلي", "قفل", "سكر", "سكّر", "غلق", "اطفي", "أطفي"};
 
+    /** The phone's own switches: a sentence about one of these is not a request to close a program. */
+    static final String[] SETTINGS = {"الطيران", "طيران", "الداتا", "داتا", "البلوتوث", "بلوتوث", "الشبكه",
+        "شبكه", "النت", "نت", "الانترنت", "انترنت", "الشاشه", "شاشه", "الصوت", "صوت", "النغمه", "نغمه",
+        "السطوع", "سطوع", "الواي", "فاي", "الموبايل", "موبايل", "التليفون", "تليفون"};
+
     /** The app he named, in his words, or "" when the sentence names none. */
     public static String name(String said) {
         if (said == null || !is(said)) return "";
@@ -45,6 +50,12 @@ public final class CloseApp {
             }
         }
         if (!verb) return false;
+        // a setting is not an app either: «اقفل الطيران» and «أطفي الداتا» were read as programs called «شي ان»
+        // and «الهاتف», and the app took him to the home screen instead of answering (measured 20 December,
+        // sweeping every capability word with every verb)
+        for (int i = 0; i < w.length; i++) {
+            for (int j = 0; j < SETTINGS.length; j++) if (w[i].equals(SETTINGS[j])) return false;
+        }
         // the screen is not an app: «اقفل الشاشة» is the lock and keeps its own path
         if (n.contains("الشاشه") || n.contains("الشاشة") || n.contains("التليفون") || n.contains("الموبايل")) return false;
         for (int i = 0; i < w.length; i++) {

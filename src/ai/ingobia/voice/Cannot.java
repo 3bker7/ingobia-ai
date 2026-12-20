@@ -67,6 +67,29 @@ public final class Cannot {
         return false;
     }
 
+    /**
+     * The phone's own switches, asked to be flipped: airplane mode and mobile data. Swept 20 December - every
+     * capability word with every verb - and «اقفل الطيران» and «أطفي الداتا» were read as programs called «شي ان»
+     * and «الهاتف», so the app took him to the home screen instead of answering. They are not apps and no request
+     * here can flip them, so they get the settings line instead of «مفهمتش» (he was heard; the app cannot do it).
+     */
+    static final String[] SWITCHES = {"الطيران", "طيران", "الداتا", "داتا", "الانترنت", "انترنت",
+            "الشبكة", "الشبكه", "النت"};
+
+    /** Whether this is a request to flip one of the phone's own switches. */
+    public static boolean switchThing(String said) {
+        String s = said == null ? "" : said.trim();
+        if (s.length() == 0) return false;
+        String n = Normalize.of(s);
+        boolean sw = false;
+        for (int i = 0; i < SWITCHES.length; i++) {
+            if (WordMatch.has(n, Normalize.of(SWITCHES[i]))) { sw = true; break; }
+        }
+        if (!sw) return false;
+        for (int i = 0; i < RUN.length; i++) if (WordMatch.has(n, Normalize.of(RUN[i]))) return true;
+        return false;
+    }
+
     /** The verbs that ask the phone to run one of them. */
     static final String[] RUN = {"شغل", "افتح", "اقفل", "قفل", "طفي", "اطفي", "ولع", "شغلي"};
 
