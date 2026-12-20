@@ -327,12 +327,26 @@ public final class Clock {
         return false;
     }
 
-    /** Two words one letter apart: an inserted, dropped or swapped letter. */
+    /**
+     * Two words one letter apart: an inserted, dropped, replaced or **swapped** letter.
+     *
+     * <p>The swap was missing: «ازنل» against «انزل» read as two differences and was not repaired, so two held-out
+     * status rows kept asking «أنشر إيه؟» for a sentence that said what to post (found 20 December, decision 176). A
+     * swap is one of the four faults his own examples show, and a rule that reads three of them is a rule with a hole.
+     */
     static boolean oneApart(String a, String b) {
         if (a.equals(b)) return true;
         int i = 0, j = 0, slips = 0;
         while (i < a.length() && j < b.length()) {
             if (a.charAt(i) == b.charAt(j)) { i++; j++; continue; }
+            // two letters the other way round: «ازنل» / «انزل» is one fault, not two
+            if (i + 1 < a.length() && j + 1 < b.length()
+                    && a.charAt(i) == b.charAt(j + 1) && a.charAt(i + 1) == b.charAt(j)) {
+                if (++slips > 1) return false;
+                i += 2;
+                j += 2;
+                continue;
+            }
             if (++slips > 1) return false;
             if (a.length() > b.length()) i++;
             else if (b.length() > a.length()) j++;

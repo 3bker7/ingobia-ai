@@ -37,6 +37,12 @@ public class VerbFixTest {
 
         // item 22 (19 December): the reminder verb and the alarm noun with a letter swapped, dropped or added.
         // Six held-out rows said these and the app answered «مفهمتش» while it could read the hour.
+        // decision 175/176: the status verb with one letter wrong before «حالة» or «ستوري», including a swap -
+        // «ازنل» and «انلز» were read as nothing and the app asked what to post
+        t("انزل حالة تصبح على خير".equals(VerbFix.fix("انززل حالة تصبح على خير")), "«انززل حالة» is «انزل حالة»");
+        t("انزل حالة تصبح على خير".equals(VerbFix.fix("ازنل حالة تصبح على خير")), "a swapped «ازنل» is «انزل»");
+        t("انزل حالة صباح الفل".equals(VerbFix.fix("انلز حالة صباح الفل")), "a swapped «انلز» is «انزل»");
+        t("افتح حالة".equals(VerbFix.fix("افتح حالة")), "a different verb before «حالة» is left alone");
         t("محتاج فكرني".equals(strip(VerbFix.fix("محتاج تفكري ٦ المغرب"))), "«تفكري» is «فكرني»");
         t("محتاج فكرني".equals(strip(VerbFix.fix("محتاج تفكإرني ٦ المغرب"))), "and «تفكإرني» too");
         t("محتاج فكرني".equals(strip(VerbFix.fix("محتاج تفكنري ٦ المغرب"))), "and «تفكنري» too");

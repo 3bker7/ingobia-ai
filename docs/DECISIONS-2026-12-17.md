@@ -2943,3 +2943,18 @@ row removed.
 **What is still asking out of those eight:** two rows keep a question, and they are the next thing to read, not a
 correction to hide: the repair is one letter and one word, and a row that needs two repairs is a different sentence,
 not this one.
+
+## Decision 176 (20 December): a swapped letter is one fault, not two
+
+**The two rows decision 175 left asking:** «ازنل حالة تصبح على خير» and «انلز حالة صباح الفل» - the same status verb
+with its letters swapped. `Clock.oneApart` handled an inserted, dropped or replaced letter but read a **swap** as two
+differences, so the repair in `VerbFix.statusVerb` never fired for them and the app asked «أنشر إيه؟» for a sentence
+that said what to post.
+
+**What changed:** `oneApart` reads two letters the other way round as one fault. That is the fourth of the four faults
+his own examples show, and a rule that reads three of them is a rule with a hole. It is used by the status-verb repair
+and by the day-part repair (decision 165), which now also accepts a swap.
+
+**Measured:** the path goes from **994 right / 90 asked / 0 wrong / 47 the phone decides** to **996 / 88 / 0 / 47**,
+detail 1125 of 1131. `VerbFixTest` holds both directions: «انززل»، «ازنل»، «انلز» are all «انزل»، and a different verb
+before «حالة» is left exactly as he said it.
