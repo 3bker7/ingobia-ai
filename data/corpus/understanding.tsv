@@ -2,9 +2,8 @@
 # Columns: kind \t intent \t sentence \t note
 # kind: phrase = a wording of a command he uses; ambiguous = must be asked about, not guessed;
 #       compose = two things it knows combined into a request it was never given.
-# Whether a row was seen in the training text is NOT labelled here: test/UnderstandingTest checks the
-# normalised sentence against every corpus in the repo and splits the score itself, so a row cannot be
-# quietly counted as new when it is not.
+# UnderstandingTest runs the shared shipped path; intended category and response route are scored separately.
+# It marks exact normalized matches in the checked reference files. This fixed set is not a fresh blind test.
 phrase	ALARM	نبهني الساعة سبعة الصبح	the strip's alarm, said his way
 phrase	ALARM	صحّيني الساعة ستة	another way he would ask for an alarm
 phrase	ALARM	عايز منبه الساعة خمسة	an alarm as a wish

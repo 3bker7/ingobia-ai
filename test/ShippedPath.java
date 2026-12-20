@@ -755,6 +755,7 @@ public final class ShippedPath {
         String first = actOnce(said, correctorOn, modelLive, out);
         // the same retry the app does: a softener at the end comes off only when the sentence as heard led nowhere
         if ("NOTHING".equals(first)) {
+            if (out.length > 1) out[1] = null;
             String bare = Lead.tail(said);
             if (bare.length() > 0 && !bare.equals(said)) {
                 String second = actOnce(bare, correctorOn, modelLive, out);
@@ -903,7 +904,11 @@ public final class ShippedPath {
         // the battery and the alarms (StateQ, ListeningService.java:995). It sat after the entry command in this
         // mirror, so «المنبه بتاع ٧ الصبح شغال» set an alarm here while the app answers it.
         if (StateQ.which(said).length() > 0) { out[0] = said; return "STATE"; }
-        if (NextTime.torchCondition(said)) { out[0] = NextTime.TORCH_CONDITION; return "CANNOT"; }
+        if (NextTime.torchCondition(said)) {
+            out[0] = NextTime.TORCH_CONDITION;
+            if (out.length > 1) out[1] = Utilities.capabilityPrefix(said);
+            return "CANNOT";
+        }
         Command fromEntry = Entry.command(said, cor);
         if (fromEntry != null) {
             out[0] = said;
@@ -920,6 +925,7 @@ public final class ShippedPath {
         String frameIntent = Entry.intent(said);
         if (frameIntent.length() > 0) {
             out[0] = said;
+            if (out.length > 1) out[1] = frameIntent;
             // the app hands the frame to the assistant, which asks when the sentence has no time or no
             // content in it (ListeningService.java:727) — «فكرني في معاد» is a question, not a reminder
             return acted(frameIntent, said);
@@ -963,6 +969,11 @@ public final class ShippedPath {
             if ((local.type == Command.CALL || local.type == Command.WA_MESSAGE) && !"OK".equals(recipientState(local)))
                 return recipientState(local);
             if ((local.type == Command.CALL || local.type == Command.WA_MESSAGE) && described(said)) return "ASK";
+            // Runner.runNow has no POST handler: it says «مش فاهم الأمر», not silence and not a published post.
+            if (local.type == Command.POST) {
+                if (out.length > 1) out[1] = "POST";
+                return "ASK";
+            }
             return parserIntent(local);
         }
         // the app refuses two requests in one breath before any model is asked: asking about the whole
