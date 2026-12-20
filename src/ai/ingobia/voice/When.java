@@ -89,6 +89,16 @@ public final class When {
         return -1;
     }
 
+    /**
+     * The hour a part of the day implies when no hour is said: eight in the morning, twelve at noon, three in the
+     * afternoon, six at dusk, nine at night. Public so a question can name the hour of the part he said instead of
+     * putting «٨ الصبح» in his mouth when he said «بالليل» (parent, 20 December).
+     */
+    public static int dayPartHour(String said) {
+        int p = partOfDay(NameSlot.norm(said));
+        return p < 0 ? -1 : (p == 0 ? 8 : p == 1 ? 12 : p == 2 ? 15 : p == 3 ? 18 : 21);
+    }
+
     /** «الصبح» «العصر» «بالليل» — which half of the day, and the hour it implies when no hour is said. */
     private static int partOfDay(String w) {
         if (w.contains("الصبح") || w.contains("صباح")) return 0;

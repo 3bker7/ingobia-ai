@@ -54,8 +54,16 @@ public final class Needs {
             // a day with a part of the day is a time he gave («يوم الأربع الصبح»), so the question names it back; a day
             // on its own still asks the hour (the ruling NeedsTest holds for «الأحد الجاي»)
             String day = When.dayWord(said);
-            return day.length() > 0 && Clock.hasDayPart(NameSlot.norm(said))
-                    ? "أصحيك " + day + " الساعة ٨ الصبح؟" : "المنبه الساعة كام؟";
+            if (day.length() > 0 && Clock.hasDayPart(NameSlot.norm(said))) {
+                // the hour of the part HE said, not a fixed eight: «صحيني يوم الأربع بالليل» was answered «أصحيك
+                // الأربع الساعة ٨ الصبح؟» (parent, 20 December) - the question puts words in his mouth
+                int h = When.dayPartHour(said);
+                String part = Clock.dayPartWord(NameSlot.norm(said));
+                if (h > 0 && part.length() > 0) {
+                    return "أصحيك " + day + " الساعة " + Calc.toArabicDigits(String.valueOf(h)) + " " + part + "؟";
+                }
+            }
+            return "المنبه الساعة كام؟";
         }
         if (remind) return "أفكرك بإيه، وإمتى؟";
         if (calc) return "أحسب إيه؟";

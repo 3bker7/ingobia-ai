@@ -36,11 +36,27 @@ public final class Better {
         return IntentRoute.verb(w);
     }
 
+    /**
+     * A correction may not take a day out of the sentence. «صحيني يوم الأربع الصبح» was rewritten to «صحيني يوم الا ربع
+     * الصبح» — the corrector read «الأربع» as «إلا ربع», a time it knows, and the alarm asked for an hour the day had
+     * already given (found 20 December, tracing why «صحيني» asked while «نبهني» set the same words).
+     */
+    public static boolean keepsDays(String before, String after) {
+        String day = When.dayWord(before);
+        if (day.length() == 0) return true;
+        // only when he said the day as it is written: «البت» and «اسبت» are days the recogniser mangled, and holding
+        // their correction back cost 7 held-out rows (measured 20 December). «الأربع» is the day itself, and it may
+        // not be turned into «الا ربع»
+        if (before == null || IngobiaModel.norm(before).indexOf(IngobiaModel.norm(day)) < 0) return true;
+        return after != null && When.dayWord(after).length() > 0;
+    }
+
     /** True when the correction knows more than what he said did, and keeps every order he gave. */
     public static boolean better(Corrector cor, String before, String after) {
         // a correction may not take an order out of the sentence: «كرر» became «كفر» and «الغي» became «الي», and the
         // count went up because the replacement is a word the corpus knows (owner's rule, 18 December)
         if (!keepsOrders(before, after)) return false;
+        if (!keepsDays(before, after)) return false;
         return known(cor, after) > known(cor, before);
     }
 
