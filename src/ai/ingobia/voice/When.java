@@ -130,7 +130,10 @@ public final class When {
         String s = " " + NameSlot.norm(said) + " ";
         for (int i = 0; i < DAYS.length; i++) if (s.contains(" " + DAYS[i] + " ")) return DAYS[i];
         for (int i = 0; i < DAYS_SHORT.length; i++) if (s.contains(" " + DAYS_SHORT[i] + " ")) return DAYS_SHORT[i];
-        return "";
+        // the day he named with a letter wrong is still the day to say back in the question: «الأححد الجاي» was
+        // answered «أصحيك الساعة ٨ الصبح؟» without the day it had just read (found 20 December, decision 179)
+        int near = nearDayIndex(said);
+        return near >= 0 ? DAYS[near] : "";
     }
 
     public static int clockHour(String said) {

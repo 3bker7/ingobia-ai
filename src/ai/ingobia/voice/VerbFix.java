@@ -54,7 +54,7 @@ public final class VerbFix {
         for (int i = 0; i < PAIRS.length; i++) {
             out = replace(out, PAIRS[i][0], PAIRS[i][1]);
         }
-        return statusVerb(undouble(out));
+        return alarmNoun(statusVerb(undouble(out)));
     }
 
     /**
@@ -77,6 +77,30 @@ public final class VerbFix {
             if (Clock.oneApart(v, verbs[i])) return verbs[i] + said.trim().substring(t[0].length());
         }
         return said;
+    }
+
+    /**
+     * The alarm's own name, one letter off: «املنبه» is «المنبه» (the letters swapped), and the sentence «املنبه ١١ الظهر»
+     * was answered «مفهمتش» for an alarm he named with an hour in it (found 20 December, decision 179).
+     */
+    static String alarmNoun(String said) {
+        String[] t = said.trim().split("\\s+");
+        boolean changed = false;
+        for (int i = 0; i < t.length; i++) {
+            String w = NameSlot.norm(t[i]);
+            if (w.equals("المنبه") || w.equals("منبه")) continue;
+            if (w.length() < 4) continue;
+            if (Clock.oneApart(w, "المنبه")) { t[i] = "المنبه"; changed = true; }
+            else if (Clock.oneApart(w, "منبه")) { t[i] = "منبه"; changed = true; }
+        }
+        if (!changed) return said;
+        // the app runs on Android 7: no String.join (that is 26), and ApiLevelTest holds the line
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < t.length; i++) {
+            if (i > 0) b.append(' ');
+            b.append(t[i]);
+        }
+        return b.toString();
     }
 
     /** «ككلم» ← «كلم»: أول حرف مكرر على فعل معروف بس. */

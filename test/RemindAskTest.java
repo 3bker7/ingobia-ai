@@ -25,6 +25,9 @@ public final class RemindAskTest {
         ok(noon.at > 0, "«عايز أصحى ١١ العظهر» is set at an hour, not asked about: " + noon.say);
         ok(Clock.alarm("عايز أصحى ١١ الكمبيوتر", NOW).at == 0,
                 "a word that is not a day part still asks which half of the day");
+        // the question names the day it read, even when he spelt it with a letter wrong (decision 179)
+        ok(Clock.alarm("حط منبه الأد الجاي", NOW).say.contains("الاحد"),
+                "the question names the day: " + Clock.alarm("حط منبه الأد الجاي", NOW).say);
         // a day misspelt by one letter is still the day (decision 178): «السسبت الصبح» is Saturday morning at eight,
         // and the app asked which hour it was for a sentence that named its day
         ok(Clock.alarm("عايز أصحى السسبت الصبح", NOW).at > 0, "«السسبت الصبح» is a day, not a question");

@@ -2985,3 +2985,21 @@ disagree - the first attempt moved only the reader and cost three rows their det
 **Measured:** the path goes from **998 right / 86 asked / 0 wrong / 47 the phone decides** to **999 / 85 / 0 / 47**,
 detail 1125 of 1131 (it fell to 1122 with the half-fix and came back with the whole one). `RemindAskTest` holds that
 «السسبت الصبح» sets the same moment as «السبت الصبح».
+
+## Decision 179 (20 December): the alarm's name and the day in the question, both one letter off
+
+**Two rows from the asked column:**
+- «املنبه ١١ الظهر» - «المنبه» with its letters swapped - was answered «مفهمتش — قولها تاني بكلامك» for an alarm he named
+  with an hour in it. The verb repair covered the status verb and the day part; the alarm's own noun had no repair.
+- «حط منبه الأد الجاي» now reads the day (decision 178), but the question it asked was «أصحيك الساعة ٨ الصبح؟» - without
+  the day it had just read. A question that leaves out what the app already knows is a question he has to answer twice.
+
+**What changed:** `VerbFix.alarmNoun` repairs a word one letter from «المنبه» or «منبه» (a swap is one fault since
+decision 176), and `When.dayWord` names the day it read, including a day spelt with a letter wrong.
+
+**Measured:** the path goes from **999 right / 85 asked / 0 wrong / 47 the phone decides** to **1000 / 84 / 0 / 47**,
+detail 1125 of 1131. The second fix moves no row and makes the question right, which is worth as much: the rows stay
+in the asked column because asking is what his 16 December rule wants, and now they ask the right question.
+
+**One thing the suite caught:** the first version used `String.join`, which is Android 26 and this app runs on 24.
+`ApiLevelTest` failed and the repair was rewritten without it - the gate that keeps the app installable on his phone.

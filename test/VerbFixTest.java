@@ -39,6 +39,8 @@ public class VerbFixTest {
         // Six held-out rows said these and the app answered «مفهمتش» while it could read the hour.
         // decision 175/176: the status verb with one letter wrong before «حالة» or «ستوري», including a swap -
         // «ازنل» and «انلز» were read as nothing and the app asked what to post
+        // decision 179: the alarm's name with its letters swapped
+        t(VerbFix.fix("املنبه ١١ الظهر").startsWith("المنبه"), "«املنبه» is «المنبه»: " + VerbFix.fix("املنبه ١١ الظهر"));
         t("انزل حالة تصبح على خير".equals(VerbFix.fix("انززل حالة تصبح على خير")), "«انززل حالة» is «انزل حالة»");
         t("انزل حالة تصبح على خير".equals(VerbFix.fix("ازنل حالة تصبح على خير")), "a swapped «ازنل» is «انزل»");
         t("انزل حالة صباح الفل".equals(VerbFix.fix("انلز حالة صباح الفل")), "a swapped «انلز» is «انزل»");
