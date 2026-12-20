@@ -82,7 +82,7 @@ public final class IntentRoute {
      * remember, not an order to carry out now.
      */
     static final String[] FRAME_VERBS = {"فكرني", "فكرنى", "افتكرني", "افتكرنى", "نبهني", "نبهنى", "دون", "دوّن",
-            "اكتب عندك", "سجل", "خلي بالك", "ماتنساش", "ما تنساش", "افتكر"};
+            "اكتب عندك", "سجل", "خلي بالك", "ماتنساش", "ما تنساش", "ماتنساني", "ما تنساني", "افتكر"};
 
     /** Whether the sentence opens with one of those verbs. */
     static boolean framed(String said) {

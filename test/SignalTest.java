@@ -32,6 +32,16 @@ public class SignalTest {
         ok("the torch words are the torch", "TORCH_ON".equals(Signal.intent("شغل الكشاف")));
         ok("and off is off", "TORCH_OFF".equals(Signal.intent("طفي الفلاش")));
 
+        ai.ingobia.voice.ShippedPath.load();
+        String missing = "ما تنساني أروح للدكتور";
+        ok("a reminder with no time asks when, instead of saving a note",
+                "ASK".equals(ai.ingobia.voice.ShippedPath.act(missing, true, true, new String[1]))
+                && ai.ingobia.voice.ShippedPath.detail(missing).equals("ask=أفكرك إمتى؟"));
+        ok("a time he said still yields a reminder", "REMIND".equals(ai.ingobia.voice.ShippedPath.act(
+                "ماتنساني بكرة الساعة ٩ الصبح أفحص العربية", true, true, new String[1])));
+        ok("the phrase in a note is not an opening verb", "NOTE".equals(ai.ingobia.voice.ShippedPath.act(
+                "اكتب ملاحظة ما تنساني أروح للدكتور", true, true, new String[1])));
+
         // and it stays quiet when it does not know, which is the half that keeps it safe
         String[] quiet = {"افتح يوتيوب", "كلم محمود", "بعدين", "خلاص", "النهاردة الجو حلو", "دور على فطار"};
         for (int i = 0; i < quiet.length; i++) ok("quiet on «" + quiet[i] + "»", !Signal.sure(Signal.intent(quiet[i])));

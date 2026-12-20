@@ -442,7 +442,7 @@ public final class ShippedPath {
             }
             // a reminder with no time asks when, not about the alarm's hour: «فكرني أدفع فاتورة الميه» is «أفكرك إمتى؟»
             Clock.Timer r0 = Clock.reminder(s, NOW);
-            if (r0.say != null && r0.say.indexOf('؟') >= 0 && namesReminder(s)) return "ask=" + r0.say;
+            if (r0.say != null && r0.say.indexOf('؟') >= 0 && (namesReminder(s) || "REMIND".equals(Entry.intent(s)))) return "ask=" + r0.say;
             Clock.Alarm al0 = Clock.alarm(s, NOW);
             if (al0.say != null && al0.say.indexOf('؟') >= 0 && namesTime(s)) return "ask=" + al0.say;
             // a calendar request with no hour asks the app's own question for it (the polite long forms of «حطلي موعد
