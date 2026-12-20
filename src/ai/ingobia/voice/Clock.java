@@ -248,6 +248,18 @@ public final class Clock {
         }
         // the pairs he says without a number: «بعد دقيقتين», «بعد يومين», «بعد أسبوعين»
         if (s.contains(" دقيقتين ") || s.contains(" دقيقتين")) return 2L * 60 * 1000;
+        // a timer says its length with no number and no «بعد»: «حطلي مؤقت ساعة»، «مؤقت دقيقة». A timer is a length by
+        // construction, so a bare unit in it is the length (swept 20 December, every timer shape)
+        boolean timerSaid = s.contains(" مؤقت ") || s.contains(" موقت ") || s.contains(" عدّاد ")
+                || s.contains(" عداد ") || s.contains(" عد تنازلي ") || s.contains(" عد تنازلى ");
+        // only when no number is said: «مؤقت ٩٠ دقيقة» is ninety minutes, and the bare rule read it as one
+        boolean numbered = s.matches(".*\\d.*");
+        if (!numbered) {
+            String[] tt = s.trim().split("\\s+");
+            for (int i = 0; i < tt.length; i++) if (countOf(tt[i]) > 0) { numbered = true; break; }
+        }
+        if (timerSaid && !numbered && (s.contains(" دقيقه ") || s.contains(" دقيقة "))) return 60L * 1000;
+        if (timerSaid && !numbered && (s.contains(" ثانيه ") || s.contains(" ثانية "))) return 1000L;
         // one of a thing, said with no number: «بعد دقيقة» asked «أفكرك إمتى؟» and «بعد ثانية» the same
         // (measured 20 December, sweeping every length he says in a reminder and an alarm)
         if (s.contains(" بعد دقيقه") || s.contains(" بعد دقيقة")) return 60L * 1000;
@@ -289,7 +301,7 @@ public final class Clock {
                 // a bare hour is a length only when he said it as one: «بعد ساعة»، «ساعة ونص». «بدل الساعة» and its
                 // misspelling «بدل اساعة» are the clock, and reading them as one hour set an alarm for 16:00 on a
                 // sentence about next Sunday (19 December, decision 171 - the last of the four rows)
-                if (!s.contains(" بعد ") && !s.startsWith("بعد ") && half <= 0) continue;
+                if (!timerSaid && !s.contains(" بعد ") && !s.startsWith("بعد ") && half <= 0) continue;
                 return hours(1 + half - off);
             }
         }

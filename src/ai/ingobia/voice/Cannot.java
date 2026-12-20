@@ -77,6 +77,41 @@ public final class Cannot {
             "الشبكة", "الشبكه", "النت"};
 
     /**
+     * Stopping, resuming or asking what is left of a timer. The app can set one, and it does not keep it: every shape
+     * was answered «يعني الساعة كام تقريبًا؟» or sent to the alarm list (swept 20 December, every timer shape).
+     */
+    public static String timerThing(String said) {
+        String s = said == null ? "" : said.trim();
+        if (s.length() == 0) return null;
+        String n = Normalize.of(s);
+        boolean timer = WordMatch.has(n, Normalize.of("المؤقت")) || WordMatch.has(n, Normalize.of("مؤقت"))
+                || WordMatch.has(n, Normalize.of("العدّاد")) || WordMatch.has(n, Normalize.of("العداد"))
+                || WordMatch.has(n, Normalize.of("عدّاد")) || WordMatch.has(n, Normalize.of("عداد"));
+        if (!timer) return null;
+        String[] stop = {"اقفل", "وقف", "بطل", "الغي", "ألغي", "شيل"};
+        for (int i = 0; i < stop.length; i++) {
+            if (WordMatch.has(n, Normalize.of(stop[i]))) {
+                return "مش بعرف أوقف المؤقت من هنا — افتح الساعة وأنا أوقفه معاك";
+            }
+        }
+        // «شغل المؤقت تاني» is resuming it, and it was read as a program called «المؤقت تاني»
+        if (WordMatch.has(n, Normalize.of("تاني")) || WordMatch.has(n, Normalize.of("تانى"))) {
+            return "مش بعرف أكمّل مؤقت وقف — افتح الساعة وأنا أظبطه معاك";
+        }
+        String[] again = {"كمل", "كمّل", "ارجع", "رجع"};
+        for (int i = 0; i < again.length; i++) {
+            if (WordMatch.has(n, Normalize.of(again[i]))) {
+                return "مش بعرف أكمّل مؤقت وقف — افتح الساعة وأنا أظبطه معاك";
+            }
+        }
+        if (WordMatch.has(n, Normalize.of("باقي")) || WordMatch.has(n, Normalize.of("فاضل"))
+                || WordMatch.has(n, Normalize.of("وصل"))) {
+            return "مش بعرف أقول الباقي — بص على المؤقت في الساعة";
+        }
+        return null;
+    }
+
+    /**
      * A cancel about something this app does not keep, or about all of them at once. Swept 20 December: «الغي الموعد»
      * was answered «يعني الساعة كام تقريبًا؟», «الغي كل التذكيرات» the same, and «الغي الرسالة» became «أبعت لمين،
      * وأقول إيه؟» — a question about sending, for a request to take something back.
@@ -89,6 +124,11 @@ public final class Cannot {
         boolean verb = false;
         for (int i = 0; i < verbs.length; i++) if (WordMatch.has(n, Normalize.of(verbs[i]))) { verb = true; break; }
         if (!verb) return null;
+        // a reminder or an alarm keeps its own path: «شيل تذكير الموعد» is a reminder he named «الموعد», and this
+        // guard was answering it with the calendar (found by the release gate, 20 December). The app itself records
+        // reminders from his own words, so any word can be a reminder's name.
+        if (WordMatch.has(n, Normalize.of("تذكير")) || WordMatch.has(n, Normalize.of("منبه"))
+                || WordMatch.has(n, Normalize.of("مؤقت"))) return null;
         String[] when = {"موعد", "الموعد", "ميعاد", "الميعاد", "التقويم", "تقويم"};
         for (int i = 0; i < when.length; i++) {
             if (WordMatch.has(n, Normalize.of(when[i]))) {

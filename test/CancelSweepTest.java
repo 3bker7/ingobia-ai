@@ -53,6 +53,9 @@ public class CancelSweepTest {
         t("CANCEL".equals(ShippedPath.act("الغي التذكير بتاع الدوا", true, true, new String[1])),
                 "a reminder by name is still cancelled");
         t(ShippedPath.detail("الغي الموعد").indexOf("التقويم") >= 0, "an appointment says the calendar: " + ShippedPath.detail("الغي الموعد"));
+        // a reminder he named with a word this guard also knows keeps its own path (found by the release gate)
+        t("CANCEL".equals(ShippedPath.act("شيل تذكير الموعد", true, true, new String[1])),
+                "«شيل تذكير الموعد» cancels the reminder named «الموعد»: " + ShippedPath.detail("شيل تذكير الموعد"));
         t(ShippedPath.detail("الغي كل التذكيرات").indexOf("أنهي واحد") >= 0, "all of them asks which one: " + ShippedPath.detail("الغي كل التذكيرات"));
 
         System.out.println("CancelSweepTest: " + n + " sentences, " + answered + " answered, " + silent + " silent, "

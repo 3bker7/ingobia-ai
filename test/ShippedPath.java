@@ -396,6 +396,7 @@ public final class ShippedPath {
         // the update question is answered out loud, and the detail carries the line he would hear
         if (UpdateAsk.is(s)) return "say=" + UpdateAsk.LINE;
         if (Cannot.installs(s) && !MoneyGuard.is(s)) return "say=" + Cannot.INSTALL_LINE;
+        if (Cannot.timerThing(s) != null) return "say=" + Cannot.timerThing(s);
         if (Cannot.cancelThing(s) != null) return "say=" + Cannot.cancelThing(s);
         if (Cannot.phoneThing(s)) return "say=" + Cannot.PHONE_LINE;
         // a refusal the app speaks: the mirror printed nothing for «احجز دكتور» and the eighteen rows like it, so the
@@ -611,6 +612,11 @@ public final class ShippedPath {
             return "";
         }
         if (!asking && al.at > 0) return "at=" + clock(al.at) + " every=" + every(s);
+        // a timer rings once and is not a reminder: the reminder branch read «مؤقت ١٠ دقايق» as a repeating reminder
+        if (!asking && "TIMER".equals(act(s, true, true, new String[1]))) {
+            Clock.Timer tm1 = Clock.timer(s, NOW);
+            if (tm1.ms > 0) return "at=" + clock(tm1.firesAt) + " every=no";
+        }
         Clock.Timer t = Clock.reminder(s, NOW);
         if (!asking && t.ms > 0) {
             String d = "at=" + clock(t.firesAt) + " every=" + every(s);
@@ -618,7 +624,8 @@ public final class ShippedPath {
             return d;
         }
         Clock.Timer tm = Clock.timer(s, NOW);
-        if (tm.ms > 0) return "in=" + (tm.ms / 60000) + "min";
+        // a timer rings once: the app has no repeating timer, and the detail said «every=N:5» for «مؤقت ٥ دقايق»
+        if (tm.ms > 0) return "at=" + clock(tm.firesAt) + " every=no";
         String calc = Calc.answer(s);
         if (calc != null && calc.length() > 0 && !Calc.UNSURE.equals(calc)) return "=" + calc;
         if (Volume.id(s).length() > 0) return "volume=" + Volume.id(s);
@@ -810,6 +817,10 @@ public final class ShippedPath {
         // «الساعة سبعة» names the clock and asks for nothing: the app asks what he means and offers the alarm (T20)
         if (Clock.namesOnlyHour(said)) { out[0] = Clock.offer(said); return "ASK"; }
         // «الغي المنبه» with no name: the reading is a cancel, and which alarm is on the phone (blind set six, T38)
+        // a timer is not an alarm: the app says it cannot stop or measure one (Cannot.timerThing), and the alarm list
+        // is the wrong place to send him (found 20 December, sweeping every timer shape)
+        String timerLine1 = Cannot.timerThing(said);
+        if (timerLine1 != null) { out[0] = timerLine1; return "CANNOT"; }
         if (TakeAway.asksWhich(said)) { out[0] = said; return "PHONE"; }
         if (!Shape.single(said)) {
             out[0] = said;
@@ -834,6 +845,8 @@ public final class ShippedPath {
         // «الغي التذكير بتاع الدوا» was counted CANNOT on 7.92 while the app cancels it - the mirror was wrong,
         // not the app (found 20 December, scoring the owner's seventh set)
         // a cancel about something the app does not keep is answered, in the app's own place (ListeningService:827)
+        String timerLine0 = Cannot.timerThing(said);
+        if (timerLine0 != null) { out[0] = timerLine0; return "CANNOT"; }
         String cancelLine0 = Cannot.cancelThing(said);
         if (cancelLine0 != null) { out[0] = cancelLine0; return "CANNOT"; }
         if (TakeAway.asks(said)) { out[0] = TakeAway.name(said); return "CANCEL"; }

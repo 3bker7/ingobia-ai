@@ -825,6 +825,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // taking a reminder back by name: «شيل تذكير الكهربا» finds the one he means and cancels exactly it
         // «الغي المنبه» with no name is a question about which one, not a refusal: the list is on the phone
         // a cancel about something the app does not keep, or about all of them at once, is answered in its own words
+        // a timer he asks to stop, resume, or measure: the app sets one and does not keep it, and says so
+        String timerLine = Cannot.timerThing(work);
+        if (timerLine != null) {
+            setNote(timerLine);
+            Notice.result(timerLine);
+            Speak.say(this, timerLine);
+            SafeLog.add("CANNOT", "TIMER_THING");
+            Trail.add(this, "مؤقت — قلت له: " + timerLine);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         String cancelLine = Cannot.cancelThing(work);
         if (cancelLine != null) {
             setNote(cancelLine);
