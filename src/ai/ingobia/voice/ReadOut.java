@@ -19,7 +19,10 @@ public final class ReadOut {
     static final String[] VERBS = {"اقرا", "اقرأ", "اقرالي", "اقرألي", "اقرأها", "اقراها", "قوللي", "قوليلي", "قرا",
             // «وريني الملاحظات» and «اعرض الملاحظات» are the same request as «اقرا الملاحظات», and the app asked
             // «أفتح إيه؟» while the reading path sat right there (swept 20 December, every note verb)
-            "وريني", "ورينى", "ورينيهالي", "اعرض", "أعرض", "عرض"};
+            "وريني", "ورينى", "ورينيهالي", "اعرض", "أعرض", "عرض",
+            // «فين الرسايل» asked «مفهمتش» while the answer is the same as «اقرا الرسايل»: where they are and that the
+            // app cannot read them alone (found 20 December, sweeping every where/when question against every list)
+            "فين"};
     static final String[] NOTE_WORDS = {"الملاحظات", "ملاحظات", "ملاحظاتي", "النوتة", "نوتة", "المذكرات", "مذكراتي",
             // the singular: «اقرا آخر ملاحظة» was written down as a note whose text was the sentence itself
             "ملاحظة", "ملاحظه", "ملحظه", "الملاحظة", "الملاحظه", "ملاحظتى", "ملاحظتي", "آخر ملاحظة", "اخر ملاحظه"};
@@ -60,8 +63,10 @@ public final class ReadOut {
     }
 
     /** The lists the app keeps itself, and the ones that live on the phone. */
+    // the singular is the same list: «اقرا التذكير» and «اقرا المنبه» were answered with «يعني الساعة كام تقريبًا؟»
+    // while the plural read the list (found 20 December, sweeping every reading verb against every list)
     static final String[] REMIND_WORDS = {"التذكيرات", "تذكيرات", "تذكيراتي", "المنبهات", "منبهات", "المنبهات بتاعتي",
-            "التذكيرات بتاعتي", "المنبهات اللي عندي"};
+            "التذكيرات بتاعتي", "المنبهات اللي عندي", "التذكير", "تذكير", "تذكيري", "المنبه", "منبه", "منبهي"};
     static final String[] CALL_WORDS = {"المكالمات", "مكالمات", "مكالماتي", "المكالمات اللي فاتت", "سجل المكالمات"};
     static final String[] CAL_WORDS = {"المواعيد", "مواعيدي", "المواعيد بتاعتي", "ميعادي", "المناسبات"};
     static final String[] NOT_HELD = {"الفواتير", "فواتير", "فواتيري", "المهام", "مهام", "مهامي", "الحاجات", "حاجاتي"};
@@ -101,8 +106,11 @@ public final class ReadOut {
     public static boolean readLead(String said) {
         String[] w = words(said);
         if (w.length == 0) return false;
+        // «فين التذكيرات» searched the web for the word «التذكيرات» - a request to hear his own list, answered by
+        // opening a browser. «عايز أسمع التذكيرات» asked what time he meant. Both are the same reading request as
+        // «اقرا التذكيرات» (found 20 December, sweeping every reading verb and every where/when question).
         return has(w, new String[]{"اقرا", "اقرأ", "اقرالي", "اقرألي", "قوللي", "قرا", "وريني", "ورينى",
-                "اعرض", "أعرض", "شوف"});
+                "اعرض", "أعرض", "شوف", "فين", "اسمع", "أسمع", "اسماعي", "امتى", "إمتى", "امتي"});
     }
 
     /** What the app says when it cannot read a message: the truth, not a question about who to send to. */

@@ -62,6 +62,22 @@ public class ReadListTest {
         t(calls.indexOf("سجل المكالمات") >= 0, "the call log says where it lives: " + calls);
         String cal = ShippedPath.detail("وريني المواعيد");
         t(cal.indexOf("التقويم") >= 0, "the appointments say the calendar: " + cal);
+
+        // the singular, the «where» and the «I want to hear» shapes are the same reading request: they asked what time
+        // he meant, or searched the web for the word «التذكيرات» (found 20 December, sweeping every reading verb and
+        // every where/when question against every list)
+        String[] same = {"اقرا التذكير", "قوللي المنبه", "وريني التذكير", "عايز أسمع التذكيرات", "فين التذكيرات",
+                "فين التذكير", "امتى التذكيرات"};
+        int read = 0;
+        for (int i = 0; i < same.length; i++) {
+            String got = ShippedPath.act(same[i], true, true, new String[1]);
+            String d = ShippedPath.detail(same[i]);
+            if ("SAY".equals(got) && (d.indexOf("الدوا") >= 0 || d.indexOf("تذكيرات") >= 0)) read++;
+            else System.out.println("BAD  «" + same[i] + "» -> " + got + " " + d);
+        }
+        t(read == same.length, "the singular and the where/when shapes read the list: " + read + " of " + same.length);
+        String msgs = ShippedPath.detail("فين الرسايل");
+        t(msgs.indexOf("الرسايل") >= 0, "«فين الرسايل» says where the messages are: " + msgs);
         Reminders.clear();
 
         System.out.println("ReadListTest: " + n + " sentences, " + answered + " answered, " + searched
