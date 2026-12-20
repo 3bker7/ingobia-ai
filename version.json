@@ -1,9 +1,10 @@
 {
-  "versionCode": 318,
-  "versionName": "7.86",
+  "versionCode": 319,
+  "versionName": "7.87",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "2fc33841091bb6a2b08377221d92655f9f8d94ec0e194dda286c03650d830cd2",
+  "sha256": "df8c124dae004362ec243066a1185b3a1c6543ebc288d1c8db0ba17803edc11f",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.86.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.85.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.84.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.83.apk",
@@ -265,13 +266,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "«كلم بابا» و«كلم بنتي» بقوا يتقالوا بالاسم الصح — كان بيقول «ابا» و«نتي».",
+  "notes": "الأرقام من ١١ لـ١٩ كانت كلها بواحد زيادة («اتناشر» كانت ١٣) — اتصلحت، فالساعة ١٢ بقت ١٢.",
   "patch": {
-    "fromCode": 317,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/317-318.bin",
-    "sha256": "01a91550e9ef47080b1283bbc1132916ab388705cff2f7fcb909c7a7fb12cf64",
-    "size": 663892,
-    "resultSha256": "2fc33841091bb6a2b08377221d92655f9f8d94ec0e194dda286c03650d830cd2"
+    "fromCode": 318,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/318-319.bin",
+    "sha256": "06f4f354ca57cafa5aff13c776467c311b96d1730f99bbc61073ed289bae42f6",
+    "size": 625534,
+    "resultSha256": "df8c124dae004362ec243066a1185b3a1c6543ebc288d1c8db0ba17803edc11f"
   },
   "apkSize": 15103492
 }
