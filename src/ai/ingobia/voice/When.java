@@ -173,6 +173,15 @@ public final class When {
         if (nw.equals(NameSlot.norm("ربع"))) return 15;
         if (nw.equals(NameSlot.norm("تلت"))) return 20;
         if (nw.equals(NameSlot.norm("نص"))) return 30;
+        // the number layer writes «إلا تلت» as a fraction of an hour (0.3333): it is twenty to, and it was read as a
+        // count of minutes, failed, and the app answered «مش عارف أظبط الوقت ده» for a time he said clearly
+        // (found 20 December, sweeping every hour against every fraction)
+        if (w.indexOf('.') >= 0) {
+            try {
+                double d = Double.parseDouble(w.replaceAll("[^0-9.]", ""));
+                if (d > 0 && d < 1) return minutesOf(d);
+            } catch (Exception ignored) { }
+        }
         String d = latinDigits(w);
         if (d.length() > 0 && d.indexOf(':') < 0) {
             try { return Integer.parseInt(d); } catch (Exception ignored) { return 0; }
@@ -286,7 +295,11 @@ public final class When {
             // «ستة ونص» is six thirty and «سبعة والربع» is seven fifteen, in his words
             if (t.equals("ونص") || t.equals("والنص") || t.equals("ونصف")) minute = 30;
             if (t.equals("والربع") || t.equals("وربع")) minute = 15;
-            if (t.equals("والربع") || t.equals("وربع") || t.equals("ونص") || t.equals("والنص")) continue;
+            // «سبعة وتلت» is twenty past: the third of an hour was a word the minute layer did not know, and it was
+            // dropped without a word - the reminder landed on seven exactly (found 20 December, same sweep)
+            if (t.equals("وتلت") || t.equals("والتلت") || t.equals("وتلته")) minute = 20;
+            if (t.equals("والربع") || t.equals("وربع") || t.equals("ونص") || t.equals("والنص")
+                    || t.equals("وتلت") || t.equals("والتلت") || t.equals("وتلته")) continue;
             if (t.contains("دقيقه") || t.contains("دقايق") || t.contains("دقيقة")) {
                 String d = latinDigits(t);
                 if (d.length() > 0 && i > 0) {
@@ -309,7 +322,11 @@ public final class When {
             // are the hours after midnight, seven to eleven are the same day's evening, and five and six are asked
             // about - they sit on the line between dawn and night, and a wrong half of the day is twelve hours wrong.
             else if (part == 4) {
-                if (hour >= 5 && hour <= 6) return new Out(0, "الساعة " + hour + " الفجر ولا بالليل؟", "");
+                if (hour >= 5 && hour <= 6) {
+                    String at = minute > 0 ? hour + ":" + (minute < 10 ? "0" + minute : String.valueOf(minute))
+                            : String.valueOf(hour);
+                    return new Out(0, "الساعة " + at + " الفجر ولا بالليل؟", "");
+                }
                 hour = hour >= 1 && hour <= 4 ? hour : (hour == 12 ? 0 : hour + 12);
             }
             else hour = hour == 12 ? 12 : hour + 12;                            // afternoon, evening

@@ -74,11 +74,27 @@ public class TimeMomentTest {
         t(hourOf(When.resolve("٤ بالليل", night).at) == 4, "and «٤ بالليل» is four after midnight");
         t(When.resolve("٥ بالليل", night).at <= 0, "«٥ بالليل» is asked about, not guessed");
         t(When.resolve("٦ بالليل", night).at <= 0, "and so is «٦ بالليل»");
+        // the third of an hour (20 December): «سبعة وتلت» is twenty past, and it was dropped without a word - the
+        // reminder landed on seven exactly. «إلا تلت» was read as a count of minutes, failed, and the app answered
+        // «مش عارف أظبط الوقت ده» for a time he said clearly.
+        t(hourOf(When.resolve("٧ وتلت بالليل", night).at) == 19 && minuteOf(When.resolve("٧ وتلت بالليل", night).at) == 20,
+                "«٧ وتلت بالليل» is twenty past seven");
+        t(When.resolve("٧ إلا تلت بالليل", night).why.contains("6:40"),
+                "«٧ إلا تلت بالليل» is twenty to seven: «" + When.resolve("٧ إلا تلت بالليل", night).why + "»");
+        t(hourOf(When.resolve("٧ ونص بالليل", night).at) == 19 && minuteOf(When.resolve("٧ ونص بالليل", night).at) == 30,
+                "and «٧ ونص» is still half past");
         t(hourOf(When.resolve("١٢ الظهر", night).at) == 12, "«١٢ الظهر» stays noon");
         t(hourOf(When.resolve("١٢ الفجر", night).at) == 0, "«١٢ الفجر» is midnight too");
         System.out.println("TIME MOMENT: " + ok + " right, " + bad + " wrong of " + rows + " rows (" + deferred + " مؤجل)");
         System.out.println(bad == 0 ? "PASS TimeMomentTest" : "FAIL TimeMomentTest: " + bad);
         if (bad != 0) System.exit(1);
+    }
+
+    /** الدقيقة في الساعة للحظة اللي التطبيق رجعها. */
+    static int minuteOf(long at) {
+        Calendar c = Calendar.getInstance(java.util.TimeZone.getTimeZone("Africa/Cairo"));
+        c.setTimeInMillis(at);
+        return c.get(Calendar.MINUTE);
     }
 
     /** الساعة في اليوم بتوقيت القاهرة للحظة اللي التطبيق رجعها. */
