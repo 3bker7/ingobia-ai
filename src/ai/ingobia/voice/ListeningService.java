@@ -1132,6 +1132,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // a question about the update itself is answered, not met with silence (owner's seventh set, 20 December):
+        // «امتى التحديث الجديد» reached no command at all, and since 7.83 nothing is checked in the background - so
+        // the answer is where the answer is, and that the update does not start without his press
+        if (UpdateAsk.is(work)) {
+            String line = UpdateAsk.LINE;
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            Trail.add(this, "سؤال عن التحديث: " + line);
+            SafeLog.add("UPDATE", "ASKED_ABOUT");
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // «خد صورة»: the camera opened in his hand - the shutter is his, and the app does not press it (seventh set, U35)
         if (Photo.asks(work)) {
             String line = Photo.QUESTION;

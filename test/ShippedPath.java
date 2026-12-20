@@ -369,6 +369,8 @@ public final class ShippedPath {
      */
     public static String detail(String said) {
         String s = WordFix.fix(VerbFix.fix(said == null ? "" : said));
+        // the update question is answered out loud, and the detail carries the line he would hear
+        if (UpdateAsk.is(s)) return "say=" + UpdateAsk.LINE;
         Command c = CommandParser.parse(s);
         // when the mirror says the app asks, the detail is the question and nothing else: a partial parse («to=طارق» for
         // «ابعت رسالة لـطارق وافتح الانستجرام») would read as a promise the app does not make (found 19 December)
@@ -385,6 +387,8 @@ public final class ShippedPath {
         if (AskWhen.onlyShow(s)) return "screen=last heard";
         // a refusal says what the app says it cannot do
         if (CloseApp.is(s)) return "home=" + CloseApp.name(s) + " say=" + CloseApp.LINE;
+        // the update question is answered out loud, and the detail carries the line he would hear
+        if (UpdateAsk.is(s)) return "say=" + UpdateAsk.LINE;
         if (Cannot.phoneThing(s)) return "say=" + Cannot.PHONE_LINE;
         // a refusal the app speaks: the mirror printed nothing for «احجز دكتور» and the eighteen rows like it, so the
         // report understated what the app says (found 19 December). The line is the app's own, from Cannot.
@@ -742,6 +746,8 @@ public final class ShippedPath {
         // down, so the volume is read before that happens (found 19 December, tracing why the mirror said STATE for a
         // sentence the app acts on)
         // «خد صورة» is the camera, opened for him (U35, 19 December)
+        // a question about the update is answered, not silence (owner's seventh set, 20 December)
+        if (UpdateAsk.is(said)) { out[0] = UpdateAsk.LINE; return "SAY"; }
         // «خد صورة» alone does not say which picture, so it asks instead of opening the camera (owner, 20 December)
         if (Photo.asks(said)) { out[0] = Photo.QUESTION; return "ASK"; }
         if (Photo.rewrite(said).length() > 0) { out[0] = said; return "OPEN"; }

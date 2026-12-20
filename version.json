@@ -1,9 +1,10 @@
 {
- "versionCode": 328,
- "versionName": "7.96",
+ "versionCode": 329,
+ "versionName": "7.97",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "c54336c9405e511a926639627339802c1dd3f84e9e10cf956b561f7b5b49559e",
+ "sha256": "88b4df90f64699e8d0f562865e9beb88f2c375b82375c479ac772f76cf757574",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.96.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.95.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.94.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.93.apk",
@@ -275,13 +276,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«قوله» بقى يسأل «أقول لمحمود إيه؟» بدل «أقوله لمين؟» لما الاسم موجود في جملتك.",
+ "notes": "لو سألت عن التحديث («امتى التحديث الجديد»)، التطبيق بقى يرد ويقولك تشوف الكارت — بدل ما يسكت.",
  "patch": {
-  "fromCode": 327,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/327-328.bin",
-  "sha256": "623b2f7a70f68c3bd9bd2f28553c2d13fc3ebaff2a13a5fba19f8e9efd4e54f1",
-  "size": 688873,
-  "resultSha256": "c54336c9405e511a926639627339802c1dd3f84e9e10cf956b561f7b5b49559e"
+  "fromCode": 328,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/328-329.bin",
+  "sha256": "172e1aa6659e60ba1a601dde3f9b748d3cd5b33373ddc5230a62db03332c648b",
+  "size": 690122,
+  "resultSha256": "88b4df90f64699e8d0f562865e9beb88f2c375b82375c479ac772f76cf757574"
  },
  "apkSize": 15107588
 }

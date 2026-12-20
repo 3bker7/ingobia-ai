@@ -69,8 +69,11 @@ public class PathHeld {
             // a state question is answered with what the phone is on, not acted on and not refused: «الصوت كام»
             // is an answer (17 December). Counting it as a wrong action would say the app acted when it spoke.
             if ("OTHER".equals(r.intent)) {
+                // and SAY: an OTHER row is a sentence the app must answer rather than act on (decision 29), so a
+                // spoken answer is what it is asking for. «امتى التحديث الجديد» sat in the asked column as silence
+                // until the app learned to answer it (20 December), and answering it is not a wrong action.
                 if ("OTHER".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || "NOTHING".equals(got)
-                        || "STATE".equals(got)) { right++; t[1]++; }
+                        || "STATE".equals(got) || "SAY".equals(got)) { right++; t[1]++; }
                 else { wrong++; t[4]++; if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append("\n"); }
                 continue;
             }
@@ -81,6 +84,9 @@ public class PathHeld {
             // the phone is the only thing that can say whether an app is installed: a row the mirror hands to the phone
             // is counted on its own, never as right and never as asked (owner's order, 19 December, after S41)
             if ("PHONE".equals(got)) { phone++; t[3]++; continue; }
+            // an OTHER row is a sentence the app must answer rather than act on (decision 29, 17 December): a spoken
+            // answer is what it is asking for, and «امتى التحديث الجديد» was the row that proved it - it sat in the
+            // asked column as silence until the app learned to answer it (20 December)
             if (r.intent.equals(got) || ("ASK".equals(r.intent)
                     && ("NOTHING".equals(got) || "ASK".equals(got) || got.length() == 0))) { right++; t[1]++; }
             else if ("NOTHING".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || "STATE".equals(got)
