@@ -103,6 +103,30 @@ public final class Reminders {
         return hits;
     }
 
+    /** A partial name can match several reminders. Only multiple moments of the same full name may be removed together. */
+    public static String removalQuestion(java.util.List<Item> hits) {
+        java.util.Map<String, String> names = new java.util.LinkedHashMap<String, String>();
+        for (Item it : hits) {
+            StringBuilder key = new StringBuilder();
+            for (String word : words(it.what)) {
+                if (key.length() > 0) key.append(' ');
+                key.append(word);
+            }
+            String normalized = key.toString();
+            if (!names.containsKey(normalized)) names.put(normalized, it.what);
+        }
+        if (names.size() < 2) return "";
+        StringBuilder line = new StringBuilder("لقيت أكتر من تذكير بالاسم ده. أنهي واحد؟ ");
+        int shown = 0;
+        for (String name : names.values()) {
+            if (shown == 3) break;
+            if (shown++ > 0) line.append("، ");
+            line.append("«").append(name).append("»");
+        }
+        line.append(". قوللي اسمه كامل.");
+        return line.toString();
+    }
+
     /** Takes it out of the list, and says whether it was there. */
     public static synchronized boolean drop(Item it) {
         for (int i = 0; i < items.size(); i++) {

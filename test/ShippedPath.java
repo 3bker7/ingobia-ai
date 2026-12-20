@@ -417,6 +417,10 @@ public final class ShippedPath {
             return "phone";
         }
         if ("ASK".equals(act(s, true, true, new String[1]))) {
+            if (TakeAway.asks(s)) {
+                String ambiguity = Reminders.removalQuestion(Reminders.findAll(TakeAway.name(s)));
+                if (!ambiguity.isEmpty()) return "ask=" + ambiguity;
+            }
             if (Clock.namesOnlyHour(s)) return "ask=" + Clock.offer(s);
             // the alarm's own question is more specific than the general one («الساعة ٧ الصبح ولا بالليل؟» before
             // «المنبه الساعة كام؟»), so it is asked first
@@ -853,7 +857,12 @@ public final class ShippedPath {
         if (timerLine0 != null) { out[0] = timerLine0; return "CANNOT"; }
         String cancelLine0 = Cannot.cancelThing(said);
         if (cancelLine0 != null) { out[0] = cancelLine0; return "CANNOT"; }
-        if (TakeAway.asks(said)) { out[0] = TakeAway.name(said); return "CANCEL"; }
+        if (TakeAway.asks(said)) {
+            String named = TakeAway.name(said);
+            String ambiguity = Reminders.removalQuestion(Reminders.findAll(named));
+            out[0] = ambiguity.isEmpty() ? named : ambiguity;
+            return ambiguity.isEmpty() ? "CANCEL" : "ASK";
+        }
         if (Cannot.is(said)) { out[0] = said; return "CANNOT"; }
         // a question or a complaint about the phone's own settings: answered out loud, counted as «مش قادر»
         if (Cannot.installs(said) && !MoneyGuard.is(said)) { out[0] = Cannot.INSTALL_LINE; return "CANNOT"; }

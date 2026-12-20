@@ -1,5 +1,6 @@
 import ai.ingobia.voice.KnownApps;
 import ai.ingobia.voice.ShippedPath;
+import ai.ingobia.voice.Reminders;
 
 /**
  * Every way he takes something back: a reminder, an alarm, a note, a message, an appointment, everything at once.
@@ -70,6 +71,21 @@ public class CancelSweepTest {
             else System.out.println("BAD  «" + byList[i] + "» -> " + got + " " + ShippedPath.detail(byList[i]));
         }
         t(listOk == byList.length, "a reminder named after «من التذكيرات» cancels: " + listOk + " of " + byList.length);
+
+        Reminders.clear();
+        Reminders.add(1798000000000L, "قسط الكهربا", "M:1");
+        Reminders.add(1798100000000L, "قسط الكهربا", "M:1");
+        Reminders.add(1798200000000L, "قسط العربية", "");
+        String ambiguousRequest = "شيل تذكير قسط";
+        String choice = ShippedPath.detail(ambiguousRequest);
+        t("ASK".equals(ShippedPath.act(ambiguousRequest, true, true, new String[1]))
+                && choice.contains("قسط الكهربا") && choice.contains("قسط العربية"),
+                "a shared word asks which reminder instead of cancelling both: " + choice);
+        t(Reminders.list().size() == 3, "an ambiguous request leaves all three moments alone");
+        t("CANCEL".equals(ShippedPath.act("شيل تذكير قسط الكهربا", true, true, new String[1]))
+                && Reminders.findAll("قسط الكهربا").size() == 2,
+                "one full name still selects both of its moments, not the other reminder");
+        Reminders.clear();
 
         System.out.println("CancelSweepTest: " + n + " sentences, " + answered + " answered, " + silent + " silent, "
                 + timeAsk + " time questions, " + sendAsk + " send questions");

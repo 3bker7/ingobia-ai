@@ -881,10 +881,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             // every moment armed for that name, not the last one: a repeating reminder that had already rung had another
             // one waiting, so cancelling one left the reminder alive (owner's second review, 18 December, item 3)
             java.util.List<Reminders.Item> hits = Reminders.findAll(named);
-            String line;
+            String line = Reminders.removalQuestion(hits);
+            boolean ambiguous = line.length() > 0;
             if (hits.isEmpty()) {
                 line = "مفيش تذكير بالاسم ده عندي";
-            } else {
+            } else if (!ambiguous) {
                 for (int k = 0; k < hits.size(); k++) {
                     cancelReminder(hits.get(k).at);
                     Reminders.drop(hits.get(k));
@@ -893,7 +894,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 line = "شلت تذكير «" + hits.get(0).what + "»" + (hits.size() > 1 ? " — و" + hits.size() + " مواعيد" : "");
             }
             Trail.add(this, "شيل: " + line);
-            SafeLog.add("TAKEAWAY", hits.isEmpty() ? "NONE" : "CANCELLED " + hits.size());
+            SafeLog.add("TAKEAWAY", ambiguous ? "ASKED_WHICH" : (hits.isEmpty() ? "NONE" : "CANCELLED " + hits.size()));
             setNote(line);
             Notice.result(line);
             Speak.say(this, line);
