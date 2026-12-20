@@ -1,9 +1,10 @@
 {
-  "versionCode": 346,
-  "versionName": "8.14",
+  "versionCode": 347,
+  "versionName": "8.15",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8",
+  "sha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.14.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.13.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.12.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.11.apk",
@@ -293,184 +294,192 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "ملاحظة فيها «فين» بتتحفظ ملاحظة: «اكتب ملاحظة فين المفاتيح» و«سجل فين العربية واقفة» رجعوا يتحفظوا بكلامه.",
+  "notes": "«فين المفاتيح» مايدورش على حاجتك على النت، و«امتى الاجتماع» مايخمنش ميعاد. البحث العام والتذكيرات زي ما هما.",
   "patch": {
     "fromCode": 106,
-    "fromName": "5.74",
-    "url": "https://3bker7.github.io/ingobia-ai/patches/106-346.bin",
-    "size": 991524,
-    "sha256": "a2d3b3bfd3a9bcd07e8d1c92c02c4245201d92952e56064cde2bfdac8a3ab3ea",
-    "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+    "url": "https://3bker7.github.io/ingobia-ai/patches/106-347.bin",
+    "sha256": "f412f30231a1a1abaf5f20f56596a528bca7691c67c11b5083861138d3c61412",
+    "size": 991611,
+    "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+    "fromName": "5.74"
   },
   "apkSize": 15115780,
   "patches": [
     {
+      "fromCode": 346,
+      "url": "https://3bker7.github.io/ingobia-ai/patches/346-347.bin",
+      "sha256": "20780c6431186bfd682cd56bb18d2cb304eb752f6869f0b0b33d017dda29cbb5",
+      "size": 695353,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "8.14"
+    },
+    {
       "fromCode": 345,
-      "fromName": "8.13",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/345-346.bin",
-      "size": 663290,
-      "sha256": "f19bad304dda82cec587f8a03fee3e41a806a3544ac5f0cae899e32ca2e89ce2",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/345-347.bin",
+      "sha256": "b0a40f0b27cc94a37043ac50a35792ded0f245d966634465958d6ad67a873c64",
+      "size": 693829,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "8.13"
     },
     {
       "fromCode": 344,
-      "fromName": "8.12",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/344-346.bin",
-      "size": 697064,
-      "sha256": "ce7dc1ab35f0ebe2a69475700e2dbc17dc2fec619840d24647dfd8b7e0768780",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/344-347.bin",
+      "sha256": "d9f87ed175354cd17a6b95d04d998aec692782251be417f139471751f6131d06",
+      "size": 695137,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "8.12"
     },
     {
       "fromCode": 343,
-      "fromName": "8.11",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/343-346.bin",
-      "size": 692567,
-      "sha256": "847a5bc516c5eb064b2bbf91276ffb7e0843ce180df4d3f4cbd12cb66b0aab24",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/343-347.bin",
+      "sha256": "62400a70413ff63a3454e07a4c68b1677569b431332880a023da8c360b002a8d",
+      "size": 695840,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "8.11"
     },
     {
       "fromCode": 342,
-      "fromName": "8.10",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/342-346.bin",
-      "size": 696993,
-      "sha256": "4bfa4ad6eebba829d67a30074f6c4e01e76cf4cb5eb7dd61878e6784c267059e",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/342-347.bin",
+      "sha256": "a8ce808f6f7a470c6728463d78a837993ba719b93348de1eb568cc875cf15726",
+      "size": 695066,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "8.10"
     },
     {
       "fromCode": 341,
-      "fromName": "8.09",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/341-346.bin",
-      "size": 698596,
-      "sha256": "23402380ea25fd25a6f6a01adc24617f8bd8345c7f7d7511d98041c7b7200c53",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/341-347.bin",
+      "sha256": "48c658d3a2c2dab34ece97f013bb6850d9ae42c9b3b3aee07305d99a175a406c",
+      "size": 695665,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "8.09"
     },
     {
       "fromCode": 340,
-      "fromName": "8.08",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/340-346.bin",
-      "size": 693338,
-      "sha256": "6495cd6dd2da857a956d5f9802d9339f5b5b8d17ccbd94284c3f321d56d3341f",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/340-347.bin",
+      "sha256": "2ea82b033ced8d64ba28982c74935f5581d96d1558ea7195763f6a149177bd06",
+      "size": 696268,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "8.08"
     },
     {
       "fromCode": 339,
-      "fromName": "8.07",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/339-346.bin",
-      "size": 700831,
-      "sha256": "819c33c19fdc5dce4424850426b9a4419208e433c703e33dcf24cac752be6cbe",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/339-347.bin",
+      "sha256": "d7f033b4bbfd1fb0ef936da4edeebf69abed7b0e131d6fb1b9e85c160e29d192",
+      "size": 698412,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "8.07"
     },
     {
       "fromCode": 338,
-      "fromName": "8.06",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/338-346.bin",
-      "size": 698433,
-      "sha256": "e7fdb0dbfd0990d9218d8bbf0379e03edddc6d79e7eafa2f8ab8c29c34d30f28",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/338-347.bin",
+      "sha256": "21f7f3dc7098c6a91ebc60c107057b973172f032f2565a57827d9f678ff7dbfb",
+      "size": 695503,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "8.06"
     },
     {
       "fromCode": 337,
-      "fromName": "8.05",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/337-346.bin",
-      "size": 696592,
-      "sha256": "2004097979c6053938f195e139d27b4f105b654138df21b92de17c801c1a3178",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/337-347.bin",
+      "sha256": "0b4b1885f12e63c4c3343c08c7ec97b0137577b10ac7bd837180336d6d2f92be",
+      "size": 693662,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "8.05"
     },
     {
       "fromCode": 336,
-      "fromName": "8.04",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/336-346.bin",
-      "size": 697574,
-      "sha256": "2f9075c14abf57cd05f0976ad0bbf028b8b958f2739754b20861f821417ad20a",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/336-347.bin",
+      "sha256": "be357da7624eba25175005e17352d1e4ad4ca881c358f858a5d97b7eff0ac0eb",
+      "size": 695243,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "8.04"
     },
     {
       "fromCode": 335,
-      "fromName": "8.03",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/335-346.bin",
-      "size": 697265,
-      "sha256": "e94e862800497bce29e8ec8f757b9395da0bcc8d963b8e01a650d2a1cd60860f",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/335-347.bin",
+      "sha256": "720fe54ac395bcd200921260b7c86166ad4cf4b515b6bcc1d212762100910366",
+      "size": 694422,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "8.03"
     },
     {
       "fromCode": 334,
-      "fromName": "8.02",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/334-346.bin",
-      "size": 697869,
-      "sha256": "3082fbea80115434b3f51f969d2d192bbc6f0243d377c06fb0a0c1b1e5f3ab64",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/334-347.bin",
+      "sha256": "f93758714d65c18491fef1e3d8f1b5e13edeb7f5f307b125b6101bae97857e07",
+      "size": 695538,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "8.02"
     },
     {
       "fromCode": 333,
-      "fromName": "8.01",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/333-346.bin",
-      "size": 698919,
-      "sha256": "d8164260c591d1dee79305d0cf636ef4807b5d8c7343aad0997bed91dad204de",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/333-347.bin",
+      "sha256": "ceb093e7277cecf8fb352bcb185821ba25ca390e76829eb3f53137bfc5bd5dcb",
+      "size": 696500,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "8.01"
     },
     {
       "fromCode": 332,
-      "fromName": "8.00",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/332-346.bin",
-      "size": 700661,
-      "sha256": "567cf7cf863cf1c74bfa0dea75b87c32c7b4ff2b08d8b08c63c08a6c3b4174a9",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/332-347.bin",
+      "sha256": "4668c739e5c78b0fa7394d78539f61a2eeb7a90cd112430726c2595517278394",
+      "size": 698242,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "8.00"
     },
     {
       "fromCode": 331,
-      "fromName": "7.99",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/331-346.bin",
-      "size": 699590,
-      "sha256": "0cec21ff618712d4d87c15f4b31479aaf3162da7c4493709cc7a976729571929",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/331-347.bin",
+      "sha256": "0eea5dfdc06190e1fc94505dbb49a172cf94be29d504d75d386c28a6a025b228",
+      "size": 697171,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "7.99"
     },
     {
       "fromCode": 330,
-      "fromName": "7.98",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/330-346.bin",
-      "size": 700724,
-      "sha256": "4e5559cdc0795c1164bd995b8acebc1fcabd833ba514da8976e8efdc65be27f6",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/330-347.bin",
+      "sha256": "51a81383d026960300d39dd5d9b9a0a0c64f339b473074049c48520c3eb7d129",
+      "size": 698305,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "7.98"
     },
     {
       "fromCode": 329,
-      "fromName": "7.97",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/329-346.bin",
-      "size": 700527,
-      "sha256": "63b2841753b3a5fc80052f4d10961c88e049cb329eaeb59dfca5cfa2287e25a1",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/329-347.bin",
+      "sha256": "82a686379a1a7e74ac95f2b1bf18a69caf1f211d4faaaa70abfec7d13d347996",
+      "size": 698108,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "7.97"
     },
     {
       "fromCode": 324,
-      "fromName": "7.92",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/324-346.bin",
-      "size": 697941,
-      "sha256": "d9581fdc669e76ef5651bf98bf32a56b6efefa39b0b9a682dd7825ffca5030a9",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/324-347.bin",
+      "sha256": "fa0645881c75bf0ded126e372f781c73f24273d883a5c116dd7312313da19fc9",
+      "size": 695011,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "7.92"
     },
     {
       "fromCode": 319,
-      "fromName": "7.87",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/319-346.bin",
-      "size": 700627,
-      "sha256": "bb0cf84b2f2659b6e8485865bc245425014bff0aa87bb48490b986c82493dc75",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/319-347.bin",
+      "sha256": "eaed2c6e8b4be77ad7267b45f90bd5ce2dde07c92711fc62a59a53d94ed1f137",
+      "size": 698208,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "7.87"
     },
     {
       "fromCode": 315,
-      "fromName": "7.83",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/315-346.bin",
-      "size": 699016,
-      "sha256": "8e35ed29113e66cbe0d5562155a069a2ad8b2d8dcd5af09c86902e977506cb3d",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/315-347.bin",
+      "sha256": "11044cf61c4e501f46a6e0ffb8e2f0f4b700f7a7a3c437a3729de4cbfd93ee90",
+      "size": 696085,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "7.83"
     },
     {
       "fromCode": 106,
-      "fromName": "5.74",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/106-346.bin",
-      "size": 991524,
-      "sha256": "a2d3b3bfd3a9bcd07e8d1c92c02c4245201d92952e56064cde2bfdac8a3ab3ea",
-      "resultSha256": "0ef45cb59d5c58e5442749211af014b1b7e1d1a19d46f9f57840a7f493a351d8"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/106-347.bin",
+      "sha256": "f412f30231a1a1abaf5f20f56596a528bca7691c67c11b5083861138d3c61412",
+      "size": 991611,
+      "resultSha256": "1b6ad145c324330e438450537bb5b8cd8dc429009adadf2d5fd547f849ab7490",
+      "fromName": "5.74"
     }
   ]
 }

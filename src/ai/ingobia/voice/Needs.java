@@ -19,6 +19,17 @@ public final class Needs {
 
     private Needs() { }
 
+    /** Personal questions cannot be answered by a public search or by guessing what's in his calendar. */
+    public static String personalQuestion(String said) {
+        String n = NameSlot.norm(Normalize.of(said == null ? "" : said)).trim();
+        // Match the whole question, not the noun inside a public lookup: «فين أقرب محل مفاتيح» stays a search.
+        if (n.matches("فين (المفاتيح|مفاتيحي|العربيه|عربيتي|المحفظه|محفظتي|الشاحن|شاحني|فلوسي)( بتاعتي| بتاعي)?"))
+            return "مش عارف مكان الحاجة دي. لو كنت كاتب مكانها، قوللي «اقرا الملاحظات».";
+        if (n.matches("امت[ىي] (الاجتماع|الامتحان|معادنا|ميعادنا|ميعاد الدكتور|معاد الدكتور)"))
+            return "مش عارف ميعادها. لو كنت مسجلها في التقويم، بص عليه.";
+        return "";
+    }
+
     /** The question for a sentence it heard and could not understand. Never empty. */
     public static String ask(String said) {
         String s = said == null ? "" : said.trim();

@@ -1272,6 +1272,16 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        String personalLine = Needs.personalQuestion(work);
+        if (personalLine.length() > 0) {
+            setNote(personalLine);
+            Notice.result(personalLine);
+            Speak.say(this, personalLine);
+            SafeLog.add("PERSONAL_QUESTION", "ANSWERED");
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         if (StateAsk.volume(said)) {
             String line = StateAsk.volumeLine(volumeLevel(), volumeMax());
             // «الصوت واطي» is a statement: the level first, then the offer to move it (owner's correction, 19 December)

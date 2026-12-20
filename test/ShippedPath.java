@@ -386,6 +386,8 @@ public final class ShippedPath {
             if (ReadOut.DELETE.equals(read)) return "say=" + ReadOut.cannotDeleteNote();
             if (ReadOut.MESSAGE.equals(read)) return "say=" + ReadOut.cannotReadMessage();
             if (ReadOut.REPLY.equals(read)) return "say=" + ReadOut.cannotReply();
+            String personal = Needs.personalQuestion(s);
+            if (personal.length() > 0) return "say=" + personal;
             String said2 = Reply.to(s);
             return said2.length() > 0 ? "say=" + said2 : "";
         }
@@ -786,6 +788,8 @@ public final class ShippedPath {
                     : (ReadOut.REPLY.equals(read0) ? ReadOut.cannotReply() : ReadOut.cannotReadMessage());
             return "SAY";
         }
+        String personal = Needs.personalQuestion(said);
+        if (personal.length() > 0) { out[0] = personal; return "SAY"; }
         if (Volume.id(said).length() > 0) { out[0] = said; return "VOLUME"; }
         // «دور على سباك في جوجل» was read as an app named «دور على سباك في جوجل»: a search verb with «على/عن» is a search
         // the wish is not part of the request: «أنا عايز تصحيني بكرة» is «صحيني بكرة» from here on

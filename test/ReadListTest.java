@@ -93,6 +93,20 @@ public class ReadListTest {
         t(msgs.indexOf("الرسايل") >= 0, "«فين الرسايل» says where the messages are: " + msgs);
         Reminders.clear();
 
+        String[] personal = {"فين المفاتيح", "فين العربية", "فين المحفظة", "فين الشاحن", "فين فلوسي",
+                "فين المفاتيح بتاعتي", "امتى الاجتماع", "إمتى معادنا", "إمتى ميعاد الدكتور", "امتى الامتحان"};
+        int answeredPersonally = 0;
+        for (String q : personal) {
+            String got = ShippedPath.act(q, true, true, new String[1]);
+            if ("SAY".equals(got) && ShippedPath.detail(q).startsWith("say=مش عارف")) answeredPersonally++;
+            else System.out.println("BAD  «" + q + "» -> " + got + " " + ShippedPath.detail(q));
+        }
+        t(answeredPersonally == personal.length, "personal questions get an honest answer: " + answeredPersonally + " of " + personal.length);
+        t("SEARCH".equals(ShippedPath.act("فين اقرب صيدلية", true, true, new String[1])),
+                "a public location lookup still searches");
+        t("SAY".equals(ShippedPath.act("فين التذكيرات", true, true, new String[1])),
+                "a question about his list still reads it");
+
         System.out.println("ReadListTest: " + n + " sentences, " + answered + " answered, " + searched
                 + " searched, " + notes + " written as notes");
         System.out.println(bad == 0 ? "ReadListTest: PASS" : "ReadListTest: " + bad + " failed");
