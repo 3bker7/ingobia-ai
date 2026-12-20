@@ -68,6 +68,12 @@ public class TimeMomentTest {
                 "«١٢ بالليل» is midnight");
         t(hourOf(When.resolve("١٢ بالليل", night).at) == 0, "and the clock says 00");
         t(hourOf(When.resolve("١١ بالليل", night).at) == 23, "and «١١ بالليل» is eleven at night");
+        // his rule, 20 December: «٢ بالليل» is two after midnight - «٢ الضهر» is what the afternoon is called - and
+        // five and six are asked about, because they sit on the line between dawn and night
+        t(hourOf(When.resolve("٢ بالليل", night).at) == 2, "«٢ بالليل» is two after midnight");
+        t(hourOf(When.resolve("٤ بالليل", night).at) == 4, "and «٤ بالليل» is four after midnight");
+        t(When.resolve("٥ بالليل", night).at <= 0, "«٥ بالليل» is asked about, not guessed");
+        t(When.resolve("٦ بالليل", night).at <= 0, "and so is «٦ بالليل»");
         t(hourOf(When.resolve("١٢ الظهر", night).at) == 12, "«١٢ الظهر» stays noon");
         t(hourOf(When.resolve("١٢ الفجر", night).at) == 0, "«١٢ الفجر» is midnight too");
         System.out.println("TIME MOMENT: " + ok + " right, " + bad + " wrong of " + rows + " rows (" + deferred + " مؤجل)");
