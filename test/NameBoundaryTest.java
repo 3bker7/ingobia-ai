@@ -85,6 +85,28 @@ public class NameBoundaryTest {
         t(becameOther == 0, "no name with a letter slipped becomes a different person: " + becameOther + " of " + n);
         System.out.println("     the sweep: " + n + " sentences, " + kept + " kept the name he said");
 
+        // a title is not the person: «ابعت رسالة لكابتن حسين» was cut at «كابتن», so the note went to a contact called
+        // «كابتن» with «حسين» as its text (found 20 December, sweeping every verb he uses with a person)
+        String[] titles = {"كابتن", "دكتور", "أستاذ", "مهندس", "مدير"};
+        String[] after = {"حسين", "أحمد", "محمود"};
+        int cut = 0, n2 = 0;
+        for (int i = 0; i < titles.length; i++) {
+            for (int j = 0; j < after.length; j++) {
+                String said = "ابعت رسالة لـ" + titles[i] + " " + after[j];
+                n2++;
+                Command c = p(said);
+                String target = c.target == null ? "" : c.target.trim();
+                if (!target.contains(after[j]) || !target.contains(titles[i])) {
+                    cut++;
+                    System.out.println("BAD  «" + said + "» went to «" + target + "»");
+                }
+            }
+        }
+        t(cut == 0, "a title and the name after it are one name: " + (n2 - cut) + " of " + n2 + " kept both words");
+        // and with the name whole the app asks what to send, instead of handing the phone a contact it invented
+        String ask = ShippedPath.detail("ابعت رسالة لـكابتن حسين");
+        t(ask.contains("أبعت إيه"), "a message with no words asks what to send: " + ask);
+
         System.out.println(bad == 0 ? "NameBoundaryTest: PASS" : "NameBoundaryTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
     }

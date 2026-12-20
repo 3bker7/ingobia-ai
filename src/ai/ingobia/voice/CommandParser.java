@@ -650,6 +650,16 @@ public final class CommandParser {
         return false;
     }
 
+    /** «كابتن» and «دكتور» are titles: a title on its own is not the person, and the name after it belongs to it. */
+    static boolean isTitle(String w) {
+        for (int i = 0; i < Target.ROLE.length; i++) {
+            String r = NameSlot.norm(Target.ROLE[i]);
+            if (w.equals(r)) return true;
+            if (r.startsWith("ال") && w.equals(r.substring(2))) return true;
+        }
+        return false;
+    }
+
     /** «بكرة» and «النهاردة» are days, and a day is not part of a name either. */
     static boolean isDayWord(String w) {
         for (int i = 0; i < TimeInName.DAYS.length; i++) if (TimeInName.DAYS[i].equals(w)) return true;
@@ -688,6 +698,16 @@ public final class CommandParser {
         // name swallowed the time)
         boolean stopsAtTime = timeIdx >= 0 && (markerIdx < 0 || timeIdx < markerIdx);
         int nameEnd = (stopsAtTime || markerIdx < 0) ? nameStart + 1 : markerIdx;
+        // a title is not the person: «ابعت رسالة لكابتن حسين» was cut at «كابتن» and «حسين» became the message, so the
+        // note went to the wrong contact with the wrong words in it (found 20 December, sweeping every verb he uses
+        // with a person). The title and the name after it are one name, and only when a word follows it.
+        String firstW = ts.get(nameStart).w;
+        if (firstW.length() > 2 && firstW.startsWith("ل")) firstW = firstW.substring(1);
+        if (!stopsAtTime && markerIdx < 0 && nameEnd == nameStart + 1 && isTitle(firstW)
+                && nameStart + 1 < ts.size() && !isDayWord(ts.get(nameStart + 1).w)
+                && !eq(ts.get(nameStart + 1).w, BODY_MARKERS)) {
+            nameEnd = nameStart + 2;
+        }
         int nameCharStart = ts.get(nameStart).s;
         String firstTok = ts.get(nameStart).w;
         if (firstTok.length() > 2 && firstTok.startsWith("ل")) nameCharStart += 1;
