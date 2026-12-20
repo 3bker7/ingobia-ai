@@ -280,10 +280,10 @@
  ],
  "notes": "التحديث بقى ينزل رقعة صغيرة من نسختك إنت — من 5.74 حوالي ٩٦٤ كيلو بدل ١٥ ميجا، ومن 7.83 أو 7.87 أو 7.92 أو 7.97 أو 7.98 حوالي ٦٧٣ كيلو. والكارت بيقول الحجم قبل ما تدوس.",
  "patch": {
-  "fromCode": 330,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/330-331.bin",
-  "sha256": "4761c97bc3ce5093ec240e30f2d24a9c62f3f3af793fc0bc5b369593a203a064",
-  "size": 689477,
+  "fromCode": 106,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/106-331.bin",
+  "sha256": "46f4e93cbed33b344560ac3b96d5eb4efd206b02c3463958cd4525caf7223569",
+  "size": 986650,
   "resultSha256": "ba80bfce9d039769cad4f07250ef84f7006f899c5800116da5e974d780993a5e"
  },
  "apkSize": 15107588,
@@ -324,8 +324,8 @@
    "resultSha256": "ba80bfce9d039769cad4f07250ef84f7006f899c5800116da5e974d780993a5e"
   },
   {
-   "fromCode": 107,
-   "url": "https://3bker7.github.io/ingobia-ai/patches/107-331.bin",
+   "fromCode": 106,
+   "url": "https://3bker7.github.io/ingobia-ai/patches/106-331.bin",
    "sha256": "46f4e93cbed33b344560ac3b96d5eb4efd206b02c3463958cd4525caf7223569",
    "size": 986650,
    "resultSha256": "ba80bfce9d039769cad4f07250ef84f7006f899c5800116da5e974d780993a5e"
