@@ -124,23 +124,28 @@ public final class Cannot {
         boolean verb = false;
         for (int i = 0; i < verbs.length; i++) if (WordMatch.has(n, Normalize.of(verbs[i]))) { verb = true; break; }
         if (!verb) return null;
-        // a reminder or an alarm keeps its own path: «شيل تذكير الموعد» is a reminder he named «الموعد», and this
-        // guard was answering it with the calendar (found by the release gate, 20 December). The app itself records
-        // reminders from his own words, so any word can be a reminder's name.
-        if (WordMatch.has(n, Normalize.of("تذكير")) || WordMatch.has(n, Normalize.of("منبه"))
-                || WordMatch.has(n, Normalize.of("مؤقت"))) return null;
-        String[] when = {"موعد", "الموعد", "ميعاد", "الميعاد", "التقويم", "تقويم"};
-        for (int i = 0; i < when.length; i++) {
-            if (WordMatch.has(n, Normalize.of(when[i]))) {
-                return "مش بعرف ألغي موعد من التقويم — افتح التقويم وأنا أدور معاك عليه";
-            }
-        }
+        // the whole list is its own answer: «الغي كل التذكيرات» is a question with the list, not one name
         if (WordMatch.has(n, Normalize.of("كل")) || WordMatch.has(n, Normalize.of("كله"))) {
             String[] all = {"التذكيرات", "المنبهات", "المنبهين", "الملاحظات"};
             for (int i = 0; i < all.length; i++) {
                 if (WordMatch.has(n, Normalize.of(all[i]))) {
                     return "مش بعرف ألغي الكل مرة واحدة — قوللي أنهي واحد";
                 }
+            }
+        }
+        // a reminder or an alarm keeps its own path: «شيل تذكير الموعد» is a reminder he named «الموعد», and this
+        // guard was answering it with the calendar (found by the release gate, 20 December). The app itself records
+        // reminders from his own words, so any word can be a reminder's name. The plural and the article are the same
+        // word here: the guard knew «تذكير» and not «التذكيرات», so «شيل الموعد من التذكيرات» was answered with the
+        // calendar and «شيل المكالمة من التذكيرات» as if he wanted a message deleted (found 20 December, sweeping
+        // every cancel verb against every reminder name).
+        String[] own = {"تذكير", "التذكير", "تذكيرات", "التذكيرات", "منبه", "المنبه", "منبهات", "المنبهات",
+                "مؤقت", "المؤقت", "موقت", "الموقت"};
+        for (int i = 0; i < own.length; i++) if (WordMatch.has(n, Normalize.of(own[i]))) return null;
+        String[] when = {"موعد", "الموعد", "ميعاد", "الميعاد", "التقويم", "تقويم"};
+        for (int i = 0; i < when.length; i++) {
+            if (WordMatch.has(n, Normalize.of(when[i]))) {
+                return "مش بعرف ألغي موعد من التقويم — افتح التقويم وأنا أدور معاك عليه";
             }
         }
         String[] sent = {"رسالة", "الرسالة", "رسايل", "الرسايل", "بوست", "البوست", "حالة", "الحالة"};

@@ -58,6 +58,19 @@ public class CancelSweepTest {
                 "«شيل تذكير الموعد» cancels the reminder named «الموعد»: " + ShippedPath.detail("شيل تذكير الموعد"));
         t(ShippedPath.detail("الغي كل التذكيرات").indexOf("أنهي واحد") >= 0, "all of them asks which one: " + ShippedPath.detail("الغي كل التذكيرات"));
 
+        // «من التذكيرات» is the reminder list, not a time and not the phone's own clean-up: «شيل الموعد من التذكيرات»
+        // asked «يعني الساعة كام تقريبًا؟» and «شيل المكالمة من التذكيرات» answered as if he wanted a message deleted
+        // (found 20 December, sweeping every cancel verb against every reminder name)
+        String[] byList = {"شيل الموعد من التذكيرات", "شيل المكالمة من التذكيرات", "الغي الدوا من التذكيرات",
+                "امسح القسط من التذكيرات", "بطّل تذكير الاجتماع"};
+        int listOk = 0;
+        for (int i = 0; i < byList.length; i++) {
+            String got = ShippedPath.act(byList[i], true, true, new String[1]);
+            if ("CANCEL".equals(got)) listOk++;
+            else System.out.println("BAD  «" + byList[i] + "» -> " + got + " " + ShippedPath.detail(byList[i]));
+        }
+        t(listOk == byList.length, "a reminder named after «من التذكيرات» cancels: " + listOk + " of " + byList.length);
+
         System.out.println("CancelSweepTest: " + n + " sentences, " + answered + " answered, " + silent + " silent, "
                 + timeAsk + " time questions, " + sendAsk + " send questions");
         System.out.println(bad == 0 ? "CancelSweepTest: PASS" : "CancelSweepTest: " + bad + " failed");

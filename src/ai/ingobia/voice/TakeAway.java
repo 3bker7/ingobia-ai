@@ -12,11 +12,17 @@ public final class TakeAway {
 
     /** The verbs that take something back, and the things it can take back. */
     static final String[] VERBS = {"شيل", "امسح", "الغي", "ألغي", "الغى", "ألغى", "بطل", "وقف"};
-    static final String[] THINGS = {"تذكير", "التذكير", "منبه", "المنبه", "مؤقت", "المؤقت"};
+    // the plural is the same thing: «شيل الموعد من التذكيرات» was not read as taking a reminder back, and the app
+    // answered it with a time question (found 20 December, sweeping every cancel verb against every reminder name)
+    static final String[] THINGS = {"تذكير", "التذكير", "تذكيرات", "التذكيرات", "منبه", "المنبه", "منبهات", "المنبهات",
+        "مؤقت", "المؤقت"};
 
     /** Words that say nothing about which one: they are the verb and the thing, not the name. */
     static final String[] NOT_A_NAME = {"شيل", "امسح", "الغي", "ألغي", "الغى", "ألغى", "بطل", "وقف", "تذكير",
-        "التذكير", "منبه", "المنبه", "مؤقت", "المؤقت", "بتاع", "على", "عن", "من", "ده", "دي", "دا", "الي", "اللي"};
+        "التذكير", "تذكيرات", "التذكيرات", "منبه", "المنبه", "منبهات", "المنبهات", "مؤقت", "المؤقت", "بتاع", "على",
+        "عن", "من", "ده", "دي", "دا", "الي", "اللي",
+        // «كل» names no reminder: «الغي كل التذكيرات» is the whole list, and it asks which one
+        "كل", "كله", "كلهم", "جميع"};
 
     /** True when the sentence asks to take a reminder back, and names something to find it by. */
     public static boolean asks(String said) {
