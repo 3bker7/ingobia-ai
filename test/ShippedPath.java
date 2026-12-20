@@ -410,6 +410,7 @@ public final class ShippedPath {
             if (Clock.namesNight(s)) return "ask=" + Clock.NIGHT_QUESTION;
             Command cr = CommandParser.parse(s);
             if (Roles.of(cr.target).length() > 0) return "ask=" + Roles.question(Roles.of(cr.target));
+            if (Photo.asks(s)) return "ask=" + Photo.QUESTION;
             // a message with a name and nothing to say asks what to say, not who to say it to
             Command cp = CommandParser.parse(s);
             if (cp.type == Command.WA_MESSAGE && cp.target != null && cp.target.trim().length() > 0
@@ -741,6 +742,8 @@ public final class ShippedPath {
         // down, so the volume is read before that happens (found 19 December, tracing why the mirror said STATE for a
         // sentence the app acts on)
         // «خد صورة» is the camera, opened for him (U35, 19 December)
+        // «خد صورة» alone does not say which picture, so it asks instead of opening the camera (owner, 20 December)
+        if (Photo.asks(said)) { out[0] = Photo.QUESTION; return "ASK"; }
         if (Photo.rewrite(said).length() > 0) { out[0] = said; return "OPEN"; }
         // «هاتلي أخبار النهاردة» asks to be shown something, not a question about what the app can do (U46, 19 December)
         if (newsShape(said)) { out[0] = said; return "SEARCH"; }

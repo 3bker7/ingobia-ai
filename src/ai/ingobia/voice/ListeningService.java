@@ -1133,6 +1133,17 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             return;
         }
         // «خد صورة»: the camera opened in his hand - the shutter is his, and the app does not press it (seventh set, U35)
+        if (Photo.asks(work)) {
+            String line = Photo.QUESTION;
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            Trail.add(this, "صورة من غير نوع — سألت: " + line);
+            SafeLog.add("PHOTO", "ASKED");
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         String photo = Photo.rewrite(work);
         if (photo.length() > 0) work = photo;
         // «هو أنا عندي حاجة بكرة؟»: answered from the reminders the app already keeps (seventh set, U50, 19 December)
