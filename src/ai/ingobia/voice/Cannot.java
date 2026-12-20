@@ -162,6 +162,12 @@ public final class Cannot {
     private Cannot() { }
 
     /** True when the sentence asks for something this phone does not do. */
+    /** A sentence that names an app and a place inside it: an open, whatever word is in the place's name. */
+    static boolean placeInApp(String said) {
+        Inside.Place p = Inside.of(said, Sections.shipped());
+        return p.app.length() > 0 && p.section.length() > 0;
+    }
+
     public static boolean is(String said) {
         if (said == null) return false;
         String[] t = NameSlot.norm(Normalize.of(said)).trim().split("\\s+");
@@ -169,7 +175,10 @@ public final class Cannot {
         boolean run = has(t, RUN);
         boolean send = has(t, SEND);
         if (run && has(t, THINGS)) return true;
-        if (run && has(t, CALL_THINGS)) return true;
+        // the phone's own switch is not a place inside an app: «اقفل المكالمة» and «شغل السماعة» are refusals, and
+        // «افتح مكالمة في الواتساب» names a place in WhatsApp and is an open. It was refused as the speaker switch
+        // while «افتح المكالمات في الواتساب» opened (measured 20 December, sweeping every section word inside the apps)
+        if (run && has(t, CALL_THINGS) && !placeInApp(said)) return true;
         if (send && has(t, MONEY)) return true;
         // measured on the third held-out family, 17 December: «اسحب فلوس من الماكينة» was answered as a sum,
         // «اطلب اكل من بره» was answered as a search, and «ابعت رسالة على الايميل» started a WhatsApp message

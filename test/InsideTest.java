@@ -87,6 +87,16 @@ public class InsideTest {
         t(ai.ingobia.voice.CommandParser.parse("وريني الانستتجرام").type != ai.ingobia.voice.Command.OPEN_APP,
                 "a name one letter off is left to the corrector");
 
+        // a place inside an app whose words look like something else (20 December, sweeping every section word inside
+        // the apps he uses): «رسالة خاصة» was read as a message to a contact called «خاصة», and «مكالمة» was refused
+        // as the speaker switch
+        t(ai.ingobia.voice.CommandParser.parse("افتح رسالة خاصة في الواتساب").type == ai.ingobia.voice.Command.OPEN_APP,
+                "«افتح رسالة خاصة في الواتساب» is a place inside the app, not a message");
+        t(ai.ingobia.voice.CommandParser.parse("ابعت رسالة خاصة").type == ai.ingobia.voice.Command.WA_MESSAGE,
+                "and «ابعت رسالة خاصة» is still a message");
+        t(!ai.ingobia.voice.Cannot.is("افتح مكالمة في الواتساب"), "a place inside an app is not the phone's own switch");
+        t(ai.ingobia.voice.Cannot.is("اقفل المكالمة"), "and the phone's own switch is still a refusal");
+
         System.out.println(bad == 0 ? "INSIDE: PASS" : "INSIDE: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }

@@ -363,23 +363,31 @@ public final class CommandParser {
                 "اقول", "أقول", "اقوله", "أقوله", "اقولها", "أقولها", "اقولهم", "أقولهم",
                 "تقول", "تقوله", "تقولها", "تقولهم", "تقولي");
         if (msgTrig >= 0 && (hasWa || strongMsg)) {
-            parseMessage(c, n, ts);
-            if (c.type == Command.WA_MESSAGE && partNameIn(ts)) {
-                // a part is the action, not the words: either he asked for a part with nothing else, or the app
-                // does not know what he wants and asks instead of sending him a message that says «ستوري»
-                boolean nothingElse = (c.text == null || c.text.trim().length() == 0 || isPartName(c.text))
-                        && (c.target == null || c.target.trim().length() == 0 || isPartName(c.target));
-                if (nothingElse) {
-                    c.type = Command.WA_STATUS;
-                    c.text = "";
-                    c.target = "";
-                } else {
-                    c.type = Command.UNKNOWN;
-                    c.target = "";
-                    c.text = "";
+            // an open verb before the message word makes the sentence an open, not a message: «افتح رسالة خاصة في
+            // الواتساب» names a place inside WhatsApp, and it was read as a message to a contact called «خاصة» and
+            // handed to the phone (measured 20 December, sweeping every section word inside the apps he uses)
+            int openBeforeMsg = find(ts, 0, OPEN_WORDS);
+            int showBeforeMsg = find(ts, 0, SHOW_WORDS);
+            if (showBeforeMsg >= 0 && (openBeforeMsg < 0 || showBeforeMsg < openBeforeMsg)) openBeforeMsg = showBeforeMsg;
+            if (openBeforeMsg < 0 || openBeforeMsg > msgTrig) {
+                parseMessage(c, n, ts);
+                if (c.type == Command.WA_MESSAGE && partNameIn(ts)) {
+                    // a part is the action, not the words: either he asked for a part with nothing else, or the app
+                    // does not know what he wants and asks instead of sending him a message that says «ستوري»
+                    boolean nothingElse = (c.text == null || c.text.trim().length() == 0 || isPartName(c.text))
+                            && (c.target == null || c.target.trim().length() == 0 || isPartName(c.target));
+                    if (nothingElse) {
+                        c.type = Command.WA_STATUS;
+                        c.text = "";
+                        c.target = "";
+                    } else {
+                        c.type = Command.UNKNOWN;
+                        c.target = "";
+                        c.text = "";
+                    }
                 }
+                return c;
             }
-            return c;
         }
         int callIdx = find(ts, 0, CALL_WORDS);
         // a reminder to call someone tomorrow is a reminder, not a call now: «ذكرني أكلم طارق بكرة» became a CALL the

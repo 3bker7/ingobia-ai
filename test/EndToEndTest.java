@@ -62,6 +62,12 @@ public class EndToEndTest {
                 // and an app whose name holds a «و» glued to a verb (20 December): «اورنج كاش» was refused as two requests
                 {"افتح اورنج كاش", "OPEN"},
                 {"شغل اورنج كاش", "OPEN"},
+                // a place inside an app whose words look like something else (20 December)
+                {"افتح رسالة خاصة في الواتساب", "OPEN"},
+                {"وريني رسالة خاصة في الواتساب", "OPEN"},
+                {"افتح مكالمة في الواتساب", "OPEN"},
+                {"اقفل المكالمة", "CANNOT"},
+                {"شغل السماعة", "CANNOT"},
         };
         for (int i = 0; i < rows.length; i++) {
             String said = rows[i][0];
