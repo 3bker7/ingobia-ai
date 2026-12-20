@@ -396,6 +396,7 @@ public final class ShippedPath {
         // the update question is answered out loud, and the detail carries the line he would hear
         if (UpdateAsk.is(s)) return "say=" + UpdateAsk.LINE;
         if (Cannot.installs(s) && !MoneyGuard.is(s)) return "say=" + Cannot.INSTALL_LINE;
+        if (Cannot.cancelThing(s) != null) return "say=" + Cannot.cancelThing(s);
         if (Cannot.phoneThing(s)) return "say=" + Cannot.PHONE_LINE;
         // a refusal the app speaks: the mirror printed nothing for «احجز دكتور» and the eighteen rows like it, so the
         // report understated what the app says (found 19 December). The line is the app's own, from Cannot.
@@ -832,6 +833,9 @@ public final class ShippedPath {
         // (ListeningService.java:854 is before Cannot at 1108). The mirror read the refusal first, so
         // «الغي التذكير بتاع الدوا» was counted CANNOT on 7.92 while the app cancels it - the mirror was wrong,
         // not the app (found 20 December, scoring the owner's seventh set)
+        // a cancel about something the app does not keep is answered, in the app's own place (ListeningService:827)
+        String cancelLine0 = Cannot.cancelThing(said);
+        if (cancelLine0 != null) { out[0] = cancelLine0; return "CANNOT"; }
         if (TakeAway.asks(said)) { out[0] = TakeAway.name(said); return "CANCEL"; }
         if (Cannot.is(said)) { out[0] = said; return "CANNOT"; }
         // a question or a complaint about the phone's own settings: answered out loud, counted as «مش قادر»

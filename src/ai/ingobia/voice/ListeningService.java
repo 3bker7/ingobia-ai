@@ -824,6 +824,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // sentence, so the same path runs as if he had said it in one breath.
         // taking a reminder back by name: «شيل تذكير الكهربا» finds the one he means and cancels exactly it
         // «الغي المنبه» with no name is a question about which one, not a refusal: the list is on the phone
+        // a cancel about something the app does not keep, or about all of them at once, is answered in its own words
+        String cancelLine = Cannot.cancelThing(work);
+        if (cancelLine != null) {
+            setNote(cancelLine);
+            Notice.result(cancelLine);
+            Speak.say(this, cancelLine);
+            SafeLog.add("CANNOT", "CANCEL_THING");
+            Trail.add(this, "إلغاء حاجة مش عندي — قلت له: " + cancelLine);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         if (TakeAway.asksWhich(work)) {
             Reminders.decode(readReminders());
             java.util.List<Reminders.Item> all = Reminders.list();

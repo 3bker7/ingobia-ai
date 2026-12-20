@@ -77,6 +77,42 @@ public final class Cannot {
             "الشبكة", "الشبكه", "النت"};
 
     /**
+     * A cancel about something this app does not keep, or about all of them at once. Swept 20 December: «الغي الموعد»
+     * was answered «يعني الساعة كام تقريبًا؟», «الغي كل التذكيرات» the same, and «الغي الرسالة» became «أبعت لمين،
+     * وأقول إيه؟» — a question about sending, for a request to take something back.
+     */
+    public static String cancelThing(String said) {
+        String s = said == null ? "" : said.trim();
+        if (s.length() == 0) return null;
+        String n = Normalize.of(s);
+        String[] verbs = {"الغي", "ألغي", "الغى", "ألغى", "امسح", "شيل", "وقف", "بطل", "اقفل"};
+        boolean verb = false;
+        for (int i = 0; i < verbs.length; i++) if (WordMatch.has(n, Normalize.of(verbs[i]))) { verb = true; break; }
+        if (!verb) return null;
+        String[] when = {"موعد", "الموعد", "ميعاد", "الميعاد", "التقويم", "تقويم"};
+        for (int i = 0; i < when.length; i++) {
+            if (WordMatch.has(n, Normalize.of(when[i]))) {
+                return "مش بعرف ألغي موعد من التقويم — افتح التقويم وأنا أدور معاك عليه";
+            }
+        }
+        if (WordMatch.has(n, Normalize.of("كل")) || WordMatch.has(n, Normalize.of("كله"))) {
+            String[] all = {"التذكيرات", "المنبهات", "المنبهين", "الملاحظات"};
+            for (int i = 0; i < all.length; i++) {
+                if (WordMatch.has(n, Normalize.of(all[i]))) {
+                    return "مش بعرف ألغي الكل مرة واحدة — قوللي أنهي واحد";
+                }
+            }
+        }
+        String[] sent = {"رسالة", "الرسالة", "رسايل", "الرسايل", "بوست", "البوست", "حالة", "الحالة"};
+        for (int i = 0; i < sent.length; i++) {
+            if (WordMatch.has(n, Normalize.of(sent[i]))) {
+                return "مش بعرف أمسح رسالة — افتحلي واتساب وأنا أمسحها معاك";
+            }
+        }
+        return null;
+    }
+
+    /**
      * The verbs that ask to put a program on the phone. The app cannot install anything, and «نزل برنامج مش موجود
      * خالص» ended in silence while «نزل واتساب» asked «مفهمتش» (swept 20 December, every app name with every verb).
      * Silence about a request the app will never do is the worst answer it gives.

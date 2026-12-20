@@ -1,0 +1,63 @@
+import ai.ingobia.voice.KnownApps;
+import ai.ingobia.voice.ShippedPath;
+
+/**
+ * Every way he takes something back: a reminder, an alarm, a note, a message, an appointment, everything at once.
+ * 32 sentences.
+ *
+ * <p>Swept on 20 December. Taking a reminder back by name worked, and the rest did not: «الغي الموعد» and «الغي كل
+ * التذكيرات» were answered «يعني الساعة كام تقريبًا؟», and «الغي الرسالة» became «أبعت لمين، وأقول إيه؟» — a question
+ * about sending, for a request to take something back. The test holds the whole list: nothing ends in silence, and no
+ * cancel is answered with a question about a time or a message.
+ */
+public class CancelSweepTest {
+
+    static int bad = 0;
+
+    static void t(boolean c, String label) {
+        if (!c) bad++;
+        System.out.println((c ? "OK   " : "BAD  ") + label);
+    }
+
+    static final String[] SAID = {
+        "الغي التذكير", "الغي التذكير بتاع الدوا", "شيل تذكير الكهربا", "امسح التذكير", "وقف التذكير",
+        "الغي المنبه", "الغي منبه الساعة ٧", "شيل المنبه", "وقف المنبه",
+        "امسح الملاحظة", "امسح آخر ملاحظة", "شيل الملاحظة", "امسح الملاحظات كلها",
+        "ارجع اللي عملته", "الغي آخر حاجة", "امسح آخر حاجة", "رجّع آخر حاجة",
+        "الغي الرسالة", "امسح الرسالة", "الغي البوست", "امسح الحالة",
+        "الغي المؤقت", "وقف المؤقت", "الغي العدّاد", "وقف العدّاد",
+        "الغي الموعد", "شيل الموعد من التقويم", "امسح الموعد",
+        "الغي كل التذكيرات", "امسح كل المنبهات", "شيل كل الملاحظات"};
+
+    public static void main(String[] a) throws Exception {
+        ShippedPath.load();
+        ShippedPath.fixNow(java.time.ZonedDateTime.of(2026, 12, 19, 15, 0, 0, 0,
+                java.time.ZoneId.of("Africa/Cairo")).toInstant().toEpochMilli());
+        KnownApps.load("assets/apps.tsv");
+
+        int n = 0, silent = 0, timeAsk = 0, sendAsk = 0, answered = 0;
+        for (int i = 0; i < SAID.length; i++) {
+            n++;
+            String got = ShippedPath.act(SAID[i], true, true, new String[1]);
+            String d = ShippedPath.detail(SAID[i]);
+            if ("NOTHING".equals(got) || got.length() == 0) { silent++; System.out.println("BAD  silence: «" + SAID[i] + "»"); continue; }
+            answered++;
+            if (d.indexOf("الساعة كام") >= 0) { timeAsk++; System.out.println("BAD  a time question for a cancel: «" + SAID[i] + "» " + d); }
+            if (d.indexOf("أبعت لمين") >= 0) { sendAsk++; System.out.println("BAD  a send question for a cancel: «" + SAID[i] + "» " + d); }
+        }
+        t(silent == 0, "none of the " + n + " ends in silence (" + silent + " did)");
+        t(answered == n, "every one of the " + n + " is answered (" + answered + " were)");
+        t(timeAsk == 0, "no cancel is answered with a question about a time (" + timeAsk + " were)");
+        t(sendAsk == 0, "no cancel is answered with a question about sending (" + sendAsk + " were)");
+
+        t("CANCEL".equals(ShippedPath.act("الغي التذكير بتاع الدوا", true, true, new String[1])),
+                "a reminder by name is still cancelled");
+        t(ShippedPath.detail("الغي الموعد").indexOf("التقويم") >= 0, "an appointment says the calendar: " + ShippedPath.detail("الغي الموعد"));
+        t(ShippedPath.detail("الغي كل التذكيرات").indexOf("أنهي واحد") >= 0, "all of them asks which one: " + ShippedPath.detail("الغي كل التذكيرات"));
+
+        System.out.println("CancelSweepTest: " + n + " sentences, " + answered + " answered, " + silent + " silent, "
+                + timeAsk + " time questions, " + sendAsk + " send questions");
+        System.out.println(bad == 0 ? "CancelSweepTest: PASS" : "CancelSweepTest: " + bad + " failed");
+        if (bad > 0) System.exit(1);
+    }
+}
