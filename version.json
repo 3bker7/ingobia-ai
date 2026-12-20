@@ -1,9 +1,10 @@
 {
-  "versionCode": 310,
-  "versionName": "7.78",
+  "versionCode": 311,
+  "versionName": "7.79",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "b035ee6146b6d6d83f73cc5bc93fb88131cba596d51551ab97b374a46746ac1c",
+  "sha256": "9e8ce45a45c07dc8f5acd9d74458ef171a0ebc48299ff728602c0fbe89612cd9",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.78.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.77.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.76.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.75.apk",
@@ -257,13 +258,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "«افتح رسالة خاصة في الواتساب» بقى يفتح الواتساب بدل ما يبعت رسالة لشخص اسمه «خاصة»، و«افتح مكالمة في الواتساب» بقى يفتح بدل ما يرفض. جردة الحتت جوه البرامج: ٢٤ من ٢٤٠ كانت غلط، وبقت صفر.",
+  "notes": "«١٢ بالليل» بقت نص الليل بدل ١٢ الضهر — كان المنبه بيرن الضهر. و«١٢ الظهر» فضل الضهر.",
   "patch": {
-    "fromCode": 309,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/309-310.bin",
-    "sha256": "19b5e2bcc8ddfaa8bd0570be275dbab51151a04cb074adfc2f00707526f7abea",
-    "size": 683547,
-    "resultSha256": "b035ee6146b6d6d83f73cc5bc93fb88131cba596d51551ab97b374a46746ac1c"
+    "fromCode": 310,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/310-311.bin",
+    "sha256": "1b2cfe9078448ad25cf8b9cf3a60c11b823c4908e85f8e95c87feeab76d4432b",
+    "size": 682953,
+    "resultSha256": "9e8ce45a45c07dc8f5acd9d74458ef171a0ebc48299ff728602c0fbe89612cd9"
   },
   "apkSize": 15103492
 }
