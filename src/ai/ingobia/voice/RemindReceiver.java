@@ -13,16 +13,16 @@ import android.os.Build;
 public final class RemindReceiver extends BroadcastReceiver {
 
     public static final String CHANNEL = "ingobia_reminders";
-    public static final String EXTRA_WHAT = "what";
-    /** «DAY»، «MONTH»، «HOUR» or nothing: a reminder that comes back arms the next one here. */
-    public static final String EXTRA_EVERY = "every";
-    /** The moment it was due, so the next one is counted from the schedule and not from when the phone woke up. */
+    public static final String EXTRA_ID = "reminder_id";
     public static final String EXTRA_DUE = "due";
 
     @Override public void onReceive(Context c, Intent i) {
-        String what = i == null ? "" : i.getStringExtra(EXTRA_WHAT);
-        if (what == null) what = "";
+        if (i == null) return;
         try {
+            String id = i.getStringExtra(EXTRA_ID);
+            Reminders.Item fired = ReminderStore.fire(c, id, i.getLongExtra(EXTRA_DUE, -1L));
+            if (fired == null) return;
+            String what = fired.what;
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
             if (Build.VERSION.SDK_INT >= 26) {
@@ -37,18 +37,9 @@ public final class RemindReceiver extends BroadcastReceiver {
                     ? new Notification.Builder(c, CHANNEL) : new Notification.Builder(c);
             b.setContentTitle("تذكير").setContentText(what.length() == 0 ? "فاكر اللي قلت عليه" : what)
              .setSmallIcon(android.R.drawable.ic_dialog_info).setContentIntent(pi).setAutoCancel(true);
-            nm.notify((int) (System.currentTimeMillis() % 100000), b.build());
+            nm.notify(fired.id, 0, b.build());
             Speak.say(c, what.length() == 0 ? "تذكير" : "تذكير: " + what);
             Trail.add(c, "تذكير اتنبه: " + what);
-            // a reminder that comes back: the next one is armed from this moment, before anything else can fail
-            String every = i == null ? "" : i.getStringExtra(EXTRA_EVERY);
-            if (every != null && every.length() > 0) {
-                long dueAt = i != null && i.hasExtra(EXTRA_DUE) ? i.getLongExtra(EXTRA_DUE, System.currentTimeMillis())
-                        : System.currentTimeMillis();
-                long nextAt = Every.next(dueAt, every);
-                AssistRun.run(c, Assist.REMIND, nextAt, what, every);
-                Trail.add(c, "التذكير الجاي: " + When.readBack(nextAt, "") + " (" + Every.spoken(every) + ")");
-            }
         } catch (Throwable t) {
             Trail.add(c, "التذكير فشل: " + t.getClass().getSimpleName());
         }

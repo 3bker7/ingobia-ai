@@ -22,53 +22,123 @@ public final class ReminderStore {
     static java.io.File file(Context c) { return new java.io.File(c.getFilesDir(), "reminders.tsv"); }
 
     static String read(Context c) {
-        try {
-            java.io.File f = file(c);
-            if (!f.exists()) return "";
-            return Io.readText(f);
-        } catch (Throwable t) { return ""; }
+        try { return readRequired(c); }
+        catch (RuntimeException e) { return ""; }
+    }
+
+    private static String readRequired(Context c) {
+        java.io.File f = file(c);
+        if (!f.exists()) return "";
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
+                new java.io.FileInputStream(f), java.nio.charset.StandardCharsets.UTF_8))) {
+            StringBuilder text = new StringBuilder();
+            for (String line; (line = reader.readLine()) != null; ) text.append(line).append('\n');
+            return text.toString();
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("could not read reminders", e);
+        }
     }
 
     static boolean save(Context c) {
         try {
             java.io.File f = file(c);
             java.io.File tmp = new java.io.File(f.getAbsolutePath() + ".tmp");
-            java.io.FileWriter w = new java.io.FileWriter(tmp, false);
+            java.io.Writer w = new java.io.OutputStreamWriter(new java.io.FileOutputStream(tmp, false),
+                    java.nio.charset.StandardCharsets.UTF_8);
             w.write(Reminders.encode());
             w.close();
-            return tmp.renameTo(f) || true;
+            return tmp.renameTo(f);
         } catch (Throwable t) { return false; }
     }
 
-    /** Schedules one reminder and writes it down, so it can be found again and put back after a restart. */
-    public static void arm(Context c, long at, String what, String every) {
-        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am == null) return;
-        Intent i = new Intent(c, RemindReceiver.class);
-        i.putExtra(RemindReceiver.EXTRA_WHAT, what == null ? "" : what);
-        i.putExtra(RemindReceiver.EXTRA_EVERY, every == null ? "" : every);
-        i.putExtra(RemindReceiver.EXTRA_DUE, at);
-        int flags = android.os.Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0;
-        PendingIntent pi = PendingIntent.getBroadcast(c, Reminders.code(at), i, flags);
-        if (android.os.Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-        else am.setExact(AlarmManager.RTC_WAKEUP, at, pi);
-        Reminders.add(at, what == null ? "" : what, every == null ? "" : every);
-        save(c);
-        // the one place a reminder is set is the one place that remembers it can be taken back (19 December)
-        Undo.remember(Undo.REMINDER, at, what, System.currentTimeMillis());
+    private static int immutable() {
+        return android.os.Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0;
     }
 
-    /** Cancels the alarm set for this moment, if it is still there. */
-    public static void cancel(Context c, long at) {
+    private static Reminders.AlarmBackend backend(Context c) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) throw new IllegalStateException("no alarm manager");
+        return new Reminders.AlarmBackend() {
+            private Intent receiver() { return new Intent(c, RemindReceiver.class); }
+
+            private Intent target(Reminders.Item item) {
+                return receiver().setData(android.net.Uri.parse(item.alarmData()));
+            }
+
+            private void cancel(int request, Intent i) {
+                PendingIntent pi = PendingIntent.getBroadcast(c, request, i,
+                        immutable() | PendingIntent.FLAG_NO_CREATE);
+                if (pi != null) { am.cancel(pi); pi.cancel(); }
+            }
+
+            public void cancelLegacy(int code) { cancel(code, receiver()); }
+            public void cancel(Reminders.Item item) { cancel(0, target(item)); }
+
+            public void arm(Reminders.Item item) {
+                Intent i = target(item);
+                i.putExtra(RemindReceiver.EXTRA_ID, item.id);
+                i.putExtra(RemindReceiver.EXTRA_DUE, item.at);
+                PendingIntent pi = PendingIntent.getBroadcast(c, 0, i, immutable() | PendingIntent.FLAG_UPDATE_CURRENT);
+                try {
+                    if (android.os.Build.VERSION.SDK_INT >= 23)
+                        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, item.at, pi);
+                    else am.setExact(AlarmManager.RTC_WAKEUP, item.at, pi);
+                } catch (RuntimeException e) {
+                    pi.cancel();
+                    throw e;
+                }
+            }
+
+            public void reschedule(Reminders.Item item) {
+                try { arm(item); }
+                catch (RuntimeException e) {
+                    // A failure to schedule tomorrow must not swallow the reminder that just fired.
+                    Trail.add(c, "مقدرتش أظبط ميعاد التذكير الجاي: " + e.getClass().getSimpleName());
+                }
+            }
+
+            public void save() {
+                if (!ReminderStore.save(c)) throw new IllegalStateException("could not save reminders");
+            }
+        };
+    }
+
+    /** Schedules one reminder, keeping a distinct Android identity even at the same moment. */
+    public static synchronized void arm(Context c, long at, String what, String every) {
+        Reminders.decode(readRequired(c));
+        Reminders.AlarmBackend alarms = backend(c);
+        if (Reminders.hasLegacy()) Reminders.reconcile(System.currentTimeMillis(), alarms);
+        Reminders.Item item = Reminders.add(at, what, every);
         try {
-            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-            if (am == null) return;
-            Intent i = new Intent(c, RemindReceiver.class);
-            int flags = android.os.Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0;
-            PendingIntent pi = PendingIntent.getBroadcast(c, Reminders.code(at), i, flags);
-            am.cancel(pi);
-            pi.cancel();
-        } catch (Throwable ignored) { }
+            alarms.save();
+            alarms.arm(item);
+        } catch (RuntimeException e) {
+            Reminders.drop(item);
+            ReminderStore.save(c);
+            throw e;
+        }
+        Undo.rememberReminder(item, System.currentTimeMillis());
+    }
+
+    public static synchronized int cancel(Context c, java.util.Collection<Reminders.Item> chosen) {
+        Reminders.decode(readRequired(c));
+        Reminders.AlarmBackend alarms = backend(c);
+        if (Reminders.hasLegacy()) Reminders.reconcile(System.currentTimeMillis(), alarms);
+        return Reminders.cancelSelected(chosen, alarms);
+    }
+
+    public static synchronized boolean undo(Context c, String id) {
+        Reminders.decode(readRequired(c));
+        Reminders.Item item = Reminders.byId(id);
+        return item != null && cancel(c, java.util.Collections.singletonList(item)) == 1;
+    }
+
+    /** Drop stale deliveries and accept each scheduled occurrence only once, across restarts too. */
+    public static synchronized Reminders.Item fire(Context c, String id, long dueAt) {
+        if (id == null || id.isEmpty()) return null;
+        Reminders.decode(readRequired(c));
+        Reminders.AlarmBackend alarms = backend(c);
+        return Reminders.consume(id, dueAt, System.currentTimeMillis(), alarms);
     }
 
     /**
@@ -78,7 +148,7 @@ public final class ReminderStore {
      * should have rung - the series stays on its schedule. A one-off that was missed is dropped and said out loud, because
      * a notification for a moment that has passed is not a reminder.
      */
-    public static void rearm(Context c, long now) {
+    public static synchronized void rearm(Context c, long now) {
         // a reminder set before this version was never written down, so there is nothing to put back - and pretending
         // otherwise is a promise the app cannot keep. Said once, out loud, and never again (owner's instruction, 18
         // December: «تذكير قديم مفيش له سجل = مايتوعدش بيه»)
@@ -92,20 +162,9 @@ public final class ReminderStore {
                 }
             }
         } catch (Throwable ignored) { }
-        Reminders.decode(read(c));
-        java.util.List<Reminders.Item> all = Reminders.list();
-        Reminders.clear();
-        int armed = 0, missed = 0;
-        for (int i = 0; i < all.size(); i++) {
-            Reminders.Item it = all.get(i);
-            if (it.at > now) { arm(c, it.at, it.what, it.every); armed++; continue; }
-            if (it.every == null || it.every.length() == 0) { missed++; continue; }
-            long next = it.at;
-            int guard = 0;
-            while (next <= now && guard++ < 5000) next = Every.next(next, it.every);
-            if (next > now) { arm(c, next, it.what, it.every); armed++; }
-        }
-        save(c);
+        Reminders.decode(readRequired(c));
+        int missed = Reminders.reconcile(now, backend(c));
+        int armed = Reminders.list().size();
         Trail.add(c, "بعد التشغيل: رجّعت " + armed + " تذكير" + (missed > 0 ? "، و" + missed + " فاتوا" : ""));
         if (missed > 0) Speak.say(c, missed == 1 ? "تذكير واحد فات والتليفون كان مقفول" : missed + " تذكيرات فاتوا والتليفون كان مقفول");
     }

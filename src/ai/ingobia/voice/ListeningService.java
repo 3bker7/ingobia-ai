@@ -886,15 +886,16 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             if (hits.isEmpty()) {
                 line = "مفيش تذكير بالاسم ده عندي";
             } else if (!ambiguous) {
-                for (int k = 0; k < hits.size(); k++) {
-                    cancelReminder(hits.get(k).at);
-                    Reminders.drop(hits.get(k));
+                try {
+                    int n = ReminderStore.cancel(this, hits);
+                    line = n == 0 ? "مفيش تذكير بالاسم ده عندي" : "شلت تذكير «" + hits.get(0).what + "»"
+                            + (n > 1 ? " من " + Calc.toArabicDigits(String.valueOf(n)) + " مواعيد" : "");
+                } catch (RuntimeException e) {
+                    line = "مش قادر أشيل التذكير دلوقتي";
                 }
-                saveReminders();
-                line = "شلت تذكير «" + hits.get(0).what + "»" + (hits.size() > 1 ? " — و" + hits.size() + " مواعيد" : "");
             }
             Trail.add(this, "شيل: " + line);
-            SafeLog.add("TAKEAWAY", ambiguous ? "ASKED_WHICH" : (hits.isEmpty() ? "NONE" : "CANCELLED " + hits.size()));
+            SafeLog.add("TAKEAWAY", ambiguous ? "ASKED_WHICH" : "ANSWERED");
             setNote(line);
             Notice.result(line);
             Speak.say(this, line);
@@ -1886,11 +1887,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
      * any. The caller has to answer for the null, and the answer is a different sentence.
      */
     /** Cancels the alarm this reminder was set with: the same request code finds the same PendingIntent. */
-    private void cancelReminder(long at) { ReminderStore.cancel(this, at); }
-
     private String readReminders() { return ReminderStore.read(this); }
 
-    private boolean saveReminders() { return ReminderStore.save(this); }
 
     private Notes loadNotes() {
         java.io.File f = new java.io.File(getFilesDir(), "notes.tsv");

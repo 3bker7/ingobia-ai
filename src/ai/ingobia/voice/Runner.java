@@ -169,15 +169,13 @@ public final class Runner {
         if (Undo.REMINDER.equals(kind)) {
             long at = Undo.at(now);
             String what = Undo.what(now);
-            // both halves: the alarm on the phone and the line in the list
-            ReminderStore.cancel(ctx, at);
-            java.util.List<Reminders.Item> all = Reminders.list();
-            for (int i = 0; i < all.size(); i++) {
-                if (all.get(i).at == at) { Reminders.drop(all.get(i)); break; }
+            try {
+                if (ReminderStore.undo(ctx, Undo.reminderId(now))) sink.say(Undo.line(at, what));
+                else sink.say("التذكير ده مش موجود عندي دلوقتي");
+                Undo.clear();
+            } catch (RuntimeException e) {
+                sink.say("مش قادر أشيل التذكير دلوقتي");
             }
-            ReminderStore.save(ctx);
-            Undo.clear();
-            sink.say(Undo.line(at, what));
             return;
         }
         Undo.clear();

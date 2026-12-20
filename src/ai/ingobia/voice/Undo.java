@@ -17,7 +17,7 @@ public final class Undo {
 
     private static String kind = "";
     private static long at;
-    private static String what = "";
+    private static String what = "", reminderId = "";
     private static long when;
 
     private Undo() { }
@@ -28,7 +28,15 @@ public final class Undo {
         at = atMs;
         what = said == null ? "" : said;
         when = now;
+        reminderId = "";
     }
+
+    public static synchronized void rememberReminder(Reminders.Item item, long now) {
+        remember(REMINDER, item.at, item.what, now);
+        reminderId = item.id;
+    }
+
+    public static synchronized String reminderId(long now) { return has(now) ? reminderId : ""; }
 
     /** True when something can still be taken back: a known kind, inside the window. */
     public static synchronized boolean has(long now) {
@@ -43,7 +51,7 @@ public final class Undo {
 
     public static synchronized String what(long now) { return has(now) ? what : ""; }
 
-    public static synchronized void clear() { kind = ""; what = ""; at = 0L; when = 0L; }
+    public static synchronized void clear() { kind = ""; what = ""; at = 0L; when = 0L; reminderId = ""; }
 
     /**
      * The words he uses for it. «تراجع» on its own is the whole request; the others need the object, so «ارجع البيت» is

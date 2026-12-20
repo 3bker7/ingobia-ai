@@ -536,5 +536,6 @@ run WakeVerbTest 60
 run AppVerbSweepTest 60
 run PlaceSweepTest 60
 run CancelSweepTest 60
+run ReminderAlarmIdentityTest 60
 run CorrectorMeaningTest 60
 run TimerSweepTest 60

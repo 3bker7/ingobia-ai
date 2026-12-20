@@ -13,20 +13,104 @@ public final class Reminders {
 
     public static final class Item {
         public final long at;
-        public final String what;
-        public final String every;
-        Item(long at, String what, String every) { this.at = at; this.what = what; this.every = every; }
+        public final String what, every, id;
+        public final boolean legacy;
+        Item(long at, String what, String every, String id, boolean legacy) {
+            this.at = at; this.what = what; this.every = every; this.id = id; this.legacy = legacy;
+        }
+        public String alarmData() { return "ingobia-reminder://alarm/" + id; }
+        Item at(long next) { return new Item(next, what, every, id, false); }
     }
 
     private static final java.util.List<Item> items = new java.util.ArrayList<Item>();
 
     private Reminders() { }
 
-    /** The code the PendingIntent is made with: the same moment makes the same code, so the same alarm. */
-    public static int code(long at) { return (int) (at % 100000); }
+    /** The old Android request code, used only to cancel pre-upgrade alarms with an empty data URI. */
+    public static int legacyCode(long at) { return (int) (at % 100000); }
 
-    public static synchronized void add(long at, String what, String every) {
-        items.add(new Item(at, what == null ? "" : what, every == null ? "" : every));
+    public static synchronized Item add(long at, String what, String every) {
+        Item item = new Item(at, what == null ? "" : what, every == null ? "" : every,
+                java.util.UUID.randomUUID().toString(), false);
+        items.add(item);
+        return item;
+    }
+
+    public static synchronized Item byId(String id) {
+        if (id == null || id.isEmpty()) return null;
+        for (Item item : items) if (id.equals(item.id)) return item;
+        return null;
+    }
+
+    public static synchronized boolean hasLegacy() {
+        for (Item item : items) if (item.legacy) return true;
+        return false;
+    }
+
+    public interface AlarmBackend {
+        void cancelLegacy(int code);
+        void cancel(Item item);
+        void arm(Item item);
+        default void reschedule(Item item) { arm(item); }
+        void save();
+    }
+
+    /** Remove the old Android alarms before arming any new keys, including when two legacy keys collide. */
+    public static synchronized int reconcile(long now, AlarmBackend alarms) {
+        int missed = 0;
+        java.util.List<Item> before = list();
+        java.util.Set<Integer> old = new java.util.HashSet<Integer>();
+        for (Item item : before) {
+            if (item.legacy && old.add(legacyCode(item.at))) alarms.cancelLegacy(legacyCode(item.at));
+        }
+        items.clear();
+        for (Item item : before) {
+            long next = item.at;
+            if (next <= now) {
+                if (!item.legacy) alarms.cancel(item);
+                if (item.every.isEmpty()) { missed++; continue; }
+                int guard = 0;
+                while (next <= now && guard++ < 5000) {
+                    long after = Every.next(next, item.every);
+                    if (after <= next) break;
+                    next = after;
+                }
+            }
+            if (next > now) items.add(item.at(next));
+        }
+        alarms.save();
+        for (Item item : items) alarms.arm(item);
+        return missed;
+    }
+
+    public static synchronized int cancelSelected(java.util.Collection<Item> chosen, AlarmBackend alarms) {
+        java.util.List<Item> cancelled = new java.util.ArrayList<Item>();
+        for (Item requested : chosen) {
+            Item item = byId(requested.id);
+            if (item != null && drop(item)) cancelled.add(item);
+        }
+        if (cancelled.isEmpty()) return 0;
+        alarms.save();
+        for (Item item : cancelled) alarms.cancel(item);
+        return cancelled.size();
+    }
+
+    public static synchronized Item consume(String id, long due, long now, AlarmBackend alarms) {
+        Item item = byId(id);
+        if (item == null || item.legacy || item.at != due) return null;
+        drop(item);
+        long next = due;
+        int guard = 0;
+        if (!item.every.isEmpty()) while (next <= Math.max(now, due) && guard++ < 5000) {
+            long after = Every.next(next, item.every);
+            if (after <= next) break;
+            next = after;
+        }
+        Item repeating = next > Math.max(now, due) ? item.at(next) : null;
+        if (repeating != null) items.add(repeating);
+        alarms.save();
+        if (repeating != null) alarms.reschedule(repeating);
+        return item;
     }
 
     public static synchronized java.util.List<Item> list() {
@@ -148,7 +232,7 @@ public final class Reminders {
         for (int i = 0; i < items.size(); i++) {
             Item it = items.get(i);
             b.append(it.at).append('\t').append(it.what.replace('\t', ' ').replace('\n', ' '))
-             .append('\t').append(it.every).append('\n');
+             .append('\t').append(it.every).append('\t').append(it.legacy ? "" : it.id).append('\n');
         }
         return b.toString();
     }
@@ -157,11 +241,16 @@ public final class Reminders {
         items.clear();
         if (text == null) return;
         String[] lines = text.split("\n");
-        for (int i = 0; i < lines.length; i++) {
-            String[] p = lines[i].split("\t", -1);
+        int legacyRow = 0;
+        for (String line : lines) {
+            String[] p = line.split("\t", -1);
             if (p.length < 2) continue;
-            try { items.add(new Item(Long.parseLong(p[0].trim()), p[1], p.length > 2 ? p[2] : "")); }
-            catch (Throwable ignored) { }
+            try {
+                long at = Long.parseLong(p[0].trim());
+                boolean legacy = p.length < 4 || p[3].isEmpty();
+                String id = legacy ? "old-" + at + "-" + legacyRow++ : p[3];
+                items.add(new Item(at, p[1], p.length > 2 ? p[2] : "", id, legacy));
+            } catch (NumberFormatException ignored) { }
         }
     }
 }
