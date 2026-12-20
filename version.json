@@ -278,7 +278,7 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "التحديث بقى ينزل رقعة صغيرة من نسختك إنت (٧.٨٣، ٧.٨٧، ٧.٩٢، ٧.٩٧، ٧.٩٨) — حوالي ٦٧٠ كيلو بدل ١٥ ميجا، والكارت بيقول الحجم قبل ما تدوس.",
+ "notes": "التحديث بقى ينزل رقعة صغيرة من نسختك إنت — من 5.74 حوالي ٩٦٤ كيلو بدل ١٥ ميجا، ومن 7.83 أو 7.87 أو 7.92 أو 7.97 أو 7.98 حوالي ٦٧٣ كيلو. والكارت بيقول الحجم قبل ما تدوس.",
  "patch": {
   "fromCode": 330,
   "url": "https://3bker7.github.io/ingobia-ai/patches/330-331.bin",
@@ -321,6 +321,13 @@
    "url": "https://3bker7.github.io/ingobia-ai/patches/315-331.bin",
    "sha256": "ff74b83f7329927ac8a7315e5eea0450bbadc6fba16bcdbb43ce4c6fc336b76c",
    "size": 688525,
+   "resultSha256": "ba80bfce9d039769cad4f07250ef84f7006f899c5800116da5e974d780993a5e"
+  },
+  {
+   "fromCode": 107,
+   "url": "https://3bker7.github.io/ingobia-ai/patches/107-331.bin",
+   "sha256": "46f4e93cbed33b344560ac3b96d5eb4efd206b02c3463958cd4525caf7223569",
+   "size": 986650,
    "resultSha256": "ba80bfce9d039769cad4f07250ef84f7006f899c5800116da5e974d780993a5e"
   }
  ]
