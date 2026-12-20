@@ -245,6 +245,14 @@ public final class When {
                 return new Out(at, "", readBack(at, said));
             }
         }
+        // «نص الليل» is midnight, not half past the evening: it was read as half of the night's own hour (21:30) and
+        // the reminder rang two and a half hours early (measured 20 December, sweeping every reminder shape against
+        // every day part). His night rule already says twelve with «بالليل» is after midnight, so the phrase becomes
+        // exactly that and the rule that already passed is the one that reads it.
+        // the number layer writes «نص» as 0.5 before this point, so the phrase arrives as «0.5 الليل» too
+        s = s.replace("نص الليل", "١٢ بالليل").replace("نصف الليل", "١٢ بالليل")
+             .replace("منتصف الليل", "١٢ بالليل").replace("نص اليل", "١٢ بالليل")
+             .replace("0.5 الليل", "١٢ بالليل").replace("0.5 ليل", "١٢ بالليل");
         int hour = -1, minute = 0;
         // a digit hour, with optional minutes
         String[] tok = s.trim().split("\\s+");

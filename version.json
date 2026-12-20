@@ -1,9 +1,10 @@
 {
- "versionCode": 323,
- "versionName": "7.91",
+ "versionCode": 324,
+ "versionName": "7.92",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "6e302790270833532b879c88ca37feb37fa56cb540e04131feaf4dc15783f786",
+ "sha256": "7b3bc405d9495975478fe83b917b660048d44b7939e081149663fc04f6c11bfa",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.91.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.90.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.89.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.88.apk",
@@ -270,13 +271,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«ابعت لعبد الرحمن إني وصلت» كان بيبعت لـ«عبد» ويحط «الرحمن إني وصلت» في الرسالة — الاسم بقى كامل والكلام زي ما قلته.",
+ "notes": "«فكرني نص الليل» كانت بترن ٩:٣٠ بالليل — بقت نص الليل. و«نبهني بالليل» بقى يسأل «بالليل يعني الساعة كام؟» بدل «الصبح يعني الساعة كام؟».",
  "patch": {
-  "fromCode": 322,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/322-323.bin",
-  "sha256": "cb31906927af5f8834ba85a70dee32d3c298a07e9628c9b7d5097f4456a55ca6",
-  "size": 687602,
-  "resultSha256": "6e302790270833532b879c88ca37feb37fa56cb540e04131feaf4dc15783f786"
+  "fromCode": 323,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/323-324.bin",
+  "sha256": "94e92209db4eee0000fde57a43dbab49ba4d0bc010deaf6810820153eb5dde5f",
+  "size": 687616,
+  "resultSha256": "7b3bc405d9495975478fe83b917b660048d44b7939e081149663fc04f6c11bfa"
  },
  "apkSize": 15107588
 }

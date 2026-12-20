@@ -39,7 +39,10 @@ public final class Clock {
         // (measured on the held-out set, 18 December: 39 alarm rows asked while the time was known)
         if (When.clockHour(n) < 0 && hasDayPart(n) && !When.namesDay(n) && !n.contains("الفجر") && !n.contains("قبل النوم")
                 && !n.contains("قبل ما انام") && !n.contains(" بعد ")) {
-            return new Alarm(0, "الصبح يعني الساعة كام؟");
+            // the question asks about the part of the day HE said: «نبهني بالليل» was answered «الصبح يعني الساعة
+            // كام؟», a question about a word he never used (measured 20 December, sweeping every reminder shape
+            // against every day part: 12 of 39 rows)
+            return new Alarm(0, dayPartWord(n) + " يعني الساعة كام؟");
         }
         // an hour with no part of the day is two different hours: «٤ ونص» is four in the morning or four in the
         // afternoon, and the app asks instead of picking one (the same family)
@@ -358,6 +361,14 @@ public final class Clock {
     }
 
     /** Whether the sentence names the part of the day the hour belongs to. */
+    /** The part of the day he said, in his own word: the question names it instead of «الصبح» every time. */
+    static String dayPartWord(String n) {
+        String[] parts = {"الصبح", "صباح", "الظهر", "الضهر", "العصر", "المغرب", "بالليل", "الليل", "بالعشا",
+                "العشا", "الفجر"};
+        for (int i = 0; i < parts.length; i++) if (n.contains(parts[i])) return parts[i];
+        return "الصبح";
+    }
+
     static boolean hasDayPart(String n) {
         String[] parts = {"الصبح", "صباح", "الظهر", "الضهر", "العصر", "المغرب", "بالليل", "الليل", "بالعشا",
                 "العشا", "الفجر"};
