@@ -1,9 +1,10 @@
 {
-  "versionCode": 307,
-  "versionName": "7.75",
+  "versionCode": 308,
+  "versionName": "7.76",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "ce8896e72dbdfd09224321b7c37c4309b88917d7f5a0d0e69930f7ff2b48107d",
+  "sha256": "2e2cf877f58918e923ec5a315a5b4e923a003478cb77dbf09b0c22134cc473db",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.75.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.74.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.73.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.72.apk",
@@ -254,13 +255,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "«املنبه» بقت «المنبه»، والسؤال بقى يسمّي اليوم اللي التطبيق قره.",
+  "notes": "«جهات الاتصال» بقت تتقري كبرنامج واحد: «افتح جهات الاتصال» كانت بتتحسب مكالمة من غير حد، و«وريني الجروبات في جهات الاتصال» كانت تسأل «أفتح إيه؟» وهو قال اسم البرنامج. والجملة اللي التطبيق مايفهمهاش مابقاش يسكت عليها.",
   "patch": {
-    "fromCode": 306,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/306-307.bin",
-    "sha256": "07ef11dac95f98a89735f45c906d1c1cbc5e4e0fbce1108581775a684e6c3da6",
-    "size": 682807,
-    "resultSha256": "ce8896e72dbdfd09224321b7c37c4309b88917d7f5a0d0e69930f7ff2b48107d"
+    "fromCode": 307,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/307-308.bin",
+    "sha256": "39c82d9deea76f3aa538a9366d1563a7b1df081430729304cba332d1ad795b6d",
+    "size": 681706,
+    "resultSha256": "2e2cf877f58918e923ec5a315a5b4e923a003478cb77dbf09b0c22134cc473db"
   },
   "apkSize": 15103492
 }
