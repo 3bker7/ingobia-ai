@@ -30,7 +30,20 @@ public class RecipientTest {
         }
     }
 
+    /**
+     * «بابا» and «بنتي» begin with «ب» and are not «بـ» + a name (20 December, sweeping every call form against every
+     * person word: «كلم بابا» was spoken back as «ابا»).
+     */
+    static void kin() {
+        ok("«بابا» is a person he names by his place", ai.ingobia.voice.Target.kin("بابا"));
+        ok("«بنتي» too", ai.ingobia.voice.Target.kin("بنتي"));
+        ok("«باسم» is not one of them", !ai.ingobia.voice.Target.kin("باسم"));
+        eq("a call keeps the family word whole", ai.ingobia.voice.CommandParser.parse("كلم بابا").target, "بابا");
+        eq("and the «بـ» of a name still comes off", ai.ingobia.voice.CommandParser.parse("اتصل بماما").target, "ماما");
+    }
+
     public static void main(String[] a) {
+        kin();
         Book b = new Book()
                 .add("عبد الرحمن", "c1")
                 .add("محمود", "c2")

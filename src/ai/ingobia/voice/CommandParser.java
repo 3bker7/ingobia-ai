@@ -515,7 +515,10 @@ public final class CommandParser {
         }
         int start = ts.get(i).s;
         String first = ts.get(i).w;
-        if (first.length() > 3 && first.startsWith("ب")) start += 1;
+        // «بابا» and «بنتي» begin with «ب» and are not «بـ» + a name: the preposition comes off a name, and one of the
+        // words he calls his family by is the whole name (found 20 December, sweeping every call form against every
+        // person word: «كلم بابا» was spoken back as «ابا»)
+        if (first.length() > 3 && first.startsWith("ب") && !Target.kin(first)) start += 1;
         String name = n.rawSlice(c.raw, start, ts.get(ts.size() - 1).e).trim();
         if (name.matches("[0-9+ ]+")) {
             c.type = Command.DIAL;

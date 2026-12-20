@@ -17,6 +17,17 @@ public final class Target {
         "أختي", "مراتي", "جوزي", "ابني", "بنتي", "عمي", "عمتي", "خالي", "خالتي", "جدي", "جدتي", "صاحبي",
         "صحبي", "ابن", "بنت", "ولادي", "اهلي", "أهلي"};
 
+    /** True when the word is one of the people he names by their place in his life: «بابا»، «بنتي»، «مراتي». */
+    public static boolean kin(String word) {
+        if (word == null) return false;
+        String n = NameSlot.norm(Normalize.of(word)).trim();
+        if (n.length() == 0) return false;
+        for (int i = 0; i < KIN.length; i++) {
+            if (n.equals(NameSlot.norm(Normalize.of(KIN[i])))) return true;
+        }
+        return false;
+    }
+
     /**
      * A person he names by their job: «كلم المدير» is a call to one of the people he has, and asking who he means
      * every time is the app being useless rather than careful.
