@@ -297,6 +297,8 @@ def main():
                 print('skip no packaging tool on this machine: the numbers inside the APK were not read')
 
         # 5. signed by the same key as the version before it, or it is not an update
+        prev_url = v['previous'][0]
+        prev = fetch(prev_url, os.path.join(tmp, 'previous.apk'))
         if 'cert' in info:
             prev_info = aapt(prev)
             if 'cert' in prev_info and prev_info['cert'] != info['cert']:
