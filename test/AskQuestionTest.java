@@ -52,7 +52,11 @@ public final class AskQuestionTest {
         if (!"SEND".equals(ShippedPath.act("قول لماما إني جاي بكرة", true, true, new String[1]))) {
             fail++; System.out.println("FAIL «قول لماما إني جاي بكرة» should be a message sent now");
         } else { pass++; }   // a reminder with no time asks when, in its own words
-        asks("امتى الضهر", "الضهر الساعة ١٢");   // when a part of the day begins (U45)
+        // when a part of the day begins, and the part is also a prayer: the hour people mean, and the truth about
+        // what the app does not know (owner's seventh set, U45, 20 December)
+        asks("امتى الضهر", "الضهر الساعة ١٢");
+        asks("امتى الضهر", "مواقيت الصلاة");
+        asks("امتى المغرب", "مواقيت الصلاة");
         asks("نبهني ٥ ونص", "ونص");            // the question carries back what he said, half included (U04)
         asks("دور على وصفة كيك", "query=وصفة كيك");
         asks("ابحثلي في يوتيوب عن جيم قريب", "query=جيم قريب");

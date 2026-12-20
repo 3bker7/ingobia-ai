@@ -84,13 +84,21 @@ public final class ClockQ {
         String t = " " + NameSlot.norm(Normalize.of(said)) + " ";
         boolean when = has(t, "امتى") || has(t, "إمتى") || has(t, "امتي") || has(t, "امته");
         if (!when) return "";
-        String[][] parts = {{"الضهر", "١٢"}, {"الظهر", "١٢"}, {"العصر", "٣"}, {"المغرب", "٦"}, {"الفجر", "٤"},
-            {"الصبح", "٦"}, {"بالليل", "٧"}, {"العشا", "٨"}};
+        // the five that are also prayers say so: the hour is the one people mean, and the app has no prayer times
+        // (owner's seventh set, U45, 20 December: «امتى الضهر» answered «الضهر الساعة ١٢» as if that were the prayer)
+        String[][] parts = {{"الضهر", "١٢", "1"}, {"الظهر", "١٢", "1"}, {"العصر", "٣", "1"}, {"المغرب", "٦", "1"},
+            {"الفجر", "٤", "1"}, {"الصبح", "٦", ""}, {"بالليل", "٧", ""}, {"العشا", "٨", "1"}};
         for (int i = 0; i < parts.length; i++) {
-            if (has(t, parts[i][0])) return parts[i][0] + " الساعة " + parts[i][1];
+            if (!has(t, parts[i][0])) continue;
+            String line = parts[i][0] + " الساعة " + parts[i][1];
+            if (parts[i][2].length() > 0) line += PRAYER;
+            return line;
         }
         return "";
     }
+
+    /** Said after a part of the day that is also a prayer: the hour is the one people mean, and the rest is the truth. */
+    public static final String PRAYER = " — دي الساعة اللي الناس بتقصدها، أنا مابعرفش مواقيت الصلاة";
 
     /** The answer, said in his words. `now` is the phone's clock in milliseconds. */
     public static String answer(String kind, long now) {

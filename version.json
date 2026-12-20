@@ -1,9 +1,10 @@
 {
- "versionCode": 325,
- "versionName": "7.93",
+ "versionCode": 326,
+ "versionName": "7.94",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "6e56594e194f300cfe880d5f3588fa146214f34661dcd3fadef24d94ef6dd540",
+ "sha256": "dabe8ba12bb4264a36223690263040af25d5d4fdd2c7c6ffe9e9214056775371",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.93.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.92.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.91.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.90.apk",
@@ -272,13 +273,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«قفل واتساب» بقى يرجّعك للشاشة الرئيسية ويقول إن البرنامج لسه مفتوح في الخلفية، بدل ما يقول مش قادر.",
+ "notes": "«امتى الضهر» بقى يقول الساعة اللي الناس بتقصدها + إنه مابيعرفش مواقيت الصلاة، بدل ما يرد كأنه موعد الصلاة.",
  "patch": {
-  "fromCode": 324,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/324-325.bin",
-  "sha256": "1bddd81ba0098a55fb40ea9335f1aebfb0d2493f800f20667b6ea26098778454",
-  "size": 687600,
-  "resultSha256": "6e56594e194f300cfe880d5f3588fa146214f34661dcd3fadef24d94ef6dd540"
+  "fromCode": 325,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/325-326.bin",
+  "sha256": "c66a694ff48d3e6291d1813c3ff623fd2cfdf6516c06ce6eb71b30bc7e97a87f",
+  "size": 690041,
+  "resultSha256": "dabe8ba12bb4264a36223690263040af25d5d4fdd2c7c6ffe9e9214056775371"
  },
  "apkSize": 15107588
 }
