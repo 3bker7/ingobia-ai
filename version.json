@@ -1,9 +1,10 @@
 {
- "versionCode": 327,
- "versionName": "7.95",
+ "versionCode": 328,
+ "versionName": "7.96",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "d4ebda697a208bf2d8f5ae3f38f84c99d25a11fc93e959d7a95a17bed68f2ca3",
+ "sha256": "c54336c9405e511a926639627339802c1dd3f84e9e10cf956b561f7b5b49559e",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.95.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.94.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.93.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.92.apk",
@@ -274,13 +275,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«خد صورة» بقى يسأل: كاميرا ولا لقطة شاشة؟ و«خد صورة بالكاميرا» بيفتح الكاميرا على طول.",
+ "notes": "«قوله» بقى يسأل «أقول لمحمود إيه؟» بدل «أقوله لمين؟» لما الاسم موجود في جملتك.",
  "patch": {
-  "fromCode": 326,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/326-327.bin",
-  "sha256": "f9b69ab43cb520feb996dd4af7993e6e1fdfb48b828d230f004a96d40a69d4f4",
-  "size": 688668,
-  "resultSha256": "d4ebda697a208bf2d8f5ae3f38f84c99d25a11fc93e959d7a95a17bed68f2ca3"
+  "fromCode": 327,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/327-328.bin",
+  "sha256": "623b2f7a70f68c3bd9bd2f28553c2d13fc3ebaff2a13a5fba19f8e9efd4e54f1",
+  "size": 688873,
+  "resultSha256": "c54336c9405e511a926639627339802c1dd3f84e9e10cf956b561f7b5b49559e"
  },
  "apkSize": 15107588
 }

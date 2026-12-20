@@ -64,7 +64,14 @@ public final class Needs {
             if (app.length() > 0) return "أفتح إيه في " + app + "؟";
             return "أفتح إيه؟";
         }
-        if (told) return "أقوله لمين؟";
+        if (told) {
+            // the person he named is the one to tell: «... إن محمود قال لي إنه هيتأخر، قوله» was answered «أقوله لمين؟»
+            // although محمود was in the sentence (owner's seventh set, V03, 20 December). The question asks the part
+            // that is actually missing - what to say - and names him back in his own words.
+            String who = toldWho(t);
+            if (who.length() > 0) return "أقول ل" + who + " إيه؟";
+            return "أقوله لمين؟";
+        }
         return GENERIC;
     }
 
@@ -82,6 +89,25 @@ public final class Needs {
                 }
             }
         } catch (Throwable ignored) { }
+        return "";
+    }
+
+    /** Words that follow «إن» and are nobody's name: the pronoun, the day, what he is saying. */
+    private static final String[] NOT_A_NAME = {"انا", "انت", "انتي", "هو", "هي", "احنا", "هم", "انه", "انها",
+        "انهم", "لي", "ليه", "لها", "لهم", "ده", "دي", "كوه", "كده", "بكره", "النهارده", "وصلت", "جاي", "هيتاخر",
+        "معلش", "يعني", "كنت", "عايز", "عايزه", "اقولك", "بقولك", "الموضوع", "الكلام"};
+
+    /** The person after «إن» in a sentence that asks him to tell somebody: «إن محمود قال لي … قوله». */
+    private static String toldWho(String[] t) {
+        for (int i = 0; i + 1 < t.length; i++) {
+            if (!"ان".equals(t[i])) continue;
+            String w = t[i + 1];
+            if (w.length() < 3) continue;
+            boolean no = false;
+            for (int k = 0; k < NOT_A_NAME.length; k++) if (NOT_A_NAME[k].equals(w)) no = true;
+            if (no) continue;
+            return w;
+        }
         return "";
     }
 

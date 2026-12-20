@@ -51,6 +51,14 @@ public class NeedsTest {
         ok("every ambiguous sentence in the set gets an answer: " + n, n > 0 && silent == 0);
         ok("and most of them name the missing thing, not just «مفهمتش»: " + specific + " of " + n, specific >= n - 2);
 
+        // the person he named is the one to tell: the question asks what to say, and names him back
+        // (owner's seventh set, V03, 20 December)
+        String tell = Needs.ask("يعني أنا كنت عايز أقولك إن محمود قال لي إنه هيتأخر، قوله");
+        ok("the tell question names محمود: «" + tell + "»", tell.indexOf("محمود") >= 0);
+        ok("and asks what to say, not who: «" + tell + "»", tell.indexOf("إيه") >= 0 && tell.indexOf("لمين") < 0);
+        String noName = Needs.ask("قوله");
+        ok("with no name it still asks who: «" + noName + "»", noName.indexOf("لمين") >= 0);
+
         System.out.println("NeedsTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
