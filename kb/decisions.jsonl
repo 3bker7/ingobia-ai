@@ -192,3 +192,4 @@
 {"id": "build-349", "outcome": "note", "reason": "build", "version": "8.17", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-350", "outcome": "note", "reason": "build", "version": "8.18", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-351", "outcome": "note", "reason": "build", "version": "8.19", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-352", "outcome": "note", "reason": "build", "version": "8.20", "note": "gates: kb selftest, kb audit, test suite"}

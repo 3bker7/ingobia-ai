@@ -35,6 +35,16 @@ public final class NextTime {
         return c.type == Command.OPEN_APP || c.type == Command.CALL || c.type == Command.WA_MESSAGE;
     }
 
+    public static final String TORCH_CONDITION = "مش بعرف أستنى الشرط ده. الفلاش زي ما هو. لما يحصل، قوللي تاني.";
+
+    /** A condition on a torch switch is not permission to switch it now. Keep the capability lookup separate. */
+    public static boolean torchCondition(String said) {
+        String cap = Utilities.capabilityPrefix(said);
+        if (!Utilities.TORCH_ON.equals(cap) && !Utilities.TORCH_OFF.equals(cap)) return false;
+        String words = NameSlot.norm(Normalize.of(said)).trim().replaceAll("\\s+", " ");
+        return words.matches(".+ (لما|لو|اول ما|بعد ما|قبل ما|بمجرد ما) .+");
+    }
+
     /** True when the sentence asks for it at a time to come. */
     public static boolean has(String said) {
         if (said == null) return false;

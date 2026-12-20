@@ -23,7 +23,7 @@ public class GatesTest {
         else { fail++; System.out.println("BAD  " + what); }
     }
 
-    public static void main(String[] a) {
+    public static void main(String[] a) throws Exception {
         // ---- 1. a request with a time to come is blocked before it runs
         t(NextTime.has("كلم طارق بكرة"), "the later-time gate reads «بكرة»");
         Command call = CommandParser.parse("كلم طارق بكرة");
@@ -68,6 +68,16 @@ public class GatesTest {
         t("TORCH_STATE".equals(ai.ingobia.voice.Utilities.capability("النور شغال؟")), "«النور شغال؟» is the torch's state question");
         t("TORCH_STATE".equals(ai.ingobia.voice.Utilities.capability("النور مقفول")), "«النور مقفول» too");
         t("TORCH_ON".equals(ai.ingobia.voice.Utilities.capability("شغل النور")), "and «شغل النور» is still the switch");
+
+        ai.ingobia.voice.ShippedPath.load();
+        for (String conditional : new String[] {"شغل الكشاف لما أخرج", "اطفي الفلاش أول ما أرجع", "ولع الفلاش لو النور قطع"}) {
+            t("CANNOT".equals(ai.ingobia.voice.ShippedPath.act(conditional, true, true, new String[1]))
+                    && ai.ingobia.voice.ShippedPath.detail(conditional).equals("say=" + NextTime.TORCH_CONDITION),
+                    "conditional torch switch is not run now: " + conditional);
+        }
+        t("TORCH".equals(ai.ingobia.voice.ShippedPath.act("شغل الكشاف", true, true, new String[1])),
+                "an immediate torch switch still works");
+        t(!NextTime.torchCondition("اكتب ملاحظة شغل الكشاف لما أخرج"), "note content does not activate the torch gate");
 
         // ---- 3. a request to change the volume is not a question about it
         // THIS EXPECTATION CHANGED, with its reason written down: the line used to assert that «الصوت واطي» is a

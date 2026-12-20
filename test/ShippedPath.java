@@ -371,6 +371,8 @@ public final class ShippedPath {
         String s = WordFix.fix(VerbFix.fix(said == null ? "" : said));
         // the update question is answered out loud, and the detail carries the line he would hear
         if (UpdateAsk.is(s)) return "say=" + UpdateAsk.LINE;
+        if (NextTime.torchCondition(s) && "CANNOT".equals(act(s, true, true, new String[1])))
+            return "say=" + NextTime.TORCH_CONDITION;
         Command c = CommandParser.parse(s);
         // when the mirror says the app asks, the detail is the question and nothing else: a partial parse («to=طارق» for
         // «ابعت رسالة لـطارق وافتح الانستجرام») would read as a promise the app does not make (found 19 December)
@@ -901,6 +903,7 @@ public final class ShippedPath {
         // the battery and the alarms (StateQ, ListeningService.java:995). It sat after the entry command in this
         // mirror, so «المنبه بتاع ٧ الصبح شغال» set an alarm here while the app answers it.
         if (StateQ.which(said).length() > 0) { out[0] = said; return "STATE"; }
+        if (NextTime.torchCondition(said)) { out[0] = NextTime.TORCH_CONDITION; return "CANNOT"; }
         Command fromEntry = Entry.command(said, cor);
         if (fromEntry != null) {
             out[0] = said;

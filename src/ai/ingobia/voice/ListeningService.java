@@ -1328,6 +1328,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        if (NextTime.torchCondition(work)) {
+            SafeLog.add("LATER", "TORCH_CONDITION");
+            saidAndDone(NextTime.TORCH_CONDITION);
+            return;
+        }
         // 2. a request with a time to come in it is not done now: «ارن على طارق بكرة» calls nobody
         // a time inside the words of a message is part of the message: «قول لماما إني جاي بكرة» is sent now
         // the words of a message are the message, whatever time they mention: «ابعت لمحمود إني هعدي الساعة ٨» is sent now,
