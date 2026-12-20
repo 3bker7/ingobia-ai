@@ -56,6 +56,21 @@ public final class Assist {
             return new Reply(CALC, a, "", 0);
         }
         if ("NOTE".equals(intent)) {
+            // a reading request is not a note: «اقرا آخر ملاحظة» and «اقرا الفواتير» were written down as notes whose
+            // text was the sentence he said (swept 20 December, every note verb against every thing). The reading
+            // path runs before this one in the app, so the sentence is left to it instead of being saved.
+            if (ReadOut.what(said).length() > 0) {
+                // «امسح آخر ملاحظة» was answered by reading the note out (swept 20 December): deleting is not
+                // something this app does, and saying so is better than doing a different thing well
+                String[] w = ReadOut.words(said);
+                for (int i = 0; i < Cannot.REMOVE.length; i++) {
+                    if (WordMatch.has(said, Normalize.of(Cannot.REMOVE[i]))) {
+                        return new Reply(NOTE_READ, "مش بعرف أمسح ملاحظة — الملاحظات بتتزود وبتتقرا بس", "", 0);
+                    }
+                }
+                return null;
+            }
+            if (ReadOut.readLead(said)) return null;
             String body = Clock.text(said);
             if (body.length() == 0) body = stripVerb(said);
             if (body.length() == 0) return new Reply(NOTE, "قوللي الملاحظة نفسها", "", 0);
@@ -92,12 +107,20 @@ public final class Assist {
     /** «اكتب ملاحظة اشتري فاكهة» → «اشتري فاكهة»: the words after the verb. */
     static String stripVerb(String said) {
         String s = said.trim();
+        // the noun is stripped in both spellings, and a sentence that is only a verb and a noun («اكتب ملحظه»)
+        // leaves no body at all so the app asks «أكتب إيه؟» instead of saving the noun as the note
+        // (swept 20 December: «اكتب ملحظه» saved «ملحظه» while «اكتب ملاحظة» asked)
         String[] verbs = {"اكتب ملاحظة", "سجل ملاحظة", "اكتب عندك ملاحظة", "دوّن عندك", "دون عندك", "دوّن ملاحظة",
-                "دوّن", "دون", "اكتب عندك", "سجل عندك", "اكتب", "سجل", "ملاحظة"};
+                "اكتبلي ملاحظة", "سجللي ملاحظة", "احفظ ملاحظة", "دوّن", "دون", "اكتب عندك", "سجل عندك",
+                "اكتبلي", "سجللي", "احفظ", "اكتب", "سجل", "ملاحظة", "ملحظه", "الملاحظة", "الملاحظه"};
         for (int i = 0; i < verbs.length; i++) {
             if (s.startsWith(verbs[i])) {
                 String rest = s.substring(verbs[i].length()).trim();
                 if (rest.startsWith("عن ")) rest = rest.substring(3).trim();
+                // the note noun on its own is not a note: «اكتب ملاحظة» asks what to write
+                String[] nouns = {"ملاحظة", "ملحظه", "الملاحظة", "الملاحظه", "ملاحظه", "جديدة", "جديده",
+                        "في الملاحظات", "في الملاحظه", "في النوتة"};
+                for (int k = 0; k < nouns.length; k++) if (rest.equals(nouns[k])) return "";
                 return rest;
             }
         }

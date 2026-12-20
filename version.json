@@ -1,9 +1,10 @@
 {
-  "versionCode": 332,
-  "versionName": "8.00",
+  "versionCode": 333,
+  "versionName": "8.01",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "91dc32742db5b82f3122e380fd8b9fb33c202230d9ed88176db73d266d95ba27",
+  "sha256": "6ec477ccc204e34e6d88fbc7db8248cd52e675c35c158a06ece80eaf7b6616a4",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.00.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.99.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.98.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.97.apk",
@@ -279,72 +280,80 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "«اقفل الطيران» و«أطفي الداتا» كانوا بيتقروا برامج اسمها «شي ان» و«الهاتف»، فالبرنامج كان بيرجّعه للشاشة الرئيسية. اتصلحوا، والرقعة من كل نسخة منشورة لحد 8.00.",
+  "notes": "طلب القراءة مابقاش يتكتب ملاحظة: «اقرا آخر ملاحظة» و«وريني الملاحظات» بيقروا، و«امسح ملاحظة» بيقول مش قادر.",
   "patch": {
-    "url": "https://3bker7.github.io/ingobia-ai/patches/106-332.bin",
+    "url": "https://3bker7.github.io/ingobia-ai/patches/106-333.bin",
     "size": 986651,
+    "sha256": "0db1c194c57ee62b6ab1ccc3bb384f7129f184d2a29605872123769c97f78208",
+    "resultSha256": "6ec477ccc204e34e6d88fbc7db8248cd52e675c35c158a06ece80eaf7b6616a4",
     "fromCode": 106,
-    "fromName": "5.74",
-    "sha256": "fb4b2c47ccc996979822477ed35ca6480c9b99f55c307fd167011c21cbc51408",
-    "resultSha256": "91dc32742db5b82f3122e380fd8b9fb33c202230d9ed88176db73d266d95ba27"
+    "fromName": "5.74"
   },
   "apkSize": 15107588,
   "patches": [
     {
+      "fromCode": 332,
+      "fromName": "8.00",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/332-333.bin",
+      "size": 689414,
+      "sha256": "fe3a4a819efaf16a29ee10f61172806e1edaa7e47fbb70db5ac88ae3b75ce68e",
+      "resultSha256": "6ec477ccc204e34e6d88fbc7db8248cd52e675c35c158a06ece80eaf7b6616a4"
+    },
+    {
       "fromCode": 331,
       "fromName": "7.99",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/331-332.bin",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/331-333.bin",
       "size": 688343,
-      "sha256": "7b9a09091b8187dd87283abe0793ad24935239d17ef3d71d369de2289579392a",
-      "resultSha256": "91dc32742db5b82f3122e380fd8b9fb33c202230d9ed88176db73d266d95ba27"
+      "sha256": "cbb1cdf3496522fca009fa867de4b604462008cc698df38fcc2a27960fd07197",
+      "resultSha256": "6ec477ccc204e34e6d88fbc7db8248cd52e675c35c158a06ece80eaf7b6616a4"
     },
     {
       "fromCode": 330,
       "fromName": "7.98",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/330-332.bin",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/330-333.bin",
       "size": 689477,
-      "sha256": "43efcf43c19fd3999deadd27197beec9868aa2c6af2ee8e8f88ca2e8eeb8233f",
-      "resultSha256": "91dc32742db5b82f3122e380fd8b9fb33c202230d9ed88176db73d266d95ba27"
+      "sha256": "15e7d5d1cd8df1113d80dcf1af5c52cd6efbcca2ee0fa588e0514409446e10a2",
+      "resultSha256": "6ec477ccc204e34e6d88fbc7db8248cd52e675c35c158a06ece80eaf7b6616a4"
     },
     {
       "fromCode": 329,
       "fromName": "7.97",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/329-332.bin",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/329-333.bin",
       "size": 689280,
-      "sha256": "9ce129a14e3daa8014d29e37986a488695ed54654127757b44c7560d91134fb8",
-      "resultSha256": "91dc32742db5b82f3122e380fd8b9fb33c202230d9ed88176db73d266d95ba27"
+      "sha256": "f8014271e51c48472ac155e2b96726060a87315c86b207fffcc8c748493a4171",
+      "resultSha256": "6ec477ccc204e34e6d88fbc7db8248cd52e675c35c158a06ece80eaf7b6616a4"
     },
     {
       "fromCode": 324,
       "fromName": "7.92",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/324-332.bin",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/324-333.bin",
       "size": 690257,
-      "sha256": "224d05be703bd7b3865d04497e6adfc439ff5cb0f6cf0231c64ccbc78c576549",
-      "resultSha256": "91dc32742db5b82f3122e380fd8b9fb33c202230d9ed88176db73d266d95ba27"
+      "sha256": "a6cddeb43a2d4b944e45a6141bca459a30951d66a190f5224e034b59d5a359f3",
+      "resultSha256": "6ec477ccc204e34e6d88fbc7db8248cd52e675c35c158a06ece80eaf7b6616a4"
     },
     {
       "fromCode": 319,
       "fromName": "7.87",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/319-332.bin",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/319-333.bin",
       "size": 689380,
-      "sha256": "2f250ca2d7a6241e3a20ce3e69e304035f73aa2ad3371045f7aff70a2cbb4ca2",
-      "resultSha256": "91dc32742db5b82f3122e380fd8b9fb33c202230d9ed88176db73d266d95ba27"
+      "sha256": "014e9b76bdd3a3b230aec3b3c32eb9954166f7031d71db11afc2bcac427a23a6",
+      "resultSha256": "6ec477ccc204e34e6d88fbc7db8248cd52e675c35c158a06ece80eaf7b6616a4"
     },
     {
       "fromCode": 315,
       "fromName": "7.83",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/315-332.bin",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/315-333.bin",
       "size": 688525,
-      "sha256": "b2fdedc9964f97b0df8f9decc72ee9b6e7707375c8d7f842e65085af288c5b0e",
-      "resultSha256": "91dc32742db5b82f3122e380fd8b9fb33c202230d9ed88176db73d266d95ba27"
+      "sha256": "46eda506ac1091fd30dd55138aefe6c162c0f3e56ad7735591e153df66f522c6",
+      "resultSha256": "6ec477ccc204e34e6d88fbc7db8248cd52e675c35c158a06ece80eaf7b6616a4"
     },
     {
       "fromCode": 106,
       "fromName": "5.74",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/106-332.bin",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/106-333.bin",
       "size": 986651,
-      "sha256": "fb4b2c47ccc996979822477ed35ca6480c9b99f55c307fd167011c21cbc51408",
-      "resultSha256": "91dc32742db5b82f3122e380fd8b9fb33c202230d9ed88176db73d266d95ba27"
+      "sha256": "0db1c194c57ee62b6ab1ccc3bb384f7129f184d2a29605872123769c97f78208",
+      "resultSha256": "6ec477ccc204e34e6d88fbc7db8248cd52e675c35c158a06ece80eaf7b6616a4"
     }
   ]
 }

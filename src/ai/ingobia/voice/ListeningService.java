@@ -1220,6 +1220,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             if (ReadOut.NOTES.equals(readOut)) {
                 Notes n = loadNotes();
                 line = n == null ? "مش قادر أقرا ملاحظاتك" : n.readBack(3);
+            } else if (ReadOut.DELETE.equals(readOut)) {
+                line = ReadOut.cannotDeleteNote();
             } else {
                 line = ReadOut.REPLY.equals(readOut) ? ReadOut.cannotReply() : ReadOut.cannotReadMessage();
             }

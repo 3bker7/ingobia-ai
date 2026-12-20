@@ -378,6 +378,7 @@ public final class ShippedPath {
         if ("SAY".equals(act(s, true, true, new String[1]))) {
             String read = ReadOut.what(s);
             if (ReadOut.NOTES.equals(read)) return "read=notes (the store is on the phone)";
+            if (ReadOut.DELETE.equals(read)) return "say=" + ReadOut.cannotDeleteNote();
             if (ReadOut.MESSAGE.equals(read)) return "say=" + ReadOut.cannotReadMessage();
             if (ReadOut.REPLY.equals(read)) return "say=" + ReadOut.cannotReply();
             String said2 = Reply.to(s);
