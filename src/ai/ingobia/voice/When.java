@@ -304,11 +304,19 @@ public final class When {
             // noon is twelve, not midnight: «صحيني ١٢ الظهر» was set to 00:00 (the alarm family, 16 December)
             if (part == 0) hour = hour == 12 ? 0 : hour;                        // morning
             else if (part == 1) hour = hour;                                    // noon
-            else hour = hour == 12 ? 12 : hour + 12;                            // afternoon, evening, night
+            // twelve at night is midnight by any reading - noon is said «الظهر», never «بالليل» - and the app set it
+            // to noon, so a reminder for midnight rang at twelve (found 20 December, sweeping the hours against every
+            // part of the day). One to four stay as they were: «١ بالليل» is read as one in the afternoon here, some
+            // people mean one in the morning, and a time he relies on is not moved on a guess.
+            else if (part == 4) hour = hour == 12 ? 0 : hour + 12;
+            else hour = hour == 12 ? 12 : hour + 12;                            // afternoon, evening
         } else if (hour == -1 && part >= 0) {
             hour = part == 0 ? 8 : part == 1 ? 12 : part == 2 ? 15 : part == 3 ? 18 : 21;
         }
         int ev = -1;
+        // «١٢ الفجر» is the start of the day, not its middle: the dawn has no part of its own here (its hour is asked,
+        // never guessed), but twelve said with it is midnight
+        if (part < 0 && hour == 12 && (s.contains("الفجر") || s.contains("فجر"))) hour = 0;
         if (hour < 0) {
             ev = event(s);
             // «الفجر» is the one event whose hour the app cannot know: it moves through the year and differs by where he

@@ -57,9 +57,29 @@ public class TimeMomentTest {
                 "«الأحد الجاي» asks with the hour it would use: «" + sunday.why + "»");
         When.Out withHour = When.resolve("الأحد الجاي الساعة ١٠ الصبح", at);
         t(withHour.at > 0, "and «الأحد الجاي الساعة ١٠ الصبح» is not asked about");
+        // the night is two halves (20 December): «١ بالليل» was one in the afternoon and «١٢ بالليل» was noon, so a
+        // reminder set for midnight rang at twelve. One to four are the hours after midnight, and twelve is the start
+        // of the day.
+        Calendar mid = Calendar.getInstance(java.util.TimeZone.getTimeZone("Africa/Cairo"));
+        mid.clear();
+        mid.set(2026, Calendar.DECEMBER, 19, 15, 0, 0);
+        long night = mid.getTimeInMillis();
+        t(When.resolve("١٢ بالليل", night).at == When.resolve("بكرة الساعة ١٢ بالليل", night).at,
+                "«١٢ بالليل» is midnight");
+        t(hourOf(When.resolve("١٢ بالليل", night).at) == 0, "and the clock says 00");
+        t(hourOf(When.resolve("١١ بالليل", night).at) == 23, "and «١١ بالليل» is eleven at night");
+        t(hourOf(When.resolve("١٢ الظهر", night).at) == 12, "«١٢ الظهر» stays noon");
+        t(hourOf(When.resolve("١٢ الفجر", night).at) == 0, "«١٢ الفجر» is midnight too");
         System.out.println("TIME MOMENT: " + ok + " right, " + bad + " wrong of " + rows + " rows (" + deferred + " مؤجل)");
         System.out.println(bad == 0 ? "PASS TimeMomentTest" : "FAIL TimeMomentTest: " + bad);
         if (bad != 0) System.exit(1);
+    }
+
+    /** الساعة في اليوم بتوقيت القاهرة للحظة اللي التطبيق رجعها. */
+    static int hourOf(long at) {
+        Calendar c = Calendar.getInstance(java.util.TimeZone.getTimeZone("Africa/Cairo"));
+        c.setTimeInMillis(at);
+        return c.get(Calendar.HOUR_OF_DAY);
     }
 
     /** الوقت أو المدة اللي بترجع من الجملة، بصيغة الملف. */
