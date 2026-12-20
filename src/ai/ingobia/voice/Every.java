@@ -23,7 +23,9 @@ public final class Every {
         if (has(t, "كل ساعة") || has(t, "كل ساعه") || has(t, "كل ساعات")) return "H:1";
         // a day named after «كل» is every week on that day: «كل جمعة» and «كل يوم الاتنين» were read as one reminder
         // (or as every day) and the repeat was lost without a word (found 20 December, sweeping the repeat forms)
-        if (weekdayIn(t) >= 0) return "W:1";
+        // the word «كل» has to be there: a day named without it is a single reminder, and «ذكرني السبت الصبح» became
+        // a weekly one for a moment (the suite caught it, 20 December)
+        if (hasWord(t, "كل") && weekdayIn(t) >= 0) return "W:1";
         // «كل ٣ ساعات» is every three hours, and it was a single reminder
         int hours = hoursIn(t);
         if (hours > 0) return "H:" + hours;
@@ -37,6 +39,13 @@ public final class Every {
     }
 
     static boolean has(String s, String w) { return s.contains(w); }
+
+    /** The word on its own, never a part of one. */
+    static boolean hasWord(String s, String w) {
+        String[] t = s.trim().split("\\s+");
+        for (int i = 0; i < t.length; i++) if (t[i].equals(w)) return true;
+        return false;
+    }
 
     /** The seven days as he says them, long and short. */
     static final String[] WEEK = {"الحد", "الاحد", "الاتنين", "الاثنين", "التلات", "الثلاثاء",
