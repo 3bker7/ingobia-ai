@@ -1,9 +1,10 @@
 {
-  "versionCode": 312,
-  "versionName": "7.80",
+  "versionCode": 313,
+  "versionName": "7.81",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "39a148d06218b508130d815fadf1b0a1ee873f5e1f5645e8869bea70bd9df4cd",
+  "sha256": "5f1f64e8b396e8b3e8ddcb6ee6cb4037f51d63f811361d678e25985f8d4f59f8",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.80.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.79.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.78.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.77.apk",
@@ -259,13 +260,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "قرار أحمد: «٢ بالليل» بقت ٢ بعد نص الليل، و١–٤ كمان. و«٥ و٦ بالليل» بيسأل فيهم بدل ما يخمّن.",
+  "notes": "«سبعة وتلت» بقت سبعة و٢٠ (كانت سبعة بالظبط)، و«سبعة إلا تلت» بقت ٦:٤٠. والسؤال بيسأل عن الدقيقة لما تقع على ٥ أو ٦.",
   "patch": {
-    "fromCode": 311,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/311-312.bin",
-    "sha256": "e0f23d796a102f50dd365297f286d4ae7f35b5c2bdbfcc8423297bd77e54ef9b",
-    "size": 683839,
-    "resultSha256": "39a148d06218b508130d815fadf1b0a1ee873f5e1f5645e8869bea70bd9df4cd"
+    "fromCode": 312,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/312-313.bin",
+    "sha256": "d20c2b3c557958ad55ae56e5d25158664bbac54e79310ec595c7249c10900abe",
+    "size": 681781,
+    "resultSha256": "5f1f64e8b396e8b3e8ddcb6ee6cb4037f51d63f811361d678e25985f8d4f59f8"
   },
   "apkSize": 15103492
 }
