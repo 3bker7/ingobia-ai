@@ -20,6 +20,8 @@ public class WeekdaySweepTest {
     }
 
     static final String[] DAYS = {"الحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"};
+    /** The same seven days the way he says them after «كل»: no «ال» on the day. */
+    static final String[] BARE = {"حد", "اتنين", "تلات", "أربع", "خميس", "جمعة", "سبت"};
     static final String[] VERBS = {"فكرني", "نبهني", "صحيني"};
     static final String[] FORMS = {"%s يوم %s", "%s %s", "%s يوم %s الجاي", "%s %s الجاي", "%s كل يوم %s",
             "%s يوم %s الصبح"};
@@ -60,6 +62,35 @@ public class WeekdaySweepTest {
 
         System.out.println("WeekdaySweepTest: " + n + " sentences, " + resolved + " resolved, " + past
                 + " in the past, " + silent + " silent");
+
+        // «كل سبت» has no «ال» on the day, and the repeat reader read it while the date reader did not: the weekly
+        // reminder rang on the wrong day (found 20 December, sweeping the weekday × repeat forms). Every day, every
+        // verb: the moment it lands on is that day of the week.
+        java.util.Calendar cc = java.util.Calendar.getInstance();
+        int rep = 0, wrongDay = 0;
+        for (int d = 0; d < BARE.length; d++) {
+            for (int v = 0; v < VERBS.length; v++) {
+                String said = VERBS[v] + " كل " + BARE[d] + " الصبح";
+                rep++;
+                long at = Math.max(Clock.alarm(said, now).at, Clock.reminder(said, now).firesAt);
+                if (at <= 0) { wrongDay++; System.out.println("BAD  no moment: «" + said + "» " + ShippedPath.detail(said)); continue; }
+                cc.setTimeInMillis(at);
+                if (cc.get(java.util.Calendar.DAY_OF_WEEK) != d + 1) {
+                    wrongDay++;
+                    System.out.println("BAD  wrong day: «" + said + "» " + ShippedPath.detail(said));
+                }
+            }
+        }
+        t(wrongDay == 0, "a day said after «كل» is the day it rings on (" + wrongDay + " of " + rep + " wrong)");
+
+        // a day of the month is a date, not an hour: «كل شهر يوم ٥» was five in the morning tomorrow
+        String ask = ShippedPath.detail("فكرني كل شهر يوم ٥");
+        t(ask.contains("يوم ٥") && ask.contains("كل شهر"), "a monthly day with no hour keeps the day and the repeat in the question: " + ask);
+        long m5 = Clock.reminder("فكرني كل شهر يوم ٥ الساعة ١٠", now).firesAt;
+        t("2027-01-05 10:00".equals(f.format(new java.util.Date(m5))), "the fifth of the month at ten is the fifth, not five in the morning: " + f.format(new java.util.Date(m5)));
+        long m15 = Clock.reminder("نبهني كل شهر يوم ١٥ الصبح", now).firesAt;
+        t("2027-01-15 08:00".equals(f.format(new java.util.Date(m15))), "the fifteenth in the morning is the fifteenth: " + f.format(new java.util.Date(m15)));
+
         System.out.println(bad == 0 ? "WeekdaySweepTest: PASS" : "WeekdaySweepTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
     }

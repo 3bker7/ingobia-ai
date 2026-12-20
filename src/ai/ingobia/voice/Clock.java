@@ -195,6 +195,16 @@ public final class Clock {
                 // (owner, 19 December: «خلاص ذكرني السبت الصبح» asked «أفكرك إمتى؟» though «السبت الصبح» was said)
                 String day = When.dayWord(said);
                 if (day.length() > 0) return new Timer(0, 0, "", "أفكرك " + day + " الساعة ٨ الصبح؟");
+                // a day of the month is a day too: «فكرني كل شهر يوم ٥» asked «أفكرك إمتى؟» with the day and the repeat
+                // sitting in the sentence (found 20 December, sweeping the weekday × repeat forms)
+                String[] wt = NameSlot.norm(said).trim().split("\\s+");
+                int dom = When.dayOfMonthIndex(wt);
+                if (dom >= 0) {
+                    String rep = Every.spoken(Every.parse(NameSlot.norm(said)));
+                    String head = rep.length() > 0 ? rep + " " : "";
+                    return new Timer(0, 0, "", head + "يوم "
+                            + Every.arabic(String.valueOf(When.dayOfMonthNumber(wt, dom))) + " الساعة كام؟");
+                }
                 return new Timer(0, 0, "", "أفكرك إمتى؟");
             }
             return new Timer(0, 0, "", "قوللي بعد قد إيه — مثلاً «فكرني بعد ساعة»");

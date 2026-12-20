@@ -149,8 +149,13 @@ public final class When {
     public static int clockHour(String said) {
         String s = " " + NameSlot.norm(said) + " ";
         String[] tok = s.trim().split("\\s+");
+        // a day of the month is not an hour: «فكرني كل شهر يوم ٥» asked «الساعة ٥ الصبح ولا بالليل؟» for a sentence with
+        // no clock time in it at all (found 20 December, sweeping the weekday × repeat forms)
+        int dom = dayOfMonthIndex(tok);
         for (int i = 0; i < tok.length; i++) {
+            if (i == dom) continue;
             String t = tok[i];
+            if (isDayToken(t)) continue;
             String digits = latinDigits(t);
             if (t.contains(".") && digits.length() > 0) {
                 double d = Double.parseDouble(t.replaceAll("[^0-9.]", ""));
@@ -227,6 +232,21 @@ public final class When {
                 if (s.contains(" " + DAYS_SHORT[i] + " ")) { weekday = i + 1; break; }
             }
         }
+        // «كل سبت» and «كل جمعة» have no «ال» on the day. The repeat reader already read them (Every.weekdayIn) and the
+        // date reader did not, so «فكرني كل سبت الصبح» was set for tomorrow, a Monday, and rang weekly on the wrong day
+        // (found 20 December, sweeping the weekday × repeat forms). One rule for both readers: a day without the article
+        // right after «كل».
+        if (weekday < 0) {
+            String[] w = s.trim().split("\\s+");
+            for (int i = 1; i < w.length && weekday < 0; i++) {
+                if (!w[i - 1].equals("كل") && !w[i - 1].equals("يوم")) continue;
+                for (int k = 0; k < DAYS.length; k++) {
+                    if (DAYS[k].startsWith("ال") && w[i].equals(DAYS[k].substring(2))) { weekday = k + 1; break; }
+                    // «كل اتنين» and «كل تلات» are the short forms, and the long one («الاثنين») does not contain them
+                    if (DAYS_SHORT[k].startsWith("ال") && w[i].equals(DAYS_SHORT[k].substring(2))) { weekday = k + 1; break; }
+                }
+            }
+        }
         // and a day misspelt by one letter is still the day: «الأد» and «الأححد» are «الأحد», and the app asked the
         // generic hour question instead of naming the day it had read (found 20 December, decision 178). Same repair
         // as the day part (decision 165), on the same rule: one letter, and only when no day was found exactly.
@@ -266,11 +286,18 @@ public final class When {
         int hour = -1, minute = 0;
         // a digit hour, with optional minutes
         String[] tok = s.trim().split("\\s+");
+        // a day of the month is a date, not an hour: «فكرني كل شهر يوم ٥» was read as five in the morning tomorrow
+        // (found 20 December, sweeping the weekday × repeat forms), so that number is taken out of the hour reading
+        int domIdx = dayOfMonthIndex(tok);
         boolean skipNext = false;
         boolean elseFailed = false;
         for (int i = 0; i < tok.length; i++) {
             if (skipNext) { skipNext = false; continue; }
+            if (i == domIdx) continue;
             String t = tok[i];
+            // a day is not an hour: «كل اتنين الصبح» read «اتنين» as two in the morning, and the reminder rang at
+            // 02:00 on the wrong day (found 20 December, sweeping the weekday × repeat forms)
+            if (isDayToken(t)) continue;
             String digits = latinDigits(t);
             // «١٢ إلا عشر» is ten to twelve and «١٠ إلا خمسة» is five to ten: the hour said, minus the minutes after
             // «إلا». Only «ربع/تلت/نص» were read before, so a count of minutes after «إلا» was read as the hour itself
@@ -393,6 +420,12 @@ public final class When {
             // the repeat he said is kept in the question: «فكرني كل يوم بالدوا» must hear «كل يوم» back, or the app has
             // quietly dropped the one thing that makes it a daily reminder (Muse's fifth set, S45, 19 December)
             String repeat = Every.spoken(Every.parse(said));
+            int day = dayOfMonthNumber(tok, domIdx);
+            if (day > 0) {
+                // the day he named stays in the question, and only the hour is missing
+                String head = repeat.length() > 0 ? repeat + " " : "";
+                return new Out(0, head + "يوم " + Every.arabic(String.valueOf(day)) + " الساعة كام؟", "");
+            }
             return new Out(0, repeat.length() > 0 ? repeat + " الساعة كام تقريبًا؟" : "يعني الساعة كام تقريبًا؟", "");
         }
         if (weekday >= 0) {
@@ -404,8 +437,9 @@ public final class When {
         c.add(Calendar.DAY_OF_MONTH, dayShift);
         // «أول الشهر» and «آخر الشهر» are days, and the app was reading them as nothing: «فكرني أول الشهر الساعة ١٠»
         // set a reminder for today (owner's list, 18 December)
-        if (monthDay(s) > 0) {
-            int want = monthDay(s);
+        int want = monthDay(s);
+        if (want == 0) want = dayOfMonthNumber(tok, domIdx);
+        if (want > 0) {
             int y = c.get(Calendar.YEAR), m = c.get(Calendar.MONTH);
             c.set(Calendar.DAY_OF_MONTH, 1);
             if (want == LAST) c.set(Calendar.DAY_OF_MONTH, c.getActualMaximum(Calendar.DAY_OF_MONTH));
@@ -448,6 +482,47 @@ public final class When {
 
     /** The last day of the month, as {@link #monthDay} returns it. */
     static final int LAST = 31;
+
+    /**
+     * The token that is a day of the month: «كل شهر يوم ٥» and «يوم ٥ في الشهر», or -1 when the sentence names none.
+     *
+     * <p>Only when a month is in the sentence, and never the number right after «الساعة» - in «الساعة ١٠ يوم ٥ في
+     * الشهر» the first number is the hour and the second is the day.
+     */
+    static int dayOfMonthIndex(String[] tok) {
+        boolean monthSaid = false;
+        for (int i = 0; i < tok.length; i++) if (tok[i].equals("شهر") || tok[i].equals("الشهر")) { monthSaid = true; break; }
+        if (!monthSaid) return -1;
+        for (int i = 0; i < tok.length; i++) {
+            String d = latinDigits(tok[i]);
+            if (d.length() == 0 || d.contains(":")) continue;
+            int v;
+            try { v = Integer.parseInt(d); } catch (Exception e) { continue; }
+            if (v < 1 || v > 31) continue;
+            boolean before = i > 0 && tok[i - 1].equals("يوم");
+            boolean after = i + 2 < tok.length && (tok[i + 1].equals("في") || tok[i + 1].equals("من"))
+                    && (tok[i + 2].equals("الشهر") || tok[i + 2].equals("شهر"));
+            boolean hourSaid = i > 0 && (tok[i - 1].equals("الساعه") || tok[i - 1].equals("الساعة"));
+            if ((before || after) && !hourSaid) return i;
+        }
+        return -1;
+    }
+
+    /** Whether the word is one of the seven days, long or short, with or without the article. */
+    static boolean isDayToken(String w) {
+        for (int k = 0; k < DAYS.length; k++) {
+            if (w.equals(DAYS[k]) || w.equals(DAYS_SHORT[k])) return true;
+            if (DAYS[k].startsWith("ال") && w.equals(DAYS[k].substring(2))) return true;
+            if (DAYS_SHORT[k].startsWith("ال") && w.equals(DAYS_SHORT[k].substring(2))) return true;
+        }
+        return false;
+    }
+
+    /** The day of the month at that token, or 0. */
+    static int dayOfMonthNumber(String[] tok, int idx) {
+        if (idx < 0 || idx >= tok.length) return 0;
+        try { return Integer.parseInt(latinDigits(tok[idx])); } catch (Exception e) { return 0; }
+    }
 
     /** The day of the month he named: «أول الشهر» is 1, «آخر الشهر» is the last, anything else is 0. */
     static int monthDay(String s) {

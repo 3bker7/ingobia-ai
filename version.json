@@ -1,9 +1,10 @@
 {
-  "versionCode": 341,
-  "versionName": "8.09",
+  "versionCode": 342,
+  "versionName": "8.10",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "5501466bea792c137caab33d83979c525b18aea3942f07da65b4a2332b6ceadb",
+  "sha256": "1643a96eb9fc83e8b305dc810b4074e4f99ae60710bb603a2fcfe99e4701566c",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.09.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.08.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.07.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.06.apk",
@@ -288,7 +289,7 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "المؤقت: «مؤقت ساعة» و«مؤقت دقيقة» بقوا بيتقروا، والإيقاف والاستكمال والباقي بيتردوا بجملتهم.",
+  "notes": "يوم الأسبوع مع التكرار: «فكرني كل سبت الصبح» بقى بيرن يوم السبت (كان بيضبط الاتنين)، ويوم الشهر «كل شهر يوم ٥» بقى تاريخ مش ساعة.",
   "patch": {
     "url": "https://3bker7.github.io/ingobia-ai/patches/106-341.bin",
     "size": 990747,
@@ -297,8 +298,16 @@
     "fromCode": 106,
     "fromName": "5.74"
   },
-  "apkSize": 15111684,
+  "apkSize": 15115780,
   "patches": [
+    {
+      "fromCode": 341,
+      "fromName": "8.09",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/341-342.bin",
+      "size": 696297,
+      "sha256": "ddf6a43f40ef6d87176e145aa1446d9ec17c4ac37e3dcd619dfc8c750f3984a1",
+      "resultSha256": "1643a96eb9fc83e8b305dc810b4074e4f99ae60710bb603a2fcfe99e4701566c"
+    },
     {
       "fromCode": 340,
       "fromName": "8.08",
