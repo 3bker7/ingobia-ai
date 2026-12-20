@@ -534,3 +534,4 @@ run ReadListTest 60
 run WeekdaySweepTest 60
 run WakeVerbTest 60
 run AppVerbSweepTest 60
+run PlaceSweepTest 60
