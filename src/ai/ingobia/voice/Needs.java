@@ -47,7 +47,16 @@ public final class Needs {
         calc = calc || starts(t, "احس", "احسب", "اضرب", "اقسم", "اطرح", "اجمع");
         if (call) return "أكلم مين؟";
         if (send) return "أبعت لمين، وأقول إيه؟";
-        if (alarm) return "المنبه الساعة كام؟";
+        // the day he named belongs in the question: «صحيني يوم الأربع الصبح» was answered «المنبه الساعة كام؟» while
+        // «نبهني يوم الأربع الصبح» set Wednesday at eight, so the same words got two different answers by the verb
+        // he opened them with (swept 20 December, every wake and alarm verb)
+        if (alarm) {
+            // a day with a part of the day is a time he gave («يوم الأربع الصبح»), so the question names it back; a day
+            // on its own still asks the hour (the ruling NeedsTest holds for «الأحد الجاي»)
+            String day = When.dayWord(said);
+            return day.length() > 0 && Clock.hasDayPart(NameSlot.norm(said))
+                    ? "أصحيك " + day + " الساعة ٨ الصبح؟" : "المنبه الساعة كام؟";
+        }
         if (remind) return "أفكرك بإيه، وإمتى؟";
         if (calc) return "أحسب إيه؟";
         if (note) return "أكتب إيه؟";
