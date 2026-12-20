@@ -11,7 +11,8 @@ package ai.ingobia.voice;
  */
 public final class ReadOut {
 
-    public static final String NOTES = "NOTES", MESSAGE = "MESSAGE", REPLY = "REPLY", DELETE = "DELETE";
+    public static final String NOTES = "NOTES", MESSAGE = "MESSAGE", REPLY = "REPLY", DELETE = "DELETE",
+            REMINDERS = "REMINDERS", CALLS = "CALLS", CALENDAR = "CALENDAR", NOTHELD = "NOTHELD";
 
     private ReadOut() { }
 
@@ -56,6 +57,36 @@ public final class ReadOut {
         if (msg && !notes) return MESSAGE;
         if (notes && msg) return NOTES;   // «اقرا ملاحظات آخر رسالة» is still the notes
         return "";
+    }
+
+    /** The lists the app keeps itself, and the ones that live on the phone. */
+    static final String[] REMIND_WORDS = {"التذكيرات", "تذكيرات", "تذكيراتي", "المنبهات", "منبهات", "المنبهات بتاعتي",
+            "التذكيرات بتاعتي", "المنبهات اللي عندي"};
+    static final String[] CALL_WORDS = {"المكالمات", "مكالمات", "مكالماتي", "المكالمات اللي فاتت", "سجل المكالمات"};
+    static final String[] CAL_WORDS = {"المواعيد", "مواعيدي", "المواعيد بتاعتي", "ميعادي", "المناسبات"};
+    static final String[] NOT_HELD = {"الفواتير", "فواتير", "فواتيري", "المهام", "مهام", "مهامي", "الحاجات", "حاجاتي"};
+
+    /**
+     * What he asked to hear when it is a list and not the notes or a message, or "" when it is neither. Only a
+     * sentence that opens with a reading verb counts, so «المنبهات» on its own is not turned into a request.
+     */
+    public static String thing(String said) {
+        if (!readLead(said)) return "";
+        String[] w = words(said);
+        if (w.length == 0) return "";
+        if (has(w, REMIND_WORDS)) return REMINDERS;
+        if (has(w, CALL_WORDS)) return CALLS;
+        if (has(w, CAL_WORDS)) return CALENDAR;
+        if (has(w, NOT_HELD)) return NOTHELD;
+        return "";
+    }
+
+    /** Where each list he asked about actually lives, said plainly instead of asking him what time he means. */
+    public static String whereItLives(String kind) {
+        if (REMINDERS.equals(kind)) return "مفيش تذكيرات محفوظة";
+        if (CALLS.equals(kind)) return "سجل المكالمات في التليفون — افتحه وأنا أقرا اللي على الشاشة";
+        if (CALENDAR.equals(kind)) return "المواعيد في التقويم — افتحه وأنا أقرا اللي على الشاشة";
+        return "مفيش عندي حاجة زي دي محفوظة — لو عايز أسجلها قوللي";
     }
 
     /** What the app says when he asks it to delete a note: it cannot, and it says so instead of reading one out. */

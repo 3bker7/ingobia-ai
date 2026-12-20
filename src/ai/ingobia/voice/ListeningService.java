@@ -1214,6 +1214,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // a request to read something back: the notes are read from his own store, and a message he cannot be read to him
         // is said plainly instead of turning into a note or a question about who to send to (seventh set, U14, U07)
+        // a list he asks to hear: the reminders are the app's own, and the call log, the calendar and the bills live
+        // where they live - said plainly, never a question about what time he means (swept 20 December)
+        String listOut = ReadOut.thing(work);
+        if (listOut.length() > 0 && ReadOut.what(work).length() == 0) {
+            String line = ReadOut.REMINDERS.equals(listOut) ? Reminders.readBack() : ReadOut.whereItLives(listOut);
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            Trail.add(this, "قراءة ليستة: " + line);
+            SafeLog.add("READ_OUT", "LIST_" + listOut);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         String readOut = ReadOut.what(work);
         if (readOut.length() > 0) {
             String line;

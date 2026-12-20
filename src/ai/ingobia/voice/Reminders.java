@@ -36,6 +36,25 @@ public final class Reminders {
     public static synchronized void clear() { items.clear(); }
 
     /**
+     * The whole list, as the sentence he hears when he asks to hear it: «اقرا التذكيرات» was answered with «يعني
+     * الساعة كام تقريبًا؟» (swept 20 December, every read verb against every list), and the list was sitting right
+     * here - the app keeps it so it can take one back by name.
+     */
+    public static synchronized String readBack() {
+        java.util.List<Item> l = list();
+        if (l.isEmpty()) return "مفيش تذكيرات محفوظة";
+        StringBuilder sb = new StringBuilder(l.size() == 1 ? "عندك تذكير واحد: "
+                : "عندك " + Calc.toArabicDigits(String.valueOf(l.size())) + " تذكيرات: ");
+        for (int i = 0; i < l.size(); i++) {
+            Item it = l.get(i);
+            if (i > 0) sb.append("، و");
+            sb.append(it.what.length() > 0 ? it.what : "تذكير").append(" ").append(When.readBack(it.at, ""));
+            if (it.every.length() > 0) sb.append(" و").append(it.every);
+        }
+        return sb.toString();
+    }
+
+    /**
      * The reminder whose words he named, or null. Every word he said has to be in the reminder's own words, so «شيل
      * تذكير الكهربا» finds «الكهربا» and not «القسط», and a word that is not in any reminder finds nothing rather than
      * the nearest one.

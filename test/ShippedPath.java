@@ -376,6 +376,11 @@ public final class ShippedPath {
         // «ابعت رسالة لـطارق وافتح الانستجرام») would read as a promise the app does not make (found 19 December)
         // a reply is a reply: the mirror prints what the app says back
         if ("SAY".equals(act(s, true, true, new String[1]))) {
+            String listKind0 = ReadOut.thing(s);
+            if (listKind0.length() > 0 && ReadOut.what(s).length() == 0) {
+                return "say=" + (ReadOut.REMINDERS.equals(listKind0) ? Reminders.readBack()
+                        : ReadOut.whereItLives(listKind0));
+            }
             String read = ReadOut.what(s);
             if (ReadOut.NOTES.equals(read)) return "read=notes (the store is on the phone)";
             if (ReadOut.DELETE.equals(read)) return "say=" + ReadOut.cannotDeleteNote();
@@ -749,6 +754,10 @@ public final class ShippedPath {
         // «خد صورة» is the camera, opened for him (U35, 19 December)
         // a question about the update is answered, not silence (owner's seventh set, 20 December)
         if (UpdateAsk.is(said)) { out[0] = UpdateAsk.LINE; return "SAY"; }
+        // a list he asks to hear comes before anything that would read the words as a time or a search: in the app the
+        // reading block sits ahead of the model that asked «يعني الساعة كام تقريبًا؟» on «اقرا التذكيرات»
+        // (swept 20 December, every read verb against every list)
+        if (ReadOut.thing(said).length() > 0 && ReadOut.what(said).length() == 0) { out[0] = said; return "SAY"; }
         // «خد صورة» alone does not say which picture, so it asks instead of opening the camera (owner, 20 December)
         if (Photo.asks(said)) { out[0] = Photo.QUESTION; return "ASK"; }
         if (Photo.rewrite(said).length() > 0) { out[0] = said; return "OPEN"; }
