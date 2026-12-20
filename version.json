@@ -1,9 +1,10 @@
 {
-  "versionCode": 316,
-  "versionName": "7.84",
+  "versionCode": 317,
+  "versionName": "7.85",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "a36faa898798b79dba75bbde6e494fd233219bcf5e85f8163220d8535ad934a8",
+  "sha256": "b57c690bf416578959dd066fb2ae0b336b8f1035686bb1ef1e135105c34747bb",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.84.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.83.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.82.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.81.apk",
@@ -263,13 +264,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "«كل جمعة» بقت أسبوعية بدل مرة واحدة، و«كل يوم الاتنين» بقت الاتنين مش كل يوم، و«كل ٣ ساعات» بقت كل ٣ ساعات.",
+  "notes": "«كل نص ساعة» و«كل ربع ساعة» و«كل ١٠ دقايق» بقوا تكرار حقيقي بدل تذكير مرة واحدة، وبيتعادوا من وقتهم مش من وقت الرنة.",
   "patch": {
-    "fromCode": 315,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/315-316.bin",
-    "sha256": "6598650dfb3d19f7796146b1348a1f490ed13346b0d7cb6a5aec7325280cff83",
-    "size": 684429,
-    "resultSha256": "a36faa898798b79dba75bbde6e494fd233219bcf5e85f8163220d8535ad934a8"
+    "fromCode": 316,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/316-317.bin",
+    "sha256": "c341c8b3e795bd0db072aa404eb2e4610e0ba94d537928852b933ef1c7b5cad6",
+    "size": 684609,
+    "resultSha256": "b57c690bf416578959dd066fb2ae0b336b8f1035686bb1ef1e135105c34747bb"
   },
   "apkSize": 15103492
 }
