@@ -13,12 +13,18 @@ public final class Every {
     private Every() { }
 
     /** The unit letters: hours, days, weeks, months. */
-    static final String UNITS = "HDWM";
+    static final String UNITS = "HDWMN";
 
     /** The rule in the sentence, as unit:count («H:1»، «D:2»، «W:1»، «M:1»)، or "" when it repeats nothing. */
     public static String parse(String said) {
         if (said == null) return "";
         String t = said.replace("أ", "ا").replace("إ", "ا").replace("ٱ", "ا").trim();
+        // «كل نص ساعة» and «كل ربع ساعة» are a repeat too: the model had hours, days, weeks and months, and a
+        // half-hour repeat became one reminder (the gap left open on 20 December, closed here)
+        if (has(t, "كل نص ساعه") || has(t, "كل نص ساعة")) return "N:30";
+        if (has(t, "كل ربع ساعه") || has(t, "كل ربع ساعة")) return "N:15";
+        int mins = minutesIn(t);
+        if (mins > 0) return "N:" + mins;
         if (has(t, "كل ساعتين") || has(t, "كل ساعتان")) return "H:2";
         if (has(t, "كل ساعة") || has(t, "كل ساعه") || has(t, "كل ساعات")) return "H:1";
         // a day named after «كل» is every week on that day: «كل جمعة» and «كل يوم الاتنين» were read as one reminder
@@ -36,6 +42,16 @@ public final class Every {
         if (has(t, "كل شهرين")) return "M:2";
         if (has(t, "كل شهر") || has(t, "شهري") || has(t, "شهريا")) return "M:1";
         return "";
+    }
+
+    /** A count in his own digits, for the sentence he hears. */
+    static String arabic(String s) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            b.append(c >= '0' && c <= '9' ? (char) ('\u0660' + (c - '0')) : c);
+        }
+        return b.toString();
     }
 
     static boolean has(String s, String w) { return s.contains(w); }
@@ -68,6 +84,22 @@ public final class Every {
             }
         }
         return -1;
+    }
+
+    /** «كل ١٠ دقايق»: a count with the minutes word after it, or 0. */
+    static int minutesIn(String t) {
+        String[] w = t.split("\\s+");
+        for (int i = 0; i + 1 < w.length; i++) {
+            String unit = w[i + 1];
+            if (!unit.equals("دقايق") && !unit.equals("دقيقه") && !unit.equals("دقيقة")) continue;
+            String d = digits(w[i]);
+            if (d.length() == 0) continue;
+            try {
+                int v = Integer.parseInt(d);
+                if (v >= 1 && v <= 59) return v;
+            } catch (Exception ignored) { }
+        }
+        return 0;
     }
 
     /** «كل ٣ ساعات»: a count with the hours word after it, or 0. */
@@ -112,6 +144,7 @@ public final class Every {
         int count;
         try { count = Integer.parseInt(rule.substring(2)); } catch (Throwable t) { return dueAt; }
         if (count < 1) count = 1;
+        if (unit == 'N') return dueAt + count * 60L * 1000L;
         if (unit == 'H') return dueAt + count * 60L * 60L * 1000L;
         java.util.Calendar c = java.util.Calendar.getInstance();
         c.setTimeInMillis(dueAt);
@@ -129,6 +162,11 @@ public final class Every {
         int count;
         try { count = Integer.parseInt(rule.substring(2)); } catch (Throwable t) { return ""; }
         String one, two;
+        if (unit == 'N') {
+            if (count == 30) return "كل نص ساعة";
+            if (count == 15) return "كل ربع ساعة";
+            return "كل " + arabic(String.valueOf(count)) + " دقيقة";
+        }
         if (unit == 'H') { one = "كل ساعة"; two = "كل ساعتين"; }
         else if (unit == 'D') { one = "كل يوم"; two = "كل يومين"; }
         else if (unit == 'W') { one = "كل أسبوع"; two = "كل أسبوعين"; }

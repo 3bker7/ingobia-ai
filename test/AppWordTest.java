@@ -189,6 +189,14 @@ public final class AppWordTest {
         ok("«كل يوم الاتنين» is every Monday", "W:1".equals(ai.ingobia.voice.Every.parse("فكرني كل يوم الاتنين ٦ الصبح")));
         ok("«كل ٣ ساعات» is every three hours", "H:3".equals(ai.ingobia.voice.Every.parse("فكرني كل ٣ ساعات")));
         ok("«كل حد» is everyone, not every Sunday", "".equals(ai.ingobia.voice.Every.parse("قول لكل حد اني جاي")));
+        // a repeat in minutes (20 December, the gap left open earlier that night): the model had hours, days, weeks
+        // and months, so «كل نص ساعة» became one reminder
+        ok("«كل نص ساعة» is every half hour", "N:30".equals(ai.ingobia.voice.Every.parse("فكرني كل نص ساعة")));
+        ok("«كل ربع ساعة» is every quarter hour", "N:15".equals(ai.ingobia.voice.Every.parse("فكرني كل ربع ساعة")));
+        ok("«كل ١٠ دقايق» is every ten minutes", "N:10".equals(ai.ingobia.voice.Every.parse("فكرني كل ١٠ دقايق")));
+        ok("and a half-hour repeat is armed half an hour later",
+                30L * 60L * 1000L == ai.ingobia.voice.Every.next(1000000L, "N:30") - 1000000L);
+        ok("and it is said back as half an hour", "كل نص ساعة".equals(ai.ingobia.voice.Every.spoken("N:30")));
         ok("«كل شهرين» is two months", "M:2".equals(ai.ingobia.voice.Every.parse("فكرني كل شهرين")));
         long due = 1766000000000L;
         ok("a week later is seven days", (ai.ingobia.voice.Every.next(due, "W:1") - due) == 7L * 24L * 3600000L);
