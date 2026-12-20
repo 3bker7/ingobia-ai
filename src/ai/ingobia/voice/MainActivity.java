@@ -1507,7 +1507,7 @@ public class MainActivity extends Activity {
                         dlUrl = url;
                         dlSha = sha;
                         downloadReady = true;
-                        Updater.Patch pt = Updater.lastPatch();
+                        Updater.Patch pt = Updater.lastPatchFor(Updater.versionCode(MainActivity.this));
                         info.setText(UpdateNotice.banner(name, code) + "\n"
                                 + UpdateNotice.how(mine, pt == null ? 0 : pt.fromCode, pt != null,
                                         pt == null ? 0L : pt.size, Updater.lastApkSize()));
@@ -1547,7 +1547,8 @@ public class MainActivity extends Activity {
         btn.setText("بينزّل...");
         browserReady = false;
         // a small patch from the version on the phone first; the whole file is always the way back
-        final Updater.Patch pt = Updater.lastPatch();
+        // the patch made from the version on THIS phone, not only from the one just before (20 December)
+        final Updater.Patch pt = Updater.lastPatchFor(Updater.versionCode(this));
         final String pick = PatchPick.choose(Updater.versionCode(this), pt == null ? 0 : pt.fromCode, pt != null);
         if (!PatchPick.PATCH.equals(pick)) {
             // he is told which one is coming and why, before it comes: a whole file he was not warned about is the

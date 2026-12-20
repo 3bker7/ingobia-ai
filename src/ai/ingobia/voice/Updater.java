@@ -97,8 +97,31 @@ public final class Updater {
 
     private static volatile Patch lastPatch;
 
+    /**
+     * Every patch the site listed, one per version it was made from.
+     *
+     * <p>The site published a patch only from the version just before, so a phone on an older stable version - his own,
+     * 5.74 and 7.83 - paid for the whole fifteen megabytes every time (owner's request through the parent, 20 December:
+     * «عاوزها توفر ف النت بأقصى قدر ممكن»). Now the site lists a patch from each stable version it keeps, and the phone
+     * takes the one made from the version it is actually running.
+     */
+    private static volatile java.util.List<Patch> lastPatches = new java.util.ArrayList<Patch>();
+
     /** The patch from the last check, or null when the server listed none. */
     public static Patch lastPatch() { return lastPatch; }
+
+    /** The patch made from the version on his phone, or null when the site listed none for it. */
+    public static Patch lastPatchFor(int installedCode) {
+        java.util.List<Patch> list = lastPatches;
+        if (list == null || installedCode <= 0) return null;
+        for (int i = 0; i < list.size(); i++) {
+            if (list.get(i) != null && list.get(i).fromCode == installedCode) return list.get(i);
+        }
+        return null;
+    }
+
+    /** Every patch the site listed, newest first, so the screen can say what is available. */
+    public static java.util.List<Patch> lastPatches() { return lastPatches; }
 
     private static volatile long lastApkSize;
 
@@ -128,14 +151,30 @@ public final class Updater {
                     JSONObject o = new JSONObject(new String(bo.toByteArray(), "UTF-8"));
                     lastPatch = null;
                     lastApkSize = o.optLong("apkSize", 0L);
+                    java.util.List<Patch> listed = new java.util.ArrayList<Patch>();
                     try {
                         JSONObject pt = o.optJSONObject("patch");
                         if (pt != null) {
                             lastPatch = new Patch(pt.optInt("fromCode", 0), pt.optString("url", ""),
                                     pt.optString("sha256", ""), pt.optString("resultSha256", ""),
                                     pt.optLong("size", 0L));
+                            listed.add(lastPatch);
                         }
                     } catch (Throwable ignored) { }
+                    try {
+                        org.json.JSONArray arr = o.optJSONArray("patches");
+                        for (int i = 0; arr != null && i < arr.length(); i++) {
+                            JSONObject pt = arr.optJSONObject(i);
+                            if (pt == null) continue;
+                            Patch one = new Patch(pt.optInt("fromCode", 0), pt.optString("url", ""),
+                                    pt.optString("sha256", ""), pt.optString("resultSha256", ""),
+                                    pt.optLong("size", 0L));
+                            boolean dup = false;
+                            for (int k = 0; k < listed.size(); k++) if (listed.get(k).fromCode == one.fromCode) dup = true;
+                            if (!dup && one.fromCode > 0 && one.url.length() > 0) listed.add(one);
+                        }
+                    } catch (Throwable ignored) { }
+                    lastPatches = listed;
                     cb.onResult(o.optInt("versionCode", 0), o.optString("versionName", ""),
                             o.optString("apk", ""), o.optString("notes", ""), o.optString("sha256", ""));
                 } catch (Throwable t) {
