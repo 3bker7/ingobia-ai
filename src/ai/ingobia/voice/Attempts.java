@@ -183,10 +183,11 @@ public final class Attempts {
         persist();
     }
 
-    /** عدّى وقت من غير رد على السؤال: الطلب خلص بالسكوت. */
+    /** A question expired, or execution started but no result was confirmed. These are different outcomes. */
     public static synchronized void check(long now) {
         if (open != null && now - open.lastAt >= TTL_MS) {
-            gaveUp++;
+            if (open.started) unproven++;
+            else gaveUp++;
             open = null;
             persist();
         }

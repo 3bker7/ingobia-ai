@@ -123,6 +123,21 @@ public class AttemptsTest {
         t(Attempts.unprovenCount() == 1, "a started command with no verdict counts as started-with-no-proof: "
                 + Attempts.unprovenCount());
         t(Attempts.gaveUpCount() == 0, "and it is not counted as giving up on a question: " + Attempts.gaveUpCount());
+        // The same distinction holds when the timer closes a request, not just when a new request replaces it.
+        Attempts.reset();
+        Attempts.start("افتح واتساب", t0);
+        Attempts.started(t0 + 100);
+        long cutoff = t0 + 100 + Attempts.TTL_MS;
+        Attempts.check(cutoff - 1);
+        t(Attempts.waiting() && Attempts.unprovenCount() == 0, "a started request can still get its result before timeout");
+        Attempts.check(cutoff);
+        t(!Attempts.waiting() && Attempts.unprovenCount() == 1 && Attempts.gaveUpCount() == 0
+                && Attempts.successCount() == 0 && Attempts.startedNotFinishedCount() == 0,
+                "without a result, an expired started request is unproven, not a dropped question or a failure");
+        Attempts.check(cutoff + 1000);
+        t(Attempts.unprovenCount() == 1 && Attempts.report().contains("بدأت من غير دليل ١٠٠٪ (١)"),
+                "checking again leaves the single simulated request counted once with its real outcome");
+
         // أربع حالات، أربع أرقام، مفيش جمع بينهم
         Attempts.reset();
         Attempts.start("أ", t0); Attempts.finished(t0 + 1, true);            // نجحت
