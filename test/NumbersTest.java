@@ -30,6 +30,13 @@ public class NumbersTest {
         eq("200", Numbers.digits("ميتين"), "«ميتين» is two hundred");
         eq("300", Numbers.digits("تلتمية"), "«تلتمية» is three hundred");
         eq("150", Numbers.digits("مية وخمسين"), "a hundred and fifty");
+        // every teen carries its own number (20 December): the list held two spellings of eleven and the number was
+        // read off the list's position, so «اتناشر» was thirteen and a reminder for twelve rang at one
+        eq("12", Numbers.digits("اتناشر"), "«اتناشر» is twelve");
+        eq("11", Numbers.digits("احداشر"), "and «احداشر» is eleven, not twelve");
+        eq("13", Numbers.digits("تلتاشر"), "«تلتاشر» is thirteen");
+        eq("16", Numbers.digits("ستاشر"), "«ستاشر» is sixteen");
+        eq("19", Numbers.digits("تسعتاشر"), "«تسعتاشر» is nineteen");
         eq("25", Numbers.digits("خمسة وعشرون"), "twenty five");
         eq("11", Numbers.digits("حداشر"), "eleven the Egyptian way");
         eq("40", Numbers.digits("اربعين"), "forty");

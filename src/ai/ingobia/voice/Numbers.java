@@ -92,9 +92,13 @@ public final class Numbers {
         String[][] tens = {{"عشرون", "20"}, {"عشرين", "20"}, {"تلاتين", "30"}, {"تلاتيين", "30"}, {"اربعين", "40"}, {"خمسين", "50"},
             {"ستين", "60"}, {"سبعين", "70"}, {"تمانين", "80"}, {"تسعين", "90"}};
         for (int i = 0; i < tens.length; i++) if (tens[i][0].equals(t)) return Long.parseLong(tens[i][1]);
-        String[] teens = {"حداشر", "احداشر", "اتناشر", "اتنعشر", "تلتاشر", "تلاتاشر", "اربعتاشر", "خمستاشر",
-            "ستاشر", "سبعتاشر", "تمنتاشر", "تسعتاشر"};
-        for (int i = 0; i < teens.length; i++) if (teens[i].equals(t)) return 11 + i;
+        // each word carries its own number: the list had two spellings of eleven and read the number off the list's
+        // position, so every word after the first was one too high - «اتناشر» was thirteen and a reminder for twelve
+        // rang at one (found 20 December, sweeping the same hour said in words and in digits)
+        String[][] teens = {{"حداشر", "11"}, {"احداشر", "11"}, {"اتناشر", "12"}, {"اتنعشر", "12"},
+            {"تلتاشر", "13"}, {"تلاتاشر", "13"}, {"اربعتاشر", "14"}, {"خمستاشر", "15"}, {"ستاشر", "16"},
+            {"سبعتاشر", "17"}, {"تمنتاشر", "18"}, {"تسعتاشر", "19"}};
+        for (int i = 0; i < teens.length; i++) if (teens[i][0].equals(t)) return Long.parseLong(teens[i][1]);
         String[] hundreds = {"ميه", "مية", "ميتين", "تلتميه", "تلتمية", "تلتميتين", "ربعميه", "ربعمية",
             "خمسميه", "خمسمية", "خمسميتين", "ستميه", "ستميه", "سبعميه", "سبعمية", "تمنميه", "تمنمية",
             "تسعميه", "تسعمية"};
