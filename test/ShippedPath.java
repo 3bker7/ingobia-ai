@@ -806,6 +806,11 @@ public final class ShippedPath {
         // the undo is read before the refusals, at the same place the app reads it
         if (Undo.limit(said).length() > 0) { out[0] = said; return "CANNOT"; }
         if (Undo.asks(said)) { out[0] = said; return Undo.pastDay(said) ? "CANNOT" : "CANCEL"; }
+        // taking a reminder back by name comes before the refusals, because that is where the app reads it
+        // (ListeningService.java:854 is before Cannot at 1108). The mirror read the refusal first, so
+        // «الغي التذكير بتاع الدوا» was counted CANNOT on 7.92 while the app cancels it - the mirror was wrong,
+        // not the app (found 20 December, scoring the owner's seventh set)
+        if (TakeAway.asks(said)) { out[0] = TakeAway.name(said); return "CANCEL"; }
         if (Cannot.is(said)) { out[0] = said; return "CANNOT"; }
         // a question or a complaint about the phone's own settings: answered out loud, counted as «مش قادر»
         if (Cannot.phoneThing(said)) { out[0] = Cannot.PHONE_LINE; return "CANNOT"; }
