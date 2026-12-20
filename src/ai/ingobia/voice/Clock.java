@@ -156,7 +156,9 @@ public final class Clock {
                     return new Timer(w18.at - now, w18.at, what18, say18);
                 }
             }
-            if (When.clockHour(rn) >= 0 && !hasDayPart(rn) && !rn.contains(" بعد ") && !rn.contains(" بكره")
+            // the day-part repair the alarm has had since decision 165 belongs to the reminder too: «ذكرني ٦ المرب»
+            // asked «الساعة ٦ الصبح ولا بالليل؟» for a sentence that said sunset (found 20 December, decision 177)
+            if (When.clockHour(rn) >= 0 && !hasDayPart(rn) && !nearDayPart(rn) && !rn.contains(" بعد ") && !rn.contains(" بكره")
                     && !rn.contains(" بكرة") && !rn.contains(" النهارده") && !rn.contains(" النهاردة")
                     && !rn.contains(" الفجر") && !rn.contains(" قبل النوم") && !rn.contains(" قبل ما انام")) {
                 return new Timer(0, 0, "", "الساعة " + When.clockHour(rn) + " الصبح ولا بالليل؟");

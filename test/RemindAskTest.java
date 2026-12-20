@@ -25,6 +25,10 @@ public final class RemindAskTest {
         ok(noon.at > 0, "«عايز أصحى ١١ العظهر» is set at an hour, not asked about: " + noon.say);
         ok(Clock.alarm("عايز أصحى ١١ الكمبيوتر", NOW).at == 0,
                 "a word that is not a day part still asks which half of the day");
+        // the same repair on the reminder side (decision 177): «ذكرني ٦ المرب» said sunset and was asked which half
+        // of the day, because the repair lived only in the alarm
+        ok(Clock.reminder("ذكرني ٦ المرب أدفع الفاتورة", NOW).ms > 0,
+                "«ذكرني ٦ المرب» is a time, not a question: " + Clock.reminder("ذكرني ٦ المرب أدفع الفاتورة", NOW).say);
 
         Clock.Timer t = Clock.reminder("فكرني ٧", NOW);
         ok(t.ms == 0, "«فكرني ٧» sets nothing: an hour with no part of the day is two hours");

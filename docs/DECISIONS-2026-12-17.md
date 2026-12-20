@@ -2958,3 +2958,16 @@ and by the day-part repair (decision 165), which now also accepts a swap.
 **Measured:** the path goes from **994 right / 90 asked / 0 wrong / 47 the phone decides** to **996 / 88 / 0 / 47**,
 detail 1125 of 1131. `VerbFixTest` holds both directions: «انززل»، «ازنل»، «انلز» are all «انزل»، and a different verb
 before «حالة» is left exactly as he said it.
+
+## Decision 177 (20 December): the day-part repair belongs to the reminder too
+
+**The row:** «ذكرني ٦ المرب» - «المرب» is «المغرب» with a letter dropped - was answered «الساعة ٦ الصبح ولا بالليل؟»
+for a sentence that said sunset. The repair from decision 165 (`nearDayPart`) lived only in the alarm path; the
+reminder reads the same hour from the same words and asked the question the repair exists to prevent.
+
+**What changed:** the reminder's half-of-the-day question now consults the same repair. One condition, in the same
+order as the alarm.
+
+**Measured:** the path goes from **996 right / 86 asked / 0 wrong / 47 the phone decides**... it was 996 / 88 before the
+change and reads **998 / 86 / 0 / 47** after, detail 1125 of 1131. `RemindAskTest` holds it: «ذكرني ٦ المرب أدفع
+الفاتورة» is a time now, not a question.
