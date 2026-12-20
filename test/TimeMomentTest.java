@@ -83,11 +83,32 @@ public class TimeMomentTest {
                 "«٧ إلا تلت بالليل» is twenty to seven: «" + When.resolve("٧ إلا تلت بالليل", night).why + "»");
         t(hourOf(When.resolve("٧ ونص بالليل", night).at) == 19 && minuteOf(When.resolve("٧ ونص بالليل", night).at) == 30,
                 "and «٧ ونص» is still half past");
+        // the date on the night side of midnight (owner, 20 December): at eleven at night, «٢ بالليل» is tomorrow's two
+        // in the morning, «١٢:٣٠ بالليل» is half past midnight tonight, and «١١ بالليل» is today - the day never slides
+        // without a word
+        Calendar sun11 = Calendar.getInstance(java.util.TimeZone.getTimeZone("Africa/Cairo"));
+        sun11.clear();
+        sun11.set(2026, Calendar.DECEMBER, 20, 23, 0, 0);
+        long lateNight = sun11.getTimeInMillis();
+        When.Out two = When.resolve("٢ بالليل", lateNight);
+        t(dayOf(two.at) == 21 && hourOf(two.at) == 2, "at 11pm on the 20th, «٢ بالليل» is the 21st at two");
+        When.Out half = When.resolve("١٢:٣٠ بالليل", lateNight);
+        t(dayOf(half.at) == 21 && hourOf(half.at) == 0 && minuteOf(half.at) == 30,
+                "and «١٢:٣٠ بالليل» is the 21st at half past midnight");
+        When.Out eleven = When.resolve("١١ بالليل", lateNight);
+        t(dayOf(eleven.at) == 20 && hourOf(eleven.at) == 23, "and «١١ بالليل» at eleven at night is still today");
         t(hourOf(When.resolve("١٢ الظهر", night).at) == 12, "«١٢ الظهر» stays noon");
         t(hourOf(When.resolve("١٢ الفجر", night).at) == 0, "«١٢ الفجر» is midnight too");
         System.out.println("TIME MOMENT: " + ok + " right, " + bad + " wrong of " + rows + " rows (" + deferred + " مؤجل)");
         System.out.println(bad == 0 ? "PASS TimeMomentTest" : "FAIL TimeMomentTest: " + bad);
         if (bad != 0) System.exit(1);
+    }
+
+    /** اليوم في الشهر للحظة اللي التطبيق رجعها. */
+    static int dayOf(long at) {
+        Calendar c = Calendar.getInstance(java.util.TimeZone.getTimeZone("Africa/Cairo"));
+        c.setTimeInMillis(at);
+        return c.get(Calendar.DAY_OF_MONTH);
     }
 
     /** الدقيقة في الساعة للحظة اللي التطبيق رجعها. */

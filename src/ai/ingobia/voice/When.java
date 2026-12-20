@@ -412,8 +412,10 @@ public final class When {
         c.set(Calendar.MINUTE, minute);
         c.set(Calendar.SECOND, 0);
         c.set(Calendar.MILLISECOND, 0);
-        if (!daySaid && weekday < 0 && c.getTimeInMillis() <= now) {
-            // a bare hour that already passed today means tomorrow, and it says so in the read-back
+        if (!daySaid && weekday < 0 && c.getTimeInMillis() < now - 60000L) {
+            // a bare hour that already passed today means tomorrow, and it says so in the read-back. The minute he is
+            // in is still today: «فكرني ١١ بالليل» said at eleven at night was pushed to the next day, and a day that
+            // slides without a word is the one thing a reminder must never do (owner, 20 December)
             c.add(Calendar.DAY_OF_MONTH, 1);
         }
         long at = c.getTimeInMillis();
