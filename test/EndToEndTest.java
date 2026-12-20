@@ -50,6 +50,12 @@ public class EndToEndTest {
                 {"اتصل بماما", "CALL"},
                 {"ابعت لماما إني جاي", "SEND"},
                 {"افتح الواتساب", "OPEN"},
+                // an app's own name is not a verb (20 December): «جهات الاتصال» carries the call word «الاتصال», and
+                // the section inside it was a question about which app he meant although he had named it
+                {"افتح جهات الاتصال", "OPEN"},
+                {"وريني جهات الاتصال", "OPEN"},
+                {"وريني الجروبات في جهات الاتصال", "OPEN"},
+                {"كلم جهات الاتصال", "PHONE"},
         };
         for (int i = 0; i < rows.length; i++) {
             String said = rows[i][0];
@@ -61,6 +67,15 @@ public class EndToEndTest {
         }
 
         t(Utilities.capability("اطفي النور").equals("TORCH_OFF"), "«اطفي النور» is off, not on");
+        // the app never falls silent: every sentence it hears ends in an act, a question or a spoken refusal. The
+        // mirror said NOTHING for «وريني اجلفيسبوك» while the app answers «مش فاهم الأمر» (found 20 December)
+        String[] heard = {"وريني اجلفيسبوك", "وريني كذا", "جملة مش مفهومة خالص", "سي أي بي"};
+        for (int i = 0; i < heard.length; i++) {
+            String[] o = new String[1];
+            String acted = ShippedPath.act(heard[i], true, true, o);
+            t(acted != null && acted.length() > 0 && !"NOTHING".equals(acted),
+                    "never silence: «" + heard[i] + "» -> " + acted);
+        }
         String[] vague = {"اطفي", "اطفي ده"};
         for (int i = 0; i < vague.length; i++) {
             String[] o = new String[1];

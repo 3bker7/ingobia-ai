@@ -127,6 +127,27 @@ public final class CommandParser {
         return false;
     }
 
+    /**
+     * Whether the word at this place sits inside an app name the phone ships.
+     *
+     * <p>«جهات الاتصال» holds the call word «الاتصال» and «كلم» sits inside no app, so the test is the name, not the
+     * word: the app's own name is read as one thing before any verb is looked for inside it.
+     */
+    static boolean inAppName(String raw, List<T> ts, int i) {
+        if (raw == null || ts == null) return false;
+        Inside.Place p = Inside.of(raw, Sections.shipped());
+        if (p.app.length() == 0) return false;
+        String[] a = p.app.split("\\s+");
+        for (int s = 0; s + a.length <= ts.size(); s++) {
+            boolean all = true;
+            for (int k = 0; k < a.length && all; k++) {
+                if (!a[k].equals(NameSlot.norm(Normalize.of(ts.get(s + k).w)))) all = false;
+            }
+            if (all) return i >= s && i < s + a.length;
+        }
+        return false;
+    }
+
     private static int find(List<T> ts, int from, String... words) {
         for (int i = Math.max(0, from); i < ts.size(); i++) {
             if (eq(ts.get(i).w, words)) return i;
@@ -364,6 +385,10 @@ public final class CommandParser {
         // a reminder to call someone tomorrow is a reminder, not a call now: «ذكرني أكلم طارق بكرة» became a CALL the
         // moment «أكلم» was added to the call words (measured 19 December, GatesTest caught it)
         if (callIdx >= 0 && reminderBefore(raw)) callIdx = -1;
+        // an app's own name is not a verb: «جهات الاتصال» carries the call word «الاتصال», and reading it as one made
+        // «افتح جهات الاتصال» a call with nobody in it - the app said «هفتح جهات», half the name - and «وريني
+        // الجروبات في جهات الاتصال» asked «أفتح إيه؟» although he had named the app (measured 20 December)
+        if (callIdx >= 0 && inAppName(raw, ts, callIdx)) callIdx = -1;
         if (callIdx >= 0) {
             parseCall(c, n, ts, callIdx);
             return c;
@@ -378,13 +403,16 @@ public final class CommandParser {
         // parser knew no such verb (decision 162, 19 December). «وريني أخبار النهاردة» names a subject, not an app,
         // and stays what it was; putting «وريني» in OPEN_WORDS with no guard turned two rows into searches.
         int showIdx = find(ts, 0, SHOW_WORDS);
-        if (showIdx >= 0 && showIdx + 1 < ts.size() && KnownApps.loaded()) {
-            if (Inside.of(c.raw, Sections.shipped()).app.length() > 0) {
-                c.type = Command.OPEN_APP;
-                c.target = n.rawSlice(c.raw, ts.get(showIdx + 1).s, ts.get(ts.size() - 1).e).trim();
-                c.text = "";
-                return c;
-            }
+        // a word the shipped table does not know after «وريني» is left to the corrector, and that is deliberate:
+        // «وريني الانستتجرام» is one letter from the app and the app opens it, while a fallback that handed every
+        // unknown word to the phone took four rows the corrector already got right (measured 20 December: 1000 right
+        // before it, 997 after). What survives the corrector ends at the app's own answer, never at silence.
+        if (showIdx >= 0 && showIdx + 1 < ts.size() && KnownApps.loaded()
+                && Inside.of(c.raw, Sections.shipped()).app.length() > 0) {
+            c.type = Command.OPEN_APP;
+            c.target = n.rawSlice(c.raw, ts.get(showIdx + 1).s, ts.get(ts.size() - 1).e).trim();
+            c.text = "";
+            return c;
         }
         // a post in another app: «انشر بوست ع الفيسبوك» names the app it goes to, and that is not a WhatsApp status
         Command post = parsePost(c.raw, n, ts);

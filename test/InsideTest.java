@@ -70,6 +70,23 @@ public class InsideTest {
         t(ai.ingobia.voice.CommandParser.parse("وريني").type != ai.ingobia.voice.Command.OPEN_APP,
                 "«وريني» alone is not an app");
 
+        // an app's own name is not a verb: «جهات الاتصال» holds the call word «الاتصال», and reading it as one made
+        // «افتح جهات الاتصال» a call with nobody in it and «وريني الجروبات في جهات الاتصال» a question about which app
+        // (measured 20 December). The name is read whole before any verb inside it.
+        ai.ingobia.voice.Command contacts = ai.ingobia.voice.CommandParser.parse("افتح جهات الاتصال");
+        t(contacts.type == ai.ingobia.voice.Command.OPEN_APP, "«افتح جهات الاتصال» opens an app, not a call: " + contacts.typeName());
+        t(contacts.target != null && contacts.target.equals("جهات الاتصال"), "and the name is whole: «" + contacts.target + "»");
+        t(ai.ingobia.voice.CommandParser.parse("وريني جهات الاتصال").type == ai.ingobia.voice.Command.OPEN_APP,
+                "«وريني جهات الاتصال» opens it too");
+        t(ai.ingobia.voice.CommandParser.parse("وريني الجروبات في جهات الاتصال").type == ai.ingobia.voice.Command.OPEN_APP,
+                "and so does the section inside it");
+        t(ai.ingobia.voice.CommandParser.parse("كلم جهات الاتصال").type == ai.ingobia.voice.Command.CALL,
+                "a call verb at the front is still a call");
+        // and a mangled name after «وريني» stays with the corrector: «وريني الانستتجرام» is one letter from the app and
+        // the app opens it, so the parser must not claim it as a name and hand it to the phone (measured 20 December)
+        t(ai.ingobia.voice.CommandParser.parse("وريني الانستتجرام").type != ai.ingobia.voice.Command.OPEN_APP,
+                "a name one letter off is left to the corrector");
+
         System.out.println(bad == 0 ? "INSIDE: PASS" : "INSIDE: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }

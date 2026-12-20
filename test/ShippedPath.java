@@ -217,7 +217,10 @@ public final class ShippedPath {
     static String acted(String intent, String said) {
         // three narrow rules (owner's decision, 17 December): a search needs a search word, a sum needs an
         // operation or a calculation word, opening needs an app by its whole name
-        if (!Goal.enough(intent, said)) return "NOTHING";
+        // a sentence that does not carry what its intent needs is not acted on - and the app does not fall silent
+        // there: it goes on to its own last answer, «مش فاهم الأمر» (Runner), which is a question. The mirror said
+        // NOTHING, which was the one silence left in the measure (found 20 December: «وريني اجلفيسبوك»)
+        if (!Goal.enough(intent, said)) return "ASK";
         // a request to read something back comes before anything that would write or send (U14, U07, 19 December)
         if (ReadOut.what(said).length() > 0) return "SAY";
         Command c = IntentRoute.from(intent, said);
@@ -649,6 +652,16 @@ public final class ShippedPath {
     /** The app a sentence names, when the mirror's own table knows it: «وريني الماسنجر» is الماسنجر. */
     static String appIn(String said) {
         String[] w = IngobiaModel.norm(said).split(" ");
+        // the longest run of words that is an app name the phone ships comes first: «جهات الاتصال» is one name, and
+        // reading it word by word gave «جهات» - a name he never said, in the one line that records what the app will
+        // say back (found 20 December, once the call word inside the name stopped being read as a verb)
+        for (int len = Math.min(3, w.length); len >= 2; len--) {
+            for (int i = 0; i + len <= w.length; i++) {
+                StringBuilder b = new StringBuilder();
+                for (int k = 0; k < len; k++) { if (k > 0) b.append(' '); b.append(w[i + k]); }
+                if (KnownApps.names(b.toString())) return b.toString();
+            }
+        }
         for (int i = w.length - 1; i >= 0; i--) {
             if (KnownApps.exact(w[i])) return w[i];
             String near = KnownApps.close(w[i]);
@@ -925,7 +938,9 @@ public final class ShippedPath {
             }
             if (g.sure()) {
                 if (Split.secondClause(said)) return "NOTHING";
-                return g.intent == null || g.intent.length() == 0 ? "NOTHING" : acted(g.intent, heard);
+                // the model was sure and named nothing: the app acts on nothing and ends at «مش فاهم الأمر», not at
+                // silence (ListeningService.java:1525 falls through to runCommand and Runner's own line)
+                return g.intent == null || g.intent.length() == 0 ? "ASK" : acted(g.intent, heard);
             }
         }
         // the second opinion from the words themselves, in the app's own order (ListeningService.java:1350): the
