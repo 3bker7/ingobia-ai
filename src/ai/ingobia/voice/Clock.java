@@ -169,6 +169,13 @@ public final class Clock {
             // a reminder at a clock time or at an event, not only after a stretch of time: «نبهني ٧ الصبح»
             // and «فكرني لما أرجع البيت» were answered with a question because only a duration was read
             // (measured on the held-out slice, 15 December)
+            // a day heard and the hour missing asks for the hour, whatever day it is: the owner's rule of 19 December
+            // («خلاص ذكرني السبت الصبح» asks «أفكرك السبت الساعة ٨ الصبح؟»). It used to fire only because the guessed
+            // moment had already gone by, so the same sentence set itself silently once the moment was ahead
+            // (found 20 December, fixing the past-weekday row)
+            if (When.clockHour(NameSlot.norm(said)) < 0 && When.dayWord(said).length() > 0 && Clock.duration(said) <= 0) {
+                return new Timer(0, 0, "", "أفكرك " + When.dayWord(said) + " الساعة ٨ الصبح؟");
+            }
             When.Out w = When.resolve(said, now);
             if (w.ok() && w.at > now) {
                 String what = text(said);

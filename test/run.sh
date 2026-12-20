@@ -531,3 +531,4 @@ run DurationTest 60
 run CapabilitySweepTest 60
 run NotesSweepTest 60
 run ReadListTest 60
+run WeekdaySweepTest 60

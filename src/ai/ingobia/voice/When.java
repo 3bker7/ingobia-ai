@@ -426,6 +426,10 @@ public final class When {
             // slides without a word is the one thing a reminder must never do (owner, 20 December)
             c.add(Calendar.DAY_OF_MONTH, 1);
         }
+        // a weekday that is today with an hour that already went is next week's same day: «نبهني يوم السبت الصبح»,
+        // said on Saturday afternoon, set an alarm seven hours in the past (measured 20 December, sweeping every
+        // weekday with every reminder verb at a fixed clock)
+        if (weekday >= 0 && !next && c.getTimeInMillis() <= now) c.add(Calendar.DAY_OF_MONTH, 7);
         long at = c.getTimeInMillis();
         String say = readBack(at, said);
         if (ev >= 0) say = say + " — " + EVENTS[ev][2] + ". لو عايز وقت تاني قوللي";
