@@ -1,9 +1,10 @@
 {
- "versionCode": 324,
- "versionName": "7.92",
+ "versionCode": 325,
+ "versionName": "7.93",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "7b3bc405d9495975478fe83b917b660048d44b7939e081149663fc04f6c11bfa",
+ "sha256": "6e56594e194f300cfe880d5f3588fa146214f34661dcd3fadef24d94ef6dd540",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.92.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.91.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.90.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.89.apk",
@@ -271,13 +272,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "«فكرني نص الليل» كانت بترن ٩:٣٠ بالليل — بقت نص الليل. و«نبهني بالليل» بقى يسأل «بالليل يعني الساعة كام؟» بدل «الصبح يعني الساعة كام؟».",
+ "notes": "«قفل واتساب» بقى يرجّعك للشاشة الرئيسية ويقول إن البرنامج لسه مفتوح في الخلفية، بدل ما يقول مش قادر.",
  "patch": {
-  "fromCode": 323,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/323-324.bin",
-  "sha256": "94e92209db4eee0000fde57a43dbab49ba4d0bc010deaf6810820153eb5dde5f",
-  "size": 687616,
-  "resultSha256": "7b3bc405d9495975478fe83b917b660048d44b7939e081149663fc04f6c11bfa"
+  "fromCode": 324,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/324-325.bin",
+  "sha256": "1bddd81ba0098a55fb40ea9335f1aebfb0d2493f800f20667b6ea26098778454",
+  "size": 687600,
+  "resultSha256": "6e56594e194f300cfe880d5f3588fa146214f34661dcd3fadef24d94ef6dd540"
  },
  "apkSize": 15107588
 }

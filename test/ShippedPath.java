@@ -384,7 +384,7 @@ public final class ShippedPath {
         // «وريني» on its own: the app opens the screen with the last sentence heard, and the detail says which screen
         if (AskWhen.onlyShow(s)) return "screen=last heard";
         // a refusal says what the app says it cannot do
-        if (CloseApp.is(s)) return "say=" + CloseApp.LINE;
+        if (CloseApp.is(s)) return "home=" + CloseApp.name(s) + " say=" + CloseApp.LINE;
         if (Cannot.phoneThing(s)) return "say=" + Cannot.PHONE_LINE;
         // a refusal the app speaks: the mirror printed nothing for «احجز دكتور» and the eighteen rows like it, so the
         // report understated what the app says (found 19 December). The line is the app's own, from Cannot.
@@ -748,7 +748,9 @@ public final class ShippedPath {
         String sched = Schedule.ask(said);
         if (sched.length() > 0) { out[0] = sched; return "STATE"; }
         // «اقفل واتساب» asks the app to close a program, which it cannot do: it says so instead of asking (U37, 19 December)
-        if (CloseApp.is(said)) { out[0] = CloseApp.LINE; return "CANNOT"; }
+        // «قفل واتساب»: the app goes to the home screen and says the program is still open in the background
+        // (owner's decision, 20 December) - an action, not a refusal
+        if (CloseApp.is(said)) { out[0] = CloseApp.LINE; return "HOME"; }
         // a request to read something back comes before any path that would write or send (U14, U07, 19 December)
         String read0 = ReadOut.what(said);
         if (read0.length() > 0) {

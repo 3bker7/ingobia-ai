@@ -525,3 +525,4 @@ run SectionLetterTest 60
 run SectionsLoadTest 60
 run NameBoundaryTest 60
 run AlarmPartTest 60
+run CloseAppTest 60

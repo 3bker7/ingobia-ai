@@ -1151,12 +1151,25 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // «اقفل واتساب»: the app cannot close a program, and it says so instead of asking (seventh set, U37, 19 December)
         if (CloseApp.is(work)) {
+            // «قفل واتساب»: one app cannot close another on Android, so the honest answer is the home screen plus a
+            // sentence that does not pretend (owner's decision, 20 December). The program stays open in the
+            // background and the line says so.
             String line = CloseApp.LINE;
+            boolean home = false;
+            try {
+                android.content.Intent go = new android.content.Intent(android.content.Intent.ACTION_MAIN);
+                go.addCategory(android.content.Intent.CATEGORY_HOME);
+                go.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(go);
+                home = true;
+            } catch (Throwable t) {
+                Trail.add(this, "مش قادر أرجع للشاشة الرئيسية: " + t.getClass().getSimpleName());
+            }
             setNote(line);
             Notice.result(line);
             Speak.say(this, line);
-            Trail.add(this, "قفل برنامج — مش قادر: " + line);
-            SafeLog.add("CLOSE_APP", "SAID");
+            Trail.add(this, "قفل برنامج — رجعت للشاشة الرئيسية: " + line);
+            SafeLog.add("CLOSE_APP", home ? "HOME" : "SAID");
             busy = false;
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;

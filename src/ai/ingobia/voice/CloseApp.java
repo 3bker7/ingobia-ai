@@ -11,9 +11,26 @@ public final class CloseApp {
 
     private CloseApp() { }
 
-    public static final String LINE = "مش بقدر أقفل البرامج — اقفله من زرار الهوم، أو اسحبه من تحت لفوق واقفله";
+    /**
+     * What it says after it takes him home. It does not claim the program is closed: Android does not let one app
+     * close another, and a line that says «قفلت واتساب» would be a lie he can check in one press (owner's decision,
+     * 20 December: take him to the home screen and say plainly the program is still open in the background).
+     */
+    public static final String LINE = "رجعتك للشاشة الرئيسية — البرنامج لسه مفتوح في الخلفية، ولو عايز تقفله اسحبه من تحت لفوق";
 
     static final String[] VERBS = {"اقفل", "اقفلي", "قفل", "سكر", "سكّر", "غلق", "اطفي", "أطفي"};
+
+    /** The app he named, in his words, or "" when the sentence names none. */
+    public static String name(String said) {
+        if (said == null || !is(said)) return "";
+        String[] w = NameSlot.norm(Normalize.of(said)).split("\\s+");
+        for (int i = 0; i < w.length; i++) {
+            if (KnownApps.exact(w[i])) return w[i];
+            String near = KnownApps.close(w[i]);
+            if (near.length() > 0) return near;
+        }
+        return "";
+    }
 
     /** True when the sentence asks to close an app: a closing verb and an app the table knows. */
     public static boolean is(String said) {
