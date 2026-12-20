@@ -46,6 +46,46 @@ public final class UpdateNotice {
         return "نزّلت " + want + " بس اللي شغال دلوقتي " + got + " — التحديث ماحصلش، جرّب تاني";
     }
 
+    /**
+     * Which way the update comes and how much of his data it costs, said before anything is downloaded: the small
+     * patch when the site published one for the version on his phone, the whole file when it did not - and the first
+     * update from an old version has no patch, so the card says the whole file out loud instead of promising a small
+     * one that does not exist (Ahmed, 20 December).
+     */
+    public static String how(int installedCode, int patchFromCode, boolean patchListed, long patchSize, long apkSize) {
+        String whole = apkSize > 0 ? "الملف الكامل " + megabytes(apkSize) : "الملف الكامل";
+        if (!patchListed) return "مفيش رقعة منشورة — هينزل " + whole;
+        if (installedCode <= 0) return "هينزل " + whole;
+        if (patchFromCode != installedCode) {
+            // the patch on the site is made from another version: the whole file is the only way, and it is said
+            return "مفيش رقعة لنسختك — هينزل " + whole;
+        }
+        return patchSize > 0 ? "تحديث صغير " + kilobytes(patchSize) : "تحديث صغير";
+    }
+
+    /** Bytes as the words he reads: «١٤ ميجا» or «٦٨٥ كيلو». */
+    public static String megabytes(long bytes) {
+        if (bytes <= 0) return "";
+        if (bytes >= 1024L * 1024L) return digits(bytes / (1024L * 1024L)) + " ميجا";
+        return kilobytes(bytes);
+    }
+
+    public static String kilobytes(long bytes) {
+        if (bytes <= 0) return "";
+        return digits(bytes / 1024L) + " كيلو";
+    }
+
+    /** A count in his own digits. */
+    static String digits(long n) {
+        String s = String.valueOf(n);
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            b.append(c >= '0' && c <= '9' ? (char) ('\u0660' + (c - '0')) : c);
+        }
+        return b.toString();
+    }
+
     /** The one line he hears when the update did not finish, with the reason the app already knows. */
     public static String failed(String why) {
         String w = why == null || why.trim().length() == 0 ? "مالقيتش السبب" : why.trim();

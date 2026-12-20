@@ -842,40 +842,16 @@ public class MainActivity extends Activity {
         upBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (browserReady) { browserReady = false; openBrowserDownload(); return; }
+                if (downloadReady) { downloadReady = false; downloadAndInstall(upBtn, upInfo, dlUrl, dlSha); return; }
                 checkUpdate(upBtn, upInfo);
             }
         });
-        // the app asks on its own, without waiting to be asked: the update is said on the card he already sees,
-        // and it asks again while it is running, never on a timer of its own
+        // nothing is asked in the background any more (Ahmed, 20 December: «عاوزها توفر في النت بأقصى قدر ممكن»).
+        // The card says what the phone already knows and waits: the check itself is his press, one press, and the
+        // download is a second press. The sentence the last install left behind is still shown, because that is a
+        // fact the phone has without the network.
         final String installSaid = UpdateState.verify(this);
         if (installSaid.length() > 0) upInfo.setText(installSaid);
-        if (UpdateState.due(this)) {
-            new Thread(new Runnable() {
-                public void run() {
-                    if (!Net.online(MainActivity.this)) return;   // no net on open is not news he needs
-                    UpdateState.checked(MainActivity.this, System.currentTimeMillis());
-                    Updater.check(new Updater.Check() {
-                        public void onResult(final int code, final String name, final String url,
-                                             final String notes, final String sha) {
-                            runOnUiThread(new Runnable() {
-                                public void run() {
-                                    int mine = Updater.versionCode(MainActivity.this);
-                                    if (code <= mine) return;         // nothing newer: the card says nothing new
-                                    upInfo.setText(UpdateNotice.banner(name, code));
-                                    upBtn.setText("نزّل التحديث");
-                                    upBtn.setEnabled(true);
-                                }
-                            });
-                        }
-
-                        public void onError(final String message) {
-                            // the silent check on open says nothing when it fails: no net on open is not news,
-                            // and the card he presses himself still says everything plainly
-                        }
-                    });
-                }
-            }).start();
-        }
         root.addView(upCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 18, 16));
 
         // ---- the first two minutes: three items, each read from what the app can see, never from a button
@@ -1525,10 +1501,18 @@ public class MainActivity extends Activity {
                             btn.setEnabled(true);
                             return;
                         }
-                        info.setText(UpdateNotice.banner(name, code));
-                        btn.setEnabled(true);
                         UpdateState.setPending(MainActivity.this, code, name);
-                        downloadAndInstall(btn, info, url, sha);
+                        // what is coming, how big it is, and which way - said before anything is downloaded, and
+                        // then it waits for his press (Ahmed, 20 December)
+                        dlUrl = url;
+                        dlSha = sha;
+                        downloadReady = true;
+                        Updater.Patch pt = Updater.lastPatch();
+                        info.setText(UpdateNotice.banner(name, code) + "\n"
+                                + UpdateNotice.how(mine, pt == null ? 0 : pt.fromCode, pt != null,
+                                        pt == null ? 0L : pt.size, Updater.lastApkSize()));
+                        btn.setText("نزّل");
+                        btn.setEnabled(true);
                     }
                 });
             }
@@ -1545,6 +1529,11 @@ public class MainActivity extends Activity {
 
     /** True when the last update attempt ended in the browser being the next step: the button then opens it. */
     private boolean browserReady;
+
+    /** True when the card has announced a download and is waiting for his press to start it. */
+    private boolean downloadReady;
+    private String dlUrl = "";
+    private String dlSha = "";
 
     private void downloadAndInstall(final TextView btn, final TextView info, final String url, final String sha) {
         if (!Updater.canInstall(this)) {

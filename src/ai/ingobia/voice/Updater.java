@@ -87,9 +87,11 @@ public final class Updater {
         public final String url;
         public final String sha256;
         public final String resultSha256;
+        public final long size;
 
-        Patch(int fromCode, String url, String sha256, String resultSha256) {
+        Patch(int fromCode, String url, String sha256, String resultSha256, long size) {
             this.fromCode = fromCode; this.url = url; this.sha256 = sha256; this.resultSha256 = resultSha256;
+            this.size = size;
         }
     }
 
@@ -130,7 +132,8 @@ public final class Updater {
                         JSONObject pt = o.optJSONObject("patch");
                         if (pt != null) {
                             lastPatch = new Patch(pt.optInt("fromCode", 0), pt.optString("url", ""),
-                                    pt.optString("sha256", ""), pt.optString("resultSha256", ""));
+                                    pt.optString("sha256", ""), pt.optString("resultSha256", ""),
+                                    pt.optLong("size", 0L));
                         }
                     } catch (Throwable ignored) { }
                     cb.onResult(o.optInt("versionCode", 0), o.optString("versionName", ""),

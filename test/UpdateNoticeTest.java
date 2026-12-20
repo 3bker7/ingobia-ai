@@ -29,6 +29,16 @@ public final class UpdateNoticeTest {
         ok("no install was started, nothing is claimed", UpdateNotice.afterInstall(0, "", 107, "5.75").equals(""));
 
         ok("a failure carries its reason", UpdateNotice.failed("البصمة مش مطابقة").contains("البصمة مش مطابقة"));
+        // which way the update comes, and how much of his data it costs, before anything is downloaded
+        // (Ahmed, 20 December: «عاوزها توفر في النت بأقصى قدر ممكن»)
+        String patch = UpdateNotice.how(313, 313, true, 685331, 15103492);
+        ok("a patch for his own version is said as small, with its size: " + patch,
+                patch.contains("صغير") && patch.contains("٦٦٩") && !patch.contains("ميجا"));
+        String full = UpdateNotice.how(106, 313, true, 685331, 15103492);
+        ok("an old version has no patch and is told the whole file: " + full,
+                full.contains("مفيش رقعة لنسختك") && full.contains("ميجا"));
+        String none = UpdateNotice.how(313, 0, false, 0, 15103492);
+        ok("and no published patch at all says so", none.contains("مفيش رقعة منشورة"));
         ok("a failure with no reason still says the update did not happen",
                 UpdateNotice.failed("").contains("ماحصلش"));
 
