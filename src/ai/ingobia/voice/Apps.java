@@ -148,6 +148,19 @@ public final class Apps {
             } finally {
                 if (k != null) try { k.close(); } catch (Throwable ignored) { }
             }
+            // the places inside an app, from the phone's own asset: `Sections.shipped()` reads a computer path, so on
+            // the phone the table was empty and every section rule was dead (found 20 December, after a section fix
+            // measured 896 of 1104 on the computer and could not have moved on the phone)
+            java.io.InputStream sec = null;
+            try {
+                sec = c.getAssets().open("sections.tsv");
+                Sections.load(sec);
+                if (Sections.shipped().size() == 0) Trail.add(c, "جدول الأقسام فاضي — اتأكد من assets/sections.tsv");
+            } catch (Throwable t) {
+                Trail.add(c, "جدول الأقسام مش قادر يتقرا: " + t.getClass().getSimpleName());
+            } finally {
+                if (sec != null) try { sec.close(); } catch (Throwable ignored) { }
+            }
             if (catalogue.size() == 0) Trail.add(c, "جدول أسماء البرامج فاضي — اتأكد من assets/apps.tsv");
         } catch (Throwable t) {
             Trail.add(c, "جدول أسماء البرامج مش قادر يتقرا: " + t.getClass().getSimpleName());

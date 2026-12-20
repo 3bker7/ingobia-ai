@@ -522,3 +522,4 @@ else
   exit 1
 fi
 run SectionLetterTest 60
+run SectionsLoadTest 60

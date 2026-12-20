@@ -192,11 +192,39 @@ public final class Sections {
 
     public List<String> keys() { return new ArrayList<String>(byKey.keySet()); }
 
+    /** The table the phone read from its own asset, kept for every later read. */
+    private static Sections cached;
+
     /**
-     * The shipped table as it sits in the repo. On the device the caller reads the asset and hands the text to
-     * parse(), because an asset inside an APK is not a file path.
+     * The shipped table, read from a stream: what the phone does with its own asset, once, at start.
+     *
+     * <p>It was never loaded on the phone. `shipped()` opened the path «assets/sections.tsv», which is a path on a
+     * computer and nothing on Android, so on the device the table was empty and every place-inside-an-app rule was
+     * dead while the mirror measured them working - the same defect the app name table had on 17 December. The
+     * stream is what the asset really is, and the parsed table is kept so the read happens once.
+     */
+    public static synchronized Sections load(java.io.InputStream in) {
+        try {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            cached = parse(new String(out.toByteArray(), "UTF-8"));
+            return cached;
+        } catch (Throwable t) {
+            return cached == null ? parse("") : cached;
+        } finally {
+            try { if (in != null) in.close(); } catch (Throwable ignored) { }
+        }
+    }
+
+    /**
+     * The shipped table as it sits in the repo, or the one the phone already read. On a computer this is the file;
+     * on the phone it is the asset Apps loaded at start, because an asset inside an APK is not a file path.
      */
     public static Sections shipped() {
+        Sections s = cached;
+        if (s != null) return s;
         return parse(Io.readText(new java.io.File("assets/sections.tsv")));
     }
 }
