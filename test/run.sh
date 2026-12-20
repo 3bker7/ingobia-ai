@@ -521,3 +521,4 @@ else
   echo "SUITE: FAIL ($FAILS test programs failed)"
   exit 1
 fi
+run SectionLetterTest 60

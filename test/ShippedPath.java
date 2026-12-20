@@ -466,7 +466,14 @@ public final class ShippedPath {
             for (int i = 0; i < lead.length; i++) {
                 if (!before.startsWith(lead[i])) continue;
                 String place = before.substring(lead[i].length()).trim();
-                if (place.length() == 0 || !Split.sectionWord(place)) break;
+                // a section word with one letter slipped is still the section, and the mirror carries the same rule
+                // as the app in the same order: «افتح البحت في التليجرام» is a place, not an app with the place
+                // dropped (measured 20 December, 1104 mangled section words)
+                boolean sectionKnown = place.length() > 0
+                        && (Split.sectionWord(place)
+                            || Sections.shipped().resolve(place.split("\\s+")[0]).length() > 0
+                            || Sections.shipped().near(place.split("\\s+")[0]).length() > 0);
+                if (!sectionKnown) break;
                 String after = IngobiaModel.norm(s).substring(inAt + 4).trim();
                 // the name he said, whole: appIn matched «الالة» out of «الالة الحاسبة», and a detail that names an
                 // app he did not say is a wrong claim in the measure (found 19 December)

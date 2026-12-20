@@ -127,6 +127,55 @@ public final class Sections {
         return "";
     }
 
+    /**
+     * The place a word is one letter away from, when exactly one place owns it. Never the nearest guess.
+     *
+     * <p>He says a section word and a letter slips: «افتح البحت في التليجرام» and «افتح الاعدادت في الواتساب» opened the
+     * app and dropped the section without a word (measured 20 December, sweeping every section word with one letter
+     * dropped, doubled and swapped). The vocabulary is closed, so a word one letter from it is the word, and the
+     * table itself says whether that is safe: no two different places in assets/sections.tsv are one letter apart
+     * (checked over every alias, 20 December). A word one letter from two different places resolves to neither and
+     * the caller asks - the same rule as a word the table does not hold at all.
+     *
+     * <p>A word the table already holds is not a near miss: exact wins, and this is only reached when it failed.
+     */
+    public String near(String spoken) {
+        String q = fold(spoken);
+        if (q.length() < 3 || q.indexOf(' ') >= 0) return "";
+        String found = "";
+        for (Map.Entry<String, String> e : byAlias.entrySet()) {
+            String alias = e.getKey();
+            if (alias.length() < 3 || alias.indexOf(' ') >= 0) continue;
+            if (e.getValue().length() == 0) continue;
+            if (!oneLetter(alias, q)) continue;
+            if (found.length() > 0 && !found.equals(e.getValue())) return "";
+            found = e.getValue();
+        }
+        return found;
+    }
+
+    /** One letter dropped, doubled, swapped with its neighbour, or written as another: the slips a voice makes. */
+    public static boolean oneLetter(String a, String b) {
+        if (a == null || b == null || a.equals(b)) return false;
+        if (Math.abs(a.length() - b.length()) > 1) return false;
+        if (a.length() == b.length()) {
+            int first = -1, second = -1;
+            for (int i = 0; i < a.length(); i++) {
+                if (a.charAt(i) == b.charAt(i)) continue;
+                if (first < 0) first = i;
+                else if (second < 0) second = i;
+                else return false;
+            }
+            if (second < 0) return true;
+            return second == first + 1 && a.charAt(first) == b.charAt(second) && a.charAt(second) == b.charAt(first);
+        }
+        String longer = a.length() > b.length() ? a : b;
+        String shorter = a.length() > b.length() ? b : a;
+        int i = 0;
+        while (i < shorter.length() && shorter.charAt(i) == longer.charAt(i)) i++;
+        return shorter.substring(i).equals(longer.substring(i + 1));
+    }
+
     /** True when a word belongs to two places in the shipped table: a defect, not a case to handle. */
     public boolean ambiguous(String alias) {
         String key = byAlias.get(fold(alias));

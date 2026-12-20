@@ -93,6 +93,10 @@ public final class Inside {
                 StringBuilder b = new StringBuilder();
                 for (int k = 0; k < len; k++) { if (k > 0) b.append(' '); b.append(w[i + k]); }
                 String r = sections.resolve(b.toString());
+                // a section word with one letter slipped is still the section: «افتح البحت في التليجرام» opened the
+                // app and dropped the place (measured 20 December). Only when the table holds nothing for the word,
+                // and only for a word it holds exactly once - two places one letter away resolve to neither.
+                if (r.length() == 0 && len == 1) r = sections.near(b.toString());
                 if (r.length() > 0) { key = r; secAt = i; secLen = len; break; }
             }
             if (secAt >= 0) break;
