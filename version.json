@@ -1,9 +1,10 @@
 {
-  "versionCode": 304,
-  "versionName": "7.72",
+  "versionCode": 305,
+  "versionName": "7.73",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "81a3f926eb9362de794c0409181a63fd3a96b391e42b739d24bb5e9332532814",
+  "sha256": "c598c84941db0fcaf36a499a304efd4c142060d1846a5264aee3a97fc2bffca9",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.72.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.71.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.70.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.69.apk",
@@ -251,13 +252,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "الحرفين المقلوبين بقوا عيب واحد: «ازنل حالة» و«انلز حالة» بقوا ينشروا زي «انزل حالة».",
+  "notes": "«ذكرني ٦ المرب» بقى يتفهم وقت مش سؤال: تصليح جزء اليوم بقى في التذكير كمان.",
   "patch": {
-    "fromCode": 303,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/303-304.bin",
-    "sha256": "423366e1adcdb5fef3894275836d0a4cfaaa94dd29fc71669b5c9d1143a60230",
-    "size": 682514,
-    "resultSha256": "81a3f926eb9362de794c0409181a63fd3a96b391e42b739d24bb5e9332532814"
+    "fromCode": 304,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/304-305.bin",
+    "sha256": "f0164d7f33af8c4b140c26c0f4ab15dfdd59cabcb3564fe3b35d08a1da40a746",
+    "size": 680483,
+    "resultSha256": "c598c84941db0fcaf36a499a304efd4c142060d1846a5264aee3a97fc2bffca9"
   },
   "apkSize": 15103492
 }
