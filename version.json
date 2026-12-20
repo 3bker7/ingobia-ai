@@ -1,9 +1,10 @@
 {
- "versionCode": 322,
- "versionName": "7.90",
+ "versionCode": 323,
+ "versionName": "7.91",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "62338bb0495a85583d35cbbe71d2aeed1db472d704f92080a7b67a761b2bc36b",
+ "sha256": "6e302790270833532b879c88ca37feb37fa56cb540e04131feaf4dc15783f786",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.90.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.89.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.88.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.87.apk",
@@ -269,13 +270,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "لو قلت «افتح كذا في التليجرام» والكلمة اللي جوه البرنامج مش مفهومة، التطبيق بقى يسألك «أفتح إيه في التليجرام؟» بدل ما يفتح البرنامج ويسكت.",
+ "notes": "«ابعت لعبد الرحمن إني وصلت» كان بيبعت لـ«عبد» ويحط «الرحمن إني وصلت» في الرسالة — الاسم بقى كامل والكلام زي ما قلته.",
  "patch": {
-  "fromCode": 321,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/321-322.bin",
-  "sha256": "da5740a7caabd4b4134376f09b9bc24a8ecadae24321abadbcf19043b2f19dc4",
-  "size": 686406,
-  "resultSha256": "62338bb0495a85583d35cbbe71d2aeed1db472d704f92080a7b67a761b2bc36b"
+  "fromCode": 322,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/322-323.bin",
+  "sha256": "cb31906927af5f8834ba85a70dee32d3c298a07e9628c9b7d5097f4456a55ca6",
+  "size": 687602,
+  "resultSha256": "6e302790270833532b879c88ca37feb37fa56cb540e04131feaf4dc15783f786"
  },
  "apkSize": 15107588
 }

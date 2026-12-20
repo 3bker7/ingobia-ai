@@ -54,8 +54,11 @@ public final class CommandParser {
      */
     private static final String[] PART_NAMES = {"ستوري", "ستورى", "ستوري", "ستاتس", "ستاتوس", "حاله", "حالة",
             "status", "story"};
+    // «إني» was missing, and it is the word he actually uses: «ابعت لعبد الرحمن إني وصلت» cut the name at its first
+    // word - the message went to a contact called «عبد» and the rest of the name became the message (measured
+    // 20 December, sweeping every name with one letter slipped: 25 of 298 rows, all the two-word name)
     private static final String[] BODY_MARKERS = {"يقول", "بتقول", "نصها", "فيها", "مكتوب", "انه", "ان", "بتاع", "عن",
-            "saying", "say", "that", "telling", "with", "text"};
+            "اني", "إني", "انى", "إنّي", "اني", "saying", "say", "that", "telling", "with", "text"};
     private static final String[] SKIP_IN_STATUS = {"في", "علي", "بتاع", "جديده", "الجديده", "ع", "ال", "الجديد",
             "on", "to", "for", "in", "the", "a"};
 
@@ -647,6 +650,12 @@ public final class CommandParser {
         return false;
     }
 
+    /** «بكرة» and «النهاردة» are days, and a day is not part of a name either. */
+    static boolean isDayWord(String w) {
+        for (int i = 0; i < TimeInName.DAYS.length; i++) if (TimeInName.DAYS[i].equals(w)) return true;
+        return false;
+    }
+
     private static void parseMessage(Command c, ArabicText.Norm n, List<T> ts) {
         int trig = find(ts, 0, MSG_TRIGGERS);
         int nameStart = -1;
@@ -662,21 +671,34 @@ public final class CommandParser {
             c.text = "";
             return;
         }
-        int markerIdx = -1;
+        int markerIdx = -1, timeIdx = -1;
         for (int i = nameStart + 1; i < ts.size(); i++) {
             if (eq(ts.get(i).w, "رساله", "مسج")) continue;
+            if (timeIdx < 0 && (TimeInName.isStart(ts.get(i).w) || isDayWord(ts.get(i).w))) timeIdx = i;
             if (eq(ts.get(i).w, BODY_MARKERS)) {
                 markerIdx = i;
                 break;
             }
         }
-        int nameEnd = markerIdx >= 0 ? markerIdx : nameStart + 1;
+        // a time is not part of a name: «ابعت لماما بكرة إني جاي» is «ماما» and a time, and the time stays in the
+        // body so the app can ask «دلوقتي ولا أفكرك؟» - the first fix for the two-word name swallowed it and the
+        // suite caught two rows asking nothing (measured 20 December)
+        // a sentence with a time in it keeps the name to one word, exactly as it did before: «ابعت لماما بكرة إني
+        // جاي» leaves the time in the body where the app asks «دلوقتي ولا أفكرك؟» (the suite caught two rows when the
+        // name swallowed the time)
+        boolean stopsAtTime = timeIdx >= 0 && (markerIdx < 0 || timeIdx < markerIdx);
+        int nameEnd = (stopsAtTime || markerIdx < 0) ? nameStart + 1 : markerIdx;
         int nameCharStart = ts.get(nameStart).s;
         String firstTok = ts.get(nameStart).w;
         if (firstTok.length() > 2 && firstTok.startsWith("ل")) nameCharStart += 1;
         if (firstTok.length() > 2 && firstTok.startsWith("to")) nameCharStart += 2;
         c.target = NameSlot.clean(n.rawSlice(c.raw, nameCharStart, ts.get(nameEnd - 1).e).trim());
-        int bodyStart = markerIdx >= 0 ? ts.get(markerIdx).e : ts.get(nameEnd - 1).e;
+        // «إني» is part of what he wants said, not an introducer: «ابعت لماما إني وصلت» sends «إني وصلت», and
+        // dropping the word sent «وصلت» - his words, changed. «يقول» and «نصها» are introducers and stay out.
+        int bodyStart = stopsAtTime ? ts.get(nameEnd - 1).e
+                : markerIdx >= 0
+                    ? (eq(ts.get(markerIdx).w, "اني", "إني", "انى", "إنّي") ? ts.get(markerIdx).s : ts.get(markerIdx).e)
+                    : ts.get(nameEnd - 1).e;
         c.text = n.rawSlice(c.raw, bodyStart, n.text.length()).trim();
         String bodyNorm = ArabicText.normText(c.text);
         String[] lead = {"علي الواتس", "علي الواتساب", "الواتس", "الواتساب", "واتس", "واتساب", "علي"};
