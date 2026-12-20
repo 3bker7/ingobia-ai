@@ -25,16 +25,40 @@ public final class CloseApp {
         "شبكه", "النت", "نت", "الانترنت", "انترنت", "الشاشه", "شاشه", "الصوت", "صوت", "النغمه", "نغمه",
         "السطوع", "سطوع", "الواي", "فاي", "الموبايل", "موبايل", "التليفون", "تليفون"};
 
-    /** The app he named, in his words, or "" when the sentence names none. */
+    /**
+     * The app he named, in his words, or "" when the sentence names none.
+     *
+     * <p>The whole phrase before its first word: «الالة الحاسبة» was named as «الاله», «جوجل مابس» as «جوجل» and
+     * «واتساب بزنس» as «واتساب» — a sentence that takes him home and names a program he did not say. «تيك توك» and
+     * «سي شارب» were not found at all and the app asked «مفهمتش» (swept 20 December, every app name with every verb).
+     */
     public static String name(String said) {
-        if (said == null || !is(said)) return "";
+        if (said == null) return "";
         String[] w = NameSlot.norm(Normalize.of(said)).split("\\s+");
-        for (int i = 0; i < w.length; i++) {
-            if (KnownApps.exact(w[i])) return w[i];
-            String near = KnownApps.close(w[i]);
-            if (near.length() > 0) return near;
+        for (int len = Math.min(3, w.length); len >= 1; len--) {
+            for (int i = 0; i + len <= w.length; i++) {
+                StringBuilder sb = new StringBuilder();
+                for (int k = 0; k < len; k++) { if (k > 0) sb.append(' '); sb.append(w[i + k]); }
+                String phrase = sb.toString();
+                if (isVerb(phrase)) continue;
+                if (KnownApps.exact(phrase)) return phrase;
+                String near = KnownApps.close(phrase);
+                if (near.length() > 0) return near;
+                if (len > 1) {
+                    String whole = KnownApps.closeWhole(phrase);
+                    if (whole.length() > 0) return whole;
+                }
+            }
         }
         return "";
+    }
+
+    /** Whether this word is the closing verb itself, which is not a program's name. */
+    static boolean isVerb(String w) {
+        for (int j = 0; j < VERBS.length; j++) {
+            if (w.equals(NameSlot.norm(Normalize.of(VERBS[j])))) return true;
+        }
+        return false;
     }
 
     /** True when the sentence asks to close an app: a closing verb and an app the table knows. */
@@ -58,10 +82,8 @@ public final class CloseApp {
         }
         // the screen is not an app: «اقفل الشاشة» is the lock and keeps its own path
         if (n.contains("الشاشه") || n.contains("الشاشة") || n.contains("التليفون") || n.contains("الموبايل")) return false;
-        for (int i = 0; i < w.length; i++) {
-            if (KnownApps.exact(w[i])) return true;
-            if (KnownApps.close(w[i]).length() > 0) return true;
-        }
-        return false;
+        // the name, found the same way name() finds it: a two-word name was not a close request at all, so
+        // «اقفل تيك توك» and «اقفل سي شارب» were answered «مفهمتش» (swept 20 December)
+        return name(said).length() > 0;
     }
 }

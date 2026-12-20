@@ -2115,6 +2115,17 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // a question or a complaint about the phone's own settings is answered out loud, not asked about
         // (owner, 19 December: silence is the worst answer, and «أفتح إيه؟» on «التطبيق بيهنج» is a question out of place)
+        // a request to install a program: the app cannot, and says so instead of asking «مفهمتش» or falling silent
+        if (Cannot.installs(said) && !MoneyGuard.is(said)) {
+            setNote(Cannot.INSTALL_LINE);
+            Notice.result(Cannot.INSTALL_LINE);
+            Speak.say(this, Cannot.INSTALL_LINE);
+            SafeLog.add("CANNOT", "INSTALL");
+            Trail.add(this, "تنزيل برنامج — قلت له: " + Cannot.INSTALL_LINE);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         if (Cannot.phoneThing(said)) {
             setNote(Cannot.PHONE_LINE);
             Notice.result(Cannot.PHONE_LINE);

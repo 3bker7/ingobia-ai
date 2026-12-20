@@ -76,6 +76,39 @@ public final class Cannot {
     static final String[] SWITCHES = {"الطيران", "طيران", "الداتا", "داتا", "الانترنت", "انترنت",
             "الشبكة", "الشبكه", "النت"};
 
+    /**
+     * The verbs that ask to put a program on the phone. The app cannot install anything, and «نزل برنامج مش موجود
+     * خالص» ended in silence while «نزل واتساب» asked «مفهمتش» (swept 20 December, every app name with every verb).
+     * Silence about a request the app will never do is the worst answer it gives.
+     */
+    static final String[] INSTALL = {"نزل", "نزّل", "حمل", "حمّل", "ثبت", "ثبّت", "نزلها", "حملها"};
+
+    public static final String INSTALL_LINE = "مش بعرف أنزّل برامج — افتح البلاي ستوري وأنا أدور معاك على اللي عايزه";
+
+    /** Whether this is a request to install a program on the phone. */
+    public static boolean installs(String said) {
+        String s = said == null ? "" : said.trim();
+        if (s.length() == 0) return false;
+        String n = Normalize.of(s);
+        boolean verb = false;
+        for (int i = 0; i < INSTALL.length; i++) if (WordMatch.has(n, Normalize.of(INSTALL[i]))) { verb = true; break; }
+        if (!verb) return false;
+        // «نزل السوق» is going down to the market, not installing anything: the request needs a program in it, either a
+        // name the phone ships or the word for one
+        String[] kinds = {"برنامج", "تطبيق", "لعبه", "لعبة", "ابليكيشن", "أبليكيشن", "app"};
+        for (int i = 0; i < kinds.length; i++) if (WordMatch.has(n, Normalize.of(kinds[i]))) return true;
+        String[] tok = n.split("\\s+");
+        for (int i = 0; i < tok.length; i++) {
+            if (KnownApps.exact(tok[i]) || KnownApps.close(tok[i]).length() > 0) return true;
+            // the camera and the torch are programs to him too: «نزل الكاميرا» is an install request, not a question
+            if (Capability.handles(tok[i])) return true;
+            // a name of two words is one program: «حمل تيك توك» was not an install request because neither word on its
+            // own is a name the table knows (swept 20 December)
+            if (i + 1 < tok.length && KnownApps.exact(tok[i] + " " + tok[i + 1])) return true;
+        }
+        return false;
+    }
+
     /** Whether this is a request to flip one of the phone's own switches. */
     public static boolean switchThing(String said) {
         String s = said == null ? "" : said.trim();

@@ -395,6 +395,7 @@ public final class ShippedPath {
         if (CloseApp.is(s)) return "home=" + CloseApp.name(s) + " say=" + CloseApp.LINE;
         // the update question is answered out loud, and the detail carries the line he would hear
         if (UpdateAsk.is(s)) return "say=" + UpdateAsk.LINE;
+        if (Cannot.installs(s) && !MoneyGuard.is(s)) return "say=" + Cannot.INSTALL_LINE;
         if (Cannot.phoneThing(s)) return "say=" + Cannot.PHONE_LINE;
         // a refusal the app speaks: the mirror printed nothing for «احجز دكتور» and the eighteen rows like it, so the
         // report understated what the app says (found 19 December). The line is the app's own, from Cannot.
@@ -834,6 +835,7 @@ public final class ShippedPath {
         if (TakeAway.asks(said)) { out[0] = TakeAway.name(said); return "CANCEL"; }
         if (Cannot.is(said)) { out[0] = said; return "CANNOT"; }
         // a question or a complaint about the phone's own settings: answered out loud, counted as «مش قادر»
+        if (Cannot.installs(said) && !MoneyGuard.is(said)) { out[0] = Cannot.INSTALL_LINE; return "CANNOT"; }
         if (Cannot.phoneThing(said)) { out[0] = Cannot.PHONE_LINE; return "CANNOT"; }
         // and the phone's own switches: airplane mode and mobile data, in the same place the app answers them
         if (Cannot.switchThing(said)) { out[0] = Cannot.PHONE_LINE; return "CANNOT"; }
