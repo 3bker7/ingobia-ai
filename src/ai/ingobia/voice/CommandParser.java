@@ -521,7 +521,11 @@ public final class CommandParser {
 
     private static void parseOpen(Command c, ArabicText.Norm n, List<T> ts, int openIdx) {
         int i = openIdx + 1;
-        while (i < ts.size() && isConnector(ts.get(i).w)) i++;
+        // an app's name can begin with a word that looks like a preposition: «علي اكسبريس» is one app, and skipping
+        // «علي» handed the phone the word «اكسبريس» - an app that is not on it (measured 20 December). The shipped
+        // table is asked before the connectors are skipped, so a name is never cut in half.
+        boolean named = startsAppName(ts, i);
+        while (!named && i < ts.size() && isConnector(ts.get(i).w)) i++;
         if (i >= ts.size()) {
             c.type = Command.OPEN_APP;
             c.target = "";
@@ -562,6 +566,23 @@ public final class CommandParser {
         String n = NameSlot.norm(name);
         if (n.length() == 0) return false;
         for (int i = 0; i < POINTERS.length; i++) if (POINTERS[i].equals(n)) return true;
+        return false;
+    }
+
+    /**
+     * Whether the words from this place begin a name the phone ships.
+     *
+     * <p>«علي اكسبريس» is a name whose first word is also a preposition, so the open path may not drop it. The test is
+     * the name as a phrase, never a word inside it.
+     */
+    static boolean startsAppName(List<T> ts, int i) {
+        if (!KnownApps.loaded() || ts == null || i < 0) return false;
+        StringBuilder b = new StringBuilder();
+        for (int k = 0; k < 3 && i + k < ts.size(); k++) {
+            if (k > 0) b.append(' ');
+            b.append(NameSlot.norm(Normalize.of(ts.get(i + k).w)));
+            if (KnownApps.names(b.toString())) return true;
+        }
         return false;
     }
 

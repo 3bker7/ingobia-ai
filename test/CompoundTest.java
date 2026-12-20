@@ -79,6 +79,12 @@ public class CompoundTest {
         ok("a plain sentence is not called compound", !Split.compound("اتصل على محمود"));
         ok("«ثم» on its own still makes a sentence compound", Split.compound("كلمها ثم ابعت رسالة"));
         ok("«ثمن» is a price, not a joiner", !Split.compound("بكام ثمن الشاحن ده"));
+        // a «و» glued to a verb is a word of its own: «اورن» in «اورنج» holds «و» and «رن», and the substring test told
+        // him «الجملة دي فيها أكتر من طلب» for the name of an app he asked to open (measured 20 December)
+        ok("an app whose name holds «ورن» is not two requests", !Split.compound("اورنج كاش"));
+        ok("and neither is the name on its own", !Split.compound("اورنج"));
+        ok("a «و» glued to a verb inside a name is still two requests when it is the whole word",
+                Split.compound("افتح اورنج ورن على ماما"));
         // a long chain of «و» must end, not recurse until the stack is gone
         List<String> chain = Split.parts("افتح واتساب واتصل بمحمود وكلم سارة وابعت لمحمود رسالة وشغل يوتيوب وانشر حالة", r);
         ok("a long chain of «و» terminates with parts", chain.size() >= 1 && chain.size() <= 16);

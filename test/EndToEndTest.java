@@ -56,6 +56,12 @@ public class EndToEndTest {
                 {"وريني جهات الاتصال", "OPEN"},
                 {"وريني الجروبات في جهات الاتصال", "OPEN"},
                 {"كلم جهات الاتصال", "PHONE"},
+                // an app's name that begins with a word looking like a preposition (20 December): «علي اكسبريس» lost
+                // its first word and the phone was asked for an app called «اكسبريس»
+                {"افتح علي اكسبريس", "OPEN"},
+                // and an app whose name holds a «و» glued to a verb (20 December): «اورنج كاش» was refused as two requests
+                {"افتح اورنج كاش", "OPEN"},
+                {"شغل اورنج كاش", "OPEN"},
         };
         for (int i = 0; i < rows.length; i++) {
             String said = rows[i][0];

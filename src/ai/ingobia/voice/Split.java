@@ -162,13 +162,19 @@ public final class Split {
         // shape would be the app refusing a sentence it understood.
         int after = s.indexOf("بعد ما");
         if (after >= 0 && requestVerbIn(s.substring(after + 6))) return true;
-        for (int i = 0; i < VERBS.length; i++) {
-            if (s.indexOf("و" + VERBS[i]) >= 0) return true;
-            if (s.indexOf(" و" + VERBS[i]) >= 0) return true;
+        // the «و» that joins is the first letter of a word, and the verb after it begins that word: the test used to
+        // be a substring anywhere, so «اورنج كاش» was refused as two requests - «اورن» holds «و» and «رن» - and the
+        // app told him «الجملة دي فيها أكتر من طلب» for the name of an app he asked to open (measured 20 December).
+        // A verb with the person's word attached («وقولها»، «وكلمها») is still a second request, so the verb begins
+        // the rest of the word rather than being all of it.
+        String[] w = s.split("\\s+");
+        for (int i = 0; i < w.length; i++) {
+            if (w[i].length() < 2 || w[i].charAt(0) != 'و') continue;
+            String rest = w[i].substring(1);
+            for (int k = 0; k < VERBS.length; k++) if (rest.startsWith(VERBS[k])) return true;
         }
         return false;
     }
-
     /**
      * True when a «و» after a space is followed by two or more words: a second clause, whether or not the
      * app can read it. «دور على قهوة وشاي» is one request; «كلم محمود وكلام ملوش معنى» is two, and answering
