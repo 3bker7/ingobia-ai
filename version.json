@@ -1,9 +1,10 @@
 {
- "versionCode": 321,
- "versionName": "7.89",
+ "versionCode": 322,
+ "versionName": "7.90",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "c9062bf656de3382db257a307c01f13d6b961f87721c95d73a9098e9fee3e3d8",
+ "sha256": "62338bb0495a85583d35cbbe71d2aeed1db472d704f92080a7b67a761b2bc36b",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.89.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.88.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.87.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.86.apk",
@@ -268,13 +269,13 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
  ],
- "notes": "جدول الأقسام بقى بيتحمّل على التليفون نفسه — قبل كده كان فاضي، فكل «افتح كذا جوه البرنامج» ماكانش بيتنفّذ على التليفون.",
+ "notes": "لو قلت «افتح كذا في التليجرام» والكلمة اللي جوه البرنامج مش مفهومة، التطبيق بقى يسألك «أفتح إيه في التليجرام؟» بدل ما يفتح البرنامج ويسكت.",
  "patch": {
-  "fromCode": 320,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/320-321.bin",
-  "sha256": "47cae355fdccc0cc7c6dca8acd61da8fec4be4351a7693e93bcd4a3b96c3b9be",
-  "size": 686090,
-  "resultSha256": "c9062bf656de3382db257a307c01f13d6b961f87721c95d73a9098e9fee3e3d8"
+  "fromCode": 321,
+  "url": "https://3bker7.github.io/ingobia-ai/patches/321-322.bin",
+  "sha256": "da5740a7caabd4b4134376f09b9bc24a8ecadae24321abadbcf19043b2f19dc4",
+  "size": 686406,
+  "resultSha256": "62338bb0495a85583d35cbbe71d2aeed1db472d704f92080a7b67a761b2bc36b"
  },
  "apkSize": 15107588
 }

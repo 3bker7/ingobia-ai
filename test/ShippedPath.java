@@ -223,6 +223,10 @@ public final class ShippedPath {
         if (!Goal.enough(intent, said)) return "ASK";
         // a request to read something back comes before anything that would write or send (U14, U07, 19 December)
         if (ReadOut.what(said).length() > 0) return "SAY";
+        // a place inside an app the section table cannot read at all: the app asks what to open inside the app he
+        // named, rather than opening it with the section missing and saying nothing (20 December, 176 of 1104
+        // section words with one letter slipped). The parser's own rule, asked in the same place the app asks it.
+        if (CommandParser.unreadPlace(said).length() > 0) return "ASK";
         Command c = IntentRoute.from(intent, said);
         // a message or a call needs a recipient that exists: «ابعت للبنك» is not a message to send, and a name
         // that is nobody in his contacts is a question (owner's rule, 17 December: the recipient must be a name
@@ -469,8 +473,11 @@ public final class ShippedPath {
                 // a section word with one letter slipped is still the section, and the mirror carries the same rule
                 // as the app in the same order: «افتح البحت في التليجرام» is a place, not an app with the place
                 // dropped (measured 20 December, 1104 mangled section words)
+                // the phrase first, then its first word: «الرسالة خاصة» is one section in two words, and looking
+                // only at «الرسالة» said the place was not a section while the app had already read it as one
                 boolean sectionKnown = place.length() > 0
                         && (Split.sectionWord(place)
+                            || Sections.shipped().resolve(place).length() > 0
                             || Sections.shipped().resolve(place.split("\\s+")[0]).length() > 0
                             || Sections.shipped().near(place.split("\\s+")[0]).length() > 0);
                 if (!sectionKnown) break;

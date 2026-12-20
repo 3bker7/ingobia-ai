@@ -57,9 +57,32 @@ public final class Needs {
         if (has(t, "هات", "جيب", "جيبلي")) return "أجيب إيه؟";
         if (has(t, "اعمل", "اعملها", "اعملي", "سوي")) return "أعمل إيه؟";
         if (put) return "أحط إيه؟";
-        if (open) return "أفتح إيه؟";
+        if (open) {
+            // the app he named is worth saying back: «أفتح إيه في التليجرام؟» is a question he can answer with one
+            // word, where «أفتح إيه؟» makes him say the whole sentence again (measured 20 December, 176 of 1104)
+            String app = namedApp(t);
+            if (app.length() > 0) return "أفتح إيه في " + app + "؟";
+            return "أفتح إيه؟";
+        }
         if (told) return "أقوله لمين؟";
         return GENERIC;
+    }
+
+    /** The app he named, when the phone's own table knows it: the name as he said it, never a translation. */
+    private static String namedApp(String[] t) {
+        try {
+            if (!KnownApps.loaded()) return "";
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < t.length; i++) {
+                b.setLength(0);
+                for (int k = 0; k < 3 && i + k < t.length; k++) {
+                    if (k > 0) b.append(' ');
+                    b.append(t[i + k]);
+                    if (KnownApps.names(b.toString())) return b.toString();
+                }
+            }
+        } catch (Throwable ignored) { }
+        return "";
     }
 
     /** True when the question names a specific missing thing, rather than the last resort. */

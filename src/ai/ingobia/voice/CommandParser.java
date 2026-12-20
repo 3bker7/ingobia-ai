@@ -417,6 +417,13 @@ public final class CommandParser {
         // before it, 997 after). What survives the corrector ends at the app's own answer, never at silence.
         if (showIdx >= 0 && showIdx + 1 < ts.size() && KnownApps.loaded()
                 && Inside.of(c.raw, Sections.shipped()).app.length() > 0) {
+            // «وريني الشت في التليجرام» is the same silence as «افتح الشت في التليجرام», and the same answer: a
+            // question that names the app, not an open with the place dropped (measured 20 December)
+            if (unreadPlace(c.raw).length() > 0) {
+                c.type = Command.UNKNOWN;
+                c.target = "";
+                return c;
+            }
             c.type = Command.OPEN_APP;
             c.target = n.rawSlice(c.raw, ts.get(showIdx + 1).s, ts.get(ts.size() - 1).e).trim();
             c.text = "";
@@ -552,6 +559,15 @@ public final class CommandParser {
             c.target = "";
             return;
         }
+        // a word the section table cannot read, sitting between the open verb and an app he named:
+        // «افتح الشت في التليجرام». Opening Telegram's home and saying nothing about the part it could not read is
+        // silence, and silence is the worst answer (measured 20 December, 176 of 1104 section words with one letter
+        // slipped). The app asks what to open inside the app he named instead of pretending it did what he asked.
+        if (unreadPlace(c.raw).length() > 0) {
+            c.type = Command.UNKNOWN;
+            c.target = "";
+            return;
+        }
         c.type = Command.OPEN_APP;
         // «شغل النور» is the torch, not an app called النور: the same shape as «يوتيوب» alone, from the other side.
         // The capability is what the executor acts on, and it is what the intent path would have said anyway.
@@ -567,6 +583,40 @@ public final class CommandParser {
         // which does not exist: a dead press instead of the torch.
         if (cap.length() == 0) cap = Utilities.capabilityPrefix(name);
         c.target = cap.length() > 0 ? cap : name;
+    }
+
+    /**
+     * The app he named, when the word before it is a place the section table cannot read at all: «افتح الشت في
+     * التليجرام». Empty when the sentence is not that shape.
+     *
+     * <p>It is only this shape when an open verb leads, «في» sits in the middle, and the tail is an app name the
+     * phone ships, whole: «افتح المحادثة مع سارة في الواتساب» has a section in it («المحادثة») and is not this
+     * shape, and a sentence with no «في» and no app is not either. A table that is not loaded answers empty: no
+     * table, no rule, never a blind question. The mirror asks the same question in the same place, so what it
+     * measures is what the phone does.
+     */
+    public static String unreadPlace(String said) {
+        if (said == null || said.length() == 0 || !KnownApps.loaded()) return "";
+        String n = NameSlot.norm(Normalize.of(said)).trim();
+        String[] w = n.split("\\s+");
+        if (w.length < 4) return "";
+        boolean opens = false;
+        for (int i = 0; i < OPEN_WORDS.length && !opens; i++) opens = eq(w[0], OPEN_WORDS[i]);
+        for (int i = 0; i < SHOW_WORDS.length && !opens; i++) opens = eq(w[0], SHOW_WORDS[i]);
+        if (!opens) return "";
+        int at = n.indexOf(" في ");
+        if (at <= 0) return "";
+        String head = n.substring(0, at).trim();
+        String tail = n.substring(at + 4).trim();
+        if (head.length() == 0 || tail.length() == 0 || !KnownApps.names(tail)) return "";
+        String rest = head.substring(w[0].length()).trim();
+        if (rest.length() == 0) return "";
+        Sections sec = Sections.shipped();
+        if (sec == null || sec.size() == 0) return "";
+        String first = rest.split("\\s+")[0];
+        if (sec.resolve(rest).length() > 0 || sec.resolve(first).length() > 0) return "";
+        if (sec.near(first).length() > 0) return "";
+        return tail;
     }
 
     /** The words that point at something instead of naming it. Nothing after an open verb but one of these. */

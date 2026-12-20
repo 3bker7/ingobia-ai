@@ -98,7 +98,7 @@ public final class Sections {
      * row short. A clash this creates is a table defect and `ambiguous` already reports it.
      */
     public static String fold(String s) {
-        String n = ArabicText.normText(NameSlot.norm(s == null ? "" : s)).trim();
+        String n = ArabicText.normText(NameSlot.norm(s == null ? "" : s)).trim().replaceAll("\\s+", " ");
         String[] w = n.split(" ");
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < w.length; i++) {

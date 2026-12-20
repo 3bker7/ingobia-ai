@@ -59,6 +59,26 @@ public class SectionLetterTest {
                     "«" + row[0] + "» keeps the section: " + got + " " + d);
         }
 
+        // a word the table cannot read even one letter off is not opened in silence: the app asks what to open
+        // inside the app he named, and the question names the app so he can answer with one word
+        String[][] asks = {
+            {"افتح الشت في التليجرام", "التليجرام"},
+            {"افتح الست في الواتساب", "الواتساب"},
+            {"وريني الشت في التليجرام", "التليجرام"},
+        };
+        for (String[] row : asks) {
+            String got = ShippedPath.act(row[0], true, true, new String[1]);
+            String q = ai.ingobia.voice.Needs.ask(row[0]);
+            t("ASK".equals(got), "«" + row[0] + "» asks instead of opening in silence: " + got);
+            // the table's own name, which may drop the article he says: «أفتح إيه في واتساب؟» is his word too
+            String bare = row[1].startsWith("ال") ? row[1].substring(2) : row[1];
+            t(q.indexOf(bare) >= 0, "and the question names the app he said: «" + q + "»");
+        }
+        t("ASK".equals(ShippedPath.act("افتح الكلام في التليجرام", true, true, new String[1])),
+                "a word the table never held is a question too: «افتح الكلام في التليجرام»");
+        t(!"ASK".equals(ShippedPath.act("افتح المحادثة مع سارة في الواتساب", true, true, new String[1])),
+                "but a section with a person in it is still the path, not a question");
+
         // the rule is one letter, not the nearest word: two letters off is not the section
         t(sec.near("البحثشش").length() == 0, "two letters off is not the section: «البحثشش»");
         t(sec.near("بحث").length() == 0, "the word itself is not a near miss");
