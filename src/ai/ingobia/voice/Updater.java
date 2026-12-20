@@ -98,6 +98,11 @@ public final class Updater {
     /** The patch from the last check, or null when the server listed none. */
     public static Patch lastPatch() { return lastPatch; }
 
+    private static volatile long lastApkSize;
+
+    /** The size of the whole file the site published, in bytes, or 0 when the check did not say. */
+    public static long lastApkSize() { return lastApkSize; }
+
     public static void check(final Check cb) {
         new Thread(new Runnable() {
             public void run() {
@@ -120,6 +125,7 @@ public final class Updater {
                     in.close();
                     JSONObject o = new JSONObject(new String(bo.toByteArray(), "UTF-8"));
                     lastPatch = null;
+                    lastApkSize = o.optLong("apkSize", 0L);
                     try {
                         JSONObject pt = o.optJSONObject("patch");
                         if (pt != null) {

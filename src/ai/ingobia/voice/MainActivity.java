@@ -840,7 +840,10 @@ public class MainActivity extends Activity {
         upInfo.setPadding(0, dp(8), 0, 0);
         upCard.addView(upInfo);
         upBtn.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { checkUpdate(upBtn, upInfo); }
+            public void onClick(View v) {
+                if (browserReady) { browserReady = false; openBrowserDownload(); return; }
+                checkUpdate(upBtn, upInfo);
+            }
         });
         // the app asks on its own, without waiting to be asked: the update is said on the card he already sees,
         // and it asks again while it is running, never on a timer of its own
@@ -1540,6 +1543,9 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** True when the last update attempt ended in the browser being the next step: the button then opens it. */
+    private boolean browserReady;
+
     private void downloadAndInstall(final TextView btn, final TextView info, final String url, final String sha) {
         if (!Updater.canInstall(this)) {
             Updater.openInstallPermission(this);
@@ -1550,9 +1556,18 @@ public class MainActivity extends Activity {
         }
         btn.setEnabled(false);
         btn.setText("بينزّل...");
+        browserReady = false;
         // a small patch from the version on the phone first; the whole file is always the way back
         final Updater.Patch pt = Updater.lastPatch();
         final String pick = PatchPick.choose(Updater.versionCode(this), pt == null ? 0 : pt.fromCode, pt != null);
+        if (!PatchPick.PATCH.equals(pick)) {
+            // he is told which one is coming and why, before it comes: a whole file he was not warned about is the
+            // sentence that makes an update feel like it went wrong (Ahmed, 20 December)
+            long size = Updater.lastApkSize();
+            String how = size > 0 ? "الملف الكامل " + (size / (1024 * 1024)) + " ميجا" : "الملف الكامل";
+            info.setText(PatchPick.why(Updater.versionCode(this), pt == null ? 0 : pt.fromCode, pt != null)
+                    + " — هينزل " + how);
+        }
         if (PatchPick.PATCH.equals(pick)) {
             info.setText("بيجيب التحديث الصغير...");
             new Thread(new Runnable() {
@@ -1644,10 +1659,13 @@ public class MainActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     public void run() {
                         if (bad != null) {
-                            info.setText("الملف اللي نزل مش سليم — " + bad + ". هفتحلك لينك التحميل بالمتصفح");
+                            // the reason stays on the card, and the browser is a button he presses: jumping him to the
+                            // browser by itself is how an update looks like the app dumping him on a web page, with
+                            // nothing said about what went wrong (Ahmed's screenshot of 5.74, 20 December)
+                            info.setText(UpdateNotice.failed(bad) + " — تقدر تنزّل الملف من المتصفح لو تحب");
                             btn.setText("نزّل من المتصفح");
                             btn.setEnabled(true);
-                            openBrowserDownload();
+                            browserReady = true;
                             return;
                         }
                         info.setText("بيجهّز التثبيت...");
@@ -1657,10 +1675,12 @@ public class MainActivity extends Activity {
                             btn.setText("حدّث البرنامج");
                             btn.setEnabled(true);
                         } else {
-                            info.setText("مش قادر أحدّث من جوه — " + problem + ". هفتحلك لينك التحميل بالمتصفح");
+                            // the same rule for the install: the sentence he reads names what the phone said, and
+                            // the next step is his press, not a jump
+                            info.setText(UpdateNotice.failed(problem) + " — تقدر تنزّل الملف من المتصفح لو تحب");
                             btn.setText("نزّل من المتصفح");
                             btn.setEnabled(true);
-                            openBrowserDownload();
+                            browserReady = true;
                         }
                     }
                 });
