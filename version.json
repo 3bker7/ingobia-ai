@@ -1,9 +1,10 @@
 {
-  "versionCode": 317,
-  "versionName": "7.85",
+  "versionCode": 318,
+  "versionName": "7.86",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "b57c690bf416578959dd066fb2ae0b336b8f1035686bb1ef1e135105c34747bb",
+  "sha256": "2fc33841091bb6a2b08377221d92655f9f8d94ec0e194dda286c03650d830cd2",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.85.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.84.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.83.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.82.apk",
@@ -264,13 +265,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "«كل نص ساعة» و«كل ربع ساعة» و«كل ١٠ دقايق» بقوا تكرار حقيقي بدل تذكير مرة واحدة، وبيتعادوا من وقتهم مش من وقت الرنة.",
+  "notes": "«كلم بابا» و«كلم بنتي» بقوا يتقالوا بالاسم الصح — كان بيقول «ابا» و«نتي».",
   "patch": {
-    "fromCode": 316,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/316-317.bin",
-    "sha256": "c341c8b3e795bd0db072aa404eb2e4610e0ba94d537928852b933ef1c7b5cad6",
-    "size": 684609,
-    "resultSha256": "b57c690bf416578959dd066fb2ae0b336b8f1035686bb1ef1e135105c34747bb"
+    "fromCode": 317,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/317-318.bin",
+    "sha256": "01a91550e9ef47080b1283bbc1132916ab388705cff2f7fcb909c7a7fb12cf64",
+    "size": 663892,
+    "resultSha256": "2fc33841091bb6a2b08377221d92655f9f8d94ec0e194dda286c03650d830cd2"
   },
   "apkSize": 15103492
 }
