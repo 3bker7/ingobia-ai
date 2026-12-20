@@ -15,14 +15,27 @@ public final class RemindReceiver extends BroadcastReceiver {
     public static final String CHANNEL = "ingobia_reminders";
     public static final String EXTRA_ID = "reminder_id";
     public static final String EXTRA_DUE = "due";
+    static final String LEGACY_WHAT = "what";
+    static final String LEGACY_EVERY = "every";
+    static final String LEGACY_ANCHOR = "legacy_anchor";
 
     @Override public void onReceive(Context c, Intent i) {
         if (i == null) return;
         try {
             String id = i.getStringExtra(EXTRA_ID);
-            Reminders.Item fired = ReminderStore.fire(c, id, i.getLongExtra(EXTRA_DUE, -1L));
-            if (fired == null) return;
-            String what = fired.what;
+            long due = i.getLongExtra(EXTRA_DUE, -1L);
+            String what, tag;
+            if (id == null || id.isEmpty()) {
+                if (!ReminderStore.fireLegacy(c, i, due)) return;
+                what = i.getStringExtra(LEGACY_WHAT);
+                if (what == null) what = "";
+                tag = "old-" + due;
+            } else {
+                Reminders.Item fired = ReminderStore.fire(c, id, due);
+                if (fired == null) return;
+                what = fired.what;
+                tag = fired.id;
+            }
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
             if (Build.VERSION.SDK_INT >= 26) {
@@ -37,7 +50,7 @@ public final class RemindReceiver extends BroadcastReceiver {
                     ? new Notification.Builder(c, CHANNEL) : new Notification.Builder(c);
             b.setContentTitle("تذكير").setContentText(what.length() == 0 ? "فاكر اللي قلت عليه" : what)
              .setSmallIcon(android.R.drawable.ic_dialog_info).setContentIntent(pi).setAutoCancel(true);
-            nm.notify(fired.id, 0, b.build());
+            nm.notify(tag, 0, b.build());
             Speak.say(c, what.length() == 0 ? "تذكير" : "تذكير: " + what);
             Trail.add(c, "تذكير اتنبه: " + what);
         } catch (Throwable t) {

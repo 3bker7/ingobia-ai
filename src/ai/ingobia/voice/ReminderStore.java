@@ -22,33 +22,23 @@ public final class ReminderStore {
     static java.io.File file(Context c) { return new java.io.File(c.getFilesDir(), "reminders.tsv"); }
 
     static String read(Context c) {
-        try { return readRequired(c); }
-        catch (RuntimeException e) { return ""; }
+        // Reading can still show the intact rows; it never repairs or overwrites the file.
+        try {
+            java.io.File f = file(c);
+            return f.exists() ? new String(ReminderFile.read(f), java.nio.charset.StandardCharsets.UTF_8) : "";
+        } catch (java.io.IOException e) { return ""; }
     }
 
-    private static String readRequired(Context c) {
-        java.io.File f = file(c);
-        if (!f.exists()) return "";
-        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
-                new java.io.FileInputStream(f), java.nio.charset.StandardCharsets.UTF_8))) {
-            StringBuilder text = new StringBuilder();
-            for (String line; (line = reader.readLine()) != null; ) text.append(line).append('\n');
-            return text.toString();
-        } catch (java.io.IOException e) {
-            throw new IllegalStateException("could not read reminders", e);
-        }
+    private static void loadForWrite(Context c) {
+        try { Reminders.decode(ReminderFile.prepare(file(c))); }
+        catch (java.io.IOException e) { throw new IllegalStateException("kept existing reminders file", e); }
     }
 
     static boolean save(Context c) {
         try {
-            java.io.File f = file(c);
-            java.io.File tmp = new java.io.File(f.getAbsolutePath() + ".tmp");
-            java.io.Writer w = new java.io.OutputStreamWriter(new java.io.FileOutputStream(tmp, false),
-                    java.nio.charset.StandardCharsets.UTF_8);
-            w.write(Reminders.encode());
-            w.close();
-            return tmp.renameTo(f);
-        } catch (Throwable t) { return false; }
+            ReminderFile.replace(file(c), Reminders.encode().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return true;
+        } catch (java.io.IOException e) { return false; }
     }
 
     private static int immutable() {
@@ -105,7 +95,7 @@ public final class ReminderStore {
 
     /** Schedules one reminder, keeping a distinct Android identity even at the same moment. */
     public static synchronized void arm(Context c, long at, String what, String every) {
-        Reminders.decode(readRequired(c));
+        loadForWrite(c);
         Reminders.AlarmBackend alarms = backend(c);
         if (Reminders.hasLegacy()) Reminders.reconcile(System.currentTimeMillis(), alarms);
         Reminders.Item item = Reminders.add(at, what, every);
@@ -121,14 +111,14 @@ public final class ReminderStore {
     }
 
     public static synchronized int cancel(Context c, java.util.Collection<Reminders.Item> chosen) {
-        Reminders.decode(readRequired(c));
+        loadForWrite(c);
         Reminders.AlarmBackend alarms = backend(c);
         if (Reminders.hasLegacy()) Reminders.reconcile(System.currentTimeMillis(), alarms);
         return Reminders.cancelSelected(chosen, alarms);
     }
 
     public static synchronized boolean undo(Context c, String id) {
-        Reminders.decode(readRequired(c));
+        loadForWrite(c);
         Reminders.Item item = Reminders.byId(id);
         return item != null && cancel(c, java.util.Collections.singletonList(item)) == 1;
     }
@@ -136,9 +126,58 @@ public final class ReminderStore {
     /** Drop stale deliveries and accept each scheduled occurrence only once, across restarts too. */
     public static synchronized Reminders.Item fire(Context c, String id, long dueAt) {
         if (id == null || id.isEmpty()) return null;
-        Reminders.decode(readRequired(c));
+        loadForWrite(c);
         Reminders.AlarmBackend alarms = backend(c);
         return Reminders.consume(id, dueAt, System.currentTimeMillis(), alarms);
+    }
+
+    /** A pending broadcast from before the update is still useful when migration did not complete. */
+    static synchronized boolean fireLegacy(Context c, Intent original, long due) {
+        if (due <= 0 || original.getData() != null || !original.hasExtra(RemindReceiver.LEGACY_WHAT)) return false;
+        java.io.File f = file(c);
+        if (!f.exists()) return true; // Old Android alarm without a file was already scheduled, not invented here.
+        long anchor = original.getLongExtra(RemindReceiver.LEGACY_ANCHOR, due);
+        String what = original.getStringExtra(RemindReceiver.LEGACY_WHAT);
+        String every = original.getStringExtra(RemindReceiver.LEGACY_EVERY);
+        try {
+            String text = ReminderFile.strictText(ReminderFile.read(f));
+            if (ReminderFile.valid(text)) {
+                Reminders.decode(text);
+                boolean found = false;
+                for (Reminders.Item item : Reminders.list()) {
+                    if (item.legacy && item.at == anchor && item.what.equals(what)) { found = true; break; }
+                }
+                if (!found) return false; // already migrated or cancelled; discard the stale legacy delivery
+            }
+        } catch (java.io.IOException ignored) {
+            // Do not discard an existing Android alarm just because its saved list cannot be read.
+        }
+        if (every != null && !every.isEmpty()) {
+            long next = due, now = System.currentTimeMillis();
+            for (int guard = 0; guard < 5000 && next <= Math.max(now, due); guard++) {
+                long advanced = Every.next(next, every);
+                if (advanced <= next) break;
+                next = advanced;
+            }
+            if (next > Math.max(now, due)) {
+                try {
+                    AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                    if (am != null) {
+                        Intent legacy = new Intent(c, RemindReceiver.class)
+                                .putExtra(RemindReceiver.LEGACY_WHAT, what)
+                                .putExtra(RemindReceiver.LEGACY_EVERY, every)
+                                .putExtra(RemindReceiver.LEGACY_ANCHOR, anchor)
+                                .putExtra(RemindReceiver.EXTRA_DUE, next);
+                        PendingIntent pi = PendingIntent.getBroadcast(c, Reminders.legacyCode(anchor), legacy,
+                                immutable() | PendingIntent.FLAG_UPDATE_CURRENT);
+                        if (android.os.Build.VERSION.SDK_INT >= 23)
+                            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
+                        else am.setExact(AlarmManager.RTC_WAKEUP, next, pi);
+                    }
+                } catch (RuntimeException e) { Trail.add(c, "مقدرتش أظبط ميعاد التذكير القديم الجاي"); }
+            }
+        }
+        return true;
     }
 
     /**
@@ -162,7 +201,7 @@ public final class ReminderStore {
                 }
             }
         } catch (Throwable ignored) { }
-        Reminders.decode(readRequired(c));
+        loadForWrite(c);
         int missed = Reminders.reconcile(now, backend(c));
         int armed = Reminders.list().size();
         Trail.add(c, "بعد التشغيل: رجّعت " + armed + " تذكير" + (missed > 0 ? "، و" + missed + " فاتوا" : ""));

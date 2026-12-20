@@ -55,31 +55,47 @@ public final class Reminders {
         void save();
     }
 
-    /** Remove the old Android alarms before arming any new keys, including when two legacy keys collide. */
+    /** Commit newly armed identities before retiring any legacy request code. */
     public static synchronized int reconcile(long now, AlarmBackend alarms) {
         int missed = 0;
-        java.util.List<Item> before = list();
+        java.util.List<Item> before = list(), after = new java.util.ArrayList<Item>();
+        java.util.List<Item> staged = new java.util.ArrayList<Item>();
         java.util.Set<Integer> old = new java.util.HashSet<Integer>();
-        for (Item item : before) {
-            if (item.legacy && old.add(legacyCode(item.at))) alarms.cancelLegacy(legacyCode(item.at));
-        }
-        items.clear();
-        for (Item item : before) {
-            long next = item.at;
-            if (next <= now) {
-                if (!item.legacy) alarms.cancel(item);
-                if (item.every.isEmpty()) { missed++; continue; }
-                int guard = 0;
-                while (next <= now && guard++ < 5000) {
-                    long after = Every.next(next, item.every);
-                    if (after <= next) break;
-                    next = after;
+        try {
+            for (Item item : before) {
+                if (item.legacy) old.add(legacyCode(item.at));
+                long next = item.at;
+                if (next <= now) {
+                    if (item.every.isEmpty()) { missed++; continue; }
+                    int guard = 0;
+                    while (next <= now && guard++ < 5000) {
+                        long advanced = Every.next(next, item.every);
+                        if (advanced <= next) break;
+                        next = advanced;
+                    }
+                }
+                if (next <= now) continue;
+                Item planned = item.at(next);
+                after.add(planned);
+                if (item.legacy) {
+                    staged.add(planned);
+                    alarms.arm(planned);
                 }
             }
-            if (next > now) items.add(item.at(next));
+            items.clear();
+            items.addAll(after);
+            alarms.save();
+        } catch (RuntimeException failure) {
+            items.clear();
+            items.addAll(before);
+            for (Item trial : staged) {
+                try { alarms.cancel(trial); } catch (RuntimeException ignored) { }
+            }
+            throw failure;
         }
-        alarms.save();
-        for (Item item : items) alarms.arm(item);
+        for (int code : old) alarms.cancelLegacy(code);
+        for (Item item : before) if (!item.legacy && byId(item.id) == null) alarms.cancel(item);
+        for (Item item : after) if (!staged.contains(item)) alarms.arm(item);
         return missed;
     }
 
@@ -240,7 +256,7 @@ public final class Reminders {
     public static synchronized void decode(String text) {
         items.clear();
         if (text == null) return;
-        String[] lines = text.split("\n");
+        String[] lines = text.split("\\r?\\n");
         int legacyRow = 0;
         for (String line : lines) {
             String[] p = line.split("\t", -1);
