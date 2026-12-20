@@ -1,9 +1,10 @@
 {
-  "versionCode": 309,
-  "versionName": "7.77",
+  "versionCode": 310,
+  "versionName": "7.78",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "c8927efe0dd4b40485ae7d0359453795d6bc189b1948eefd28e7374cee72386a",
+  "sha256": "b035ee6146b6d6d83f73cc5bc93fb88131cba596d51551ab97b374a46746ac1c",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.77.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.76.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.75.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.74.apk",
@@ -256,13 +257,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "«اورنج كاش» بقت تفتح، و«افتح علي اكسبريس» بقى يفتح البرنامج الصح بدل ما يدوّر على «اكسبريس». جردة كل أسماء البرامج: ٥ من ٢٤٠ جملة كانت غلط، وبقت صفر.",
+  "notes": "«افتح رسالة خاصة في الواتساب» بقى يفتح الواتساب بدل ما يبعت رسالة لشخص اسمه «خاصة»، و«افتح مكالمة في الواتساب» بقى يفتح بدل ما يرفض. جردة الحتت جوه البرامج: ٢٤ من ٢٤٠ كانت غلط، وبقت صفر.",
   "patch": {
-    "fromCode": 308,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/308-309.bin",
-    "sha256": "9ba5e63fed29521aae9707134e6b91b664fb332eb802bf1ff200a8b8526a3a34",
-    "size": 684119,
-    "resultSha256": "c8927efe0dd4b40485ae7d0359453795d6bc189b1948eefd28e7374cee72386a"
+    "fromCode": 309,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/309-310.bin",
+    "sha256": "19b5e2bcc8ddfaa8bd0570be275dbab51151a04cb074adfc2f00707526f7abea",
+    "size": 683547,
+    "resultSha256": "b035ee6146b6d6d83f73cc5bc93fb88131cba596d51551ab97b374a46746ac1c"
   },
   "apkSize": 15103492
 }
