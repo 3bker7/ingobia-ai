@@ -223,34 +223,48 @@ def main():
         code, name = v['versionCode'], v['versionName']
         print('published version.json: %s (%s)' % (name, code))
 
-        prev_url = v['previous'][0]
         cur = fetch(v['apk'], os.path.join(tmp, 'current.apk'))
-        prev = fetch(prev_url, os.path.join(tmp, 'previous.apk'))
-        blob = fetch(v['patch']['url'], os.path.join(tmp, 'patch.bin'))
-        print('downloaded: current %d bytes, previous %d bytes, patch %d bytes'
-              % (os.path.getsize(cur), os.path.getsize(prev), os.path.getsize(blob)))
-
-        # 1. the patch is the one version.json names
-        got = sha(blob)
-        if got != v['patch']['sha256']:
-            print('FAIL the downloaded patch is not the one version.json names: %s vs %s' % (got, v['patch']['sha256']))
-            ok = False
-        else:
-            print('ok   the patch is the one version.json names')
-
-        # 2. applying it to the published previous APK rebuilds the published current APK
-        from patch_delta import apply_delta
-        out = os.path.join(tmp, 'out.apk')
-        with open(out, 'wb') as f:
-            f.write(apply_delta(open(prev, 'rb').read(), open(blob, 'rb').read()))
-        rebuilt = sha(out)
         cur_sha = sha(cur)
-        if rebuilt != cur_sha:
-            print('FAIL the patch applied to the published previous APK gives %s, the published APK is %s'
-                  % (rebuilt[:12], cur_sha[:12]))
+        from patch_delta import apply_delta
+        # every patch the site lists is checked against the numbered APK of the version it was made from: since
+        # 20 December the site publishes one patch per kept stable version, so an old phone is not charged the whole
+        # file, and a list that is only half checked would be a promise nobody verified
+        listed = list(v.get('patches') or [])
+        if not listed:
+            listed = [v['patch']]
+        prev_code = None
+        try:
+            prev_code = int(v['previous'][0].rsplit('-', 1)[1].split('.apk')[0].replace('ingobia-ai-', ''))
+        except Exception:
+            prev_code = None
+        checked = 0
+        for pt in listed:
+            code_from = pt.get('fromCode')
+            name_from = pt.get('fromName')
+            if not name_from:
+                print('note patch from %s has no fromName: it is listed and not checked' % code_from)
+                continue
+            old = fetch(SITE + 'ingobia-ai-%s.apk' % name_from, os.path.join(tmp, 'from-%s.apk' % name_from))
+            blob = fetch(pt['url'], os.path.join(tmp, 'p-%s.bin' % name_from))
+            if sha(blob) != pt['sha256']:
+                print('FAIL the patch from %s is not the one version.json names' % name_from)
+                ok = False
+                continue
+            out = os.path.join(tmp, 'out-%s.apk' % name_from)
+            with open(out, 'wb') as f:
+                f.write(apply_delta(open(old, 'rb').read(), open(blob, 'rb').read()))
+            rebuilt = sha(out)
+            if rebuilt != cur_sha:
+                print('FAIL the patch from %s (%s bytes) rebuilds %s, the published APK is %s'
+                      % (name_from, os.path.getsize(blob), rebuilt[:12], cur_sha[:12]))
+                ok = False
+            else:
+                checked += 1
+                print('ok   the patch from %s (%d bytes) rebuilds the published APK exactly'
+                      % (name_from, os.path.getsize(blob)))
+        if checked == 0:
+            print('FAIL no patch in version.json was checked against the file it is made from')
             ok = False
-        else:
-            print('ok   the patch applied to the published previous APK rebuilds the published APK exactly')
 
         # 3. two independent statements in version.json agree with the file
         if v['sha256'] != cur_sha:
