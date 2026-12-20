@@ -76,6 +76,19 @@ public class ReadListTest {
             else System.out.println("BAD  «" + same[i] + "» -> " + got + " " + d);
         }
         t(read == same.length, "the singular and the where/when shapes read the list: " + read + " of " + same.length);
+        // a note with «فين» in it is still a note: the reading lead stopped «اكتب ملاحظة فين المفاتيح» from being saved
+        // (release gate, parent, 20 December)
+        String[] notesWithWhere = {"اكتب ملاحظة فين المفاتيح", "سجل فين العربية واقفة", "احفظ ملاحظة فين المفاتيح",
+                "اكتب فين المفاتيح", "دون فين العربية"};
+        int saved = 0;
+        for (int i = 0; i < notesWithWhere.length; i++) {
+            String got = ShippedPath.act(notesWithWhere[i], true, true, new String[1]);
+            if ("NOTE".equals(got)) saved++;
+            else System.out.println("BAD  «" + notesWithWhere[i] + "» -> " + got + " " + ShippedPath.detail(notesWithWhere[i]));
+        }
+        t(saved == notesWithWhere.length, "a note with «فين» in it is saved, not read: " + saved + " of " + notesWithWhere.length);
+        t(ShippedPath.detail("اكتب ملاحظة فين المفاتيح").indexOf("فين المفاتيح") >= 0,
+                "and it keeps his words: " + ShippedPath.detail("اكتب ملاحظة فين المفاتيح"));
         String msgs = ShippedPath.detail("فين الرسايل");
         t(msgs.indexOf("الرسايل") >= 0, "«فين الرسايل» says where the messages are: " + msgs);
         Reminders.clear();

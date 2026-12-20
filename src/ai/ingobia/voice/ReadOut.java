@@ -19,10 +19,7 @@ public final class ReadOut {
     static final String[] VERBS = {"اقرا", "اقرأ", "اقرالي", "اقرألي", "اقرأها", "اقراها", "قوللي", "قوليلي", "قرا",
             // «وريني الملاحظات» and «اعرض الملاحظات» are the same request as «اقرا الملاحظات», and the app asked
             // «أفتح إيه؟» while the reading path sat right there (swept 20 December, every note verb)
-            "وريني", "ورينى", "ورينيهالي", "اعرض", "أعرض", "عرض",
-            // «فين الرسايل» asked «مفهمتش» while the answer is the same as «اقرا الرسايل»: where they are and that the
-            // app cannot read them alone (found 20 December, sweeping every where/when question against every list)
-            "فين"};
+            "وريني", "ورينى", "ورينيهالي", "اعرض", "أعرض", "عرض"};
     static final String[] NOTE_WORDS = {"الملاحظات", "ملاحظات", "ملاحظاتي", "النوتة", "نوتة", "المذكرات", "مذكراتي",
             // the singular: «اقرا آخر ملاحظة» was written down as a note whose text was the sentence itself
             "ملاحظة", "ملاحظه", "ملحظه", "الملاحظة", "الملاحظه", "ملاحظتى", "ملاحظتي", "آخر ملاحظة", "اخر ملاحظه"};
@@ -46,7 +43,11 @@ public final class ReadOut {
         for (int i = 0; i < w.length; i++) if (KnownApps.exact(w[i])) return "";
         boolean del = notes && has(w, new String[]{"امسح", "أمسح", "مسح", "شيل", "احذف", "أحذف", "الغي", "ألغي"});
         if (del && !write) return DELETE;
-        if (!has(w, VERBS)) {
+        // «فين» is a where-question, and «فين الرسايل» deserves the same answer as «اقرا الرسايل» - but only when he
+        // is not writing something down: «اكتب ملاحظة فين المفاتيح» is a note, and the release gate caught this
+        // returning a reading instead of saving it (parent, 20 December)
+        boolean where = !write && has(w, new String[]{"فين"});
+        if (!has(w, VERBS) && !where) {
             // «آخر ملاحظة» and «الملاحظات» on their own are a request to read, and they were saved as notes whose
             // text was the sentence (swept 20 December). A write verb keeps it a note: «اكتب ملاحظة» still asks.
             return notes && !write ? NOTES : "";
@@ -106,6 +107,10 @@ public final class ReadOut {
     public static boolean readLead(String said) {
         String[] w = words(said);
         if (w.length == 0) return false;
+        // a sentence that writes something down is a note, whatever else is in it: «اكتب ملاحظة فين المفاتيح» and
+        // «سجل فين العربية واقفة» are notes with «فين» in them, and the reading lead stopped them being saved
+        // (release gate, parent, 20 December)
+        if (has(w, WRITE)) return false;
         // «فين التذكيرات» searched the web for the word «التذكيرات» - a request to hear his own list, answered by
         // opening a browser. «عايز أسمع التذكيرات» asked what time he meant. Both are the same reading request as
         // «اقرا التذكيرات» (found 20 December, sweeping every reading verb and every where/when question).
