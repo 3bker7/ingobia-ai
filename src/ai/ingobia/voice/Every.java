@@ -21,6 +21,12 @@ public final class Every {
         String t = said.replace("أ", "ا").replace("إ", "ا").replace("ٱ", "ا").trim();
         if (has(t, "كل ساعتين") || has(t, "كل ساعتان")) return "H:2";
         if (has(t, "كل ساعة") || has(t, "كل ساعه") || has(t, "كل ساعات")) return "H:1";
+        // a day named after «كل» is every week on that day: «كل جمعة» and «كل يوم الاتنين» were read as one reminder
+        // (or as every day) and the repeat was lost without a word (found 20 December, sweeping the repeat forms)
+        if (weekdayIn(t) >= 0) return "W:1";
+        // «كل ٣ ساعات» is every three hours, and it was a single reminder
+        int hours = hoursIn(t);
+        if (hours > 0) return "H:" + hours;
         if (has(t, "كل يومين")) return "D:2";
         if (has(t, "كل يوم") || has(t, "يومي") || has(t, "يوميا")) return "D:1";
         if (has(t, "كل اسبوعين")) return "W:2";
@@ -31,6 +37,56 @@ public final class Every {
     }
 
     static boolean has(String s, String w) { return s.contains(w); }
+
+    /** The seven days as he says them, long and short. */
+    static final String[] WEEK = {"الحد", "الاحد", "الاتنين", "الاثنين", "التلات", "الثلاثاء",
+            "الاربع", "الاربعاء", "الخميس", "الجمعه", "الجمعة", "السبت"};
+
+    /**
+     * The day of the week named in the sentence, or -1. Whole words only, never a part of one.
+     *
+     * <p>«كل جمعة» has no «ال» on the day, and «كل حد» is «everyone», not every Sunday: a day without the article is
+     * only a day when «كل» or «يوم» is the word before it.
+     */
+    static int weekdayIn(String t) {
+        String[] w = NameSlot.norm(t).split("\\s+");
+        for (int i = 0; i < w.length; i++) {
+            for (int k = 0; k < WEEK.length; k++) {
+                String day = NameSlot.norm(WEEK[k]);
+                if (w[i].equals(day)) return k;
+                if (i > 0 && (w[i - 1].equals("كل") || w[i - 1].equals("يوم"))
+                        && day.startsWith("ال") && w[i].equals(day.substring(2))) return k;
+            }
+        }
+        return -1;
+    }
+
+    /** «كل ٣ ساعات»: a count with the hours word after it, or 0. */
+    static int hoursIn(String t) {
+        String[] w = t.split("\\s+");
+        for (int i = 0; i + 1 < w.length; i++) {
+            if (!w[i + 1].equals("ساعات") && !w[i + 1].equals("ساعه") && !w[i + 1].equals("ساعة")) continue;
+            String d = digits(w[i]);
+            if (d.length() == 0) continue;
+            try {
+                int v = Integer.parseInt(d);
+                if (v >= 1 && v <= 24) return v;
+            } catch (Exception ignored) { }
+        }
+        return 0;
+    }
+
+    /** Arabic-Indic or Latin digits in the word, or "" when it is not a number. */
+    static String digits(String w) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < w.length(); i++) {
+            char c = w.charAt(i);
+            if (c >= '\u0660' && c <= '\u0669') b.append((char) ('0' + (c - '\u0660')));
+            else if (c >= '0' && c <= '9') b.append(c);
+            else if (b.length() > 0) return "";
+        }
+        return b.toString();
+    }
 
     /**
      * The next time this reminder should fire, counted from the moment it was **due**, not the moment it rang.

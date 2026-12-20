@@ -183,6 +183,12 @@ public final class AppWordTest {
         ok("«كل أسبوع» is a week", "W:1".equals(ai.ingobia.voice.Every.parse("فكرني كل اسبوع")));
         ok("«كل يومين» is two days", "D:2".equals(ai.ingobia.voice.Every.parse("فكرني كل يومين")));
         ok("«كل ساعتين» is two hours", "H:2".equals(ai.ingobia.voice.Every.parse("فكرني كل ساعتين")));
+        // a day named after «كل» is every week on that day, and «كل ٣ ساعات» is every three hours: both were read as
+        // one reminder and the repeat was lost without a word (found 20 December, sweeping the repeat forms)
+        ok("«كل جمعة» is every Friday", "W:1".equals(ai.ingobia.voice.Every.parse("فكرني كل جمعة ٥ العصر")));
+        ok("«كل يوم الاتنين» is every Monday", "W:1".equals(ai.ingobia.voice.Every.parse("فكرني كل يوم الاتنين ٦ الصبح")));
+        ok("«كل ٣ ساعات» is every three hours", "H:3".equals(ai.ingobia.voice.Every.parse("فكرني كل ٣ ساعات")));
+        ok("«كل حد» is everyone, not every Sunday", "".equals(ai.ingobia.voice.Every.parse("قول لكل حد اني جاي")));
         ok("«كل شهرين» is two months", "M:2".equals(ai.ingobia.voice.Every.parse("فكرني كل شهرين")));
         long due = 1766000000000L;
         ok("a week later is seven days", (ai.ingobia.voice.Every.next(due, "W:1") - due) == 7L * 24L * 3600000L);
