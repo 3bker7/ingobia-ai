@@ -1,9 +1,10 @@
 {
-  "versionCode": 314,
-  "versionName": "7.82",
+  "versionCode": 315,
+  "versionName": "7.83",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "19afb21996a8e492e756df06f992340bfe0f84e41a0c2a4a6a96d628b599d572",
+  "sha256": "ec897e36388fe34e60e86016dd2123a86b9bb72091d1ee136564bff6d6f53a17",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.82.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.81.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.80.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-7.79.apk",
@@ -261,13 +262,13 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.25.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.24.apk"
   ],
-  "notes": "اليوم مايزحلقش: الأحد ١١ بالليل «فكرني ١١ بالليل» بقت الأحد نفسه، و«٢ بالليل» بقت الاتنين ٢ الصبح.",
+  "notes": "مفيش أي نت في الخلفية: التحديث بيتفحص بس لما تدوس، والكارت يقول الحجم قبل ما ينزّل («صغير ٦٦٩ كيلو» أو «الملف الكامل ١٤ ميجا») ويستنى دوسة تانية.",
   "patch": {
-    "fromCode": 313,
-    "url": "https://3bker7.github.io/ingobia-ai/patches/313-314.bin",
-    "sha256": "55a4f611e188619e99f01f61a9f27b1be9f054647e7712056b242c676824f2aa",
-    "size": 685331,
-    "resultSha256": "19afb21996a8e492e756df06f992340bfe0f84e41a0c2a4a6a96d628b599d572"
+    "fromCode": 314,
+    "url": "https://3bker7.github.io/ingobia-ai/patches/314-315.bin",
+    "sha256": "bf5da3a278221e6c706f08950de3ad922da70a9e37fc4e300c6c6171776ea01b",
+    "size": 684463,
+    "resultSha256": "ec897e36388fe34e60e86016dd2123a86b9bb72091d1ee136564bff6d6f53a17"
   },
   "apkSize": 15103492
 }
