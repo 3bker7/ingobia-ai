@@ -29,17 +29,29 @@ public final class EmergencySay {
     public static final String POLICE = "122";
     public static final String GENERIC = "112";
 
-    /** Something is wrong with his body: the ambulance. Word identity, never a substring. */
-    static final String[] MEDICAL = {"نجدة", "استغاثة", "ساعدوني", "اسعاف", "إسعاف", "بنزف", "نزف", "اتنفس", "بتألم",
-            "بوجعني", "قلبي", "بوقع", "هموت", "بموت", "دوخة", "دوخه", "مش قادر", "مش بشوف", "غرق", "صرع", "مغمى",
-            "مش حاسس", "اغمى", "أتألم", "وجعني", "مصدوع", "كسرت"};
-    /** Fire: the fire brigade. */
-    static final String[] FIREW = {"حريق", "حريقه", "دخان", "بيحرق", "ولعة", "نار"};
+    /**
+     * Something wrong with his body or real damage. Main's ruling, 21 December: «مش قادر» on its own is not enough -
+     * it is how he says he cannot close a light - so a body word or a harm word has to be there with it.
+     */
+    static final String[] MEDICAL = {"اتنفس", "بتنفس", "بنزف", "نزف", "دم", "صدري", "قلبي", "وجعني", "بوقع", "وقعت",
+            "مغمى", "مش حاسس", "اتحرقت", "كسرت", "بتألم", "دوخة", "دوخه", "هموت", "بموت", "اغمى", "مش بشوف"};
+    /** Fire: the fire brigade. «الجو نار» is how he describes heat, not a fire, so «نار» is not here. */
+    static final String[] FIREW = {"حريق", "حريقه", "دخان"};
     /** Somebody in the flat, or a theft: the police. */
     static final String[] POLICEW = {"حرامي", "حرامية", "اتسرق", "بيتسرق", "بوليس", "شرطة", "حد داخل", "واحد داخل",
             "حد في الشقة", "حد خبط", "بيخبط على الباب", "حد بيكسر"};
     /** A cry for help that does not say what happened: the general number. */
-    static final String[] GENERICW = {"ضايع", "تايه", "محتاج مساعدة", "محتاج مساعده", "مساعدة", "مساعده", "خطر"};
+    static final String[] GENERICW = {"ضايع", "تايه"};
+
+    /**
+     * Words that are an emergency on their own, whatever else the sentence says (main's ruling, 21 December): he is
+     * asking for one of these, and asking again is the wrong answer.
+     */
+    static final String[] EXPLICIT_AMBULANCE = {"اسعاف", "إسعاف", "بيموت"};
+    static final String[] EXPLICIT_FIRE = {"مطافي"};
+    static final String[] EXPLICIT_POLICE = {"بوليس", "شرطة"};
+    static final String[] EXPLICIT_GENERIC = {"النجدة", "نجدة", "الحقوني", "انقذوني", "أنقذوني", "استغاثة",
+            "ساعدوني"};
 
     /** His yes, and only an explicit one: «تمام» agrees with a fact, it does not make a call (Ahmed's rule). */
     static final String[] YES = {"ايوه", "أيوه", "ايوة", "أيوة", "ايوا", "أيوا", "آه", "اه", "اة", "أه", "ايه ايوه"};
@@ -66,6 +78,10 @@ public final class EmergencySay {
         if (said == null) return "";
         String n = norm(said);
         if (n.length() == 0) return "";
+        if (has(n, EXPLICIT_FIRE)) return FIRE;
+        if (has(n, EXPLICIT_POLICE)) return POLICE;
+        if (has(n, EXPLICIT_AMBULANCE)) return AMBULANCE;
+        if (has(n, EXPLICIT_GENERIC)) return GENERIC;
         if (has(n, FIREW)) return FIRE;
         if (has(n, POLICEW)) return POLICE;
         if (has(n, MEDICAL)) return AMBULANCE;
@@ -102,6 +118,27 @@ public final class EmergencySay {
             if (n.equals(norm(YES[i]))) return true;
         }
         return false;
+    }
+
+    /** What he said to the offer: a clear yes, a clear no, or a sentence that must be read as its own. */
+    public static final String SAID_YES = "YES", SAID_NO = "NO", SAID_OTHER = "OTHER";
+
+    static final String[] NOWORDS = {"لأ", "لا", "لأه", "بلاش", "مش دلوقتي", "لا شكرا", "لأ شكرا"};
+
+    /**
+     * Main's ruling, 21 December: the waiting offer must not swallow the next sentence. Only a clear yes, a clear no
+     * or «تمام» answers it; anything else cancels the offer and is read as the command it is («شغل الكشاف» turns the
+     * torch on instead of hearing «مستني»).
+     */
+    public static String answer(String said) {
+        if (said == null) return SAID_OTHER;
+        if (Yes.commit(said)) return SAID_YES;
+        String n = norm(said);
+        for (int i = 0; i < NOWORDS.length; i++) {
+            if (n.equals(norm(NOWORDS[i]))) return SAID_NO;
+        }
+        if (Yes.of(said)) return SAID_NO;
+        return SAID_OTHER;
     }
 
     /** Keeps the number waiting for his answer, and returns the sentence he hears. */

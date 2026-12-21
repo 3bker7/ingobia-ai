@@ -259,8 +259,13 @@ public final class CommandParser {
                 "فاتة", "فاتوا", "مقريتهاش", "مقريتها", "مقريته") >= 0;
         // «فاتت» on its own is any hour he lost («فاتت عليا ساعة»), so it is a missed call only next to the word
         // «مكالمة/مكالمات»: «المكالمات اللي فاتت» is the question, and «فاتت عليا ساعة» is not (18 December)
+        // the word he uses for a call that passed is «فاتة» as often as «فاتت», and the tokeniser keeps its own form of
+        // it, so the stem is what is checked here - a whole word that starts with «فات»، «جديد» or «مقريت» after the
+        // article or the conjunction comes off. The stem alone is not enough: «فاتورة» is a bill, so the call word has
+        // to be in the sentence too
         if (!missedWord && find(ts, 0, "مكالمات", "مكالمة", "مكالم", "calls", "رنات", "رنة", "اتصالات") >= 0
-                && find(ts, 0, "فاتت", "فاتوا", "فات", "فاتة", "جديدة", "جديد", "مقريتهاش", "مقريته") >= 0) missedWord = true;
+                && (find(ts, 0, "فاتت", "فاتوا", "فات") >= 0 || n.text.contains("فات")
+                    || n.text.contains("جديد") || n.text.contains("مقريت"))) missedWord = true;
         if (missedWord) {
             c.type = Command.MISSED_CALLS;
             return c;

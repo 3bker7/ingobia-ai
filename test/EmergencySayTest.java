@@ -43,6 +43,20 @@ public class EmergencySayTest {
         int offers = 0;
         for (int i = 0; i < rows.length; i++) if (EmergencySay.number(rows[i]).length() > 0) offers++;
         check("every one of the fifteen emergency rows gets an offer", offers == rows.length);
+        // main's ruling, 21 December: «مش قادر» alone is not an emergency, and a working command always wins
+        check("«مش قادر أقفل النور» is not an emergency", EmergencySay.number("مش قادر أقفل النور").length() == 0);
+        check("«الجو نار» is not an emergency", EmergencySay.number("الجو نار").length() == 0);
+        check("«مش قادر أسمعك» is not an emergency", EmergencySay.number("مش قادر أسمعك").length() == 0);
+        check("«أنا مش قادر أتنفس» is the ambulance", EmergencySay.AMBULANCE.equals(EmergencySay.number("أنا مش قادر اتنفس")));
+        check("«في حريقة» is the fire brigade", EmergencySay.FIRE.equals(EmergencySay.number("في حريقة")));
+        check("«إسعاف» alone is the ambulance", EmergencySay.AMBULANCE.equals(EmergencySay.number("إسعاف")));
+        check("«الحقوني» alone is the general number", EmergencySay.GENERIC.equals(EmergencySay.number("الحقوني")));
+        check("«حد داخل» is the police", EmergencySay.POLICE.equals(EmergencySay.number("حد داخل")));
+        check("a yes answers the offer", EmergencySay.SAID_YES.equals(EmergencySay.answer("أيوه")));
+        check("a no answers the offer", EmergencySay.SAID_NO.equals(EmergencySay.answer("لأ")));
+        check("«تمام» answers the offer without dialling", EmergencySay.SAID_NO.equals(EmergencySay.answer("تمام")));
+        check("the next command is not an answer to the offer",
+                EmergencySay.SAID_OTHER.equals(EmergencySay.answer("شغل الكشاف")));
         System.out.println("EmergencySayTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

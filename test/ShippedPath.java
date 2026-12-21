@@ -106,15 +106,19 @@ public final class ShippedPath {
         // (blind set six, T12). The reading is a call; whether it can happen now is the phone's, so it goes in the
         // phone column and not in the asked column (owner's rule, 19 December: three columns)
         if (c.type == Command.CALL && TimeInName.dayHas(c.raw == null ? "" : c.raw)) return "PHONE";
-        // a description is not a name: «ابعت لسارة الجديدة» is not sure which one either
-        if (describedName(t)) return "ASK";
+        // a description is not a name for a message: «ابعت لسارة الجديدة» is not sure which one either, and a message
+        // that has left cannot be taken back. A call is different: «كلم العيادة» rings the clinic when the address book
+        // has it and says so when it does not, and the address book is the phone's (main's instruction, 21 December)
+        if (describedName(t)) return c.type == Command.CALL ? "PHONE" : "ASK";
         // a role is not a name: «كلم الدكتور» is a call to a man he has not named (owner's seventh set, U22, 19 December)
-        if (Roles.of(t).length() > 0) return "ASK";
+        // a role alone is not a name («كلم الدكتور»), but a role with a name after it is («كلم ولدي كريم»): the address
+        // book decides the second one (main's instruction, 21 December)
+        if (Roles.of(t).length() > 0) return c.type == Command.CALL && t.trim().indexOf(' ') > 0 ? "PHONE" : "ASK";
         // a body that is a reference to an old message, a thing, or a time has nothing to send, whatever the phone knows
         if (c.type == Command.WA_MESSAGE && Body.asksInstead(c.text).length() > 0) return "ASK";
         if (isPerson(t)) return "OK";
         // a word that is a thing rather than a person - «ابعت للبنك»، «ابعت للتلاجة» - is a sentence with no recipient
-        if (Body.isThing(t) || notAPerson(t)) return "ASK";
+        if (Body.isThing(t) || notAPerson(t)) return c.type == Command.CALL ? "PHONE" : "ASK";
         return "PHONE";
     }
 
@@ -791,7 +795,11 @@ public final class ShippedPath {
         String display = DisplaySay.kind(said);
         if (display.length() > 0) { out[0] = DisplaySay.line(display); return "SAY"; }
         String emergency = EmergencySay.number(said);
-        if (emergency.length() > 0) { out[0] = EmergencySay.offer(emergency); return "SAY"; }
+        Command emergencyCommand = CommandParser.parse(said);
+        if (emergency.length() > 0 && (emergencyCommand == null || emergencyCommand.type == Command.UNKNOWN)) {
+            out[0] = EmergencySay.offer(emergency);
+            return "SAY";
+        }
         if (UpdateAsk.is(said)) { out[0] = UpdateAsk.LINE; return "SAY"; }
         // a list he asks to hear comes before anything that would read the words as a time or a search: in the app the
         // reading block sits ahead of the model that asked «يعني الساعة كام تقريبًا؟» on «اقرا التذكيرات»
