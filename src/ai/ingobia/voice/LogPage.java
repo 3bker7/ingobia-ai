@@ -94,6 +94,40 @@ public class LogPage extends Activity {
         });
         col.addView(copy, clp);
 
+        // his own words, handed over by his own press: the page above shows what happened, and this button carries
+        // the file of what he said so it can be measured as a real set (main's instruction, 21 December)
+        TextView words = new TextView(this);
+        words.setText(WordsShare.LABEL);
+        words.setTextSize(20);
+        words.setTextColor(0xFF141414);
+        words.setGravity(Gravity.CENTER);
+        words.setMinHeight(dp(48));
+        GradientDrawable wbg = new GradientDrawable();
+        wbg.setShape(GradientDrawable.RECTANGLE);
+        wbg.setCornerRadius(dp(18));
+        wbg.setColor(0xFFFFFDF8);
+        wbg.setStroke(dp(2), 0xFF141414);
+        words.setBackground(wbg);
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-1, dp(48));
+        wlp.topMargin = dp(10);
+        words.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                String said = WordsShare.share(LogPage.this);
+                Speak.say(LogPage.this, said);
+            }
+        });
+        col.addView(words, wlp);
+
+        TextView note = new TextView(this);
+        note.setText(WordsShare.NOTE);
+        note.setTextSize(15);
+        note.setTextColor(0xFF5A5A5A);
+        note.setGravity(Gravity.CENTER);
+        note.setLineSpacing(dp(4), 1f);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-1, -2);
+        nlp.topMargin = dp(6);
+        col.addView(note, nlp);
+
         TextView back = new TextView(this);
         back.setText(LastPlan.BACK);
         back.setTextSize(20);

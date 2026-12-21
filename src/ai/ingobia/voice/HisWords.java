@@ -14,9 +14,12 @@ import java.util.List;
  *
  * <p>MAIN INSTRUCTION, 21 December: the app learns from his own speech, and the sentence he
  * said with what happened to it is the most valuable row the project can have - a generated sentence is worth a
- * hundredth of one of his. The rule is also his: it stays on the phone. This class writes a line, reads a line, and
- * has no network of any kind, no upload, no share and no log: the file is in the app's own private directory and only
- * he can take it out.
+ * hundredth of one of his. The rule is also his: it stays on the phone. This class writes a line and reads a line,
+ * and has no network of any kind, no upload and no log: the file is in the app's own private directory.
+ *
+ * <p>The one way out is his own press: {@link WordsShare} writes a copy and opens the phone's chooser, and he decides
+ * where it goes (main's instruction, 21 December - hand it over through the app's own share path). Nothing is sent
+ * by the app, to anybody, ever.
  *
  * <p>Bounded on purpose: the newest {@link #MAX} lines are kept and the oldest are dropped, so the file cannot grow
  * without end on a phone that is used every day. The outcome is a short code (the command's own type name), never a
