@@ -158,12 +158,20 @@ jobs:
             sleep 2
             adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es said 'إنجوبيا ضيفها فاتورة كهربا'" || true
             sleep 60
-            # nothing is saved without his press, so the run presses the same button he presses: the confirm screen
-            # names it «احفظ», and its centre comes from the dump instead of a guessed coordinate
-            # one physical line: this runner hands each line to /bin/sh separately, so variables only live inside
-            # one line. The button must be found or the step fails: a tap that silently does nothing looked exactly
-            # like a save that did not happen (run 50887774476, 21 December)
-            adb shell uiautomator dump /sdcard/c.xml > /dev/null 2>&1 || true; adb shell cat /sdcard/c.xml > confirm-ui.xml 2>/dev/null || true; grep -q 'احفظ' confirm-ui.xml || { echo 'FAILED: the confirm screen shows no save button in the dump'; exit 1; }; B=$(grep -m1 'text="احفظ"' confirm-ui.xml | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/'); X=$(echo "$B" | awk '{print int(($1+$3)/2)}'); Y=$(echo "$B" | awk '{print int(($2+$4)/2)}'); echo "SAVE_BUTTON: $B -> tapping $X $Y"; adb shell input tap $X $Y
+            # nothing is saved without his press, so the run presses the same button he presses. The evidence is
+            # taken BEFORE the press and saved whatever happens: a step that failed first cost the whole dump and
+            # the turn log (run 50890976365, 21 December), and a run without evidence is a run that taught nothing.
+            adb logcat -d > logcat-turns.txt || true
+            adb shell uiautomator dump /sdcard/c.xml > /dev/null 2>&1 || true
+            adb shell cat /sdcard/c.xml > confirm-ui.xml 2>/dev/null || true
+            echo '--- what was on the screen ---'
+            grep -o 'text="[^"]*"' confirm-ui.xml | head -14 || true
+            echo '--- the buttons the screen offers ---'
+            grep -o 'text="\(احفظ\|كمّل السطور الأول\)"' confirm-ui.xml | head -2 || true
+            # one physical line: this runner hands each line to /bin/sh separately, so variables only live inside one
+            # line. Either button state counts - «احفظ» when the plan is complete, «كمّل السطور الأول» when a row is
+            # short - and the coordinates come from the dump, never from a guess
+            B=$(grep -m1 -o 'text="\(احفظ\|كمّل السطور الأول\)"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' confirm-ui.xml | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/'); X=$(echo "$B" | awk '{print int(($1+$3)/2)}'); Y=$(echo "$B" | awk '{print int(($2+$4)/2)}'); echo "SAVE_BUTTON: $B -> tapping $X $Y"; if [ -z "$B" ]; then echo 'FAILED: the screen offers neither save button'; exit 1; fi; adb shell input tap $X $Y
             sleep 20
             adb logcat -d > logcat-confirm.txt || true
             echo '--- the rows in the store after his press ---'
