@@ -20,7 +20,7 @@ public final class When {
         public boolean ok() { return why.length() == 0; }
     }
 
-    private static final String[] DAYS = {"الاحد", "الاثنين", "الثلاثاء", "الاربع", "الخميس", "الجمعه", "السبت"};
+    static final String[] DAYS = {"الاحد", "الاثنين", "الثلاثاء", "الاربع", "الخميس", "الجمعه", "السبت"};
 
     /**
      * The same seven days in the short form he actually says: «يوم الحد» is Sunday. It was not read at all, so «منبه الحد

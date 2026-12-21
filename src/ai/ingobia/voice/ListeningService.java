@@ -1108,6 +1108,34 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 return;
             }
         }
+        // a day he said with a letter wrong: «حط منبه الأححد الجاي» is not a sentence to answer with «مش فاهم». The
+        // app offers the day it thinks he said and runs the sentence only after his yes (main's decision, 21 December);
+        // when two days are equally close it asks the plain question instead, because a wrong day is a missed alarm.
+        String nearWaiting = NearDay.pending(System.currentTimeMillis());
+        if (nearWaiting != null) {
+            if (Yes.commit(said)) {
+                String fixed = NearDay.take();
+                Trail.add(this, "يوم قريب: " + fixed);
+                SafeLog.add("NEARDAY", "YES");
+                onResults(java.util.Collections.singletonList(fixed));
+                return;
+            }
+            NearDay.clear();
+            Trail.add(this, "مفيش تأكيد يوم — الجملة بتتقري زي ما هي");
+        }
+        String nearDay = NearDay.guess(said);
+        if (nearDay.length() > 0) {
+            String ask = NearDay.arm(said, nearDay, System.currentTimeMillis());
+            Trail.add(this, "عرض يوم: " + nearDay);
+            SafeLog.add("NEARDAY", "OFFER");
+            setNote(ask);
+            Notice.waiting();
+            Speak.say(this, ask);
+            busy = false;
+            Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // the display has no switch this app can throw: it says so and offers the phone's display settings, and the
         // screen opens only after his yes - the same one-yes rule as the other offers
         String displayWaiting = DisplaySay.pending(System.currentTimeMillis());
