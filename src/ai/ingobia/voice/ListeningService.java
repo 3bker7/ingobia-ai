@@ -293,6 +293,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     /** True while the sentence being handled was handed over by the app itself (ACTION_SAID), not heard. */
     private boolean confirmed = false;
     /** True while a measurement run is driving the app, so the confirm screen prints the rows it saved. */
+    public static final String EXTRA_MEASURE = "measure";
     public static boolean measuring = false;
     private long backoffMs = 2000L;
     private String lastLine = "بسمع";
@@ -395,7 +396,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             // added" looked exactly like "the sentence was dropped" and cost three device runs (21 December)
             SafeLog.add("STAGE", "SAID_IN");
             confirmed = true;
-            measuring = true;
+            measuring = intent.getBooleanExtra(EXTRA_MEASURE, false);
             // a sentence the app itself vouched for is not a stray recogniser result: it is handed over by the
             // screen that just showed it to him. Without a session counter it was dropped at the gate as
             // NO_SESSION ("مفيش جلسة سماع") before anything read it — the emulator showed two driven sentences
@@ -407,7 +408,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             Thread t = new Thread(new Runnable() {
                 public void run() {
                     int before = SafeLog.count();
-                    onResults(one);
+                    try { onResults(one); } finally {
+                        // both flags belong to this turn only: left set, the next microphone sentence would skip the
+                        // microphone gate, and every confirm screen would keep printing the rows (gate review,
+                        // 21 December)
+                        confirmed = false;
+                        measuring = false;
+                    }
                     java.util.List<String> all = SafeLog.lines(SafeLog.MAX);
                     int added = Math.max(0, SafeLog.count() - before);
                     StringBuilder codes = new StringBuilder();
@@ -553,6 +560,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         busy = true;
         sessionAtStart = engine.session();     // nothing else moves the session while we capture
         confirmed = false;
+        measuring = false;
         final long t0 = System.currentTimeMillis();
         if (local == null) local = new VoskEngine(VoskPack.dir(this), Apps.grammarPhrases(this));
         Thread t = new Thread(new Runnable() {

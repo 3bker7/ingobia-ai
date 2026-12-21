@@ -81,13 +81,14 @@ public class Home extends Activity implements VoiceEngine.Listener {
             String said = getIntent().getStringExtra("said");
             // a code only, never the words: the run has to be able to tell "the door was reached" from "the door
             // was never called", and an empty log answered neither (run 50856180720).
-            android.util.Log.i("INGOBIA_MEASURE", "turns asked said=" + (said == null ? "none" : "yes"));
+            boolean hasSentence = said != null && said.trim().length() > 0;
+            android.util.Log.i("INGOBIA_MEASURE", "turns asked hasSentence=" + hasSentence);
             if (said != null && said.trim().length() > 0) {
                 try {
                     int before = -1;
                     try { before = RecordStore.read(this).size(); } catch (Throwable ignored) { }
                     android.util.Log.i("INGOBIA_STORE", "before " + before + " rows");
-                    Listen.say(this, said);
+                    Listen.say(this, said, true);
                     android.util.Log.i("INGOBIA_MEASURE", "turns dispatched");
                 } catch (Throwable t) {
                     SafeLog.add("MEASURE", "FAILED", t.getClass().getSimpleName());
