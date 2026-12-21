@@ -1,0 +1,121 @@
+package ai.ingobia.voice;
+
+/**
+ * A note has nobody's name on it.
+ *
+ * <p>Measured 21 December on 816 Egyptian commands written by somebody other than the generator: 35 rows were read as
+ * the wrong action, and 32 of them were one shape - a write verb with a person in the sentence. «اكتب لبابا على واتساب»
+ * and «اكتب لسارة انى هروح السوق» were written down as notes, and «سجل صوت لبابا» was a note too (once a volume
+ * change), when what he asked for was a message to that person. The generated corpus never showed this: it writes
+ * «اكتب ملاحظة …» with no recipient, so the note verb alone was enough there.
+ *
+ * <p>Two answers, and neither of them is a note:
+ *
+ * <ul>
+ *   <li>a write verb, a person and something to say → a message to that person. The body is NOT sent from here: a
+ *       message that has left cannot be taken back, and «اكتب» is not «ابعت», so the app asks what to send and the
+ *       send path runs only when he says the words.
+ *   <li>a voice message → this app does not send one, and it says so out loud instead of writing a note.
+ * </ul>
+ *
+ * <p>BUILD DECISION, 21 December (main's standing rule that the app never acts on a meaning it guessed and never
+ * answers with silence): the first of these asks rather than sends.
+ */
+public final class Addressed {
+
+    private Addressed() { }
+
+    /** The verbs that write something down. */
+    static final String[] NOTE_VERBS = {"اكتب", "اكتبلي", "اكتبلى", "سجل", "سجللي", "سجللى", "احفظ", "دون", "دوّن"};
+
+    /** Words that make it a message and not something he wrote for himself: what he wants passed on. */
+    static final String[] SAYS = {"انى", "اني", "إني", "إنى", "انه", "إنه", "انها", "إنها", "يقول", "قول",
+            "واتساب", "whatsapp", "رساله", "رسالة", "مسج", "message", "على الواتس"};
+
+    /** A voice message: something this app does not send. */
+    static final String[] VOICE = {"صوت", "صوتيه", "صوتية", "فويس", "voice", "تسجيل"};
+
+    /** «لي» and «لك» are not people: a note written for himself keeps the «ل» of the language, not of an address. */
+    static final String[] NOT_A_PERSON = {"ي", "يا", "يه", "يك", "كم", "نا", "ه", "ها", "هم", "كو", "ك",
+            "لملاحظه", "للملاحظه", "لملاحظة", "للملاحظة", "لنوته", "للنوته", "لبعض", "لحد", "لحاجه", "لحاجة"};
+
+    static String norm(String w) { return NameSlot.norm(Normalize.of(w)).trim(); }
+
+    /** Whether the sentence opens with a write verb. */
+    public static boolean writes(String said) {
+        String[] w = norm(said).split(" ");
+        if (w.length == 0) return false;
+        for (int i = 0; i < NOTE_VERBS.length; i++) {
+            if (w[0].equals(norm(NOTE_VERBS[i]))) return true;
+        }
+        return false;
+    }
+
+    /** The person the sentence is addressed to, as he said it, or "" when it is addressed to nobody. */
+    public static String person(String said) {
+        String[] w = norm(said).split(" ");
+        for (int i = 1; i < w.length; i++) {
+            String t = w[i];
+            if (t.length() < 3 || !t.startsWith("ل")) continue;
+            String rest = t.substring(1);
+            boolean skip = false;
+            for (int k = 0; k < NOT_A_PERSON.length; k++) if (rest.equals(NOT_A_PERSON[k])) { skip = true; break; }
+            if (skip) continue;
+            return rest;
+        }
+        return "";
+    }
+
+    /** Whether what he wants said is in the sentence: a message and not a note for himself. */
+    public static boolean saysSomething(String said) {
+        String n = norm(said);
+        for (int i = 0; i < SAYS.length; i++) if (WordMatch.has(n, norm(SAYS[i]))) return true;
+        return false;
+    }
+
+    /** Whether he asked for a voice message. */
+    public static boolean voice(String said) {
+        String n = norm(said);
+        for (int i = 0; i < VOICE.length; i++) if (WordMatch.has(n, norm(VOICE[i]))) return true;
+        return false;
+    }
+
+    /**
+     * The person a write-verb sentence is addressed to, or "" when it is a note for himself. The person alone is
+     * enough: «سجل لبنتي مريم» is addressed to مريم and asks what to record for her, while «اكتب لي ملاحظة عن الكهربا»
+     * keeps its «لي» and stays a note.
+     */
+    public static String messageTo(String said) {
+        if (!writes(said)) return "";
+        String p = person(said);
+        if (p.length() == 0) return "";
+        // the «ل» of a sentence is not always a person: «اشتري لبس» is buying clothes, and «لبس» starts with a «ل».
+        // A person is certain when the sentence says what to pass on («انى»، «واتساب»، «رسالة») or when the word is one
+        // of the words for the people around him. The corpus caught the first rule on its own rows (18 of them,
+        // 21 December): «أنا عايز تسجل اشتري لبس بكرة الصبح» was read as a message to «بس».
+        if (saysSomething(said) || family(p)) return p;
+        return "";
+    }
+
+    /** The words for the people around him, and the titles that stand for a person. */
+    static final String[] FAMILY = {"ماما", "بابا", "مامي", "بابي", "امي", "أمي", "ابويا", "أبويا", "ابوي", "اخويا",
+            "أخويا", "اختي", "أختي", "اخي", "أخي", "جوزي", "مراتي", "بنتي", "ابني", "ولدي", "اولادي", "أولادي",
+            "خالتي", "خالي", "عمي", "عمتي", "ستي", "جدي", "جدتي", "صاحبي", "صاحبتي", "صديقي", "صديقتي", "صحابي",
+            "حبيبي", "خطيبي", "خطيبتي", "دكتور", "الدكتور", "دكتوره", "دكتورة", "معلمي", "مديري", "زميلي", "ابنتي"};
+
+    public static boolean family(String w) {
+        String n = norm(w);
+        for (int i = 0; i < FAMILY.length; i++) if (n.equals(norm(FAMILY[i]))) return true;
+        return false;
+    }
+
+    /** A voice message addressed to somebody, which this app cannot send. */
+    public static String voiceTo(String said) {
+        if (!writes(said)) return "";
+        if (person(said).length() == 0) return "";
+        return voice(said) ? person(said) : "";
+    }
+
+    /** Said out loud when he asks for a voice message: the app does not send one, and saying so is not silence. */
+    public static String CANNOT_VOICE = "مش بعرف أبعت رسالة صوتية — أقدر أكتب له رسالة نصية";
+}

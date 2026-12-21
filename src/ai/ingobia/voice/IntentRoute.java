@@ -139,6 +139,32 @@ public final class IntentRoute {
         if (intent == null || said == null) return null;
         // the frame decides: a reminder that mentions calling someone is a reminder, not a call
         if (("CALL".equals(intent) || "SEND".equals(intent)) && framed(said)) return null;
+        // a note has nobody's name on it. A write verb with a person and something to say is a message to that
+        // person, and writing it down as a note hides a message he meant to send (measured 21 December on 816
+        // commands written by someone else: 32 of the 35 wrong rows were this shape, and one more read «صوت» as the
+        // volume and changed the phone's sound instead of sending anything). It runs before the intent's own route
+        // because the intent itself can be the wrong one: «سجل صوت لبابا على واتساب» came back VOLUME.
+        // The body is not sent from here - «اكتب» is not «ابعت», and a message that has left cannot be taken back -
+        // so the app asks what to send and the send path runs when he says the words.
+        if (!"CALL".equals(intent) && !"SEND".equals(intent)) {
+            String voiceTo = Addressed.voiceTo(said);
+            if (voiceTo.length() > 0) {
+                Command say = new Command();
+                say.raw = said;
+                say.type = Command.SAY;
+                say.text = Addressed.CANNOT_VOICE;
+                return say;
+            }
+            String to = Addressed.messageTo(said);
+            if (to.length() > 0) {
+                Command msg = new Command();
+                msg.raw = said;
+                msg.type = Command.WA_MESSAGE;
+                msg.target = to;
+                msg.text = "";
+                return msg;
+            }
+        }
         Command c = new Command();
         c.raw = said;
         if ("TORCH".equals(intent)) {
@@ -201,6 +227,11 @@ public final class IntentRoute {
             if (endsOnPreposition(said) || Vague.of(said)) return null;
             c.type = Command.SEARCH_IN; c.target = said.trim(); c.text = ""; return c;
         }
+        // a note has nobody's name on it. A write verb with a person and something to say is a message to that
+        // person, and writing it down as a note hides a message he meant to send (measured 21 December on 816
+        // commands written by someone else: 32 of the 35 wrong rows were this shape). The body is not sent from
+        // here - «اكتب» is not «ابعت», and a message that has left cannot be taken back - so the app asks what to
+        // send and the send path runs when he says the words. A voice message it cannot send is said out loud.
         // CALC, ALARM, TIMER, REMIND, NOTE and CALENDAR are answered by Assist, not by a Command type.
         return null;
     }

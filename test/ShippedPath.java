@@ -228,6 +228,11 @@ public final class ShippedPath {
         // section words with one letter slipped). The parser's own rule, asked in the same place the app asks it.
         if (CommandParser.unreadPlace(said).length() > 0) return "ASK";
         Command c = IntentRoute.from(intent, said);
+        // the voice-message refusal comes out of the route as Command.SAY, and the mirror returned the intent's own
+        // name, so a refusal read as the action it refused (21 December: «سجل صوت لبابا» was counted as a note it
+        // never wrote). Narrow on purpose: other SAY commands from the route keep their old number until they are
+        // looked at one by one.
+        if (c != null && c.type == Command.SAY && Addressed.CANNOT_VOICE.equals(c.text)) return "SAY";
         // a message or a call needs a recipient that exists: «ابعت للبنك» is not a message to send, and a name
         // that is nobody in his contacts is a question (owner's rule, 17 December: the recipient must be a name
         // that is in the contacts). The mirror's contact book is the corpus' own name pools, so a word that is

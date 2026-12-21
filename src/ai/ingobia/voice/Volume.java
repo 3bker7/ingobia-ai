@@ -35,6 +35,10 @@ public final class Volume {
     public static String id(String said) {
         String[] w = words(said);
         if (w.length == 0) return "";
+        // a write verb with a person in it is a message about a voice, not the phone's own sound: «سجل صوت لبابا على
+        // واتساب» read the preposition «على» as the state word «عالي» and turned the volume down (found 21 December on
+        // a set of 816 commands written by someone else)
+        if (Addressed.writes(said) && Addressed.person(said).length() > 0) return "";
         if (!has(w, THING)) return "";
         // a question about the volume is answered, never acted on
         if (has(w, ASK)) return "";
