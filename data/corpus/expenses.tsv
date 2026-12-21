@@ -1,0 +1,29 @@
+# The expense sentences, written 21 December for main's condition on the expenses chat. Nobody has seen them before:
+# they are not in train.tsv, not in heldout.tsv, and the app was not changed to fit any of them. The expectation is the
+# intent the sentence asks for: EXPENSE records an amount, BILL records a bill, INSTALLMENT records an instalment.
+# Written the way he says it: «دفعت ٢٠ مواصلات ٢٦ أكل ٤٠ شحن» is three expenses in one breath, and the amount is in
+# digits, because his rule is that money is written in numbers.
+expense	EXPENSE	دفعت ٢٠ مواصلات ٢٦ أكل ٤٠ شحن
+expense	BILL	ضيفها فاتورة كهربا
+expense	EXPENSE	٥٠ جنيه بنزين امبارح
+expense	EXPENSE	دفعت ٣٠ جنيه اكل
+expense	EXPENSE	سجل ٤٥ مواصلات
+expense	EXPENSE	دفعت النهارده ٦٠ أكل و٢٥ قهوة
+expense	BILL	٧٥ جنيه فاتورة الميه
+expense	INSTALLMENT	ضيف ١٢٠ جنيه قسط التلاجة
+expense	EXPENSE	دفعت ١٥ مواصلات و٣٠ أكل
+expense	BILL	حط ٢٠٠ جنيه فاتورة الكهربا
+expense	BILL	سجلها فاتورة الغاز ٤٥
+expense	EXPENSE	دفعت ٥٠ بنزين
+expense	EXPENSE	ضيف مصروف ٣٥ دوا
+expense	EXPENSE	دفعت ٨٠ جنيه هدوم
+expense	EXPENSE	سجل ٢٥ جنيه سجاير
+expense	EXPENSE	دفعت ٣٠٠ جنيه ايجار الشهر ده
+expense	BILL	ضيف فاتورة النت ١٨٠
+expense	EXPENSE	دفعت ٢٢ مواصلات و١٨ فطار
+expense	EXPENSE	حط مصروف ٩٠ جنيه صيانة العربية
+expense	EXPENSE	دفعت ١٠ جنيه ميه
+expense	BILL	سجل فاتورة الموبايل ١٢٠ جنيه
+expense	EXPENSE	دفعت امبارح ٤٠ أكل
+expense	BILL	ضيفها على فاتورة الكهربا
+expense	EXPENSE	دفعت ٦٥ جنيه بنزين النهارده

@@ -276,3 +276,4 @@
 {"id": "build-386", "outcome": "note", "reason": "build", "version": "8.54", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-387", "outcome": "note", "reason": "build", "version": "8.55", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-387", "outcome": "note", "reason": "build", "version": "8.55", "note": "MAIN DECISION، ٢١ ديسمبر: يوم بمسافة ١ من يوم واحد معروف → سؤال بتخمين («تقصد …؟») وأيوه قبل التنفيذ؛ يومين بنفس المسافة → سؤال عام. NearDay + wiring + mirror + NearDayTest 12 + WiringTest 15. شرط When.namesDay اتضاف بعد ما القياس ورّى إن ٦ صفوف بتضيع من غير الشرط. الأرقام ماتحركتش: 1040/35/56/0."}
+{"id": "measure-1200", "outcome": "note", "reason": "measure", "version": "8.55", "note": "MAIN CONDITION، ٢١ ديسمبر: شات المصاريف يفتح لو الفهم ≥٨٠٪ صح و٠ غلط على جمل مصاريف. القياس على ٢٤ جملة جديدة: 0 صح / 18 سؤال / 2 سكوت / 4 غلط. مفيش نية مصاريف، و«سجل» بتروح NOTE. الشات متوقف لحد قرار."}
