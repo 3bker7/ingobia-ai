@@ -199,6 +199,7 @@ public final class Measure {
                 + " max=" + max + " budget=" + budgetSeconds + "s");
         long t0 = SystemClock.uptimeMillis();
         int done = 0;
+        int missed = 0;
         for (int i = start; i < lines.size(); i++) {
             CorpusRun.Row row = CorpusRun.parse(i, lines.get(i));
             if (row == null) continue;
@@ -223,6 +224,13 @@ public final class Measure {
             append(out, CorpusRun.line(row, decided, verdict, CorpusRun.asked(), ms));
             Log.i(TAG, "corpus row " + row.index + " " + decided + " " + verdict + " " + ms + "ms");
             done++;
+            // a run where the service has stopped answering must stop, not sit through 1178 timeouts: five rows in a
+            // row with no turn means the thing being measured is not there, and that is the finding to report
+            missed = answered ? 0 : missed + 1;
+            if (missed >= 5) {
+                Log.i(TAG, "corpus: stopping after " + missed + " rows with no turn - the service is not answering");
+                break;
+            }
             // the next row starts when this one has settled: the service is single-turn, and a sentence sent into a
             // turn that has not finished would be measured as the turn before it
             try { Thread.sleep(400); } catch (InterruptedException ignored) { }

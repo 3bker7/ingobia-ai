@@ -39,12 +39,18 @@ ANSWER_FOR_OTHER = {"OTHER", "ASK", "CANNOT", "NOTHING", "STATE", "SAY"}
 
 
 def load_mirror(path):
+    """The mirror's own answer and the bucket PathHeld itself put the row in.
+
+    The bucket is read, never recomputed: two implementations of the same rule is two truths, and the first time
+    they disagree the table and the number stop meaning the same thing.
+    """
     rows = {}
     for line in io.open(path, encoding="utf-8"):
         f = line.rstrip("\n").split("\t")
-        if len(f) < 4:
+        if len(f) < 5:
             continue
-        rows[int(f[0])] = {"kind": f[1], "gold": f[2], "got": f[3], "sentence": ""}
+        rows[int(f[0])] = {"kind": f[1], "gold": f[2], "got": f[3], "bucket": f[4],
+                           "sentence": f[5] if len(f) > 5 else ""}
     return rows
 
 
@@ -62,27 +68,14 @@ def load_phone(path):
 
 
 def mirror_bucket(row):
-    got, gold = row["got"], row["gold"]
-    if got == "PHONE":
-        return "decides"
-    if got == gold:
-        return "right"
-    if gold == "OTHER" and got in ANSWER_FOR_OTHER:
-        return "right"
-    if gold == "ASK" and got in ("NOTHING", "ASK", ""):
-        return "right"
-    if got in ("ASK", "CANNOT", "STATE", ""):
-        return "asked"
-    if got == "NOTHING":
-        return "silent"
-    return "wrong"
+    return row["bucket"]
 
 
 def phone_bucket(row, mirror):
     decided, verdict = row["decided"], row["verdict"]
     gold = row["gold"]
     # the address book and the app list decide these rows, on both sides
-    if mirror is not None and mirror["got"] == "PHONE":
+    if mirror is not None and mirror["bucket"] == "decides":
         return "decides"
     if verdict == "timeout":
         return "silent"
@@ -140,6 +133,11 @@ def main():
     say("- صفوف المِرور: **%d**" % len(mirror))
     say("- صفوف التليفون: **%d**" % len(phone))
     say("- صفوف في الاتنين (الجدول بيتحسب عليهم بس): **%d**" % len(shared))
+    mt = {"right": 0, "asked": 0, "silent": 0, "wrong": 0, "decides": 0}
+    for i in mirror:
+        mt[mirror[i]["bucket"]] += 1
+    say("- المِرور بأحواضه اللي هو نفسه طبعها: **%d صح / %d اتسأل / %d سكت / %d غلط / %d التليفون بيحكم**"
+        % (mt["right"], mt["asked"], mt["silent"], mt["wrong"], mt["decides"]))
     if only_mirror:
         say("- صفوف المِرور اللي التليفون ماقاسهاش: **%d** (المركبة مش بيقيسها المِرور أصلًا)" % len(only_mirror))
     if only_phone:

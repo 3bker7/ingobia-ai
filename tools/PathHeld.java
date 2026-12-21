@@ -47,6 +47,16 @@ public class PathHeld {
 
     /** Whether the sentence is a call to a named person, which only the phone's address book can settle. */
     /** The name after «لـ» in a message row: «عايز ابعت واتس لـطارق» is طارق. */
+    /**
+     * One row of the dump: the line it sits on, what kind of sentence it is, the intent the corpus asks for, the
+     * answer the mirror gave, the bucket this tool put it in, and the sentence itself. The bucket is written by the
+     * same code that prints the totals above, so the table and the number can never disagree about a row.
+     */
+    static void dumpRow(StringBuilder dump, Row r, String got, String bucket) {
+        dump.append(r.at).append('\t').append(r.kind).append('\t').append(r.intent).append('\t')
+                .append(got).append('\t').append(bucket).append('\t').append(r.sentence).append('\n');
+    }
+
     static String recipientOf(String said) {
         if (said == null) return "";
         int i = said.indexOf("لـ");
@@ -104,10 +114,6 @@ public class PathHeld {
             Row r = held.get(i);
             if ("COMPOUND".equals(r.intent)) continue;
             String got = ShippedPath.act(r.sentence, true, true, out);
-            if (rowsOut.length() > 0) {
-                dump.append(r.at).append('\t').append(r.kind).append('\t').append(r.intent)
-                        .append('\t').append(got).append('\n');
-            }
             if (ShippedPath.detail(r.sentence).length() > 0) detailed++;
             int[] t = byKind.get(r.kind);
             // five slots, because the phone's column and the wrong column are two different answers: the old
@@ -121,20 +127,20 @@ public class PathHeld {
             // the phone is the only thing that can answer a contact, an installed app, the call log or a
             // permission, so a row the mirror hands to the phone is counted on its own - before the intent is compared,
             // because the corpus calls some of these rows OTHER and the phone answering them is not a wrong action
-            if ("PHONE".equals(got)) { phone++; t[3]++; continue; }
+            if ("PHONE".equals(got)) { phone++; t[3]++; dumpRow(dump, r, got, "decides"); continue; }
             // a message to a name the phone has: the mirror asks «مين؟» because it has no contacts, and on the phone
             // the contact is found and the message goes (ChooseContact asks only when there is more than one number)
             if ("ASK".equals(got) && ("SEND".equals(r.intent))
                     && cleanNames.contains(recipientOf(r.sentence))) {
-                phone++; t[3]++; phoneByContact.append("  ").append(r.sentence).append("\n"); continue;
+                phone++; t[3]++; phoneByContact.append("  ").append(r.sentence).append("\n"); dumpRow(dump, r, got, "decides"); continue;
             }
             if ("OTHER".equals(r.intent)) {
                 // and SAY: an OTHER row is a sentence the app must answer rather than act on (decision 29), so a
                 // spoken answer is what it is asking for. «امتى التحديث الجديد» sat in the asked column as silence
                 // until the app learned to answer it (20 December), and answering it is not a wrong action.
                 if ("OTHER".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || "NOTHING".equals(got)
-                        || "STATE".equals(got) || "SAY".equals(got)) { right++; t[1]++; }
-                else { wrong++; t[4]++; if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append("\n"); }
+                        || "STATE".equals(got) || "SAY".equals(got)) { right++; t[1]++; dumpRow(dump, r, got, "right"); }
+                else { wrong++; t[4]++; dumpRow(dump, r, got, "wrong"); if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append("\n"); }
                 continue;
             }
             // an answer that is the intent is right, including "this phone cannot": the app saying "I cannot"
@@ -147,10 +153,10 @@ public class PathHeld {
             // answer is what it is asking for, and «امتى التحديث الجديد» was the row that proved it - it sat in the
             // asked column as silence until the app learned to answer it (20 December)
             if (r.intent.equals(got) || ("ASK".equals(r.intent)
-                    && ("NOTHING".equals(got) || "ASK".equals(got) || got.length() == 0))) { right++; t[1]++; }
+                    && ("NOTHING".equals(got) || "ASK".equals(got) || got.length() == 0))) { right++; t[1]++; dumpRow(dump, r, got, "right"); }
             else if ("NOTHING".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || "STATE".equals(got)
                     || got.length() == 0) {
-                asked++; t[2]++;
+                asked++; t[2]++; dumpRow(dump, r, got, "asked");
                 if (verbose) System.out.println("ASKED\t" + r.kind + "\t«" + r.sentence + "»\t-> " + got + "\twanted " + r.intent + "\tsaid: " + out[0]);
                 // the asked column holds two different things, and they are not the same answer: a question he can
                 // act on, and the app saying nothing at all. Lumping them let a silence read as a question for a
@@ -163,8 +169,8 @@ public class PathHeld {
             // a call to a name is the phone's answer, not the measure's: the app rings the contact the phone has and
             // asks when the phone has nobody by that name (decision-1063, 21 December). «كلم معاد» sat in the wrong
             // column for a corpus expectation that said ASK; the reading is a call, and the address book decides.
-            else if ("CALL".equals(got) && callToAName(r.sentence)) { phone++; t[3]++; continue; }
-            else { wrong++; t[4]++; if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append(" wanted ").append(r.intent).append("\n"); }
+            else if ("CALL".equals(got) && callToAName(r.sentence)) { phone++; t[3]++; dumpRow(dump, r, got, "decides"); }
+            else { wrong++; t[4]++; dumpRow(dump, r, got, "wrong"); if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append(" wanted ").append(r.intent).append("\n"); }
         }
         if (rowsOut.length() > 0) {
             Files.write(Paths.get(rowsOut), dump.toString().getBytes(StandardCharsets.UTF_8));
