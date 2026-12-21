@@ -30,7 +30,15 @@ public final class RecipientRuleTest {
     }
 
     public static void main(String[] a) throws Exception {
-        KnownApps.load(new FileInputStream("assets/apps.tsv"));
+
+        // decision-1063, 21 December: the address book decides a name, not the language. «معاد» is a man's name and
+        // also «ميعاد» without its letter, so the rule is the phone's: if the book has him, ring him; if it does not,
+        // ask and ring nobody. The book rule is Names.score (Contacts.score is the same rule with the phone attached),
+        // so a book of one name can be handed to it here - a computer has no address book.
+        ok("the book has «معاد»: the app rings him, whatever else the word means",
+                ai.ingobia.voice.Names.score("معاد", "معاد") >= ai.ingobia.voice.Pick.MIN);
+        ok("a name nobody in the book answers to scores nothing, so the app asks",
+                ai.ingobia.voice.Names.score("معاد", "طارق") < ai.ingobia.voice.Pick.MIN);
 
         ok("«ابعت لمحمود إني وصلت» is a message to send",
                 ShippedPath.recipientOk(cmd(Command.WA_MESSAGE, "محمود", "إني وصلت")));

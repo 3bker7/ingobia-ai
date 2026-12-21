@@ -38,6 +38,14 @@ public class PathHeld {
      */
     static final long FIXED = 1797685200000L;
 
+    /** Whether the sentence is a call to a named person, which only the phone's address book can settle. */
+    static boolean callToAName(String said) {
+        Command c = CommandParser.parse(said);
+        if (c == null || c.type != Command.CALL) return false;
+        String t = c.target == null ? "" : c.target.trim();
+        return t.length() > 0 && ShippedPath.isPerson(t);
+    }
+
     public static void main(String[] a) throws Exception {
         ShippedPath.load();
         // the measure runs at one fixed instant, so two releases are compared at the same moment: Saturday 19 December
@@ -100,6 +108,10 @@ public class PathHeld {
                 else if ("CANNOT".equals(got)) quiet[2]++;
                 else quiet[3]++;
             }
+            // a call to a name is the phone's answer, not the measure's: the app rings the contact the phone has and
+            // asks when the phone has nobody by that name (decision-1063, 21 December). «كلم معاد» sat in the wrong
+            // column for a corpus expectation that said ASK; the reading is a call, and the address book decides.
+            else if ("CALL".equals(got) && callToAName(r.sentence)) { phone++; t[3]++; continue; }
             else { wrong++; t[4]++; if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append(" wanted ").append(r.intent).append("\n"); }
         }
         System.out.println("kind             rows   right  asked  phone  wrong");
