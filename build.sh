@@ -6,9 +6,11 @@
 set -e
 cd "$(dirname "$0")"
 NONATIVE=0
+NOSIGN=0
 for arg in "$@"; do
   case "$arg" in
     --no-native) NONATIVE=1 ;;
+    --no-sign) NOSIGN=1 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -78,13 +80,21 @@ fi
 # keystore in it - and every phone on 5.45 or older could not install anything after that (the certificate
 # changed at 5.46: 93ba16ef... before, 603b2bd5... after). A missing key is a build that stops, not a key
 # that gets born: see docs/SIGNING.md.
-if [ ! -f keystore.jks ]; then
+if [ "$NOSIGN" = "1" ]; then
+  # a machine with no key can still prove the code compiles and the suite passes: the CI runner has no keystore,
+  # and it went red on every push since 20 December because of it (found 21 December). What it writes here is
+  # UNSIGNED and is never a release: the workflow puts the committed signed APK back before the release check.
+  cp build/app-aligned.apk "$OUT"
+  echo "no key on this machine: $OUT is unsigned and is not a release"
+fi
+if [ "$NOSIGN" != "1" ] && [ ! -f keystore.jks ]; then
   echo "STOP: keystore.jks is not here." >&2
   echo "This build signs with the app's one key, and that key is not created by a build." >&2
   echo "Get it from the private repo 3bker7/Ingobia-Signing-Key and put it next to build.sh." >&2
   echo "A new key would change the certificate and lock out every phone that already has the app." >&2
   exit 3
 fi
+if [ "$NOSIGN" != "1" ]; then
 GOT="$(keytool -list -v -keystore keystore.jks -storepass ingobia2026 2>/dev/null | grep -m1 'SHA256:' | sed 's/.*SHA256: *//' | tr -d ':' | tr -d ' ' | tr 'a-f' 'A-F')"
 case "$GOT" in
   603B2BD51E3AF2179A2860E1E787609F6C7A52E2BD27E7C712B0F3CDEDB2FF6D) ;;
@@ -95,6 +105,7 @@ esac
 "$BT/apksigner" sign --ks keystore.jks --ks-pass pass:ingobia2026 --key-pass pass:ingobia2026 \
   --out "$OUT" build/app-aligned.apk
 "$BT/apksigner" verify --print-certs "$OUT" | head -4
+fi
 # the flavour must be what it says it is: no native library in the archive, or the build stops
 if [ "$NONATIVE" = "1" ]; then
   if unzip -l "$OUT" | grep -q "lib/"; then echo 'the no-native build carries native libraries' >&2; exit 1; fi

@@ -36,7 +36,11 @@ jobs:
           ls "$HOME/android-sdk/platforms" "$HOME/android-sdk/build-tools"
 
       - name: Build
-        run: ./build.sh
+        # a runner has no signing key, and the key is never created by a build (a new one would lock out every
+        # phone that has the app). --no-sign compiles and packages without signing, which is everything the suite
+        # needs: this job was red on every push since 20 December for the missing key, and a check nobody can read
+        # is a check nobody trusts (found 21 December).
+        run: ./build.sh --no-sign
 
       - name: Put the committed binaries back before the release check
         # ReleaseTest checks that version.json names the sha of the binary in the tree, and that statement is about
