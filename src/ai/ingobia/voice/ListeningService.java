@@ -1123,6 +1123,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             NearDay.clear();
             Trail.add(this, "مفيش تأكيد يوم — الجملة بتتقري زي ما هي");
         }
+        // a word where the day goes that the app can neither read nor guess: «حط منبه القمر الصبح» used to answer about
+        // the hour and drop the day, so the alarm could land on a day he did not say. One question, no guess (main,
+        // 21 December).
+        if (NearDay.guess(said).length() == 0 && NearDay.unclearDay(said).length() > 0) {
+            Trail.add(this, "يوم مش مفهوم: " + NearDay.unclearDay(said));
+            SafeLog.add("NEARDAY", "UNCLEAR");
+            setNote(NearDay.WHICH_DAY);
+            Notice.waiting();
+            Speak.say(this, NearDay.WHICH_DAY);
+            busy = false;
+            Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         String nearDay = NearDay.guess(said);
         if (nearDay.length() > 0) {
             String ask = NearDay.arm(said, nearDay, System.currentTimeMillis());

@@ -49,8 +49,12 @@ public final class ShippedPath {
     /** Fix the clock the measure runs at. Only the measurement calls this; the app always reads the real clock. */
     public static void fixNow(long at) { NOW = at; }
 
-    static final String EXTERNAL =
-            "/downloads/External corrector vs our engine - 40 Egyptian sentences-7a596e20.md";
+    /**
+     * The external corrector file, in the tree. It used to be read from /downloads, a path that exists on one machine
+     * and not in the repo, so the report that reads it could not run anywhere else and failed without saying so
+     * (main, 21 December: a test that does not run is not a test). The same file is copied in unchanged.
+     */
+    static final String EXTERNAL = "data/external-corrector-40.md";
 
     static Corrector cor;
     static TrainedPath tr;
@@ -1021,6 +1025,10 @@ public final class ShippedPath {
         // a day said with a letter wrong: the service offers the day it thinks he said and waits for a yes
         // (ListeningService, NearDay - main's decision, 21 December). The mirror asks the same question, so a sentence
         // this offer catches by mistake shows up in the measurement instead of only on the phone.
+        if (NearDay.guess(said).length() == 0 && NearDay.unclearDay(said).length() > 0) {
+            out[0] = NearDay.WHICH_DAY;
+            return "ASK";
+        }
         String nearDay = NearDay.guess(said);
         if (nearDay.length() > 0) {
             out[0] = NearDay.ask(said, nearDay);

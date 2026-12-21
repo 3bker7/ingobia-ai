@@ -15,12 +15,12 @@ public class NearDayTest {
     }
 
     public static void main(String[] a) {
+        // The offer opens for a day the app cannot read: «لاحد» is one letter from الأحد and the day parser does not
+        // name it. The words it CAN read («الأححد»، «السببت»، «الأد») are read as the day and never asked about - the
+        // guard is When.namesDay, and this test says so instead of the opposite (main, 21 December: the note and the
+        // test were both claiming an offer that the phone does not make).
         String[][] rows = {
-                {"حط منبه الأححد الجاي", "الأحد"},
-                {"حط منبه الأد الجاي", "الأحد"},
-                {"حط منبه القأحد الجاي", "الأحد"},
-                {"حط موعد الأمحد الجاي من فضلك", "الأحد"},
-                {"أنا عايز تحط موعد الأححد الجاي من فضلك", "الأحد"},
+                {"حط منبه لاحد الجاي", "الأحد"},
         };
         for (int i = 0; i < rows.length; i++) {
             String got = ai.ingobia.voice.NearDay.guess(rows[i][0]);
@@ -28,23 +28,46 @@ public class NearDayTest {
         }
         // a correct day is not a guess, and a sentence with no day in it is not this at all
         t(ai.ingobia.voice.NearDay.guess("حط منبه الأحد الجاي").length() == 0, "a correct day is not guessed at");
+        // the days the app already reads are read, not offered: this is the guard that keeps the offer from taking
+        // back six rows the app gets right
+        String[] read = {"حط منبه الأححد الجاي", "حط منبه الأد الجاي", "حط منبه السببت الجاي", "حط منبه اللسبت الجاي",
+                "حط منبه الاتنين الجاي"};
+        for (int i = 0; i < read.length; i++) {
+            t(ai.ingobia.voice.When.namesDay(read[i]),
+                    "the app reads the day itself, so no offer: «" + read[i] + "»");
+            t(ai.ingobia.voice.NearDay.guess(read[i]).length() == 0,
+                    "and the offer stays shut for it: «" + read[i] + "»");
+        }
         t(ai.ingobia.voice.NearDay.guess("فكرني أكلم المدير بكرة").length() == 0, "a sentence with no day in it is left alone");
         t(ai.ingobia.voice.NearDay.guess("شغل الواتساب").length() == 0, "a sentence that is not about a day is left alone");
         // two days equally close: no guess, the plain question
         t(ai.ingobia.voice.NearDay.guess("حط منبه الحأد الجاي").length() == 0,
                 "a word two letters from the day is not guessed at");
         // the question says the whole request back with the day in it, and nothing runs before the yes
-        String ask = ai.ingobia.voice.NearDay.ask("حط منبه الأححد الجاي", "الأحد");
+        String ask = ai.ingobia.voice.NearDay.ask("حط منبه لاحد الجاي", "الأحد");
         t(ask.contains("الأحد") && ask.contains("منبه"), "the question carries the request and the day: " + ask);
         ai.ingobia.voice.NearDay.clear();
         t(ai.ingobia.voice.NearDay.pending(System.currentTimeMillis()) == null, "nothing runs before he says yes");
-        ai.ingobia.voice.NearDay.arm("حط منبه الأححد الجاي", "الأحد", System.currentTimeMillis());
+        ai.ingobia.voice.NearDay.arm("حط منبه لاحد الجاي", "الأحد", System.currentTimeMillis());
         String waiting = ai.ingobia.voice.NearDay.pending(System.currentTimeMillis());
         t(waiting != null && waiting.contains("الأحد") && !waiting.contains("الأححد"),
                 "the sentence waiting to run carries the corrected day: " + waiting);
         ai.ingobia.voice.NearDay.clear();
-        ai.ingobia.voice.NearDay.arm("حط منبه الأححد الجاي", "الأحد", System.currentTimeMillis() - 200000L);
+        ai.ingobia.voice.NearDay.arm("حط منبه لاحد الجاي", "الأحد", System.currentTimeMillis() - 200000L);
         t(ai.ingobia.voice.NearDay.pending(System.currentTimeMillis()) == null, "an offer that waited too long is dropped");
+        // a word where the day goes that the app can neither read nor guess: it asks instead of dropping the day.
+        // «حط منبه القمر الصبح» answered about the hour and set the alarm without a day (main, 21 December).
+        t(ai.ingobia.voice.NearDay.unclearDay("حط منبه القمر الصبح").length() > 0,
+                "an unreadable day is not dropped silently");
+        t(ai.ingobia.voice.NearDay.unclearDay("حط منبه الساعة ٧ الصبح").length() == 0,
+                "an hour before the part of the day is not a day");
+        t(ai.ingobia.voice.NearDay.unclearDay("نبهني الصبح").length() == 0,
+                "the verb that makes it an alarm is not a day either");
+        t(ai.ingobia.voice.NearDay.unclearDay("حط منبه الأحد الجاي").length() == 0,
+                "a day the app reads asks nothing");
+        t(ai.ingobia.voice.NearDay.unclearDay("حط منبه لاحد الجاي").length() == 0,
+                "a day it can guess is offered, not asked about plainly");
+
         System.out.println(bad == 0 ? "PASS NearDayTest" : "FAIL NearDayTest: " + bad);
         if (bad != 0) System.exit(1);
     }

@@ -20,6 +20,9 @@ public final class NearDay {
     /** The same days as When.DAYS, in the same order, the way he says them. */
     static final String[] SAYS = {"الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"};
 
+    /** The parts of the day he names with the time: «بكرة الصبح», «بعد ما أرجع بليل». */
+    static final String[] DAYPART = {"الصبح", "بليل", "بالليل", "العصر"};
+
     private static String waitingDay;
     private static String waitingSaid;
     private static long at;
@@ -100,6 +103,44 @@ public final class NearDay {
             b.append(words[i]);
         }
         return b.toString();
+    }
+
+    /**
+     * A day-shaped word the app cannot read and cannot guess at: «حط منبه القمر الصبح» has a word where the day goes
+     * and the app used to answer about the hour and drop it, so the alarm could land on a day he did not say. The
+     * answer is one question, never a guess (main, 21 December).
+     *
+     * <p>The slot is the word right before the part of the day («الصبح»، «بليل») or before «الجاي»: a number there is
+     * an hour and not a day, and a word the day parser knows is already read.
+     */
+    public static String unclearDay(String said) {
+        if (said == null || !dayMatters(said)) return "";
+        if (When.namesDay(said)) return "";
+        if (guess(said).length() > 0) return "";
+        String[] w = norm(said).split("\\s+");
+        for (int i = 1; i < w.length; i++) {
+            boolean slot = in(DAYPART, w[i]) || w[i].equals(norm("الجاي")) || w[i].equals(norm("الجاية"));
+            if (!slot) continue;
+            String before = w[i - 1];
+            if (before.length() < 3) continue;
+            if (Normalize.digit(before.charAt(0))) continue;
+            if (in(DAYPART, before)) continue;
+            // the verb that makes it an alarm is not the day: «نبهني الصبح» has no day in it at all
+            if (in(ASKS_FOR_A_DAY, before)) continue;
+            boolean known = false;
+            for (int d = 0; d < When.DAYS.length; d++) if (before.equals(norm(When.DAYS[d]))) known = true;
+            if (known) continue;
+            return before;
+        }
+        return "";
+    }
+
+    /** The question for a day the app could not read at all. */
+    public static final String WHICH_DAY = "تحب أحطه أنهي يوم؟";
+
+    static boolean in(String[] list, String w) {
+        for (int i = 0; i < list.length; i++) if (norm(list[i]).equals(w)) return true;
+        return false;
     }
 
     /** What he hears: the whole request with the day the app thinks he said, as a yes-or-no question. */
