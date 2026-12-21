@@ -28,11 +28,12 @@ if [ -z "$JAR" ] || [ ! -f "$JAR" ]; then echo "no android.jar under $SDK" >&2; 
 # the knowledge base audit: a build that ships a knowledge entry with no evidence, or a decision that
 # acted on nothing, does not build. It adds no bytes to the APK because it runs here.
 # the decision log line: every build records what it is and which gates ran, so a shipped version is traceable
+VC=$(python3 -c "import json;d=json.load(open('version.json',encoding='utf-8'));print(d['versionCode'])")
+VN=$(python3 -c "import json;d=json.load(open('version.json',encoding='utf-8'));print(d['versionName'])")
+export VC VN
 python3 - <<'PYEOF'
-import json, re
-src = open('build.sh', encoding='utf-8').read()
-m = re.search(r'--version-code (\d+) --version-name (\S+)', src)
-code, name = m.group(1), m.group(2)
+import json, os
+code, name = os.environ['VC'], os.environ['VN']
 line = {'id': 'build-' + code, 'outcome': 'note', 'reason': 'build', 'version': name,
         'note': 'gates: kb selftest, kb audit, test suite'}
 rows = []
@@ -58,7 +59,7 @@ rm -rf build
 mkdir -p build/gen build/classes build/dex
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml -A assets build/res.zip \
-  --java build/gen --min-sdk-version 28 --target-sdk-version 34 --version-code 369 --version-name 8.37
+  --java build/gen --min-sdk-version 28 --target-sdk-version 34 --version-code "$VC" --version-name "$VN"
 javac --release 11 -encoding UTF-8 -classpath "$JAR:app-libs/vosk-classes.jar:app-libs/jna-classes.jar:app-libs/tess-classes.jar" -d build/classes $(find src build/gen -name '*.java')
 "$BT/d8" --release --min-api 24 --lib "$JAR" --output build/dex $(find build/classes -name '*.class') app-libs/vosk-classes.jar app-libs/jna-classes.jar app-libs/tess-classes.jar
 cp build/base.apk build/app-unsigned.apk

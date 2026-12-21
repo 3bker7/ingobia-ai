@@ -1,6 +1,7 @@
 import ai.ingobia.voice.Addressed;
 import ai.ingobia.voice.Command;
 import ai.ingobia.voice.IntentRoute;
+import ai.ingobia.voice.SendGate;
 import ai.ingobia.voice.Volume;
 
 /**
@@ -47,7 +48,8 @@ public final class AddressedTest {
         Command c = IntentRoute.from("NOTE", "اكتب لسارة انى هروح السوق");
         ok(c != null && c.type == Command.WA_MESSAGE, "the route turns it into a message, not a note");
         ok(c != null && "ساره".equals(c.target), "with سارة as the recipient");
-        ok(c != null && (c.text == null || c.text.length() == 0), "and nothing sent from here: the app asks first");
+        ok(c != null && SendGate.route(true, c.text) == SendGate.CONFIRM,
+                "and the send gate shows the words before anything leaves the phone - a confirmation, not a send");
         Command v = IntentRoute.from("NOTE", "سجل صوت لبابا");
         ok(v != null && v.type == Command.SAY, "a voice message is refused out loud, not written down");
         ok(v != null && Addressed.CANNOT_VOICE.equals(v.text), "with the sentence that says the app cannot send one");
@@ -58,6 +60,22 @@ public final class AddressedTest {
         // and the volume still works on its own words
         ok(!("".equals(Volume.id("علي الصوت"))), "«علي الصوت» still raises the volume");
         ok("".equals(Volume.id("الصوت واطي")), "and «الصوت واطي» is still a statement");
+
+        // main's instruction, 21 December: the question is a confirmation in the words the app understood, not
+        // «هتبعت إيه؟» - so the words come out of the sentence and travel with the message to the send gate
+        ok("انى هروح السوق".equals(Addressed.body("اكتب لسارة انى هروح السوق")), "the words after «انى» are the message");
+        ok("انى جاى".equals(Addressed.body("اكتب لعمي حسن انى جاى")), "and after a two-word recipient");
+        ok("".equals(Addressed.body("سجل لبنتي مريم")), "«مريم» is the daughter, not the message");
+        ok("".equals(Addressed.body("اكتب لبابا على واتساب")), "«على واتساب» is the channel, not the words");
+        Command m = IntentRoute.from("NOTE", "اكتب لسارة انى هروح السوق");
+        ok(m != null && "انى هروح السوق".equals(m.text), "and the route carries them to the send gate");
+
+        // a preposition next to «صوت» is never a volume command: «على» read as «عالي» turned the phone's sound down
+        String[] preps = {"سجل صوت لبابا على واتساب", "سجل صوت في البيت", "سجل صوت من الموبايل",
+                "سجل صوت مع ماما", "سجل صوت للدكتور"};
+        for (int i = 0; i < preps.length; i++) {
+            ok("".equals(Volume.id(preps[i])), "no volume from a preposition: " + preps[i]);
+        }
 
         System.out.println("AddressedTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

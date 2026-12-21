@@ -66,6 +66,62 @@ public final class Addressed {
         return "";
     }
 
+    /** The words that follow «انى» / «إن» / «يقول»: what he wants passed on, as he said it. */
+    public static final String[] BODY_MARK = {"انى", "اني", "إني", "إنى", "انه", "إنه", "انها", "إنها", "يقول", "قول"};
+
+    /** Words that name the channel, not the message: «على واتساب» is not part of what he wants said. */
+    static final String[] CHANNEL = {"واتساب", "whatsapp", "رساله", "رسالة", "مسج", "message", "على", "علي", "في"};
+
+    /**
+     * What the app understood he wants passed on, or "" when the sentence has nothing to say.
+     *
+     * <p>Main's instruction, 21 December: the question must not be «هتبعت إيه؟», which asks him to say it all again,
+     * but a confirmation in the words the app understood - «هبعت لسارة: أنا هروح السوق. أبعتها؟». So the words have
+     * to come out of the sentence itself and travel with the message, and the send gate shows them before anything
+     * leaves the phone.
+     */
+    public static String body(String said) {
+        String[] raw = said.trim().split("\\s+");
+        String[] n = norm(said).split(" ");
+        if (raw.length != n.length) return "";
+        for (int i = 0; i < n.length; i++) {
+            for (int k = 0; k < BODY_MARK.length; k++) {
+                if (n[i].equals(norm(BODY_MARK[k]))) return join(raw, i);
+            }
+        }
+        // no «انى»: the words after the person, with the channel words taken out
+        int person = -1;
+        for (int i = 1; i < n.length; i++) {
+            if (n[i].length() < 3 || !n[i].startsWith("ل")) continue;
+            String rest = n[i].substring(1);
+            boolean skip = false;
+            for (int k = 0; k < NOT_A_PERSON.length; k++) if (rest.equals(NOT_A_PERSON[k])) { skip = true; break; }
+            if (!skip) { person = i; break; }
+        }
+        if (person < 0) return "";
+        StringBuilder b = new StringBuilder();
+        for (int i = person + 1; i < raw.length; i++) {
+            boolean channel = false;
+            for (int k = 0; k < CHANNEL.length; k++) if (n[i].equals(norm(CHANNEL[k]))) { channel = true; break; }
+            if (channel) continue;
+            if (b.length() > 0) b.append(' ');
+            b.append(raw[i]);
+        }
+        String out = b.toString().trim();
+        // one word after the person with no «انى» in front of it is part of the name, not a message: «سجل لبنتي مريم»
+        // is «مريم», the daughter, and the note is not the word «مريم»
+        return out.indexOf(' ') < 0 ? "" : out;
+    }
+
+    static String join(String[] w, int from) {
+        StringBuilder b = new StringBuilder();
+        for (int i = from; i < w.length; i++) {
+            if (b.length() > 0) b.append(' ');
+            b.append(w[i]);
+        }
+        return b.toString().trim();
+    }
+
     /** Whether what he wants said is in the sentence: a message and not a note for himself. */
     public static boolean saysSomething(String said) {
         String n = norm(said);

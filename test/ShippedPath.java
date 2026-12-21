@@ -233,6 +233,9 @@ public final class ShippedPath {
         // never wrote). Narrow on purpose: other SAY commands from the route keep their old number until they are
         // looked at one by one.
         if (c != null && c.type == Command.SAY && Addressed.CANNOT_VOICE.equals(c.text)) return "SAY";
+        // a message that came out of a note intent is a message, and the mirror used to return the intent's own name:
+        // «اكتب لسارة انى هروح السوق» read NOTE while the app opens the send gate with the words (21 December)
+        if (c != null && c.type == Command.WA_MESSAGE && "NOTE".equals(intent)) return "SEND";
         // a message or a call needs a recipient that exists: «ابعت للبنك» is not a message to send, and a name
         // that is nobody in his contacts is a question (owner's rule, 17 December: the recipient must be a name
         // that is in the contacts). The mirror's contact book is the corpus' own name pools, so a word that is

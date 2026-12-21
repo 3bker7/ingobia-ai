@@ -161,7 +161,10 @@ public final class IntentRoute {
                 msg.raw = said;
                 msg.type = Command.WA_MESSAGE;
                 msg.target = to;
-                msg.text = "";
+                // the words travel with the message: the send gate shows them to him before anything leaves the phone
+                // («هبعت لسارة: أنا هروح السوق. أبعتها؟» - main's instruction, 21 December), and an empty body opens
+                // the chat instead of sending nothing
+                msg.text = Addressed.body(said);
                 return msg;
             }
         }

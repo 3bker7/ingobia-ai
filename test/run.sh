@@ -118,6 +118,27 @@ inside = g.aapt('ingobia-ai.apk')
 if inside.get('versionCode') is None or not inside.get('versionName'):
     print('FAIL the gate cannot read the version inside the APK in this repo (tool: %s)' % g.packaging_tool())
     sys.exit(1)
+# the number that is announced has to be the number the file carries. Main found the published file saying 369
+# inside while version.json said 370 (21 December, and the third time a number and the file disagreed), so this is
+# a failure now, not a line in the log.
+import json as _json
+want = _json.load(open('version.json', encoding='utf-8'))
+if str(inside.get('versionCode')) != str(want.get('versionCode')) \
+        or str(inside.get('versionName')) != str(want.get('versionName')):
+    print('FAIL the file says %s (%s) inside it and version.json says %s (%s): what is announced must be what the'
+          ' file carries' % (inside.get('versionName'), inside.get('versionCode'),
+                             want.get('versionName'), want.get('versionCode')))
+    sys.exit(1)
+# and every release needs a patch from the release before it, or a phone on that release downloads the whole file
+# and finds itself on the same number, which is the update complaint itself
+prev = want.get('previous') or []
+if prev:
+    before = prev[0].rsplit('/', 1)[-1].replace('ingobia-ai-', '').replace('.apk', '')
+    have = [p.get('fromName') for p in (want.get('patches') or [])]
+    if before not in have:
+        print('FAIL version.json has no patch from %s, the release before this one (patches start at %s)'
+              % (before, have[0] if have else 'none'))
+        sys.exit(1)
 page = open('index.html', encoding='utf-8').read()
 if g.headings_without_content(page) or g.hanging_labels(page):
     print('FAIL the page in this repo has a title or a label with nothing under it: %s %s'
