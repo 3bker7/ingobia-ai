@@ -364,12 +364,14 @@ public final class Records {
         public String run(Plan plan, String screenId, Store store, long now) {
             if (plan == null || plan.empty()) return "مفيش حاجة تتسجل";
             if (!plan.savable()) return "في سطر ناقص — كمّل المبلغ أو اكتب المصروف إيه";
-            // the guard is the movement itself, not the screen it came from: two confirm screens with the same id wrote
-            // the same three rows twice (the release gate, 21 December). A row that is already written by this press
-            // is not written again, whatever screen asks.
+            // the guard is the position inside this plan, not the text of the row: «دفعت ١٠ قهوة ١٠ قهوة» is two coffees
+            // and two identical rows, and a guard on the row text wrote one of them and dropped ten pounds in silence
+            // (the release gate, 21 December). A second screen with the same sentence is caught where the sentence is
+            // read (SpendChat.repeats), not here.
             int saved = 0;
+            String planId = String.valueOf(System.identityHashCode(plan));
             for (int i = 0; i < plan.lines.size(); i++) {
-                String key = plan.row(i);
+                String key = planId + "#" + i;
                 if (written.contains(key)) continue;
                 if (store == null || !store.write(plan.row(i) + "\t" + now)) return failed(saved);
                 written.add(key);

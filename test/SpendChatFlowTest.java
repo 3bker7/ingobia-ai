@@ -79,6 +79,22 @@ public class SpendChatFlowTest {
         t("a different amount is a new movement", !a2.repeat && a2.saves());
         ai.ingobia.voice.SpendChat.forget();
 
+        // the same movement twice inside one sentence: two coffees are two rows, and the guard on the row text wrote
+        // one of them and lost ten pounds (the release gate, 21 December)
+        ai.ingobia.voice.SpendChat.forget();
+        SpendChat.Turn twice = SpendChat.turn("دفعت ١٠ قهوة ١٠ قهوة", "", t0);
+        t("two identical items in one sentence are two lines", twice.plan != null && twice.plan.lines.size() == 2);
+        Fake store4 = new Fake();
+        Records.Press one = new Records.Press();
+        one.run(twice.plan, "spend-chat", store4, t0);
+        t("and both rows are written", store4.rows.size() == 2);
+        t("ten pounds twice", store4.rows.size() == 2 && store4.rows.get(0).contains("1000")
+                && store4.rows.get(1).contains("1000"));
+        // the same plan pressed twice on the same press is still one write per line
+        one.run(twice.plan, "spend-chat", store4, t0);
+        t("the same plan does not write again", store4.rows.size() == 2);
+        ai.ingobia.voice.SpendChat.forget();
+
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

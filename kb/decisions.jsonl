@@ -286,3 +286,5 @@
 {"id": "build-390", "outcome": "note", "reason": "build", "version": "8.58", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-391", "outcome": "note", "reason": "build", "version": "8.59", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-391", "outcome": "note", "reason": "build", "version": "8.59", "note": "GATE FINDING ٢١ ديسمبر: التكرار كان مربوط بالشاشة مش بالحركة. Press بقى بيمنع بنص الصف، والشات بيسأل «دي زي اللي فاتت؟» لنفس الحركة في ١٠ دقايق، وأيوه بيسجل. RecordsTest اتصلح على السلوك الجديد، SpendChatFlowTest 17."}
+{"id": "build-392", "outcome": "note", "reason": "build", "version": "8.60", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-392", "outcome": "note", "reason": "build", "version": "8.60", "note": "fix: Records.Press dedup keyed on position inside the plan (identityHashCode(plan)+'#'+i), not on the row text — «دفعت ١٠ قهوة ١٠ قهوة» wrote one row and lost 10 pounds. SpendChat.repeats unchanged. new check in SpendChatFlowTest: two identical lines = two rows; same plan twice = no extra write. release 392."}
