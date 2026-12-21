@@ -786,6 +786,10 @@ public final class ShippedPath {
         // a cry for help is answered with an offer to call the ambulance, the fire brigade or the police, and the call
         // waits for his yes (main's decision, 21 December: the numbers 123/180/122/112, one confirmation, never on its
         // own). The mirror says SAY because the offer is what the app does; the dial itself is a DEVICE_TEST
+        // the app has no brightness, night-mode or font-size switch: it says so and offers the display settings, and
+        // that is an answer, not silence (main's rule: never invent a capability, never leave him without words)
+        String display = DisplaySay.kind(said);
+        if (display.length() > 0) { out[0] = DisplaySay.line(display); return "SAY"; }
         String emergency = EmergencySay.number(said);
         if (emergency.length() > 0) { out[0] = EmergencySay.offer(emergency); return "SAY"; }
         if (UpdateAsk.is(said)) { out[0] = UpdateAsk.LINE; return "SAY"; }

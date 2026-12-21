@@ -1076,6 +1076,50 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // the display has no switch this app can throw: it says so and offers the phone's display settings, and the
+        // screen opens only after his yes - the same one-yes rule as the other offers
+        String displayWaiting = DisplaySay.pending(System.currentTimeMillis());
+        if (displayWaiting != null) {
+            String which = DisplaySay.take();
+            if (Yes.commit(said)) {
+                String opened = "بفتحلك إعدادات الشاشة";
+                setNote(opened);
+                Notice.result(opened);
+                Speak.say(this, opened);
+                try {
+                    Intent screen = new Intent(android.provider.Settings.ACTION_DISPLAY_SETTINGS);
+                    screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(screen);
+                    SafeLog.add("DISPLAY", "OPEN", which);
+                } catch (Throwable t) {
+                    String why = "مش لاقي إعدادات الشاشة على التليفون ده";
+                    Notice.failed(why);
+                    Speak.say(this, why);
+                }
+                busy = false;
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return;
+            }
+            String wait = DisplaySay.waitingLine();
+            setNote(wait);
+            Notice.result(wait);
+            Speak.say(this, wait);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
+        String display = DisplaySay.kind(said);
+        if (display.length() > 0) {
+            String saidLine = DisplaySay.arm(display, System.currentTimeMillis());
+            Trail.add(this, "شاشة: " + said);
+            SafeLog.add("DISPLAY", "OFFER", display);
+            setNote(saidLine);
+            Notice.result(saidLine);
+            Speak.say(this, saidLine);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         String emergency = EmergencySay.number(said);
         if (emergency.length() > 0) {
             String offer = EmergencySay.arm(emergency, System.currentTimeMillis());
