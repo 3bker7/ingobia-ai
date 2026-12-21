@@ -53,8 +53,11 @@ public final class Clock {
         }
         // an hour with no part of the day is two different hours: «٤ ونص» is four in the morning or four in the
         // afternoon, and the app asks instead of picking one (the same family)
-        if (When.clockHour(n) >= 0 && !hasDayPart(n) && !nearDayPart(n) && !n.contains(" بعد ") && !n.contains(" بكره")
-                && !n.contains(" بكرة") && !n.contains(" النهارده") && !n.contains(" النهاردة")) {
+        // «حط تنبيه ٣ ساعات» stays a question: skipping the am/pm question for a length made the app set an alarm at
+        // three in the morning for a sentence that said how long (measured 21 December). A question is the safe
+        // answer here, and a length said without «بعد» is the next thing to teach, not this one.
+        if (When.clockHour(n) >= 0 && !hasDayPart(n) && !nearDayPart(n) && !n.contains(" بعد ")
+                && !n.contains(" بكره") && !n.contains(" بكرة") && !n.contains(" النهارده") && !n.contains(" النهاردة")) {
             return new Alarm(0, "الساعة " + hourWords(n) + " الصبح ولا بالليل؟");
         }
         // two alarms in one breath is two requests: «حط منبه ٨ الصبح وواحد تاني ٩» set only the second one and said
@@ -430,7 +433,9 @@ public final class Clock {
      * while the verbs and the app names both had one.
      */
     static boolean nearDayPart(String n) {
-        String[] parts = {"الصبح", "صباح", "الظهر", "الضهر", "العصر", "المغرب", "بالليل", "الليل", "بالعشا",
+        // «بليل» is how he says it: «نبهني الساعة ٨ بليل» was answered «الساعة ٨ الصبح ولا بالليل؟», a question about
+        // the part of the day he had just said (measured 21 December on the set written by somebody else)
+        String[] parts = {"الصبح", "صباح", "الظهر", "الضهر", "العصر", "المغرب", "بالليل", "بليل", "الليل", "بالعشا",
                 "العشا", "الفجر"};
         String[] w = n.split(" ");
         for (int i = 0; i < w.length; i++) {

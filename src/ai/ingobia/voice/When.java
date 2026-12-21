@@ -106,6 +106,10 @@ public final class When {
         if (w.contains("العصر")) return 2;
         if (w.contains("المغرب")) return 3;
         if (w.contains("بالليل") || w.contains("الليل") || w.contains("بالعشا") || w.contains("العشا")) return 4;
+        // «بليل» is how he says it, and it was read as the morning: «نبهني الساعة ٨ بليل» was set at 8:00 ص while
+        // «بالليل» in the same sentence was 8:00 م (measured 21 December, the set written by somebody else). Word
+        // identity, not a substring: «بليل» inside another word is not the night.
+        for (String t : w.split("\\s+")) if (t.equals("بليل")) return 4;
         return -1;
     }
 

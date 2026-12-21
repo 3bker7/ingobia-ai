@@ -1,3 +1,4 @@
+import ai.ingobia.voice.Clock;
 import ai.ingobia.voice.KnownApps;
 import ai.ingobia.voice.Numbers;
 import ai.ingobia.voice.ShippedPath;
@@ -77,6 +78,20 @@ public class AlarmPartTest {
             t(ok, "«" + said + "» is day " + row[1] + " at " + row[2] + ": "
                     + (w.at <= 0 ? "ASK " + w.why : at(w.at).toString()));
         }
+
+        // «بليل» is how he says the night, and it was read as the morning: «نبهني الساعة ٨ بليل» was set at 8:00 ص
+        // while «بالليل» in the same sentence was 8:00 م (measured 21 December on the set written by somebody else)
+        // the clock is the one the test already fixed above
+        Clock.Alarm night = Clock.alarm("نبهني الساعة ٨ بليل", now);
+        Clock.Alarm nightLong = Clock.alarm("نبهني الساعة ٨ بالليل", now);
+        t(night.at > 0, "«الساعة ٨ بليل» sets an alarm");
+        t(night.at == nightLong.at, "and it is the same hour as «الساعة ٨ بالليل»");
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(night.at);
+        t(c.get(java.util.Calendar.HOUR_OF_DAY) == 20, "which is eight in the evening, not the morning");
+        t(Clock.alarm("حط منبه الساعة ١٠ بليل", now).at > 0, "and ten at night is set too");
+        // the length without «بعد» still asks: setting three in the morning for «٣ ساعات» was acting on a wrong meaning
+        t(Clock.alarm("حط تنبيه ٣ ساعات", now).at == 0, "«حط تنبيه ٣ ساعات» asks rather than setting three o'clock");
 
         System.out.println(bad == 0 ? "AlarmPartTest: PASS" : "AlarmPartTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
