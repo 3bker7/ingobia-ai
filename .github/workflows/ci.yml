@@ -35,6 +35,12 @@ jobs:
           if [ ! -d "$HOME/android-sdk/build-tools/34.0.0" ]; then yes | "$SM" "build-tools;34.0.0" > /dev/null; fi
           ls "$HOME/android-sdk/platforms" "$HOME/android-sdk/build-tools"
 
+      - name: The two python packages the suite imports
+        # the runner's python has neither: model_compare reads the shipped model with numpy, and the picture tests
+        # use Pillow. Without them the suite stops on an import, and a check that stops on an import says nothing
+        # about the app (found 21 December, reading the annotations of a red run).
+        run: python3 -m pip install --quiet numpy pillow
+
       - name: Build
         # a runner has no signing key, and the key is never created by a build (a new one would lock out every
         # phone that has the app). --no-sign compiles and packages without signing, which is everything the suite
