@@ -1,0 +1,13 @@
+# Real Egyptian speech, harvested from the web. Batch 1, and small on purpose: it holds only what was actually
+# fetched and read, never a sentence written to fill the file.
+# How it was collected: YouTube auto-caption transcripts of Egyptian videos, read through
+# youtubetotranscript.com, cut at a command verb and kept to five words, with the video named on every row.
+# The label is the verb's own family, mechanically (tools/real_speech.py).
+# Yield measured 21 December, so the next batch is planned on numbers and not on hope:
+#   - youtubetotranscript.com: 1 usable command per video transcript, and one fetch per minute or two before it
+#     answers 429 (three attempts in a row were refused)
+#   - Google Play review pages: 3 reviews per page, and the reviews are complaints, not commands
+#   - Google's own help pages, Al-Masry Al-Youm, the Egyptian blogs: Modern Standard Arabic examples, not his dialect
+#   - YouTube without a transcript service: yt-dlp answers "Sign in to confirm you are not a bot"
+# Columns: kind 	 intent 	 sentence 	 where it came from
+real	OPEN	افتح التيك توك	https://youtubetotranscript.com/transcript?v=QhgtoITouQo
