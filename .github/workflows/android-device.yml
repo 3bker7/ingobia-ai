@@ -149,11 +149,11 @@ jobs:
             # then start with the extra: onCreate sees "turns" and skips the shape question.
             adb shell am force-stop ai.ingobia.voice || true
             sleep 2
-            adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es said 'دفعت ٢٠ مواصلات ٢٦ أكل ٤٠ شحن'" || true
+            adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es said 'إنجوبيا دفعت ٢٠ مواصلات ٢٦ أكل ٤٠ شحن'" || true
             sleep 6
             adb shell am force-stop ai.ingobia.voice || true
             sleep 2
-            adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es said 'ضيفها فاتورة كهربا'" || true
+            adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es said 'إنجوبيا ضيفها فاتورة كهربا'" || true
             sleep 4
             adb logcat -d > logcat-turns.txt || true
             echo '--- what the service did with each sentence (codes only, never his words) ---'

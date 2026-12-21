@@ -102,6 +102,14 @@ public class DeviceRunTest {
         t(driven > 0 && fresh == driven,
                 "every driven sentence starts from a fresh launch, so onCreate reads the extra (" + fresh + "/" + driven + ")");
 
+        // the service only works on a sentence that carries the call name (ListeningService: woke = awaiting ||
+        // hasWake), so a sentence without it is dropped before anything is parsed. The first device run that
+        // produced turn lines produced codes=STRIP|? and no record for exactly this reason (run 50869422695).
+        int called = 0;
+        for (String l : all) if (l.contains("--es said") && l.contains("إنجوبيا")) called++;
+        t(driven > 0 && called == driven,
+                "every driven sentence carries the call name the service waits for (" + called + "/" + driven + ")");
+
         // the door has to exist on the app's side, and it has to be the service's own action, not a second way
         String home = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/Home.java")),
                 StandardCharsets.UTF_8);
