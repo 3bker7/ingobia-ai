@@ -146,6 +146,143 @@ public final class Measure {
         return MeasureMode.forMode(mode);
     }
 
+    // ---- the corpus, on the phone ----
+
+    /** The name every row is said with: how he actually speaks to it, and what the wake strip removes again. */
+    public static final String WAKE = "إنجوبيا ";
+    /** One row may not hold the run forever: a turn that never answers is a finding, not a hang. */
+    public static final int ROW_TIMEOUT_S = 40;
+
+    /**
+     * The whole corpus, one row at a time, through the same door his own confirmed sentence uses.
+     *
+     * <p>Main's order, 22 December: the corpus number he has came from the mirror, and the mirror is not the phone.
+     * So the rows run here, on the real service, and each one's verdict is written to a file as it happens. A file
+     * rather than a log, because a log is shared with every other turn and counting lines in it is not counting
+     * rows (his rule, 21 December).
+     *
+     * <p>The run is resumable: the file is the record of what has been done, so a second run starts after the last
+     * line instead of at the beginning, and a run that dies has still measured what it reached.
+     */
+    public static void corpus(final android.content.Context ctx, final String inPath, final String outPath,
+                              final int from, final int max, final int budgetSeconds) {
+        Thread t = new Thread(new Runnable() {
+            public void run() { corpusRun(ctx, inPath, outPath, from, max, budgetSeconds); }
+        }, "ingobia-corpus");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    static void corpusRun(android.content.Context ctx, String inPath, String outPath, int from, int max,
+                          int budgetSeconds) {
+        // read with java.io, not java.nio.file: the app runs down to API 24 and the file API arrived in 26, which
+        // ApiLevelTest caught on the first build of this door
+        java.util.List<String> lines = new java.util.ArrayList<String>();
+        java.io.BufferedReader reader = null;
+        try {
+            reader = new java.io.BufferedReader(new java.io.InputStreamReader(
+                    new java.io.FileInputStream(inPath), "UTF-8"));
+            String line;
+            while ((line = reader.readLine()) != null) lines.add(line);
+        } catch (Throwable e) {
+            Log.i(TAG, "corpus: cannot read " + inPath + " (" + e.getClass().getSimpleName() + ")");
+            return;
+        } finally {
+            try { if (reader != null) reader.close(); } catch (Throwable ignored) { }
+        }
+        java.io.File out = new java.io.File(outPath);
+        // resume from the row the file ends on, not from a count of lines: the file skips comment lines, so a count
+        // would re-measure rows that were already done (a duplicate is worse than a gap - it looks like evidence)
+        int already = lastRow(out);
+        int start = already >= 0 ? Math.max(from, already + 1) : from;
+        Log.i(TAG, "corpus start rows=" + lines.size() + " at=" + start + " already=" + already
+                + " max=" + max + " budget=" + budgetSeconds + "s");
+        long t0 = SystemClock.uptimeMillis();
+        int done = 0;
+        for (int i = start; i < lines.size(); i++) {
+            CorpusRun.Row row = CorpusRun.parse(i, lines.get(i));
+            if (row == null) continue;
+            if (done >= max) break;
+            if ((SystemClock.uptimeMillis() - t0) / 1000L > budgetSeconds) { Log.i(TAG, "corpus budget spent"); break; }
+            CorpusRun.reset();
+            final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+            ListeningService.turnSink = new ListeningService.TurnSink() {
+                public void ended(java.util.List<String> codes, boolean asked) { latch.countDown(); }
+            };
+            long t1 = SystemClock.uptimeMillis();
+            boolean answered = false;
+            try {
+                Listen.say(ctx, WAKE + row.sentence, true);
+                answered = latch.await(ROW_TIMEOUT_S, java.util.concurrent.TimeUnit.SECONDS);
+            } catch (Throwable e) {
+                Log.i(TAG, "corpus row " + row.index + " threw " + e.getClass().getSimpleName());
+            }
+            long ms = SystemClock.uptimeMillis() - t1;
+            String decided = CorpusRun.decided(CorpusRun.ranType(), CorpusRun.codes());
+            String verdict = answered ? CorpusRun.verdict(CorpusRun.ranType(), CorpusRun.asked()) : CorpusRun.TIMEOUT;
+            append(out, CorpusRun.line(row, decided, verdict, CorpusRun.asked(), ms));
+            Log.i(TAG, "corpus row " + row.index + " " + decided + " " + verdict + " " + ms + "ms");
+            done++;
+            // the next row starts when this one has settled: the service is single-turn, and a sentence sent into a
+            // turn that has not finished would be measured as the turn before it
+            try { Thread.sleep(400); } catch (InterruptedException ignored) { }
+        }
+        ListeningService.turnSink = null;
+        Log.i(TAG, "corpus done " + done + " rows this run, " + countLines(out) + " in the file");
+    }
+
+    static void append(java.io.File f, String line) {
+        if (f == null || line == null || line.length() == 0) return;
+        java.io.FileOutputStream os = null;
+        try {
+            os = new java.io.FileOutputStream(f, true);
+            os.write((line + "\n").getBytes("UTF-8"));
+            os.flush();
+            try { os.getFD().sync(); } catch (Throwable ignored) { }
+        } catch (Throwable t) {
+            Log.i(TAG, "corpus: cannot write " + t.getClass().getSimpleName());
+        } finally {
+            try { if (os != null) os.close(); } catch (Throwable ignored) { }
+        }
+    }
+
+    /** The index of the last row in the result file, or -1 when it has none. */
+    static int lastRow(java.io.File f) {
+        if (f == null || !f.exists()) return -1;
+        java.io.BufferedReader r = null;
+        try {
+            r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(f), "UTF-8"));
+            int last = -1;
+            String line;
+            while ((line = r.readLine()) != null) {
+                int at = line.indexOf('\t');
+                if (at <= 0) continue;
+                try { last = Integer.parseInt(line.substring(0, at).trim()); } catch (Throwable ignored) { }
+            }
+            return last;
+        } catch (Throwable t) {
+            return -1;
+        } finally {
+            try { if (r != null) r.close(); } catch (Throwable ignored) { }
+        }
+    }
+
+    static int countLines(java.io.File f) {
+        if (f == null || !f.exists()) return 0;
+        java.io.BufferedReader r = null;
+        try {
+            r = new java.io.BufferedReader(new java.io.InputStreamReader(
+                    new java.io.FileInputStream(f), "UTF-8"));
+            int n = 0;
+            while (r.readLine() != null) n++;
+            return n;
+        } catch (Throwable t) {
+            return 0;
+        } finally {
+            try { if (r != null) r.close(); } catch (Throwable ignored) { }
+        }
+    }
+
     static long pct(List<Long> xs, double p) {
         if (xs == null || xs.isEmpty()) return -1;
         List<Long> c = new ArrayList<Long>(xs);

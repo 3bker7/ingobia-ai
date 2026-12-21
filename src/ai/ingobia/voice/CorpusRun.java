@@ -1,0 +1,234 @@
+package ai.ingobia.voice;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * One corpus row and what the app did with it, read the same way on the phone and on the mirror.
+ *
+ * <p>Main's order, 22 December: the corpus number he has (1040 right, 35 asked, 56 the phone decides, 0 wrong) was
+ * measured on the mirror, and a number from the mirror is a prediction, not evidence about the phone. So the same
+ * 1178 rows are driven through the real {@code ListeningService} on an emulator, and the two tables are put side by
+ * side. That comparison is only worth something if both sides speak the same language, which is what this class is:
+ * the vocabulary of an answer - the intent names the corpus already uses, plus ASK, NOTHING, SAY, CANNOT, REFUSED,
+ * NOWAKE, GATED - and the rule that turns one turn into a verdict.
+ *
+ * <p>Nothing here touches Android, so the suite runs it on a computer and the phone runs the same file. A second
+ * copy of this rule on the device side would be a second truth, and the two would drift.
+ */
+public final class CorpusRun {
+
+    private CorpusRun() { }
+
+    /** What a turn did: ran something, asked him something, or did nothing at all. */
+    public static final String DONE = "done";
+    public static final String ASKED = "asked";
+    public static final String NONE = "none";
+    /** The turn never came back: a real finding, not a row to leave out. */
+    public static final String TIMEOUT = "timeout";
+
+    public static final String NOTHING = "NOTHING";
+    public static final String ASK = "ASK";
+    public static final String SAY = "SAY";
+    public static final String CANNOT = "CANNOT";
+    public static final String REFUSED = "REFUSED";
+    public static final String REPEAT = "REPEAT";
+    public static final String NOWAKE = "NOWAKE";
+    public static final String GATED = "GATED";
+
+    /** One row of the corpus: the kind of sentence it is, the intent it wants, and the words. */
+    public static final class Row {
+        public int index;
+        public String kind = "";
+        public String gold = "";
+        public String sentence = "";
+    }
+
+    /**
+     * The row at this line, or null when the line is a comment, blank, or too short to be a row. The index is the
+     * line number in the file, so a resumed run and a first run agree on which row is which.
+     */
+    public static Row parse(int index, String line) {
+        if (line == null) return null;
+        String trimmed = line.trim();
+        if (trimmed.length() == 0 || trimmed.startsWith("#")) return null;
+        String[] f = line.split("\t");
+        if (f.length < 3) return null;
+        Row r = new Row();
+        r.index = index;
+        r.kind = f[0].trim();
+        r.gold = f[1].trim();
+        r.sentence = f[2].trim();
+        if (r.sentence.length() == 0) return null;
+        return r;
+    }
+
+    /**
+     * The app's own name for what it decided, in the corpus's vocabulary. {@link Command#typeName()} and the corpus
+     * were written apart: the same answer is OPEN_APP there and OPEN here, and a table that compared the two strings
+     * directly would report a defect on every message and every app.
+     */
+    public static String intent(String typeName) {
+        if (typeName == null) return "";
+        String t = typeName.trim();
+        if (t.length() == 0) return "";
+        if (t.equals("OPEN_APP")) return "OPEN";
+        if (t.equals("WA_MESSAGE")) return "SEND";
+        if (t.equals("WA_STATUS")) return "STATUS";
+        if (t.equals("SEARCH_IN")) return "SEARCH";
+        if (t.equals("DIAL") || t.equals("LAST_CALL") || t.equals("MISSED_CALLS") || t.equals("CALLS_FROM")) return "CALL";
+        if (t.equals("POST")) return "OPEN";
+        // reading a note back out loud is the app answering, not writing one
+        if (t.equals("NOTE_READ")) return SAY;
+        return t;
+    }
+
+    /**
+     * What the app decided, from the two facts a turn leaves: the command it committed to running (empty when it
+     * never got that far) and the codes it wrote in its own safe log.
+     *
+     * <p>Order matters and is the order the app itself uses: a refusal out loud is never an action, a command that
+     * ran is the answer whatever else was said around it, and a question the app asked on purpose (which day, which
+     * person, which of two requests) is a designed answer rather than a miss.
+     */
+    public static String decided(String ran, List<String> codes) {
+        boolean talk = false, cannot = false, repeat = false, refused = false, ask = false, noWake = false, gated = false;
+        String cmd = "";
+        if (codes != null) {
+            for (int i = 0; i < codes.size(); i++) {
+                String c = codes.get(i);
+                if (c == null) continue;
+                String tag = tag(c);
+                String val = value(c);
+                if (tag.equals("ETHICS")) refused = true;
+                else if (tag.equals("TALK")) talk = true;
+                else if (tag.equals("CANNOT")) cannot = true;
+                else if (tag.equals("REPEAT")) repeat = true;
+                else if (tag.equals("DYM") || tag.equals("TARGET") || tag.equals("TAKEAWAY") || tag.equals("SPLIT")
+                        || tag.equals("SEND_BODY") || tag.equals("CALL_DAY")) ask = true;
+                else if (tag.equals("RECIPIENT") && (val.equals("AMBIGUOUS") || val.equals("NOTFOUND"))) ask = true;
+                else if (tag.equals("WA_STATUS") && val.equals("ASKED")) ask = true;
+                else if (tag.equals("CMD")) cmd = val;
+                else if (tag.equals("STAGE") && val.equals("NO_WAKE")) noWake = true;
+                else if (tag.equals("STAGE") && val.startsWith("GATE_") && !val.equals("GATE_0")) gated = true;
+            }
+        }
+        if (refused) return REFUSED;
+        String r = intent(ran);
+        if (r.length() > 0) return r;
+        if (talk) return SAY;
+        if (cannot) return CANNOT;
+        if (repeat) return REPEAT;
+        if (ask) return ASK;
+        if (cmd.equals("REFUSED")) return REFUSED;
+        if (cmd.length() > 0 && !cmd.equals("UNKNOWN")) return intent(cmd);
+        if (noWake) return NOWAKE;
+        if (gated) return GATED;
+        return NOTHING;
+    }
+
+    /**
+     * The verdict, in three words. A command the app committed to running is {@code done} even when it also asked
+     * him to confirm it - that is the same reading the mirror uses (a resolved time or a confirmation screen counts
+     * as acting, a question instead of either does not).
+     */
+    public static String verdict(String ran, boolean asked) {
+        if (intent(ran).length() > 0) return DONE;
+        return asked ? ASKED : NONE;
+    }
+
+    /**
+     * Whether the assistant's own answer was an action rather than a question. The mirror draws this line the same
+     * way (see ShippedPath.acted): a note that says «كتبت», a sum with a result, and a read-back with words in it
+     * are actions; «احسب إيه؟» and «قوللي الملاحظة نفسها» are questions.
+     */
+    public static boolean assistActs(int kind, String told) {
+        if (told == null) return false;
+        String t = told.trim();
+        if (t.length() == 0) return false;
+        boolean question = t.endsWith("؟") || t.endsWith("?");
+        if (kind == Assist.NOTE) return t.startsWith("كتبت");
+        if (kind == Assist.NOTE_READ) return !question;
+        if (kind == Assist.CALC) return !question && !t.equals(Calc.UNSURE);
+        return false;
+    }
+
+    /** The corpus's own name for what the assistant decided to do, which is what the table compares. */
+    public static String kind(int kind) {
+        if (kind == Assist.CALC) return "CALC";
+        if (kind == Assist.NOTE) return "NOTE";
+        if (kind == Assist.NOTE_READ) return "NOTE_READ";
+        if (kind == Assist.ALARM) return "ALARM";
+        if (kind == Assist.TIMER) return "TIMER";
+        if (kind == Assist.REMIND) return "REMIND";
+        if (kind == Assist.CALENDAR) return "CALENDAR";
+        return "";
+    }
+
+    /**
+     * One line of the result file. Codes only: an index, the kind, the intent wanted, the intent the app decided,
+     * the verdict, whether it asked, and how long the turn took. The sentence is not in it, and a test holds that:
+     * a file that carries his words cannot be copied out of the phone by a workflow.
+     */
+    public static String line(Row r, String decided, String verdict, boolean asked, long ms) {
+        if (r == null) return "";
+        return r.index + "\t" + r.kind + "\t" + r.gold + "\t" + decided + "\t" + verdict + "\t"
+                + (asked ? "1" : "0") + "\t" + ms;
+    }
+
+    /** True when nothing in the string needs an encoding to read it. The result file must pass this. */
+    public static boolean ascii(String s) {
+        if (s == null) return true;
+        for (int i = 0; i < s.length(); i++) {
+            if (s.charAt(i) > 127) return false;
+        }
+        return true;
+    }
+
+    // ---- the turn in flight: what the service marks, and what the runner reads ----
+
+    private static volatile String ran = "";
+    private static volatile boolean asked = false;
+    private static volatile List<String> codes = new ArrayList<String>();
+
+    /** Called by the runner before each row, so one row's mark can never be read as the next row's. */
+    public static void reset() {
+        ran = "";
+        asked = false;
+        codes = new ArrayList<String>();
+    }
+
+    /** Called where the app commits to doing something: the command it runs, or the screen that completes it. */
+    public static void ran(String what) {
+        if (what != null && what.trim().length() > 0) ran = what.trim();
+    }
+
+    /** Called once per turn by the service, after the turn has ended. */
+    public static void keep(List<String> turnCodes, boolean turnAsked) {
+        codes = turnCodes == null ? new ArrayList<String>() : turnCodes;
+        asked = turnAsked;
+    }
+
+    public static String ranType() { return ran; }
+
+    public static boolean asked() { return asked; }
+
+    public static List<String> codes() { return codes; }
+
+    /** The tag of a safe-log line: the code before the first separator. */
+    static String tag(String line) {
+        if (line == null) return "";
+        int at = line.indexOf('\u00b7');
+        return (at < 0 ? line : line.substring(0, at)).trim();
+    }
+
+    /** The first fact of a safe-log line, which is what tells two lines with the same tag apart. */
+    static String value(String line) {
+        if (line == null) return "";
+        int at = line.indexOf('\u00b7');
+        if (at < 0) return "";
+        String rest = line.substring(at + 1).trim();
+        int next = rest.indexOf('\u00b7');
+        return (next < 0 ? rest : rest.substring(0, next)).trim();
+    }
+}

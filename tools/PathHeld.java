@@ -18,16 +18,20 @@ public class PathHeld {
 
     static final class Row {
         final String kind, intent, sentence;
-        Row(String k, String i, String s) { kind = k; intent = i; sentence = s; }
+        /** The line this row sits on in the file, so a row can be joined with the same row measured on the phone. */
+        final int at;
+        Row(String k, String i, String s, int at) { kind = k; intent = i; sentence = s; this.at = at; }
     }
 
     static List<Row> load(String path) throws Exception {
         List<Row> out = new ArrayList<Row>();
-        for (String line : Files.readAllLines(Paths.get(path), StandardCharsets.UTF_8)) {
+        List<String> lines = Files.readAllLines(Paths.get(path), StandardCharsets.UTF_8);
+        for (int n = 0; n < lines.size(); n++) {
+            String line = lines.get(n);
             if (line.startsWith("#") || line.trim().length() == 0) continue;
             String[] f = line.split("\t");
             if (f.length < 3) continue;
-            out.add(new Row(f[0].trim(), f[1].trim(), f[2].trim()));
+            out.add(new Row(f[0].trim(), f[1].trim(), f[2].trim(), n));
         }
         return out;
     }
@@ -61,6 +65,11 @@ public class PathHeld {
 
     public static void main(String[] a) throws Exception {
         verbose = a.length > 1 && "-v".equals(a[1]);
+        // -rows <file>: every row's own answer, keyed by the line it sits on, so the same rows measured on the phone
+        // can be put beside them. The totals above stay the number that is quoted; this is the evidence under it.
+        String rowsOut = "";
+        for (int k = 0; k + 1 < a.length; k++) if ("-rows".equals(a[k])) rowsOut = a[k + 1];
+        StringBuilder dump = new StringBuilder();
         ShippedPath.load();
         // the measure runs at one fixed instant, so two releases are compared at the same moment: Saturday 19 December
         // 2026, 15:00 in Cairo. The wall clock made the same build read 997 at 06:39 and 993 at 08:11 (19 December).
@@ -95,6 +104,10 @@ public class PathHeld {
             Row r = held.get(i);
             if ("COMPOUND".equals(r.intent)) continue;
             String got = ShippedPath.act(r.sentence, true, true, out);
+            if (rowsOut.length() > 0) {
+                dump.append(r.at).append('\t').append(r.kind).append('\t').append(r.intent)
+                        .append('\t').append(got).append('\n');
+            }
             if (ShippedPath.detail(r.sentence).length() > 0) detailed++;
             int[] t = byKind.get(r.kind);
             // five slots, because the phone's column and the wrong column are two different answers: the old
@@ -152,6 +165,10 @@ public class PathHeld {
             // column for a corpus expectation that said ASK; the reading is a call, and the address book decides.
             else if ("CALL".equals(got) && callToAName(r.sentence)) { phone++; t[3]++; continue; }
             else { wrong++; t[4]++; if (bad.length() < 1500) bad.append("  ").append(r.kind).append(": «").append(r.sentence).append("» -> ").append(got).append(" wanted ").append(r.intent).append("\n"); }
+        }
+        if (rowsOut.length() > 0) {
+            Files.write(Paths.get(rowsOut), dump.toString().getBytes(StandardCharsets.UTF_8));
+            System.out.println("  every row, keyed by its line, written to " + rowsOut);
         }
         System.out.println("kind             rows   right  asked  phone  wrong");
         for (Map.Entry<String, int[]> e : byKind.entrySet()) {

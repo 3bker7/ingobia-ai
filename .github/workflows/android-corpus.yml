@@ -1,0 +1,100 @@
+# الكوربس على الخدمة نفسها — GitHub Actions
+#
+# MAIN, 22 December: «قيس الكوربس على المحاكي، مش على المِرور… النهاردة طلع إن الخدمة كانت بتقع على كل جملة من
+# 8.23 لـ8.63، وإن المِرور كان أخضر والتليفون ميّت.»
+#
+# اللي بيعمله: يبني النسخة من المصدر (مش من الموقع، عشان يقيس الكوميت ده بالظبط)، يشغّل المحاكي، يدفع ملف الكوربس
+# نفسه اللي المِرور بيقيسه (`data/corpus/heldout.tsv`)، ويطلب من البرنامج يقيسه — جملة جملة من نفس الباب اللي
+# جملة أحمد المؤكدة بتدخل منه (`--es measure corpus`). كل صف بيتكتب في ملف على التليفون لحظة ما يخلص: رقم السطر،
+# نوع الجملة، النية المطلوبة، اللي البرنامج قرره، الحكم (done/asked/none)، وهل سأل، والزمن بالمللي.
+#
+# الملف فيه أكواد بس — مفيش جملة واحدة من كلامه — عشان ينزل من التليفون ويترفع في الشجرة والبابا تقراها من غير
+# توكن. والرن بيستأنف: الملف نفسه هو السجل، فالرن التاني بيكمّل من بعد آخر سطر.
+#
+# ⚠️ الرقم من هنا هو الرقم اللي يتقال لأحمد. رقم من المِرور توقّع، مش دليل.
+
+name: android-corpus
+
+on:
+  workflow_dispatch:
+
+jobs:
+  corpus:
+    runs-on: ubuntu-latest
+    # the emulator on a runner with no hardware acceleration draws every frame in software: a corpus run is slow on
+    # purpose and this is a measurement, not a build. The budget inside the app stops the run before this does.
+    timeout-minutes: 180
+    env:
+      ANDROID_I_WANT_MY_TCG: yes
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: ابنِ النسخة من المصدر
+        run: |
+          MEASURE_SIGN=1 ./build.sh --no-native
+          cp ingobia-ai-nonative.apk app.apk
+          sha256sum app.apk | tee sha.txt
+          ls -lh app.apk
+
+      - name: الكوربس على الخدمة نفسها
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          arch: x86_64
+          target: default
+          ram-size: 2048M
+          cores: 2
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 720x1560
+          script: |
+            adb wait-for-device
+            sleep 60
+            adb shell pm path android
+            sleep 20
+            adb shell pm path android
+            sleep 15
+            adb install -r app.apk || adb install -r app.apk || adb install -r app.apk
+            adb shell pm path ai.ingobia.voice || { echo 'FAILED: the app is not installed'; exit 1; }
+            adb shell getprop ro.build.version.sdk
+            adb shell svc power stayon true
+            adb shell settings put global hide_error_dialogs 1
+            adb shell settings put secure accessibility_enabled 1
+            adb shell settings put secure enabled_accessibility_services ai.ingobia.voice/ai.ingobia.voice.WhatsAppStatusService
+            adb shell am start -n ai.ingobia.voice/.Home
+            sleep 25
+            adb shell mkdir -p /sdcard/Android/data/ai.ingobia.voice/files
+            adb push data/corpus/heldout.tsv /sdcard/Android/data/ai.ingobia.voice/files/corpus.tsv
+            adb shell wc -l /sdcard/Android/data/ai.ingobia.voice/files/corpus.tsv || { echo 'FAILED: the corpus is not on the phone'; exit 1; }
+            adb logcat -c
+            adb shell "am start -W -n ai.ingobia.voice/.Home --es measure corpus --es corpus /sdcard/Android/data/ai.ingobia.voice/files/corpus.tsv --es out /sdcard/Android/data/ai.ingobia.voice/files/corpus-out.tsv --es from 0 --es max 1178 --es budget 1500" 2>&1 | tail -4
+            sleep 1560
+            adb logcat -d -s INGOBIA_CORPUS:I | tail -30 > corpus-progress.txt
+            adb pull /sdcard/Android/data/ai.ingobia.voice/files/corpus-out.tsv corpus-out.tsv
+            wc -l corpus-out.tsv
+            L=$(wc -l < corpus-out.tsv); echo "CORPUS ROWS AFTER CHUNK ONE: $L"; if [ "$L" -lt 1178 ]; then adb shell "am start -W -n ai.ingobia.voice/.Home --es measure corpus --es corpus /sdcard/Android/data/ai.ingobia.voice/files/corpus.tsv --es out /sdcard/Android/data/ai.ingobia.voice/files/corpus-out.tsv --es from 0 --es max 1178 --es budget 1500"; sleep 1560; adb pull /sdcard/Android/data/ai.ingobia.voice/files/corpus-out.tsv corpus-out.tsv; wc -l corpus-out.tsv; fi
+            L2=$(wc -l < corpus-out.tsv); echo "CORPUS ROWS AFTER CHUNK TWO: $L2"
+            adb logcat -d -s INGOBIA_CORPUS:I | tail -40 > corpus-progress.txt
+            echo '--- the first rows, as the phone wrote them ---'
+            head -5 corpus-out.tsv
+            echo '--- the last rows ---'
+            tail -5 corpus-out.tsv
+            echo '--- how the run went, in its own words ---'
+            cat corpus-progress.txt
+            if [ "$L2" -lt 1 ]; then echo 'FAILED: the phone wrote no rows at all'; exit 1; fi
+            echo "CORPUS: $L2 rows of 1178"
+            adb logcat -d > logcat-corpus.txt
+            grep -A 12 'FATAL EXCEPTION' logcat-corpus.txt | head -40 || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: corpus-rows
+          path: |
+            corpus-out.tsv
+            corpus-progress.txt
+            sha.txt

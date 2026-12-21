@@ -209,6 +209,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     public static final String ACTION_SAID = "ai.ingobia.voice.SAID";
     public static final String EXTRA_SAID = "said";
 
+    /**
+     * A device run reads each turn's verdict here instead of counting log lines: the codes the turn wrote, and
+     * whether the app asked him something. Null in normal use, so nothing in the app's own path changes.
+     */
+    public interface TurnSink { void ended(java.util.List<String> codes, boolean asked); }
+
+    public static volatile TurnSink turnSink;
+
     private static final String CHANNEL = "ingobia_listening";
     private static final int NOTE_ID = 42;
     private static final String[] WAKE = {"انجوبيا", "ingobia", "ingobiya"};
@@ -405,6 +413,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             try { startForeground(NOTE_ID, notification("بشتغل على: " + said.trim())); } catch (Throwable ignored) { }
             final java.util.List<String> one = new java.util.ArrayList<String>();
             one.add(said.trim());
+            final int askedBefore = Speak.questionsAsked();
             Thread t = new Thread(new Runnable() {
                 public void run() {
                     int before = SafeLog.count();
@@ -418,11 +427,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     java.util.List<String> all = SafeLog.lines(SafeLog.MAX);
                     int added = Math.max(0, SafeLog.count() - before);
                     StringBuilder codes = new StringBuilder();
+                    java.util.List<String> turn = new java.util.ArrayList<String>();
                     for (int i = Math.max(0, all.size() - Math.max(1, added)); i < all.size(); i++) {
                         if (codes.length() > 0) codes.append('|');
                         codes.append(all.get(i));
+                        turn.add(all.get(i));
                     }
                     android.util.Log.i("INGOBIA_TURN", "done codes=" + codes);
+                    // the same facts the line above carries, handed to whoever is measuring this turn: a corpus run
+                    // reads them here instead of counting lines in a log that is shared with every other turn
+                    CorpusRun.keep(turn, Speak.questionsAsked() > askedBefore);
+                    TurnSink sink = turnSink;
+                    if (sink != null) {
+                        try { sink.ended(turn, Speak.questionsAsked() > askedBefore); } catch (Throwable ignored) { }
+                    }
                 }
             });
             t.setDaemon(true);
@@ -2033,6 +2051,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     if (told.endsWith("؟") || told.endsWith("?")) {
                         AskTime.put(said, System.currentTimeMillis());
                     }
+                    // a note that was written and a sum that was worked out are actions; «احسب إيه؟» is a question,
+                    // and the line between them is the one the mirror already draws (CorpusRun.assistActs)
+                    if (CorpusRun.assistActs(answer.kind, told)) CorpusRun.ran(CorpusRun.kind(answer.kind));
                     setNote(told);
                     Notice.result(told);
                     Speak.say(this, told);
@@ -2050,6 +2071,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     startActivity(ConfirmAssist.intent(this, answer.confirm, answer.kind, answer.at, Clock.text(said),
                             Every.parse(said)));
                 } catch (Throwable t) { assistOpened = false; }
+                // the four that create something: the screen with the resolved time is the app committing to it
+                if (assistOpened) CorpusRun.ran(CorpusRun.kind(answer.kind));
                 String confirmSaid = assistOpened ? answer.confirm : "مش قادر أفتح شاشة التأكيد — قولها تاني";
                 setNote(confirmSaid);
                 if (assistOpened) Notice.waiting(); else Notice.result(confirmSaid);
@@ -3083,6 +3106,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         final boolean[] firstSaid = {false};
         Stages.open(Stages.ACTING, System.currentTimeMillis());
         stageNote();
+        // the app is committing to run this: the measurement's "did something" mark, written where the commitment
+        // really happens rather than inferred from a log line later
+        CorpusRun.ran(c.typeName());
         Diagnostics.add("voice", c.typeName(), c.raw == null ? "" : c.raw, 0, "heard", "سمعت الأمر");
         Runner.execute(this, c, new Runner.Sink() {
             public void say(String message) {

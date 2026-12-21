@@ -1,0 +1,150 @@
+import ai.ingobia.voice.CorpusRun;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * The corpus on the phone, held to the rules it has to obey before a number from it can be said to anyone.
+ *
+ * <p>Main's order, 22 December: the corpus number he has was measured on the mirror, and every number from the
+ * mirror is a prediction. The phone run is only worth something if three things hold, and each of them is a way the
+ * run could look right and mean nothing:
+ *
+ * <ul>
+ *   <li><b>the same rows, the same way.</b> The row is read by index, so a resumed run and a first run agree on which
+ *       row is which, and a line that is a comment is not a row;</li>
+ *   <li><b>the same words.</b> The app's own name for an answer (OPEN_APP) and the corpus's (OPEN) are mapped once,
+ *       here, so the two tables compare answers and not spelling;</li>
+ *   <li><b>no sentence in the file.</b> The result file leaves the phone through a workflow. A file that carries his
+ *       words is a file that copies his words out of the phone, so the line is codes only and this test holds it.</li>
+ * </ul>
+ */
+public class CorpusRunTest {
+
+    static int pass = 0, fail = 0;
+
+    static void t(boolean ok, String what) {
+        if (ok) { pass++; System.out.println("ok   " + what); }
+        else { fail++; System.out.println("FAIL " + what); }
+    }
+
+    static List<String> codes(String... xs) { return new ArrayList<String>(Arrays.asList(xs)); }
+
+    public static void main(String[] a) throws Exception {
+        // ---- a row is a row, and a comment is not ----
+        t(CorpusRun.parse(0, "# a note, not a row") == null, "a comment line is not a row");
+        t(CorpusRun.parse(1, "") == null, "a blank line is not a row");
+        t(CorpusRun.parse(2, "short\tALARM") == null, "a line with two fields is not a row");
+        CorpusRun.Row r = CorpusRun.parse(7, "short\tALARM\tصحيلي السبت الصبح");
+        t(r != null && r.index == 7, "the row keeps the line it came from (" + (r == null ? "null" : r.index) + ")");
+        t(r != null && "short".equals(r.kind) && "ALARM".equals(r.gold), "kind and intent are read as written");
+        t(r != null && "صحيلي السبت الصبح".equals(r.sentence), "the sentence is read whole");
+
+        // ---- the real file: every row parses, and none of them is empty ----
+        List<String> held = Files.readAllLines(Paths.get("data/corpus/heldout.tsv"), StandardCharsets.UTF_8);
+        int rows = 0, empty = 0;
+        for (int i = 0; i < held.size(); i++) {
+            CorpusRun.Row x = CorpusRun.parse(i, held.get(i));
+            if (x == null) continue;
+            rows++;
+            if (x.sentence.length() == 0 || x.gold.length() == 0) empty++;
+        }
+        t(rows >= 1100, "the held-out file gives " + rows + " rows");
+        t(empty == 0, "every row carries an intent and a sentence (" + empty + " empty)");
+        t(rows == held.size() - countComments(held), "every non-comment line is a row");
+
+        // ---- the app's name for an answer, in the corpus's words ----
+        t("OPEN".equals(CorpusRun.intent("OPEN_APP")), "OPEN_APP is the corpus's OPEN");
+        t("SEND".equals(CorpusRun.intent("WA_MESSAGE")), "WA_MESSAGE is the corpus's SEND");
+        t("STATUS".equals(CorpusRun.intent("WA_STATUS")), "WA_STATUS is the corpus's STATUS");
+        t("SEARCH".equals(CorpusRun.intent("SEARCH_IN")), "SEARCH_IN is the corpus's SEARCH");
+        t("CALL".equals(CorpusRun.intent("DIAL")), "DIAL is a call");
+        t("CALL".equals(CorpusRun.intent("MISSED_CALLS")), "the missed-call list is a call question");
+        t("ALARM".equals(CorpusRun.intent("ALARM")), "an intent the corpus already names is left alone");
+        t("".equals(CorpusRun.intent("")), "no answer is no intent");
+
+        // ---- what the app decided, from the codes it wrote ----
+        t("ALARM".equals(CorpusRun.decided("ALARM", codes())), "a command the app ran is the answer");
+        t("OPEN".equals(CorpusRun.decided("OPEN_APP", codes("CMD \u00b7 UNKNOWN"))),
+                "the ran command wins over a parser that said UNKNOWN");
+        t("REFUSED".equals(CorpusRun.decided("", codes("ETHICS \u00b7 NO_WEAPONS"))),
+                "a refusal out loud is never an action");
+        t("REFUSED".equals(CorpusRun.decided("CALL", codes("ETHICS \u00b7 NO_WEAPONS"))),
+                "a refusal beats a command that was about to run");
+        t("SAY".equals(CorpusRun.decided("", codes("TALK \u00b7 NOT_A_REQUEST"))),
+                "talk is not a request");
+        t("CANNOT".equals(CorpusRun.decided("", codes("CANNOT \u00b7 TIMER_THING"))),
+                "«I cannot» is its own answer, not a miss");
+        t("ASK".equals(CorpusRun.decided("", codes("DYM \u00b7 ASK_NEAR"))), "did-you-mean is a question");
+        t("ASK".equals(CorpusRun.decided("", codes("RECIPIENT \u00b7 NOTFOUND"))),
+                "a name that is nobody is a question");
+        t("SEND".equals(CorpusRun.decided("", codes("CMD \u00b7 WA_MESSAGE"))),
+                "a message the parser chose but did not run is still the message");
+        t("NOWAKE".equals(CorpusRun.decided("", codes("STAGE \u00b7 NO_WAKE"))),
+                "a sentence with no wake word is counted as that, not as nothing");
+        t("GATED".equals(CorpusRun.decided("", codes("STAGE \u00b7 GATE_3"))),
+                "a sentence the microphone gate dropped is counted as that");
+        t("NOTHING".equals(CorpusRun.decided("", codes("STAGE \u00b7 GATE_0", "CMD \u00b7 UNKNOWN"))),
+                "understood nothing and did nothing is NOTHING");
+
+        // ---- three words, and the line the mirror draws ----
+        t(CorpusRun.DONE.equals(CorpusRun.verdict("ALARM", false)), "a command that ran is done");
+        t(CorpusRun.DONE.equals(CorpusRun.verdict("ALARM", true)),
+                "a command that ran and also asked him to confirm is still done");
+        t(CorpusRun.ASKED.equals(CorpusRun.verdict("", true)), "a question with no action is asked");
+        t(CorpusRun.NONE.equals(CorpusRun.verdict("", false)), "no action and no question is none");
+        t(CorpusRun.assistActs(ai.ingobia.voice.Assist.NOTE, "كتبت ملاحظة: احجز دكتور"), "a note that was written is an action");
+        t(!CorpusRun.assistActs(ai.ingobia.voice.Assist.NOTE, "قوللي الملاحظة نفسها"), "a note it asked for is a question");
+        t(CorpusRun.assistActs(ai.ingobia.voice.Assist.CALC, "٨"), "a sum with a result is an action");
+        t(!CorpusRun.assistActs(ai.ingobia.voice.Assist.CALC, "احسب إيه؟"), "a sum with nothing to work out is a question");
+        t(!CorpusRun.assistActs(ai.ingobia.voice.Assist.ALARM, "أظبطه؟"),
+                "an alarm that is waiting for his press is not counted here (it is marked where the screen opens)");
+
+        // ---- the file that leaves the phone carries no words ----
+        CorpusRun.Row one = CorpusRun.parse(3, "long\tCALENDAR\tحطلي موعد السبت الصبح");
+        String line = CorpusRun.line(one, "CALENDAR", CorpusRun.DONE, false, 812);
+        t(CorpusRun.ascii(line), "the result line is ASCII, so it cannot carry a word he said");
+        t(line.split("\t", -1).length == 7, "the result line has seven fields");
+        t(!line.contains("موعد"), "the sentence is not in the result line");
+        t(line.startsWith("3\tlong\tCALENDAR\tCALENDAR\tdone\t0\t812"), "the result line is index, kind, wanted, decided, verdict, asked, ms");
+        t(!CorpusRun.ascii("صحيلي"), "the ASCII check would catch a sentence");
+
+        // ---- the run itself: the workflow does the three things that make it evidence ----
+        String wf = new String(Files.readAllBytes(Paths.get(".github/workflows/android-corpus.yml")),
+                StandardCharsets.UTF_8);
+        t(wf.contains("data/corpus/heldout.tsv"), "the workflow pushes the same corpus the mirror measured");
+        t(wf.contains("--es measure corpus"), "the workflow drives the corpus through the app's own door");
+        t(wf.contains("corpus-out.tsv"), "the workflow reads the result file back");
+        t(wf.contains("adb pull"), "the result file is pulled off the phone, not read out of a log");
+        int silent = 0;
+        for (String raw : wf.split("\n", -1)) {
+            String l = raw.trim();
+            if (l.startsWith("#")) continue;
+            if (l.contains("adb pull") && l.contains("|| true")) silent++;
+            if (l.contains("--es measure corpus") && l.contains("|| true")) silent++;
+        }
+        t(silent == 0, "no measurement line is allowed to fail quietly (" + silent + ")");
+        t(!wf.contains("assets/heldout"), "the corpus is not put in the build");
+
+        String home = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/Home.java")),
+                StandardCharsets.UTF_8);
+        t(home.contains("\"corpus\".equalsIgnoreCase"), "the app has the corpus door");
+        t(home.contains("Measure.corpus("), "the door hands the rows to the runner");
+
+        System.out.println(pass + " ok, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+
+    static int countComments(List<String> lines) {
+        int n = 0;
+        for (String l : lines) {
+            String t = l.trim();
+            if (t.length() == 0 || t.startsWith("#")) n++;
+        }
+        return n;
+    }
+}

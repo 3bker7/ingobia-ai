@@ -70,6 +70,12 @@ public class Home extends Activity implements VoiceEngine.Listener {
      */
     private StripView strip;
 
+    /** A number from an intent extra, or the default when it is missing or not a number. */
+    private static int number(String s, int fallback) {
+        try { return s == null || s.trim().length() == 0 ? fallback : Integer.parseInt(s.trim()); }
+        catch (Throwable t) { return fallback; }
+    }
+
     private void measureIfAsked() {
         String what = getIntent() == null ? null : getIntent().getStringExtra("measure");
         if (what == null || what.length() == 0) return;
@@ -77,6 +83,23 @@ public class Home extends Activity implements VoiceEngine.Listener {
         // cannot start ListeningService itself (it is exported=false since 14 December, and rightly so), so the
         // app hands the sentence over exactly as the elder screen does — same action, same method, same codes in
         // the log. The words are never written to the log; only the codes the service already prints.
+        // the corpus, row by row, on the phone: `--es measure corpus --es corpus <file> --es out <file>`. The rows
+        // are the held-out set, said the way he says them, and the file it writes is the evidence (main, 22 December).
+        if ("corpus".equalsIgnoreCase(what.trim())) {
+            String in = getIntent().getStringExtra("corpus");
+            String out = getIntent().getStringExtra("out");
+            int from = number(getIntent().getStringExtra("from"), 0);
+            int max = number(getIntent().getStringExtra("max"), 100000);
+            int budget = number(getIntent().getStringExtra("budget"), 600);
+            android.util.Log.i("INGOBIA_CORPUS", "asked in=" + in + " out=" + out + " from=" + from
+                    + " max=" + max + " budget=" + budget);
+            if (in == null || out == null) {
+                android.util.Log.i("INGOBIA_CORPUS", "asked with no file: nothing to measure");
+                return;
+            }
+            Measure.corpus(this, in, out, from, max, budget);
+            return;
+        }
         if ("turns".equalsIgnoreCase(what.trim())) {
             String said = getIntent().getStringExtra("said");
             // a code only, never the words: the run has to be able to tell "the door was reached" from "the door
