@@ -13,7 +13,11 @@ import java.nio.file.Paths;
  */
 public class PatchSizeTest {
 
-    static final long MAX_MB = 400;
+    static final long MAX_MB = 100;
+
+    /** The tree without .git and without the published binaries: main's ruling, 21 December, is that this stays
+     *  small enough that a release adds a few megabytes, not fifteen. */
+    static final long TREE_MAX_MB = 300;
 
     static int passed = 0, failed = 0;
 
@@ -52,8 +56,34 @@ public class PatchSizeTest {
             from = comma;
         }
         check("every patch the manifest names is on disk (" + named + " named, " + missing + " missing)", missing == 0);
+        long treeBytes = treeSize(new File("."), 0);
+        long treeMb = treeBytes / (1024 * 1024);
+        check("the tree without .git is under " + TREE_MAX_MB + " MB (" + treeMb + " MB)", treeMb < TREE_MAX_MB);
+        check("no APK is tracked in git (" + trackedApks() + " tracked)", trackedApks() == 0);
+
         System.out.println("PatchSizeTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
+    }
+
+    static long treeSize(File f, int depth) {
+        if (depth > 8) return 0;
+        if (f.isFile()) return f.length();
+        String n = f.getName();
+        if (n.equals(".git") || n.equals("patches") || n.endsWith(".apk") || n.equals("out-test")) return 0;
+        File[] kids = f.listFiles();
+        long t = 0;
+        if (kids != null) for (int i = 0; i < kids.length; i++) t += treeSize(kids[i], depth + 1);
+        return t;
+    }
+
+    static int trackedApks() throws Exception {
+        Process p = new ProcessBuilder("git", "ls-tree", "-r", "HEAD", "--name-only").redirectErrorStream(true).start();
+        java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8));
+        int n = 0;
+        String line;
+        while ((line = r.readLine()) != null) if (line.endsWith(".apk") || line.startsWith("patches/")) n++;
+        p.waitFor();
+        return n;
     }
 
     static String versionCode(String v) {

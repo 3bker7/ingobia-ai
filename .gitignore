@@ -6,3 +6,5 @@ out-test/
 out-test4/
 __pycache__/
 *.pyc
+/*.apk
+/patches/

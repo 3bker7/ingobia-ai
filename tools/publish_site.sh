@@ -1,0 +1,22 @@
+#!/bin/sh
+# Publish the site from a single-commit gh-pages branch.
+#
+# MAIN INSTRUCTION, 21 December: the site is published from its own branch and that branch's history is thrown away
+# on every release, so nothing accumulates. The code branch keeps no APK and no patch file; the base APK the patches
+# are built from comes from the site itself (tools/patch_gate.py already downloads it).
+#
+# usage: GITHUB_TOKEN=... sh tools/publish_site.sh
+set -e
+cd "$(dirname "$0")/.."
+: "${GITHUB_TOKEN:?set GITHUB_TOKEN}"
+SITE=$(mktemp -d)
+mkdir -p "$SITE/patches"
+cp index.html version.json ingobia-ai.apk "$SITE/"
+for f in ingobia-ai-8.*.apk; do [ -f "$f" ] && cp "$f" "$SITE/"; done
+cp patches/*.bin "$SITE/patches/"
+cd "$SITE"
+git init -q
+git -c user.email=site@ingobia -c user.name=ingobia add -A
+git -c user.email=site@ingobia -c user.name=ingobia commit -q -m "site $(sed -n 's/.*"versionName": "\([^"]*\)".*/\1/p' version.json | head -1)"
+git push -q --force "https://$GITHUB_TOKEN@github.com/3bker7/ingobia-ai.git" HEAD:gh-pages
+echo "published $(du -sh . | cut -f1) to gh-pages"
