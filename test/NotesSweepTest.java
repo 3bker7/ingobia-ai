@@ -66,6 +66,16 @@ public class NotesSweepTest {
         t(!"NOTE".equals(ShippedPath.act("اقرا الفواتير", true, true, new String[1])),
                 "«اقرا الفواتير» is not a note either: " + ShippedPath.act("اقرا الفواتير", true, true, new String[1]));
 
+        // a note verb with the object's pronoun stuck on it, and nothing of his own after it: the note is not his
+        // broken words. «سجلهها عندك» was saved with the whole sentence as the note (eighth seed, 21 December)
+        String[] stuck = {"سجلهها عندك", "سجلها عندك", "سجلهها", "سجلها", "اكتبهها عندك"};
+        for (int i = 0; i < stuck.length; i++) {
+            t(!"NOTE".equals(ShippedPath.act(stuck[i], true, true, new String[2])),
+                    "not a note out of a broken verb alone: " + stuck[i]);
+        }
+        // and the same verb with something of his own after it is still a note
+        t("NOTE".equals(ShippedPath.act("سجل عندك اشتري فاكهة", true, true, new String[2])),
+                "«سجل عندك اشتري فاكهة» is still a note");
         System.out.println("NotesSweepTest: " + READ.length + " reading, " + WRITE.length + " writing, "
                 + DELETE.length + " deleting; " + wrote + " notes written on a reading");
         System.out.println(bad == 0 ? "NotesSweepTest: PASS" : "NotesSweepTest: " + bad + " failed");

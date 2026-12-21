@@ -110,7 +110,11 @@ public final class Assist {
         // the noun is stripped in both spellings, and a sentence that is only a verb and a noun («اكتب ملحظه»)
         // leaves no body at all so the app asks «أكتب إيه؟» instead of saving the noun as the note
         // (swept 20 December: «اكتب ملحظه» saved «ملحظه» while «اكتب ملاحظة» asked)
-        String[] verbs = {"اكتب ملاحظة", "سجل ملاحظة", "اكتب عندك ملاحظة", "دوّن عندك", "دون عندك", "دوّن ملاحظة",
+        // the longest first: the verb with the object's pronoun stuck on it has to be taken off before the bare verb,
+        // or «سجلهها عندك» loses only «سجل» and keeps «هها عندك» as the note (eighth seed, 21 December)
+        String[] verbs = {"سجلهها", "اكتبهها", "احفظهها", "سجلها", "سجلهم", "اكتبها", "اكتبهم", "احفظها", "سجله",
+                "اكتبه",
+                "اكتب ملاحظة", "سجل ملاحظة", "اكتب عندك ملاحظة", "دوّن عندك", "دون عندك", "دوّن ملاحظة",
                 "اكتبلي ملاحظة", "سجللي ملاحظة", "احفظ ملاحظة", "دوّن", "دون", "اكتب عندك", "سجل عندك",
                 "اكتبلي", "سجللي", "احفظ", "اكتب", "سجل", "ملاحظة", "ملحظه", "الملاحظة", "الملاحظه"};
         for (int i = 0; i < verbs.length; i++) {
@@ -119,7 +123,9 @@ public final class Assist {
                 if (rest.startsWith("عن ")) rest = rest.substring(3).trim();
                 // the note noun on its own is not a note: «اكتب ملاحظة» asks what to write
                 String[] nouns = {"ملاحظة", "ملحظه", "الملاحظة", "الملاحظه", "ملاحظه", "جديدة", "جديده",
-                        "في الملاحظات", "في الملاحظه", "في النوتة"};
+                        "في الملاحظات", "في الملاحظه", "في النوتة",
+                        // what is left after the verb with nothing of his own in it is not a note either
+                        "عندك", "عندي", "عندنا", "ده", "دي", "كده", "كدا", "عندك ده", "عندك دي"};
                 for (int k = 0; k < nouns.length; k++) if (rest.equals(nouns[k])) return "";
                 return rest;
             }
