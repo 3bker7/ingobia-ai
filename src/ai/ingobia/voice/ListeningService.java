@@ -789,6 +789,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // «تقصد الساعة؟»: a word two faults from a name he knows earns a question, not a search for the broken word
         // and not a different action. The one-fault rule is the rule for acting; asking can be looser, and it stops
         // after the first question (MAIN INSTRUCTION, 21 December, decision-1077)
+        android.util.Log.i("INGOBIA_STAGE", "before_dym");
         String didYouMean = DidYouMean.ask(cleanFirst.trim());
         if (didYouMean.length() > 0) {
             Trail.add(this, "تقصد: " + didYouMean);
@@ -798,12 +799,15 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // the entry decision, ahead of the parser's answer and ahead of the model (Ahmed's rule, 15 December):
         // «شوف الواتساب» opens it and «شوف أخبار الأهلي» searches it, and the shipped app list decides which
+        android.util.Log.i("INGOBIA_STAGE", "before_entry");
         Command fromEntry = talk ? null : Entry.command(cleanFirst.trim(), corrector());
+        android.util.Log.i("INGOBIA_STAGE", "after_entry");
         if (fromEntry != null) {
             chosen = fromEntry;
             Trail.add(this, "من الباب: " + fromEntry.typeName() + " «" + fromEntry.target + "»");
             SafeLog.add("ENTRY", fromEntry.typeName());
         }
+        android.util.Log.i("INGOBIA_STAGE", "before_ambiguity");
         if (Ambiguity.conflicts(heardWays)) {
             Trail.add(this, "الصوت: أكتر من فهم — " + Ambiguity.describe(heardWays));
             setNote(Ambiguity.SAY);
