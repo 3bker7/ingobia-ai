@@ -118,6 +118,29 @@ public class LogPage extends Activity {
         });
         col.addView(words, wlp);
 
+        // «اختبر نفسك»: one press says what works on this phone and what needs a permission (main's instruction,
+        // 21 December). It reads and shows only - no call, no send, no setting changed.
+        TextView self = new TextView(this);
+        self.setText(SelfCheck.TITLE);
+        self.setTextSize(20);
+        self.setTextColor(0xFF141414);
+        self.setGravity(Gravity.CENTER);
+        self.setMinHeight(dp(48));
+        GradientDrawable sbg = new GradientDrawable();
+        sbg.setShape(GradientDrawable.RECTANGLE);
+        sbg.setCornerRadius(dp(18));
+        sbg.setColor(0xFFEAF3E4);
+        sbg.setStroke(dp(2), 0xFF141414);
+        self.setBackground(sbg);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, dp(48));
+        slp.topMargin = dp(10);
+        self.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new android.content.Intent(LogPage.this, SelfCheckPage.class));
+            }
+        });
+        col.addView(self, slp);
+
         TextView note = new TextView(this);
         note.setText(WordsShare.NOTE);
         note.setTextSize(15);

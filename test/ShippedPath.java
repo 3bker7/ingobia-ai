@@ -802,6 +802,8 @@ public final class ShippedPath {
             out[0] = EmergencySay.offer(emergency, EmergencySay.egypt(emergency));
             return "SAY";
         }
+        // «اختبر نفسك»: a screen the app opens for him (main's instruction, 21 December)
+        if (SelfCheck.asks(said)) { out[0] = "بفتحلك شاشة اختبر نفسك"; return "SAY"; }
         if (UpdateAsk.is(said)) { out[0] = UpdateAsk.LINE; return "SAY"; }
         // a list he asks to hear comes before anything that would read the words as a time or a search: in the app the
         // reading block sits ahead of the model that asked «يعني الساعة كام تقريبًا؟» on «اقرا التذكيرات»

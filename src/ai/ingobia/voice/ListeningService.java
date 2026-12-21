@@ -1029,6 +1029,25 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // «اختبر نفسك»: one screen that says what works on this phone and what needs a permission (main's instruction,
+        // 21 December). It only reads and shows - no call, no send, no setting changed.
+        if (SelfCheck.asks(said)) {
+            String line = "بفتحلك شاشة اختبر نفسك";
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            try {
+                Intent page = new Intent(this, SelfCheckPage.class);
+                page.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(page);
+                SafeLog.add("SELFCHECK", "ASKED");
+            } catch (Throwable t) {
+                Notice.failed("مش قادر أفتح الشاشة");
+            }
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // the button map: he asks what is on the screen, the app reads it and says the names before keeping any
         // of them. Nothing is learned on its own and nothing is guessed (Ahmed, 15 December)
         if (ScreenMap.asks(said)) {

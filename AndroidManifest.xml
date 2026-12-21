@@ -48,6 +48,7 @@
              5.57 ships this shape: the screen is closed, the door is the only way in, and the door reads
              nothing and draws nothing. The trade is written down: a screen another app can open is
              bad, an app that will not open from his icon is worse. -->
+        <activity android:name=".SelfCheckPage" android:exported="false" android:label="اختبر نفسك" />
         <activity
             android:name=".ElderActivity"
             android:label="إنجوبيا"
