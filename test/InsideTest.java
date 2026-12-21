@@ -108,6 +108,13 @@ public class InsideTest {
         t(p("افتح ستوري عمر على الانستجرام").needsPath("افتح ستوري عمر على الانستجرام"),
                 "a real place inside a real app, with a person in it, still asks");
 
+        // a place inside an app needs the app. «افتح كول اوف ديوتي» and «افتح الرسائل اشوفها» named no app, and the
+        // words left after a section word were read as a person to look for inside an app that was never named - both
+        // rows went INSIDE on the set written by somebody else (21 December)
+        t(!p("افتح كول اوف ديوتي").needsPath("افتح كول اوف ديوتي"), "a game name is not a place inside an app");
+        t(!p("افتح الرسائل اشوفها").needsPath("افتح الرسائل اشوفها"), "and neither is the messages app with a wish after it");
+        t(p("افتح كول اوف ديوتي").app.length() == 0, "no app was named in it at all");
+
         System.out.println(bad == 0 ? "INSIDE: PASS" : "INSIDE: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }

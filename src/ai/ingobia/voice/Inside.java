@@ -37,7 +37,13 @@ public final class Inside {
          * app is a thing the app can already do; finding one person inside one section is the part it cannot do
          * without the map, and the part where a wrong tap is his account doing something he did not ask for.
          */
-        public boolean needsPath(String said) { return section.length() > 0 && person.length() > 0 && going(said); }
+        public boolean needsPath(String said) {
+            // a place inside an app needs the app: «افتح كول اوف ديوتي» and «افتح الرسائل اشوفها» named no app at all,
+            // and the words left over after a section word were read as a person to look for inside an app that was
+            // never named (measured 21 December on the set written by somebody else: both rows went INSIDE). With no
+            // app the sentence is an app to open, and the phone is what knows whether it is there.
+            return app.length() > 0 && section.length() > 0 && person.length() > 0 && going(said);
+        }
 
         /** The verbs that mean "take me there", and the ones that mean "do something for me". */
         static final String[] GO = {"افتح", "شوف", "وريني", "ادخل", "خش", "روح", "بص", "اعرض"};
