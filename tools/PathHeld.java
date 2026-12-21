@@ -109,7 +109,7 @@ public class PathHeld {
             else if ("NOTHING".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || "STATE".equals(got)
                     || got.length() == 0) {
                 asked++; t[2]++;
-                if (verbose) System.out.println("ASKED\t" + r.kind + "\t«" + r.sentence + "»\t-> " + got + "\twanted " + r.intent);
+                if (verbose) System.out.println("ASKED\t" + r.kind + "\t«" + r.sentence + "»\t-> " + got + "\twanted " + r.intent + "\tsaid: " + out[0]);
                 // the asked column holds two different things, and they are not the same answer: a question he can
                 // act on, and the app saying nothing at all. Lumping them let a silence read as a question for a
                 // whole day of numbers (17 December), so they are counted apart from here on.

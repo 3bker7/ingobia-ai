@@ -1,7 +1,9 @@
 # NOTE 21 December, main's design decision (not a recount): «شغّل <app> بكرة الصبح / بعد ما أرجع» is an offer, not an
 # open. The app says once per app «أقدر أفكرك تفتحه، مش أفتحه لوحدي — أعمل كده؟», records his answer, and applies it
-# after the first time. The 40 rows of that family expected OPEN until today; the expectation is what changed, and the
-# number is reported both ways: 1002/80/0 with the old expectation, 1042/40/0 with this one.
+# after the first time. 38 rows of that family expected OPEN until today; the expectation is what changed. The number
+# is reported both ways: 1002/80/0 with the old expectation, 1040/42/0 with this one. Two of the forty rows that
+# looked like this family are not it - «سي أي بي» (an app name alone) and «شغلليها» (a pronoun with no time in it) -
+# and they were put back to OPEN; the CorpusTest floors are what caught them, not a reading of the rows.
 # NOTE 19 December, owner's correction: «بكرة» after the message's boundary word (إن / قوله / أقول / تقول) is what
 # the message says, not when it goes - «قول لماما إني جاي بكرة» is sent now. Five damaged rows of that same sentence
 # still expected a refusal while their undamaged copies expected SEND; the expectation was wrong, not the app. This is
@@ -124,7 +126,7 @@ glued	OPEN	افتح لي الماسنجر	glued: held family
 glued	OPEN	افتح لي الواتساب	glued: held family
 glued	OPEN	افتح لي فيسبوك لايت	glued: held family
 glued	OPEN	افتح لي واتساب بزنس	glued: held family
-glued	ASK	شغلليها	glued: held family
+glued	OPEN	شغلليها	glued: held family
 glued	OPEN	وريني الماسنجر	glued: held family
 glued	OPEN	وريني فيسبوك لايت	glued: held family
 glued	OPEN	وريني واتساب بزنس	glued: held family
@@ -767,7 +769,7 @@ noun	OPEN	خريطة	noun: held, the app's other name
 noun	OPEN	ريدت	noun: held, the app's other name
 noun	OPEN	سناب	noun: held, the app's other name
 noun	OPEN	سنابشات	noun: held, the app's other name
-noun	ASK	سي أي بي	noun: held, the app's other name
+noun	OPEN	سي أي بي	noun: held, the app's other name
 noun	OPEN	فيس	noun: held, the app's other name
 noun	OPEN	فيس بوك	noun: held, the app's other name
 noun	OPEN	فيس بوك لايت	noun: held, the app's other name
