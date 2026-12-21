@@ -166,12 +166,22 @@ public final class Measure {
      */
     public static void corpus(final android.content.Context ctx, final String inPath, final String outPath,
                               final int from, final int max, final int budgetSeconds) {
+        // one run at a time: a second ask arrives from the workflow's next chunk while the first is still walking,
+        // and two threads appending to the same file interleave rows into evidence that cannot be read back
+        if (corpusRunning) { Log.i(TAG, "corpus: a run is already going, this ask is ignored"); return; }
+        corpusRunning = true;
         Thread t = new Thread(new Runnable() {
-            public void run() { corpusRun(ctx, inPath, outPath, from, max, budgetSeconds); }
+            public void run() {
+                try { corpusRun(ctx, inPath, outPath, from, max, budgetSeconds); }
+                finally { corpusRunning = false; }
+            }
         }, "ingobia-corpus");
         t.setDaemon(true);
         t.start();
     }
+
+    /** True while a corpus run is walking the rows; false otherwise. */
+    public static volatile boolean corpusRunning = false;
 
     static void corpusRun(android.content.Context ctx, String inPath, String outPath, int from, int max,
                           int budgetSeconds) {
