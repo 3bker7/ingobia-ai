@@ -39,6 +39,19 @@ public class CloseAppTest {
         t("HOME".equals(got), "the path takes him home rather than refusing: " + got);
         t(d.indexOf("واتساب") >= 0, "and the detail names the program: " + d);
 
+        // a house appliance is not a program, and the list of them lives in one place (Cannot): «اقفل التلاجة» was
+        // refused while «اقفل الغسالة» went home, because «الغسالة» was found as an app name (found 21 December on
+        // the second held-out set - the same words, two answers)
+        t(!CloseApp.is("اقفل الغسالة"), "a house appliance is not a program to close");
+        t("CANNOT".equals(ShippedPath.act("اقفل الغسالة", true, true, new String[1])),
+                "«اقفل الغسالة» is refused, like «اقفل التلاجة»");
+        t("CANNOT".equals(ShippedPath.act("اقفل التلاجة", true, true, new String[1])), "and «اقفل التلاجة» still is");
+        t("HOME".equals(ShippedPath.act("اقفل الواتساب", true, true, new String[1])),
+                "a real program still takes him home");
+        // and a request with the thing left out is answered before any path into an app: «افتح حاجة تانية» opened a
+        // place inside an app called «حاجة تانية» while «افتح حاجة» asked
+        t("ASK".equals(ShippedPath.act("افتح حاجة تانية", true, true, new String[1])), "«افتح حاجة تانية» asks");
+
         System.out.println(bad == 0 ? "CloseAppTest: PASS" : "CloseAppTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
     }

@@ -1055,8 +1055,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // was read as a person (found 21 December, the second held-out set). Read before the path, and through the
         // wish («أنا عايز تسجل …»), because a gate placed after the fast path is a gate that never closes.
         boolean frameNote = "NOTE".equals(Entry.intent(said)) || "NOTE".equals(Entry.intent(Wish.request(said)));
+        // a request the phone cannot carry out, or one with the thing left out, is answered before any path into an
+        // app: «اقفل الغسالة» went HOME while «اقفل التلاجة» was refused for the same words, and «افتح حاجة تانية»
+        // opened a place inside an app called «حاجة تانية» while «افتح حاجة» asked (found 21 December on the second
+        // held-out set: the appliance rule and the vague rule both sat after this branch)
+        boolean cannotHere = Cannot.is(said);
+        boolean vagueHere = local != null && Vague.noObject(local);
         Inside.Place inside = Inside.of(said, Sections.shipped());
-        if (!frameNote && inside.needsPath(said)) {
+        if (!frameNote && !cannotHere && !vagueHere && inside.needsPath(said)) {
             String path = Inside.readBack(inside);
             // the app has no map of this app's screens yet, so it says the path and then offers to be taught,
             // rather than promising a walk it cannot make

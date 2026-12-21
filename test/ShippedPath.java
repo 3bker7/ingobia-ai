@@ -850,8 +850,15 @@ public final class ShippedPath {
         // «حالا لو ينفع» was taken for a person (found 21 December, the second held-out set). The frame is read
         // through the wish too («أنا عايز تسجل …»), because a gate placed after the fast path never closes.
         boolean frameNote = "NOTE".equals(Entry.intent(said)) || "NOTE".equals(Entry.intent(Wish.request(said)));
+        // and a request the phone cannot carry out, or one with the thing left out, is answered before any path into
+        // an app: «اقفل الغسالة» went HOME while «اقفل التلاجة» was refused for the same words, and «افتح حاجة تانية»
+        // opened a place inside an app called «حاجة تانية» while «افتح حاجة» asked (found 21 December, the second
+        // held-out set: the appliance rule and the vague rule both sat after this branch)
+        boolean cannotHere = Cannot.is(said);
+        Command vagueCmd = CommandParser.parse(said);
+        boolean vagueHere = vagueCmd != null && Vague.noObject(vagueCmd);
         Inside.Place place = Inside.of(said, Sections.shipped());
-        if (!frameNote && place.needsPath(said)) { out[0] = said; return "INSIDE"; }
+        if (!frameNote && !cannotHere && !vagueHere && place.needsPath(said)) { out[0] = said; return "INSIDE"; }
         // the app's own rule, in the app's own place: a request this phone cannot carry out is answered, not acted on
         // the undo is read before the refusals, at the same place the app reads it
         if (Undo.limit(said).length() > 0) { out[0] = said; return "CANNOT"; }

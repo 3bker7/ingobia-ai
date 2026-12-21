@@ -82,6 +82,10 @@ public final class CloseApp {
         }
         // the screen is not an app: «اقفل الشاشة» is the lock and keeps its own path
         if (n.contains("الشاشه") || n.contains("الشاشة") || n.contains("التليفون") || n.contains("الموبايل")) return false;
+        // a house appliance is not an app either, and the list of them lives in one place (Cannot): «اقفل التلاجة»
+        // was refused while «اقفل الغسالة» went to the home screen, because «الغسالة» was found as an app name
+        // (found 21 December on the second held-out set - same words, two answers)
+        if (Cannot.is(said)) return false;
         // the name, found the same way name() finds it: a two-word name was not a close request at all, so
         // «اقفل تيك توك» and «اقفل سي شارب» were answered «مفهمتش» (swept 20 December)
         return name(said).length() > 0;
