@@ -68,6 +68,15 @@ public class NearDayTest {
         t(ai.ingobia.voice.NearDay.unclearDay("حط منبه لاحد الجاي").length() == 0,
                 "a day it can guess is offered, not asked about plainly");
 
+        // the gate's five sentences, on 389: a word the time parser reads is never an unknown day. Each of these
+        // answered «تحب أحطه أنهي يوم؟» instead of setting the alarm (found by the release gate, 21 December).
+        String[] readTime = {"حط منبه بكرة الصبح", "حط منبه النهاردة الصبح", "نبهني بكرة بليل",
+                "حط منبه الأسبوع الجاي الصبح", "حط منبه بعد ساعة الصبح"};
+        for (int i = 0; i < readTime.length; i++) {
+            t(ai.ingobia.voice.NearDay.unclearDay(readTime[i]).length() == 0,
+                    "a time the app reads is not an unknown day: «" + readTime[i] + "»");
+        }
+
         System.out.println(bad == 0 ? "PASS NearDayTest" : "FAIL NearDayTest: " + bad);
         if (bad != 0) System.exit(1);
     }

@@ -23,6 +23,10 @@ public final class NearDay {
     /** The parts of the day he names with the time: «بكرة الصبح», «بعد ما أرجع بليل». */
     static final String[] DAYPART = {"الصبح", "بليل", "بالليل", "العصر"};
 
+    /** Words that are time, not a day he failed to say: «بعد ساعة»، «الأسبوع الجاي»، «الجاي» itself. */
+    static final String[] TIMEISH = {"ساعه", "ساعة", "دقيقه", "دقيقة", "سنه", "سنة", "الجاي", "الجاية", "بعد",
+            "الاسبوع", "الشهر"};
+
     private static String waitingDay;
     private static String waitingSaid;
     private static long at;
@@ -123,6 +127,16 @@ public final class NearDay {
             if (!slot) continue;
             String before = w[i - 1];
             if (before.length() < 3) continue;
+            // any word the time parser already knows is not a day the app failed to read: «بكرة»، «النهاردة»،
+            // «الأسبوع»، «ساعة» are all read, and asking «أنهي يوم؟» in front of them turned a working alarm into a
+            // question (the gate's finding on 389, 21 December).
+            if (When.timeWord(before)) continue;
+            if (in(TIMEISH, before)) continue;
+            // the word has to sit right after the alarm word: «حط منبه القمر الصبح» is a day he failed to say, while
+            // «نبهني أكلم المدير الصبح» is a reminder whose content is the sentence, not a day (the suite caught the
+            // second one the moment the first was fixed, 21 December)
+            if (i < 2 || !in(ASKS_FOR_A_DAY, w[i - 2])) continue;
+            if (before.startsWith(norm("بعد"))) continue;
             if (Normalize.digit(before.charAt(0))) continue;
             if (in(DAYPART, before)) continue;
             // the verb that makes it an alarm is not the day: «نبهني الصبح» has no day in it at all

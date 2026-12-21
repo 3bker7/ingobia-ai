@@ -282,3 +282,5 @@
 {"id": "build-389", "outcome": "note", "reason": "build", "version": "8.57", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-389", "outcome": "note", "reason": "build", "version": "8.57", "note": "MAIN DECISION، ٢١ ديسمبر: بوابة جمل المصاريف. النتيجة 21/24 صح (87.5%)، 3 سؤال، 0 غلط. اللي اتعمل: أفعال النوتة أفعال صرف مع مبلغ، اليوم قبل المبلغ بيتسجل، أكتر من مبلغ = حركات، والحساب (Calc.isSum) مش مصروف. ExpenseParseTest 11."}
 {"id": "decision-1220", "outcome": "note", "reason": "decision", "version": "8.58", "note": "MAIN DECISION، ٢١ ديسمبر: فاتورة بمبلغ ومن غير مستلم بتتسجل (المال جارد للتحويل بس)، والرد في الشات بيعيد جمله هو باللي اتسجل في سطر واحد. البوابة 22/24 (91.7%)، 0 غلط."}
+{"id": "build-390", "outcome": "note", "reason": "build", "version": "8.58", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-390", "outcome": "note", "reason": "build", "version": "8.58", "note": "GATE FINDING ٢١ ديسمبر: سؤال اليوم كان بيمسك أوقات التطبيق فاهمها (بكرة/النهاردة/الأسبوع الجاي/بعد ساعة). اتصلح: timeWord مابيفتحش سؤال، TIMEISH مستثناة، والكلمة لازم تكون ورا كلمة المنبه. والمِرور اتظبط على ترتيب الخدمة (العرض قبل Entry.intent)."}
