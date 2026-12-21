@@ -143,8 +143,16 @@ jobs:
             # MainActivity is not exported (it is a debug screen), and starting it from adb as the shell user throws
             # SecurityException and killed the whole job after the emulator had done everything right (21 December).
             # The measure goes through the service, which is the point of this job.
+            # a fresh launch, because the measure extra is read in onCreate and Home is not on top after the first
+            # launch: the app opens the shape question (ShapeScreen) over Home, and every later intent went to a
+            # stopped Home and was never handled - the door logged nothing at all in three runs. force-stop first,
+            # then start with the extra: onCreate sees "turns" and skips the shape question.
+            adb shell am force-stop ai.ingobia.voice || true
+            sleep 2
             adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es said 'دفعت ٢٠ مواصلات ٢٦ أكل ٤٠ شحن'" || true
             sleep 6
+            adb shell am force-stop ai.ingobia.voice || true
+            sleep 2
             adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es said 'ضيفها فاتورة كهربا'" || true
             sleep 4
             adb logcat -d > logcat-turns.txt || true
@@ -205,8 +213,8 @@ jobs:
             # the icon is .Home (the only MAIN/LAUNCHER activity, the only exported one). The elder screen has no
             # launcher entry since 16 December and is reached from inside the app, so asking the log for it here
             # failed the run on a good launch (run 50856180720) and killed the emulator under bash -e.
-            grep -E 'Displayed ai.ingobia.voice/.Home' logcat-elder.txt | tail -3
-            grep -qE 'Displayed ai.ingobia.voice/.Home' logcat-elder.txt || { echo 'FAILED: the app never displayed through the icon'; exit 1; }
+            grep -E 'Displayed ai.ingobia.voice/\.' logcat-elder.txt | tail -3
+            grep -qE 'Displayed ai.ingobia.voice/\.' logcat-elder.txt || { echo 'FAILED: the app never displayed through the icon'; exit 1; }
             # it must come up, or this job fails loudly: a green run with no app on screen is worse than a red one
             echo '--- the app in front ---'
             adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true

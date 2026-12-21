@@ -88,6 +88,20 @@ public class DeviceRunTest {
         }
         t(orphan == 0, "every screen the run asks the log for is one the run opens (" + orphan + " orphan)");
 
+        // the measure extra is read in onCreate, so every driven sentence needs a fresh launch: after the first
+        // launch the app puts the shape question over Home, and an intent to a stopped Home is never handled
+        int driven = 0, fresh = 0;
+        String[] all = wf.split("\n", -1);
+        for (int i = 0; i < all.length; i++) {
+            if (!all[i].contains("--es measure turns")) continue;
+            driven++;
+            boolean stop = false;
+            for (int j = Math.max(0, i - 6); j < i; j++) if (all[j].contains("am force-stop")) stop = true;
+            if (stop) fresh++;
+        }
+        t(driven > 0 && fresh == driven,
+                "every driven sentence starts from a fresh launch, so onCreate reads the extra (" + fresh + "/" + driven + ")");
+
         // the door has to exist on the app's side, and it has to be the service's own action, not a second way
         String home = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/Home.java")),
                 StandardCharsets.UTF_8);
