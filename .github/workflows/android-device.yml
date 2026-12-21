@@ -21,6 +21,11 @@ on:
 
 jobs:
   device:
+    # DECISION, 21 December (kb/decisions.jsonl decision-1066): there is no emulator and no phone in CI. It costs
+    # minutes for one check, and almost everything it would test is already on the phone list in PLAN.md. The job
+    # stays here so a machine with a device can run it by hand, and on a push it is SKIPPED with this reason -
+    # because a check that is always red teaches everyone to ignore CI, and the first real break goes unseen.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
