@@ -414,6 +414,14 @@ public final class Records {
     private static final String[] GLUE = {"و", "علي", "على", "في", "من", "بـ", "ب", "لـ", "ل", "عشان", "ال"};
 
     /**
+     * The currency is not the name of the bill. «ضيفها فاتورة كهربا ٢٠٠ جنيه» named the bill «جنيه» and lost «كهربا»,
+     * so the row he saw later said nothing about what it was for (emulator run 50904064565, 21 December: the row in
+     * the store was `bill 20000 جنيه`).
+     */
+    private static final String[] CURRENCY = {"جنيه", "جنية", "جنيهات", "ريال", "دولار", "قرش", "قرشين",
+            "الف", "ألف", "يورو", "درهم"};
+
+    /**
      * The records in what he said, or null when the sentence is not about money at all.
      *
      * A sentence with two or more amount-and-word pairs is a list of records even without a verb, because
@@ -446,6 +454,7 @@ public final class Records {
                 // «فاتورة الكهربا ٣٠٠ ودفعت ٢٠» named the bill «ودفعت»
                 if (in(VERBS, bare(tok[j]))) break;
                 if (in(GLUE, tok[j])) continue;
+                if (in(CURRENCY, bare(tok[j]))) continue;
                 if (in(WHEN_WORDS, tok[j])) { when = when.length() == 0 ? tok[j] : when + " " + tok[j]; continue; }
                 if (cat.length() > 0) cat.append(' ');
                 cat.append(tok[j]);

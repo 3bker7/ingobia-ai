@@ -49,6 +49,15 @@ public class ExpenseParseTest {
         Records.Plan day = Records.parse("دفعت امبارح ٤٠ أكل");
         t("the day he said travels with the record", day != null && day.lines.size() == 1
                 && day.lines.get(0).when.contains("امبارح"));
+        // the currency is not the name of the bill: the row written on the emulator said «bill 20000 جنيه» and the
+        // word he needed to recognise it later, «كهربا», was gone (run 50904064565, 21 December)
+        Records.Plan cur = Records.parse("ضيفها فاتورة كهربا ٢٠٠ جنيه");
+        t("a bill with a currency still names the bill", cur != null && cur.lines.size() == 1
+                && cur.row(0).contains("كهربا") && !cur.row(0).contains("\tجنيه\t"));
+        Records.Plan trio = Records.parse("دفعت ٢٠ مواصلات ٢٦ أكل ٤٠ شحن");
+        t("and the three expenses are untouched by that rule", trio != null && trio.lines.size() == 3
+                && trio.row(0).contains("2000") && trio.row(1).contains("2600") && trio.row(2).contains("4000"));
+
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
