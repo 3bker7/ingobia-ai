@@ -110,6 +110,22 @@ public class DeviceRunTest {
         t(driven > 0 && called == driven,
                 "every driven sentence carries the call name the service waits for (" + called + "/" + driven + ")");
 
+        // the turn must be given time to finish before the log is read: six seconds was shorter than the turn on the
+        // TCG emulator and the line was simply not written yet (run 50882009689)
+        int waited = 0;
+        for (int i = 0; i < all.length; i++) {
+            if (!all[i].contains("--es measure turns")) continue;
+            for (int j = i + 1; j < Math.min(all.length, i + 8); j++) {
+                String l = all[j].trim();
+                if (l.startsWith("sleep ")) {
+                    try { if (Integer.parseInt(l.substring(6).trim()) >= 15) waited++; } catch (Exception ignored) { }
+                    break;
+                }
+            }
+        }
+        t(driven > 0 && waited == driven,
+                "every driven sentence is given 15s or more before the log is read (" + waited + "/" + driven + ")");
+
         // the door has to exist on the app's side, and it has to be the service's own action, not a second way
         String home = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/Home.java")),
                 StandardCharsets.UTF_8);

@@ -150,11 +150,14 @@ jobs:
             adb shell am force-stop ai.ingobia.voice || true
             sleep 2
             adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es said 'إنجوبيا دفعت ٢٠ مواصلات ٢٦ أكل ٤٠ شحن'" || true
-            sleep 6
+            # the turn has to finish before the log is read: on the TCG emulator the class verification alone took
+            # 243ms and the first screen took 4.3s, so a six-second wait read the log while the turn was still
+            # running and the line simply was not there yet (run 50882009689, 21 December)
+            sleep 25
             adb shell am force-stop ai.ingobia.voice || true
             sleep 2
             adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es said 'إنجوبيا ضيفها فاتورة كهربا'" || true
-            sleep 4
+            sleep 25
             adb logcat -d > logcat-turns.txt || true
             echo '--- what the service did with each sentence (codes only, never his words) ---'
             grep -o 'INGOBIA_TURN.*' logcat-turns.txt | tail -6 || true
