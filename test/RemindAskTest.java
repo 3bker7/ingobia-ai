@@ -55,8 +55,8 @@ public final class RemindAskTest {
 
         // a day and a part of the day is a time, and the alarm family reads it that way: «نبهني السبت الصبح» is set
         // at eight with no question. The reminder asked about the same words whenever the day was named rather than
-        // counted, which is one sentence with two rulers in one app (owner decision, 21 December: it sets at eight,
-        // and the 19 December example is amended, not its rule - a day alone still asks)
+        // counted, which is one sentence with two rulers in one app (build decision, 21 December, decision-1061: it
+        // sets at eight, and the 19 December example is amended, not its rule - a day alone still asks)
         Clock.Timer sat = Clock.reminder("فكرني السبت الصبح", NOW);
         ok(sat.ms > 0, "«فكرني السبت الصبح» is set, not asked about: " + sat.say);
         ok(sat.firesAt == Clock.alarm("نبهني السبت الصبح", NOW).at,

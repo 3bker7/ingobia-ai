@@ -198,3 +198,5 @@
 {"id": "build-355", "outcome": "note", "reason": "build", "version": "8.23", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-356", "outcome": "note", "reason": "build", "version": "8.24", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-357", "outcome": "note", "reason": "build", "version": "8.25", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "decision-1061", "outcome": "note", "reason": "decision", "version": "8.24", "note": "build decision, not the owner's: a day he named with a part of the day is a time in the reminder family too. «فكرني السبت الصبح» asked «أفكرك السبت الساعة ٨ الصبح؟» while «نبهني السبت الصبح» sets 08:00 for the same words; asking about a time he already said is the defect 7.92 fixed («بالليل يعني كام؟»). Amends the example in the 19 December row, not its rule: a day alone still asks. Measured on the 1131 held-out rows: 999 -> 1003 right, 85 -> 81 asked, 0 wrong, 47 phone. Tests: RemindAskTest 21, AskQuestionTest 23."}
+{"id": "build-358", "outcome": "note", "reason": "build", "version": "8.26", "note": "gates: kb selftest, kb audit, test suite"}

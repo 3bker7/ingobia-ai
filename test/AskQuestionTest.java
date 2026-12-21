@@ -30,7 +30,7 @@ public final class AskQuestionTest {
         asks("فكرني كل يوم الساعة ٩ بالدوا", "at=2026-12-20 09:00");
         asks("فكرني كل يوم الساعة ٩ بالدوا", "every=daily");
         asks("فكرني أدفع فاتورة الميه", "أفكرك إمتى؟");
-        // OWNER DECISION, 21 December: a day he named AND a part of the day is a time, not a question. «السبت
+        // BUILD DECISION, 21 December (decision-1061): a day he named AND a part of the day is a time, not a question. «السبت
         // الصبح» is Saturday at eight in the reminder and in the alarm; asking about a time he already said is the
         // defect 7.92 fixed («بالليل يعني كام؟»). This amends the example in the 19 December decision, not its rule.
         asks("خلاص ذكرني السبت الصبح", "at=2026-12-26 08:00");
