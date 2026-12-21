@@ -166,6 +166,15 @@ jobs:
             adb logcat -d > logcat-expense-after.txt || true
             echo '--- the rows after his press on the three lines ---'
             grep -o 'INGOBIA_STORE.*' logcat-expense-after.txt | tail -8 || true
+            # a second press on the same place must change nothing: the screen closes after a save, and a press that
+            # still wrote a row would be the duplicate he must never get (main's third condition, 21 December)
+            adb shell input tap $EX $EY || true
+            sleep 10
+            adb logcat -d > logcat-expense-twice.txt || true
+            echo '--- the rows after a second press in the same place ---'
+            grep -o 'INGOBIA_STORE.*' logcat-expense-twice.txt | tail -8 || true
+            echo '--- how many rows the store holds now ---'
+            grep -o 'INGOBIA_STORE: row' logcat-expense-twice.txt | wc -l
             adb shell am force-stop ai.ingobia.voice || true
             sleep 2
             adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es said 'إنجوبيا ضيفها فاتورة كهربا ٢٠٠ جنيه'" || true
