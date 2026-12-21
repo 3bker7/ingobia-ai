@@ -84,10 +84,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
             android.util.Log.i("INGOBIA_MEASURE", "turns asked said=" + (said == null ? "none" : "yes"));
             if (said != null && said.trim().length() > 0) {
                 try {
-                    android.content.Intent svc = new android.content.Intent(this, ListeningService.class);
-                    svc.setAction(ListeningService.ACTION_SAID);
-                    svc.putExtra(ListeningService.EXTRA_SAID, said);
-                    startService(svc);
+                    Listen.say(this, said);
                     android.util.Log.i("INGOBIA_MEASURE", "turns dispatched");
                 } catch (Throwable t) {
                     SafeLog.add("MEASURE", "FAILED", t.getClass().getSimpleName());

@@ -204,11 +204,8 @@ public class ElderActivity extends Activity implements ElderFeed.Listener {
                 return;
             }
             String sentence = elder.heard();
-            Intent i = new Intent(this, ListeningService.class);
-            i.setAction(ListeningService.ACTION_SAID);
-            i.putExtra(ListeningService.EXTRA_SAID, sentence);
             try {
-                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+                Listen.say(this, sentence);
             } catch (Throwable t) {
                 show(elder.done("مش قادر أشغّل الخدمة", false));
             }

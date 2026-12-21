@@ -91,8 +91,15 @@ public class DeviceRunTest {
         // the door has to exist on the app's side, and it has to be the service's own action, not a second way
         String home = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/Home.java")),
                 StandardCharsets.UTF_8);
-        t(home.contains("\"turns\"") && home.contains("ListeningService.ACTION_SAID"),
-                "Home hands a driven sentence to the service's own ACTION_SAID");
+        String listen = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/Listen.java")),
+                StandardCharsets.UTF_8);
+        String elder = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/ElderActivity.java")),
+                StandardCharsets.UTF_8);
+        t(home.contains("\"turns\"") && home.contains("Listen.say("),
+                "Home hands a driven sentence to the service through Listen.say");
+        t(elder.contains("Listen.say("), "the elder screen's own confirmed sentence goes through the same call");
+        t(listen.contains("ListeningService.ACTION_SAID") && listen.contains("startForegroundService"),
+                "Listen uses ACTION_SAID and starts the service as a foreground service from 26 on");
         String svc = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/ListeningService.java")),
                 StandardCharsets.UTF_8);
         t(svc.contains("INGOBIA_TURN"), "the service prints a turn line the workflow can read");
