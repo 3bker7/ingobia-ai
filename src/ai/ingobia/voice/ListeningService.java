@@ -690,6 +690,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         int gateCode = confirmed ? Gate.OK
                 : Gate.check(sessionAtStart, engine.session(), SpeechGate.muted(), heard);
         SafeLog.add("STAGE", "GATE_" + gateCode);
+        android.util.Log.i("INGOBIA_STAGE", "gate=" + gateCode);
         if (gateCode != Gate.OK) {
             // a dropped utterance is not silence when there is something he can do about it: "that was old"
             // and "too short" are worth repeating. The app hearing itself, a muted mic and stray noise are
@@ -709,6 +710,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             setNote("سمعت: " + heard);
         }
         boolean woke = awaiting || hasWake(heard);
+        android.util.Log.i("INGOBIA_STAGE", "woke=" + woke);
         SafeLog.add("STAGE", woke ? "WOKE" : "NO_WAKE");
         long tParse = System.currentTimeMillis();
         if (!woke) {
@@ -1863,6 +1865,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
+                android.util.Log.i("INGOBIA_STAGE", "records");
                 if (Records.reads(heardText)) {
                     String told = Records.Ledger.of(RecordStore.read(ListeningService.this)).say();
                     try {
@@ -1886,6 +1889,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     return;
                 }
                 Records.Plan money = Records.parse(heardText);
+                android.util.Log.i("INGOBIA_STAGE", "plan=" + (money == null ? -1 : money.lines.size()));
                 if (money != null && !money.empty()) {
                     boolean opened = true;
                     try {

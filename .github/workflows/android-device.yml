@@ -160,9 +160,10 @@ jobs:
             sleep 60
             # nothing is saved without his press, so the run presses the same button he presses: the confirm screen
             # names it «احفظ», and its centre comes from the dump instead of a guessed coordinate
-            adb shell uiautomator dump /sdcard/c.xml > /dev/null 2>&1 || true
-            adb shell cat /sdcard/c.xml > confirm-ui.xml 2>/dev/null || true
-            adb shell input tap $(adb shell cat /sdcard/c.xml | tr '<' '\n' | grep -m1 'text="احفظ"' | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \3/' | awk '{print int(($1+$2)/2)}') $(adb shell cat /sdcard/c.xml | tr '<' '\n' | grep -m1 'text="احفظ"' | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\2 \4/' | awk '{print int(($1+$2)/2)}') || true
+            # one physical line: this runner hands each line to /bin/sh separately, so variables only live inside
+            # one line. The button must be found or the step fails: a tap that silently does nothing looked exactly
+            # like a save that did not happen (run 50887774476, 21 December)
+            adb shell uiautomator dump /sdcard/c.xml > /dev/null 2>&1 || true; adb shell cat /sdcard/c.xml > confirm-ui.xml 2>/dev/null || true; grep -q 'احفظ' confirm-ui.xml || { echo 'FAILED: the confirm screen shows no save button in the dump'; exit 1; }; B=$(grep -m1 'text="احفظ"' confirm-ui.xml | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/'); X=$(echo "$B" | awk '{print int(($1+$3)/2)}'); Y=$(echo "$B" | awk '{print int(($2+$4)/2)}'); echo "SAVE_BUTTON: $B -> tapping $X $Y"; adb shell input tap $X $Y
             sleep 20
             adb logcat -d > logcat-confirm.txt || true
             echo '--- the rows in the store after his press ---'
@@ -170,6 +171,8 @@ jobs:
             adb logcat -d > logcat-turns.txt || true
             echo '--- what the service did with each sentence (codes only, never his words) ---'
             grep -o 'INGOBIA_TURN.*' logcat-turns.txt | tail -6 || true
+            echo '--- where the turn reached, step by step ---'
+            grep -o 'INGOBIA_STAGE.*' logcat-turns.txt | tail -8 || true
             sleep 6
             adb exec-out screencap -p > 08-other-screen.png
             # why the app is or is not on screen, captured here so a crash is explained instead of only seen
