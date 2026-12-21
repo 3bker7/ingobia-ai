@@ -1103,6 +1103,12 @@ public final class ShippedPath {
         tr = new TrainedPath(IngobiaModel.load("assets/model.bin"));
         rules = new IntentModel(); rules.seed(1000L);
         KnownApps.load("assets/apps.tsv");
+        // the operation path asks the contact book whether a word is a person before it reads it as an operator, and
+        // the mirror's book is its own name pool - so «ابعت ٢ رسايل لزايد ٣ مرات» is decided the same way here and
+        // on the phone (the release gate, 21 December)
+        Calc.people(new Calc.People() {
+            public boolean isPerson(String w) { return ShippedPath.isPerson(w); }
+        });
     }
 
     public static void main(String[] a) throws Exception {

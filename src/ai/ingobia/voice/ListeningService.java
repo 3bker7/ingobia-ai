@@ -333,6 +333,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         live = this;
         // the attempt counters live on the phone, so a restart does not reset them (16 December)
         Attempts.attach(new AttemptsFile(this));
+        // the operation path asks the phone's own book before it reads a word as an operator: «زايد» is a name in
+        // Egypt, and the ruling on «معاد» was that the address book decides and not the language (decision-1063,
+        // and the release gate of 21 December). A sentence that orders somebody never reaches the calculator at all.
+        Calc.people(new Calc.People() {
+            public boolean isPerson(String w) {
+                try { return Contacts.find(ListeningService.this, w) != null; } catch (Throwable t) { return false; }
+            }
+        });
         engine = new VoiceEngine(this, this);
         engine.setLanguage("ar-EG");
         createChannel();

@@ -20,12 +20,57 @@ public final class Calc {
 
     public static final String UNSURE = "مش فاهم العملية";
 
+    /**
+     * The phone's contact book, as much of it as an operation needs: is this word a person?
+     *
+     * <p>«زايد» is a name in Egypt, and the rule that decides a name is the phone's address book and not the language
+     * is the owner's own (decision-1063, «معاد»). The app sets this from Contacts; the mirror sets it from its own
+     * name pool, so the measurement and the phone decide the same way.
+     */
+    public interface People { boolean isPerson(String word); }
+
+    private static People people = null;
+
+    public static void people(People p) { people = p; }
+
+    /** Whether this word is somebody in the phone's book, with or without its article or its «ل». */
+    public static boolean named(String w) {
+        if (w == null || w.length() < 2) return false;
+        People p = people;
+        if (p == null) return false;
+        if (p.isPerson(w)) return true;
+        if (w.length() > 2 && w.startsWith("ال") && p.isPerson(w.substring(2))) return true;
+        if (w.length() > 2 && w.startsWith("ل") && p.isPerson(w.substring(1))) return true;
+        if (w.length() > 3 && w.startsWith("لل") && p.isPerson(w.substring(2))) return true;
+        return false;
+    }
+
+    /**
+     * The verbs that make a sentence an order to somebody, not a sum: «ابعت ٢ رسايل لزايد ٣ مرات» is a message, and
+     * reading it as arithmetic would send nothing and answer «٥» (the release gate, 21 December).
+     */
+    static final String[] ORDER_VERBS = {
+        "ابعت", "بعت", "ابعتها", "رساله", "رسالة", "رسايل", "رسائل", "كلم", "كلمه", "اتصل", "اتصلب", "رن",
+        "قول", "قوله", "بلغ", "اسال", "اسأل", "ساله", "جاوب", "رد", "واتس", "واتساب", "ماسنجر", "مسج", "sms"
+    };
+
+    /** Whether the sentence asks him to send or say something to somebody. */
+    static boolean ordersSomeone(String said) {
+        if (said == null) return false;
+        String n = " " + NameSlot.norm(Normalize.of(said)) + " ";
+        for (int i = 0; i < ORDER_VERBS.length; i++) {
+            if (n.indexOf(" " + ORDER_VERBS[i]) >= 0) return true;
+        }
+        return false;
+    }
+
     /** Division keeps this many places; more is noise for a spoken answer. */
     static final int SCALE = 10;
 
     /** The answer as an exact decimal, or null when the sentence is not an arithmetic it can do. */
     public static BigDecimal value(String said) {
         if (said == null) return null;
+        if (ordersSomeone(said)) return null;
         String s = words(said);
         try {
             P p = new P(s);
@@ -56,6 +101,9 @@ public final class Calc {
         }
         // one number is a sum when the operation is written on it: «الجذر التربيعي ٨١»
         if (digits < 2) return said.indexOf("جذر") >= 0;
+        // an order to somebody is not a sum, whatever numbers are in it: «ابعت ٢ رسايل لزايد ٣ مرات» must not come
+        // back as ٥ (the release gate, 21 December)
+        if (ordersSomeone(said)) return false;
         // the operator itself may have lost or doubled a letter, and the gate has to see it repaired or it turns the
         // sentence away before the sum is ever read (21 December, the fourth held-out seed)
         said = repairPlus(said);
@@ -245,6 +293,10 @@ public final class Calc {
         boolean changed = false;
         for (int i = 0; i < tok.length; i++) {
             if (tok[i].equals("زايد") || tok[i].length() < 3) continue;
+            // the name beats the operation: a word the phone's book knows as a person is a person, and «لزايد» is
+            // that name with its «ل» (the release gate, 21 December - «زايد» is a name in Egypt, and the ruling on
+            // «معاد» was that the address book decides, not the language, decision-1063)
+            if (named(tok[i])) continue;
             if (Repair.oneEdit(tok[i], "زايد")) { tok[i] = "زايد"; changed = true; }
         }
         if (!changed) return said;

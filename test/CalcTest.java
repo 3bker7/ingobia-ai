@@ -41,6 +41,21 @@ public class CalcTest {
         // and it does not reach a name: one number in the sentence is not a sum, whatever the name looks like
         ok("a damaged name with one number is not an operation", Calc.value("كلم زايد الساعة ٢") == null);
 
+        // the release gate, 21 December: «زايد» is a name in Egypt, and two numbers and a name must never become a sum
+        // 1) the verb beats the operation: a sentence that orders somebody never reaches the calculator
+        ok("«ابعت ٢ رسايل لزايد ٣ مرات» is a message, not ٥", Calc.value("ابعت ٢ رسايل لزايد ٣ مرات") == null);
+        ok("and it says so instead of answering", Calc.UNSURE.equals(Calc.answer("ابعت ٢ رسايل لزايد ٣ مرات")));
+        ok("«كلم زايد ٣ مرات» is not a sum either", Calc.value("كلم زايد ٣ مرات") == null);
+        // 2) the name beats the operation: a word the phone's book knows is a person, even one letter from «زايد»
+        Calc.people(new Calc.People() {
+            public boolean isPerson(String w) { return w.equals("زايد") || w.equals("معاد"); }
+        });
+        ok("a person's name is not repaired into an operator", Calc.value("ابعت ٢ رسايل لزايد ٣ مرات") == null);
+        ok("the name with its «ل» is still the name", Calc.named("لزايد"));
+        ok("and the same sentence with the article is the name too", Calc.named("الزايد"));
+        ok("a word that is nobody is still an operator when repaired", Calc.value("كام ١٨ زاايد ١٨") != null);
+        Calc.people(null);
+
         // ---- percentages ----
         ok("twenty percent of three hundred", said("٢٠ بالمية من ٣٠٠").indexOf("٦٠") >= 0);
         ok("three hundred plus ten percent", said("٣٠٠ زايد ١٠ بالمية").indexOf("٣٣٠") >= 0);
