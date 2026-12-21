@@ -282,6 +282,7 @@ run HisWordsTest 3
 run SayTest 60
 run NeedsTest 60
 run ElderDoorTest 60
+run DeviceRunTest 60
 run ReleaseTest 60
 run SectionsTest 60
 run GatesTest 60

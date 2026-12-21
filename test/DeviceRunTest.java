@@ -1,0 +1,69 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+
+/**
+ * The device run drives the app from adb, and every mistake it made cost a full run: a service the shell cannot
+ * start, a sentence adb split into words so the first word became a package name, and a screen-size change that
+ * took the emulator offline before the last check. None of that is visible on the phone screen, and none of it is
+ * caught by a unit test of the app, so this test reads the workflow itself.
+ *
+ * 21 December, run 50847955994: `am startservice -a ai.ingobia.voice.SAID --es said "دفعت ٢٠ …"` printed
+ * `Starting service: Intent { act=… pkg=٢٠ (has extras) }` and `Error: Not found; no service started`, because the
+ * service is exported=false and because the sentence was split. Then `wm size`/`wm density` left the device
+ * offline and the icon check failed with "no devices/emulators found".
+ */
+public class DeviceRunTest {
+    static int pass = 0, fail = 0;
+
+    static void t(boolean ok, String what) {
+        if (ok) { pass++; System.out.println("ok   " + what); }
+        else { fail++; System.out.println("FAIL " + what); }
+    }
+
+    public static void main(String[] a) throws Exception {
+        String wf = new String(Files.readAllBytes(Paths.get(".github/workflows/android-device.yml")),
+                StandardCharsets.UTF_8);
+        String[] lines = wf.split("\n", -1);
+
+        int startService = 0, unquoted = 0, wrongDoor = 0, wmWrite = 0, bareIcon = 0, saidLines = 0;
+        for (String raw : lines) {
+            String l = raw.trim();
+            if (l.startsWith("#")) continue;
+            if (l.contains("am startservice")) { startService++; System.out.println("     " + l); }
+            if (l.matches(".*wm (size|density) [0-9]+.*")) { wmWrite++; System.out.println("     " + l); }
+            if (l.contains("--es said")) {
+                saidLines++;
+                // the whole command must be one quoted string for adb, with the sentence in single quotes
+                boolean quoted = l.matches("adb shell \"[^\"]*--es said '[^']+'\"[^']*");
+                if (!quoted) { unquoted++; System.out.println("     " + l); }
+                if (!l.contains("--es measure turns")) { wrongDoor++; System.out.println("     " + l); }
+            }
+            if (l.contains("am start") && l.contains("ai.ingobia.voice/.ElderIcon")
+                    && !l.contains("android.intent.category.LAUNCHER")) { bareIcon++; System.out.println("     " + l); }
+        }
+
+        t(startService == 0, "no adb line starts a service the shell cannot start (" + startService + ")");
+        t(wmWrite == 0, "no adb line changes the screen size or density mid-run (" + wmWrite + ")");
+        t(saidLines >= 2, "the run drives real sentences through the app (" + saidLines + ")");
+        t(unquoted == 0, "every driven sentence is one quoted argument for adb (" + unquoted + " loose)");
+        t(wrongDoor == 0, "every driven sentence goes through the app's own door, --es measure turns (" + wrongDoor + ")");
+        t(bareIcon == 0, "no adb line starts the elder screen by name alone, it is not exported (" + bareIcon + ")");
+
+        // the door has to exist on the app's side, and it has to be the service's own action, not a second way
+        String home = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/Home.java")),
+                StandardCharsets.UTF_8);
+        t(home.contains("\"turns\"") && home.contains("ListeningService.ACTION_SAID"),
+                "Home hands a driven sentence to the service's own ACTION_SAID");
+        String svc = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/ListeningService.java")),
+                StandardCharsets.UTF_8);
+        t(svc.contains("INGOBIA_TURN"), "the service prints a turn line the workflow can read");
+        String man = new String(Files.readAllBytes(Paths.get("AndroidManifest.xml")), StandardCharsets.UTF_8);
+        int at = man.indexOf("android:name=\".ListeningService\"");
+        t(at > 0 && man.substring(at, Math.min(man.length(), at + 200)).contains("android:exported=\"false\""),
+                "ListeningService is still closed to other apps, which is why the app hands the sentence over");
+
+        System.out.println(fail == 0 ? "PASS DeviceRunTest" : "FAIL DeviceRunTest: " + fail);
+        if (fail != 0) System.exit(1);
+    }
+}

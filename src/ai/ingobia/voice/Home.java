@@ -73,6 +73,25 @@ public class Home extends Activity implements VoiceEngine.Listener {
     private void measureIfAsked() {
         String what = getIntent() == null ? null : getIntent().getStringExtra("measure");
         if (what == null || what.length() == 0) return;
+        // a sentence driven from adb through the service's own door: `--es measure turns --es said "…"`. The shell
+        // cannot start ListeningService itself (it is exported=false since 14 December, and rightly so), so the
+        // app hands the sentence over exactly as the elder screen does — same action, same method, same codes in
+        // the log. The words are never written to the log; only the codes the service already prints.
+        if ("turns".equalsIgnoreCase(what.trim())) {
+            String said = getIntent().getStringExtra("said");
+            if (said != null && said.trim().length() > 0) {
+                try {
+                    android.content.Intent svc = new android.content.Intent(this, ListeningService.class);
+                    svc.setAction(ListeningService.ACTION_SAID);
+                    svc.putExtra(ListeningService.EXTRA_SAID, said);
+                    startService(svc);
+                    android.util.Log.i("INGOBIA_MEASURE", "turns dispatched");
+                } catch (Throwable t) {
+                    SafeLog.add("MEASURE", "FAILED", t.getClass().getSimpleName());
+                }
+            }
+            return;
+        }
         // the strip's own drag, driven through the same touch handler a finger goes through. A device run cannot
         // be trusted to deliver a swipe to the right place on a slow emulator, so the app moves itself and says
         // where it ended up; what a finger still has to prove is only that the framework delivers the touch.
