@@ -3220,26 +3220,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
      * «شغل البنترست بكرة الصبح» is «بكرة الصبح».
      */
     private static String LaterOpenWhen(String said) {
-        String[] w = said.trim().split("\\s+");
-        StringBuilder b = new StringBuilder();
-        for (int i = 0; i < w.length; i++) {
-            String t = NameSlot.norm(Normalize.of(w[i]));
-            for (int k = 0; k < NextTime.WORDS.length; k++) {
-                String word = NameSlot.norm(Normalize.of(NextTime.WORDS[k]));
-                if (t.equals(word) || (word.indexOf(' ') > 0 && said.contains(NextTime.WORDS[k]))) {
-                    if (b.length() > 0) b.append(' ');
-                    b.append(NextTime.WORDS[k]);
-                }
-            }
-            // «الصبح»، «بليل»، «بعد نص ساعة» are how he says which part of the day: they belong with the time
-            if (t.equals(NameSlot.norm(Normalize.of("الصبح"))) || t.equals(NameSlot.norm(Normalize.of("بليل")))
-                    || t.equals(NameSlot.norm(Normalize.of("بالليل"))) || t.equals(NameSlot.norm(Normalize.of("العصر")))) {
-                if (b.length() > 0) b.append(' ');
-                b.append(w[i]);
-            }
-        }
-        String out = b.toString().trim();
-        return out.length() > 0 ? out : "بكرة";
+        return LaterOpen.whenOf(said);
     }
 
     /**

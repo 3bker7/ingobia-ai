@@ -120,8 +120,13 @@ public class CapabilityTest {
         // «المنبه» on its own is not a program: it is an alarm with no time in it, and the question is right
         String bare = ShippedPath.act("المنبه", true, true, out);
         t(!"OPEN".equals(bare) || bare.length() == 0, "«المنبه» alone is not opened as a program: " + bare);
+        // a request for tomorrow is not run now, and since 21 December it is not refused flat either: the app offers
+        // a reminder once per app («أقدر أفكرك تفتح الواتساب بكرة الصبح، مش أفتحه لوحدي — أعمل كده؟»). The refusal was
+        // the biggest single bucket of refusals in the eighth seed - 34 rows - and main's instruction is to offer.
         String later = ShippedPath.act("شغل الواتساب بكرة الصبح", true, true, out);
-        t("CANNOT".equals(later), "and a request for tomorrow is refused on this path too, not run now: " + later);
+        t("ASK".equals(later), "and a request for tomorrow is offered, not run and not refused: " + later);
+        t(out[0] != null && out[0].contains("أفكرك") && out[0].contains("مش أفتحه لوحدي"),
+                "and the offer says what it will and will not do: " + out[0]);
         String call = ShippedPath.act("ارن على طارق بكرة الصبح", true, true, out);
         t(!"CALL".equals(call), "«ارن على طارق بكرة الصبح» calls nobody: " + call);
 

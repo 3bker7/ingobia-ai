@@ -43,6 +43,12 @@ public final class LaterOpen {
     public static String offer(String app, String when) {
         String name = app == null ? "" : app.trim();
         String time = when == null ? "" : when.trim();
+        // the parser can keep the time inside the target: «الفيسبوك بكرة الصبح» is the app plus when it is. Said
+        // back as it came, the offer repeated the time twice - «… تفتح الفيسبوك بكرة الصبح بكرة الصبح …» - which is
+        // the kind of sentence that makes the app sound broken while it is doing the right thing (21 December).
+        if (time.length() > 0 && name.endsWith(time)) {
+            name = name.substring(0, name.length() - time.length()).trim();
+        }
         if (name.length() == 0) return "أقدر أفكرك تفتحه، مش أفتحه لوحدي — أعمل كده؟";
         return "أقدر أفكرك تفتح " + name + (time.length() > 0 ? " " + time : "")
                 + "، مش أفتحه لوحدي — أعمل كده؟";
@@ -53,6 +59,63 @@ public final class LaterOpen {
         String name = app == null ? "" : app.trim();
         String time = when == null ? "" : when.trim();
         return "حطيت تذكير: افتح " + name + (time.length() > 0 ? " " + time : "");
+    }
+
+    /**
+     * The words in the sentence that name the time to come, so the offer and the reminder say them back:
+     * «شغل البنترست بكرة الصبح» is «بكرة الصبح». It lives here, not in the service, so the measurement's mirror
+     * reads the same words the phone says (21 December: the mirror and the service drifting apart is how the offer
+     * showed up as a refusal for a whole day of numbers).
+     */
+    public static String whenOf(String said) {
+        if (said == null) return "";
+        String[] w = said.trim().split("\\s+");
+        StringBuilder b = new StringBuilder();
+        java.util.Set<String> seen = new java.util.HashSet<String>();
+        for (int i = 0; i < w.length; i++) {
+            String t = NameSlot.norm(Normalize.of(w[i]));
+            // «بعد ما أرجع» is a time to come that names an event, not a clock: the words go back to him whole
+            if (t.equals(NameSlot.norm(Normalize.of("بعد"))) && i + 2 < w.length
+                    && NameSlot.norm(Normalize.of(w[i + 1])).equals(NameSlot.norm(Normalize.of("ما")))
+                    && isAfterVerb(NameSlot.norm(Normalize.of(w[i + 2])))) {
+                String chunk = "بعد ما " + w[i + 2];
+                if (seen.add(NameSlot.norm(Normalize.of(chunk)))) { if (b.length() > 0) b.append(' '); b.append(chunk); }
+                i += 2;
+                continue;
+            }
+            boolean future = false;
+            for (int k = 0; k < NextTime.WORDS.length && !future; k++) {
+                String[] ph = NextTime.WORDS[k].split(" ");
+                if (ph.length == 1) {
+                    future = t.equals(NameSlot.norm(Normalize.of(ph[0])));
+                } else if (i + ph.length <= w.length) {
+                    StringBuilder j = new StringBuilder();
+                    for (int q = 0; q < ph.length; q++) {
+                        if (q > 0) j.append(' ');
+                        j.append(NameSlot.norm(Normalize.of(w[i + q])));
+                    }
+                    future = j.toString().equals(NameSlot.norm(Normalize.of(NextTime.WORDS[k])));
+                }
+            }
+            for (int d = 0; d < DAYPART.length && !future; d++) {
+                future = t.equals(NameSlot.norm(Normalize.of(DAYPART[d])));
+            }
+            if (future && seen.add(t)) {
+                if (b.length() > 0) b.append(' ');
+                b.append(w[i]);
+            }
+        }
+        return b.length() > 0 ? b.toString() : "بكرة";
+    }
+
+    /** The day-parts he names with the time: «بكرة الصبح», «بعد ما أرجع بليل». */
+    static final String[] DAYPART = {"الصبح", "بليل", "بالليل", "العصر"};
+
+    static boolean isAfterVerb(String t) {
+        for (int i = 0; i < NextTime.AFTER.length; i++) {
+            if (t.equals(NameSlot.norm(Normalize.of(NextTime.AFTER[i])))) return true;
+        }
+        return false;
     }
 
     /** What he hears after he said no the first time: the plain refusal, and nothing is set. */

@@ -50,6 +50,12 @@ public class EndToEndTest {
                 {"اتصل بماما", "CALL"},
                 {"ابعت لماما إني جاي", "SEND"},
                 {"افتح الواتساب", "OPEN"},
+                // an app at a time to come is an offer, not a refusal (main's instruction, 21 December). The service
+                // asked; the measurement's mirror answered CANNOT for a whole day, so 38 held-out rows that already
+                // worked on the phone read as refusals. These rows keep the two together.
+                {"شغل البنترست بكرة الصبح", "ASK"},
+                {"شغل الفيسبوك بكرة الصبح", "ASK"},
+                {"شغل الواتساب بعد ما أرجع", "ASK"},
                 // an app's own name is not a verb (20 December): «جهات الاتصال» carries the call word «الاتصال», and
                 // the section inside it was a question about which app he meant although he had named it
                 {"افتح جهات الاتصال", "OPEN"},
@@ -153,6 +159,45 @@ public class EndToEndTest {
         }
         t(seen >= 35, "the held-out choice and condition rows are there: " + seen);
         t(halves == 0, "none of them acts on one option: " + halves + " of " + seen);
+
+        // every capability the app claims, driven through the same path, and a capability with no row here fails the
+        // build: a pure rule that nothing reaches is a defect, not a feature (main, 21 December). The rows below are
+        // the sentences a person says, and the column on the right is what he hears - an action, an answer, a
+        // question, or the phone's own answer - never "some function was called".
+        String[][] caps = {
+                {"TORCH", "ولع الكشاف", "TORCH"},
+                {"TORCH_STATE", "الكشاف شغال؟", "STATE"},
+                {"MUTE", "اطفي الصوت", "VOLUME"},
+                {"MUTE_STATE", "الصوت واطي", "STATE"},
+                {"VOLUME", "علي الصوت", "VOLUME"},
+                {"PANEL", "افتح لوحة التحكم", "PHONE"},
+                {"CAMERA", "افتح الكاميرا", "OPEN"},
+                {"APP", "افتح الواتساب", "OPEN"},
+        };
+        java.util.Set<String> covered = new java.util.HashSet<String>();
+        for (int i = 0; i < caps.length; i++) {
+            String[] out = new String[1];
+            String got = ShippedPath.act(caps[i][1], true, true, out);
+            covered.add(caps[i][0]);
+            t(caps[i][2].equals(got), "capability " + caps[i][0] + ": «" + caps[i][1] + "» -> " + got
+                    + " (wanted " + caps[i][2] + ")");
+        }
+        java.util.List<String> declared = new java.util.ArrayList<String>();
+        java.lang.reflect.Field[] fields = ai.ingobia.voice.Capability.class.getDeclaredFields();
+        for (int i = 0; i < fields.length; i++) {
+            int m = fields[i].getModifiers();
+            if (!java.lang.reflect.Modifier.isStatic(m) || !java.lang.reflect.Modifier.isFinal(m)) continue;
+            if (fields[i].getType() != String.class) continue;
+            String v = (String) fields[i].get(null);
+            if (v == null || v.length() == 0) continue;
+            declared.add(v);
+        }
+        StringBuilder missing = new StringBuilder();
+        for (int i = 0; i < declared.size(); i++) {
+            if (!covered.contains(declared.get(i))) missing.append(' ').append(declared.get(i));
+        }
+        t(missing.length() == 0, "every capability in Capability has a row here (" + declared.size() + " declared, "
+                + covered.size() + " driven)" + (missing.length() > 0 ? " - missing:" + missing : ""));
 
         System.out.println(bad == 0 ? "PASS EndToEndTest" : "FAIL EndToEndTest: " + bad);
         if (bad != 0) System.exit(1);

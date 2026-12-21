@@ -40,6 +40,8 @@ public class WiringTest {
         check("the display offer waits for a yes too", s.contains("DisplaySay.pending("));
         check("the message that waits for a yes is still wired", s.contains("SendAsk.pending("));
         // «اختبر نفسك»: the screen must be reachable from the service, not only from a test
+        check("the app-at-a-time offer is wired to the service",
+                s.contains("LaterOpen.app(local)") && s.contains("LaterOpen.ask("));
         check("the self test is wired to the service", s.contains("SelfCheck.asks(said)")
                 && s.contains("SelfCheckPage.class"));
         System.out.println("WiringTest: " + passed + " passed, " + failed + " failed");

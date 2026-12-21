@@ -1028,7 +1028,17 @@ public final class ShippedPath {
         // a call with a time to come is the phone's to settle: the reading is a call, and whether it happens now or
         // becomes a reminder is decided on the phone (blind set six, T12; owner's three columns, 19 December)
         if (local != null && !timeInTheBody && NextTime.has(said) && NextTime.actsNow(local)) {
-            out[0] = said;
+            // an app at a time to come is an offer, not a refusal: the service asks once per app and never opens it
+            // by itself (ListeningService.java:1550, main's instruction 21 December). This mirror returned a flat
+            // CANNOT here for a whole day, so the offer that already worked on the phone read as a refusal in every
+            // number taken since - 38 of the eighth seed's asked rows. The mirror reproduces the service, not the
+            // other way round.
+            String laterApp = LaterOpen.app(local);
+            if (laterApp.length() > 0) {
+                out[0] = LaterOpen.offer(laterApp, LaterOpen.whenOf(said));
+                return "ASK";
+            }
+            out[0] = "مش بعرف أعملها في وقت جاي — أعملها دلوقتي لو تحب";
             return local.type == Command.CALL ? "PHONE" : "CANNOT";
         }
         // the app's own guard: a parser command with a placeholder where its object should be is not confident
