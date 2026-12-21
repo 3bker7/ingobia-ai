@@ -177,7 +177,14 @@ public final class Clock {
             // («خلاص ذكرني السبت الصبح» asks «أفكرك السبت الساعة ٨ الصبح؟»). It used to fire only because the guessed
             // moment had already gone by, so the same sentence set itself silently once the moment was ahead
             // (found 20 December, fixing the past-weekday row)
-            if (When.clockHour(NameSlot.norm(said)) < 0 && When.dayWord(said).length() > 0 && Clock.duration(said) <= 0) {
+            // a day he named AND a part of the day is a time, not a question: «السبت الصبح» is Saturday at eight in
+            // both families. The alarm already set it that way, and the reminder asked «أفكرك السبت الساعة ٨ الصبح؟»
+            // for the same words - asking about a time he already said is the defect 7.92 fixed («بالليل يعني كام؟»).
+            // OWNER DECISION, 21 December: this amends the example in the 19 December decision, not its rule - a day
+            // alone (no part of the day) still asks and names the hour it would use.
+            String rnDay = NameSlot.norm(said);
+            if (When.clockHour(rnDay) < 0 && When.dayWord(said).length() > 0 && Clock.duration(said) <= 0
+                    && !hasDayPart(rnDay) && !nearDayPart(rnDay)) {
                 return new Timer(0, 0, "", "أفكرك " + When.dayWord(said) + " الساعة ٨ الصبح؟");
             }
             When.Out w = When.resolve(said, now);

@@ -53,6 +53,25 @@ public final class RemindAskTest {
         Clock.Timer tomorrow = Clock.reminder("فكرني بكرة ٧", NOW);
         ok(tomorrow.ms > 0, "«فكرني بكرة ٧» names its day, so the hour is settled and it is set");
 
+        // a day and a part of the day is a time, and the alarm family reads it that way: «نبهني السبت الصبح» is set
+        // at eight with no question. The reminder asked about the same words whenever the day was named rather than
+        // counted, which is one sentence with two rulers in one app (owner decision, 21 December: it sets at eight,
+        // and the 19 December example is amended, not its rule - a day alone still asks)
+        Clock.Timer sat = Clock.reminder("فكرني السبت الصبح", NOW);
+        ok(sat.ms > 0, "«فكرني السبت الصبح» is set, not asked about: " + sat.say);
+        ok(sat.firesAt == Clock.alarm("نبهني السبت الصبح", NOW).at,
+                "and it is the same moment the alarm sets for the same words: " + sat.firesAt
+                        + " vs " + Clock.alarm("نبهني السبت الصبح", NOW).at);
+        Clock.Timer nextSun = Clock.reminder("ذكرني الأحد الجاي الصبح", NOW);
+        ok(nextSun.ms > 0, "«ذكرني الأحد الجاي الصبح» is set, not asked about: " + nextSun.say);
+        ok(nextSun.firesAt == Clock.alarm("نبهني الأحد الجاي الصبح", NOW).at,
+                "and it is the same moment the alarm sets for the same words");
+        Clock.Timer bareDay = Clock.reminder("ذكرني السبت", NOW);
+        ok(bareDay.ms == 0, "«ذكرني السبت» still asks: a day with no part of the day is not an hour");
+        ok(bareDay.say.contains("الساعة ٨ الصبح"), "and the question names the hour it would use: " + bareDay.say);
+        Clock.Timer satNight = Clock.reminder("ذكرني السبت بالليل", NOW);
+        ok(satNight.ms > 0, "«ذكرني السبت بالليل» is set, not asked about: " + satNight.say);
+
         Clock.Alarm al = Clock.alarm("نبهني ٧", NOW);
         ok(al.at == 0, "the alarm family still asks the same question: «نبهني ٧»");
 
