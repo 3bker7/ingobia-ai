@@ -67,8 +67,8 @@ public class PatchSizeTest {
 
     static long treeSize(File f, int depth) {
         if (depth > 8) return 0;
-        if (f.isFile()) return f.length();
         String n = f.getName();
+        if (f.isFile()) return n.endsWith(".apk") ? 0 : f.length();
         if (n.equals(".git") || n.equals("patches") || n.endsWith(".apk") || n.equals("out-test")) return 0;
         File[] kids = f.listFiles();
         long t = 0;
