@@ -21,10 +21,10 @@ on:
 
 jobs:
   device:
-    # DECISION, 21 December (kb/decisions.jsonl decision-1066): there is no emulator and no phone in CI. It costs
-    # minutes for one check, and almost everything it would test is already on the phone list in PLAN.md. The job
-    # stays here so a machine with a device can run it by hand, and on a push it is SKIPPED with this reason -
-    # because a check that is always red teaches everyone to ignore CI, and the first real break goes unseen.
+    # DECISION, 21 December (main's instruction, superseding decision-1066): the measurement runs on the real
+    # ListeningService on an Android emulator in CI. decision-1066 said there was no emulator in CI and skipped the
+    # job on a push; that is over. The job still runs on workflow_dispatch only, so a push does not spend a runner
+    # on it, and it FAILS LOUDLY when the app does not come up.
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -219,9 +219,12 @@ jobs:
             echo '--- the screen the pictures were taken on ---'
             adb shell wm size
             adb shell wm density
-            echo '--- the elder screen opening, from the device log ---'
-            grep -E 'Displayed ai.ingobia.voice/.Elder(Activity|Icon)' logcat-elder.txt | tail -3
-            grep -qE 'Displayed ai.ingobia.voice/.Elder(Activity|Icon)' logcat-elder.txt || { echo 'FAILED: the elder screen never displayed through the icon'; exit 1; }
+            echo '--- the app opening, from the device log ---'
+            # the icon is .Home (the only MAIN/LAUNCHER activity, the only exported one). The elder screen has no
+            # launcher entry since 16 December and is reached from inside the app, so asking the log for it here
+            # failed the run on a good launch (run 50856180720) and killed the emulator under bash -e.
+            grep -E 'Displayed ai.ingobia.voice/.Home' logcat-elder.txt | tail -3
+            grep -qE 'Displayed ai.ingobia.voice/.Home' logcat-elder.txt || { echo 'FAILED: the app never displayed through the icon'; exit 1; }
             # it must come up, or this job fails loudly: a green run with no app on screen is worse than a red one
             echo '--- the app in front ---'
             adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true

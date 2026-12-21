@@ -71,6 +71,23 @@ public class DeviceRunTest {
         t(started > 0, "the run starts at least one component by name (" + started + ")");
         t(closed == 0, "every component the run starts is exported, so the shell can start it (" + closed + " closed)");
 
+        // a check that asks the log for a screen the run never starts fails on a good launch, and under bash -e it
+        // kills the step and the emulator with it (run 50856180720 asked for .ElderActivity while opening .Home)
+        java.util.Set<String> opened = new java.util.HashSet<String>();
+        java.util.regex.Matcher om = java.util.regex.Pattern
+                .compile("-n ai\\.ingobia\\.voice/(\\.[A-Za-z0-9_]+)").matcher(wf);
+        while (om.find()) opened.add(om.group(1));
+        int orphan = 0;
+        java.util.regex.Matcher dm = java.util.regex.Pattern
+                .compile("Displayed ai\\.ingobia\\.voice/(\\.[A-Za-z0-9_(|).]+)").matcher(wf);
+        while (dm.find()) {
+            String comp = dm.group(1).replace("(", "").replace(")", "");
+            boolean any = false;
+            for (String o : opened) if (comp.startsWith(o)) any = true;
+            if (!any) { orphan++; System.out.println("     never opened, but the log is asked for it: " + comp); }
+        }
+        t(orphan == 0, "every screen the run asks the log for is one the run opens (" + orphan + " orphan)");
+
         // the door has to exist on the app's side, and it has to be the service's own action, not a second way
         String home = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/Home.java")),
                 StandardCharsets.UTF_8);
