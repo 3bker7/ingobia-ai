@@ -88,6 +88,21 @@ if [ "$NOSIGN" = "1" ]; then
   cp build/app-aligned.apk "$OUT"
   echo "no key on this machine: $OUT is unsigned and is not a release"
 fi
+# A measurement build: the emulator in CI cannot install an unsigned APK, and the app's own key is not on a runner
+# and must never be born there. So a machine that says MEASURE_SIGN=1 gets a throwaway key with its own name, and the
+# APK it signs can never update a phone that has the real app - a different certificate. Main's decision, 21 December:
+# the measurement runs on the emulator, and a measurement build is not a release.
+if [ "$MEASURE_SIGN" = "1" ] && [ ! -f keystore.jks ]; then
+  if [ ! -f measure-keystore.jks ]; then
+    keytool -genkeypair -keystore measure-keystore.jks -storepass measureonly -keypass measureonly \
+      -alias measure -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Ingobia Measurement" >/dev/null 2>&1
+    echo "measurement build: a throwaway key was made here. It is NOT the app's key and cannot update the app."
+  fi
+  "$BT/apksigner" sign --ks measure-keystore.jks --ks-pass pass:measureonly --key-pass pass:measureonly \
+    --out "$OUT" build/app-aligned.apk
+  echo "measurement build signed with the throwaway key: $OUT"
+  exit 0
+fi
 if [ "$NOSIGN" != "1" ] && [ ! -f keystore.jks ]; then
   echo "STOP: keystore.jks is not here." >&2
   echo "This build signs with the app's one key, and that key is not created by a build." >&2

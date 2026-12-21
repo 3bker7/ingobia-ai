@@ -375,6 +375,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             stopSelf();
             return START_NOT_STICKY;
         }
+        // The measure on a real device: the same entry the recogniser uses, driven by `am startservice`, and one log
+        // line per turn carrying only codes - the codes SafeLog already keeps, never a word he said. The numbers the
+        // suite reports come from the mirror; these come from the phone, and the two are not the same claim
+        // (main, 21 December: a number from the mirror is not evidence about the phone).
         if (intent != null && ACTION_SAID.equals(intent.getAction())) {
             // one command path: the words he confirmed are handed to the same method the recogniser calls, so the
             // elder screen cannot drift into a second way of doing things
@@ -387,7 +391,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             final java.util.List<String> one = new java.util.ArrayList<String>();
             one.add(said.trim());
             Thread t = new Thread(new Runnable() {
-                public void run() { onResults(one); }
+                public void run() {
+                    int before = SafeLog.count();
+                    onResults(one);
+                    java.util.List<String> all = SafeLog.lines(SafeLog.MAX);
+                    int added = Math.max(0, SafeLog.count() - before);
+                    StringBuilder codes = new StringBuilder();
+                    for (int i = Math.max(0, all.size() - Math.max(1, added)); i < all.size(); i++) {
+                        if (codes.length() > 0) codes.append('|');
+                        codes.append(all.get(i));
+                    }
+                    android.util.Log.i("INGOBIA_TURN", "done codes=" + codes);
+                }
             });
             t.setDaemon(true);
             t.start();
