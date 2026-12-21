@@ -208,6 +208,8 @@ public final class Entry {
      */
     public static String intent(String said) {
         String words = NameSlot.norm(Normalize.of(said)).trim();
+        // An explicit note can mention a date or a reminder without asking to create one.
+        if (words.matches("(اكتب|اكتبلي|سجل|دون|احفظ) (ملاحظه|ملاحظة)( .*)?")) return "NOTE";
         if (words.startsWith("المنبه ") || words.equals("المنبه") || words.startsWith("منبه ")
                 || words.equals("منبه") || words.contains(" منبه ") || words.contains(" المنبه ")) {
             return "ALARM";

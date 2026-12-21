@@ -18,6 +18,8 @@ public final class Schedule {
         if (said == null) return "";
         String n = NameSlot.norm(Normalize.of(said));
         String[] w = n.split("\\s+");
+        // A statement he asks to record or be reminded of is not a question about his list.
+        if (Entry.framed(said) || (w.length > 0 && ReadOut.has(new String[] {w[0]}, ReadOut.WRITE))) return "";
         boolean mine = false, thing = false, when = false;
         for (int i = 0; i < w.length; i++) {
             if (w[i].equals("عندي") || w[i].equals("عندى")) mine = true;

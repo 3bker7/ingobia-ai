@@ -34,6 +34,16 @@ public final class ScheduleTest {
         ok("STATE".equals(ShippedPath.act("هو أنا عندي حاجة بكرة", true, true, out)), "the mirror answers instead of writing a note");
         ok(ShippedPath.detail("هو أنا عندي حاجة بكرة").indexOf("reminders") >= 0, "and the detail says where the answer comes from");
 
+        for (String note : new String[]{"اكتب ملاحظة عندي ميعاد بكرة", "سجل عندي تذكير النهاردة"}) {
+            ok(Schedule.ask(note).isEmpty() && "NOTE".equals(ShippedPath.act(note, true, true, new String[1]))
+                    && ShippedPath.detail(note).contains("عندي"), "a note that mentions his schedule stays a note: " + note);
+        }
+        String remind = "فكرني عندي ميعاد بكرة";
+        ok(Schedule.ask(remind).isEmpty() && ShippedPath.detail(remind).startsWith("ask=أفكرك"),
+                "a request to be reminded is not a question about the existing list");
+        ok("STATE".equals(ShippedPath.act("قوللي عندي حاجة بكرة", true, true, new String[1])),
+                "a real list question still reads his own reminders");
+
         java.util.TimeZone previous = java.util.TimeZone.getDefault();
         try {
             java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Africa/Cairo"));
