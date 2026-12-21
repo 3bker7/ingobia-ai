@@ -40,7 +40,7 @@ public final class Utilities {
     private static final String[][] TABLE = {
             {TORCH_ON, "شغل الكشاف|شغل النور|شغل الفلاش|شغل الفلاشة|الفلاش|الفلاشة|الكشاف|النور|شغل الكشاف بتاع الكاميرا|ولع الكشاف|ولع النور|ولع الفلاش|ولع الفلاشة|torch on|flashlight on|flashlight"},
             {TORCH_OFF, "اقفل الكشاف|طفي الكشاف|اقفل النور|طفي النور|طفي الفلاش|اقفل الفلاش|اقفل الفلاشة|طفي الفلاشة|اطفي الكشاف|اطفي النور|اطفي الفلاش|اطفي الفلاشة|اطفي الكشاف بتاع الكاميرا|torch off|flashlight off"},
-            // owner decision, 17 December: a question about the torch is answered from the phone's own state, so
+            // BUILD DECISION, 17 December: a question about the torch is answered from the phone's own state, so
             // the question forms are named here by the whole phrase - «الفلاش مفتوح» is not «شغل الفلاش»
             {TORCH_STATE, "الكشاف شغال ولا مقفول|حالة الكشاف|torch state|الفلاش مفتوح|الفلاشة مفتوحة|الكشاف مفتوح"
                     + "|الفلاش مقفول|الفلاشة مقفولة|الكشاف مقفول|الكشاف شغال|الفلاش شغال|الفلاشة شغالة"

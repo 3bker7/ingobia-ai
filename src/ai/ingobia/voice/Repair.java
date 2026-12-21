@@ -86,7 +86,7 @@ public final class Repair {
      *
      * <p>This is the count the corpus damages by (a letter dropped, doubled, inserted, or two swapped), and it is the
      * count a question is measured in: «اسلاعةه» is «الساعة» with its letters swapped and one added - two faults -
-     * while plain letter distance calls that three (the owner's ruling through the release gate, 21 December,
+     * while plain letter distance calls that three (MAIN INSTRUCTION, 21 December,
      * decision-1077).
      */
     public static int faults(String a, String b) {

@@ -3,7 +3,7 @@ package ai.ingobia.voice;
 /**
  * A question about the state of the phone, not a request to change it.
  *
- * <p>Owner decision, 17 December: «الصوت واطي» and «الفلاش مفتوح» are questions about the phone, and the answer is
+ * <p>BUILD DECISION, 17 December: «الصوت واطي» and «الفلاش مفتوح» are questions about the phone, and the answer is
  * the real state - the volume it is on, whether the torch is lit - never an app opened. Where the phone cannot read
  * the state, the answer is that it cannot, in his words.
  *

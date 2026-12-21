@@ -37,7 +37,7 @@ public final class Route {
     /**
      * Whether a question he asked may go to the internet.
      *
-     * The owner's rule, 12 December: online is fine when nothing harms him, and nothing leaves the phone
+     * The BUILD DECISION, 12 December: online is fine when nothing harms him, and nothing leaves the phone
      * without the app saying so and a way to stop it. So the lookup has its own switch, on by default
      * because he asked for «دور على …», and off the moment he turns it off.
      */

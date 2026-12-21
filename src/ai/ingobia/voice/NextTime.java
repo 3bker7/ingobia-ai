@@ -3,7 +3,7 @@ package ai.ingobia.voice;
 /**
  * A request with a time to come in it: «شغل الواتساب بكرة الصبح», «ارن على طارق بعد ما أرجع».
  *
- * <p>Owner decision, 17 December: the app does not do these now. Doing them now is not a late answer, it is a
+ * <p>BUILD DECISION, 17 December: the app does not do these now. Doing them now is not a late answer, it is a
  * different action from the one he asked for - a call placed at the wrong time, a message sent at the wrong time -
  * and he would see something happen and believe it was what he asked. So it says it cannot act at a time to come
  * and offers to do it now instead.

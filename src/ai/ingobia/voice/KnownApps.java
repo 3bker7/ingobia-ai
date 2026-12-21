@@ -236,7 +236,7 @@ public final class KnownApps {
      *
      * <p>This is the asking window, not the acting one: acting needs one fault (close()), and a question can be
      * asked about a word two faults away because asking costs him a word and guessing costs him the wrong app
-     * (the owner's ruling through the release gate, 21 December, decision-1077). Two names at the same distance
+     * (MAIN INSTRUCTION, 21 December, decision-1077). Two names at the same distance
      * is still not a question, it is a coin toss.
      */
     public static String nearWithin(String word, int max) {

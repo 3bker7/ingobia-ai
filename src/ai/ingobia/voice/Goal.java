@@ -3,7 +3,7 @@ package ai.ingobia.voice;
 /**
  * Whether a sentence names something to act on.
  *
- * <p>Owner's rule, 17 December, after three ordinary sentences were acted on: «قهوة الصبح أحسن من المسا» opened a
+ * <p>BUILD DECISION, 17 December, after three ordinary sentences were acted on: «قهوة الصبح أحسن من المسا» opened a
  * search, «تلاتة وأربعة» was worked out as a sum, and «بابا قال لي حاجة زي دي» opened an app. A sentence from
  * ordinary talk must stop. The rule he gave is not a list of the three sentences: a sentence with no clear goal -
  * an app by name, a person, a time, a number in a sum, a section - stops; a single word that is an app name passes.
@@ -39,7 +39,7 @@ public final class Goal {
         if (intent == null || said == null) return true;
         String n = NameSlot.norm(Normalize.of(said)).trim();
         if (n.length() == 0) return false;
-        // three narrow rules, one reason each (owner's decision, 17 December): the verb that justifies the action
+        // three narrow rules, one reason each (BUILD DECISION, 17 December): the verb that justifies the action
         // has to be in the sentence. Not a general "does this have a goal" - that one cost 27 real requests.
         if ("SEARCH".equals(intent)) return hasAny(n, SEARCH_ASKS) || asks(n);
         if ("CALC".equals(intent)) return Calc.isSum(n) || hasAny(n, CALC_ASKS) || asks(n);

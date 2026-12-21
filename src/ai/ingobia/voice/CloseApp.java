@@ -13,7 +13,7 @@ public final class CloseApp {
 
     /**
      * What it says after it takes him home. It does not claim the program is closed: Android does not let one app
-     * close another, and a line that says «قفلت واتساب» would be a lie he can check in one press (owner's decision,
+     * close another, and a line that says «قفلت واتساب» would be a lie he can check in one press (BUILD DECISION,
      * 20 December: take him to the home screen and say plainly the program is still open in the background).
      */
     public static final String LINE = "رجعتك للشاشة الرئيسية — البرنامج لسه مفتوح في الخلفية، ولو عايز تقفله اسحبه من تحت لفوق";

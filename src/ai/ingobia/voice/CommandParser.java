@@ -176,7 +176,7 @@ public final class CommandParser {
             c.target = t;
         }
         // the same on a message: a time phrase is not part of the name he is sending to, and the rule has to be one
-        // rule for calls and messages alike (owner's decision, 18 December) - the phone is what matters, not the mirror
+        // rule for calls and messages alike (BUILD DECISION, 18 December) - the phone is what matters, not the mirror
         // a time word after the name is not part of the name, for a call as for a message: «اكلم طارق حالا» was
         // looking for a contact called «طارق حالا» (measured 19 December)
         if (c != null && (c.type == Command.WA_MESSAGE || c.type == Command.CALL) && c.target != null
@@ -204,7 +204,7 @@ public final class CommandParser {
         // taking the last thing back is read before anything else: «ارجع اللي عملته» has no verb the app acts on, and it
         // used to end as «مش فاهم» (owner's fifth list, 19 December)
         // a picture of the screen is read here too: no verb the app acts on, and it used to end as «مش فاهم»
-        // «اقفل الشاشة» is the power button, said out loud; a lock setting is refused and named (owner's decision,
+        // «اقفل الشاشة» is the power button, said out loud; a lock setting is refused and named (BUILD DECISION,
         // 19 December)
         // a setting is not an app: «افتح الإشعارات» opens the phone's own screen (R41/R21, 19 December)
         String settingKey = Setting.of(raw);

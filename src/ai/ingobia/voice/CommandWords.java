@@ -3,7 +3,7 @@ package ai.ingobia.voice;
 /**
  * The words the app answers to, which a correction may not replace.
  *
- * <p>Owner's rule, 18 December, after the blind set: «أي كلمة أمر معروفة ممنوع المصحح يغيّرها، وأي تغيير بيغيّر معنى
+ * <p>BUILD DECISION, 18 December, after the blind set: «أي كلمة أمر معروفة ممنوع المصحح يغيّرها، وأي تغيير بيغيّر معنى
  * جملة أمر ممنوع». The corrector read «كرر» as «كفر» and «الغي» as «الي», and `Better` judged the swap an improvement
  * because the replacement is a word the corpus knows - so a command became a sentence about disbelief before anything
  * read it.
@@ -31,7 +31,7 @@ public final class CommandWords {
     /**
      * Every verb the app itself answers to, gathered from the tables that decide its behaviour - not written by hand.
      *
-     * <p>Owner's decision, 18 December: the list was mine, so «اطلب» و«اضرب» و«افتتح» were not in it and the corrector turned
+     * <p>BUILD DECISION, 18 December: the list was mine, so «اطلب» و«اضرب» و«افتتح» were not in it and the corrector turned
      * them into ordinary words («اطلب تاكسي» → «الحب تاكدي»). A hand list protects what I remembered; the app's own tables
      * protect what the app does.
      */

@@ -6,7 +6,7 @@ package ai.ingobia.voice;
  * <p>The one-fault rule is the rule for ACTING: a word one letter from a name is that name and the app opens it.
  * Asking is not acting, so it can be looser: when he asks to see something, nothing resolves, and the word is two
  * faults from an app name the phone ships or from a section it knows, the app asks which one he meant instead of
- * searching the web for a broken word or doing something else with it (the owner's ruling through the release gate,
+ * searching the web for a broken word or doing something else with it (MAIN INSTRUCTION,
  * 21 December, decision-1077).
  *
  * <p>Narrow on purpose, and quiet when it is not sure:

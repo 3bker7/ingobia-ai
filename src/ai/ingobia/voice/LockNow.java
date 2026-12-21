@@ -1,7 +1,7 @@
 package ai.ingobia.voice;
 
 /**
- * «اقفل الشاشة»: the same thing the power button does (owner's decision, 19 December, through the parent).
+ * «اقفل الشاشة»: the same thing the power button does (MAIN INSTRUCTION, 19 December).
  *
  * <p>The line that separates this from what the app refuses: changing a lock setting - the PIN, the fingerprint, the
  * time before the screen locks - stays forbidden (`SettingsSafe.REFUSED`). Locking the screen now changes no setting and

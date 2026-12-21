@@ -344,7 +344,7 @@ public final class Cannot {
         // «زوّد المؤقت خمس دقايق» cancelled the running timer and set a new five-minute one
         if (has(t, EXTEND) && has(t, SET_THINGS)) return true;
         // «ابعت اللوكيشن» sent a message whose text was «اللوكيشن بتاعي»: the app sends words, never a place, and a
-        // message that does not mean what he asked must not leave the phone (owner's rule, 18 December)
+        // message that does not mean what he asked must not leave the phone (BUILD DECISION, 18 December)
         if (sendsAPlace(t)) return true;
         // reading another app's notifications is not something the app does, and it must never become a note: «اقرا آخر
         // إشعار» was written into his notes file (owner's fourth set, 18 December)
@@ -355,7 +355,7 @@ public final class Cannot {
     /**
      * A condition that asks the app to watch the world and tell him when something happens: «لو النت فصل تاني نبهني».
      *
-     * <p>Owner's decision, 17 December: it speaks rather than stays silent. Whoever says «لو النت فصل نبهني» is waiting
+     * <p>BUILD DECISION, 17 December: it speaks rather than stays silent. Whoever says «لو النت فصل نبهني» is waiting
      * for a warning, and silence means waiting for one that never comes. This is the one condition that gets an answer;
      * every other condition is read exactly as it was.
      */

@@ -484,7 +484,7 @@ public final class IntentModel {
             // at certainty moved the calibrated threshold to 0.9 and filtered answers that were right (17 December)
             return new Guess("ASK", g.score > 0 ? Math.min(g.score, ONE_WORD) : ONE_WORD, 0);
         }
-        // a request with a time to come in it is not a request to do it now (owner decision, 17 December): the app
+        // a request with a time to come in it is not a request to do it now (BUILD DECISION, 17 December): the app
         // says it cannot act at a time to come and offers to do it now, instead of calling or sending at the wrong
         // time. A note or a reminder keeps its time, because recording it now is what he meant.
         if (NextTime.has(phrase) && NextTime.actsNow(g.intent)) return new Guess("CANNOT", 1.0, 0);
@@ -495,7 +495,7 @@ public final class IntentModel {
     static final double ONE_WORD = 0.5;
 
     Guess classifyCore(String phrase, long now, boolean repair) {
-        // a question about the volume is a question, not a command to change it (owner decision, 17 December):
+        // a question about the volume is a question, not a command to change it (BUILD DECISION, 17 December):
         // the app answers with the volume the phone is on. The torch is not here: the app already has a TORCH_STATE
         // capability and the corpus names those questions TORCH.
         if (StateAsk.volume(phrase)) return new Guess("VOLUME", 1.0, 0);

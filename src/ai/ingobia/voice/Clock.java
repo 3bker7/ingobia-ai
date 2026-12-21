@@ -78,7 +78,7 @@ public final class Clock {
     /**
      * «الساعة سبعة» names the clock and asks for nothing: there is no verb in it.
      *
-     * <p>Owner's rule, 19 December (blind set six, T20): the app answered it with the alarm's question «الساعة ٧ الصبح ولا
+     * <p>BUILD DECISION, 19 December (blind set six, T20): the app answered it with the alarm's question «الساعة ٧ الصبح ولا
      * بالليل؟», which means it read the sentence as a request to set an alarm - and nothing in the sentence asks for one.
      * The answer is «مش فاهم تقصد إيه» and then the offer, so he can say yes if that is what he meant.
      */
@@ -180,7 +180,7 @@ public final class Clock {
             // a reminder at a clock time or at an event, not only after a stretch of time: «نبهني ٧ الصبح»
             // and «فكرني لما أرجع البيت» were answered with a question because only a duration was read
             // (measured on the held-out slice, 15 December)
-            // a day heard and the hour missing asks for the hour, whatever day it is: the owner's rule of 19 December
+            // a day heard and the hour missing asks for the hour, whatever day it is: the BUILD DECISION of 19 December
             // («خلاص ذكرني السبت الصبح» asks «أفكرك السبت الساعة ٨ الصبح؟»). It used to fire only because the guessed
             // moment had already gone by, so the same sentence set itself silently once the moment was ahead
             // (found 20 December, fixing the past-weekday row)

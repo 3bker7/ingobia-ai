@@ -95,7 +95,7 @@ public final class Body {
     /**
      * True when the length of time sits inside what he is saying, not at the front of the sentence.
      *
-     * <p>Owner's rule, 18 December: «ابعت لمحمود بعد نص ساعة إني جاي» asks when to send; «ابعت لمحمود قوله إننا جايين بعد نص
+     * <p>BUILD DECISION, 18 December: «ابعت لمحمود بعد نص ساعة إني جاي» asks when to send; «ابعت لمحمود قوله إننا جايين بعد نص
      * ساعة» carries the half hour as the message. The border is where the words «إن/إننا/قوله» begin - a length after them is
      * something to tell someone, a length before them is when to send.
      */

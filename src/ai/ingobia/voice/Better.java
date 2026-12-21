@@ -96,7 +96,7 @@ public final class Better {
     /** True when the correction knows more than what he said did, and keeps every order he gave. */
     public static boolean better(Corrector cor, String before, String after) {
         // a correction may not take an order out of the sentence: «كرر» became «كفر» and «الغي» became «الي», and the
-        // count went up because the replacement is a word the corpus knows (owner's rule, 18 December)
+        // count went up because the replacement is a word the corpus knows (BUILD DECISION, 18 December)
         if (!keepsOrders(before, after)) return false;
         if (!keepsDays(before, after)) return false;
         if (!keepsMeaning(before, after)) return false;

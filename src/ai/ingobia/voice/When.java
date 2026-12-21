@@ -354,7 +354,7 @@ public final class When {
             }
         }
         if (elseFailed) {
-            // a time it cannot work out is a question, not a guess (owner's rule, 18 December)
+            // a time it cannot work out is a question, not a guess (BUILD DECISION, 18 December)
             return new Out(0, "مش عارف أظبط الوقت ده — قولي الساعة كام بالظبط", "");
         }
         int part = partOfDay(s);
@@ -362,7 +362,7 @@ public final class When {
             // noon is twelve, not midnight: «صحيني ١٢ الظهر» was set to 00:00 (the alarm family, 16 December)
             if (part == 0) hour = hour == 12 ? 0 : hour;                        // morning
             else if (part == 1) hour = hour;                                    // noon
-            // the night is two halves (owner's decision, 20 December): «٢ بالليل» is two after midnight, because
+            // the night is two halves (BUILD DECISION, 20 December): «٢ بالليل» is two after midnight, because
             // «٢ الضهر» is what two in the afternoon is called and nobody says «بالليل» meaning noon. Twelve to four
             // are the hours after midnight, seven to eleven are the same day's evening, and five and six are asked
             // about - they sit on the line between dawn and night, and a wrong half of the day is twelve hours wrong.
@@ -385,7 +385,7 @@ public final class When {
         if (hour < 0) {
             ev = event(s);
             // «الفجر» is the one event whose hour the app cannot know: it moves through the year and differs by where he
-            // prays, and the code carried a fixed five in the morning (owner's rule, 18 December: a time is never
+            // prays, and the code carried a fixed five in the morning (BUILD DECISION, 18 December: a time is never
             // guessed). It asks. «قبل ما أنام» keeps its suggestion, which is read back with «لو عايز وقت تاني قوللي» -
             // an hour he is told about, not one hidden from him.
             // the answer to that question can be a length («بعد ساعة»), and a length is a time: asking again would be a

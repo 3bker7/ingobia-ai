@@ -751,7 +751,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // «تقصد الساعة؟»: a word two faults from a name he knows earns a question, not a search for the broken word
         // and not a different action. The one-fault rule is the rule for acting; asking can be looser, and it stops
-        // after the first question (the owner's ruling through the release gate, 21 December, decision-1077)
+        // after the first question (MAIN INSTRUCTION, 21 December, decision-1077)
         String didYouMean = DidYouMean.ask(cleanFirst.trim());
         if (didYouMean.length() > 0) {
             Trail.add(this, "تقصد: " + didYouMean);
@@ -781,6 +781,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (heard != null && heard.trim().length() > 0) {
             Trail.add(this, "الصوت سمع: " + heard + " · " + (chosen == null ? "UNKNOWN" : chosen.typeName()));
         }
+        // his own words and what the app did with them, on his phone and nowhere else (the BUILD DECISION through the
+        // release gate, 21 December: the app learns from his speech). Written here, where both are known, and never
+        // sent anywhere: HisWords has no network, no upload and no log.
+        try { HisWords.keep(new java.io.File(getFilesDir(), HisWords.NAME), heard, chosen == null ? "UNKNOWN" : chosen.typeName(), System.currentTimeMillis()); } catch (Throwable ignored) { }
         // the report's own record: a code and a token, never the words. SafeLog refuses Arabic outright.
         SafeLog.add("CMD", chosen == null ? "UNKNOWN" : chosen.typeName());
         // and his own page: what the engine handed us, and what we made of it. It stays on this phone.
@@ -1025,7 +1029,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             String line;
             if (Cannot.watches(said)) {
                 // a condition that asks the app to watch the world is one request it cannot keep, and it is said out
-                // loud instead of being refused in silence (owner's decision, 17 December). Every other condition is
+                // loud instead of being refused in silence (BUILD DECISION, 17 December). Every other condition is
                 // read exactly as it was.
                 line = Cannot.sentence(said);
             } else if (shaped.length() > 0) {
@@ -1175,7 +1179,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // other check, so a gate placed after it is a gate that never closes (owner review, 17 December).
         // 1. a question about the phone is answered, never acted on
         // «الساعة سبعة» names the clock and asks for nothing: the app says it did not understand and offers the alarm
-        // (owner's rule, 19 December, blind set six T20) - but not when a question is waiting and this is its answer
+        // (BUILD DECISION, 19 December, blind set six T20) - but not when a question is waiting and this is its answer
         if (Clock.namesOnlyHour(work) && AskTime.pending(System.currentTimeMillis()).length() == 0) {
             String hourLine = Clock.offer(work);
             setNote(hourLine);
@@ -1232,7 +1236,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // «اقفل واتساب»: the app cannot close a program, and it says so instead of asking (seventh set, U37, 19 December)
         if (CloseApp.is(work)) {
             // «قفل واتساب»: one app cannot close another on Android, so the honest answer is the home screen plus a
-            // sentence that does not pretend (owner's decision, 20 December). The program stays open in the
+            // sentence that does not pretend (BUILD DECISION, 20 December). The program stays open in the
             // background and the line says so.
             String line = CloseApp.LINE;
             boolean home = false;
@@ -1636,7 +1640,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 if (trainedDecides) {
                     // the trained model already decided this sentence above the floor: route on its reading
                     // and do not ask the older classifier the same question again
-                    // three narrow rules (owner's decision, 17 December): a search needs a search word, a sum
+                    // three narrow rules (BUILD DECISION, 17 December): a search needs a search word, a sum
                     // needs an operation, opening needs an app by its whole name - «قهوة الصبح أحسن من المسا»
                     // opened a search, «تلاتة وأربعة» was worked out, «بابا قال لي حاجة زي دي» opened an app
                     if (Goal.enough(tg.intent, heardText)) {
@@ -2121,7 +2125,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     private boolean tryLookup(final String said) {
         if (!SearchAsk.isLookup(said)) return false;
-        // the owner's rule: a question may go to the internet, but never silently and never without a way to
+        // the BUILD DECISION: a question may go to the internet, but never silently and never without a way to
         // stop it. The switch is read here, the sentence he hears says the question is leaving the phone,
         // and the answer that comes back names where it came from.
         if (!Route.lookupAllowed(lookupOn())) {
@@ -2724,7 +2728,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 } else if (!NameBook.isNumber(c.target)) {
                     // the name is nobody in his contacts: «ابعت للبنك» is not a message to send. Sending to the
                     // parser's first word is how a message goes to the wrong person, so it asks instead
-                    // (owner's rule, 17 December: the recipient must be a name that exists).
+                    // (BUILD DECISION, 17 December: the recipient must be a name that exists).
                     Trail.add(this, "المرسل إليه: «" + c.target + "» مش في جهات الاتصال");
                     SafeLog.add("RECIPIENT", "NOTFOUND");
                     String line = "مش لاقي «" + c.target + "» في جهات الاتصال — قولي الاسم زي ما هو متسجل";
@@ -2966,7 +2970,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private static boolean timeWordsIn(String text) {
         String t = NameSlot.norm(Normalize.of(text == null ? "" : text));
         // «بعد» is not here: it is «بعد إذنك» and «من بعد» as often as it is a time, and a word that sometimes means a
-        // time is not a time (owner's decision, 18 December). The words that do mean one stay, and a time that comes
+        // time is not a time (BUILD DECISION, 18 December). The words that do mean one stay, and a time that comes
         // after «إن»/«قولها» is the message's own words anyway.
         String[] marks = {"الساعه", "بكره", "النهارده", "الصبح", "بالليل", "الاسبوع", "الشهر", "السنه", "الجمعه"};
         for (int i = 0; i < marks.length; i++) if (t.contains(marks[i])) return true;
