@@ -749,6 +749,16 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             saidAndDone(Target.ASK_WHO);
             return;
         }
+        // «تقصد الساعة؟»: a word two faults from a name he knows earns a question, not a search for the broken word
+        // and not a different action. The one-fault rule is the rule for acting; asking can be looser, and it stops
+        // after the first question (the owner's ruling through the release gate, 21 December, decision-1077)
+        String didYouMean = DidYouMean.ask(cleanFirst.trim());
+        if (didYouMean.length() > 0) {
+            Trail.add(this, "تقصد: " + didYouMean);
+            SafeLog.add("DYM", "ASK_NEAR");
+            saidAndDone(didYouMean);
+            return;
+        }
         // the entry decision, ahead of the parser's answer and ahead of the model (Ahmed's rule, 15 December):
         // «شوف الواتساب» opens it and «شوف أخبار الأهلي» searches it, and the shipped app list decides which
         Command fromEntry = talk ? null : Entry.command(cleanFirst.trim(), corrector());

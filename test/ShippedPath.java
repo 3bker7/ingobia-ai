@@ -779,6 +779,10 @@ public final class ShippedPath {
         // «خد صورة» alone does not say which picture, so it asks instead of opening the camera (owner, 20 December)
         if (Photo.asks(said)) { out[0] = Photo.QUESTION; return "ASK"; }
         if (Photo.rewrite(said).length() > 0) { out[0] = said; return "OPEN"; }
+        // «تقصد الساعة؟»: a word two faults from a name earns a question, not a web search for the broken word and
+        // not a different action (the owner's ruling through the release gate, 21 December, decision-1077)
+        String dym = DidYouMean.ask(said);
+        if (dym.length() > 0) { out[0] = dym; return "ASK"; }
         // «هاتلي أخبار النهاردة» asks to be shown something, not a question about what the app can do (U46, 19 December)
         if (newsShape(said)) { out[0] = said; return "SEARCH"; }
         // «هو أنا عندي حاجة بكرة؟» is a question about his own list, answered from the phone (U50, 19 December)

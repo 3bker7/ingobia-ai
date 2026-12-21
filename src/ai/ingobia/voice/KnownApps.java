@@ -230,6 +230,36 @@ public final class KnownApps {
         return best;
     }
 
+    /**
+     * The app name one or two letters away from this word, or "" when there is none or more than one at the best
+     * distance.
+     *
+     * <p>This is the asking window, not the acting one: acting needs one fault (close()), and a question can be
+     * asked about a word two faults away because asking costs him a word and guessing costs him the wrong app
+     * (the owner's ruling through the release gate, 21 December, decision-1077). Two names at the same distance
+     * is still not a question, it is a coin toss.
+     */
+    public static String nearWithin(String word, int max) {
+        if (names == null || canon == null) return "";
+        String w = key(word);
+        if (w.length() < 4) return "";
+        String best = "";
+        int bestD = max + 1, ties = 0;
+        java.util.HashSet<String> seen = new java.util.HashSet<String>();
+        for (int i = 0; i < canon.size(); i++) {
+            String own = canon.get(i);
+            String n = key(own);
+            if (n.length() < 4 || !seen.add(n)) continue;
+            String nb = n.startsWith("ال") && n.length() > 5 ? n.substring(2) : n;
+            // counted in faults, where a swap of two neighbours is one - the same count the corpus damages by
+            int d = Math.min(Repair.faults(w, n), Math.min(Repair.faults(w, nb), Repair.faults(w, "ال" + nb)));
+            if (d < bestD) { bestD = d; best = own; ties = 0; }
+            else if (d == bestD) ties++;
+        }
+        if (bestD > max || ties > 0) return "";
+        return best;
+    }
+
     /** The same word except for its last letter: a noun, not a mangled name. */
     static boolean differsAtEnd(String a, String b) {
         if (a.length() != b.length() || a.length() < 4) return false;
