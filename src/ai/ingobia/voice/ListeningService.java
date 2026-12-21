@@ -387,6 +387,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             setKeep(this, true);
             running = true;
             runningFlag = true;
+            // codes only, never his words: the turn line has to say where the sentence stopped, because "no lines
+            // added" looked exactly like "the sentence was dropped" and cost three device runs (21 December)
+            SafeLog.add("STAGE", "SAID_IN");
             // a sentence the app itself vouched for is not a stray recogniser result: it is handed over by the
             // screen that just showed it to him. Without a session counter it was dropped at the gate as
             // NO_SESSION ("مفيش جلسة سماع") before anything read it — the emulator showed two driven sentences
@@ -677,6 +680,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // the same gate the home screen uses: our own session, our silence, not our own words
         int gateCode = Gate.check(sessionAtStart, engine.session(), SpeechGate.muted(), heard);
+        SafeLog.add("STAGE", "GATE_" + gateCode);
         if (gateCode != Gate.OK) {
             // a dropped utterance is not silence when there is something he can do about it: "that was old"
             // and "too short" are worth repeating. The app hearing itself, a muted mic and stray noise are
@@ -696,6 +700,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             setNote("سمعت: " + heard);
         }
         boolean woke = awaiting || hasWake(heard);
+        SafeLog.add("STAGE", woke ? "WOKE" : "NO_WAKE");
         long tParse = System.currentTimeMillis();
         if (!woke) {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
