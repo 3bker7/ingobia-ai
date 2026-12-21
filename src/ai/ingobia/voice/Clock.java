@@ -144,6 +144,10 @@ public final class Clock {
 
     /** «فكرني بعد ساعة بـ«كلم الدكتور»» — the duration and what he wants to be reminded of. */
     public static Timer reminder(String said, long now) {
+        // the damaged length word is put back before the sentence is read for its content as well as its time, or the
+        // reminder reads its own fault back to him: «ذكرني بعد يوممين» said «هفكرك ٢١/١٢ الساعة ٣:٠٠ م بـ«يوممين»»
+        // and the thing to remember was the misheard word (found 21 December, the same third seed)
+        said = repairLength(said);
         long ms = duration(said);
         // «قبل ما أنام» is an hour he has in mind and has not said: the app asks it instead of picking eleven at night
         // (owner's seventh set, U49, 19 December)
@@ -245,6 +249,14 @@ public final class Clock {
             dur = dur.replace("الساعه", " ").replace("الساعة", " ");
         }
         String s = " " + Calc.spoken(dur) + " ";
+        // a length word the recogniser damaged by one letter is still that length: «بعد يوممين»، «بعد يوميين»،
+        // «بعد يوين»، «بعد يومن»، «بعد يوذمين»، «بعد تلات ساات»، «بعد تلات سزاعات» all asked «يعني الساعة كام
+        // تقريبًا؟» - the stretch of time left the sentence and the reminder had no time in it at all (found 21
+        // December on a third held-out seed, 636 rows measured for the first time: 30 of its 98 questions were a
+        // damaged «بعد يومين» or a damaged «بعد تلات ساعات», the largest single group there). The repair touches a
+        // word only where a length stands - right after «بعد»، «كل»، a number or a timer's own word - so a content
+        // word or a name that happens to sit one letter from «ساعه» is left exactly as it was heard.
+        s = repairLength(s);
         // «ساعة إلا ربع» is three quarters of an hour: the «إلا» takes from the unit in front of it. The number layer
         // has usually turned the words into a «-0.25» token by the time this runs, so both shapes are read here.
         // (the bot's parser, 16 December: ours said a whole hour where its said forty five minutes)
@@ -328,6 +340,80 @@ public final class Clock {
             }
         }
         return -1;
+    }
+
+    /** The length words a damaged sentence may still be saying: one fault away, and they carry a stretch of time. */
+    private static final String[] LENGTHS = {
+        "يومين", "ايام", "أيام", "ساعه", "ساعة", "ساعات", "ساعتين", "دقيقه", "دقيقة", "دقايق",
+        "دقيقتين", "ثانيه", "ثانية", "ثانيتين", "اسبوع", "أسبوع", "اسبوعين", "أسبوعين", "شهر", "شهرين"
+    };
+
+    /** Whether the word in front of a length is a place a length stands in. */
+    private static boolean lengthSlot(String w) {
+        if (w == null) return false;
+        if (w.equals("بعد") || w.equals("كل") || w.equals("مؤقت") || w.equals("موقت") || w.equals("عداد")
+                || w.equals("عدّاد") || w.equals("عد") || w.equals("خلال") || w.equals("لمدة")) return true;
+        return countOf(w) > 0;
+    }
+
+    /**
+     * The sentence with every damaged length word put back, and nothing else touched.
+     *
+     * <p>One fault only, the same four the corpus damages with: a letter dropped, doubled, swapped with its neighbour
+     * or replaced. A word that is two faults away is not repaired: it is not the same word any more.
+     */
+    static String repairLength(String s) {
+        if (s == null || s.length() == 0) return s;
+        // the sentence keeps the shape it came in: duration() reads it padded with a space on each side, and the
+        // reminder reads it unpadded
+        boolean padded = s.startsWith(" ") && s.endsWith(" ");
+        String[] tok = s.trim().split("\\s+");
+        boolean changed = false;
+        for (int i = 1; i < tok.length; i++) {
+            String t = tok[i];
+            // «نص» و«ربع» carry half an hour only with a unit after them, and a three-letter word one fault away from
+            // another three-letter word is a different word far too often to guess
+            if (t.length() < 4) continue;
+            boolean known = false;
+            for (String k : LENGTHS) if (k.equals(t)) { known = true; break; }
+            if (known) continue;
+            if (!lengthSlot(tok[i - 1])) continue;
+            for (String k : LENGTHS) {
+                if (oneFault(t, k)) { tok[i] = k; changed = true; break; }
+            }
+        }
+        if (!changed) return s;
+        // joined by hand: String.join arrived in Android 8 and the app says it runs on Android 7 (ApiLevelTest)
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < tok.length; i++) {
+            if (i > 0) out.append(' ');
+            out.append(tok[i]);
+        }
+        return padded ? " " + out + " " : out.toString();
+    }
+
+    /** Whether two words differ by exactly one fault: a letter dropped, doubled, swapped or replaced. */
+    static boolean oneFault(String a, String b) {
+        if (a == null || b == null || a.equals(b)) return false;
+        int la = a.length(), lb = b.length();
+        if (Math.abs(la - lb) > 1) return false;
+        if (la == lb) {
+            int first = -1;
+            for (int i = 0; i < la; i++) {
+                if (a.charAt(i) == b.charAt(i)) continue;
+                if (first < 0) { first = i; continue; }
+                // the second difference is a fault only when it is the first one's letter, swapped with it
+                return i == first + 1 && a.charAt(i) == b.charAt(first) && a.charAt(first) == b.charAt(i);
+            }
+            return first >= 0;
+        }
+        String longer = la > lb ? a : b, shorter = la > lb ? b : a;
+        int j = 0, skipped = 0;
+        for (int i = 0; i < longer.length() && j < shorter.length(); i++) {
+            if (longer.charAt(i) == shorter.charAt(j)) { j++; continue; }
+            if (++skipped > 1) return false;
+        }
+        return true;
     }
 
     /**
