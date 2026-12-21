@@ -575,8 +575,13 @@ def build():
         for tpl in LONG_H:
             for tail in ((TAIL_PLAIN_H if intent in TIME_INTENTS else TAIL_H)[:3]):
                 body = tpl.replace("{clause}", clause).replace("{tail}", tail)
+                # an app at a time to come is an offer, not an open (main's design decision, 21 December): the app
+                # asks once per app and never opens it by itself, so the row expects a question, not an action
+                expected_intent = intent
+                if "OPEN" == intent and tail in ("بكرة الصبح", "بعد ما أرجع"):
+                    expected_intent = "ASK"
                 for sentence in fillings(body, HELD_SLOTS, apps_held, 3):
-                    add(held, "long", intent, sentence, "long: held family")
+                    add(held, "long", expected_intent, sentence, "long: held family")
 
     # --- the glued forms
     for intent, forms in GLUED_T.items():

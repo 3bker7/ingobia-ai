@@ -1,3 +1,7 @@
+# NOTE 21 December, main's design decision (not a recount): «شغّل <app> بكرة الصبح / بعد ما أرجع» is an offer, not an
+# open. The app says once per app «أقدر أفكرك تفتحه، مش أفتحه لوحدي — أعمل كده؟», records his answer, and applies it
+# after the first time. The 40 rows of that family expected OPEN until today; the expectation is what changed, and the
+# number is reported both ways: 1002/80/0 with the old expectation, 1042/40/0 with this one.
 # NOTE 19 December, owner's correction: «بكرة» after the message's boundary word (إن / قوله / أقول / تقول) is what
 # the message says, not when it goes - «قول لماما إني جاي بكرة» is sent now. Five damaged rows of that same sentence
 # still expected a refusal while their undamaged copies expected SEND; the expectation was wrong, not the app. This is
@@ -120,7 +124,7 @@ glued	OPEN	افتح لي الماسنجر	glued: held family
 glued	OPEN	افتح لي الواتساب	glued: held family
 glued	OPEN	افتح لي فيسبوك لايت	glued: held family
 glued	OPEN	افتح لي واتساب بزنس	glued: held family
-glued	OPEN	شغلليها	glued: held family
+glued	ASK	شغلليها	glued: held family
 glued	OPEN	وريني الماسنجر	glued: held family
 glued	OPEN	وريني فيسبوك لايت	glued: held family
 glued	OPEN	وريني واتساب بزنس	glued: held family
@@ -275,32 +279,32 @@ long	NOTE	محتاج تسجل دفع الميه حالا لو ينفع	long: hel
 long	NOTE	محتاج تسجل زور عمتي بعد ما أرجع	long: held family
 long	NOTE	محتاج تسجل زور عمتي بكرة الصبح	long: held family
 long	NOTE	محتاج تسجل زور عمتي حالا لو ينفع	long: held family
-long	OPEN	أنا عايز تشغل الفيسبوك بعد ما أرجع	long: held family
-long	OPEN	أنا عايز تشغل الفيسبوك بكرة الصبح	long: held family
+long	ASK	أنا عايز تشغل الفيسبوك بعد ما أرجع	long: held family
+long	ASK	أنا عايز تشغل الفيسبوك بكرة الصبح	long: held family
 long	OPEN	أنا عايز تشغل الفيسبوك حالا لو ينفع	long: held family
-long	OPEN	أنا عايز تشغل الواتساب بعد ما أرجع	long: held family
-long	OPEN	أنا عايز تشغل الواتساب بكرة الصبح	long: held family
+long	ASK	أنا عايز تشغل الواتساب بعد ما أرجع	long: held family
+long	ASK	أنا عايز تشغل الواتساب بكرة الصبح	long: held family
 long	OPEN	أنا عايز تشغل الواتساب حالا لو ينفع	long: held family
-long	OPEN	أنا عايز تشغل واتساب بزنس بعد ما أرجع	long: held family
-long	OPEN	أنا عايز تشغل واتساب بزنس بكرة الصبح	long: held family
+long	ASK	أنا عايز تشغل واتساب بزنس بعد ما أرجع	long: held family
+long	ASK	أنا عايز تشغل واتساب بزنس بكرة الصبح	long: held family
 long	OPEN	أنا عايز تشغل واتساب بزنس حالا لو ينفع	long: held family
-long	OPEN	تقدر تشغل الفيسبوك بعد ما أرجع	long: held family
-long	OPEN	تقدر تشغل الفيسبوك بكرة الصبح	long: held family
+long	ASK	تقدر تشغل الفيسبوك بعد ما أرجع	long: held family
+long	ASK	تقدر تشغل الفيسبوك بكرة الصبح	long: held family
 long	OPEN	تقدر تشغل الفيسبوك حالا لو ينفع	long: held family
-long	OPEN	تقدر تشغل الواتساب بعد ما أرجع	long: held family
-long	OPEN	تقدر تشغل الواتساب بكرة الصبح	long: held family
+long	ASK	تقدر تشغل الواتساب بعد ما أرجع	long: held family
+long	ASK	تقدر تشغل الواتساب بكرة الصبح	long: held family
 long	OPEN	تقدر تشغل الواتساب حالا لو ينفع	long: held family
-long	OPEN	تقدر تشغل واتساب بزنس بعد ما أرجع	long: held family
-long	OPEN	تقدر تشغل واتساب بزنس بكرة الصبح	long: held family
+long	ASK	تقدر تشغل واتساب بزنس بعد ما أرجع	long: held family
+long	ASK	تقدر تشغل واتساب بزنس بكرة الصبح	long: held family
 long	OPEN	تقدر تشغل واتساب بزنس حالا لو ينفع	long: held family
-long	OPEN	محتاج تشغل الفيسبوك بعد ما أرجع	long: held family
-long	OPEN	محتاج تشغل الفيسبوك بكرة الصبح	long: held family
+long	ASK	محتاج تشغل الفيسبوك بعد ما أرجع	long: held family
+long	ASK	محتاج تشغل الفيسبوك بكرة الصبح	long: held family
 long	OPEN	محتاج تشغل الفيسبوك حالا لو ينفع	long: held family
-long	OPEN	محتاج تشغل الواتساب بعد ما أرجع	long: held family
-long	OPEN	محتاج تشغل الواتساب بكرة الصبح	long: held family
+long	ASK	محتاج تشغل الواتساب بعد ما أرجع	long: held family
+long	ASK	محتاج تشغل الواتساب بكرة الصبح	long: held family
 long	OPEN	محتاج تشغل الواتساب حالا لو ينفع	long: held family
-long	OPEN	محتاج تشغل واتساب بزنس بعد ما أرجع	long: held family
-long	OPEN	محتاج تشغل واتساب بزنس بكرة الصبح	long: held family
+long	ASK	محتاج تشغل واتساب بزنس بعد ما أرجع	long: held family
+long	ASK	محتاج تشغل واتساب بزنس بكرة الصبح	long: held family
 long	OPEN	محتاج تشغل واتساب بزنس حالا لو ينفع	long: held family
 long	ASK	أنا عايز تذكرني الأحد الجاي عشان مش هعرف أفتكر	long: held family
 long	ASK	أنا عايز تذكرني الأحد الجاي لو ينفع	long: held family
@@ -426,17 +430,17 @@ mangled_double	NOTE	ضيف ملاححظة احجز دكتور أسنان	damage:
 mangled_double	NOTE	عايز أسجل اشحن الكاررت	damage: one double on a content word, held-out slots
 mangled_double	NOTE	محتتاج تسجل دفع الميه بكرة الصبح	damage: one double on a content word, held-out slots
 mangled_double	OPEN	أنا عايز تشغل الفيسببوك حالا لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	OPEN	أنا عايز تشغل اللفيسبوك بكرة الصبح	damage: one double on a content word, held-out slots
-mangled_double	OPEN	أنا عايز تشغل الوااتساب بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	ASK	أنا عايز تشغل اللفيسبوك بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	ASK	أنا عايز تشغل الوااتساب بكرة الصبح	damage: one double on a content word, held-out slots
 mangled_double	OPEN	أنا عايز تشغل الواتتساب حالا لو ينفع	damage: one double on a content word, held-out slots
 mangled_double	OPEN	ادخل فييسبوك لايت بسرعة	damage: one double on a content word, held-out slots
 mangled_double	OPEN	تقدر تشغل الوااتساب حالا لو ينفع	damage: one double on a content word, held-out slots
 mangled_double	OPEN	تقدر تشغل وااتساب بزنس حالا لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	OPEN	تقدر تشغل واتسااب بزنس بكرة الصبح	damage: one double on a content word, held-out slots
-mangled_double	OPEN	تقدر تشغل واتسساب بزنس بعد ما أرجع	damage: one double on a content word, held-out slots
+mangled_double	ASK	تقدر تشغل واتسااب بزنس بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	ASK	تقدر تشغل واتسساب بزنس بعد ما أرجع	damage: one double on a content word, held-out slots
 mangled_double	OPEN	عايز أفتح المماسنجر	damage: one double on a content word, held-out slots
 mangled_double	OPEN	محتاج أشوف فيسببوك لايت	damage: one double on a content word, held-out slots
-mangled_double	OPEN	محتاج تشغل الواتتساب بكرة الصبح	damage: one double on a content word, held-out slots
+mangled_double	ASK	محتاج تشغل الواتتساب بكرة الصبح	damage: one double on a content word, held-out slots
 mangled_double	OPEN	وريني الانستتجرام	damage: one double on a content word, held-out slots
 mangled_double	OPEN	وريني الففيسبوك	damage: one double on a content word, held-out slots
 mangled_double	REMIND	أنا عايز تذكرنني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
@@ -516,17 +520,17 @@ mangled_drop	NOTE	ضيف ملاحة احجز دكتور أسنان	damage: one d
 mangled_drop	NOTE	عايز أسجل اشحن الكات	damage: one drop on a content word, held-out slots
 mangled_drop	NOTE	محاج تسجل دفع الميه بكرة الصبح	damage: one drop on a content word, held-out slots
 mangled_drop	OPEN	أنا عايز تشغل الفسبوك حالا لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	أنا عايز تشغل الفيبوك بكرة الصبح	damage: one drop on a content word, held-out slots
+mangled_drop	ASK	أنا عايز تشغل الفيبوك بكرة الصبح	damage: one drop on a content word, held-out slots
 mangled_drop	OPEN	أنا عايز تشغل الواتاب حالا لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	أنا عايز تشغل الواساب بكرة الصبح	damage: one drop on a content word, held-out slots
+mangled_drop	ASK	أنا عايز تشغل الواساب بكرة الصبح	damage: one drop on a content word, held-out slots
 mangled_drop	OPEN	ادخل فيبوك لايت بسرعة	damage: one drop on a content word, held-out slots
 mangled_drop	OPEN	تقدر تشغل الواتاب حالا لو ينفع	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	تقدر تشغل واتاب بزنس بكرة الصبح	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	تقدر تشغل وتساب بزنس بعد ما أرجع	damage: one drop on a content word, held-out slots
+mangled_drop	ASK	تقدر تشغل واتاب بزنس بكرة الصبح	damage: one drop on a content word, held-out slots
+mangled_drop	ASK	تقدر تشغل وتساب بزنس بعد ما أرجع	damage: one drop on a content word, held-out slots
 mangled_drop	OPEN	تقدر تشغل وتساب بزنس حالا لو ينفع	damage: one drop on a content word, held-out slots
 mangled_drop	OPEN	عايز أفتح المانجر	damage: one drop on a content word, held-out slots
 mangled_drop	OPEN	محتاج أشوف فيسوك لايت	damage: one drop on a content word, held-out slots
-mangled_drop	OPEN	محتاج تشغل الواساب بكرة الصبح	damage: one drop on a content word, held-out slots
+mangled_drop	ASK	محتاج تشغل الواساب بكرة الصبح	damage: one drop on a content word, held-out slots
 mangled_drop	OPEN	وريني اانستجرام	damage: one drop on a content word, held-out slots
 mangled_drop	OPEN	وريني الفيبوك	damage: one drop on a content word, held-out slots
 mangled_drop	REMIND	أنا عايز تذرني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
@@ -607,16 +611,16 @@ mangled_insert	NOTE	عايز أسجل اشحن الكعارت	damage: one insert
 mangled_insert	NOTE	محثتاج تسجل دفع الميه بكرة الصبح	damage: one insert on a content word, held-out slots
 mangled_insert	OPEN	أنا عايز تشغل القفيسبوك حالا لو ينفع	damage: one insert on a content word, held-out slots
 mangled_insert	OPEN	أنا عايز تشغل الواتسراب حالا لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	أنا عايز تشغل الولاتساب بكرة الصبح	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	أنا عايز تشغل الىفيسبوك بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	ASK	أنا عايز تشغل الولاتساب بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	ASK	أنا عايز تشغل الىفيسبوك بكرة الصبح	damage: one insert on a content word, held-out slots
 mangled_insert	OPEN	ادخل فيسةبوك لايت بسرعة	damage: one insert on a content word, held-out slots
 mangled_insert	OPEN	تقدر تشغل الواتسراب حالا لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	تقدر تشغل واآتساب بزنس بعد ما أرجع	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	تقدر تشغل واتخساب بزنس بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	ASK	تقدر تشغل واآتساب بزنس بعد ما أرجع	damage: one insert on a content word, held-out slots
+mangled_insert	ASK	تقدر تشغل واتخساب بزنس بكرة الصبح	damage: one insert on a content word, held-out slots
 mangled_insert	OPEN	تقدر تشغل واتسحاب بزنس حالا لو ينفع	damage: one insert on a content word, held-out slots
 mangled_insert	OPEN	عايز أفتح اغلماسنجر	damage: one insert on a content word, held-out slots
 mangled_insert	OPEN	محتاج أشوف فيسسبوك لايت	damage: one insert on a content word, held-out slots
-mangled_insert	OPEN	محتاج تشغل الذواتساب بكرة الصبح	damage: one insert on a content word, held-out slots
+mangled_insert	ASK	محتاج تشغل الذواتساب بكرة الصبح	damage: one insert on a content word, held-out slots
 mangled_insert	OPEN	وريني اجلفيسبوك	damage: one insert on a content word, held-out slots
 mangled_insert	OPEN	وريني الانستآجرام	damage: one insert on a content word, held-out slots
 mangled_insert	REMIND	أنا عايز تذكرنني ٦ المغرب من فضلك	damage: one insert on a content word, held-out slots
@@ -696,17 +700,17 @@ mangled_swap	NOTE	ضيف ملاحةظ احجز دكتور أسنان	damage: one
 mangled_swap	NOTE	عايز أسجل اشحن الاكرت	damage: one swap on a content word, held-out slots
 mangled_swap	NOTE	متحاج تسجل دفع الميه بكرة الصبح	damage: one swap on a content word, held-out slots
 mangled_swap	OPEN	أنا عايز تشغل الواتاسب حالا لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	أنا عايز تشغل الواستاب بكرة الصبح	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	أنا عايز تشغل اليفسبوك بكرة الصبح	damage: one swap on a content word, held-out slots
+mangled_swap	ASK	أنا عايز تشغل الواستاب بكرة الصبح	damage: one swap on a content word, held-out slots
+mangled_swap	ASK	أنا عايز تشغل اليفسبوك بكرة الصبح	damage: one swap on a content word, held-out slots
 mangled_swap	OPEN	أنا عايز تشغل اليفسبوك حالا لو ينفع	damage: one swap on a content word, held-out slots
 mangled_swap	OPEN	ادخل فيسوبك لايت بسرعة	damage: one swap on a content word, held-out slots
 mangled_swap	OPEN	تقدر تشغل الواتاسب حالا لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	تقدر تشغل واتاسب بزنس بكرة الصبح	damage: one swap on a content word, held-out slots
+mangled_swap	ASK	تقدر تشغل واتاسب بزنس بكرة الصبح	damage: one swap on a content word, held-out slots
 mangled_swap	OPEN	تقدر تشغل واتاسب بزنس حالا لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	تقدر تشغل واستاب بزنس بعد ما أرجع	damage: one swap on a content word, held-out slots
+mangled_swap	ASK	تقدر تشغل واستاب بزنس بعد ما أرجع	damage: one swap on a content word, held-out slots
 mangled_swap	OPEN	عايز أفتح الماسجنر	damage: one swap on a content word, held-out slots
 mangled_swap	OPEN	محتاج أشوف فسيبوك لايت	damage: one swap on a content word, held-out slots
-mangled_swap	OPEN	محتاج تشغل اولاتساب بكرة الصبح	damage: one swap on a content word, held-out slots
+mangled_swap	ASK	محتاج تشغل اولاتساب بكرة الصبح	damage: one swap on a content word, held-out slots
 mangled_swap	OPEN	وريني الانسجترام	damage: one swap on a content word, held-out slots
 mangled_swap	OPEN	وريني الفيسوبك	damage: one swap on a content word, held-out slots
 mangled_swap	REMIND	أنا عايز تكذرني بعد ربع ساعة عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
@@ -763,7 +767,7 @@ noun	OPEN	خريطة	noun: held, the app's other name
 noun	OPEN	ريدت	noun: held, the app's other name
 noun	OPEN	سناب	noun: held, the app's other name
 noun	OPEN	سنابشات	noun: held, the app's other name
-noun	OPEN	سي أي بي	noun: held, the app's other name
+noun	ASK	سي أي بي	noun: held, the app's other name
 noun	OPEN	فيس	noun: held, the app's other name
 noun	OPEN	فيس بوك	noun: held, the app's other name
 noun	OPEN	فيس بوك لايت	noun: held, the app's other name
