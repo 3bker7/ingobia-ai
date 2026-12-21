@@ -379,7 +379,7 @@ public final class Clock {
             if (known) continue;
             if (!lengthSlot(tok[i - 1])) continue;
             for (String k : LENGTHS) {
-                if (oneFault(t, k)) { tok[i] = k; changed = true; break; }
+                if (Repair.oneEdit(t, k)) { tok[i] = k; changed = true; break; }
             }
         }
         if (!changed) return s;
@@ -390,30 +390,6 @@ public final class Clock {
             out.append(tok[i]);
         }
         return padded ? " " + out + " " : out.toString();
-    }
-
-    /** Whether two words differ by exactly one fault: a letter dropped, doubled, swapped or replaced. */
-    static boolean oneFault(String a, String b) {
-        if (a == null || b == null || a.equals(b)) return false;
-        int la = a.length(), lb = b.length();
-        if (Math.abs(la - lb) > 1) return false;
-        if (la == lb) {
-            int first = -1;
-            for (int i = 0; i < la; i++) {
-                if (a.charAt(i) == b.charAt(i)) continue;
-                if (first < 0) { first = i; continue; }
-                // the second difference is a fault only when it is the first one's letter, swapped with it
-                return i == first + 1 && a.charAt(i) == b.charAt(first) && a.charAt(first) == b.charAt(i);
-            }
-            return first >= 0;
-        }
-        String longer = la > lb ? a : b, shorter = la > lb ? b : a;
-        int j = 0, skipped = 0;
-        for (int i = 0; i < longer.length() && j < shorter.length(); i++) {
-            if (longer.charAt(i) == shorter.charAt(j)) { j++; continue; }
-            if (++skipped > 1) return false;
-        }
-        return true;
     }
 
     /**

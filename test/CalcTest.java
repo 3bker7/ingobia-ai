@@ -31,6 +31,15 @@ public class CalcTest {
         // while «زايد» computed, and «كام ٥٠ زاد ٥٠» the same (found 21 December on the second held-out set)
         ok("«زاييد» with a doubled letter is still plus", said("كام ١٠٠ زاييد ١٠٠").indexOf("٢٠٠") >= 0);
         ok("«زاد» with a letter dropped is still plus", said("كام ٥٠ زاد ٥٠").indexOf("١٠٠") >= 0);
+        // one rule instead of two spellings: a word one fault from «زايد» is «زايد», inside a sentence with two
+        // numbers. The fourth held-out seed (681 rows, 21 December) had all four faults of the same operator and
+        // every one of them said «مش فاهم العملية» with the answer in the sentence.
+        ok("«زاايد» with the letter doubled is still plus", said("كام ١٨ زاايد ١٨").indexOf("٣٦") >= 0);
+        ok("«زيد» with the letter dropped is still plus", said("كام ١٨ زيد ١٨").indexOf("٣٦") >= 0);
+        ok("«زاظيد» with a letter inserted is still plus", said("كام ١٨ زاظيد ١٨").indexOf("٣٦") >= 0);
+        ok("«زادي» with two letters swapped is still plus", said("كام ١٨ زادي ١٨").indexOf("٣٦") >= 0);
+        // and it does not reach a name: one number in the sentence is not a sum, whatever the name looks like
+        ok("a damaged name with one number is not an operation", Calc.value("كلم زايد الساعة ٢") == null);
 
         // ---- percentages ----
         ok("twenty percent of three hundred", said("٢٠ بالمية من ٣٠٠").indexOf("٦٠") >= 0);

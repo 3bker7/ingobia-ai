@@ -56,6 +56,9 @@ public final class Calc {
         }
         // one number is a sum when the operation is written on it: «الجذر التربيعي ٨١»
         if (digits < 2) return said.indexOf("جذر") >= 0;
+        // the operator itself may have lost or doubled a letter, and the gate has to see it repaired or it turns the
+        // sentence away before the sum is ever read (21 December, the fourth held-out seed)
+        said = repairPlus(said);
         // «علي» is how the normaliser writes «على», and it was missing: «١ على ٨» and «٢٥٠٠ على ٥» were refused
         // while «٥٢ زايد ٣٨» passed (16 December)
         // «زاييد» and «زاد» are how the recogniser hands back «زايد»: a letter doubled or dropped, and the answer
@@ -220,6 +223,39 @@ public final class Calc {
         return out.toString();
     }
 
+    /**
+     * «زايد» with one letter damaged is still plus.
+     *
+     * <p>8.29 learned two spellings, «زاييد» and «زاد». The recogniser's four faults produce more of them, and every
+     * one of them left the answer sitting in the sentence while the app said «مش فاهم العملية»: «كام ١٨ زاايد ١٨»
+     * (doubled), «كام ١٨ زيد ١٨» (dropped), «كام ١٨ زاظيد ١٨» (inserted) and «كام ١٨ زادي ١٨» (swapped), all four
+     * rows of the fourth held-out seed (21 December). One rule instead of two spellings: a word one fault from «زايد»
+     * is «زايد», and only inside a sentence that already has two numbers - the same condition the sum gate uses, so a
+     * name that happens to sit one letter from «زايد» in a sentence with one number is left alone.
+     */
+    static String repairPlus(String said) {
+        if (said == null || said.length() == 0) return said;
+        int digits = 0;
+        for (int i = 0; i < said.length(); i++) {
+            char c = said.charAt(i);
+            if ((c >= '0' && c <= '9') || (c >= 0x0660 && c <= 0x0669)) digits++;
+        }
+        if (digits < 2) return said;
+        String[] tok = said.trim().split("\\s+");
+        boolean changed = false;
+        for (int i = 0; i < tok.length; i++) {
+            if (tok[i].equals("زايد") || tok[i].length() < 3) continue;
+            if (Repair.oneEdit(tok[i], "زايد")) { tok[i] = "زايد"; changed = true; }
+        }
+        if (!changed) return said;
+        StringBuilder out = new StringBuilder(" ");
+        for (int i = 0; i < tok.length; i++) {
+            if (i > 0) out.append(' ');
+            out.append(tok[i]);
+        }
+        return out.append(' ').toString();
+    }
+
     public static String words(String said) {
         String s = spoken(NameSlot.norm(said));
         StringBuilder sb = new StringBuilder();
@@ -233,6 +269,7 @@ public final class Calc {
         // the sign may be glued to the number («25%»), so it gets its own spaces before anything else
         s = " " + sb.toString().replace("%", " % ") + " ";
         s = s.replaceAll("\\s+", " ");
+        s = repairPlus(s);
         // percentages first, and «بالمية من» is a multiplication by a hundredth: «٢٠ بالمية من ٣٠٠»
         String[][] pct = {
                 {" بالميه من ", " % * "}, {" في الميه من ", " % * "}, {" بالمية من ", " % * "},
