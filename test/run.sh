@@ -543,3 +543,6 @@ run CancelSweepTest 60
 run ReminderAlarmIdentityTest 60
 run CorrectorMeaningTest 60
 run TimerSweepTest 60
+# the app follows the phone's clock, not Cairo: the suite pins its own zone, and this is the one place the
+# zone is moved (UTC and Tokyo) to prove the pin hides nothing (found 21 December, asked by the parent)
+run ZoneTest 9
