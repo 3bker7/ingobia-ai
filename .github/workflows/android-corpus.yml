@@ -67,22 +67,26 @@ jobs:
             adb shell settings put secure enabled_accessibility_services ai.ingobia.voice/ai.ingobia.voice.WhatsAppStatusService
             adb shell am start -n ai.ingobia.voice/.Home
             sleep 25
+            bash tools/seed_contacts.sh
             adb shell mkdir -p /sdcard/Android/data/ai.ingobia.voice/files
             adb push data/corpus/heldout.tsv /sdcard/Android/data/ai.ingobia.voice/files/corpus.tsv
             adb shell wc -l /sdcard/Android/data/ai.ingobia.voice/files/corpus.tsv || { echo 'FAILED: the corpus is not on the phone'; exit 1; }
             adb logcat -c
             adb shell "am start -W -n ai.ingobia.voice/.Home --es measure corpus --es corpus /sdcard/Android/data/ai.ingobia.voice/files/corpus.tsv --es out /sdcard/Android/data/ai.ingobia.voice/files/corpus-out.tsv --es from 0 --es max 1178 --es budget 1500" 2>&1 | tail -4
             sleep 1560
-            adb logcat -d -s INGOBIA_CORPUS:I | tail -30 > corpus-progress.txt
+            adb logcat -d -s INGOBIA_CORPUS:I INGOBIA-MEASURE:I | tail -40 > corpus-progress.txt
             adb pull /sdcard/Android/data/ai.ingobia.voice/files/corpus-out.tsv corpus-out.tsv
             wc -l corpus-out.tsv
             L=$(wc -l < corpus-out.tsv); echo "CORPUS ROWS AFTER CHUNK ONE: $L"; if [ "$L" -lt 1178 ]; then adb shell "am start -W -n ai.ingobia.voice/.Home --es measure corpus --es corpus /sdcard/Android/data/ai.ingobia.voice/files/corpus.tsv --es out /sdcard/Android/data/ai.ingobia.voice/files/corpus-out.tsv --es from 0 --es max 1178 --es budget 1500"; sleep 1560; adb pull /sdcard/Android/data/ai.ingobia.voice/files/corpus-out.tsv corpus-out.tsv; wc -l corpus-out.tsv; fi
             L2=$(wc -l < corpus-out.tsv); echo "CORPUS ROWS AFTER CHUNK TWO: $L2"
-            adb logcat -d -s INGOBIA_CORPUS:I | tail -40 > corpus-progress.txt
+            adb logcat -d -s INGOBIA_CORPUS:I INGOBIA-MEASURE:I | tail -60 > corpus-progress.txt
             echo '--- the first rows, as the phone wrote them ---'
             head -5 corpus-out.tsv
             echo '--- the last rows ---'
             tail -5 corpus-out.tsv
+            echo '--- the names the phone had, before any row was measured ---'
+            adb shell content query --uri content://com.android.contacts/data --projection data1 --where "mimetype='vnd.android.cursor.item/name'" > contacts.txt || true
+            cat contacts.txt
             echo '--- how the run went, in its own words ---'
             cat corpus-progress.txt
             if [ "$L2" -lt 1 ]; then echo 'FAILED: the phone wrote no rows at all'; exit 1; fi
@@ -98,3 +102,5 @@ jobs:
             corpus-out.tsv
             corpus-progress.txt
             sha.txt
+            logcat-corpus.txt
+            contacts.txt
