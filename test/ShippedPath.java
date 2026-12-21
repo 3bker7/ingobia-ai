@@ -825,6 +825,11 @@ public final class ShippedPath {
         // a question about the call log is answered from the phone before anything reads the words as a search or as
         // two requests: the same gate sits in ListeningService.java before the shape door (owner's fourth set,
         // 18 December)
+        // a question about his contacts is answered from the phone and nowhere else: the names live there, and main's
+        // limits (the count and three names, names only) are decided in ContactsSay. The mirror says the phone answers
+        // because no other component can: the same gate sits in ListeningService.java before the call-log question
+        // (main's decision, 21 December, decision-1093)
+        if (ContactsSay.asks(said)) { out[0] = said; return "PHONE"; }
         Command callsQ = CommandParser.parse(said);
         if (callsQ != null && (callsQ.type == Command.LAST_CALL || callsQ.type == Command.MISSED_CALLS)) {
             out[0] = said;

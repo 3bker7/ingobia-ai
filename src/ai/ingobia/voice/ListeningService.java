@@ -1042,6 +1042,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         } else if (pendingNames != null) {
             pendingNames = null;
         }
+        // a question about his contacts is answered from the phone, with the limits main set on 21 December: the count
+        // and the first three names, names only, and a refused permission or an empty book said plainly
+        if (ContactsSay.asks(said)) {
+            String line = ContactsSpeak.answer(this, said);
+            Trail.add(this, "سؤال عن جهات الاتصال: " + said);
+            SafeLog.add("CONTACTS", ContactsSay.about(said).length() > 0 ? "ONE" : "LIST");
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // a question about the call log is answered from the phone before anything else reads the words: «شوف مين
         // اتصل» was taken as a search inside an app, and «المكالمات اللي فاتت» was refused as two requests, though
         // the phone answers both (owner's fourth set, 18 December)

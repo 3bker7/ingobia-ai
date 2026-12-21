@@ -76,6 +76,10 @@ public class PathHeld {
             t[0]++;
             // a state question is answered with what the phone is on, not acted on and not refused: «الصوت كام»
             // is an answer (17 December). Counting it as a wrong action would say the app acted when it spoke.
+            // the phone is the only thing that can answer a contact, an installed app, the call log or a
+            // permission, so a row the mirror hands to the phone is counted on its own - before the intent is compared,
+            // because the corpus calls some of these rows OTHER and the phone answering them is not a wrong action
+            if ("PHONE".equals(got)) { phone++; t[3]++; continue; }
             if ("OTHER".equals(r.intent)) {
                 // and SAY: an OTHER row is a sentence the app must answer rather than act on (decision 29), so a
                 // spoken answer is what it is asking for. «امتى التحديث الجديد» sat in the asked column as silence
@@ -91,7 +95,6 @@ public class PathHeld {
             // hesitation inflated the ask rate by every incomplete sentence in the corpus
             // the phone is the only thing that can say whether an app is installed: a row the mirror hands to the phone
             // is counted on its own, never as right and never as asked (owner's order, 19 December, after S41)
-            if ("PHONE".equals(got)) { phone++; t[3]++; continue; }
             // an OTHER row is a sentence the app must answer rather than act on (decision 29, 17 December): a spoken
             // answer is what it is asking for, and «امتى التحديث الجديد» was the row that proved it - it sat in the
             // asked column as silence until the app learned to answer it (20 December)
