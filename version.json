@@ -12,9 +12,9 @@
  "patch": {
   "fromCode": 106,
   "url": "https://3bker7.github.io/ingobia-ai/patches/106-385.bin",
-  "sha256": "64f54ef25edcd2c4f81236c91cb6a70084d8915524f51d62f896b1f4115c4a1b",
+  "sha256": "186312a35d3a1c7bfabf52ce753201c366488cccaf641046ecf649777b448d1c",
   "size": 1011227,
-  "resultSha256": "7e6dc48cf6e4b1ef3fe1b79c7dbe009f4bd1340c9b1ce6d724ec0810147cedf3",
+  "resultSha256": "1ff7560b1e0d21317465df44ece505823f805290c4d9dda7b5920dd5851fa45b",
   "fromName": "5.74"
  },
  "apkSize": 15132164,
