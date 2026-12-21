@@ -40,10 +40,14 @@ public class ConfirmRecords extends Activity {
     public static Intent intent(android.content.Context c, Records.Plan plan, String id) {
         Intent i = new Intent(c, ConfirmRecords.class);
         i.putExtra(EXTRA_ID, id);
+        i.putExtra(EXTRA_MEASURE, ListeningService.measuring);
         i.putExtra(EXTRA_PLAN, plan == null ? "" : plan.encode());
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return i;
     }
+
+    /** Set by the service while a measurement run drives the app: the rows are printed for the run to read. */
+    public static final String EXTRA_MEASURE = "measure_rows";
 
     private Records.Plan plan;
     private final Records.Press press = new Records.Press();
@@ -219,8 +223,16 @@ public class ConfirmRecords extends Activity {
         // how many rows the store holds after his press: the device run has to see the rows, not the sentence that
         // promised them (main's rule, 21 December). A code and a count, never a word of his.
         int rows = 0;
-        try { rows = RecordStore.read(this).size(); } catch (Throwable ignored) { }
+        java.util.List<String> stored = null;
+        try { stored = RecordStore.read(this); rows = stored.size(); } catch (Throwable ignored) { }
         SafeLog.add("STORE", rows + "ROWS");
+        // a measurement run reads the rows themselves, not a count: the amount and the item of every row in the
+        // store after his press (main's rule, 21 December). This prints only while the app is being driven, and the
+        // sentence is the run's own, not something he said.
+        boolean measure = getIntent() != null && getIntent().getBooleanExtra(EXTRA_MEASURE, false);
+        if (measure && stored != null) {
+            for (int i = 0; i < stored.size(); i++) android.util.Log.i("INGOBIA_STORE", "row " + stored.get(i));
+        }
         Notice.result(said);
         Speak.say(this, said);
         finish();

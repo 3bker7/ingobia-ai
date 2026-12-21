@@ -84,6 +84,9 @@ public class Home extends Activity implements VoiceEngine.Listener {
             android.util.Log.i("INGOBIA_MEASURE", "turns asked said=" + (said == null ? "none" : "yes"));
             if (said != null && said.trim().length() > 0) {
                 try {
+                    int before = -1;
+                    try { before = RecordStore.read(this).size(); } catch (Throwable ignored) { }
+                    android.util.Log.i("INGOBIA_STORE", "before " + before + " rows");
                     Listen.say(this, said);
                     android.util.Log.i("INGOBIA_MEASURE", "turns dispatched");
                 } catch (Throwable t) {

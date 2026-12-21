@@ -292,6 +292,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private int sessionAtStart = -1;
     /** True while the sentence being handled was handed over by the app itself (ACTION_SAID), not heard. */
     private boolean confirmed = false;
+    /** True while a measurement run is driving the app, so the confirm screen prints the rows it saved. */
+    public static boolean measuring = false;
     private long backoffMs = 2000L;
     private String lastLine = "بسمع";
 
@@ -393,6 +395,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             // added" looked exactly like "the sentence was dropped" and cost three device runs (21 December)
             SafeLog.add("STAGE", "SAID_IN");
             confirmed = true;
+            measuring = true;
             // a sentence the app itself vouched for is not a stray recogniser result: it is handed over by the
             // screen that just showed it to him. Without a session counter it was dropped at the gate as
             // NO_SESSION ("مفيش جلسة سماع") before anything read it — the emulator showed two driven sentences

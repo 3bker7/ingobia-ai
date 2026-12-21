@@ -176,6 +176,8 @@ jobs:
             adb logcat -d > logcat-confirm.txt || true
             echo '--- the rows in the store after his press ---'
             grep -o 'STORE.*' logcat-confirm.txt | tail -4 || true
+            echo '--- the rows themselves, amount and item ---'
+            grep -o 'INGOBIA_STORE.*' logcat-confirm.txt | tail -12 || true
             adb logcat -d > logcat-turns.txt || true
             echo '--- what the service did with each sentence (codes only, never his words) ---'
             grep -o 'INGOBIA_TURN.*' logcat-turns.txt | tail -6 || true
