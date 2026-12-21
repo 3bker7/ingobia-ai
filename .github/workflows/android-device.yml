@@ -150,13 +150,13 @@ jobs:
             adb shell am force-stop ai.ingobia.voice || true
             sleep 2
             adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es said 'إنجوبيا دفعت ٢٠ مواصلات ٢٦ أكل ٤٠ شحن'" || true
-            # the turn has to finish before the log is read: on the TCG emulator the class verification alone took
-            # 243ms and the first screen took 4.3s, so a six-second wait read the log while the turn was still
-            # running and the line simply was not there yet (run 50882009689, 21 December)
-            sleep 25
+            # the long sentence is the heavy one: it reaches the model stage, and on the TCG emulator that is slower
+            # than the twenty-five seconds the first runs allowed, so the next sentence's force-stop killed it
+            # before its turn line was ever written (runs 50893088806 and 50901847776, 21 December)
+            sleep 90
             adb shell am force-stop ai.ingobia.voice || true
             sleep 2
-            adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es said 'إنجوبيا ضيفها فاتورة كهربا'" || true
+            adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es said 'إنجوبيا ضيفها فاتورة كهربا ٢٠٠ جنيه'" || true
             sleep 60
             # nothing is saved without his press, so the run presses the same button he presses. The evidence is
             # taken BEFORE the press and saved whatever happens: a step that failed first cost the whole dump and

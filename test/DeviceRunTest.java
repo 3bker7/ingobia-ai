@@ -118,13 +118,13 @@ public class DeviceRunTest {
             for (int j = i + 1; j < Math.min(all.length, i + 8); j++) {
                 String l = all[j].trim();
                 if (l.startsWith("sleep ")) {
-                    try { if (Integer.parseInt(l.substring(6).trim()) >= 15) waited++; } catch (Exception ignored) { }
+                    try { if (Integer.parseInt(l.substring(6).trim()) >= 60) waited++; } catch (Exception ignored) { }
                     break;
                 }
             }
         }
         t(driven > 0 && waited == driven,
-                "every driven sentence is given 15s or more before the log is read (" + waited + "/" + driven + ")");
+                "every driven sentence is given 60s or more before the log is read (" + waited + "/" + driven + ")");
 
         // the door has to exist on the app's side, and it has to be the service's own action, not a second way
         String home = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/Home.java")),
