@@ -214,7 +214,12 @@ public class ConfirmRecords extends Activity {
     }
 
     private void save() {
-        if (done) return;
+        if (done) {
+            // a second press that reaches the button and is refused: without this line, "three rows" cannot be told
+            // apart from "the second tap missed the button" (main's review, 21 December)
+            android.util.Log.i("INGOBIA_STORE", "second press ignored");
+            return;
+        }
         if (!plan.savable()) { Notice.failed("في سطر ناقص — كمّل المبلغ"); return; }
         done = true;
         Intent in = getIntent();
