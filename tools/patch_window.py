@@ -2,9 +2,11 @@
 # -*- coding: utf-8 -*-
 """Keep the patch matrix small enough for the site to publish.
 
-Main's ruling, 21 December: not every version since the beginning - the last ten releases plus the bases people are
-still on (5.74 is the one Ahmed has). A phone older than the window takes the whole APK instead of a patch; that is
-accepted, and a site that cannot publish at all is not.
+Main's ruling, 21 December (and again at 19:29): keep the last THREE releases plus the bases people are still on
+(5.74 is the one Ahmed has), and serve the APK of each of those three so a patch can always be checked against the
+file it is made from. A phone older than the window takes the whole APK instead of a patch; that is accepted, and a
+site that cannot publish at all is not. Before this, the 8.60 APK was not served and patches/391-392.bin was gone,
+so the gate could not verify the 392->393 patch: a number nobody can check is not a number.
 
     python3 tools/patch_window.py            # rewrite version.json and remove the files outside the window
 
@@ -16,7 +18,7 @@ import json
 import os
 import sys
 
-WINDOW = 10          # the last ten releases
+WINDOW = 3           # the last three releases
 BASES = {106}        # 5.74, the version Ahmed is on
 PATCH_MAX_MB = 400
 
