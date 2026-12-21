@@ -73,6 +73,15 @@ public final class AppWordTest {
         String[] o = new String[1];
         ok("«كلم محمود وقوله …» asks which", "ASK".equals(ShippedPath.act("كلم محمود وقوله إن الميعاد اتأجل لبكرة", true, true, o)));
         ok("a plain call is still a call", "CALL".equals(ShippedPath.act("كلم محمود", true, true, o)));
+        // a note verb opens the sentence, so nothing inside it is an order (Entry.framed's own rule): «سجل إني روح
+        // الدرس حالا لو ينفع» was read as a path into an app because «روح» is a go verb and the tail «حالا لو ينفع»
+        // was taken for a person (found 21 December on the second held-out set, three rows)
+        ok("a note with a go verb in it is a note",
+                "NOTE".equals(ShippedPath.act("سجل إني روح الدرس حالا لو ينفع", true, true, o)));
+        ok("and the same through the wish",
+                "NOTE".equals(ShippedPath.act("أنا عايز تسجل روح الدرس حالا لو ينفع", true, true, o)));
+        ok("a place inside an app is still a place",
+                "INSIDE".equals(ShippedPath.act("افتح ستوري عمر على الانستجرام", true, true, o)));
         // «١٢ إلا عشر» is ten to twelve, and a count it cannot read is a question rather than a guessed hour
         long now = 1766000000000L;
         java.util.Calendar cal = java.util.Calendar.getInstance();

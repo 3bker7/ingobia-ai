@@ -1050,8 +1050,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 return;
             }
         }
+        // a note verb opens the sentence, so nothing inside it is an order (Entry.framed's own rule): «سجل إني روح
+        // الدرس حالا لو ينفع» was taken as a path into an app because «روح» is a go verb and the tail «حالا لو ينفع»
+        // was read as a person (found 21 December, the second held-out set). Read before the path, and through the
+        // wish («أنا عايز تسجل …»), because a gate placed after the fast path is a gate that never closes.
+        boolean frameNote = "NOTE".equals(Entry.intent(said)) || "NOTE".equals(Entry.intent(Wish.request(said)));
         Inside.Place inside = Inside.of(said, Sections.shipped());
-        if (inside.needsPath(said)) {
+        if (!frameNote && inside.needsPath(said)) {
             String path = Inside.readBack(inside);
             // the app has no map of this app's screens yet, so it says the path and then offers to be taught,
             // rather than promising a walk it cannot make

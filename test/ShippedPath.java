@@ -845,8 +845,13 @@ public final class ShippedPath {
         }
         // a place inside an app with a person in it: the app says the path in his words and asks before moving
         // (Ahmed, 15 December: «افتح ستوري عمر على الانستجرام» opened Instagram and dropped the section and the person)
+        // a note verb opens the sentence, so nothing inside it is an order - Entry.framed's own rule, read here
+        // before the path: «سجل إني روح الدرس حالا لو ينفع» went INSIDE because «روح» is a go verb and the tail
+        // «حالا لو ينفع» was taken for a person (found 21 December, the second held-out set). The frame is read
+        // through the wish too («أنا عايز تسجل …»), because a gate placed after the fast path never closes.
+        boolean frameNote = "NOTE".equals(Entry.intent(said)) || "NOTE".equals(Entry.intent(Wish.request(said)));
         Inside.Place place = Inside.of(said, Sections.shipped());
-        if (place.needsPath(said)) { out[0] = said; return "INSIDE"; }
+        if (!frameNote && place.needsPath(said)) { out[0] = said; return "INSIDE"; }
         // the app's own rule, in the app's own place: a request this phone cannot carry out is answered, not acted on
         // the undo is read before the refusals, at the same place the app reads it
         if (Undo.limit(said).length() > 0) { out[0] = said; return "CANNOT"; }
