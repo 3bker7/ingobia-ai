@@ -600,4 +600,5 @@ run LaterOpenTest 60
 run ContactsSayTest 60
 run EmergencySayTest 60
 run DisplaySayTest 60
+run WiringTest 60
 run ZoneTest 9

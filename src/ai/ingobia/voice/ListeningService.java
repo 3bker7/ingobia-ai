@@ -1043,38 +1043,43 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         } else if (pendingNames != null) {
             pendingNames = null;
         }
-        // a cry for help is answered with an offer to call, and the call waits for his yes: it never dials on its own,
-        // whatever it hears (main's decision, 21 December - ambulance 123, fire brigade 180, police 122, and 112 when
-        // the sentence does not say which). A no, or anything else, spends the offer and the app says it is waiting.
+        // a cry for help that is waiting for his answer: a clear yes dials, a clear no says the app is waiting, and any
+        // other sentence cancels the offer and is read as the command it is (main's ruling, 21 December - the offer
+        // must not eat the next sentence)
         String emergencyWaiting = EmergencySay.pending(System.currentTimeMillis());
         if (emergencyWaiting != null) {
-            String number = EmergencySay.take();
-            if (Yes.commit(said)) {
-                String dial = "بكلم " + EmergencySay.what(number) + " " + Calc.toArabicDigits(number);
-                setNote(dial);
-                Notice.result(dial);
-                Speak.say(this, dial);
-                try {
-                    Intent call = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + number));
-                    call.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(call);
-                    SafeLog.add("EMERGENCY", "DIAL", number);
-                } catch (Throwable t) {
-                    String why = Dial.failure(t);
-                    Notice.failed(why);
-                    Speak.say(this, why);
+            String how = EmergencySay.answer(said);
+            if (EmergencySay.SAID_OTHER.equals(how)) {
+                EmergencySay.clear();
+            } else {
+                String number = EmergencySay.take();
+                if (EmergencySay.SAID_YES.equals(how)) {
+                    String dial = "بكلم " + EmergencySay.what(number) + " " + Calc.toArabicDigits(number);
+                    setNote(dial);
+                    Notice.result(dial);
+                    Speak.say(this, dial);
+                    try {
+                        Intent call = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + number));
+                        call.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(call);
+                        SafeLog.add("EMERGENCY", "DIAL", number);
+                    } catch (Throwable t) {
+                        String why = Dial.failure(t);
+                        Notice.failed(why);
+                        Speak.say(this, why);
+                    }
+                    busy = false;
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                    return;
                 }
+                String wait = EmergencySay.waitingLine(number);
+                setNote(wait);
+                Notice.result(wait);
+                Speak.say(this, wait);
                 busy = false;
                 scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                 return;
             }
-            String wait = EmergencySay.waitingLine(number);
-            setNote(wait);
-            Notice.result(wait);
-            Speak.say(this, wait);
-            busy = false;
-            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
-            return;
         }
         // the display has no switch this app can throw: it says so and offers the phone's display settings, and the
         // screen opens only after his yes - the same one-yes rule as the other offers
@@ -1116,18 +1121,6 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             setNote(saidLine);
             Notice.result(saidLine);
             Speak.say(this, saidLine);
-            busy = false;
-            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
-            return;
-        }
-        String emergency = EmergencySay.number(said);
-        if (emergency.length() > 0) {
-            String offer = EmergencySay.arm(emergency, System.currentTimeMillis());
-            Trail.add(this, "طوارئ: " + said);
-            SafeLog.add("EMERGENCY", "OFFER", emergency);
-            setNote(offer);
-            Notice.result(offer);
-            Speak.say(this, offer);
             busy = false;
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
@@ -2008,6 +2001,21 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // no off-the-shelf model in anything we build.
         // no cloud: the local answer is the answer, whether it understood or not
         Route.record(Route.LOCAL, 0, false);
+        // a cry for help is offered here, after every command path has had its turn: a sentence the app can act on is that
+        // action («مش قادر أقفل النور» closes the light), and the offer is only for a sentence that is nothing else
+        // (main's ruling, 21 December). It never dials on its own: one yes, one call.
+        String emergency = EmergencySay.number(said);
+        if (local == null && emergency.length() > 0) {
+            String offer = EmergencySay.arm(emergency, System.currentTimeMillis());
+            Trail.add(this, "طوارئ: " + said);
+            SafeLog.add("EMERGENCY", "OFFER", emergency);
+            setNote(offer);
+            Notice.result(offer);
+            Speak.say(this, offer);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         if (local == null) { tryRoute(said, Route.line(Route.LOCAL, "") + " · مفهمتش: " + heard); return; }
         setNote(Route.line(Route.LOCAL, ""));
         runCommand(local);

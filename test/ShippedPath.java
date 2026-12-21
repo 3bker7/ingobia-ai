@@ -860,6 +860,25 @@ public final class ShippedPath {
         // app answers them (owner's fifth list, 18 December)
         if (ClockQ.which(said).length() > 0) { out[0] = said; return "STATE"; }
         if (ClockQ.dayPart(said).length() > 0) { out[0] = said; return "STATE"; }
+        // a call to a name or a place is the address book's answer, not a question: the phone rings the contact it has
+        // and says so when it has nobody by that name (main's instruction, 21 December; decision-1063). A role alone
+        // still asks, two names still ask which one first, a time in the name still asks, a note or a reminder that
+        // mentions calling is not a call, and a choice («يا كلم الصيدلية يا كلم المستشفى») still asks which one - that
+        // last one is the row the suite caught when this gate was first written (21 December).
+        Command callQ = CommandParser.parse(said);
+        String callTo = callQ == null || callQ.target == null ? "" : callQ.target.trim();
+        boolean roleWithName = callQ != null && callQ.type == Command.CALL && callTo.indexOf(' ') > 0
+                && (Roles.of(callTo).length() > 0 || !isPerson(callTo));
+        String callShape = Shape.of(said);
+        if (callQ != null && callQ.type == Command.CALL && ("PHONE".equals(recipientState(callQ)) || roleWithName)
+                && !TwoPeople.asks(said) && !TimeInName.has(said) && !IntentRoute.framed(said)
+                && !Addressed.writes(said) && !Shape.CHOICE.equals(callShape) && !Shape.CONDITIONAL.equals(callShape)
+                // and a sentence that is talk is not a call: «هو اتصل بي»، «أخويا اتصل بي الصبح»، «كنت عايز أكلم سارة»،
+                // «أنا مش فاكر أكلم مين» were turned into calls by this gate (the suite's talk set, 21 December)
+                && !Talk.declarative(said)) {
+            out[0] = said;
+            return "PHONE";
+        }
         // «الصوت واطي» is a statement about the level, answered from the phone, not a request to change it (T43);
         // a command or a wish («وطي الصوت»، «عايز الصوت عالي») is a request and the app moves it (owner's correction)
         if (Volume.stateOnly(said)) { out[0] = said; return "STATE"; }
