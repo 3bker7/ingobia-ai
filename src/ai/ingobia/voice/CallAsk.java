@@ -19,7 +19,9 @@ public final class CallAsk {
         if (said == null) return "";
         String t = " " + NameSlot.norm(Normalize.of(said)) + " ";
         t = t.replaceAll("\\s+", " ");
-        boolean calls = has(t, "مكالمات") || has(t, "مكالمه") || has(t, "مكالمة") || has(t, "مكالم") || has(t, "اتصلت");
+        boolean calls = has(t, "مكالمات") || has(t, "مكالمه") || has(t, "مكالمة") || has(t, "مكالم") || has(t, "اتصلت")
+                // «رنات» is the same question in his words: «في رنات من ولادي؟»
+                || has(t, "رنات") || has(t, "رنه") || has(t, "رنة");
         // the calls from one person: «فيه مكالمات من محمود»
         if (calls && has(t, "من") && person(said).length() > 0) return FROM;
         // the last call he made: «مين آخر حد كلمته» - the pronoun at the end of the verb is the mark

@@ -24,10 +24,11 @@ public final class EmergencySay {
     /** How long the offer waits for an answer. A yes after a minute and a half is an answer to something else. */
     public static final long LIFE_MS = 90000L;
 
-    public static final String AMBULANCE = "123";
-    public static final String FIRE = "180";
-    public static final String POLICE = "122";
-    public static final String GENERIC = "112";
+    /** The kinds of emergency, not the numbers: the number belongs to the country the phone is in, not to this file. */
+    public static final String AMBULANCE = "AMBULANCE";
+    public static final String FIRE = "FIRE";
+    public static final String POLICE = "POLICE";
+    public static final String GENERIC = "GENERIC";
 
     /**
      * Something wrong with his body or real damage. Main's ruling, 21 December: «مش قادر» on its own is not enough -
@@ -57,6 +58,7 @@ public final class EmergencySay {
     static final String[] YES = {"ايوه", "أيوه", "ايوة", "أيوة", "ايوا", "أيوا", "آه", "اه", "اة", "أه", "ايه ايوه"};
 
     private static String waiting;
+    private static String waitingNumber;
     private static long at;
 
     private EmergencySay() { }
@@ -89,24 +91,42 @@ public final class EmergencySay {
         return "";
     }
 
-    /** What the number is called, so the offer says it out loud. */
-    public static String what(String number) {
-        if (FIRE.equals(number)) return "المطافي";
-        if (POLICE.equals(number)) return "الشرطة";
-        if (AMBULANCE.equals(number)) return "الإسعاف";
+    /**
+     * Egypt's numbers, checked against official sources (NTRA, the Interior Ministry, Vodafone Egypt) - main's ruling,
+     * 21 December. Egypt is the country this is built for; every other country's numbers come from the phone itself
+     * ({@link EmergencyDial}), and a phone that cannot say opens the system's emergency screen instead.
+     */
+    public static String egypt(String kind) {
+        if (FIRE.equals(kind)) return "180";
+        if (POLICE.equals(kind)) return "122";
+        if (AMBULANCE.equals(kind)) return "123";
+        return "112";
+    }
+
+    /** What the emergency is called, so the offer says it out loud. */
+    public static String what(String kind) {
+        if (FIRE.equals(kind)) return "المطافي";
+        if (POLICE.equals(kind)) return "الشرطة";
+        if (AMBULANCE.equals(kind)) return "الإسعاف";
         return "الطوارئ";
     }
 
-    /** The sentence he hears: what the app understood, and the number it will use. */
-    public static String offer(String number) {
-        if (number == null || number.length() == 0) return "";
-        return "سامعك. أكلم " + what(number) + " " + Calc.toArabicDigits(number) + "؟";
+    /**
+     * The sentence he hears: what the app understood, and the number it will use. The number comes from the phone's own
+     * country (main's ruling, 21 December: 123 is an ambulance in Egypt and nothing outside it). When the phone cannot
+     * say which number, the app does not guess - it offers the system's emergency screen, which knows the numbers.
+     */
+    public static String offer(String kind, String number) {
+        if (kind == null || kind.length() == 0) return "";
+        if (number == null || number.length() == 0) return "سامعك. أفتحلك شاشة الطوارئ؟";
+        return "سامعك. أكلم " + what(kind) + " " + Calc.toArabicDigits(number) + "؟";
     }
 
     /** The line when he says no, or says nothing, and nothing was dialled. */
-    public static String waitingLine(String number) {
-        if (number == null || number.length() == 0) return "مستني. قوللي لو محتاج حد.";
-        return "مستني. لو عايز أكلم " + what(number) + " " + Calc.toArabicDigits(number) + " قول أيوه.";
+    public static String waitingLine(String kind, String number) {
+        if (kind == null || kind.length() == 0) return "مستني. قوللي لو محتاج حد.";
+        if (number == null || number.length() == 0) return "مستني. لو عايز أفتحلك شاشة الطوارئ قول أيوه.";
+        return "مستني. لو عايز أكلم " + what(kind) + " " + Calc.toArabicDigits(number) + " قول أيوه.";
     }
 
     /** Whether the words are his explicit yes. */
@@ -142,16 +162,17 @@ public final class EmergencySay {
     }
 
     /** Keeps the number waiting for his answer, and returns the sentence he hears. */
-    public static synchronized String arm(String number, long now) {
-        waiting = number;
+    public static synchronized String arm(String kind, String number, long now) {
+        waiting = kind;
+        waitingNumber = number;
         at = now;
-        return offer(number);
+        return offer(kind, number);
     }
 
     /** The number waiting for an answer, or null when nothing is waiting or the time is up. */
     public static synchronized String pending(long now) {
         if (waiting == null) return null;
-        if (now - at > LIFE_MS) { waiting = null; return null; }
+        if (now - at > LIFE_MS) { waiting = null; waitingNumber = null; return null; }
         return waiting;
     }
 
@@ -159,8 +180,12 @@ public final class EmergencySay {
     public static synchronized String take() {
         String w = waiting;
         waiting = null;
+        waitingNumber = null;
         return w;
     }
 
-    public static synchronized void clear() { waiting = null; }
+    /** The number that was offered with the kind, or "" when the offer was the system's emergency screen. */
+    public static synchronized String takenNumber() { return waitingNumber; }
+
+    public static synchronized void clear() { waiting = null; waitingNumber = null; }
 }

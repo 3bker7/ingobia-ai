@@ -1052,17 +1052,25 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             if (EmergencySay.SAID_OTHER.equals(how)) {
                 EmergencySay.clear();
             } else {
-                String number = EmergencySay.take();
+                String kind = EmergencySay.take();
+                String number = EmergencySay.takenNumber();
                 if (EmergencySay.SAID_YES.equals(how)) {
-                    String dial = "بكلم " + EmergencySay.what(number) + " " + Calc.toArabicDigits(number);
-                    setNote(dial);
-                    Notice.result(dial);
-                    Speak.say(this, dial);
                     try {
-                        Intent call = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + number));
-                        call.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        startActivity(call);
-                        SafeLog.add("EMERGENCY", "DIAL", number);
+                        if (number != null && number.length() > 0) {
+                            String dial = "بكلم " + EmergencySay.what(kind) + " " + Calc.toArabicDigits(number);
+                            setNote(dial);
+                            Notice.result(dial);
+                            Speak.say(this, dial);
+                            EmergencyDial.dial(this, number);
+                            SafeLog.add("EMERGENCY", "DIAL", kind);
+                        } else {
+                            String opened = "بفتحلك شاشة الطوارئ";
+                            setNote(opened);
+                            Notice.result(opened);
+                            Speak.say(this, opened);
+                            EmergencyDial.openEmergencyDialer(this);
+                            SafeLog.add("EMERGENCY", "SCREEN", kind);
+                        }
                     } catch (Throwable t) {
                         String why = Dial.failure(t);
                         Notice.failed(why);
@@ -1072,7 +1080,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
-                String wait = EmergencySay.waitingLine(number);
+                String wait = EmergencySay.waitingLine(kind, number);
                 setNote(wait);
                 Notice.result(wait);
                 Speak.say(this, wait);
@@ -2006,7 +2014,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // (main's ruling, 21 December). It never dials on its own: one yes, one call.
         String emergency = EmergencySay.number(said);
         if (local == null && emergency.length() > 0) {
-            String offer = EmergencySay.arm(emergency, System.currentTimeMillis());
+            // the number belongs to the country the phone is in, never to this code (main's ruling, 21 December). When
+            // the phone cannot say which number, the offer is the system's emergency screen and nothing is dialled.
+            String number = EmergencyDial.numberFor(this, emergency);
+            String offer = EmergencySay.arm(emergency, number, System.currentTimeMillis());
             Trail.add(this, "طوارئ: " + said);
             SafeLog.add("EMERGENCY", "OFFER", emergency);
             setNote(offer);

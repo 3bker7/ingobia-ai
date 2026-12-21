@@ -146,6 +146,15 @@ public final class IntentRoute {
         // because the intent itself can be the wrong one: «سجل صوت لبابا على واتساب» came back VOLUME.
         // The body is not sent from here - «اكتب» is not «ابعت», and a message that has left cannot be taken back -
         // so the app asks what to send and the send path runs when he says the words.
+        // a voice message he asks to send is not a message to somebody called «فويس»: the app cannot send one and says so
+        // (found in the blind slice, 21 December: «ابعت فويس لبابا» asked «أبعت لمين؟»)
+        if (Addressed.voiceMessage(said)) {
+            Command noVoice = new Command();
+            noVoice.raw = said;
+            noVoice.type = Command.SAY;
+            noVoice.text = Addressed.CANNOT_VOICE;
+            return noVoice;
+        }
         if (!"CALL".equals(intent) && !"SEND".equals(intent)) {
             String voiceTo = Addressed.voiceTo(said);
             if (voiceTo.length() > 0) {

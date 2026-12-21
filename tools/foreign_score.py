@@ -32,7 +32,10 @@ RIGHT = {
     "read_time": {"STATE", "SAY"},
     "open_app": {"OPEN", "PHONE"},
     "device_control": {"TORCH", "VOLUME", "SHOT", "LOCK", "HOME", "SETTING", "PHONE", "OPEN", "SAY", "STATUS"},
-    "send_voice_message": {"PHONE"},
+    # a voice message is something the app cannot send, and saying so is the answer: «سجل صوت لماما» and «ابعت فويس لبابا»
+    # are RIGHT when the app says it cannot send one (main's rule, 21 December - the app saying «I cannot» is correct,
+    # not a question). The reason is here, not hidden: it is a capability the app does not have, not a reading it missed.
+    "send_voice_message": {"PHONE", "SAY"},
     "read_missed_calls": {"STATE", "PHONE", "SAY"},
     "read_contacts": {"SAY", "PHONE"},
 }

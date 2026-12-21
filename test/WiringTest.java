@@ -25,6 +25,11 @@ public class WiringTest {
                 StandardCharsets.UTF_8);
         check("the emergency answer is read by the service", s.contains("EmergencySay.answer(said)"));
         check("the emergency offer is armed by the service", s.contains("EmergencySay.arm("));
+        // main's ruling, 21 December: the number comes from the phone's country, never from this code
+        check("the emergency number comes from the phone", s.contains("EmergencyDial.numberFor("));
+        check("with no number the app opens the system's emergency screen", s.contains("EmergencyDial.openEmergencyDialer("));
+        check("no emergency number is written in the service", !s.contains("\"123\"") && !s.contains("\"180\"")
+                && !s.contains("\"122\""));
         check("the call waits for a yes", s.contains("EmergencySay.SAID_YES.equals(how)"));
         check("a sentence that is not an answer cancels the offer", s.contains("EmergencySay.SAID_OTHER.equals(how)"));
         int run = s.indexOf("runCommand(local);");

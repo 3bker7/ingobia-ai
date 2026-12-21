@@ -65,7 +65,7 @@ public final class Utilities {
             {VOLUME_DOWN, "وطي الصوت|قلل الصوت|volume down"},
             // «اسكت» is the silent mode, not a volume step (Muse's state table, 17 December: the verb that ran was
             // not the verb he asked for), and the silent mode has its own on, off and question
-            {MUTE, "اسكت|اسكت خالص|اكتم الصوت|شغل الصامت|حط الصامت|خلي الموبايل صامت|الوضع الصامت|mute"},
+            {MUTE, "اسكت|اسكت خالص|اكتم الصوت|اطفي الصوت|اطفي صوت الموبايل|اقفل الصوت|شغل الصامت|حط الصامت|خلي الموبايل صامت|الوضع الصامت|mute"},
             {MUTE_OFF, "اقفل الصامت|شيل الصامت|رجع الصوت|اقفل الصوت خالص"},
             {MUTE_STATE, "الوضع الصامت شغال ولا لأ|الوضع الصامت شغال|الموبايل صامت ولا لأ|الموبايل صامت؟"
                     + "|الصامت شغال ولا لأ|الصامت شغال|حالة الصامت|mute state"},

@@ -797,7 +797,9 @@ public final class ShippedPath {
         String emergency = EmergencySay.number(said);
         Command emergencyCommand = CommandParser.parse(said);
         if (emergency.length() > 0 && (emergencyCommand == null || emergencyCommand.type == Command.UNKNOWN)) {
-            out[0] = EmergencySay.offer(emergency);
+            // the measure speaks the offer with Egypt's numbers because that is the phone this is measured on; the app
+            // takes the number from the phone's own country at run time (EmergencyDial)
+            out[0] = EmergencySay.offer(emergency, EmergencySay.egypt(emergency));
             return "SAY";
         }
         if (UpdateAsk.is(said)) { out[0] = UpdateAsk.LINE; return "SAY"; }
@@ -868,10 +870,16 @@ public final class ShippedPath {
         Command callQ = CommandParser.parse(said);
         String callTo = callQ == null || callQ.target == null ? "" : callQ.target.trim();
         boolean roleWithName = callQ != null && callQ.type == Command.CALL && callTo.indexOf(' ') > 0
-                && (Roles.of(callTo).length() > 0 || !isPerson(callTo));
+                && (Roles.of(callTo).length() > 0 || !isPerson(callTo)
+                    // «كلم ولدي كريم»: the role is the first word and the name follows it
+                    || Roles.of(callTo.substring(0, callTo.indexOf(' '))).length() > 0);
         String callShape = Shape.of(said);
+        // «كلم ولدي كريم»: a kinship word with a name after it is one person, not two («ولدي» و«كريم»)
+        boolean roleThenName = callTo.indexOf(' ') > 0
+                && (Addressed.person(callTo.substring(0, callTo.indexOf(' '))).length() > 0
+                    || Addressed.kinship(callTo.substring(0, callTo.indexOf(' '))));
         if (callQ != null && callQ.type == Command.CALL && ("PHONE".equals(recipientState(callQ)) || roleWithName)
-                && !TwoPeople.asks(said) && !TimeInName.has(said) && !IntentRoute.framed(said)
+                && (!TwoPeople.asks(said) || roleThenName) && !TimeInName.has(said) && !IntentRoute.framed(said)
                 && !Addressed.writes(said) && !Shape.CHOICE.equals(callShape) && !Shape.CONDITIONAL.equals(callShape)
                 // and a sentence that is talk is not a call: «هو اتصل بي»، «أخويا اتصل بي الصبح»، «كنت عايز أكلم سارة»،
                 // «أنا مش فاكر أكلم مين» were turned into calls by this gate (the suite's talk set, 21 December)

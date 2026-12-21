@@ -37,7 +37,9 @@ public final class ClockQ {
         String t = " " + NameSlot.norm(Normalize.of(said)) + " ";
         // «قولي الوقت» carries no question word and is still the question (Muse's fifth set, S07, 19 December)
         boolean asks = has(t, "كام") || has(t, "كم") || has(t, "ايه") || has(t, "إيه")
-                || has(t, "قولي") || has(t, "قولى") || has(t, "هات") || has(t, "اعرف");
+                || has(t, "قولي") || has(t, "قولى") || has(t, "هات") || has(t, "اعرف")
+                // «اعرفني الوقت لو سمحت» is the same question as «قولي الوقت»
+                || has(t, "اعرفني") || has(t, "اعرفلى") || has(t, "اعرفلي");
         boolean clock = has(t, "الساعه") || has(t, "الساعة") || has(t, "الوقت") || has(t, "ساعه");
         boolean day = has(t, "يوم");
         boolean date = has(t, "تاريخ") || has(t, "التاريخ");

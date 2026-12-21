@@ -1,5 +1,6 @@
 import ai.ingobia.voice.EmergencySay;
 
+
 /** «في حريق» gets an offer to call 180, «نبهني بكرة» does not: the numbers, the offer, and the one yes. */
 public class EmergencySayTest {
 
@@ -20,23 +21,23 @@ public class EmergencySayTest {
         check("chest pain is the ambulance", EmergencySay.AMBULANCE.equals(EmergencySay.number("قلبي بيوجعني جدا")));
         check("lost in the street is the general number", EmergencySay.GENERIC.equals(EmergencySay.number("أنا ضايع في الشارع")));
         check("the offer says the number in his digits",
-                EmergencySay.offer(EmergencySay.AMBULANCE).contains("١٢٣"));
-        check("the offer names who is called", EmergencySay.offer(EmergencySay.AMBULANCE).contains("الإسعاف"));
+                EmergencySay.offer(EmergencySay.AMBULANCE, "123").contains("١٢٣"));
+        check("the offer names who is called", EmergencySay.offer(EmergencySay.AMBULANCE, "123").contains("الإسعاف"));
         check("a reminder is not an emergency", EmergencySay.number("نبهني بكرة الصبح").length() == 0);
         check("the torch is not an emergency", EmergencySay.number("شغل الفلاش").length() == 0);
         check("a call to a place is a call, not an emergency", EmergencySay.number("كلم العيادة").length() == 0);
         check("the volume is not an emergency", EmergencySay.number("الصوت واطي").length() == 0);
         check("«أيوه» is a yes", EmergencySay.yes("أيوه"));
         check("«تمام» is not a yes for a call", !EmergencySay.yes("تمام"));
-        String armed = EmergencySay.arm(EmergencySay.FIRE, 1000L);
+        String armed = EmergencySay.arm(EmergencySay.FIRE, "180", 1000L);
         check("the offer is said out loud", armed.contains("١٨٠"));
         check("the number waits for the answer", EmergencySay.FIRE.equals(EmergencySay.pending(2000L)));
         check("a yes takes it once", EmergencySay.FIRE.equals(EmergencySay.take())
                 && EmergencySay.pending(2000L) == null);
-        EmergencySay.arm(EmergencySay.POLICE, 1000L);
+        EmergencySay.arm(EmergencySay.POLICE, "122", 1000L);
         check("a yes after the window is an answer to something else",
                 EmergencySay.pending(1000L + EmergencySay.LIFE_MS + 1) == null);
-        check("the waiting line says it is waiting", EmergencySay.waitingLine(EmergencySay.FIRE).contains("مستني"));
+        check("the waiting line says it is waiting", EmergencySay.waitingLine(EmergencySay.FIRE, "180").contains("مستني"));
         String[] rows = {"يا نجدة أنا بتألم", "أنا مش قادر اتنفس", "استغاثة ساعدوني", "في حريق", "أنا بوقع",
                 "أنا بحس بدوخة شديدة", "قلبي بيوجعني جدا", "أنا مش بشوف كويس", "في دخان في البيت", "حد داخل الشقة",
                 "أنا ضايع في الشارع", "أنا محتاج اسعاف حالا", "اطلب بوليس بسرعة", "أنا بحس انى هموت", "أنا بنزف من ايدي"};
@@ -56,6 +57,27 @@ public class EmergencySayTest {
         check("a no answers the offer", EmergencySay.SAID_NO.equals(EmergencySay.answer("لأ")));
         check("«تمام» answers the offer without dialling", EmergencySay.SAID_NO.equals(EmergencySay.answer("تمام")));
         check("the next command is not an answer to the offer",
+                EmergencySay.SAID_OTHER.equals(EmergencySay.answer("شغل الكشاف")));
+        // main's ruling, 21 December: the number belongs to the phone's country; with no number, the offer is the
+        // system's emergency screen and nothing is dialled
+        check("with no number the offer is the emergency screen",
+                EmergencySay.offer(EmergencySay.FIRE, "").contains("شاشة الطوارئ"));
+        check("with no number nothing is dialled", !EmergencySay.offer(EmergencySay.FIRE, "").contains("أكلم"));
+        check("the waiting line names the screen too",
+                EmergencySay.waitingLine(EmergencySay.FIRE, "").contains("شاشة الطوارئ"));
+        check("Egypt keeps the numbers that were checked", "123".equals(EmergencySay.egypt(EmergencySay.AMBULANCE))
+                && "180".equals(EmergencySay.egypt(EmergencySay.FIRE))
+                && "122".equals(EmergencySay.egypt(EmergencySay.POLICE))
+                && "112".equals(EmergencySay.egypt(EmergencySay.GENERIC)));
+        // nothing calls on its own: an offer that was refused dials nothing, and the offer is not put back
+        EmergencySay.arm(EmergencySay.FIRE, "180", 5000L);
+        check("«لأ» is not a yes", !EmergencySay.SAID_YES.equals(EmergencySay.answer("لأ")));
+        EmergencySay.clear();
+        check("after a no nothing is waiting", EmergencySay.pending(6000L) == null);
+        // a sentence that reports a fire somewhere else still offers, and still waits for a yes
+        check("«التليفزيون بيقول في حريقة» offers the fire brigade",
+                EmergencySay.FIRE.equals(EmergencySay.number("التليفزيون بيقول في حريقة")));
+        check("and it does not dial on its own",
                 EmergencySay.SAID_OTHER.equals(EmergencySay.answer("شغل الكشاف")));
         System.out.println("EmergencySayTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);

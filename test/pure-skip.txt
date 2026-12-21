@@ -102,3 +102,4 @@ src/ai/ingobia/voice/LastScreen.java Android only: needs android.app.Activity
 src/ai/ingobia/voice/FontScale.java Android only: needs android.content.Context and a Configuration
 src/ai/ingobia/voice/WordsShare.java Android only: needs android.content.Context, an Intent and the chooser
 src/ai/ingobia/voice/ContactsSpeak.java Android only: needs Context, the contacts provider and a permission check
+src/ai/ingobia/voice/EmergencyDial.java Android only: needs TelephonyManager and the platform's emergency-number list

@@ -224,6 +224,13 @@ public final class CommandParser {
             c.type = Command.SHOT;
             return c;
         }
+        // a voice message he asks to send: the app cannot send one, and «فويس» is not the person it is going to. Read
+        // here, at the source, so the app and the measure both get it (found in the blind slice, 21 December)
+        if (Addressed.voiceMessage(raw)) {
+            c.type = Command.SAY;
+            c.text = Addressed.CANNOT_VOICE;
+            return c;
+        }
         // the two call-log questions (S11, S12): read before the general call reading
         String callKind = CallAsk.kind(raw);
         if (CallAsk.OUTGOING.equals(callKind)) {

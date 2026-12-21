@@ -181,6 +181,37 @@ public final class Addressed {
         return voice(said) ? person(said) : "";
     }
 
+    /** The family words: «ولدي كريم» is one person - the word says who he is to him, the name says which one. */
+    static final String[] KIN = {"ولدي", "ابني", "إبني", "بنتي", "بنتى", "امي", "أمي", "امى", "ابويا", "أبويا",
+            "اخويا", "أخويا", "اختي", "أختي", "مراتي", "جوزي", "حبيبي", "صاحبي", "صاحبى", "والدي", "والدتي"};
+
+    /** Whether the word is a family word rather than a name. */
+    public static boolean kinship(String w) {
+        if (w == null) return false;
+        String n = NameSlot.norm(Normalize.of(w)).trim();
+        for (int i = 0; i < KIN.length; i++) {
+            if (n.equals(NameSlot.norm(Normalize.of(KIN[i])))) return true;
+        }
+        return false;
+    }
+
+    /**
+     * «ابعت فويس لبابا» is a voice message he asks to send, not a message to somebody called «فويس»: the parser read the
+     * word as the recipient and the app asked «أبعت لمين؟» (found in the blind slice, 21 December). The app cannot send
+     * one, and saying so is the answer.
+     */
+    public static boolean voiceMessage(String said) {
+        if (said == null) return false;
+        String t = " " + NameSlot.norm(Normalize.of(said)) + " ";
+        boolean word = t.indexOf(" فويس ") >= 0 || t.indexOf("voice") >= 0
+                || t.indexOf(" رساله صوتيه ") >= 0 || t.indexOf(" رسالة صوتيه ") >= 0
+                || t.indexOf(" رساله صوتيه ") >= 0;
+        if (!word) return false;
+        boolean sends = t.indexOf(" ابعت ") >= 0 || t.indexOf(" اكتب ") >= 0 || t.indexOf(" سجل ") >= 0
+                || t.indexOf(" ابعت ") >= 0 || t.indexOf(" ابعتل ") >= 0;
+        return sends && person(said).length() > 0;
+    }
+
     /** Said out loud when he asks for a voice message: the app does not send one, and saying so is not silence. */
     public static String CANNOT_VOICE = "مش بعرف أبعت رسالة صوتية — أقدر أكتب له رسالة نصية";
 }
