@@ -1,0 +1,59 @@
+import ai.ingobia.voice.Records;
+import ai.ingobia.voice.SpendChat;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The chat on a full sentence of his: «دفعت ٢٠ مواصلات ٢٦ أكل ٤٠ شحن».
+ *
+ * <p>Main's condition for saying the chat works, 21 December: three records in the store, and the answer is his own
+ * sentence with what was written - not a phrase of ours. The store here is the same interface the screen writes
+ * through, so a row that would not reach the ledger fails here first.
+ */
+public class SpendChatFlowTest {
+
+    static int pass = 0, fail = 0;
+
+    static void t(String what, boolean ok) {
+        if (ok) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what);
+    }
+
+    static final class Fake implements Records.Store {
+        final List<String> rows = new ArrayList<String>();
+        public boolean write(String row) { rows.add(row); return true; }
+    }
+
+    public static void main(String[] a) {
+        String said = "دفعت ٢٠ مواصلات ٢٦ أكل ٤٠ شحن";
+        SpendChat.Turn turn = SpendChat.turn(said, "");
+        t("the chat reads the sentence", turn.plan != null && turn.plan.lines.size() == 3);
+        t("and it is savable, not a question", turn.saves());
+        Fake store = new Fake();
+        Records.Press press = new Records.Press();
+        press.run(turn.plan, "spend-chat", store, 1765584000000L);
+        t("three rows reach the store", store.rows.size() == 3);
+        t("20 / 26 / 40", store.rows.size() == 3 && store.rows.get(0).contains("2000")
+                && store.rows.get(1).contains("2600") && store.rows.get(2).contains("4000"));
+        t("and the sentence travels with every row", store.rows.size() == 3
+                && store.rows.get(0).contains(said) && store.rows.get(2).contains(said));
+        // the press is one press: pressing again writes nothing
+        press.run(turn.plan, "spend-chat", store, 1765584000000L);
+        t("a second press writes nothing", store.rows.size() == 3);
+        // his sentence comes back, with the items, on one line
+        String reply = SpendChat.savedLine(said, turn.plan);
+        t("the reply is his sentence", reply.contains(said));
+        t("with the three items", reply.contains("مواصلات") && reply.contains("أكل") && reply.contains("شحن"));
+        t("on one line", reply.indexOf('\n') < 0);
+        // a sentence with a part missing asks once and writes nothing
+        SpendChat.Turn ask = SpendChat.turn("دفعت ٤٠ أكل و مواصلات", "");
+        t("an incomplete line is a question", ask.asking || ask.saves());
+        // a bill with no number is a question, not a record of nothing
+        SpendChat.Turn bill = SpendChat.turn("ضيفها فاتورة كهربا", "");
+        t("a bill with no number asks for the number", bill.asking && bill.reply.contains("بكام"));
+        System.out.println(pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}

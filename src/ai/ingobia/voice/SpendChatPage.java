@@ -198,14 +198,16 @@ public final class SpendChatPage extends Activity {
         if (SpendChat.needsPreview(turn.plan)) {
             // a list is shown before it is written: the lines, then one press
             say(turn.plan.describe(), false);
-            offerSave(turn.plan);
+            offerSave(turn.plan, said);
             return;
         }
-        say(press.run(turn.plan, "spend-chat", RecordStore.of(this)), false);
+        // his sentence back, with what was written: main's rule, 21 December
+        String wrote = press.run(turn.plan, "spend-chat", RecordStore.of(this));
+        say(wrote.startsWith("مفيش") || wrote.startsWith("في سطر") ? wrote : SpendChat.savedLine(said, turn.plan), false);
     }
 
     /** The one press that writes a list he has just seen. */
-    private void offerSave(final Records.Plan plan) {
+    private void offerSave(final Records.Plan plan, final String said) {
         final TextView save = new TextView(this);
         save.setText("سجلهم");
         save.setTextSize(18);
@@ -220,7 +222,8 @@ public final class SpendChatPage extends Activity {
         save.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 save.setEnabled(false);
-                say(press.run(plan, "spend-chat", RecordStore.of(SpendChatPage.this)), false);
+                String wrote = press.run(plan, "spend-chat", RecordStore.of(SpendChatPage.this));
+                say(wrote.startsWith("مفيش") || wrote.startsWith("في سطر") ? wrote : SpendChat.savedLine(said, plan), false);
                 save.setVisibility(View.GONE);
             }
         });

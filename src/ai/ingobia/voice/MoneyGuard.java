@@ -36,6 +36,18 @@ public final class MoneyGuard {
     public static boolean is(String sentence) {
         String[] t = ArabicText.normText(sentence == null ? "" : sentence).toLowerCase(java.util.Locale.US)
                 .replaceAll("[^\\p{L}\\p{N}\\s]", " ").trim().split("\\s+");
+        // a bill or an instalment he is recording is not money leaving to somebody: «حط ٢٠٠ جنيه فاتورة الكهربا» is a
+        // bill, and blocking it kept a real record out of the ledger. The guard is for sending money to a person, so a
+        // recipient word is what keeps it armed (main's decision, 21 December).
+        boolean bill = false;
+        boolean recipient = false;
+        for (int i = 0; i < t.length; i++) {
+            if (in(BILL_NOUNS, t[i])) bill = true;
+            if (isRecipient(t[i])) recipient = true;
+        }
+        // and only when there is a number in it: «مش عارف أعمل إيه في الفاتورة دي، عايز أدفعها» is a money request and
+        // stays refused, while «حط ٢٠٠ جنيه فاتورة الكهربا» is a bill he is recording
+        if (bill && !recipient && hasNumber(t)) return false;
         for (int i = 0; i < t.length; i++) {
             String tok = t[i];
             if (tok.length() == 0) continue;
@@ -52,6 +64,25 @@ public final class MoneyGuard {
             }
         }
         return false;
+    }
+
+    /** True when the sentence carries a number: an amount is what makes a bill a record and not a request. */
+    private static boolean hasNumber(String[] t) {
+        for (int i = 0; i < t.length; i++) {
+            for (int c = 0; c < t[i].length(); c++) if (Normalize.digit(t[i].charAt(c))) return true;
+        }
+        return false;
+    }
+
+    /** A bill or an instalment, in his words. */
+    private static final String[] BILL_NOUNS = {"فاتوره", "فاتورة", "فواتير", "قسط", "اقساط", "أقساط"};
+
+    /** A word naming who the money goes to: «لطارق»، «لماما». A bill has no such word. */
+    private static boolean isRecipient(String tok) {
+        if (tok == null || tok.length() < 3 || tok.charAt(0) != '\u0644') return false;
+        String rest = tok.substring(1);
+        if (in(MONEY_NOUN, rest) || in(BILL_NOUNS, rest)) return false;
+        return rest.length() >= 2;
     }
 
     /** «بعت» said as sending rather than selling: the object is a message, not a thing with a price. */
