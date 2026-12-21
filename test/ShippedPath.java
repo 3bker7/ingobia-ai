@@ -222,6 +222,13 @@ public final class ShippedPath {
         return false;
     }
 
+    /** The kind of record the plan would write: EXPENSE, BILL or INSTALLMENT, the first line's kind. */
+    static String recordKind(Records.Plan plan) {
+        if (plan == null || plan.lines.isEmpty()) return "EXPENSE";
+        String k = plan.lines.get(0).kind;
+        return k == null ? "EXPENSE" : k.toUpperCase(java.util.Locale.ROOT);
+    }
+
     static String acted(String intent, String said) {
         // three narrow rules (owner's decision, 17 December): a search needs a search word, a sum needs an
         // operation or a calculation word, opening needs an app by its whole name
@@ -1005,6 +1012,21 @@ public final class ShippedPath {
             // «مش لاقي تطبيق اسمه …» is a spoken refusal, not silence (Runner.open)
             if (fromEntry.type == Command.OPEN_APP && !openable(fromEntry.target)) return "CANNOT";
             return fromEntry.type == Command.SEARCH_IN ? "SEARCH" : "OPEN";
+        }
+        // money he spent, a bill, an instalment: the app reads the amounts and opens the confirmation screen before it
+        // reads the sentence as a frame (ListeningService.java:1840 runs before the frame at 1903). The mirror had no
+        // such path at all, so every expense sentence read as a question - or worse, as a note, because the frame read
+        // «سجل ٤٥ مواصلات» as a note first.
+        // a reminder or an alarm that mentions a bill is still a reminder: «فكرني أدفع فاتورة الميه» asks «إمتى؟»,
+        // it does not record a bill of nothing. The note frame is the one that yields to an amount (main's rule).
+        String frameFirst = Entry.intent(said);
+        boolean moneyFrame = "REMIND".equals(frameFirst) || "ALARM".equals(frameFirst) || "CALENDAR".equals(frameFirst);
+        if (!moneyFrame && !MoneyGuard.is(said)) {
+            Records.Plan money = Records.parse(said);
+            if (money != null && !money.empty()) {
+                out[0] = money.headline();
+                return recordKind(money);
+            }
         }
         String frameIntent = Entry.intent(said);
         if (frameIntent.length() > 0) {

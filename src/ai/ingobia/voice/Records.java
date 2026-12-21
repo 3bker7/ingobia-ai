@@ -390,12 +390,21 @@ public final class Records {
 
     /** The money verbs and nouns that make a sentence about money at all. */
     private static final String[] MONEY = {"دفعت", "صرفت", "اشتريت", "دفعنا", "صرفنا", "حاسب",
-            "مصاريف", "مصروف", "فاتورة", "فواتير", "قسط", "اقساط", "حساب"};
+            "مصاريف", "مصروف", "فاتورة", "فواتير", "قسط", "اقساط", "حساب",
+            // a note verb with an amount in the sentence is a record (main's rule, 21 December). With no amount the
+            // plan comes back null and the sentence stays the note it was.
+            "سجل", "سجلها", "سجله", "سجللي", "سجّلها", "ضيف", "ضيفها", "ضيفه"};
     private static final String[] BILL_WORDS = {"فاتورة", "فواتير"};
     private static final String[] INSTALLMENT_WORDS = {"قسط", "اقساط"};
-    private static final String[] WHEN_WORDS = {"النهارده", "بكره", "الشهر", "ده", "الجاي", "الاسبوع"};
+    private static final String[] WHEN_WORDS = {"النهارده", "بكره", "الشهر", "ده", "الجاي", "الاسبوع",
+            // «دفعت امبارح ٤٠ أكل» is a record of yesterday, and the day he said travels with the row (main, 21 December)
+            "امبارح", "امبارحه"};
     /** The verbs that start a new record. A noun like «فاتورة» names the record it follows; a verb begins one. */
-    private static final String[] VERBS = {"دفعت", "صرفت", "اشتريت", "دفعنا", "صرفنا", "حاسب"};
+    private static final String[] VERBS = {"دفعت", "صرفت", "اشتريت", "دفعنا", "صرفنا", "حاسب",
+            // the note verbs, when an amount follows them: «سجل ٤٥ مواصلات» is an expense and not a note (main's rule,
+            // 21 December - the app was saving it as a note, which is a wrong record written in silence). With no
+            // amount in the sentence these verbs change nothing, and the sentence stays a note.
+            "سجل", "سجلها", "سجله", "سجللي", "سجّلها", "ضيف", "ضيفها", "ضيفه"};
 
     /** Words that join a category to the amount and are not part of the category itself. */
     private static final String[] GLUE = {"و", "علي", "على", "في", "من", "بـ", "ب", "لـ", "ل", "عشان", "ال"};
@@ -441,6 +450,9 @@ public final class Records {
             // the name can come BEFORE the amount: «ضيف فاتورة الكهربا ٣٠٠» names the bill before its number,
             // and a bill with no name is a row he cannot recognise later (16 December)
             if (cat.length() == 0) cat.append(nameBefore(tok, i));
+            // the day can come before the amount: «دفعت امبارح ٤٠ أكل» is yesterday's record, and dropping the day put
+            // it under today
+            if (when.length() == 0) when = whenBefore(tok, i);
             if (cat.length() > 0) pairs++;
             // the kind comes from the words nearest this amount, never from the sentence: «فاتورة الكهربا ٣٠٠
             // ودفعت ٢٠ مواصلات» is a bill of 300 and a ride of 20, and one kind for the sentence made the ride
@@ -466,6 +478,10 @@ public final class Records {
             }
             return null;
         }
+        // two amounts with no verb are a list - that is how he says a list - but two amounts with an operation in the
+        // sentence are arithmetic: «52 زايد 38» and «احسب 15 في المية من 400» were filed as expenses the moment the note
+        // verbs made them a plan (found 21 December). A money word still makes them records: «دفعت ٢٠ و٣٠».
+        if (!money && Calc.isSum(said)) return null;
         if (!money && pairs < 2) return null;
         Plan p = new Plan(said);
         for (int i = 0; i < out.size(); i++) p.add(out.get(i));
@@ -476,6 +492,15 @@ public final class Records {
      * The words that name this record when they sit in front of the amount: «فاتورة الكهربا ٣٠٠» and
      * «قسط التلاجة ٥٠٠». It stops at a verb, another amount, or the kind word itself.
      */
+    /** The day word just before the amount: «دفعت امبارح ٤٠ أكل». */
+    static String whenBefore(String[] tok, int i) {
+        for (int k = i - 1; k >= 0 && k >= i - 3; k--) {
+            if (in(WHEN_WORDS, bare(tok[k]))) return tok[k];
+            if (amountOf(tok[k]) >= 0) break;
+        }
+        return "";
+    }
+
     static String nameBefore(String[] tok, int at) {
         StringBuilder b = new StringBuilder();
         for (int i = at - 1; i >= 0; i--) {
