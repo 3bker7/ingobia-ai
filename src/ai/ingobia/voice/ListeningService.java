@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -1041,6 +1042,51 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             pendingNames = null;
         } else if (pendingNames != null) {
             pendingNames = null;
+        }
+        // a cry for help is answered with an offer to call, and the call waits for his yes: it never dials on its own,
+        // whatever it hears (main's decision, 21 December - ambulance 123, fire brigade 180, police 122, and 112 when
+        // the sentence does not say which). A no, or anything else, spends the offer and the app says it is waiting.
+        String emergencyWaiting = EmergencySay.pending(System.currentTimeMillis());
+        if (emergencyWaiting != null) {
+            String number = EmergencySay.take();
+            if (Yes.commit(said)) {
+                String dial = "بكلم " + EmergencySay.what(number) + " " + Calc.toArabicDigits(number);
+                setNote(dial);
+                Notice.result(dial);
+                Speak.say(this, dial);
+                try {
+                    Intent call = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + number));
+                    call.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(call);
+                    SafeLog.add("EMERGENCY", "DIAL", number);
+                } catch (Throwable t) {
+                    String why = Dial.failure(t);
+                    Notice.failed(why);
+                    Speak.say(this, why);
+                }
+                busy = false;
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return;
+            }
+            String wait = EmergencySay.waitingLine(number);
+            setNote(wait);
+            Notice.result(wait);
+            Speak.say(this, wait);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
+        String emergency = EmergencySay.number(said);
+        if (emergency.length() > 0) {
+            String offer = EmergencySay.arm(emergency, System.currentTimeMillis());
+            Trail.add(this, "طوارئ: " + said);
+            SafeLog.add("EMERGENCY", "OFFER", emergency);
+            setNote(offer);
+            Notice.result(offer);
+            Speak.say(this, offer);
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
         }
         // a question about his contacts is answered from the phone, with the limits main set on 21 December: the count
         // and the first three names, names only, and a refused permission or an empty book said plainly

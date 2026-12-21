@@ -255,11 +255,12 @@ public final class CommandParser {
             return c;
         }
         // call log questions first: «كلمني» would otherwise be read as the verb "call"
-        boolean missedWord = find(ts, 0, "مردتش", "مرديتش", "ماردتش", "فايتة", "فايته", "فايتين", "فاتتني", "missed") >= 0;
+        boolean missedWord = find(ts, 0, "مردتش", "مرديتش", "ماردتش", "فايتة", "فايته", "فايتين", "فاتتني", "missed",
+                "فاتة", "فاتوا", "مقريتهاش", "مقريتها", "مقريته") >= 0;
         // «فاتت» on its own is any hour he lost («فاتت عليا ساعة»), so it is a missed call only next to the word
         // «مكالمة/مكالمات»: «المكالمات اللي فاتت» is the question, and «فاتت عليا ساعة» is not (18 December)
-        if (!missedWord && find(ts, 0, "مكالمات", "مكالمة", "مكالم", "calls") >= 0
-                && find(ts, 0, "فاتت", "فاتوا", "فات") >= 0) missedWord = true;
+        if (!missedWord && find(ts, 0, "مكالمات", "مكالمة", "مكالم", "calls", "رنات", "رنة", "اتصالات") >= 0
+                && find(ts, 0, "فاتت", "فاتوا", "فات", "فاتة", "جديدة", "جديد", "مقريتهاش", "مقريته") >= 0) missedWord = true;
         if (missedWord) {
             c.type = Command.MISSED_CALLS;
             return c;

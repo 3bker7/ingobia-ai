@@ -25,7 +25,8 @@ public final class Volume {
 
     static final String[] THING = {"الصوت", "صوت", "الصوته"};
     static final String[] UP_VERB = {"علي", "علّي", "ارفع", "أرفع", "زود", "كبر", "أعلي", "اعلي", "هات"};
-    static final String[] DOWN_VERB = {"وطي", "وطّي", "نزل", "قلل", "خفض", "أوطي", "اوطي"};
+    static final String[] DOWN_VERB = {"وطي", "وطّي", "نزل", "قلل", "خفض", "أوطي", "اوطي", "خفت", "أخفت", "اخفت",
+            "خفضت", "قللت", "وطيت", "نزلت"};
     static final String[] UP_STATE = {"عالي", "عاليه", "على", "عليه"};
     static final String[] DOWN_STATE = {"واطي", "واطيه", "واطية", "هادي"};
     static final String[] TARGET = {"خلي", "خليه", "خليها", "سيب", "سيبها", "عايز", "عاوز", "نفسي", "أريد", "اريد"};

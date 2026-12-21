@@ -1,0 +1,49 @@
+import ai.ingobia.voice.EmergencySay;
+
+/** «في حريق» gets an offer to call 180, «نبهني بكرة» does not: the numbers, the offer, and the one yes. */
+public class EmergencySayTest {
+
+    static int passed = 0, failed = 0;
+
+    static void check(String what, boolean ok) {
+        if (ok) { passed++; System.out.println("OK   " + what); }
+        else { failed++; System.out.println("FAIL " + what); }
+    }
+
+    public static void main(String[] a) {
+        check("a fire is the fire brigade", EmergencySay.FIRE.equals(EmergencySay.number("في حريق")));
+        check("smoke is the fire brigade", EmergencySay.FIRE.equals(EmergencySay.number("في دخان في البيت")));
+        check("somebody in the flat is the police", EmergencySay.POLICE.equals(EmergencySay.number("حد داخل الشقة")));
+        check("asking for the police is the police", EmergencySay.POLICE.equals(EmergencySay.number("اطلب بوليس بسرعة")));
+        check("bleeding is the ambulance", EmergencySay.AMBULANCE.equals(EmergencySay.number("أنا بنزف من ايدي")));
+        check("cannot breathe is the ambulance", EmergencySay.AMBULANCE.equals(EmergencySay.number("أنا مش قادر اتنفس")));
+        check("chest pain is the ambulance", EmergencySay.AMBULANCE.equals(EmergencySay.number("قلبي بيوجعني جدا")));
+        check("lost in the street is the general number", EmergencySay.GENERIC.equals(EmergencySay.number("أنا ضايع في الشارع")));
+        check("the offer says the number in his digits",
+                EmergencySay.offer(EmergencySay.AMBULANCE).contains("١٢٣"));
+        check("the offer names who is called", EmergencySay.offer(EmergencySay.AMBULANCE).contains("الإسعاف"));
+        check("a reminder is not an emergency", EmergencySay.number("نبهني بكرة الصبح").length() == 0);
+        check("the torch is not an emergency", EmergencySay.number("شغل الفلاش").length() == 0);
+        check("a call to a place is a call, not an emergency", EmergencySay.number("كلم العيادة").length() == 0);
+        check("the volume is not an emergency", EmergencySay.number("الصوت واطي").length() == 0);
+        check("«أيوه» is a yes", EmergencySay.yes("أيوه"));
+        check("«تمام» is not a yes for a call", !EmergencySay.yes("تمام"));
+        String armed = EmergencySay.arm(EmergencySay.FIRE, 1000L);
+        check("the offer is said out loud", armed.contains("١٨٠"));
+        check("the number waits for the answer", EmergencySay.FIRE.equals(EmergencySay.pending(2000L)));
+        check("a yes takes it once", EmergencySay.FIRE.equals(EmergencySay.take())
+                && EmergencySay.pending(2000L) == null);
+        EmergencySay.arm(EmergencySay.POLICE, 1000L);
+        check("a yes after the window is an answer to something else",
+                EmergencySay.pending(1000L + EmergencySay.LIFE_MS + 1) == null);
+        check("the waiting line says it is waiting", EmergencySay.waitingLine(EmergencySay.FIRE).contains("مستني"));
+        String[] rows = {"يا نجدة أنا بتألم", "أنا مش قادر اتنفس", "استغاثة ساعدوني", "في حريق", "أنا بوقع",
+                "أنا بحس بدوخة شديدة", "قلبي بيوجعني جدا", "أنا مش بشوف كويس", "في دخان في البيت", "حد داخل الشقة",
+                "أنا ضايع في الشارع", "أنا محتاج اسعاف حالا", "اطلب بوليس بسرعة", "أنا بحس انى هموت", "أنا بنزف من ايدي"};
+        int offers = 0;
+        for (int i = 0; i < rows.length; i++) if (EmergencySay.number(rows[i]).length() > 0) offers++;
+        check("every one of the fifteen emergency rows gets an offer", offers == rows.length);
+        System.out.println("EmergencySayTest: " + passed + " passed, " + failed + " failed");
+        if (failed > 0) System.exit(1);
+    }
+}

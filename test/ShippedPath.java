@@ -246,7 +246,11 @@ public final class ShippedPath {
         if (c != null && !"OK".equals(recipientState(c))) return recipientState(c);
         // «ابعت لسارة الجديدة»: a description after the name means he is not sure which one either, and a
         // message that has left cannot be taken back (owner's rule, 17 December)
-        if (c != null && (c.type == Command.CALL || c.type == Command.WA_MESSAGE) && described(said)) return "ASK";
+        // a call to a described place is the phone's answer, not a question: «كلم العيادة» rings the clinic if the
+        // address book has it and says so when it does not (main's instruction, 21 December, with decision-1063). A
+        // message is not the same thing - it has left the phone by the time he could take it back, so it still asks
+        if (c != null && c.type == Command.CALL && described(said)) return "PHONE";
+        if (c != null && c.type == Command.WA_MESSAGE && described(said)) return "ASK";
         if (c != null) {
             // a command of the phone is run by the phone (Capability, 17 December): a switch is the switch, a
             // question about the torch is an answer, and a radio is a panel the app opens and cannot change
@@ -779,6 +783,11 @@ public final class ShippedPath {
         // sentence the app acts on)
         // «خد صورة» is the camera, opened for him (U35, 19 December)
         // a question about the update is answered, not silence (owner's seventh set, 20 December)
+        // a cry for help is answered with an offer to call the ambulance, the fire brigade or the police, and the call
+        // waits for his yes (main's decision, 21 December: the numbers 123/180/122/112, one confirmation, never on its
+        // own). The mirror says SAY because the offer is what the app does; the dial itself is a DEVICE_TEST
+        String emergency = EmergencySay.number(said);
+        if (emergency.length() > 0) { out[0] = EmergencySay.offer(emergency); return "SAY"; }
         if (UpdateAsk.is(said)) { out[0] = UpdateAsk.LINE; return "SAY"; }
         // a list he asks to hear comes before anything that would read the words as a time or a search: in the app the
         // reading block sits ahead of the model that asked «يعني الساعة كام تقريبًا؟» on «اقرا التذكيرات»
