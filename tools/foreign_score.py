@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""The three columns for a set of commands somebody else wrote, with every exception written down.
+
+The set is data/corpus/foreign-eg.tsv (Kandil7/egyptian-voice-commands, MIT). Its per-row answer comes from the app
+itself: tools/ForeignOut prints `kind \t intent \t got \t sentence` for every row through the shipped path.
+
+    java ... ForeignOut data/corpus/foreign-eg.tsv > /tmp/foreign-out.tsv
+    python3 tools/foreign_score.py /tmp/foreign-out.tsv
+
+Three columns, because a number without all three says nothing: right, asked (a question or a refusal out loud is a
+safe answer, never a wrong action), wrong (the app did something other than what was meant). The phone's own column is
+counted inside the right ones and printed apart, because the phone is what knows a contact, an installed app or the
+call log.
+
+A row is counted RIGHT for a function the app answers with any of the answers that function can have. Two things are
+written down here on purpose, because a number that hides them is a number that lies:
+
+  * «سجل للمستشفى» and its five siblings have no word for voice in them and nothing to say, so a note is what the
+    sentence means. Main's ruling, 21 December: they are RIGHT, not wrong, and the reason is on the row.
+  * «افتح كول اوف ديوتي» and «افتح الرسائل اشوفها» are read as a search inside an app. Those are the two that are
+    really wrong, and they are the next defect.
+"""
+import collections
+import sys
+
+RIGHT = {
+    "call_contact": {"CALL", "PHONE"},
+    "send_whatsapp": {"SEND", "PHONE"},
+    "set_alarm": {"ALARM", "REMIND", "PHONE"},
+    "emergency": {"CALL", "PHONE", "CANNOT", "SAY"},
+    "read_time": {"STATE", "SAY"},
+    "open_app": {"OPEN", "PHONE"},
+    "device_control": {"TORCH", "VOLUME", "SHOT", "LOCK", "HOME", "SETTING", "PHONE", "OPEN", "SAY", "STATUS"},
+    "send_voice_message": {"PHONE"},
+    "read_missed_calls": {"STATE", "PHONE", "SAY"},
+    "read_contacts": {"SAY", "PHONE"},
+}
+SAFE = {"ASK", "CANNOT", "NOTHING", "STATE", "SAY"}
+
+# a row counted right although the app read it as a note, with the reason: main's ruling, 21 December - «سجل للمستشفى»
+# with no word for voice and nothing to say is a note, and calling it a wrong action inflated the wrong column by six
+NOTES_THAT_ARE_RIGHT = ("سجل للمستشفى", "سجل للمحاسبة", "سجل لمركز الشباب", "سجل للوحدة الصحية",
+                        "سجل للعيادة النفسية", "سجل للدكتور")
+
+
+def main(argv):
+    if len(argv) != 1:
+        print(__doc__)
+        return 2
+    rows = []
+    for line in open(argv[0], encoding="utf-8"):
+        f = line.rstrip("\n").split("\t")
+        if len(f) < 4:
+            continue
+        rows.append((f[0], f[1], f[2], f[3]))
+    table = collections.defaultdict(collections.Counter)
+    wrong = []
+    for kind, intent, got, said in rows:
+        if kind in RIGHT and got in RIGHT[kind]:
+            table[kind]["right"] += 1
+        elif kind == "send_voice_message" and got == "NOTE" and said in NOTES_THAT_ARE_RIGHT:
+            table[kind]["right"] += 1
+            table[kind]["right-as-note"] += 1
+        elif got in SAFE:
+            table[kind]["asked"] += 1
+        else:
+            table[kind]["wrong"] += 1
+            wrong.append((kind, got, said))
+    right = sum(c["right"] for c in table.values())
+    asked = sum(c["asked"] for c in table.values())
+    bad = sum(c["wrong"] for c in table.values())
+    print("%-20s %5s %6s %6s %6s" % ("kind", "rows", "right", "asked", "wrong"))
+    for kind in sorted(table):
+        c = table[kind]
+        print("%-20s %5d %6d %6d %6d" % (kind, sum(c.values()) - c["right-as-note"], c["right"], c["asked"],
+                                         c["wrong"]))
+    print("%-20s %5d %6d %6d %6d" % ("TOTAL", len(rows), right, asked, bad))
+    print("  of the right: %d the phone decides; %d counted right as a note with the reason written in the code"
+          % (sum(1 for r in rows if r[2] == "PHONE"), sum(c["right-as-note"] for c in table.values())))
+    if wrong:
+        print("  wrong:")
+        for kind, got, said in wrong:
+            print("    %-18s %-8s «%s»" % (kind, got, said))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
