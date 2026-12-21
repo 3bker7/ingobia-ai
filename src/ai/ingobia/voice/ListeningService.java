@@ -977,6 +977,29 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 return;
             }
         }
+        // a message waiting for his yes: an explicit yes sends it, a yes in a softer word asks again, and anything
+        // else drops it and is read as what it is (main's instruction, 21 December)
+        Command waitingSend = SendAsk.pending(System.currentTimeMillis());
+        if (waitingSend != null) {
+            if (Yes.commit(said)) {
+                Command send = SendAsk.take();
+                setNote("ماشي — هبعت لـ" + send.target);
+                Trail.add(this, "إرسال مؤكد بالكلام: " + send.target);
+                SafeLog.add("SEND", "SPOKEN_YES");
+                run(send);
+                return;
+            }
+            if (Yes.of(said)) {
+                setNote(Yes.ASK_AGAIN);
+                Notice.waiting();
+                Speak.say(this, Yes.ASK_AGAIN);
+                busy = false;
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return;
+            }
+            SendAsk.clear();
+            Trail.add(this, "مفيش تأكيد إرسال — الجملة بتتقري زي ما هي");
+        }
         // the button map: he asks what is on the screen, the app reads it and says the names before keeping any
         // of them. Nothing is learned on its own and nothing is guessed (Ahmed, 15 December)
         if (ScreenMap.asks(said)) {
@@ -1698,6 +1721,21 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     busy = false;
                     // the app is ending this turn itself: the attempt closes with what really happened, and an
                     // attempt it left as a question stays open for him to answer
+                    Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                    return;
+                }
+                // a message that came out of a write verb is confirmed out loud before it leaves: «هبعت لسارة: أنا
+                // هروح السوق. أبعتها؟» (main's instruction, 21 December). Nothing is sent here - his yes runs the
+                // same command, and the send gate that was always there still shows the person and the words.
+                if (fromModel.type == Command.WA_MESSAGE && fromModel.text != null && fromModel.text.length() > 0
+                        && Addressed.messageTo(said).length() > 0) {
+                    String ask = SendAsk.offer(fromModel, System.currentTimeMillis());
+                    setNote(ask);
+                    Notice.waiting();
+                    Speak.say(this, ask);
+                    Trail.add(this, "تأكيد إرسال: " + ask);
+                    busy = false;
                     Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
                     scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
