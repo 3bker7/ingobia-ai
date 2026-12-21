@@ -12,7 +12,10 @@ cd "$(dirname "$0")/.."
 SITE=$(mktemp -d)
 mkdir -p "$SITE/patches"
 cp index.html version.json ingobia-ai.apk "$SITE/"
-for f in ingobia-ai-8.*.apk; do [ -f "$f" ] && cp "$f" "$SITE/"; done
+for v in $(python3 -c "import json;print(' '.join(x.rsplit('-',1)[1][:-4] for x in json.load(open('version.json'))['previous']))"); do
+  [ -f "ingobia-ai-$v.apk" ] && cp "ingobia-ai-$v.apk" "$SITE/"
+  [ -f "ingobia-ai-$v.apk" ] || echo "MISSING ingobia-ai-$v.apk"
+done
 cp patches/*.bin "$SITE/patches/"
 cd "$SITE"
 git init -q
