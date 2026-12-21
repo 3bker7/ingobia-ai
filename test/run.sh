@@ -602,4 +602,5 @@ run EmergencySayTest 60
 run DisplaySayTest 60
 run WiringTest 60
 run SelfCheckTest 60
+run PatchSizeTest 60
 run ZoneTest 9
