@@ -126,12 +126,16 @@ public class DeviceRunTest {
         // the third condition main set: a second press in the same place must change nothing, so the run presses
         // the same coordinates twice and prints the store again after the second (21 December)
         int taps = 0, lastTap = -1;
-        for (int i = 0; i < all.length; i++) if (all[i].contains("input tap $EX $EY")) { taps++; lastTap = i; }
+        for (int i = 0; i < all.length; i++) {
+            if (!all[i].contains("input tap $EX $EY")) continue;
+            taps += all[i].split("input tap \\$EX \\$EY", -1).length - 1;
+            lastTap = i;
+        }
         boolean readAgain = false;
-        for (int j = lastTap; j >= 0 && j < Math.min(all.length, lastTap + 10); j++) {
+        for (int j = lastTap; j >= 0 && j < Math.min(all.length, lastTap + 20); j++) {
             if (all[j].contains("logcat-expense-twice")) readAgain = true;
         }
-        t(taps == 2, "the run presses the same place twice (" + taps + ")");
+        t(taps == 2, "the run presses the same place twice on one line, while the screen is up (" + taps + ")");
         t(readAgain, "and reads the store again after the second press");
 
         t(driven > 0 && waited == driven,

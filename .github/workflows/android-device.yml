@@ -162,15 +162,15 @@ jobs:
             adb shell cat /sdcard/e.xml > expense-ui.xml 2>/dev/null || true
             echo '--- what the expense screen offers ---'
             grep -o 'text="[^"]*"' expense-ui.xml | head -14 || true
-            E=$(grep -m1 -o 'text="\(احفظ\|كمّل السطور الأول\)"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' expense-ui.xml | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/'); EX=$(echo "$E" | awk '{print int(($1+$3)/2)}'); EY=$(echo "$E" | awk '{print int(($2+$4)/2)}'); echo "EXPENSE_BUTTON: $E -> tapping $EX $EY"; if [ -n "$E" ]; then adb shell input tap $EX $EY; fi
+            E=$(grep -m1 -o 'text="\(احفظ\|كمّل السطور الأول\)"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' expense-ui.xml | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/'); EX=$(echo "$E" | awk '{print int(($1+$3)/2)}'); EY=$(echo "$E" | awk '{print int(($2+$4)/2)}'); echo "EXPENSE_BUTTON: $E -> tapping $EX $EY"; if [ -n "$E" ]; then adb shell input tap $EX $EY; adb shell input tap $EX $EY; fi
             sleep 15
             adb exec-out screencap -p > 04-elder-result.png
             adb logcat -d > logcat-expense-after.txt || true
             echo '--- the rows after his press on the three lines ---'
             grep -o 'INGOBIA_STORE.*' logcat-expense-after.txt | tail -8 || true
-            # a second press on the same place must change nothing: the screen closes after a save, and a press that
-            # still wrote a row would be the duplicate he must never get (main's third condition, 21 December)
-            adb shell input tap $EX $EY || true
+            # the two taps above are back to back, while the screen is still up: that is the only way a second press
+            # can reach «احفظ» at all. A tap after the save hits the screen behind it and proves nothing (main's
+            # review, 21 December: the first attempt's second tap never touched the button)
             sleep 10
             adb logcat -d > logcat-expense-twice.txt || true
             echo '--- the rows after a second press in the same place ---'
