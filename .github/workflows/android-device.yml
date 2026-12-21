@@ -157,7 +157,7 @@ jobs:
             sleep 4
             adb logcat -d > logcat-turns.txt || true
             echo '--- what the service did with each sentence (codes only, never his words) ---'
-            grep -o 'INGOBIA_TURN[^\n]*' logcat-turns.txt | tail -6 || true
+            grep -o 'INGOBIA_TURN.*' logcat-turns.txt | tail -6 || true
             sleep 6
             adb exec-out screencap -p > 08-other-screen.png
             # why the app is or is not on screen, captured here so a crash is explained instead of only seen
