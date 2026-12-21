@@ -242,7 +242,7 @@ public final class AskRule {
         String t = DIAC.matcher(s == null ? "" : s).replaceAll("");
         t = t.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ى', 'ي')
              .replace('ة', 'ه').replace('ؤ', 'و').replace('ئ', 'ي');
-        t = NOT_WORD.matcher(t.toLowerCase()).replaceAll(" ");
+        t = NOT_WORD.matcher(t.toLowerCase(java.util.Locale.ROOT)).replaceAll(" ");
         List<String> out = new ArrayList<String>();
         for (String w : SPACES.split(t)) {
             if (w.length() > 0) {

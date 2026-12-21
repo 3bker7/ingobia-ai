@@ -74,7 +74,7 @@ public final class Brain {
             root = list.get(0);
         }
         if (root == null) return refuse("الرد مش مفهوم");
-        String verb = Json.str(root, "verb", "").trim().toUpperCase();
+        String verb = Json.str(root, "verb", "").trim().toUpperCase(java.util.Locale.ROOT);
         String target = Json.str(root, "target", "").trim();
         if (verb.length() == 0) return refuse("مفيش فعل");
         if (!allowed(verb)) return refuse("فعل مش مسموح: " + verb);
@@ -158,7 +158,7 @@ public final class Brain {
         boolean cut = false;
         for (int i = 0; i < items.size(); i++) {
             Object o = items.get(i);
-            String verb = Json.str(o, "verb", "").trim().toUpperCase();
+            String verb = Json.str(o, "verb", "").trim().toUpperCase(java.util.Locale.ROOT);
             String target = Json.str(o, "target", "").trim();
             if (verb.length() == 0) return refuse("خطوة من غير فعل");
             if (!allowed(verb)) return refuse("فعل مش مسموح: " + verb);

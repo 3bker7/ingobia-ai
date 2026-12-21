@@ -26,7 +26,7 @@ public final class OemPath {
 
     /** The skin name the dictionary uses, from what the system reports about the phone. */
     public static String skin(String manufacturer, String brand) {
-        String s = ((manufacturer == null ? "" : manufacturer) + " " + (brand == null ? "" : brand)).toLowerCase();
+        String s = ((manufacturer == null ? "" : manufacturer) + " " + (brand == null ? "" : brand)).toLowerCase(java.util.Locale.ROOT);
         if (s.contains("oppo") || s.contains("realme") || s.contains("oneplus")) return "ColorOS";
         if (s.contains("xiaomi") || s.contains("redmi") || s.contains("poco")) return "MIUI";
         if (s.contains("samsung")) return "One UI";

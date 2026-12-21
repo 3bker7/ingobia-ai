@@ -864,7 +864,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
                         runOnUiThread(new Runnable() {
                             public void run() {
                                 setStatus("بنزّل " + pct + "% — " + (done / 1000000) + " من " + PackRules.MB_LINE + " — "
-                                        + String.format("%.1f", speed) + " ميجا/ث");
+                                        + String.format(java.util.Locale.US, "%.1f", speed) + " ميجا/ث");
                             }
                         });
                         if (pct >= lastSaid + 25) {

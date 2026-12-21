@@ -26,7 +26,14 @@ import java.util.regex.Pattern;
  */
 public final class Hybrid {
 
-    private static final int FLAGS = Pattern.UNICODE_CHARACTER_CLASS;
+    /**
+     * No regex flags, for the same reason EthicsRules has none: Pattern.UNICODE_CHARACTER_CLASS is 256, Android's
+     * libcore rejects it ("Unsupported flags: 256"), and a static initializer that throws takes the class with it —
+     * on the sentence path, from a desktop-green build (gate review, 21 December). The Unicode whitespace Python's
+     * \s means is spelled out in WS instead.
+     */
+    private static final String WS = "[\\s\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]";
+    private static final int FLAGS = 0;
 
     /** A request verb: the words that make a sentence a request for something rather than talk about it. */
     static final Pattern VERB = Pattern.compile(
@@ -35,7 +42,7 @@ public final class Hybrid {
             FLAGS);
 
     /** He is correcting himself: everything before this is not what he wants. */
-    static final Pattern CORR = Pattern.compile("(لا لا|لأ خلاص|مش كده|استنى|قصدي)\\s*،?\\s*", FLAGS);
+    static final Pattern CORR = Pattern.compile("(لا لا|لأ خلاص|مش كده|استنى|قصدي)" + WS + "*،?" + WS + "*", FLAGS);
 
     /** Nine words is where the measurement says the whole sentence stops being the request. */
     public static final int LONG_WORDS = 9;

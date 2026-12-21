@@ -104,7 +104,7 @@ public final class Sheet {
             int n;
             try { n = Integer.parseInt(f[1].trim()); }
             catch (Exception e) { if (why.length() == 0) why = "رقم الخطوة مش رقم (سطر " + (i + 1) + ")"; continue; }
-            String what = f[2].trim().toUpperCase();
+            String what = f[2].trim().toUpperCase(java.util.Locale.ROOT);
             if (!"TAP".equals(what) && !"TYPE".equals(what) && !"READ".equals(what)
                     && !"WAIT".equals(what) && !"CHECK".equals(what)) {
                 if (why.length() == 0) why = "نوع خطوة مش معروف: «" + what + "»";

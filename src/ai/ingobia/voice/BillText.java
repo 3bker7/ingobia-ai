@@ -52,7 +52,7 @@ public final class BillText {
         for (int i = 0; i < lines.length; i++) {
             String line = lines[i];
             for (int t = 0; t < TOTALS.length; t++) {
-                if (line.toLowerCase().indexOf(TOTALS[t].toLowerCase()) >= 0) {
+                if (line.toLowerCase(java.util.Locale.ROOT).indexOf(TOTALS[t].toLowerCase(java.util.Locale.ROOT)) >= 0) {
                     sawTotal = true;
                     long v = totalOn(line);
                     if (v > 0) return v;
@@ -88,7 +88,7 @@ public final class BillText {
         int at = -1;
         for (int i = 0; i < words.length && at < 0; i++) {
             for (int t = 0; t < TOTALS.length; t++) {
-                if (words[i].toLowerCase().indexOf(TOTALS[t].toLowerCase()) >= 0) { at = i; break; }
+                if (words[i].toLowerCase(java.util.Locale.ROOT).indexOf(TOTALS[t].toLowerCase(java.util.Locale.ROOT)) >= 0) { at = i; break; }
             }
         }
         if (at < 0) return 0;
@@ -104,10 +104,10 @@ public final class BillText {
 
     /** The biller in his words: the first name the paper uses that he has a word for, else its first line. */
     static String category(String body) {
-        String low = body.toLowerCase();
+        String low = body.toLowerCase(java.util.Locale.ROOT);
         for (int i = 0; i < NAMES.length; i++) {
             for (int j = 0; j < NAMES[i].length; j++) {
-                if (low.indexOf(NAMES[i][j].toLowerCase()) >= 0) return NAMES[i][0];
+                if (low.indexOf(NAMES[i][j].toLowerCase(java.util.Locale.ROOT)) >= 0) return NAMES[i][0];
             }
         }
         String first = body.split("\n")[0].trim();

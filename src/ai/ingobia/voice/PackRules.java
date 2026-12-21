@@ -54,7 +54,7 @@ public final class PackRules {
     /** A real part is a binary of the size we expect; an HTML page or a short body is not the pack. */
     public static boolean acceptZip(String contentType, long contentLength, long expected) {
         if (contentType != null) {
-            String t = contentType.toLowerCase();
+            String t = contentType.toLowerCase(java.util.Locale.ROOT);
             if (t.indexOf("html") >= 0 || t.indexOf("text/") == 0 || t.indexOf("json") >= 0) return false;
         }
         return contentLength == expected;

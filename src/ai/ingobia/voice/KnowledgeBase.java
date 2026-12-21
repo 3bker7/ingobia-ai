@@ -39,7 +39,7 @@ public final class KnowledgeBase {
 
         public boolean knownSource() {
             if (source == null) return false;
-            String s = source.trim().toLowerCase();
+            String s = source.trim().toLowerCase(java.util.Locale.ROOT);
             return s.equals(VENDOR) || s.equals(RECORDING) || s.equals(RUN) || s.equals(MODEL);
         }
     }
@@ -73,7 +73,7 @@ public final class KnowledgeBase {
             if (ev == null) return "an empty evidence record";
             if (!ev.complete()) return "evidence that does not name source, date, version, signature and what was seen";
             if (!ev.knownSource()) return "evidence from an unknown source: " + ev.source;
-            if (!MODEL.equals(ev.source.trim().toLowerCase())) real = true;
+            if (!MODEL.equals(ev.source.trim().toLowerCase(java.util.Locale.ROOT))) real = true;
         }
         if (!real) return "the model is the only evidence";
         if (e.confidence <= 0.0) return "confidence " + e.confidence + " means it is not believed";

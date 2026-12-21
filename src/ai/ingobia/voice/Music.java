@@ -70,7 +70,7 @@ public final class Music {
             for (int i = 0; i < apps.size(); i++) {
                 String label = String.valueOf(pm.getApplicationLabel(apps.get(i)));
                 if (label.contains("موسيق") || label.contains("أغان") || label.contains("اغان")
-                        || label.toLowerCase().contains("music") || label.toLowerCase().contains("player")
+                        || label.toLowerCase(java.util.Locale.ROOT).contains("music") || label.toLowerCase(java.util.Locale.ROOT).contains("player")
                         || label.contains("قرآن") || label.contains("قران")) {
                     add(out, pm, apps.get(i).packageName);
                 }

@@ -32,7 +32,7 @@ public final class Sensitive {
     /** The fragment that matched, or "" when none did: the log records which rule kept the bubble away. */
     public static String mark(String pkg) {
         if (pkg == null) return "";
-        String p = pkg.trim().toLowerCase();
+        String p = pkg.trim().toLowerCase(java.util.Locale.ROOT);
         if (p.length() == 0) return "";
         for (int i = 0; i < MARKS.length; i++) if (p.indexOf(MARKS[i]) >= 0) return MARKS[i];
         return "";

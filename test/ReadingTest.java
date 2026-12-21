@@ -69,10 +69,10 @@ public class ReadingTest {
         ok("the service source is readable", svc.length() > 0);
         ok("the gate is asked before the walk", svc.indexOf("Reading.decide(expectedPkg, fg, idHits, lastTapFailed)") > 0);
         ok("the indexed lookup is used", svc.indexOf("findAccessibilityNodeInfosByViewId") > 0);
-        ok("the walk still exists as the recovery path", svc.indexOf("target = find(root, null, null, new String[]{id.toLowerCase()}, null)") > 0);
+        ok("the walk still exists as the recovery path", svc.indexOf("target = find(root, null, null, new String[]{id.toLowerCase(java.util.Locale.ROOT)}, null)") > 0);
         ok("a failed press makes the next read a full one", svc.indexOf("lastTapFailed = !done;") > 0);
         int decide = svc.indexOf("Reading.decide(expectedPkg, fg, idHits, lastTapFailed)");
-        int walk = svc.indexOf("target = find(root, null, null, new String[]{id.toLowerCase()}, null)");
+        int walk = svc.indexOf("target = find(root, null, null, new String[]{id.toLowerCase(java.util.Locale.ROOT)}, null)");
         ok("and the cheap read comes before the walk in the file", decide > 0 && walk > decide);
 
         System.out.println("ReadingTest: " + pass + " passed, " + fail + " failed");

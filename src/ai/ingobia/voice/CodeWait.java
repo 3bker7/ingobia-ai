@@ -143,9 +143,9 @@ public final class CodeWait {
             return "";
         }
         boolean saysCode = false;
-        String lower = body.toLowerCase();
+        String lower = body.toLowerCase(java.util.Locale.ROOT);
         for (String w : CODE_WORDS) {
-            if (lower.contains(w.toLowerCase())) {
+            if (lower.contains(w.toLowerCase(java.util.Locale.ROOT))) {
                 saysCode = true;
                 break;
             }

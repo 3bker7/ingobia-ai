@@ -44,7 +44,7 @@ public final class Cover {
             if (c == '\u0651') continue;
             b.append(c);
         }
-        return b.toString().toLowerCase().trim();
+        return b.toString().toLowerCase(java.util.Locale.ROOT).trim();
     }
 
     static boolean hasWord(String label, String[] words) {

@@ -51,8 +51,8 @@ public final class Shortcuts {
 
     /** The phone's own family, from what the system reports. */
     static String family() {
-        String m = (Build.MANUFACTURER == null ? "" : Build.MANUFACTURER).toLowerCase();
-        String b = (Build.BRAND == null ? "" : Build.BRAND).toLowerCase();
+        String m = (Build.MANUFACTURER == null ? "" : Build.MANUFACTURER).toLowerCase(java.util.Locale.ROOT);
+        String b = (Build.BRAND == null ? "" : Build.BRAND).toLowerCase(java.util.Locale.ROOT);
         String s = m + " " + b;
         if (s.contains("oppo") || s.contains("realme")) return "oppo";
         if (s.contains("oneplus")) return "oneplus";

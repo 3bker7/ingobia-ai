@@ -158,8 +158,8 @@ public final class Search {
         String[] refused = {"data:", "base64", "/9j/", "iVBORw0KGgo", "RIFF", "OggS", "ID3", "#!AMR",
                 "multipart", "boundary", "content-disposition", "content-type:", "audio/", "image/",
                 "video/", "application/octet-stream"};
-        String low = t.toLowerCase();
-        for (int i = 0; i < refused.length; i++) if (low.indexOf(refused[i].toLowerCase()) >= 0) return false;
+        String low = t.toLowerCase(java.util.Locale.ROOT);
+        for (int i = 0; i < refused.length; i++) if (low.indexOf(refused[i].toLowerCase(java.util.Locale.ROOT)) >= 0) return false;
         return true;
     }
 

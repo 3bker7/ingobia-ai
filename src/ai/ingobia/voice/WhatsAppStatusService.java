@@ -482,7 +482,7 @@ public class WhatsAppStatusService extends AccessibilityService {
             if (how == Reading.CHEAP) target = byId.get(0);
             if (target == null && id != null && id.length() > 0) {
                 // the walk, which is what used to happen on every single step
-                target = find(root, null, null, new String[]{id.toLowerCase()}, null);
+                target = find(root, null, null, new String[]{id.toLowerCase(java.util.Locale.ROOT)}, null);
             }
             if (target == null && role != null && role.length() > 0 && cell != null && cell.length() > 0) {
                 int w = screenWidth(), h = screenHeight();
@@ -842,7 +842,7 @@ public class WhatsAppStatusService extends AccessibilityService {
                         hint = String.valueOf(field.getContentDescription());
                     }
                 } catch (Throwable ignored) { }
-                String low = hint.toLowerCase();
+                String low = hint.toLowerCase(java.util.Locale.ROOT);
                 boolean chatBox = hint.contains("رسالة") || low.contains("message") || low.contains("type a message");
                 if (!chatBox) {
                     finish(false, "دي مش شاشة شات — مفيش حاجة اتبعتت");
@@ -1692,7 +1692,7 @@ public class WhatsAppStatusService extends AccessibilityService {
                     hint = String.valueOf(field.getContentDescription());
                 }
             } catch (Throwable ignored) { }
-            String low = hint.toLowerCase();
+            String low = hint.toLowerCase(java.util.Locale.ROOT);
             boolean chatBox = hint.contains("رسالة") || low.contains("message") || low.contains("type a message");
             if (!entered) {
                 // leaving the conversation first is the whole point: refuse only when that fails too
@@ -1798,7 +1798,7 @@ public class WhatsAppStatusService extends AccessibilityService {
             AccessibilityNodeInfo n = q.poll();
             if (n == null) continue;
             String id = "";
-            try { id = n.getViewIdResourceName() == null ? "" : n.getViewIdResourceName().toLowerCase(); } catch (Throwable ignored) { }
+            try { id = n.getViewIdResourceName() == null ? "" : n.getViewIdResourceName().toLowerCase(java.util.Locale.ROOT); } catch (Throwable ignored) { }
             if (id.indexOf("send") >= 0 && n.isClickable()) best = n;
             for (int i = 0; i < n.getChildCount(); i++) {
                 AccessibilityNodeInfo c = n.getChild(i);
@@ -1824,7 +1824,7 @@ public class WhatsAppStatusService extends AccessibilityService {
             AccessibilityNodeInfo n = q.poll();
             if (n == null) continue;
             String id = "";
-            try { id = n.getViewIdResourceName() == null ? "" : n.getViewIdResourceName().toLowerCase(); } catch (Throwable ignored) { }
+            try { id = n.getViewIdResourceName() == null ? "" : n.getViewIdResourceName().toLowerCase(java.util.Locale.ROOT); } catch (Throwable ignored) { }
             if (n.isClickable()) {
                 for (int i = 0; i < want.length; i++) {
                     if (id.indexOf(want[i]) >= 0) { best = n; break; }
@@ -2226,7 +2226,7 @@ public class WhatsAppStatusService extends AccessibilityService {
         if (idParts != null) {
             String id = n.getViewIdResourceName();
             if (id != null) {
-                String low = id.toLowerCase();
+                String low = id.toLowerCase(java.util.Locale.ROOT);
                 for (int i = 0; i < idParts.length; i++) if (low.contains(idParts[i])) return "ID";
             }
         }

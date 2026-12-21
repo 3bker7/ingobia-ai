@@ -66,7 +66,7 @@ public final class Translit {
     /** Consonant skeleton: vowels dropped, doubled letters collapsed, both scripts folded together. */
     public static String skeleton(String s) {
         if (s == null) return "";
-        String low = s.toLowerCase().trim();
+        String low = s.toLowerCase(java.util.Locale.ROOT).trim();
         StringBuilder raw = new StringBuilder();
         for (int i = 0; i < low.length(); i++) {
             char ch = low.charAt(i);

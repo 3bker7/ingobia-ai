@@ -32,9 +32,9 @@ public final class EmergencyDial {
             TelephonyManager tm = (TelephonyManager) c.getSystemService(Context.TELEPHONY_SERVICE);
             if (tm == null) return "";
             String net = tm.getNetworkCountryIso();
-            if (net != null && net.length() > 0) return net.toUpperCase();
+            if (net != null && net.length() > 0) return net.toUpperCase(java.util.Locale.ROOT);
             String sim = tm.getSimCountryIso();
-            return sim == null ? "" : sim.toUpperCase();
+            return sim == null ? "" : sim.toUpperCase(java.util.Locale.ROOT);
         } catch (Throwable t) {
             return "";
         }

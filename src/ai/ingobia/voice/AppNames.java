@@ -248,6 +248,6 @@ public final class AppNames {
             else if (c == '\u0626') c = '\u064A';
             b.append(c);
         }
-        return b.toString().toLowerCase();
+        return b.toString().toLowerCase(java.util.Locale.ROOT);
     }
 }
