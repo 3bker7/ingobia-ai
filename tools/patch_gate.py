@@ -54,13 +54,22 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 SITE = 'https://3bker7.github.io/ingobia-ai/'
 
 
-def fetch(url, path):
+def fetch(url, path, tries=3):
     # a cache buster: GitHub Pages caches, and a cached copy is not the published one
     sep = '&' if '?' in url else '?'
-    req = urllib.request.Request(url + sep + 'x=' + str(os.getpid()) + str(len(url)), headers={'Cache-Control': 'no-cache'})
-    with urllib.request.urlopen(req, timeout=60) as r, open(path, 'wb') as f:
-        f.write(r.read())
-    return path
+    last = None
+    for i in range(tries):
+        req = urllib.request.Request(url + sep + 'x=' + str(os.getpid()) + str(len(url)) + 'r' + str(i),
+                                     headers={'Cache-Control': 'no-cache', 'Pragma': 'no-cache'})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r, open(path, 'wb') as f:
+                f.write(r.read())
+            return path
+        except Exception as e:
+            last = e
+            if getattr(e, 'code', None) != 404:
+                raise
+    raise last
 
 
 def sha(path):
@@ -244,7 +253,21 @@ def main():
             if not name_from:
                 print('note patch from %s has no fromName: it is listed and not checked' % code_from)
                 continue
-            old = fetch(SITE + 'ingobia-ai-%s.apk' % name_from, os.path.join(tmp, 'from-%s.apk' % name_from))
+            # the site publishes only the current build and the versions its manifest names, so an older base is
+            # taken from the archive of what was published at that release (same bytes, checked by its own sha)
+            try:
+                old = fetch(SITE + 'ingobia-ai-%s.apk' % name_from, os.path.join(tmp, 'from-%s.apk' % name_from))
+            except Exception:
+                archive = os.path.join('/tmp/prev', '%s.apk' % name_from)
+                if not os.path.exists(archive):
+                    print('FAIL the base APK for %s is neither on the site nor in the archive %s - '
+                          'that version cannot be checked, and a patch that is not checked is not published'
+                          % (name_from, archive))
+                    ok = False
+                    continue
+                old = os.path.join(tmp, 'from-%s.apk' % name_from)
+                open(old, 'wb').write(open(archive, 'rb').read())
+                print('base %s from the local archive (the site no longer publishes it)' % name_from)
             blob = fetch(pt['url'], os.path.join(tmp, 'p-%s.bin' % name_from))
             if sha(blob) != pt['sha256']:
                 print('FAIL the patch from %s is not the one version.json names' % name_from)
