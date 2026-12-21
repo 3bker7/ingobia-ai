@@ -77,6 +77,21 @@ public final class Inside {
                 if (KnownApps.names(b.toString())) { appAt = i; appLen = len; break; }
             }
         }
+        // the app's name with a letter damaged is still the app, and it beats the section: «الالة اللحاسبة» is the
+        // calculator with one letter doubled, but «الالة» is also one letter from the status section - so the app
+        // was not found, «الالة» became a place inside an app, and the calculator's own name was read as a person
+        // to look up inside it («وريني الالة اللحاسبة» asked to look for «اللحاسبة» inside an app, three of the five
+        // wrong rows of the sixth held-out seed, 21 December). Only when no run of words is an app name exactly.
+        if (appAt < 0) {
+            for (int len = Math.min(3, w.length); len >= 2 && appAt < 0; len--) {
+                for (int i = 0; i + len <= w.length; i++) {
+                    StringBuilder b = new StringBuilder();
+                    for (int k = 0; k < len; k++) { if (k > 0) b.append(' '); b.append(w[i + k]); }
+                    String whole = KnownApps.closeWhole(b.toString());
+                    if (whole.length() > 0) { appAt = i; appLen = len; break; }
+                }
+            }
+        }
         String app = "";
         if (appAt >= 0) {
             StringBuilder b = new StringBuilder();

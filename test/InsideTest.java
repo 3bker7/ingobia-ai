@@ -97,6 +97,17 @@ public class InsideTest {
         t(!ai.ingobia.voice.Cannot.is("افتح مكالمة في الواتساب"), "a place inside an app is not the phone's own switch");
         t(ai.ingobia.voice.Cannot.is("اقفل المكالمة"), "and the phone's own switch is still a refusal");
 
+        // the app's name with a letter damaged is still the app, and it beats the section: «الالة اللحاسبة» is the
+        // calculator with one letter doubled, and «الالة» is also one letter from the status section - so the app was
+        // not found, «الالة» became a place inside an app, and the calculator's own name was read as a person to look
+        // up inside it. Three of the five wrong rows of the sixth held-out seed (21 December).
+        t(!p("وريني الالة اللحاسبة").needsPath("وريني الالة اللحاسبة"), "a damaged calculator name is not a place inside an app");
+        t(!p("افتح الالة الءحاسبة").needsPath("افتح الالة الءحاسبة"), "and a letter inserted in it is the same");
+        t(!p("وريني الالة احلاسبة").needsPath("وريني الالة احلاسبة"), "and two letters swapped in it");
+        t(p("وريني الالة الحاسبة").section.length() == 0, "the clean name still names the app and no place inside it");
+        t(p("افتح ستوري عمر على الانستجرام").needsPath("افتح ستوري عمر على الانستجرام"),
+                "a real place inside a real app, with a person in it, still asks");
+
         System.out.println(bad == 0 ? "INSIDE: PASS" : "INSIDE: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }
