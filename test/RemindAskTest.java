@@ -75,6 +75,16 @@ public final class RemindAskTest {
         Clock.Alarm al = Clock.alarm("نبهني ٧", NOW);
         ok(al.at == 0, "the alarm family still asks the same question: «نبهني ٧»");
 
+        // «نص الليل» names its hour, midnight: the alarm asked «الليل يعني الساعة كام؟» and the reminder left «الليل»
+        // in the thing he is to be reminded of, so it said it would remind him of the night (found 21 December)
+        Clock.Alarm midnight = Clock.alarm("نبهني نص الليل", NOW);
+        ok(midnight.at > 0, "«نبهني نص الليل» is midnight, not a question: " + midnight.say);
+        Clock.Timer midRem = Clock.reminder("فكرني نص الليل", NOW);
+        ok(midRem.ms > 0, "«فكرني نص الليل» is set at midnight: " + midRem.say);
+        ok(midRem.what.length() == 0, "and the night is not left as the thing to remind him of: «" + midRem.what + "»");
+        Clock.Alarm andForget = Clock.alarm("نبهني نص الليل ومتنساش", NOW);
+        ok(andForget.at > 0, "«نبهني نص الليل ومتنساش» is an alarm, not a reminder: " + andForget.say);
+
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

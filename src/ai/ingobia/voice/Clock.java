@@ -41,8 +41,11 @@ public final class Clock {
         // the owner's own answers ask about (measured 20 December, 994 right against 1001 with the change reverted),
         // so the ruling stays on the weekday he named, which is what he asked for
         boolean daySaid = When.namesDay(n);
-        if (When.clockHour(n) < 0 && hasDayPart(n) && !daySaid && !n.contains("الفجر") && !n.contains("قبل النوم")
-                && !n.contains("قبل ما انام") && !n.contains(" بعد ")) {
+        // «نص الليل» names its hour - midnight - so it is not the question «الليل يعني الساعة كام؟»: the reminder
+        // already read it as 00:00 while the alarm asked, for the same words (found 21 December)
+        boolean midnight = n.contains("نص الليل") || n.contains("نص اليل");
+        if (When.clockHour(n) < 0 && hasDayPart(n) && !daySaid && !midnight && !n.contains("الفجر")
+                && !n.contains("قبل النوم") && !n.contains("قبل ما انام") && !n.contains(" بعد ")) {
             // the question asks about the part of the day HE said: «نبهني بالليل» was answered «الصبح يعني الساعة
             // كام؟», a question about a word he never used (measured 20 December, sweeping every reminder shape
             // against every day part: 12 of 39 rows)
@@ -469,9 +472,11 @@ public final class Clock {
     }
 
     static boolean isTimeWord(String w) {
+        // «الليل» is part of the time it belongs to: «فكرني نص الليل» was set for midnight with «الليل» left in the
+        // thing he is to be reminded of, so the app said it would remind him of the night (found 21 December)
         String[] words = {"ساعه", "ساعتين", "ساعات", "دقيقه", "دقايق", "دقيقتين", "نص", "ربع", "يوم", "يومين",
-            "ايام", "اسبوع", "اسبوعين", "الصبح", "الظهر", "العصر", "المغرب", "العشا", "الفجر", "بكره", "النهارده",
-            "دلوقتي", "حالا", "بعد", "بعدين"};
+            "ايام", "اسبوع", "اسبوعين", "الصبح", "الظهر", "العصر", "المغرب", "العشا", "الفجر", "الليل", "بكره",
+            "النهارده", "دلوقتي", "حالا", "بعد", "بعدين"};
         for (int i = 0; i < words.length; i++) if (w.equals(NameSlot.norm(Normalize.of(words[i])))) return true;
         return false;
     }

@@ -181,7 +181,10 @@ public final class Entry {
         String[] time = {"بكره", "بكرة", "غدا", "الصبح", "صباح", "الظهر", "الضهر", "العصر", "المغرب", "بالليل",
                 "الليل", "بالعشا", "العشا", "الفجر", "بدري", "بدرى", "النهارده", "النهاردة", "الساعه", "الساعة",
                 "يوم", "الحد", "الاحد", "الاتنين", "التلات", "الاربع", "الخميس", "الجمعه", "السبت", "الجاي",
-                "الجايه", "ونص", "الا", "ربع", "دلوقتي", "حالا", "بعد", "تاني", "تانى"};
+                "الجايه", "ونص", "الا", "ربع", "دلوقتي", "حالا", "بعد", "تاني", "تانى",
+                // «نص الليل» is midnight: «نبهني نص الليل» was a reminder while «نبهني ١٢ بالليل» was an alarm, for
+                // the same moment (found 21 December)
+                "نص"};
         String[] t = NameSlot.norm(Normalize.of(said)).trim().split("\\s+");
         for (int i = 0; i < t.length; i++) {
             if (t[i].length() == 0) continue;
@@ -238,6 +241,9 @@ public final class Entry {
             // the hour comes first: «الساعة ٧ الصبح» carries the word «ساعة», which the duration reader takes as an
             // hour of length, so asking about a duration first sent «نبهني الساعة ٧ الصبح يوم الحد» back as a
             // reminder. A part of the day is a time too: «نبهني بكرة الصبح بدري» is a time to be woken at.
+            // «ومتنساش» is a softener, not the thing he wants waking for: «نبهني نص الليل ومتنساش» is an alarm
+            String bare = rest.replace("ومتنساش", " ").replace("متنساش", " ").trim();
+            if (bare.length() > 0) rest = bare;
             boolean part = rest.contains("الصبح") || rest.contains("صباح") || rest.contains("الظهر")
                     || rest.contains("العصر") || rest.contains("المغرب") || rest.contains("بالليل")
                     || rest.contains("الليل");
