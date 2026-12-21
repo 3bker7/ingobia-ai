@@ -42,6 +42,16 @@ public class PathHeld {
     static boolean verbose = false;
 
     /** Whether the sentence is a call to a named person, which only the phone's address book can settle. */
+    /** The name after «لـ» in a message row: «عايز ابعت واتس لـطارق» is طارق. */
+    static String recipientOf(String said) {
+        if (said == null) return "";
+        int i = said.indexOf("لـ");
+        if (i < 0) return "";
+        String rest = said.substring(i + 2).trim();
+        String[] w = rest.split("\\s+");
+        return w.length == 0 ? "" : w[0].trim();
+    }
+
     static boolean callToAName(String said) {
         Command c = CommandParser.parse(said);
         if (c == null || c.type != Command.CALL) return false;
@@ -62,6 +72,19 @@ public class PathHeld {
         List<Row> held = load(a.length > 0 ? a[0] : "data/corpus/heldout.tsv");
         Map<String, int[]> byKind = new LinkedHashMap<String, int[]>();
         int right = 0, asked = 0, wrong = 0, n = 0, phone = 0, detailed = 0;
+        // The names the phone actually has. The corpus's undamaged rows are the ones that say a name the way a person
+        // says it, so a recipient that matches one of them exactly is a contact the phone would find; a damaged
+        // spelling is not, and asking about it is right. Main's decision, 21 December: a clean name in a message row
+        // is counted in the phone's column, because whether it sends is the phone's answer - the mirror has no
+        // contacts at all, and that is why every one of them used to read as a question.
+        java.util.Set<String> cleanNames = new java.util.HashSet<String>();
+        for (int i = 0; i < held.size(); i++) {
+            Row r = held.get(i);
+            if (!"short".equals(r.kind)) continue;
+            String name = recipientOf(r.sentence);
+            if (name.length() > 0) cleanNames.add(name);
+        }
+        StringBuilder phoneByContact = new StringBuilder();
         // -v lists every asked row with its sentence, so the asked column can be read instead of counted
 
         // of the asked column: 0 = a question, 1 = nothing said, 2 = refused out loud, 3 = the phone answered
@@ -86,6 +109,12 @@ public class PathHeld {
             // permission, so a row the mirror hands to the phone is counted on its own - before the intent is compared,
             // because the corpus calls some of these rows OTHER and the phone answering them is not a wrong action
             if ("PHONE".equals(got)) { phone++; t[3]++; continue; }
+            // a message to a name the phone has: the mirror asks «مين؟» because it has no contacts, and on the phone
+            // the contact is found and the message goes (ChooseContact asks only when there is more than one number)
+            if ("ASK".equals(got) && ("SEND".equals(r.intent))
+                    && cleanNames.contains(recipientOf(r.sentence))) {
+                phone++; t[3]++; phoneByContact.append("  ").append(r.sentence).append("\n"); continue;
+            }
             if ("OTHER".equals(r.intent)) {
                 // and SAY: an OTHER row is a sentence the app must answer rather than act on (decision 29), so a
                 // spoken answer is what it is asking for. «امتى التحديث الجديد» sat in the asked column as silence
@@ -130,6 +159,10 @@ public class PathHeld {
             System.out.println(String.format("%-16s %5d %7d %6d %6d %6d", e.getKey(), t[0], t[1], t[2], t[3], t[4]));
         }
         System.out.println("THE FULL PATH, " + n + " held-out rows: " + right + " right, " + asked + " asked, " + wrong + " wrong");
+        if (phoneByContact.length() > 0) {
+            System.out.println("  of those, a message to a name the phone has (" + phoneByContact.toString().trim().split("\\n").length + "):");
+            System.out.print(phoneByContact);
+        }
         System.out.println("  " + phone + " the phone decides (a contact, an installed app, the call log, an alarm list,"
                 + " a permission - the reading is right and the phone is what knows)");
         System.out.println("  what this number measures: the reading, not the execution - an app opened, a message sent,"
