@@ -34,6 +34,28 @@ public final class ScheduleTest {
         ok("STATE".equals(ShippedPath.act("هو أنا عندي حاجة بكرة", true, true, out)), "the mirror answers instead of writing a note");
         ok(ShippedPath.detail("هو أنا عندي حاجة بكرة").indexOf("reminders") >= 0, "and the detail says where the answer comes from");
 
+        java.util.TimeZone previous = java.util.TimeZone.getDefault();
+        try {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Africa/Cairo"));
+            java.time.ZoneId cairo = java.time.ZoneId.of("Africa/Cairo");
+            int matched = 0;
+            int[][] dates = {{2026, 12, 31}, {2028, 12, 31}, {2028, 2, 29}};
+            for (int[] date : dates) {
+                java.time.ZonedDateTime day = java.time.ZonedDateTime.of(date[0], date[1], date[2], 15, 0, 0, 0, cairo);
+                long atNow = day.toInstant().toEpochMilli();
+                Reminders.clear();
+                Reminders.add(day.plusHours(1).toInstant().toEpochMilli(), "النهاردة بس", "");
+                Reminders.add(day.plusDays(1).withHour(8).toInstant().toEpochMilli(), "ميعاد بكرة", "");
+                Reminders.add(day.plusDays(2).withHour(8).toInstant().toEpochMilli(), "بعد بكرة", "");
+                String answer = Schedule.answer(Schedule.TOMORROW, Reminders.list(), atNow);
+                if (answer.contains("ميعاد بكرة") && !answer.contains("النهاردة بس") && !answer.contains("بعد بكرة")) matched++;
+            }
+            ok(matched == dates.length, "tomorrow includes only its own items at year and leap-month boundaries: " + matched + " of " + dates.length);
+        } finally {
+            java.util.TimeZone.setDefault(previous);
+            Reminders.clear();
+        }
+
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

@@ -43,17 +43,19 @@ public final class Schedule {
     public static String answer(String which, java.util.List<Reminders.Item> items, long now) {
         java.util.Calendar c = java.util.Calendar.getInstance();
         c.setTimeInMillis(now);
-        int today = c.get(java.util.Calendar.DAY_OF_YEAR);
-        int year = c.get(java.util.Calendar.YEAR);
+        java.util.Calendar target = (java.util.Calendar) c.clone();
+        if (TOMORROW.equals(which)) target.add(java.util.Calendar.DAY_OF_MONTH, 1);
+        // Compare the actual local date: 1 January is tomorrow on 31 December, with a different year.
+        int day = target.get(java.util.Calendar.DAY_OF_YEAR);
+        int year = target.get(java.util.Calendar.YEAR);
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < items.size(); i++) {
             Reminders.Item it = items.get(i);
             if (it.at <= now) continue;
             java.util.Calendar d = java.util.Calendar.getInstance();
             d.setTimeInMillis(it.at);
-            boolean isToday = d.get(java.util.Calendar.YEAR) == year && d.get(java.util.Calendar.DAY_OF_YEAR) == today;
-            boolean isTomorrow = d.get(java.util.Calendar.YEAR) == year && d.get(java.util.Calendar.DAY_OF_YEAR) == today + 1;
-            boolean take = ALL.equals(which) || (TODAY.equals(which) && isToday) || (TOMORROW.equals(which) && isTomorrow);
+            boolean onDate = d.get(java.util.Calendar.YEAR) == year && d.get(java.util.Calendar.DAY_OF_YEAR) == day;
+            boolean take = ALL.equals(which) || ((TODAY.equals(which) || TOMORROW.equals(which)) && onDate);
             if (!take) continue;
             if (b.length() > 0) b.append("، و");
             b.append(When.readBack(it.at, ""));
