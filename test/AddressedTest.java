@@ -77,6 +77,16 @@ public final class AddressedTest {
             ok("".equals(Volume.id(preps[i])), "no volume from a preposition: " + preps[i]);
         }
 
+        // a recording verb with nothing to say is a voice message, and this app does not send one: saying so is not
+        // opening a chat he did not ask for («سجل لبنتي مريم» opened an empty chat - the last two wrong rows on the
+        // set written by somebody else, 21 December)
+        Command rec = IntentRoute.from("NOTE", "سجل لبنتي مريم");
+        ok(rec != null && rec.type == Command.SAY, "«سجل لبنتي مريم» is answered out loud");
+        ok(rec != null && Addressed.CANNOT_VOICE.equals(rec.text), "with the sentence that says it cannot send a voice message");
+        // and a write verb with nothing to say still opens the chat, because there he types the words himself
+        Command empty = IntentRoute.from("NOTE", "اكتب لبابا على واتساب");
+        ok(empty != null && empty.type == Command.WA_MESSAGE, "«اكتب لبابا على واتساب» still opens the chat");
+
         System.out.println("AddressedTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

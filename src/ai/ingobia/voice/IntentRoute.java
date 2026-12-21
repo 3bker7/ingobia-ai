@@ -157,6 +157,18 @@ public final class IntentRoute {
             }
             String to = Addressed.messageTo(said);
             if (to.length() > 0) {
+                String body = Addressed.body(said);
+                // a recording verb with nothing to say is a voice message, and this app does not send one: it says so
+                // out loud instead of opening a chat he did not ask for («سجل لبنتي مريم» opened an empty chat with her
+                // - the last two wrong rows on the set written by somebody else, 21 December). «اكتب لـ<شخص>» with
+                // nothing to say still opens the chat, because there he will type the words himself.
+                if (body.length() == 0 && Addressed.records(said)) {
+                    Command noVoice = new Command();
+                    noVoice.raw = said;
+                    noVoice.type = Command.SAY;
+                    noVoice.text = Addressed.CANNOT_VOICE;
+                    return noVoice;
+                }
                 Command msg = new Command();
                 msg.raw = said;
                 msg.type = Command.WA_MESSAGE;
@@ -164,7 +176,7 @@ public final class IntentRoute {
                 // the words travel with the message: the send gate shows them to him before anything leaves the phone
                 // («هبعت لسارة: أنا هروح السوق. أبعتها؟» - main's instruction, 21 December), and an empty body opens
                 // the chat instead of sending nothing
-                msg.text = Addressed.body(said);
+                msg.text = body;
                 return msg;
             }
         }

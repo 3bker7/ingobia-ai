@@ -129,6 +129,15 @@ public final class Addressed {
         return false;
     }
 
+    /** Whether the verb is «سجل» and its family: recording something, which this app sends as a voice message. */
+    public static boolean records(String said) {
+        String[] w = norm(said).split(" ");
+        if (w.length == 0) return false;
+        String[] rec = {"سجل", "سجللي", "سجللى", "سجلها", "سجلهها", "سجله"};
+        for (int i = 0; i < rec.length; i++) if (w[0].equals(norm(rec[i]))) return true;
+        return false;
+    }
+
     /** Whether he asked for a voice message. */
     public static boolean voice(String said) {
         String n = norm(said);
