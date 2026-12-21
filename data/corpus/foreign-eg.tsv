@@ -1,0 +1,821 @@
+# Egyptian commands written by someone else: Kandil7/egyptian-voice-commands, licence MIT.
+# Copied verbatim and in the dataset's own order. The dataset's function name is the kind; the intent is the app's
+# family that function means, and a function the app has no family for is OTHER (answer it, do not act on it).
+# Written, not transcribed from speech: this measures the reading of a stranger's phrasings, not of a stranger's voice.
+# Columns: kind 	 intent 	 sentence
+call_contact	CALL	اتصل بماما
+call_contact	CALL	كلم بابا
+call_contact	CALL	رن على أحمد
+call_contact	CALL	اتصل بأمي
+call_contact	CALL	كلم خالتي منى
+call_contact	CALL	رن على الدكتور محمد
+call_contact	CALL	اتصل بالصيدلية
+call_contact	CALL	كلم ولدي محمود
+call_contact	CALL	رن على بنتي فاطمة
+call_contact	CALL	اتصل بجاري عم حسن
+call_contact	CALL	كلم العيادة
+call_contact	CALL	رن على المستشفى
+call_contact	CALL	اتصل بابني علي
+call_contact	CALL	كلم مراتي
+call_contact	CALL	رن على جوزي
+call_contact	CALL	اتصل بسارة
+call_contact	CALL	كلم مريم
+call_contact	CALL	رن على العمدة
+call_contact	CALL	اتصل بالمحامي
+call_contact	CALL	كلم الاستاذ Ibrahim
+call_contact	CALL	رن على رقم الطوارئ
+call_contact	CALL	اتصل بالاسعاف
+call_contact	CALL	كلم الشرطة
+call_contact	CALL	رن على الحريق
+call_contact	CALL	اتصل بدكتور العيون
+call_contact	CALL	كلم دكتور القلب
+call_contact	CALL	رن على العم محمد
+call_contact	CALL	اتصل بالعامة نادية
+call_contact	CALL	كلم خالي محمود
+call_contact	CALL	رن على عمتي فاطمة
+call_contact	CALL	اتصل بحفيدي أحمد
+call_contact	CALL	كلم حفيدتي مريم
+call_contact	CALL	رن على ابن اختي
+call_contact	CALL	اتصل بابن اخوي
+call_contact	CALL	كلم صديقي حسن
+call_contact	CALL	رن على صاحبتي سعاد
+call_contact	CALL	اتصل بالمعلم
+call_contact	CALL	كلم السباك
+call_contact	CALL	رن على الكهربائي
+call_contact	CALL	اتصل بالنجار
+call_contact	CALL	كلم شركة الغاز
+call_contact	CALL	رن على شركة المياه
+call_contact	CALL	اتصل بشركة الكهرباء
+call_contact	CALL	كلم التوصيلات
+call_contact	CALL	رن على التاكسي
+call_contact	CALL	اتصل بأوبر
+call_contact	CALL	كلم كريم
+call_contact	CALL	رن على المطعم
+call_contact	CALL	اتصل بالمخبز
+call_contact	CALL	كلم البقال
+call_contact	CALL	رن على الجزار
+call_contact	CALL	اتصل بالخضرجي
+call_contact	CALL	كلم العطار
+call_contact	CALL	رن على البنك
+call_contact	CALL	اتصل بالبريد
+call_contact	CALL	كلم التأمين
+call_contact	CALL	رن على المحاسبة
+call_contact	CALL	اتصل بالنادي
+call_contact	CALL	كلم المسجد
+call_contact	CALL	رن على الكنيسة
+call_contact	CALL	اتصل بالمدرسة
+call_contact	CALL	كلم الجامعة
+call_contact	CALL	رن على المعهد
+call_contact	CALL	اتصل بمركز الشباب
+call_contact	CALL	كلم الوحدة الصحية
+call_contact	CALL	رن على معمل التحاليل
+call_contact	CALL	اتصل بالاشعة
+call_contact	CALL	كلم الاسنان
+call_contact	CALL	رن على العيادة النفسية
+call_contact	CALL	اتصل بالعلاج الطبيعي
+call_contact	CALL	كلم الحجز الطبي
+call_contact	CALL	رن على 123
+call_contact	CALL	اتصل برقم ١٢٣
+call_contact	CALL	كلم ماما على الموبايل
+call_contact	CALL	رن على بابا في الشغل
+call_contact	CALL	اتصل بأحمد دلوقتي
+send_whatsapp	SEND	ابعت واتساب لمريم
+send_whatsapp	SEND	قول لـسارة إنى هتأخر
+send_whatsapp	SEND	ابعت رسالة لماما على واتساب
+send_whatsapp	SEND	اكتب لبابا على واتساب
+send_whatsapp	SEND	بعته رسالة واتساب لأحمد
+send_whatsapp	SEND	ابعت لمحمد سلام
+send_whatsapp	SEND	قول لفاطمة تصبحي على خير
+send_whatsapp	SEND	ابعت لخالتي منى عيد ميلاد سعيد
+send_whatsapp	SEND	اكتب لعمي حسن انى جاى
+send_whatsapp	SEND	بعته لسارة انى مش هاجى
+send_whatsapp	SEND	ابعت رسالة صوتية لماما
+send_whatsapp	SEND	سجل صوت لبابا على واتساب
+send_whatsapp	SEND	ابعت صورة لماما
+send_whatsapp	SEND	بعته فيديو لبابا
+send_whatsapp	SEND	ابعت موقعي ل أحمد
+send_whatsapp	SEND	شارك مكاني مع مريم
+send_whatsapp	SEND	ابعت جهات الاتصال لفاطمة
+send_whatsapp	SEND	بعته ملف لبابا
+send_whatsapp	SEND	ابعت رابط لمحمد
+send_whatsapp	SEND	قول لخالتي انى بخير
+send_whatsapp	SEND	اكتب لعمي انى وصلِت
+send_whatsapp	SEND	بعته لسارة انى حابب اشوفها
+send_whatsapp	SEND	ابعت لمريم كل سنة وانتِ طيبة
+send_whatsapp	SEND	قول لأحمد انى محتاجه
+send_whatsapp	SEND	اكتب لفاطمة انى تعبانة
+send_whatsapp	SEND	بعته لمحمد انى جاى له
+send_whatsapp	SEND	ابعت لماما انى عايزة اكلمها
+send_whatsapp	SEND	قول لبابا انى رايحة الدكتور
+send_whatsapp	SEND	اكتب لسارة انى هروح السوق
+send_whatsapp	SEND	بعته لأحمد انى خلصت شغل
+send_whatsapp	SEND	ابعت لفاطمة انى جعانة
+send_whatsapp	SEND	قول لمريم انى نايمه
+send_whatsapp	SEND	اكتب لمحمد انى صاحية
+send_whatsapp	SEND	بعته لماما انى خارجة
+send_whatsapp	SEND	ابعت لبابا انى داخلة
+send_whatsapp	SEND	قول لسارة انى لسة في الطريق
+send_whatsapp	SEND	اكتب لأحمد انى قربِت اوصل
+send_whatsapp	SEND	بعته لفاطمة انى استناني
+send_whatsapp	SEND	ابعت لمريم انى متأخرة شوية
+send_whatsapp	SEND	قول لمحمد انى مش عارفة اجى
+send_whatsapp	SEND	اكتب لماما انى تعبانة اليوم
+send_whatsapp	SEND	بعته لبابا انى بخير الحمد لله
+set_alarm	REMIND	نبهني بكرة الصبح
+set_alarm	REMIND	انبهني بعد ساعة
+set_alarm	REMIND	اضبط منبه على ٦ الصبح
+set_alarm	REMIND	حط منبه الساعة ٧
+set_alarm	REMIND	نبهني الساعة ٨ بليل
+set_alarm	REMIND	اضبط تنبيه نص الليل
+set_alarm	REMIND	حط منبه بعد نص ساعة
+set_alarm	REMIND	نبهني بعد ربع ساعة
+set_alarm	REMIND	اضبط منبه على ساعتين
+set_alarm	REMIND	حط تنبيه ٣ ساعات
+set_alarm	REMIND	نبهني بكرة على ٥ الفجر
+set_alarm	REMIND	اضبط منبه صلاة الفجر
+set_alarm	REMIND	حط منبه صلاة الظهر
+set_alarm	REMIND	نبهني صلاة العصر
+set_alarm	REMIND	اضبط تنبيه صلاة المغرب
+set_alarm	REMIND	حط منبه صلاة العشاء
+set_alarm	REMIND	نبهني الجمعة الصبح
+set_alarm	REMIND	اضبط منبه يوم الاتنين
+set_alarm	REMIND	حط تنبيه يوم الثلاثاء
+set_alarm	REMIND	نبهني يوم الاربع
+set_alarm	REMIND	اضبط منبه يوم الخميس
+set_alarm	REMIND	حط منبه يوم الجمعة
+set_alarm	REMIND	نبهني يوم السبت
+set_alarm	REMIND	اضبط تنبيه يوم الاحد
+set_alarm	REMIND	حط منبه للدوا
+set_alarm	REMIND	نبهني اخد الحبوب
+set_alarm	REMIND	اضبط منبه ميعاد الدواء
+set_alarm	REMIND	حط تنبيه الغدا
+set_alarm	REMIND	نبهني وقت العشا
+set_alarm	REMIND	اضبط منبه الفطار
+set_alarm	REMIND	حط منبه شرب مية
+set_alarm	REMIND	نبهني اشرب مية
+set_alarm	REMIND	اضبط تنبيه رياضة
+set_alarm	REMIND	حط منبه مشي
+set_alarm	REMIND	نبهني اقرا قران
+set_alarm	REMIND	اضبط منبه ذكر
+set_alarm	REMIND	حط تنبيه نوم
+set_alarm	REMIND	نبهني انام بدري
+set_alarm	REMIND	اضبط منبه صحى
+set_alarm	REMIND	حط تنبيه قياس ضغط
+set_alarm	REMIND	نبهني قياس سكر
+set_alarm	REMIND	اضبط منبه ميعاد الدكتور
+set_alarm	REMIND	حط تنبيه حجز
+set_alarm	REMIND	نبهني اجتماع
+set_alarm	REMIND	اضبط منبه ميعاد
+emergency	OTHER	يا نجدة
+emergency	OTHER	استغاثة
+emergency	OTHER	مش قادر
+emergency	OTHER	ساعدوني
+emergency	OTHER	النجدة
+emergency	OTHER	أنا بتألم
+emergency	OTHER	تعبان جدا
+emergency	OTHER	أنا بوقع
+emergency	OTHER	مش بشوف كويس
+emergency	OTHER	دوخة
+emergency	OTHER	أنا بحس بدوخة
+emergency	OTHER	قلبي بيوجعني
+emergency	OTHER	أنا مش قادر اتنفس
+emergency	OTHER	ضيق تنفس
+emergency	OTHER	أنا بحترق
+emergency	OTHER	في حريق
+emergency	OTHER	في دخان
+emergency	OTHER	في لص
+emergency	OTHER	حد داخل البيت
+emergency	OTHER	في سرقة
+emergency	OTHER	أنا ضايع
+emergency	OTHER	مش عارف فين أنا
+emergency	OTHER	أنا محتاج اسعاف
+emergency	OTHER	اطلب اسعاف
+emergency	OTHER	أنا عايز بوليس
+emergency	OTHER	اطلب بوليس
+emergency	OTHER	أنا عايز مطافي
+emergency	OTHER	اطلب مطافي
+emergency	OTHER	كلم ولدي حالا
+emergency	OTHER	اتصل ببنتي حالا
+emergency	OTHER	أنا في خطر
+emergency	OTHER	في خطر
+emergency	OTHER	أنا مش بخير
+emergency	OTHER	مش بخير
+emergency	OTHER	أنا بحس انى هموت
+emergency	OTHER	حساسة انى هموت
+emergency	OTHER	أنا بنزف
+emergency	OTHER	في نزيف
+emergency	OTHER	أنا اتكسرت
+emergency	OTHER	ايدي مكسورة
+emergency	OTHER	رجلي مكسورة
+emergency	OTHER	أنا اتحرقت
+emergency	OTHER	في حرق
+emergency	OTHER	أنا اتسممت
+emergency	OTHER	اكلت حاجة فاسدة
+read_time	OTHER	الساعة كام؟
+read_time	OTHER	وقت إيه دلوقتي؟
+read_time	OTHER	كم الوقت؟
+read_time	OTHER	قوليلي الساعة كام
+read_time	OTHER	الساعة berapa؟
+read_time	OTHER	وقت إيه؟
+read_time	OTHER	إيه الوقت دلوقتي؟
+read_time	OTHER	الساعة ايه؟
+read_time	OTHER	قول الوقت
+read_time	OTHER	اعرفني الوقت
+open_app	OPEN	افتح واتساب
+open_app	OPEN	شغل فيسبوك
+open_app	OPEN	افتح يوتيوب
+open_app	OPEN	شغل جوجل
+open_app	OPEN	افتح خرايط
+open_app	OPEN	شغل ماسنجر
+open_app	OPEN	افتح انستجرام
+open_app	OPEN	شغل تيك توك
+open_app	OPEN	افتح تليجرام
+open_app	OPEN	شغل سيجنال
+open_app	OPEN	افتح الكاميرا
+open_app	OPEN	شغل الجاليري
+open_app	OPEN	افتح الصور
+open_app	OPEN	شغل الملفات
+open_app	OPEN	افتح الالة الحاسبة
+open_app	OPEN	شغل التقويم
+open_app	OPEN	افتح الساعة
+open_app	OPEN	شغل المنبه
+open_app	OPEN	افتح التليفون
+open_app	OPEN	شغل جهات الاتصال
+open_app	OPEN	افتح الرسائل
+open_app	OPEN	شغل الايميل
+open_app	OPEN	افتح المتصفح
+open_app	OPEN	شغل كروم
+open_app	OPEN	افتح سافاري
+open_app	OPEN	شغل الاعدادات
+open_app	OPEN	افتح التطبيقات
+open_app	OPEN	شغل المتجر
+open_app	OPEN	افتح بلاي ستور
+open_app	OPEN	شغل اب ستور
+open_app	OPEN	افتح الموسيقى
+open_app	OPEN	شغل سبوتيفاي
+open_app	OPEN	افتح انغامى
+open_app	OPEN	شغل موسيقى
+open_app	OPEN	افتح الراديو
+open_app	OPEN	شغل الفيديو
+open_app	OPEN	افتح نتفليكس
+open_app	OPEN	شغل شاهد
+open_app	OPEN	افتح اوسن
+open_app	OPEN	شغل يوتيوب كيدز
+open_app	OPEN	افتح الألعاب
+open_app	OPEN	شغل كاندي كراش
+open_app	OPEN	افتح الشطرنج
+open_app	OPEN	شغل الطيور الغاضبة
+open_app	OPEN	افتح الببجي
+open_app	OPEN	شغل فري فاير
+open_app	OPEN	افتح كول اوف ديوتي
+open_app	OPEN	شغل كلش اوف كلانس
+open_app	OPEN	افتح سوبواي
+open_app	OPEN	شغل تمبل رن
+open_app	OPEN	افتح الطقس
+open_app	OPEN	شغل الاخبار
+open_app	OPEN	افتح العربية
+open_app	OPEN	شغل سكاي نيوز
+open_app	OPEN	افتح بي بي سي
+open_app	OPEN	شغل سي ان ان
+open_app	OPEN	افتح المصراوى
+open_app	OPEN	شغل اليوم السابع
+open_app	OPEN	افتح فيتو
+open_app	OPEN	شغل الكورة
+open_app	OPEN	افتح فيلجوز
+open_app	OPEN	شغل يلا كورة
+open_app	OPEN	افتح اون لاين
+open_app	OPEN	شغل موبايلي
+open_app	OPEN	افتح فودافون
+open_app	OPEN	شغل اتصالات
+open_app	OPEN	افتح اورنج
+open_app	OPEN	شغل وي
+open_app	OPEN	افتح البنك الاهلي
+open_app	OPEN	شغل بنك مصر
+open_app	OPEN	افتح انستا باي
+open_app	OPEN	شغل فوري
+open_app	OPEN	افتح باي بال
+open_app	OPEN	شغل فودافون كاش
+open_app	OPEN	افتح اتصالات كاش
+open_app	OPEN	شغل اورنج كاش
+open_app	OPEN	افتح تطبيقاتي
+open_app	OPEN	شغل طلبات
+open_app	OPEN	افتح هنقرستيشن
+open_app	OPEN	شغل اوبر ايتس
+open_app	OPEN	افتح كريم
+open_app	OPEN	شغل اوبر
+open_app	OPEN	افتح ان درايف
+open_app	OPEN	شغل ايجو
+open_app	OPEN	افتح رايح جاي
+open_app	OPEN	شغل تراب
+open_app	OPEN	افتح سوق
+open_app	OPEN	شغل امازون
+open_app	OPEN	افتح جوميا
+open_app	OPEN	شغل نون
+open_app	OPEN	افتح شي ان
+open_app	OPEN	شغل اكسبرس
+open_app	OPEN	افتح اي باي
+open_app	OPEN	شغل اولكس
+open_app	OPEN	افتح هاشتاج
+open_app	OPEN	شغل دوبندل
+device_control	OTHER	افتح الواي فاي
+device_control	OTHER	قفل البلوتوث
+device_control	OTHER	زود الصوت
+device_control	OTHER	اطفي الصوت
+device_control	OTHER	خفت الصوت
+device_control	OTHER	زود الاضاءة
+device_control	OTHER	خفت الاضاءة
+device_control	OTHER	شغل الفلاش
+device_control	OTHER	اطفي الفلاش
+device_control	OTHER	قفل الشاشة
+device_control	OTHER	افتح الشاشة
+device_control	OTHER	زود الرنة
+device_control	OTHER	خفت الرنة
+device_control	OTHER	شغل الوضع الصامت
+device_control	OTHER	اطفي الوضع الصامت
+device_control	OTHER	شغل وضع الطيران
+device_control	OTHER	اطفي وضع الطيران
+device_control	OTHER	شغل البيانات
+device_control	OTHER	قفل البيانات
+device_control	OTHER	شغل الهوت سبوت
+device_control	OTHER	اطفي الهوت سبوت
+device_control	OTHER	شغل ال ان اف سي
+device_control	OTHER	قفل ال ان اف سي
+device_control	OTHER	شغل ال جي بي اس
+device_control	OTHER	قفل ال جي بي اس
+device_control	OTHER	شغل ال_rotation
+device_control	OTHER	قفل ال_rotation
+device_control	OTHER	شغل وضع عدم الازعاج
+device_control	OTHER	اطفي وضع عدم الازعاج
+device_control	OTHER	شغل توفير الطاقة
+device_control	OTHER	اطفي توفير الطاقة
+device_control	OTHER	زود_contrast
+device_control	OTHER	خفت_contrast
+device_control	OTHER	شغل الوضع الليلي
+device_control	OTHER	اطفي الوضع الليلي
+device_control	OTHER	شغل الوضع الداكن
+device_control	OTHER	اطفي الوضع الداكن
+device_control	OTHER	زود حجم الخط
+device_control	OTHER	خفت حجم الخط
+device_control	OTHER	شغل التكبير
+device_control	OTHER	اطفي التكبير
+device_control	OTHER	شغل قارئ الشاشة
+device_control	OTHER	اطفي قارئ الشاشة
+device_control	OTHER	شغل التحدث بالتحديد
+device_control	OTHER	اطفي التحدث بالتحديد
+device_control	OTHER	شغل التكبير بالزر
+device_control	OTHER	اطفي التكبير بالزر
+device_control	OTHER	شغل الالعاب
+device_control	OTHER	اطفي الالعاب
+device_control	OTHER	شغل وضع الالعاب
+device_control	OTHER	اطفي وضع الالعاب
+device_control	OTHER	شغل تسجيل الشاشة
+device_control	OTHER	قفل تسجيل الشاشة
+device_control	OTHER	خد لقطة شاشة
+device_control	OTHER	اعمل سكرين شوت
+device_control	OTHER	شغل التسجيل الصوتي
+device_control	OTHER	قفل التسجيل الصوتي
+device_control	OTHER	شغل المسجل
+device_control	OTHER	اطفي المسجل
+device_control	OTHER	شغل الالة الحاسبة
+device_control	OTHER	اطفي الالة الحاسبة
+device_control	OTHER	شغل المنبه
+device_control	OTHER	اطفي المنبه
+device_control	OTHER	شغل التوقيت
+device_control	OTHER	اطفي التوقيت
+device_control	OTHER	شغل الساعة
+device_control	OTHER	اطفي الساعة
+device_control	OTHER	شغل التقويم
+device_control	OTHER	اطفي التقويم
+device_control	OTHER	شغل الملاحظات
+device_control	OTHER	اطفي الملاحظات
+device_control	OTHER	شغل التذكيرات
+device_control	OTHER	اطفي التذكيرات
+device_control	OTHER	شغل الملفات
+device_control	OTHER	اطفي الملفات
+device_control	OTHER	شغل التنزيلات
+device_control	OTHER	اطفي التنزيلات
+device_control	OTHER	شغل سلة المهملات
+device_control	OTHER	اطفي سلة المهملات
+device_control	OTHER	شغل الاعدادات
+device_control	OTHER	اطفي الاعدادات
+device_control	OTHER	شغل المعلومات
+device_control	OTHER	اطفي المعلومات
+device_control	OTHER	شغل البطارية
+device_control	OTHER	اطفي البطارية
+device_control	OTHER	شغل التخزين
+device_control	OTHER	اطفي التخزين
+device_control	OTHER	شغل الذاكرة
+device_control	OTHER	اطفي الذاكرة
+device_control	OTHER	شغل التطبيقات
+device_control	OTHER	اطفي التطبيقات
+device_control	OTHER	شغل الاشعارات
+device_control	OTHER	اطفي الاشعارات
+device_control	OTHER	شغل الصوت
+device_control	OTHER	اطفي الصوت
+device_control	OTHER	شغل العرض
+device_control	OTHER	اطفي العرض
+device_control	OTHER	شغل الخلفية
+device_control	OTHER	اطفي الخلفية
+device_control	OTHER	شغل الثيم
+device_control	OTHER	اطفي الثيم
+device_control	OTHER	شغل الخط
+device_control	OTHER	اطفي الخط
+device_control	OTHER	شغل اللغة
+device_control	OTHER	اطفي اللغة
+device_control	OTHER	شغل التاريخ
+device_control	OTHER	اطفي التاريخ
+device_control	OTHER	شغل الوقت
+device_control	OTHER	اطفي الوقت
+device_control	OTHER	شغل المنطقة
+device_control	OTHER	اطفي المنطقة
+device_control	OTHER	شغل الخصوصية
+device_control	OTHER	اطفي الخصوصية
+device_control	OTHER	شغل الامان
+device_control	OTHER	اطفي الامان
+device_control	OTHER	شغل البصمة
+device_control	OTHER	اطفي البصمة
+device_control	OTHER	شغل الوجه
+device_control	OTHER	اطفي الوجه
+device_control	OTHER	شغل القفل
+device_control	OTHER	اطفي القفل
+device_control	OTHER	شغل الرمز
+device_control	OTHER	اطفي الرمز
+device_control	OTHER	شغل النمط
+device_control	OTHER	اطفي النمط
+device_control	OTHER	شغل كلمة السر
+device_control	OTHER	اطفي كلمة السر
+device_control	OTHER	شغل الحسابات
+device_control	OTHER	اطفي الحسابات
+device_control	OTHER	شغل المزامنة
+device_control	OTHER	اطفي المزامنة
+device_control	OTHER	شغل النسخ
+device_control	OTHER	اطفي النسخ
+device_control	OTHER	شغل الاستعادة
+device_control	OTHER	اطفي الاستعادة
+device_control	OTHER	شغل التحديث
+device_control	OTHER	اطفي التحديث
+device_control	OTHER	شغل النظام
+device_control	OTHER	اطفي النظام
+device_control	OTHER	شغل حول
+device_control	OTHER	اطفي حول
+device_control	OTHER	شغل المساعدة
+device_control	OTHER	اطفي المساعدة
+device_control	OTHER	شغل الدعم
+device_control	OTHER	اطفي الدعم
+device_control	OTHER	شغل التعليقات
+device_control	OTHER	اطفي التعليقات
+device_control	OTHER	شغل التقييم
+device_control	OTHER	اطفي التقييم
+device_control	OTHER	شغل المشاركة
+device_control	OTHER	اطفي المشاركة
+device_control	OTHER	شغل الطباعة
+device_control	OTHER	اطفي الطباعة
+device_control	OTHER	شغل المسح
+device_control	OTHER	اطفي المسح
+device_control	OTHER	شغل الفاكس
+device_control	OTHER	اطفي الفاكس
+device_control	OTHER	شغل السكانر
+device_control	OTHER	اطفي السكانر
+device_control	OTHER	شغل الكاميرا
+device_control	OTHER	اطفي الكاميرا
+device_control	OTHER	شغل الفيديو
+device_control	OTHER	اطفي الفيديو
+device_control	OTHER	شغل الصوتيات
+device_control	OTHER	اطفي الصوتيات
+device_control	OTHER	شغل الموسيقى
+device_control	OTHER	اطفي الموسيقى
+device_control	OTHER	شغل الراديو
+device_control	OTHER	اطفي الراديو
+device_control	OTHER	شغل البودكاست
+device_control	OTHER	اطفي البودكاست
+device_control	OTHER	شغل الكتب
+device_control	OTHER	اطفي الكتب
+device_control	OTHER	شغل الاخبار
+device_control	OTHER	اطفي الاخبار
+device_control	OTHER	شغل الطقس
+device_control	OTHER	اطفي الطقس
+device_control	OTHER	شغل الخرايط
+device_control	OTHER	اطفي الخرايط
+device_control	OTHER	شغل الملاحة
+device_control	OTHER	اطفي الملاحة
+device_control	OTHER	شغل الاتجاهات
+device_control	OTHER	اطفي الاتجاهات
+device_control	OTHER	شغل الموقع
+device_control	OTHER	اطفي الموقع
+device_control	OTHER	شغل البحث
+device_control	OTHER	اطفي البحث
+device_control	OTHER	شغل المتصفح
+device_control	OTHER	اطفي المتصفح
+device_control	OTHER	شغل الانترنت
+device_control	OTHER	اطفي الانترنت
+device_control	OTHER	شغل الويب
+device_control	OTHER	اطفي الويب
+device_control	OTHER	شغل الشبكة
+device_control	OTHER	اطفي الشبكة
+device_control	OTHER	شغل الاتصال
+device_control	OTHER	اطفي الاتصال
+device_control	OTHER	شغل الواي فاي
+device_control	OTHER	اطفي الواي فاي
+device_control	OTHER	شغل البلوتوث
+device_control	OTHER	اطفي البلوتوث
+device_control	OTHER	شغل البيانات
+device_control	OTHER	اطفي البيانات
+device_control	OTHER	شغل الهوت سبوت
+device_control	OTHER	اطفي الهوت سبوت
+device_control	OTHER	شغل ال vpn
+device_control	OTHER	اطفي ال vpn
+device_control	OTHER	شغل البروكسي
+device_control	OTHER	اطفي البروكسي
+device_control	OTHER	شغل ال dns
+device_control	OTHER	اطفي ال dns
+device_control	OTHER	شغل ال ip
+device_control	OTHER	اطفي ال ip
+device_control	OTHER	شغل ال mac
+device_control	OTHER	اطفي ال mac
+device_control	OTHER	شغل ال router
+device_control	OTHER	اطفي ال router
+device_control	OTHER	شغل ال modem
+device_control	OTHER	اطفي ال modem
+device_control	OTHER	شغل ال server
+device_control	OTHER	اطفي ال server
+device_control	OTHER	شغل ال cloud
+device_control	OTHER	اطفي ال cloud
+device_control	OTHER	شغل ال drive
+device_control	OTHER	اطفي ال drive
+device_control	OTHER	شغل ال storage
+device_control	OTHER	اطفي ال storage
+device_control	OTHER	شغل ال disk
+device_control	OTHER	اطفي ال disk
+device_control	OTHER	شغل ال usb
+device_control	OTHER	اطفي ال usb
+device_control	OTHER	شغل ال sd
+device_control	OTHER	اطفي ال sd
+device_control	OTHER	شغل ال card
+device_control	OTHER	اطفي ال card
+device_control	OTHER	شغل ال memory
+device_control	OTHER	اطفي ال memory
+device_control	OTHER	شغل ال ram
+device_control	OTHER	اطفي ال ram
+device_control	OTHER	شغل ال rom
+device_control	OTHER	اطفي ال rom
+device_control	OTHER	شغل ال cpu
+device_control	OTHER	اطفي ال cpu
+device_control	OTHER	شغل ال gpu
+device_control	OTHER	اطفي ال gpu
+device_control	OTHER	شغل ال battery
+device_control	OTHER	اطفي ال battery
+device_control	OTHER	شغل ال power
+device_control	OTHER	اطفي ال power
+device_control	OTHER	شغل ال charging
+device_control	OTHER	اطفي ال charging
+device_control	OTHER	شغل ال adapter
+device_control	OTHER	اطفي ال adapter
+device_control	OTHER	شغل ال cable
+device_control	OTHER	اطفي ال cable
+device_control	OTHER	شغل ال charger
+device_control	OTHER	اطفي ال charger
+device_control	OTHER	شغل ال wireless
+device_control	OTHER	اطفي ال wireless
+device_control	OTHER	شغل ال bluetooth
+device_control	OTHER	اطفي ال bluetooth
+device_control	OTHER	شغل ال nfc
+device_control	OTHER	اطفي ال nfc
+device_control	OTHER	شغل ال infrared
+device_control	OTHER	اطفي ال infrared
+device_control	OTHER	شغل ال sensor
+device_control	OTHER	اطفي ال sensor
+device_control	OTHER	شغل ال fingerprint
+device_control	OTHER	اطفي ال fingerprint
+device_control	OTHER	شغل ال face
+device_control	OTHER	اطفي ال face
+device_control	OTHER	شغل ال iris
+device_control	OTHER	اطفي ال iris
+device_control	OTHER	شغل ال retina
+device_control	OTHER	اطفي ال retina
+device_control	OTHER	شغل ال voice
+device_control	OTHER	اطفي ال voice
+device_control	OTHER	شغل ال speech
+device_control	OTHER	اطفي ال speech
+device_control	OTHER	شغل ال recognition
+device_control	OTHER	اطفي ال recognition
+device_control	OTHER	شغل ال assistant
+device_control	OTHER	اطفي ال assistant
+device_control	OTHER	شغل ال google
+device_control	OTHER	اطفي ال google
+device_control	OTHER	شغل ال siri
+device_control	OTHER	اطفي ال siri
+device_control	OTHER	شغل ال alexa
+device_control	OTHER	اطفي ال alexa
+device_control	OTHER	شغل ال cortana
+device_control	OTHER	اطفي ال cortana
+device_control	OTHER	شغل ال bixby
+device_control	OTHER	اطفي ال bixby
+send_voice_message	SEND	ابعت رسالة صوتية لـمحمد
+send_voice_message	SEND	سجل صوت لبابا
+send_voice_message	SEND	ابعت فويس ميسج لماما
+send_voice_message	SEND	سجل رسالة صوتية لفاطمة
+send_voice_message	SEND	ابعت صوت لأحمد
+send_voice_message	SEND	سجل لبنتي مريم
+send_voice_message	SEND	ابعت رسالة صوتية لخالتي
+send_voice_message	SEND	سجل صوت لعمي
+send_voice_message	SEND	ابعت فويس لصديقي حسن
+send_voice_message	SEND	سجل لصاحبتي سعاد
+send_voice_message	SEND	ابعت رسالة صوتية للدكتور
+send_voice_message	SEND	سجل صوت للصيدلية
+send_voice_message	SEND	ابعت فويس للعيادة
+send_voice_message	SEND	سجل للمستشفى
+send_voice_message	SEND	ابعت رسالة صوتية للبنك
+send_voice_message	SEND	سجل صوت للتأمين
+send_voice_message	SEND	ابعت فويس للمحامي
+send_voice_message	SEND	سجل للمحاسبة
+send_voice_message	SEND	ابعت رسالة صوتية للمدرسة
+send_voice_message	SEND	سجل صوت للجامعة
+send_voice_message	SEND	ابعت فويس للمعهد
+send_voice_message	SEND	سجل لمركز الشباب
+send_voice_message	SEND	ابعت رسالة صوتية للنادي
+send_voice_message	SEND	سجل صوت للمسجد
+send_voice_message	SEND	ابعت فويس للكنيسة
+send_voice_message	SEND	سجل للوحدة الصحية
+send_voice_message	SEND	ابعت رسالة صوتية لمعمل التحاليل
+send_voice_message	SEND	سجل صوت للاشعة
+send_voice_message	SEND	ابعت فويس للاسنان
+send_voice_message	SEND	سجل للعيادة النفسية
+read_missed_calls	OTHER	في مكالمات فاتة؟
+read_missed_calls	OTHER	مين اللي اتصل؟
+read_missed_calls	OTHER	إيه المكالمات اللي فاتت؟
+read_missed_calls	OTHER	حد اتصل بيا؟
+read_missed_calls	OTHER	في اتصالات مش قريتها؟
+read_missed_calls	OTHER	قولي مين اتصل
+read_missed_calls	OTHER	اعرفني المكالمات الفاتة
+read_missed_calls	OTHER	في مكالمات مقريتهاش؟
+read_missed_calls	OTHER	حد رن عليا؟
+read_missed_calls	OTHER	في رنات فاتة؟
+read_missed_calls	OTHER	قولي المكالمات اللي جت
+read_missed_calls	OTHER	اعرفني مين رن
+read_missed_calls	OTHER	في مكالمات جديدة؟
+read_missed_calls	OTHER	حد كلمني؟
+read_missed_calls	OTHER	في اتصالات واردة؟
+read_missed_calls	OTHER	قولي المكالمات
+read_missed_calls	OTHER	اعرفني الاتصالات
+read_missed_calls	OTHER	في رنات؟
+read_missed_calls	OTHER	حد اتصل بيا النهاردة؟
+read_missed_calls	OTHER	في مكالمات من الصبح؟
+read_contacts	OTHER	وريني اسماء الناس
+read_contacts	OTHER	عندي تليفون إيه؟
+read_contacts	OTHER	قولي اسماء جهات الاتصال
+read_contacts	OTHER	اعرفني الناس اللي عندي
+read_contacts	OTHER	في مين في جهات الاتصال؟
+read_contacts	OTHER	وريني الكونتاكتس
+read_contacts	OTHER	اعرفني الاسماء
+read_contacts	OTHER	قولي مين عندي في التليفون
+call_contact	CALL	اتصل بخالتي هدى
+send_whatsapp	SEND	ابعت واتساب لعمي سامي
+emergency	OTHER	يا نجدة أنا بتألم
+read_time	OTHER	الساعة كام دلوقتي؟
+open_app	OPEN	افتح انستجرام
+device_control	OTHER	قفل البلوتوث
+send_voice_message	SEND	ابعت رسالة صوتية لبنتي
+read_missed_calls	OTHER	في مكالمات فاتة النهاردة؟
+read_contacts	OTHER	وريني اسماء الناس اللي عندي
+call_contact	CALL	كلم ولدي كريم
+send_whatsapp	SEND	قول لـنورة إنى جاى
+set_alarm	REMIND	اضبط منبه صلاة المغرب
+emergency	OTHER	أنا مش قادر اتنفس
+read_time	OTHER	وقت إيه دلوقتي؟
+open_app	OPEN	شغل تيك توك
+device_control	OTHER	زود الصوت
+send_voice_message	SEND	سجل صوت لماما
+read_missed_calls	OTHER	مين اللي اتصل بيا؟
+read_contacts	OTHER	عندي تليفون إيه؟
+call_contact	CALL	رن على دكتور العيون
+send_whatsapp	SEND	اكتب لخالتي انى بخير
+set_alarm	REMIND	حط منبه بعد ساعتين
+emergency	OTHER	استغاثة ساعدوني
+read_time	OTHER	كم الوقت؟
+open_app	OPEN	افتح خرايط
+device_control	OTHER	خفت الاضاءة
+send_voice_message	SEND	ابعت فويس لبابا
+read_missed_calls	OTHER	حد اتصل بيا؟
+read_contacts	OTHER	قولي اسماء جهات الاتصال
+call_contact	CALL	اتصل بالاسعاف
+send_whatsapp	SEND	بعته لسارة إنى هتأخر
+set_alarm	REMIND	نبهني يوم الاتنين
+emergency	OTHER	في حريق
+read_time	OTHER	إيه الوقت دلوقتي؟
+open_app	OPEN	شغل ماسنجر
+device_control	OTHER	شغل الفلاش
+send_voice_message	SEND	سجل رسالة صوتية لفاطمة
+read_missed_calls	OTHER	في رنات فاتة؟
+read_contacts	OTHER	اعرفني الناس اللي عندي
+call_contact	CALL	كلم العيادة
+send_whatsapp	SEND	ابعت لمحمد سلام
+set_alarm	REMIND	اضبط تنبيه نص الليل
+emergency	OTHER	أنا بوقع
+read_time	OTHER	قوليلي الساعة كام
+open_app	OPEN	افتح يوتيوب
+device_control	OTHER	اطفي الصوت
+send_voice_message	SEND	ابعت رسالة صوتية لـمحمد
+read_missed_calls	OTHER	في مكالمات جديدة؟
+read_contacts	OTHER	في مين في جهات الاتصال؟
+call_contact	CALL	اتصل بعمتي نادية
+call_contact	CALL	كلم حفيدي يوسف
+call_contact	CALL	رن على ابن خالتي
+call_contact	CALL	اتصل بالدكتور أحمد
+call_contact	CALL	كلم الصيدلية المركزية
+call_contact	CALL	رن على ولدي إبراهيم
+call_contact	CALL	اتصل ببنتي هدى
+call_contact	CALL	كلم جاري أبو محمد
+call_contact	CALL	رن على المدرسة
+call_contact	CALL	اتصل بالنادي الأهلي
+send_whatsapp	SEND	ابعت واتساب لحفيدتي مريم
+send_whatsapp	SEND	قول لخالتي منى إنى هزور
+send_whatsapp	SEND	اكتب لعمي حسن انى تعبان
+send_whatsapp	SEND	بعته لابني انى رايحة
+send_whatsapp	SEND	ابعت لبنتي كل سنة وانتِ طيبة
+send_whatsapp	SEND	قول لصديقي محمود انى جاى
+send_whatsapp	SEND	اكتب لصاحبتي هدى انى متأخرة
+send_whatsapp	SEND	بعته للدكتور انى محتاج ميعاد
+send_whatsapp	SEND	ابعت للصيدلية انى هاجى
+send_whatsapp	SEND	قول للعيادة انى مؤكد
+set_alarm	REMIND	نبهني بكرة على ٧ الصبح
+set_alarm	REMIND	اضبط منبه بعد ٣ ساعات
+set_alarm	REMIND	حط تنبيه صلاة الفجر
+set_alarm	REMIND	نبهني اخد دوا الضغط
+set_alarm	REMIND	اضبط منبه ميعاد الدكتور بكرة
+set_alarm	REMIND	حط تنبيه الغدا الساعة ٢
+set_alarm	REMIND	نبهني اشرب مية كل ساعة
+set_alarm	REMIND	اضبط منبه يوم الجمعة للصلاة
+set_alarm	REMIND	حط تنبيه انام بدري
+set_alarm	REMIND	نبهني امشي نص ساعة
+emergency	OTHER	أنا بحس بدوخة شديدة
+emergency	OTHER	قلبي بيوجعني جدا
+emergency	OTHER	أنا مش بشوف كويس
+emergency	OTHER	في دخان في البيت
+emergency	OTHER	حد داخل الشقة
+emergency	OTHER	أنا ضايع في الشارع
+emergency	OTHER	أنا محتاج اسعاف حالا
+emergency	OTHER	اطلب بوليس بسرعة
+emergency	OTHER	أنا بحس انى هموت
+emergency	OTHER	أنا بنزف من ايدي
+read_time	OTHER	إيه الوقت دلوقتي بالظبط؟
+read_time	OTHER	الساعة ايه يا ريت تقول
+read_time	OTHER	اعرفني الوقت لو سمحت
+read_time	OTHER	وقت إيه النهاردة؟
+read_time	OTHER	كم الساعة يا ابني؟
+open_app	OPEN	افتح تطبيق واتساب
+open_app	OPEN	شغل فيسبوك عايز اشوف الاخبار
+open_app	OPEN	افتح يوتيوب عايز اسمع قران
+open_app	OPEN	شغل جوجل كروم
+open_app	OPEN	افتح خرايط عايز اشوف الطريق
+open_app	OPEN	شغل الكاميرا عايز اصور
+open_app	OPEN	افتح الالة الحاسبة
+open_app	OPEN	شغل التقويم اشوف مواعيدي
+open_app	OPEN	افتح الرسائل اشوفها
+open_app	OPEN	شغل الطقس اشوف الجو
+device_control	OTHER	افتح الواي فاي
+device_control	OTHER	قفل الواي فاي
+device_control	OTHER	زود الصوت اكتر
+device_control	OTHER	خفت الصوت شوية
+device_control	OTHER	زود الاضاءة مش بشوف
+device_control	OTHER	خفت الاضاءة بتؤذيني
+device_control	OTHER	شغل الفلاش ظلام
+device_control	OTHER	اطفي الفلاش
+device_control	OTHER	شغل وضع الطيران
+device_control	OTHER	اطفي وضع الطيران
+device_control	OTHER	شغل البيانات
+device_control	OTHER	قفل البيانات
+device_control	OTHER	شغل الوضع الليلي
+device_control	OTHER	اطفي الوضع الليلي
+device_control	OTHER	زود حجم الخط مش بقرا كويس
+device_control	OTHER	خفت حجم الخط
+device_control	OTHER	خد لقطة شاشة
+device_control	OTHER	اعمل سكرين شوت
+send_voice_message	SEND	ابعت رسالة صوتية لحفيدتي
+send_voice_message	SEND	سجل صوت لخالتي
+send_voice_message	SEND	ابعت فويس ميسج لعمي
+send_voice_message	SEND	سجل رسالة صوتية لصديقي
+send_voice_message	SEND	ابعت صوت لصاحبتي
+send_voice_message	SEND	سجل للدكتور
+send_voice_message	SEND	ابعت رسالة صوتية للصيدلية
+send_voice_message	SEND	سجل صوت للعيادة
+send_voice_message	SEND	ابعت فويس للمستشفى
+read_missed_calls	OTHER	في مكالمات فاتة من الصبح؟
+read_missed_calls	OTHER	مين اللي اتصل بيا النهاردة؟
+read_missed_calls	OTHER	إيه المكالمات اللي فاتت؟
+read_missed_calls	OTHER	حد رن عليا اليوم؟
+read_missed_calls	OTHER	في اتصالات مقريتهاش؟
+read_missed_calls	OTHER	قولي مين اتصل بيا
+read_missed_calls	OTHER	اعرفني المكالمات الفاتة
+read_missed_calls	OTHER	في رنات من ولادي؟
+read_missed_calls	OTHER	حد كلمني من العيادة؟
+read_missed_calls	OTHER	في مكالمات من الدكتور؟
+read_contacts	OTHER	وريني اسماء الناس في التليفون
+read_contacts	OTHER	عندي تليفون إيه من الناس؟
+read_contacts	OTHER	قولي اسماء جهات الاتصال كلها
+read_contacts	OTHER	اعرفني الناس اللي عندي في الكونتاكت
+read_contacts	OTHER	في مين في جهات الاتصال؟
+read_contacts	OTHER	وريني الكونتاكتس بتوع ولادي
+read_contacts	OTHER	اعرفني الاسماء اللي عندي
+read_contacts	OTHER	قولي مين عندي في التليفون من العائلة
+read_contacts	OTHER	في اسماء تانية غير ولادي؟
+read_contacts	OTHER	اعرفني كل الاسماء
