@@ -76,6 +76,16 @@ def main(argv):
         print("%-20s %5d %6d %6d %6d" % (kind, sum(c.values()) - c["right-as-note"], c["right"], c["asked"],
                                          c["wrong"]))
     print("%-20s %5d %6d %6d %6d" % ("TOTAL", len(rows), right, asked, bad))
+    # what the set is made of, so the headline number is not read as 816 sentences a person would say. 183 of the 816
+    # are a template - a switch verb, «ال», and one word from a list of settings nouns - and the list carries words
+    # nobody says: «اطفي التقييم»، «اطفي الاستعادة»، «اطفي ال adapter» (read 21 December, while reading the
+    # device_control bucket row by row). The app asking about those is right, and saying so is part of the number.
+    import re as _re
+    _tpl = _re.compile(r'^(اطفي|شغل|قفل|افتح|علي|وطي)\s+ال\S+$')
+    _t = [r for r in rows if _tpl.match(r[3].strip())]
+    _lat = [r for r in rows if _re.search(r'[A-Za-z]', r[3])]
+    print("  of the %d rows: %d are a template (a switch verb, «ال», and one word), and %d carry a Latin word"
+          % (len(rows), len(_t), len(_lat)))
     print("  of the right: %d the phone decides; %d counted right as a note with the reason written in the code"
           % (sum(1 for r in rows if r[2] == "PHONE"), sum(c["right-as-note"] for c in table.values())))
     if wrong:
