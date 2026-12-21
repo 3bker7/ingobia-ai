@@ -161,7 +161,11 @@ run() {
   if [ "$SKIP" -gt 0 ]; then SKIP=$((SKIP - 1)); return 0; fi
   if [ "$ONLY" -gt 0 ] && [ "$RAN" -ge "$ONLY" ]; then return 0; fi
   RAN=$((RAN + 1))
-  out=$(java -Dfile.encoding=UTF-8 -cp out-test "$prog" "$@" 2>&1)
+  # the phone is in Cairo, and a number that moves with the machine's clock is not a number: on the CI runner
+  # (UTC) every hour came out two hours late and AskQuestionTest read 10:00 where the app sets 08:00. The time
+  # zone is pinned here, next to the fixed instant the tests already pin (found 21 December, reading the ci
+  # annotations of a red run).
+  out=$(java -Dfile.encoding=UTF-8 -Duser.timezone=Africa/Cairo -cp out-test "$prog" "$@" 2>&1)
   code=$?
   echo "$out" | tail -n "$n"
   if [ "$code" -ne 0 ] || echo "$out" | grep -qE '^FAIL |^FAILED|[1-9][0-9]* FAILED|[1-9][0-9]* failed'; then
@@ -330,13 +334,13 @@ run ApiLevelTest 8
 run DictRealTest 6 assets/appdict.tsv
 if [ -f /downloads/ingobia-public-*.zip ] 2>/dev/null || ls /downloads/ingobia-public-*.zip >/dev/null 2>&1; then
   javac --release 11 -encoding UTF-8 -d out-test test/SanitiseTest.java
-  java -Dfile.encoding=UTF-8 -cp out-test SanitiseTest $(ls -t /downloads/ingobia-public-*.zip | head -1) | tail -3
+  java -Dfile.encoding=UTF-8 -Duser.timezone=Africa/Cairo -cp out-test SanitiseTest $(ls -t /downloads/ingobia-public-*.zip | head -1) | tail -3
 else
   echo "SKIP SanitiseTest: no external bundle built yet"
 fi
 if [ -d build/classes ]; then
   javac -encoding UTF-8 -cp "$JAR:build/classes" -d out-test test/AppMatch.java
-  java -Dfile.encoding=UTF-8 -cp "out-test:$JAR:build/classes" AppMatch | tail -3
+  java -Dfile.encoding=UTF-8 -Duser.timezone=Africa/Cairo -cp "out-test:$JAR:build/classes" AppMatch | tail -3
 else
   echo "SKIP AppMatch: run ./build.sh first"
 fi
