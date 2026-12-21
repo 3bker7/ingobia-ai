@@ -878,7 +878,8 @@ public final class ShippedPath {
         boolean roleThenName = callTo.indexOf(' ') > 0
                 && (Addressed.person(callTo.substring(0, callTo.indexOf(' '))).length() > 0
                     || Addressed.kinship(callTo.substring(0, callTo.indexOf(' '))));
-        if (callQ != null && callQ.type == Command.CALL && ("PHONE".equals(recipientState(callQ)) || roleWithName)
+        if (callQ != null && callQ.type == Command.CALL
+                && ("PHONE".equals(recipientState(callQ)) || roleWithName || roleThenName)
                 && (!TwoPeople.asks(said) || roleThenName) && !TimeInName.has(said) && !IntentRoute.framed(said)
                 && !Addressed.writes(said) && !Shape.CHOICE.equals(callShape) && !Shape.CONDITIONAL.equals(callShape)
                 // and a sentence that is talk is not a call: «هو اتصل بي»، «أخويا اتصل بي الصبح»، «كنت عايز أكلم سارة»،
