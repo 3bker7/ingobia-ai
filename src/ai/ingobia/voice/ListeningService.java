@@ -1000,6 +1000,34 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             SendAsk.clear();
             Trail.add(this, "مفيش تأكيد إرسال — الجملة بتتقري زي ما هي");
         }
+        // the answer to the reminder offer for an app: a yes sets it, a no records the answer for this app, and
+        // anything else drops the offer and is read as what it is (main's instruction, 21 December)
+        String[] laterOffer = LaterOpen.pending(System.currentTimeMillis());
+        if (laterOffer != null) {
+            if (Yes.commit(said)) {
+                String[] took = LaterOpen.take();
+                LaterOpen.record(took[0], true);
+                armLaterReminder(took[0], took[1]);
+                return;
+            }
+            if (Yes.of(said)) {
+                setNote(Yes.ASK_AGAIN);
+                Notice.waiting();
+                Speak.say(this, Yes.ASK_AGAIN);
+                busy = false;
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return;
+            }
+            String[] refused = LaterOpen.take();
+            LaterOpen.record(refused[0], false);
+            setNote(LaterOpen.NO);
+            Notice.result(LaterOpen.NO);
+            Speak.say(this, LaterOpen.NO);
+            busy = false;
+            Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // the button map: he asks what is on the screen, the app reads it and says the names before keeping any
         // of them. Nothing is learned on its own and nothing is guessed (Ahmed, 15 December)
         if (ScreenMap.asks(said)) {
@@ -1397,6 +1425,29 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 && local.text != null && local.text.trim().length() > 0
                 && (NextTime.has(local.text) || timeWordsIn(local.text));
         if (local != null && !timeInTheBody && NextTime.has(said) && NextTime.actsNow(local)) {
+            // an app he wants opened at a time to come: offer a reminder once per app, and never open it by itself
+            // (main's instruction, 21 December - do not turn the request into a reminder silently)
+            String laterApp = LaterOpen.app(local);
+            if (laterApp.length() > 0) {
+                String when = LaterOpenWhen(said);
+                if (LaterOpen.answered(laterApp) && LaterOpen.saysYes(laterApp)) {
+                    // his answer for this app is known: set it without asking again
+                    armLaterReminder(laterApp, when);
+                    return;
+                }
+                if (!LaterOpen.answered(laterApp)) {
+                    String ask = LaterOpen.ask(laterApp, when, System.currentTimeMillis());
+                    Trail.add(this, "عرض تذكير لبرنامج: " + laterApp);
+                    SafeLog.add("LATER", "OFFER_" + laterApp);
+                    setNote(ask);
+                    Notice.waiting();
+                    Speak.say(this, ask);
+                    busy = false;
+                    Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                    return;
+                }
+            }
             String line = "مش بعرف أعملها في وقت جاي — أعملها دلوقتي لو تحب";
             Trail.add(this, "وقت جاي: " + said);
             SafeLog.add("LATER", local.typeName());
@@ -3023,4 +3074,58 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         return false;
     }
+    /**
+     * The words in the sentence that name the time to come, so the offer and the reminder say them back:
+     * «شغل البنترست بكرة الصبح» is «بكرة الصبح».
+     */
+    private static String LaterOpenWhen(String said) {
+        String[] w = said.trim().split("\\s+");
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < w.length; i++) {
+            String t = NameSlot.norm(Normalize.of(w[i]));
+            for (int k = 0; k < NextTime.WORDS.length; k++) {
+                String word = NameSlot.norm(Normalize.of(NextTime.WORDS[k]));
+                if (t.equals(word) || (word.indexOf(' ') > 0 && said.contains(NextTime.WORDS[k]))) {
+                    if (b.length() > 0) b.append(' ');
+                    b.append(NextTime.WORDS[k]);
+                }
+            }
+            // «الصبح»، «بليل»، «بعد نص ساعة» are how he says which part of the day: they belong with the time
+            if (t.equals(NameSlot.norm(Normalize.of("الصبح"))) || t.equals(NameSlot.norm(Normalize.of("بليل")))
+                    || t.equals(NameSlot.norm(Normalize.of("بالليل"))) || t.equals(NameSlot.norm(Normalize.of("العصر")))) {
+                if (b.length() > 0) b.append(' ');
+                b.append(w[i]);
+            }
+        }
+        String out = b.toString().trim();
+        return out.length() > 0 ? out : "بكرة";
+    }
+
+    /**
+     * Sets the reminder he agreed to. The reminder rings and he opens the app himself: nothing here opens anything at
+     * a time to come, and the sentence he hears says exactly what was set.
+     */
+    private void armLaterReminder(String app, String when) {
+        long now = System.currentTimeMillis();
+        String what = "افتح " + app;
+        Clock.Timer t = Clock.reminder(what + " " + when, now);
+        long at = t != null && t.ms > 0 ? t.firesAt : now + 12L * 60L * 60L * 1000L;
+        String line;
+        try {
+            ReminderStore.arm(this, at, what, "");
+            line = LaterOpen.setLine(app, when);
+        } catch (Throwable e) {
+            line = "مقدرتش أظبط التذكير — " + e.getClass().getSimpleName();
+        }
+        Trail.add(this, "تذكير فتح برنامج: " + app + " " + when);
+        SafeLog.add("LATER", "REMIND_" + app);
+        setNote(line);
+        Notice.result(line);
+        Speak.say(this, line);
+        busy = false;
+        // the offer was answered, so this turn asked nothing new: it ends with the sentence that says what was set
+        Attempts.ended(System.currentTimeMillis(), false);
+        scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+    }
+
 }
