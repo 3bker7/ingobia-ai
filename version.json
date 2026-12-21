@@ -11,10 +11,10 @@
  "notes": "«دفعت ١٠ قهوة ١٠ قهوة» بقت تتسجل صفين (كانت بتتسجل صف واحد والفرق يضيع)، والتكرار عن قصد على شاشتين لسه بيسأل.",
  "patch": {
   "fromCode": 106,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/106-391.bin",
-  "sha256": "996b608d254589dd0d89a122c2db7130d816b51781221e9be9a12cf7599e0b6a",
-  "size": 1016100,
-  "resultSha256": "2187ff608946fc3eb7b59ea588fdf814c200e49b37207fd125aef34ffe91a692",
+  "url": "https://3bker7.github.io/ingobia-ai/patches/106-392.bin",
+  "sha256": "8d26a0531298fe5807d8ac6624489a1c13945690eaa0628bfab4ee4310dfc3a4",
+  "size": 1015323,
+  "resultSha256": "797666e8e3e7fbcfe590da104ee4cc94d392a06981979ffd2b42f1e6611f04fe",
   "fromName": "5.74"
  },
  "apkSize": 15136260,
