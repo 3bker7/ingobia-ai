@@ -216,6 +216,11 @@ public class ConfirmRecords extends Activity {
         Intent in = getIntent();
         String id = in == null ? null : in.getStringExtra(EXTRA_ID);
         String said = press.run(plan, id, RecordStore.of(this));
+        // how many rows the store holds after his press: the device run has to see the rows, not the sentence that
+        // promised them (main's rule, 21 December). A code and a count, never a word of his.
+        int rows = 0;
+        try { rows = RecordStore.read(this).size(); } catch (Throwable ignored) { }
+        SafeLog.add("STORE", rows + "ROWS");
         Notice.result(said);
         Speak.say(this, said);
         finish();
