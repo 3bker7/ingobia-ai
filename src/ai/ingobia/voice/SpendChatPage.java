@@ -193,6 +193,21 @@ public final class SpendChatPage extends Activity {
     private void take(String said) {
         if (said == null || said.trim().length() == 0) { say(SpendChat.HEARD_NOTHING, false); return; }
         say(said, true);
+        // the same movement twice: a yes writes it again (two coffees are two coffees), anything else drops it and the
+        // sentence is read as what it is (main's rule, 21 December)
+        if (SpendChat.repeatWaiting()) {
+            if (Yes.commit(said)) {
+                Records.Plan again = SpendChat.again(System.currentTimeMillis());
+                if (again != null) {
+                    String wrote = press.run(again, "spend-chat", RecordStore.of(this));
+                    SpendChat.saved(again, System.currentTimeMillis());
+                    say(wrote.startsWith("مفيش") || wrote.startsWith("في سطر") ? wrote
+                            : SpendChat.savedLine(said, again), false);
+                    return;
+                }
+            }
+            SpendChat.clearRepeat();
+        }
         SpendChat.Turn turn = SpendChat.turn(said, ledgerLine());
         if (!turn.saves()) { say(turn.reply, false); return; }
         if (SpendChat.needsPreview(turn.plan)) {
@@ -203,6 +218,7 @@ public final class SpendChatPage extends Activity {
         }
         // his sentence back, with what was written: main's rule, 21 December
         String wrote = press.run(turn.plan, "spend-chat", RecordStore.of(this));
+        if (!wrote.startsWith("مفيش") && !wrote.startsWith("في سطر")) SpendChat.saved(turn.plan, System.currentTimeMillis());
         say(wrote.startsWith("مفيش") || wrote.startsWith("في سطر") ? wrote : SpendChat.savedLine(said, turn.plan), false);
     }
 
@@ -223,6 +239,7 @@ public final class SpendChatPage extends Activity {
             public void onClick(View v) {
                 save.setEnabled(false);
                 String wrote = press.run(plan, "spend-chat", RecordStore.of(SpendChatPage.this));
+                if (!wrote.startsWith("مفيش") && !wrote.startsWith("في سطر")) SpendChat.saved(plan, System.currentTimeMillis());
                 say(wrote.startsWith("مفيش") || wrote.startsWith("في سطر") ? wrote : SpendChat.savedLine(said, plan), false);
                 save.setVisibility(View.GONE);
             }

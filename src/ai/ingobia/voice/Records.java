@@ -364,10 +364,12 @@ public final class Records {
         public String run(Plan plan, String screenId, Store store, long now) {
             if (plan == null || plan.empty()) return "مفيش حاجة تتسجل";
             if (!plan.savable()) return "في سطر ناقص — كمّل المبلغ أو اكتب المصروف إيه";
-            String id = screenId == null ? "" : screenId;
+            // the guard is the movement itself, not the screen it came from: two confirm screens with the same id wrote
+            // the same three rows twice (the release gate, 21 December). A row that is already written by this press
+            // is not written again, whatever screen asks.
             int saved = 0;
             for (int i = 0; i < plan.lines.size(); i++) {
-                String key = id + "#" + i;
+                String key = plan.row(i);
                 if (written.contains(key)) continue;
                 if (store == null || !store.write(plan.row(i) + "\t" + now)) return failed(saved);
                 written.add(key);

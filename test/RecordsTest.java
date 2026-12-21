@@ -135,8 +135,10 @@ public class RecordsTest {
         String second = press.run(p3, "screen-1", store);
         ok("a second press on the same screen writes nothing: " + second,
                 written.size() == 3 && second.contains("قبل كده"));
+        // the guard is the movement, not the screen: a second confirm screen with the same three rows wrote them
+        // again, and the gate found it on 21 December (three rows became six). Another screen is not a new movement.
         press.run(p3, "screen-2", store);
-        ok("another screen is a new press, and writes three more: " + written.size(), written.size() == 6);
+        ok("another screen with the same rows writes nothing: " + written.size(), written.size() == 3);
 
         final java.util.List<String> none = new java.util.ArrayList<String>();
         Records.Store other = new Records.Store() {

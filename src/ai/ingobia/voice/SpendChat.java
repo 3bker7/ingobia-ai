@@ -25,21 +25,88 @@ public final class SpendChat {
         public final boolean asking;
         /** True when he asked to see what is recorded instead of saying something new. */
         public final boolean reading;
+        /** True when this is the same movement he saved a moment ago: the app asks before writing it twice. */
+        public final boolean repeat;
 
         private Turn(String reply, Records.Plan plan, boolean asking, boolean reading) {
-            this.reply = reply; this.plan = plan; this.asking = asking; this.reading = reading;
+            this(reply, plan, asking, reading, false);
+        }
+
+        private Turn(String reply, Records.Plan plan, boolean asking, boolean reading, boolean repeat) {
+            this.reply = reply; this.plan = plan; this.asking = asking; this.reading = reading; this.repeat = repeat;
         }
 
         public boolean saves() { return plan != null && plan.savable(); }
     }
 
+    /** How long a movement counts as "the same one again": long enough for a double press, short enough for a second
+     *  coffee an hour later. */
+    public static final long REPEAT_MS = 10L * 60L * 1000L;
+
+    public static final String REPEAT_ASK = "دي زي اللي فاتت — أسجلها تاني؟";
+
+    private static String lastKey;
+    private static long lastAt;
+    private static Records.Plan lastPlan;
+
     private SpendChat() {
     }
+
+    /** The fingerprint of a plan: what it would write, not the screen it was typed on. */
+    static String key(Records.Plan plan) {
+        if (plan == null || plan.empty()) return "";
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < plan.lines.size(); i++) {
+            Records.Line l = plan.lines.get(i);
+            if (i > 0) b.append('|');
+            b.append(l.kind).append(':').append(l.piastres).append(':').append(l.category).append(':').append(l.when);
+        }
+        return b.toString();
+    }
+
+    /** A movement has been written: the next identical one within the window is a question, not a second row. */
+    public static synchronized void saved(Records.Plan plan, long now) {
+        lastKey = key(plan);
+        lastAt = now;
+        lastPlan = plan;
+        repeatWaiting = false;
+    }
+
+    /** True when this plan is the same movement he saved a moment ago. */
+    public static synchronized boolean repeats(Records.Plan plan, long now) {
+        String k = key(plan);
+        return k.length() > 0 && k.equals(lastKey) && now - lastAt <= REPEAT_MS;
+    }
+
+    private static boolean repeatWaiting;
+
+    /** True while the app is waiting for a yes or no on a repeated movement. */
+    public static synchronized boolean repeatWaiting() { return repeatWaiting; }
+
+    public static synchronized void clearRepeat() { repeatWaiting = false; }
+
+    /** The plan waiting for his yes on a repeat. */
+    public static synchronized Records.Plan waiting() { return lastPlan == null ? null : lastPlan; }
+
+    /** He said yes: the same movement is written again, and the window starts over. */
+    public static synchronized Records.Plan again(long now) {
+        Records.Plan p = lastPlan;
+        lastAt = now;
+        repeatWaiting = false;
+        return p;
+    }
+
+    public static synchronized void forget() { lastKey = ""; lastAt = 0; lastPlan = null; }
 
     /**
      * One turn: what he said, and what is already recorded (for «مصاريفي كام»).
      */
     public static Turn turn(String said, String ledger) {
+        return turn(said, ledger, System.currentTimeMillis());
+    }
+
+    /** The same turn at a fixed moment, so a test can say when it happened. */
+    public static Turn turn(String said, String ledger, long now) {
         String s = said == null ? "" : said.trim();
         if (s.length() == 0) return new Turn(HEARD_NOTHING, null, true, false);
         if (Records.reads(s)) {
@@ -49,7 +116,27 @@ public final class SpendChat {
         Records.Plan p = Records.parse(s);
         if (p == null || p.empty()) return new Turn(NOT_MONEY, null, true, false);
         if (!p.savable()) return new Turn(missing(p), p, true, false);
+        // the same movement twice in a row is a question, not a second row: a confirm screen that opens twice with the
+        // same sentence wrote the three rows twice (found by the release gate, 21 December). He can say yes - two
+        // coffees an hour apart are two coffees - but the app asks.
+        if (repeats(p, now)) {
+            repeatWaiting = true;
+            return new Turn(REPEAT_ASK + " " + describe(p), p, true, false, true);
+        }
         return new Turn(p.headline(), p, false, false);
+    }
+
+    /** The items in his words, on one line, for the repeat question. */
+    static String describe(Records.Plan plan) {
+        if (plan == null || plan.empty()) return "";
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < plan.lines.size(); i++) {
+            if (i > 0) b.append("، ");
+            Records.Line l = plan.lines.get(i);
+            if (l.piastres > 0) b.append(money(l.piastres)).append(' ');
+            b.append(l.category);
+        }
+        return b.toString().trim();
     }
 
     /**

@@ -53,6 +53,32 @@ public class SpendChatFlowTest {
         // a bill with no number is a question, not a record of nothing
         SpendChat.Turn bill = SpendChat.turn("ضيفها فاتورة كهربا", "");
         t("a bill with no number asks for the number", bill.asking && bill.reply.contains("بكام"));
+        // the same sentence twice in a row: the second is a question, not a second row (the release gate found the
+        // guard keyed on the screen id, so a new confirm screen with the same id wrote the three rows twice)
+        ai.ingobia.voice.SpendChat.forget();
+        long t0 = 1765584000000L;
+        SpendChat.Turn first = SpendChat.turn(said, "", t0);
+        Fake store2 = new Fake();
+        new Records.Press().run(first.plan, "spend-chat", store2, t0);
+        ai.ingobia.voice.SpendChat.saved(first.plan, t0);
+        t("one sentence writes three rows", store2.rows.size() == 3);
+        SpendChat.Turn again = SpendChat.turn(said, "", t0 + 1000L);
+        t("the same sentence again is a question", again.asking && again.repeat);
+        t("and it says so", again.reply.contains("زي اللي فاتت"));
+        // he says yes: two identical expenses are allowed, and the rows go in
+        Records.Plan repeat = ai.ingobia.voice.SpendChat.again(t0 + 1000L);
+        t("a yes gives the same plan back", repeat != null && repeat.lines.size() == 3);
+        Fake store3 = new Fake();
+        new Records.Press().run(repeat, "spend-chat", store3, t0 + 1000L);
+        t("and the yes writes them", store3.rows.size() == 3);
+        // a different movement is not a repeat
+        ai.ingobia.voice.SpendChat.forget();
+        SpendChat.Turn a1 = SpendChat.turn("دفعت ٣٠ جنيه اكل", "", t0);
+        ai.ingobia.voice.SpendChat.saved(a1.plan, t0);
+        SpendChat.Turn a2 = SpendChat.turn("دفعت ٤٠ جنيه اكل", "", t0 + 1000L);
+        t("a different amount is a new movement", !a2.repeat && a2.saves());
+        ai.ingobia.voice.SpendChat.forget();
+
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
