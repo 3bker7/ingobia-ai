@@ -58,7 +58,10 @@ public final class Calc {
         if (digits < 2) return said.indexOf("جذر") >= 0;
         // «علي» is how the normaliser writes «على», and it was missing: «١ على ٨» and «٢٥٠٠ على ٥» were refused
         // while «٥٢ زايد ٣٨» passed (16 December)
-        String[] quick = {"في ", "على ", "علي ", "زايد", "ناقص", "زائد", "ضرب", "قسم", "+", "-", "×", "÷"};
+        // «زاييد» and «زاد» are how the recogniser hands back «زايد»: a letter doubled or dropped, and the answer
+        // was sitting in the sentence while the app asked «أحسب إيه؟» (found 21 December on the second held-out set,
+        // three rows). A bounded table, not a general corrector: only inside a sentence that already has two numbers.
+        String[] quick = {"في ", "على ", "علي ", "زايد", "زاييد", "زاد", "ناقص", "زائد", "ضرب", "قسم", "+", "-", "×", "÷"};
         boolean hasOp = false;
         for (int i = 0; i < quick.length; i++) if (said.indexOf(quick[i]) >= 0) { hasOp = true; break; }
         if (!hasOp) return false;
@@ -238,7 +241,8 @@ public final class Calc {
         };
         for (int i = 0; i < pct.length; i++) s = s.replace(pct[i][0], pct[i][1]);
         String[][] ops = {
-                {" زايد ", " + "}, {" زياده ", " + "}, {" و ", " + "}, {" بالاضافه الي ", " + "}, {" جمع ", " + "},
+                {" زايد ", " + "}, {" زاييد ", " + "}, {" زاد ", " + "}, {" زياده ", " + "}, {" و ", " + "},
+                {" بالاضافه الي ", " + "}, {" جمع ", " + "},
                 {" ناقص ", " - "}, {" ناقصه ", " - "}, {" سالب ", " - "}, {" طرح ", " - "},
                 {" في ", " * "}, {" ضرب ", " * "}, {" مضروب في ", " * "}, {" × ", " * "},
                 {" علي ", " / "}, {" تقسيم ", " / "}, {" مقسوم علي ", " / "}, {" ÷ ", " / "},

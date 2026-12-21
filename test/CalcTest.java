@@ -27,6 +27,11 @@ public class CalcTest {
         ok("a sum of prices", said("١٢٫٥٠ زايد ٧٫٢٥ زايد ٣").indexOf("٢٢٫٧٥") >= 0);
         ok("a subtraction of money", said("١٠٠ ناقص ٣٧٫٧٥").indexOf("٦٢٫٢٥") >= 0);
 
+        // a letter doubled or dropped in the operator is still the operator: «كام ١٠٠ زاييد ١٠٠» asked «أحسب إيه؟»
+        // while «زايد» computed, and «كام ٥٠ زاد ٥٠» the same (found 21 December on the second held-out set)
+        ok("«زاييد» with a doubled letter is still plus", said("كام ١٠٠ زاييد ١٠٠").indexOf("٢٠٠") >= 0);
+        ok("«زاد» with a letter dropped is still plus", said("كام ٥٠ زاد ٥٠").indexOf("١٠٠") >= 0);
+
         // ---- percentages ----
         ok("twenty percent of three hundred", said("٢٠ بالمية من ٣٠٠").indexOf("٦٠") >= 0);
         ok("three hundred plus ten percent", said("٣٠٠ زايد ١٠ بالمية").indexOf("٣٣٠") >= 0);
