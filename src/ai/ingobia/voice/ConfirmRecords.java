@@ -226,6 +226,9 @@ public class ConfirmRecords extends Activity {
         java.util.List<String> stored = null;
         try { stored = RecordStore.read(this); rows = stored.size(); } catch (Throwable ignored) { }
         SafeLog.add("STORE", rows + "ROWS");
+        // the count on its own line: the second-press question is answered by how many rows the store holds, not by
+        // how many lines a log happens to have (main's review, 21 December)
+        android.util.Log.i("INGOBIA_STORE", "count " + rows + " rows");
         // a measurement run reads the rows themselves, not a count: the amount and the item of every row in the
         // store after his press (main's rule, 21 December). This prints only while the app is being driven, and the
         // sentence is the run's own, not something he said.

@@ -157,12 +157,14 @@ jobs:
             # his press on the three-line plan, before the second sentence: the rows it writes are the measurement,
             # and the second sentence's force-stop would have thrown them away (21 December)
             adb logcat -d > logcat-expense.txt || true
+            adb exec-out screencap -p > 03-elder-confirm.png
             adb shell uiautomator dump /sdcard/e.xml > /dev/null 2>&1 || true
             adb shell cat /sdcard/e.xml > expense-ui.xml 2>/dev/null || true
             echo '--- what the expense screen offers ---'
             grep -o 'text="[^"]*"' expense-ui.xml | head -14 || true
             E=$(grep -m1 -o 'text="\(احفظ\|كمّل السطور الأول\)"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' expense-ui.xml | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/'); EX=$(echo "$E" | awk '{print int(($1+$3)/2)}'); EY=$(echo "$E" | awk '{print int(($2+$4)/2)}'); echo "EXPENSE_BUTTON: $E -> tapping $EX $EY"; if [ -n "$E" ]; then adb shell input tap $EX $EY; fi
             sleep 15
+            adb exec-out screencap -p > 04-elder-result.png
             adb logcat -d > logcat-expense-after.txt || true
             echo '--- the rows after his press on the three lines ---'
             grep -o 'INGOBIA_STORE.*' logcat-expense-after.txt | tail -8 || true
@@ -174,7 +176,7 @@ jobs:
             echo '--- the rows after a second press in the same place ---'
             grep -o 'INGOBIA_STORE.*' logcat-expense-twice.txt | tail -8 || true
             echo '--- how many rows the store holds now ---'
-            grep -o 'INGOBIA_STORE: row' logcat-expense-twice.txt | wc -l
+            grep -o 'INGOBIA_STORE: count .*' logcat-expense-twice.txt | tail -2 || true
             adb shell am force-stop ai.ingobia.voice || true
             sleep 2
             adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es said 'إنجوبيا ضيفها فاتورة كهربا ٢٠٠ جنيه'" || true
