@@ -161,7 +161,10 @@ jobs:
             # no force-stop anywhere: killing the app starves the emulator and puts a system dialog over
             # the frame, and the run before this one force-stopped the app one second before opening the
             # elder screen. onNewIntent opens the screen on top instead.
-            adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ai.ingobia.voice/.ElderIcon
+            # the icon on his screen is .Home (MAIN/LAUNCHER, exported). .ElderIcon is an alias with no
+            # intent-filter and exported=false, so the shell cannot start it and neither can a launcher:
+            # asking for it threw SecurityException and killed the step under bash -e (run 50853530762).
+            adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ai.ingobia.voice/.Home || true
             sleep 10
             # the dump and the picture are taken BEFORE any back press: pressing back first is what made
             # 03 and 04 the launcher instead of our screens, and it is why they had the same md5
@@ -171,13 +174,19 @@ jobs:
             echo 'ELDER: home captured'
             # the extras that used to open the confirm and result screens straight are gone: they let any app
             # put a fake «تم» in front of him. The screens are reached by tapping, so the run taps.
-            adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ai.ingobia.voice/.ElderIcon
+            # the icon on his screen is .Home (MAIN/LAUNCHER, exported). .ElderIcon is an alias with no
+            # intent-filter and exported=false, so the shell cannot start it and neither can a launcher:
+            # asking for it threw SecurityException and killed the step under bash -e (run 50853530762).
+            adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ai.ingobia.voice/.Home || true
             sleep 10
             adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
             adb shell cat /sdcard/ui.xml > elder-confirm-ui.xml 2>/dev/null || true
             adb exec-out screencap -p > 03-elder-confirm.png
             echo 'ELDER: confirm captured'
-            adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ai.ingobia.voice/.ElderIcon
+            # the icon on his screen is .Home (MAIN/LAUNCHER, exported). .ElderIcon is an alias with no
+            # intent-filter and exported=false, so the shell cannot start it and neither can a launcher:
+            # asking for it threw SecurityException and killed the step under bash -e (run 50853530762).
+            adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ai.ingobia.voice/.Home || true
             sleep 10
             adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
             adb shell cat /sdcard/ui.xml > elder-result-ui.xml 2>/dev/null || true
@@ -266,16 +275,17 @@ jobs:
       - name: the icon still opens the app while the elder screen is closed to other apps
         if: always()
         run: |
-          # ElderActivity is exported=false since 14 December, so no other app can start it. The launcher goes
-          # through the ElderIcon alias, and the question this answers is whether the alias still opens the
-          # screen behind it: if it does not, the app cannot be opened from his icon at all.
+          # The icon on his screen is .Home: it is the only activity in the manifest with a MAIN/LAUNCHER
+          # filter and the only one exported. .ElderIcon is an alias with no filter and exported=false, so
+          # asking for it threw SecurityException, killed the step under bash -e, and the next step found the
+          # emulator already killed (run 50853530762). This asks the question that matters: does a launcher
+          # intent open the app when nothing else is running.
           adb shell am force-stop ai.ingobia.voice || true
-          adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ai.ingobia.voice/.ElderIcon 2>&1 | tail -6 || true
+          adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ai.ingobia.voice/.Home 2>&1 | tail -6 || true
           sleep 5
           resumed=$(adb shell dumpsys activity activities | grep -m1 -E 'ResumedActivity' || true)
-          echo "INGOBIA_ALIAS: $resumed"
-          adb shell dumpsys package ai.ingobia.voice | grep -A2 'ElderIcon' | head -6 || true
-          echo "$resumed" | grep -q 'ai.ingobia.voice' || { echo 'FAILED: the icon does not open the app with ElderActivity closed'; exit 1; }
+          echo "INGOBIA_ICON: $resumed"
+          echo "$resumed" | grep -q 'ai.ingobia.voice/.Home' || { echo 'FAILED: the icon does not open the app when nothing else is running'; exit 1; }
 
       - uses: actions/upload-artifact@v4
         if: always()

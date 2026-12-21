@@ -50,6 +50,27 @@ public class DeviceRunTest {
         t(wrongDoor == 0, "every driven sentence goes through the app's own door, --es measure turns (" + wrongDoor + ")");
         t(bareIcon == 0, "no adb line starts the elder screen by name alone, it is not exported (" + bareIcon + ")");
 
+        // every component the run starts by name must be exported in the manifest, or the shell cannot start it
+        // and bash -e kills the step: .ElderIcon threw SecurityException in run 50853530762 and the emulator was
+        // killed before the next step ran
+        String man0 = new String(Files.readAllBytes(Paths.get("AndroidManifest.xml")), StandardCharsets.UTF_8);
+        int started = 0, closed = 0, unchecked = 0;
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("-n ai\\.ingobia\\.voice/(\\.[A-Za-z0-9_]+)").matcher(wf);
+        while (m.find()) {
+            String comp = m.group(1);
+            int at = man0.indexOf("android:name=\"" + comp + "\"");
+            if (at < 0) { unchecked++; System.out.println("     not in the manifest: " + comp); continue; }
+            int start = man0.lastIndexOf('<', at);
+            int end = man0.indexOf('>', at);
+            String tag = man0.substring(Math.max(0, start), end < 0 ? at : end + 1);
+            started++;
+            if (!tag.contains("android:exported=\"true\"")) { closed++; System.out.println("     closed: " + comp); }
+        }
+        t(unchecked == 0, "every component the run starts is in the manifest (" + unchecked + " not found)");
+        t(started > 0, "the run starts at least one component by name (" + started + ")");
+        t(closed == 0, "every component the run starts is exported, so the shell can start it (" + closed + " closed)");
+
         // the door has to exist on the app's side, and it has to be the service's own action, not a second way
         String home = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/Home.java")),
                 StandardCharsets.UTF_8);
