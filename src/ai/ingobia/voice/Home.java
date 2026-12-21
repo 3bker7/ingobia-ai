@@ -79,6 +79,9 @@ public class Home extends Activity implements VoiceEngine.Listener {
         // the log. The words are never written to the log; only the codes the service already prints.
         if ("turns".equalsIgnoreCase(what.trim())) {
             String said = getIntent().getStringExtra("said");
+            // a code only, never the words: the run has to be able to tell "the door was reached" from "the door
+            // was never called", and an empty log answered neither (run 50856180720).
+            android.util.Log.i("INGOBIA_MEASURE", "turns asked said=" + (said == null ? "none" : "yes"));
             if (said != null && said.trim().length() > 0) {
                 try {
                     android.content.Intent svc = new android.content.Intent(this, ListeningService.class);
@@ -88,6 +91,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
                     android.util.Log.i("INGOBIA_MEASURE", "turns dispatched");
                 } catch (Throwable t) {
                     SafeLog.add("MEASURE", "FAILED", t.getClass().getSimpleName());
+                    android.util.Log.i("INGOBIA_MEASURE", "turns failed " + t.getClass().getSimpleName());
                 }
             }
             return;

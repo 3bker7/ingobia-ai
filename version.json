@@ -1,56 +1,56 @@
 {
- "versionCode": 393,
- "versionName": "8.61",
+ "versionCode": 394,
+ "versionName": "8.62",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "48e66d6c6509b81fee591539bd16e97f5cbfc6d896b548eba2279b86c1dad848",
+ "sha256": "29698a1f76bca658966f179f46e81ce4746a73d777b9ac3278959f2352da92ae",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.61.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.60.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.59.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.58.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk"
  ],
- "notes": "القياس على المحاكي بقى بيدخل من باب التطبيق نفسه: `--es measure turns --es said \"…\"` على شاشة البيت بيسلّم الجملة للخدمة بنفس الـACTION_SAID، والخدمة بتطبع سطر لكل جملة. مفيش تغيير في اللي أحمد بيشوفه.",
+ "notes": "القياس على المحاكي: باب الجملة بقى بيسجّل في اللوج إنه اتوصل (كود بس، مش الكلام)، والرن مابيصوّرش شاشات مش موجودة. مفيش تغيير في اللي أحمد بيشوفه.",
  "patch": {
   "fromCode": 106,
-  "url": "https://3bker7.github.io/ingobia-ai/patches/106-393.bin",
-  "sha256": "0301c229db4d09afe5a7e54e52fa5f7fe091fc2dd8ef94f5ca57548f1f7210a0",
+  "url": "https://3bker7.github.io/ingobia-ai/patches/106-394.bin",
+  "sha256": "0abb7ed398b80d73d2d2983a8b2cc0c184ac34264240015c073b0ada6c02733b",
   "size": 1016100,
-  "resultSha256": "48e66d6c6509b81fee591539bd16e97f5cbfc6d896b548eba2279b86c1dad848",
+  "resultSha256": "29698a1f76bca658966f179f46e81ce4746a73d777b9ac3278959f2352da92ae",
   "fromName": "5.74"
  },
  "apkSize": 15140356,
  "patches": [
   {
-   "fromCode": 390,
-   "url": "https://3bker7.github.io/ingobia-ai/patches/390-393.bin",
-   "sha256": "4b8c6edb4e204cd071ab3275fdb3cbaa309eb69a1f1cf175f01d43a6555b4666",
-   "size": 720745,
-   "resultSha256": "48e66d6c6509b81fee591539bd16e97f5cbfc6d896b548eba2279b86c1dad848",
-   "fromName": "8.58"
-  },
-  {
    "fromCode": 391,
-   "url": "https://3bker7.github.io/ingobia-ai/patches/391-393.bin",
-   "sha256": "8fb628e36b1c70e65c98b1c3189e3c3150a2003aad6ca69609a13e6b70271bb7",
-   "size": 719297,
-   "resultSha256": "48e66d6c6509b81fee591539bd16e97f5cbfc6d896b548eba2279b86c1dad848",
+   "url": "https://3bker7.github.io/ingobia-ai/patches/391-394.bin",
+   "sha256": "d654bd476283c01b8ade98a71d08886e77eaa6cae4eb33bb5eb73302033a401c",
+   "size": 719405,
+   "resultSha256": "29698a1f76bca658966f179f46e81ce4746a73d777b9ac3278959f2352da92ae",
    "fromName": "8.59"
   },
   {
-   "fromCode": 106,
-   "url": "https://3bker7.github.io/ingobia-ai/patches/106-393.bin",
-   "sha256": "0301c229db4d09afe5a7e54e52fa5f7fe091fc2dd8ef94f5ca57548f1f7210a0",
-   "size": 1016100,
-   "resultSha256": "48e66d6c6509b81fee591539bd16e97f5cbfc6d896b548eba2279b86c1dad848",
-   "fromName": "5.74"
+   "fromCode": 392,
+   "url": "https://3bker7.github.io/ingobia-ai/patches/392-394.bin",
+   "sha256": "9a478d7d67d0a80ef9cacef3b426152cf8911b68d04795e3bc8a0b4f16d4abde",
+   "size": 722197,
+   "resultSha256": "29698a1f76bca658966f179f46e81ce4746a73d777b9ac3278959f2352da92ae",
+   "fromName": "8.60"
   },
   {
-   "fromCode": 392,
-   "url": "https://3bker7.github.io/ingobia-ai/patches/392-393.bin",
-   "sha256": "1f552f9435a6db8386b902546971f415adb4988857d0ba3f90261b51d17090e2",
-   "size": 722197,
-   "resultSha256": "48e66d6c6509b81fee591539bd16e97f5cbfc6d896b548eba2279b86c1dad848",
-   "fromName": "8.60"
+   "fromCode": 393,
+   "url": "https://3bker7.github.io/ingobia-ai/patches/393-394.bin",
+   "sha256": "2d35687f567f703afc72f93dab79aa57b508cb94b87475c6e386ffeaa234178e",
+   "size": 717281,
+   "resultSha256": "29698a1f76bca658966f179f46e81ce4746a73d777b9ac3278959f2352da92ae",
+   "fromName": "8.61"
+  },
+  {
+   "fromCode": 106,
+   "url": "https://3bker7.github.io/ingobia-ai/patches/106-394.bin",
+   "sha256": "0abb7ed398b80d73d2d2983a8b2cc0c184ac34264240015c073b0ada6c02733b",
+   "size": 1016100,
+   "resultSha256": "29698a1f76bca658966f179f46e81ce4746a73d777b9ac3278959f2352da92ae",
+   "fromName": "5.74"
   }
  ]
 }
