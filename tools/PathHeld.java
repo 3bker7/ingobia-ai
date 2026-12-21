@@ -38,6 +38,9 @@ public class PathHeld {
      */
     static final long FIXED = 1797685200000L;
 
+    /** -v lists every asked row with its sentence, so the asked column can be read instead of counted. */
+    static boolean verbose = false;
+
     /** Whether the sentence is a call to a named person, which only the phone's address book can settle. */
     static boolean callToAName(String said) {
         Command c = CommandParser.parse(said);
@@ -47,6 +50,7 @@ public class PathHeld {
     }
 
     public static void main(String[] a) throws Exception {
+        verbose = a.length > 1 && "-v".equals(a[1]);
         ShippedPath.load();
         // the measure runs at one fixed instant, so two releases are compared at the same moment: Saturday 19 December
         // 2026, 15:00 in Cairo. The wall clock made the same build read 997 at 06:39 and 993 at 08:11 (19 December).
@@ -58,6 +62,8 @@ public class PathHeld {
         List<Row> held = load(a.length > 0 ? a[0] : "data/corpus/heldout.tsv");
         Map<String, int[]> byKind = new LinkedHashMap<String, int[]>();
         int right = 0, asked = 0, wrong = 0, n = 0, phone = 0, detailed = 0;
+        // -v lists every asked row with its sentence, so the asked column can be read instead of counted
+
         // of the asked column: 0 = a question, 1 = nothing said, 2 = refused out loud, 3 = the phone answered
         final int[] quiet = new int[4];
         StringBuilder bad = new StringBuilder();
@@ -103,6 +109,7 @@ public class PathHeld {
             else if ("NOTHING".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || "STATE".equals(got)
                     || got.length() == 0) {
                 asked++; t[2]++;
+                if (verbose) System.out.println("ASKED\t" + r.kind + "\t«" + r.sentence + "»\t-> " + got + "\twanted " + r.intent);
                 // the asked column holds two different things, and they are not the same answer: a question he can
                 // act on, and the app saying nothing at all. Lumping them let a silence read as a question for a
                 // whole day of numbers (17 December), so they are counted apart from here on.
