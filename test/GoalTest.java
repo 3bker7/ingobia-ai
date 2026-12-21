@@ -45,6 +45,12 @@ public final class GoalTest {
         ok("a search with no search word is not a search", !Goal.enough("SEARCH", "الصيدلية القريبة"));
         ok("a family this rule does not know is left alone", Goal.enough("NOTE", "اكتب ملاحظة اشتري فاكهة"));
         ok("an empty sentence has no goal and no crash", !Goal.enough("SEARCH", ""));
+        // a note needs a note verb: «عايز ابعت واتس لـالمدير» came back from the model as a note and was written down,
+        // when the sentence is a message to somebody the book does not know and the answer is «أبعت لمين؟» (found
+        // 21 December, the sixth held-out seed)
+        ok("a message to a role is not a note", !Goal.enough("NOTE", "عايز ابعت واتس لـالمدير"));
+        ok("a note with its own verb is still a note", Goal.enough("NOTE", "سجل عندك احجز دكتور أسنان"));
+        ok("and the recogniser's «تسجل» is the same verb", Goal.enough("NOTE", "محتاج تسجل احجز دكتور"));
 
         System.out.println("GoalTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

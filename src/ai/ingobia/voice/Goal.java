@@ -19,6 +19,10 @@ public final class Goal {
     static final String[] SEARCH_ASKS = {"دور", "دورلي", "ابحث", "ابحثلي", "بحث", "فين", "هات", "هاتلي",
         "وريني", "لاقي", "قولي"};
 
+    /** The words that ask for something to be written down. */
+    static final String[] NOTE_ASKS = {"اكتب", "اكتبلي", "اكتبليها", "سجل", "سجلها", "سجلي", "دون", "دوّن",
+        "خلي بالك", "خد بالك", "نوته", "ملاحظه", "ملاحظة", "افتكر", "فاكر"};
+
     /** The words that ask for a calculation. Two numbers side by side are not a request for one. */
     static final String[] CALC_ASKS = {"احسب", "احسبها", "احسبلي", "كام", "كم", "كامه", "قد ايه", "قد إيه",
         "يساوي", "اطرح", "اضرب", "اقسم", "حسبة", "حساب",
@@ -40,6 +44,11 @@ public final class Goal {
         if ("SEARCH".equals(intent)) return hasAny(n, SEARCH_ASKS) || asks(n);
         if ("CALC".equals(intent)) return Calc.isSum(n) || hasAny(n, CALC_ASKS) || asks(n);
         if ("OPEN".equals(intent)) return hasApp(n);
+        // a note needs a note verb: «عايز ابعت واتس لـالمدير» came back from the model as a note and was written
+        // down, when the sentence is a message to somebody the book does not know and the answer is a question
+        // («أبعت لمين؟»), not something saved (found 21 December, the sixth held-out seed). Same shape as the three
+        // rules above: the verb that justifies the action has to be in the sentence.
+        if ("NOTE".equals(intent)) return hasAny(n, NOTE_ASKS) || asks(n);
         return true;
     }
 
