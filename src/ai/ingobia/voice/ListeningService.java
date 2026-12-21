@@ -387,6 +387,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             setKeep(this, true);
             running = true;
             runningFlag = true;
+            // a sentence the app itself vouched for is not a stray recogniser result: it is handed over by the
+            // screen that just showed it to him. Without a session counter it was dropped at the gate as
+            // NO_SESSION ("مفيش جلسة سماع") before anything read it — the emulator showed two driven sentences
+            // finishing with no record and no code at all (run 50872914714, 21 December).
+            try { sessionAtStart = engine.session(); } catch (Throwable ignored) { }
             try { startForeground(NOTE_ID, notification("بشتغل على: " + said.trim())); } catch (Throwable ignored) { }
             final java.util.List<String> one = new java.util.ArrayList<String>();
             one.add(said.trim());
