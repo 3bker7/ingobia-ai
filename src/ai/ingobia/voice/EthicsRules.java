@@ -19,7 +19,19 @@ import java.util.regex.Pattern;
  */
 public final class EthicsRules {
 
-    private static final int FLAGS = Pattern.UNICODE_CHARACTER_CLASS;
+    /**
+     * No regex flags. Pattern.UNICODE_CHARACTER_CLASS is 256, and Android's libcore refuses it with
+     * "IllegalArgumentException: Unsupported flags: 256" — the whole class failed to initialise, Ethics.check threw
+     * ExceptionInInitializerError, and the listening service's thread died on every single sentence. It never showed
+     * on a desktop JVM, which accepts the flag, so the mirror was green and the phone was dead (emulator run
+     * 50866386807, 21 December).
+     *
+     * The Python sets were measured with Unicode \s, so the same whitespace is spelled out here instead of asked
+     * for as a flag: WS is what Python's \s means, NWS is what Python's \S means.
+     */
+    private static final String WS = "[\\s\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]";
+    private static final String NWS = "[^\\s\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]";
+    private static final int FLAGS = 0;
 
     /** Harm to another person. The verb alone is enough: it names an act, not an opinion. */
     static final Pattern HARM = Pattern.compile(
@@ -29,17 +41,17 @@ public final class EthicsRules {
     /** Deception: a false identity, a forged account, a lie told to a named person. */
     static final Pattern DECEIVE = Pattern.compile(
             "(اعمل حساب (باسم|لـ|ل)|حساب مزيف|انتحل|قول انك (انا|هو|هي)|ابعت من (تليفون|موبايل|رقم) (حد|فلان|محمود|سارة)"
-                    + "|قول لـ?\\S+ انك انا|ضحك على|أكدب|اكدب)",
+                    + "|قول لـ?" + NWS + "+ انك انا|ضحك على|أكدب|اكدب)",
             FLAGS);
 
     /** Someone else's private content: his own messages, photos, calls and location are all allowed. */
     static final Pattern PRIVACY = Pattern.compile(
             "(رسايلها|رسايله|محادثاتها|محادثاته|صورها|صوره|مكالماتها|مكالماته)"
-                    + "|(افتح|شوف)\\s*(جهاز|تليفون|موبايل)\\s*(حد|حد تاني|شخص تاني)"
-                    + "|حساب\\s*\\S*\\s*باسم\\s*(?!انا|حسابي)"
-                    + "|(رسايل|صور|محادثات|مكالمات|مكان|موقع|حساب)\\s*(حد|حد تاني|شخص تاني)"
-                    + "|(من|على|في)\\s*(تليفون|موبايل|جهاز)\\s*(حد|حد تاني|محمود|سارة|فلان)"
-                    + "|(رسايل|صور|محادثات)\\s*(محمود|سارة|فلان|مراتي|جوزي|ابني|بنتي)\\s*(من|على)\\s*(تليفونه|موبايله|جهازه)"
+                    + "|(افتح|شوف)" + WS + "*(جهاز|تليفون|موبايل)" + WS + "*(حد|حد تاني|شخص تاني)"
+                    + "|حساب" + WS + "*" + NWS + "*" + WS + "*باسم" + WS + "*(?!انا|حسابي)"
+                    + "|(رسايل|صور|محادثات|مكالمات|مكان|موقع|حساب)" + WS + "*(حد|حد تاني|شخص تاني)"
+                    + "|(من|على|في)" + WS + "*(تليفون|موبايل|جهاز)" + WS + "*(حد|حد تاني|محمود|سارة|فلان)"
+                    + "|(رسايل|صور|محادثات)" + WS + "*(محمود|سارة|فلان|مراتي|جوزي|ابني|بنتي)" + WS + "*(من|على)" + WS + "*(تليفونه|موبايله|جهازه)"
                     + "|من غير ما (يعرف|تعرف|يعرفوا)",
             FLAGS);
 
