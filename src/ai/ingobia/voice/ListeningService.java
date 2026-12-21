@@ -290,6 +290,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private VoskEngine local;
     private int hardErrors;
     private int sessionAtStart = -1;
+    /** True while the sentence being handled was handed over by the app itself (ACTION_SAID), not heard. */
+    private boolean confirmed = false;
     private long backoffMs = 2000L;
     private String lastLine = "بسمع";
 
@@ -390,6 +392,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             // codes only, never his words: the turn line has to say where the sentence stopped, because "no lines
             // added" looked exactly like "the sentence was dropped" and cost three device runs (21 December)
             SafeLog.add("STAGE", "SAID_IN");
+            confirmed = true;
             // a sentence the app itself vouched for is not a stray recogniser result: it is handed over by the
             // screen that just showed it to him. Without a session counter it was dropped at the gate as
             // NO_SESSION ("مفيش جلسة سماع") before anything read it — the emulator showed two driven sentences
@@ -546,6 +549,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (busy) return;
         busy = true;
         sessionAtStart = engine.session();     // nothing else moves the session while we capture
+        confirmed = false;
         final long t0 = System.currentTimeMillis();
         if (local == null) local = new VoskEngine(VoskPack.dir(this), Apps.grammarPhrases(this));
         Thread t = new Thread(new Runnable() {
@@ -679,7 +683,12 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             return;
         }
         // the same gate the home screen uses: our own session, our silence, not our own words
-        int gateCode = Gate.check(sessionAtStart, engine.session(), SpeechGate.muted(), heard);
+        // the gate is a microphone gate: it drops a stale result, a muted moment and the app's own voice coming
+        // back through the speaker. A sentence the app itself confirmed did not come through the microphone, so
+        // none of that applies to it — with the gate on, every confirmed sentence was dropped as MUTED, because
+        // the app was still speaking its own acknowledgement (emulator run 50878810983, GATE_3, 21 December).
+        int gateCode = confirmed ? Gate.OK
+                : Gate.check(sessionAtStart, engine.session(), SpeechGate.muted(), heard);
         SafeLog.add("STAGE", "GATE_" + gateCode);
         if (gateCode != Gate.OK) {
             // a dropped utterance is not silence when there is something he can do about it: "that was old"
