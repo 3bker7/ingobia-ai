@@ -47,6 +47,14 @@ public class AppCloseTest {
         t(KnownApps.close("ابو").length() == 0, "a short word is never a mangled app name");
         t(KnownApps.close("محمود").length() == 0, "a name that is not near an app is left alone");
         t(KnownApps.close("الدديسكورد").equals("ديسكورد"), "and the mangled name comes back as the app's own name");
+        // a letter that slipped inside the article itself: «ارلماسنجر» is «الماسنجر» with one letter inserted, and
+        // against the name without its article it is three letters away, so «محتاج أشوف ارلماسنجر» searched the web
+        // for the word instead of opening the app (found 21 December on a fifth held-out seed, its one wrong row)
+        t(KnownApps.close("ارلماسنجر").equals("ماسنجر"), "a letter inside the article is still the app");
+        t(Entry.command("محتاج أشوف ارلماسنجر", cor).type == Command.OPEN_APP, "and «أشوف» opens it instead of searching");
+        // the guards that keep a word from being an app still hold with the new shape
+        t(KnownApps.close("الحساب").length() == 0, "«الحساب» is not the calculator");
+        t(KnownApps.close("التلاجات").length() == 0, "«التلاجات» is not the fridge");
 
         // the distance itself: one letter, and two
         t(KnownApps.dist("ديسكورد", "ديسكورد") == 0, "the same word is zero letters apart");

@@ -184,6 +184,12 @@ public final class KnownApps {
             if (!seen.add(n)) continue;
             String nb = n.startsWith("ال") && n.length() > 5 ? n.substring(2) : n;
             int d = Math.min(dist(word, nb), dist(bare, nb));
+            // a letter that slipped inside the article itself defeats the stripping above: «ارلماسنجر» is
+            // «الماسنجر» with one letter inserted, and against the name without its article it is three letters
+            // away, so «محتاج أشوف ارلماسنجر» searched the web for the word instead of opening the app (found 21
+            // December on a fifth held-out seed, the one wrong row of its 644). The name with its article is the
+            // other shape the heard word can be one fault from, and it is the only shape added here.
+            d = Math.min(d, dist(word, "ال" + nb));
             // «الحساب» is not «الحاسبة» and «التلاجات» is not «التلاجة»: a word that differs in its last letter,
             // or that is the plural of the name, is a different word, and opening it is a guess (17 December:
             // «افتح الحساب» opened the calculator and «افتح التلاجات» opened the fridge app)
