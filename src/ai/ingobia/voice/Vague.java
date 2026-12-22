@@ -74,7 +74,10 @@ public final class Vague {
             if (!isPlaceholder(t[i])) return false;
             any = true;
         }
-        return any || t.length == 0;
+        // and a word that carries nothing is not an object either: «شغل من» has no thing in it, so a target made of
+        // one preposition is a missing object, not a name (main, 22 December: make sure a check stops any carrying
+        // word from becoming a target, not just the one sentence)
+        return true;
     }
 
     /**
@@ -102,6 +105,15 @@ public final class Vague {
         // word is compared with its «ب» put back as well (measured: «كلم برنامج» was still a call)
         return PLACE.contains(bare) || PLACE.contains("ب" + w) || PLACE.contains("ل" + w)
                 || PLACE.contains("ب" + bare) || PLACE.contains("ل" + bare);
+    }
+
+    /**
+     * The words that carry no object of their own: the verbs a request can open with and the prepositions inside it.
+     * Exposed so the check can hold the whole list rather than one sentence - a preposition that becomes a target is
+     * how «شغل حاجة من التطبيقات» opened a program called «من» (main's order, 22 December).
+     */
+    public static String[] carryingWords() {
+        return LEAD.clone();
     }
 
     static boolean isLead(String w) {

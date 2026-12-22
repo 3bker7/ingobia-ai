@@ -42,6 +42,13 @@ seed "مراتي" "+201000000006"
 COUNT=$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id | grep -c '_id=' || true)
 echo "CONTACTS ON THE PHONE: $COUNT"
 if [ "$COUNT" -lt 6 ]; then echo 'FAILED: the address book did not take the six names'; exit 1; fi
-NAMES=$(adb shell content query --uri content://com.android.contacts/data --projection data1 \
-        --where "mimetype='vnd.android.cursor.item/name'" | wc -l)
+# The names, read the way the app reads them: a phone row with a name beside it. The first version asked
+# content://com.android.contacts/data with a quoted --where, and adb ate the quotes: the provider answered
+# «Error while accessing provider:com.android.contacts», the count came out 0, and the run went ahead with six raw
+# contacts and no names - which is why the whole «أسماء» family asked «مين؟» (run 50989185193, 22 December). No
+# where clause this time, and a count of zero stops the run instead of being printed.
+adb shell content query --uri content://com.android.contacts/data/phones --projection display_name:data1 > /tmp/names.txt || true
+NAMES=$(grep -c 'data1=' /tmp/names.txt || true)
 echo "NAMES IN THE ADDRESS BOOK: $NAMES"
+cat /tmp/names.txt
+if [ "$NAMES" -lt 6 ]; then echo 'FAILED: the address book has no names for the six contacts'; exit 1; fi

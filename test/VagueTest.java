@@ -103,6 +103,19 @@ public class VagueTest {
         t(!Vague.of("شغل الواتساب"), "a real name is still a request");
         t(!Vague.of("دور على قهوة"), "and a real object after a preposition is still a request");
 
+        // not this sentence only: no carrying word may be read as the thing he asked for
+        String[] carry = Vague.carryingWords();
+        int refused = 0;
+        for (int i = 0; i < carry.length; i++) {
+            String w = carry[i];
+            boolean noObject = Vague.word(w) && Vague.of("شغل " + w) && Vague.of("شغل حاجة " + w)
+                    && Vague.of("ابحث " + w + " حاجة");
+            if (noObject) refused++;
+            else System.out.println("BAD  a carrying word read as an object: «" + w + "»");
+        }
+        t(refused == carry.length, "all " + carry.length + " carrying words are refused as an object, not just «من»");
+        t(!Vague.word("الواتساب") && !Vague.of("شغل الواتساب"), "and a real name is still an object");
+
         System.out.println(bad == 0 ? "VagueTest: all passed" : "VagueTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
     }
