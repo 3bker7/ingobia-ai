@@ -32,6 +32,38 @@ public class UnicodeScriptTest {
         else { fail++; System.out.println("FAIL " + what); }
     }
 
+    /**
+     * The forms of {@code \p{...}} that both the desktop JVM and Android's libcore accept: the general categories and
+     * {@code Punct}, which is what this app uses. Everything else - a script name, an Is- or In- prefixed name, a
+     * binary property - is refused, because the phone is the only place the difference shows up and it shows up as a
+     * crash on a sentence he says.
+     *
+     * <p>Main's rule, 22 December: «أي إصدار بيتنشر لازم يعدي فحص الصيغ \p{...} … الغلط في الفحص نفسه كان أخطر من
+     * العيب.» So the check is a whitelist of forms, not a hunt for one bad name: a name nobody has thought of yet is
+     * refused by default.
+     */
+    static final java.util.Set<String> ALLOWED = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "L", "Lu", "Ll", "Lt", "Lm", "Lo",
+            "M", "Mn", "Mc", "Me",
+            "N", "Nd", "Nl", "No",
+            "P", "Pc", "Pd", "Ps", "Pe", "Pi", "Pf", "Po", "Punct",
+            "S", "Sm", "Sc", "Sk", "So",
+            "Z", "Zs", "Zl", "Zp",
+            "C", "Cc", "Cf", "Co", "Cn"));
+
+    /** Every {@code \p{...}} in a line of code, by the name inside it. */
+    static java.util.List<String> classes(String line) {
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        int at = line.indexOf("\\p{");
+        while (at >= 0) {
+            int end = line.indexOf('}', at);
+            if (end < 0) break;
+            out.add(line.substring(at + 3, end));
+            at = line.indexOf("\\p{", end);
+        }
+        return out;
+    }
+
     /** A line of source with its comment part removed: a comment may name the bad class, code may not use it. */
     static String code(String line) {
         String l = line;
@@ -51,21 +83,25 @@ public class UnicodeScriptTest {
                 files++;
                 List<String> lines = Files.readAllLines(p, StandardCharsets.UTF_8);
                 for (int i = 0; i < lines.size(); i++) {
-                    if (code(lines.get(i)).contains("\\p{Is")) {
-                        bad.add(p + ":" + (i + 1) + " " + lines.get(i).trim());
+                    for (String name : classes(code(lines.get(i)))) {
+                        if (!ALLOWED.contains(name)) bad.add(p + ":" + (i + 1) + " \\p{" + name + "}");
                     }
                 }
             }
         }
         t(files > 400, "the scan reads the files the app ships (" + files + ")");
-        t(bad.isEmpty(), "no file under src uses an Is-prefixed Unicode class"
+        t(bad.isEmpty(), "every \\p{...} under src is a form the phone accepts"
                 + (bad.isEmpty() ? "" : ": " + bad));
 
-        // the scan has to bite on the line that shipped, or it is decoration
-        t(code("dur.replaceAll(\"الساعه\\\\s+(\\\\p{IsArabic}|[0-9])\", \"$1\");").contains("\\p{Is"),
-                "the scan would catch the line that killed the app");
-        t(!code("     * a comment may name \\p{IsArabic} without using it").contains("\\p{Is"),
-                "a comment may name the class; only code is refused");
+        // the check has to bite on the line that shipped, and on the shapes nobody has used yet, or it is decoration
+        String killed = "dur.replaceAll(\"الساعه\\\\s+(\\\\p{IsArabic}|[0-9])\", \"$1\");";
+        t(classes(code(killed)).contains("IsArabic"), "the check would catch the line that killed the app");
+        t(classes(code("x.split(\"[^\\\\p{InArabic}]+\")")).contains("InArabic"), "an In- block name is refused too");
+        t(classes(code("x.replaceAll(\"\\\\p{Arabic}\", \"\")")).contains("Arabic"), "a bare script name is refused");
+        t(classes(code("x.matches(\"\\\\p{IsAlphabetic}\")")).contains("IsAlphabetic"), "a binary property is refused");
+        t(classes(code("x.split(\"[^\\\\p{L}\\\\p{N}]+\")")).size() == 2, "the categories the app uses are read");
+        t(!code("     * a comment may name \\p{IsArabic} without using it").contains("\\p{"),
+                "a comment may name the class; only code is checked");
 
         // ---- the replacement: the Arabic script, in ranges both the phone and the computer accept ----
         String arabic = ArabicText.ARABIC;
