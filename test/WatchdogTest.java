@@ -1,4 +1,5 @@
 import ai.ingobia.voice.TurnMark;
+import ai.ingobia.voice.MemoryLine;
 
 /**
  * The turn watchdog: a wait has a cap, and the cap is on PROGRESS.
@@ -110,6 +111,21 @@ public final class WatchdogTest {
         t("WA_STATUS".equals(TurnMark.ranType()), "while the turn in flight's own mark does");
         TurnMark.finish(fresh);
         t(TurnMark.isDone(fresh), "and the turn in flight closes itself");
+
+        // THE STORE ITSELF REFUSES A CLOSED TURN'S LINE (gate review, 22 December): the refusal used to live in the
+        // calling path, so a caller nobody thought of - a background path, a feature added later - wrote the same
+        // wrong line in silence.
+        TurnMark.reset();
+        int writing = TurnMark.turn();
+        t(MemoryLine.accept(writing), "an open turn may write its line");
+        TurnMark.expire();
+        t(!MemoryLine.accept(writing), "a turn the watchdog ended may not");
+        t(MemoryLine.closed(writing), "and the store can say why");
+        TurnMark.reset();
+        t(MemoryLine.accept(TurnMark.turn()), "the turn after it may write its own");
+        long mine = MemoryLine.take(writing, 1000L);
+        long next = MemoryLine.take(TurnMark.turn(), 2000L);
+        t(next > mine, "and its line is later than the cut turn's, whatever order they are written in");
 
         System.out.println(bad == 0 ? "PASS WatchdogTest" : "FAIL WatchdogTest: " + bad);
         if (bad != 0) System.exit(1);

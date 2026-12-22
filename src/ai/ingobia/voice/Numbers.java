@@ -29,6 +29,22 @@ public final class Numbers {
         return b.toString();
     }
 
+    /**
+     * Whether this word carries a number: a numeral, a number word, or a fraction like «ربع».
+     *
+     * <p>Added 22 December. {@link Better} guards a word that carries meaning from being changed by a correction, and
+     * it asked {@code digits(w).length() > 0} for "is this a number" - but {@code digits} hands back the whole sentence
+     * with the numbers written as digits, so it is never empty for any word at all. Every word of every sentence read
+     * as a number, every correction was refused for changing one, and 509 of the 938 repairs the corrector proposed on
+     * the 1178 held-out sentences were thrown away, «معاد» → «موعد» among them. 23 were accepted.
+     */
+    public static boolean isNumber(String t) {
+        if (t == null || t.length() == 0) return false;
+        for (int i = 0; i < t.length(); i++) if (Character.isDigit(t.charAt(i))) return true;
+        String n = NameSlot.norm(t);
+        return !digits(t).equals(n);
+    }
+
     /** The sentence with every number word written as a digit, so two ways of saying the same number compare equal. */
     public static String digits(String said) {
         if (said == null) return "";

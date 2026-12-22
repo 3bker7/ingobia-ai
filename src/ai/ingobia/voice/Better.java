@@ -33,7 +33,30 @@ public final class Better {
         if (cor != null && cor.count(w) >= 3) return true;
         if (KnownApps.names(w)) return true;
         if (When.timeWord(w)) return true;
-        return IntentRoute.verb(w);
+        if (IntentRoute.verb(w)) return true;
+        // the app's own order words, and their present forms: «تبحث» is «ابحث» with the «ت» of «you» in front, and
+        // reading it as a word the app does not know is what made the corrector turn it into «ابحث» - a repair of a
+        // word that needed none (measured 22 December: 31 of the 43 accepted repairs were exactly that)
+        if (CommandWords.is(w)) return true;
+        return presentForm(w);
+    }
+
+    /**
+     * Whether this is an order the app answers to, said to somebody: «تبحث»، «تفتحي»، «بفتح».
+     *
+     * <p>The order words are written as he gives them - «ابحث»، «افتح»، «شغل» - and a sentence about doing it is the
+     * same word with the letter of «you» in front. Without this the app read «تبحث» as a word it had never seen, and
+     * the corrector repaired it into «ابحث»: the user's sentence changed for no reason (22 December).
+     */
+    static boolean presentForm(String w) {
+        if (w == null || w.length() < 3) return false;
+        char c = w.charAt(0);
+        if (c != 'ت' && c != 'ي' && c != 'ن' && c != 'ا' && c != 'أ' && c != 'ب') return false;
+        String s = w.substring(1);
+        if (s.endsWith("وا")) s = s.substring(0, s.length() - 2);
+        else if (s.endsWith("ي") || s.endsWith("ى")) s = s.substring(0, s.length() - 1);
+        if (s.length() < 2) return false;
+        return CommandWords.is(s) || CommandWords.is("ا" + s) || CommandWords.is("أ" + s);
     }
 
     /**
@@ -71,7 +94,7 @@ public final class Better {
         if (KnownApps.exact(t)) return true;                        // an app's whole name
         if (IntentRoute.verb(t)) return true;                       // a command verb
         if (Roles.of(t).length() > 0) return true;                  // a person he names by role
-        if (Numbers.digits(t).length() > 0) return true;            // a number
+        if (Numbers.isNumber(t)) return true;                       // a number
         // a word of a two-word app's name: «بزنس» in «واتساب بزنس», «لايت» in «فيسبوك لايت»
         if (i + 1 < w.length && KnownApps.exact(t + " " + w[i + 1])) return true;
         if (i > 0 && KnownApps.exact(w[i - 1] + " " + t)) return true;
@@ -100,7 +123,57 @@ public final class Better {
         if (!keepsOrders(before, after)) return false;
         if (!keepsDays(before, after)) return false;
         if (!keepsMeaning(before, after)) return false;
+        if (!keepsKnownWords(cor, before, after)) return false;
+        if (!repairsAVerb(cor, before, after)) return false;
         return known(cor, after) > known(cor, before);
+    }
+
+    /**
+     * The one repair the app can check for itself: a word it does not know, standing where a verb it answers to
+     * belongs, becomes that verb.
+     *
+     * <p>Added 22 December, after main's rule that accuracy beats count. Opening the number guard lifted the accepted
+     * repairs from 23 to 459 on the 1178 held-out sentences, and reading the first 45 of them by eye found 2 right and
+     * 43 wrong: «احجز تذكرة قطار» became «احجز تذكره فطار», «ادفع القسط» became «ادفع القسم», «قولهم» became «قولها»
+     * (the recipient changed), «فيسبوك لايت» became «فيسبوك تلات». The count and the guards cannot tell a repair from a
+     * different sentence; the app's own verb list can. So a repair is kept only when it changes a word the app does
+     * not know into a verb it answers to - «تكرني» to «فكرني» - and everything else waits.
+     */
+    public static boolean repairsAVerb(Corrector cor, String before, String after) {
+        if (before == null || after == null) return false;
+        String[] b = IngobiaModel.norm(before).split(" ");
+        String[] a = IngobiaModel.norm(after).split(" ");
+        // an insertion or a drop is not a repair of a word: the same number of words, one of them different
+        if (b.length != a.length) return false;
+        boolean changed = false;
+        for (int i = 0; i < b.length; i++) {
+            if (b[i].equals(a[i])) continue;
+            changed = true;
+            if (knows(cor, b[i])) return false;
+            if (!IntentRoute.verb(a[i])) return false;
+        }
+        return changed;
+    }
+
+    /**
+     * A repair fixes a word the app does not know; it does not swap one word it knows for another.
+     *
+     * <p>Added 22 December, with the number guard above fixed. With the guard dead every repair was refused, so the
+     * rule was never tested against a repair that does more harm than good: «احجز اوضة في فندق» became «احجز ابوه في
+     * ندقص», and it passed the count because the two words it landed on are commoner in the corpus than the two it
+     * replaced. «تكرني» is not a word the app knows, so repairing it to «فكرني» is allowed; «اوضة» and «فندق» are.
+     */
+    public static boolean keepsKnownWords(Corrector cor, String before, String after) {
+        if (before == null || before.length() == 0) return true;
+        String[] b = IngobiaModel.norm(before).split(" ");
+        String a = " " + IngobiaModel.norm(after) + " ";
+        for (int i = 0; i < b.length; i++) {
+            String w = b[i];
+            if (w.length() == 0 || !knows(cor, w)) continue;
+            if (a.indexOf(" " + w + " ") >= 0 || a.startsWith(" " + w + " ")) continue;
+            return false;
+        }
+        return true;
     }
 
     /**

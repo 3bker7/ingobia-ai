@@ -37,7 +37,21 @@ public final class HeardStore {
     /** The last phrase already written into the one memory, so a turn appends one line and never rewrites it. */
     private static String lastWritten = "";
 
-    public static void save(Context c) {
+    /** The line's time, from the turn that wrote it: the store asks the rule itself, not its caller. */
+    public static void save(Context c) { save(c, TurnMark.turn(), TurnMark.startedAt()); }
+
+    /**
+     * The same, for the turn that is writing.
+     *
+     * <p>A line from a turn the watchdog ended is refused here, in the store, so a caller that nobody thought of
+     * cannot write it either (gate review, 22 December).
+     */
+    public static void save(Context c, int turn, long beganAt) {
+        if (!MemoryLine.accept(turn)) {
+            Trail.add(c, "الذاكرة: سطر دور مقفول اترفض");
+            SafeLog.add("MEMORY", "CLOSED_TURN");
+            return;
+        }
         try { prefs(c).edit().putString(KEY, Heard.encode()).apply(); } catch (Throwable ignored) { }
         // and in the one memory: what he said and what it understood, so a correction is one answer per phrase and
         // not a second one beside the first (Memory, Ahmed 15 December). Nothing here leaves the phone either.
@@ -50,7 +64,7 @@ public final class HeardStore {
                 if (e == null || e.said.trim().length() == 0) continue;
                 String said = e.said.trim();
                 if (said.equals(lastWritten)) break;
-                Maps.append(c, "heard", said, e.understood, at());
+                Maps.append(c, "heard", said, e.understood, MemoryLine.take(turn, beganAt));
                 lastWritten = said;
                 break;
             }
@@ -69,28 +83,6 @@ public final class HeardStore {
      * <p>Two turns that began in the same millisecond are ordered by the turn number, so the order is the order he
      * said them in and not the order the threads happened to wake in.
      */
-    private static long lastAt = 0L;
-    private static int lastTurn = -1;
-
-    static synchronized long at() {
-        long began = TurnMark.startedAt();
-        if (began <= 0) began = System.currentTimeMillis();
-        int turn = TurnMark.turn();
-        if (began > lastAt) {
-            lastAt = began;
-            lastTurn = turn;
-            return began;
-        }
-        // the same millisecond: the later turn gets the later line
-        if (turn > lastTurn) {
-            lastAt = lastAt + 1;
-            lastTurn = turn;
-            return lastAt;
-        }
-        // a turn that was cut writes late with its own older time, so the newer answer still wins the read
-        return began;
-    }
-
     public static void clear(Context c) {
         Heard.clear();
         try { prefs(c).edit().remove(KEY).apply(); } catch (Throwable ignored) { }

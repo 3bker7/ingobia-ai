@@ -296,6 +296,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private volatile boolean busy;
     /** This turn's own number, so «was this turn ended» is asked about it and not about the turn in flight. */
     private volatile int turnId = -1;
+    /** When this turn began: the memory's line is timed from here, not from the moment it is written. */
+    private volatile long turnBeganAt = 0L;
     /** One local engine for the life of the service: the model is never reloaded per sentence. */
     private VoskEngine local;
     private int hardErrors;
@@ -696,6 +698,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // this turn's own number: what is asked later about "was this turn ended" is asked with it, not with the
         // number in flight, so a repeat cannot un-end the turn that was cut (gate review, 22 December)
         turnId = TurnMark.turn();
+        turnBeganAt = turnStartedAt;
         TurnMark.start(turnStartedAt);
         startWatchdog(turnStartedAt);
         try {
@@ -1025,7 +1028,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         SafeLog.add("CMD", chosen == null ? "UNKNOWN" : chosen.typeName());
         // and his own page: what the engine handed us, and what we made of it. It stays on this phone.
         Heard.add(heard, chosen == null ? "" : chosen.typeName());
-        HeardStore.save(this);
+        HeardStore.save(this, turnId, turnBeganAt);
         TurnMark.endLong();
         android.util.Log.i("INGOBIA_STAGE", "after_remember"); TurnMark.progress();
         // the name as the parser took it, remembered before anything resolves it
@@ -1064,7 +1067,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 Lessons.correction(this, last, repl.type != Command.UNKNOWN ? IntentRoute.intentFor(repl) : "");
                 // he corrected it: that is the one signal that says the app heard him wrong
                 Heard.wrong();
-                HeardStore.save(this);
+                HeardStore.save(this, turnId, turnBeganAt);
                 Trail.add(this, "تصحيح: «" + last + "» اتعلمت غلط"
                         + (corr.rest.length() > 0 ? " — والبديل: " + corr.rest : ""));
                 Notice.result(Correction.learnedLine());
