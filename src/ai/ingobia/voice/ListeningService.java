@@ -1724,47 +1724,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             saidAndDone(NextTime.TORCH_CONDITION);
             return;
         }
-        // 2. a request with a time to come in it is not done now: «ارن على طارق بكرة» calls nobody
-        // a time inside the words of a message is part of the message: «قول لماما إني جاي بكرة» is sent now
-        // the words of a message are the message, whatever time they mention: «ابعت لمحمود إني هعدي الساعة ٨» is sent now,
-        // and refusing it for «a time to come» was the gate reading his message as a plan (owner's blind set, 18 December)
-        boolean timeInTheBody = local != null && local.type == Command.WA_MESSAGE
-                && local.text != null && local.text.trim().length() > 0
-                && (NextTime.has(local.text) || timeWordsIn(local.text));
-        if (local != null && !timeInTheBody && NextTime.has(said) && NextTime.actsNow(local)) {
-            // an app he wants opened at a time to come: offer a reminder once per app, and never open it by itself
-            // (main's instruction, 21 December - do not turn the request into a reminder silently)
-            String laterApp = LaterOpen.app(local);
-            if (laterApp.length() > 0) {
-                String when = LaterOpenWhen(said);
-                if (LaterOpen.answered(laterApp) && LaterOpen.saysYes(laterApp)) {
-                    // his answer for this app is known: set it without asking again
-                    armLaterReminder(laterApp, when);
-                    return;
-                }
-                if (!LaterOpen.answered(laterApp)) {
-                    String ask = LaterOpen.ask(laterApp, when, System.currentTimeMillis());
-                    Trail.add(this, "عرض تذكير لبرنامج: " + laterApp);
-                    SafeLog.add("LATER", "OFFER_" + laterApp);
-                    setNote(ask);
-                    Notice.waiting();
-                    Speak.say(this, ask);
-                    busy = false;
-                    Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
-                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
-                    return;
-                }
-            }
-            String line = "مش بعرف أعملها في وقت جاي — أعملها دلوقتي لو تحب";
-            Trail.add(this, "وقت جاي: " + said);
-            SafeLog.add("LATER", local.typeName());
-            setNote(line);
-            Notice.result(line);
-            Speak.say(this, line);
-            busy = false;
-            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
-            return;
-        }
+        // 2. a request with a time to come in it is not done now: «ارن على طارق بكرة» calls nobody.
+        // The decision and the answer are one function (laterNotNow), because this path is not the only door: the
+        // phone opened Facebook on the spot for «أنا عايز تشغل الفيسبوك بعد ما أرجع» (rows 283-308, 22 December).
+        if (laterNotNow(local, said)) return;
         // local first: a command the local grammar understood completely runs now, with no network at all
         // a complete grammar around an empty thing is not a command: «كلم حد» and «افتح حاجة» go on to the
         // model, and the route asks for the missing part instead of acting on the placeholder (Ahmed, 15 December)
@@ -2966,6 +2929,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     private void run(final Command c) {
         busy = true;
+        // 0. a request with a time to come is not done now, whichever path read it (main's order, 22 December).
+        // This gate used to sit before the model only, and the model's own command walked past it: 19 rows of one
+        // family opened the app now instead of asking (rows 283-308). Every command reaches run(), so the rule does
+        // too, and the local path above calls the same function.
+        if (c != null && laterNotNow(c, c.raw == null ? "" : c.raw)) return;
         // two requests in one breath: running the first and saying nothing about the second looks like success and
         // leaves half the sentence undone (owner's blind set, 18 December). Nothing runs until he says which one
         String saidForSplit = c == null || c.raw == null ? "" : c.raw;
@@ -3415,13 +3383,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     /** The words that make the rest of the sentence the message itself: «إني جاي بكرة» is what he wants said. */
     /** True when the words carry a time of day or a day, which in a message is part of what he is saying. */
     private static boolean timeWordsIn(String text) {
-        String t = NameSlot.norm(Normalize.of(text == null ? "" : text));
-        // «بعد» is not here: it is «بعد إذنك» and «من بعد» as often as it is a time, and a word that sometimes means a
-        // time is not a time (BUILD DECISION, 18 December). The words that do mean one stay, and a time that comes
-        // after «إن»/«قولها» is the message's own words anyway.
-        String[] marks = {"الساعه", "بكره", "النهارده", "الصبح", "بالليل", "الاسبوع", "الشهر", "السنه", "الجمعه"};
-        for (int i = 0; i < marks.length; i++) if (t.contains(marks[i])) return true;
-        return false;
+        // one source: the same words LaterGate reads, so the gate and the measurement cannot drift apart
+        return LaterGate.timeWords(text);
     }
 
     private static boolean startsWithContent(String text) {
@@ -3432,6 +3395,49 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         return false;
     }
+    /**
+     * A request that carries a time to come is answered here and nothing runs: an open at a time to come offers a
+     * reminder once per app (main's instruction, 21 December - do not turn it into a reminder silently), a call or a
+     * message at a time to come gets the plain refusal. One implementation, called from both doors.
+     *
+     * @return true when it answered, so the caller stops
+     */
+    private boolean laterNotNow(Command c, String said) {
+        if (!LaterGate.blocks(c, said)) return false;
+        int before = Speak.questionsAsked();
+        // an app he wants opened at a time to come: offer a reminder once per app, and never open it by itself
+        String laterApp = LaterOpen.app(c);
+        if (laterApp.length() > 0) {
+            String when = LaterOpen.whenOf(said);
+            if (LaterOpen.answered(laterApp) && LaterOpen.saysYes(laterApp)) {
+                // his answer for this app is known: set it without asking again
+                armLaterReminder(laterApp, when);
+                return true;
+            }
+            if (!LaterOpen.answered(laterApp)) {
+                String ask = LaterOpen.ask(laterApp, when, System.currentTimeMillis());
+                Trail.add(this, "عرض تذكير لبرنامج: " + laterApp);
+                SafeLog.add("LATER", "OFFER_" + laterApp);
+                setNote(ask);
+                Notice.waiting();
+                Speak.say(this, ask);
+                busy = false;
+                Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > before);
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return true;
+            }
+        }
+        Trail.add(this, "وقت جاي: " + said);
+        SafeLog.add("LATER", c.typeName());
+        setNote(LaterGate.LINE);
+        Notice.result(LaterGate.LINE);
+        Speak.say(this, LaterGate.LINE);
+        busy = false;
+        Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > before);
+        scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+        return true;
+    }
+
     /**
      * The words in the sentence that name the time to come, so the offer and the reminder say them back:
      * «شغل البنترست بكرة الصبح» is «بكرة الصبح».
