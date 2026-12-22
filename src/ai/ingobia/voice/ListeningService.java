@@ -296,6 +296,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private volatile boolean busy;
     /** This turn's own number, so «was this turn ended» is asked about it and not about the turn in flight. */
     private volatile int turnId = -1;
+    /** Whether the warming thread has finished. A turn that waits for it is the reason the first row is slow. */
+    private volatile boolean warmDone = false;
     /** When this turn began: the memory's line is timed from here, not from the moment it is written. */
     private volatile long turnBeganAt = 0L;
     /** One local engine for the life of the service: the model is never reloaded per sentence. */
@@ -366,11 +368,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // thread, and the corrector's 189 ms was being paid at the first misheard word (docs/LATENCY.md)
         new Thread(new Runnable() {
             public void run() {
+                long t0 = System.currentTimeMillis();
                 try { AppIndex.warm(ListeningService.this); } catch (Throwable ignored) { }
                 // the parser needs the app names before the first sentence, not after it: a bare name is a command
                 try { Apps.prewarm(ListeningService.this); } catch (Throwable ignored) { }
                 try { corrector(); } catch (Throwable ignored) { }
                 try { loadNames(); } catch (Throwable ignored) { }
+                // HOW LONG THE WARMING TOOK (main, 23 December). The first row of every corpus run paid 19.8 seconds
+                // inside Entry.command and every row after it paid four: either the load is that slow, or the first
+                // sentence arrives while this thread still holds the lock and waits for it. The two look the same in
+                // a row's time and they need different fixes, so the warm-up now says its own cost.
+                SafeLog.add("WARM", String.valueOf(System.currentTimeMillis() - t0));
+                warmDone = true;
             }
         }, "ingobia-warm").start();
     }
@@ -720,6 +729,15 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // second were dropped from the file (slice on 8.88, row 109 read SILENT:KEPT with no facts)
         if (decision) SafeLog.add("SILENT", (Silent.drop(decision, ran, said) ? "DROPPED" : "KEPT")
                 + "_R" + (ran ? 1 : 0) + "S" + (said ? 1 : 0));
+        // WHAT KIND OF THING IT SAID, never the words (main, 23 December). The log recorded that a turn spoke and not
+        // whether it asked or stated, so «it opened the alarm screen, said something and set nothing» could not be
+        // told apart from «it asked a question» - row 575 tonight. A question ends with a question mark; anything
+        // else is a statement. CONFIRM is not claimed yet: opening a confirm screen marks «ran» too, and calling that
+        // a confirmation is the exact mistake this code exists to catch.
+        String spoken = Speak.lastSaid();
+        if (said && spoken != null && spoken.trim().length() > 0) {
+            SafeLog.add("SAID", spoken.trim().endsWith("؟") || spoken.trim().endsWith("?") ? "QUESTION" : "STATEMENT");
+        }
         TurnMark.finish(turnId);
         if (Silent.drop(decision, ran, said) && candidates != null && !candidates.isEmpty()) {
             SafeLog.add("SILENT", "GUARD");
