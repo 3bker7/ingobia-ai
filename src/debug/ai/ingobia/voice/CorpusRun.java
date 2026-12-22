@@ -160,6 +160,22 @@ public final class CorpusRun {
      * him to confirm it - that is the same reading the mirror uses (a resolved time or a confirmation screen counts
      * as acting, a question instead of either does not).
      */
+    /**
+     * The verdict, read from the decision the row already carries.
+     *
+     * <p>One source, so the two columns cannot disagree. They did: the decision came from the codes and the verdict
+     * from the service's own asked flag, so a turn where the app asked with PATH · ASK was written as silence - 22 of
+     * the 26 silent rows in slice 51023655523 were questions the app had asked (22 December). A question, a refusal
+     * out loud and «I cannot» are answers; nothing, a dropped wake and a gated turn are silence; anything else is done.
+     */
+    public static String verdictOf(String decided) {
+        if (decided == null || decided.length() == 0) return NONE;
+        if (decided.equals(ASK) || decided.equals(CANNOT) || decided.equals(REFUSED) || decided.equals(SAY)
+                || decided.equals(REPEAT)) return ASKED;
+        if (decided.equals(NOTHING) || decided.equals(NOWAKE) || decided.equals(GATED)) return NONE;
+        return DONE;
+    }
+
     public static String verdict(String ran, boolean asked) {
         if (intent(ran).length() > 0) return DONE;
         return asked ? ASKED : NONE;

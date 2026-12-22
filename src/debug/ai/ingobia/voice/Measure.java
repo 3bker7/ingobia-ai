@@ -234,8 +234,10 @@ public final class Measure {
             }
             long ms = SystemClock.uptimeMillis() - t1;
             String decided = CorpusRun.decided(CorpusRun.ranType(), CorpusRun.ranTarget(), CorpusRun.codes());
-            String verdict = answered ? CorpusRun.verdict(CorpusRun.ranType(), CorpusRun.asked()) : CorpusRun.TIMEOUT;
-            append(out, CorpusRun.line(row, decided, verdict, CorpusRun.asked(), ms));
+            // the verdict comes from the decision, not from a second reading of the same turn: the two disagreed and
+            // every question the app asked with PATH · ASK was written as silence (22 December)
+            String verdict = answered ? CorpusRun.verdictOf(decided) : CorpusRun.TIMEOUT;
+            append(out, CorpusRun.line(row, decided, verdict, CorpusRun.ASKED.equals(verdict), ms));
             Log.i(TAG, "corpus row " + row.index + " " + decided + " " + verdict + " " + ms + "ms");
             done++;
             // a run where the service has stopped answering must stop, not sit through 1178 timeouts: five rows in a

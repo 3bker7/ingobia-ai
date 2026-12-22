@@ -204,6 +204,20 @@ public class CorpusRunTest {
         t("OPEN".equals(CorpusRun.decided("OPEN_APP", "حاجة من التطبيقات", codes())),
                 "and a placeholder is not a capability: «شغل حاجة من التطبيقات» -> OPEN");
 
+        // ---- the verdict is the decision, read once ----
+        // the two columns disagreed: a turn where the app asked with PATH · ASK was written as silence (slice
+        // 51023655523: 22 of 26 silent rows were questions the app had asked, 22 December)
+        t(CorpusRun.ASKED.equals(CorpusRun.verdictOf(CorpusRun.ASK)), "a question is asked, not silence");
+        t(CorpusRun.ASKED.equals(CorpusRun.verdictOf(CorpusRun.CANNOT)), "and so is «I cannot»");
+        t(CorpusRun.ASKED.equals(CorpusRun.verdictOf(CorpusRun.REFUSED)), "and a refusal out loud");
+        t(CorpusRun.ASKED.equals(CorpusRun.verdictOf(CorpusRun.SAY)), "and an answer spoken");
+        t(CorpusRun.NONE.equals(CorpusRun.verdictOf(CorpusRun.NOTHING)), "nothing is silence");
+        t(CorpusRun.NONE.equals(CorpusRun.verdictOf(CorpusRun.NOWAKE)), "a dropped wake is silence");
+        t(CorpusRun.NONE.equals(CorpusRun.verdictOf("")), "and so is an empty decision");
+        t(CorpusRun.DONE.equals(CorpusRun.verdictOf("CALENDAR")), "an action is done");
+        t(CorpusRun.DONE.equals(CorpusRun.verdictOf("SEARCH")), "and so is a search");
+        t(!CorpusRun.DONE.equals(CorpusRun.verdictOf(CorpusRun.ASK)), "and a question is never done");
+
         System.out.println(pass + " ok, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

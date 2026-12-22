@@ -15,6 +15,15 @@ public final class SafeLogTest {
     static void ok(String what, boolean b) {
         if (b) { pass++; System.out.println("OK   " + what); return; }
         fail++;
+        // the buffer is capped, so its size stops growing: a turn's own share must come from a counter that does not
+        // (slice 51023655523: rows kept 6, 3, then 1 code because the count had stopped - 22 December)
+        long t0 = ai.ingobia.voice.SafeLog.total();
+        for (int i = 0; i < ai.ingobia.voice.SafeLog.MAX + 10; i++) ai.ingobia.voice.SafeLog.add("STAGE", "WOKE");
+        ok("the total keeps counting after the buffer is full",
+                ai.ingobia.voice.SafeLog.total() - t0 == ai.ingobia.voice.SafeLog.MAX + 10);
+        ok("and the buffer itself is still capped",
+                ai.ingobia.voice.SafeLog.count() == ai.ingobia.voice.SafeLog.MAX);
+
         System.out.println("FAIL " + what);
     }
 

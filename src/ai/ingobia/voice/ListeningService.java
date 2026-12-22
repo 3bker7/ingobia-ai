@@ -416,7 +416,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             final int askedBefore = Speak.questionsAsked();
             Thread t = new Thread(new Runnable() {
                 public void run() {
-                    int before = SafeLog.count();
+                    long before = SafeLog.total();
                     try { turn(one); } finally {
                         // both flags belong to this turn only: left set, the next microphone sentence would skip the
                         // microphone gate, and every confirm screen would keep printing the rows (gate review,
@@ -425,7 +425,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         measuring = false;
                     }
                     java.util.List<String> all = SafeLog.lines(SafeLog.MAX);
-                    int added = Math.max(0, SafeLog.count() - before);
+                    // the turn's own lines, from the monotonic total: SafeLog.count() stops growing at MAX, and with it
+                    // every turn after the sixtieth carried one code - the last one of the turn before (22 December)
+                    int added = (int) Math.max(0, SafeLog.total() - before);
                     StringBuilder codes = new StringBuilder();
                     java.util.List<String> turn = new java.util.ArrayList<String>();
                     for (int i = Math.max(0, all.size() - Math.max(1, added)); i < all.size(); i++) {

@@ -24,6 +24,13 @@ public final class SafeLog {
     public static final String DROPPED = "?";
 
     private static final List<String> LINES = new ArrayList<String>();
+    /**
+     * How many lines have ever been added. The list is capped at {@link #MAX}, so its size stops growing once it is
+     * full - and the turn's own line count is measured as the difference across a turn. With the size as the counter,
+     * every turn after the sixtieth looked like one line, and a measured row carried the last code of the turn before
+     * it instead of its own (phone corpus slice 51023655523, 22 December: rows 104 to 108 kept 6, 3, then 1 code).
+     */
+    private static long TOTAL = 0;
 
     private SafeLog() { }
 
@@ -39,6 +46,7 @@ public final class SafeLog {
         synchronized (LINES) {
             if (LINES.size() >= MAX) LINES.remove(0);
             LINES.add(sb.toString());
+            TOTAL++;
         }
     }
 
@@ -95,6 +103,11 @@ public final class SafeLog {
 
     public static int count() {
         synchronized (LINES) { return LINES.size(); }
+    }
+
+    /** Every line ever added, which is what a turn's own share is measured from. Never wraps back. */
+    public static long total() {
+        synchronized (LINES) { return TOTAL; }
     }
 
     public static void clear() {
