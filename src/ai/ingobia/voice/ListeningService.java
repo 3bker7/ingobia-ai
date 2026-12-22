@@ -417,7 +417,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             Thread t = new Thread(new Runnable() {
                 public void run() {
                     int before = SafeLog.count();
-                    try { onResults(one); } finally {
+                    try { turn(one); } finally {
                         // both flags belong to this turn only: left set, the next microphone sentence would skip the
                         // microphone gate, and every confirm screen would keep printing the rows (gate review,
                         // 21 December)
@@ -557,7 +557,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 phoneEar = null;
                 java.util.List<String> one = new java.util.ArrayList<String>();
                 one.add(text);
-                onResults(one);
+                turn(one);
             }
             public void onProblem(String why) {
                 busy = false;
@@ -610,7 +610,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         if (out != null && out.ok()) {
                             java.util.List<String> one = new java.util.ArrayList<String>();
                             one.add(out.text);
-                            onResults(one);
+                            turn(one);
                         } else {
                             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                         }
@@ -667,6 +667,24 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     /** The acknowledgement that runs while a request is being decided. */
     private Ack ack;
+
+    /**
+     * One turn, with the app's own guard.
+     *
+     * <p>A sentence the app cannot handle is a sentence it could not handle - not a reason for the process to die.
+     * Found on the emulator, 22 December: «شغل المؤقت ساعتين» reached {@link Clock#duration}, the pattern threw on
+     * libcore, and the exception on the turn's own thread took the whole process down ({@code FATAL EXCEPTION:
+     * Thread-13}). One sentence ended every sentence after it, and the measurement after that read as silence.
+     */
+    private void turn(java.util.List<String> candidates) {
+        try {
+            onResults(candidates);
+        } catch (Throwable t) {
+            SafeLog.add("TURN", "THREW");
+            android.util.Log.i("INGOBIA_TURN", "threw " + t.getClass().getSimpleName());
+            busy = false;
+        }
+    }
 
     public void onResults(List<String> candidates) {
         // what the app asks inside this turn decides whether the attempt stays open or closes as the app's own
@@ -1186,7 +1204,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 String fixed = NearDay.take();
                 Trail.add(this, "يوم قريب: " + fixed);
                 SafeLog.add("NEARDAY", "YES");
-                onResults(java.util.Collections.singletonList(fixed));
+                turn(java.util.Collections.singletonList(fixed));
                 return;
             }
             NearDay.clear();
@@ -2529,7 +2547,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             SafeLog.add("LEAD", "TAIL_RETRY");
             java.util.List<String> one = new java.util.ArrayList<String>();
             one.add(bare);
-            onResults(one);
+            turn(one);
             return;
         }
         // a question or a complaint about the phone's own settings is answered out loud, not asked about

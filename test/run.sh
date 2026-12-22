@@ -284,6 +284,7 @@ run NeedsTest 60
 run ElderDoorTest 60
 run DeviceRunTest 60
 run CorpusRunTest 60
+run UnicodeScriptTest 60
 run PatternFlagsTest 60
 run LogTextTest 60
 run ReleaseTest 60

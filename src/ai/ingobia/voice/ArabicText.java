@@ -2,6 +2,21 @@ package ai.ingobia.voice;
 
 /** Arabic text folding: strips diacritics, unifies letters, keeps a map back to the raw text. */
 public final class ArabicText {
+
+    /**
+     * The Arabic script, written out as ranges instead of a Unicode class.
+     *
+     * <p>A Unicode script class written with the Is- prefix is accepted by the desktop JVM and rejected by Android's
+     * libcore:
+     * {@code java.util.regex.PatternSyntaxException: U_ILLEGAL_ARGUMENT_ERROR}. Found on the emulator, 22 December:
+     * «شغل المؤقت ساعتين» reached {@link Clock#duration}, the pattern threw, and the exception took the whole process
+     * down - every timer sentence killed the app. This is the same shape of defect as the Pattern flag in EthicsRules
+     * (21 December): a regex that works on a computer and dies on the phone. The ranges below are the Arabic script's
+     * BMP blocks; the two supplementary ones (U+10E60, U+1EE00) are left out because nothing he says is written there.
+     */
+    public static final String ARABIC =
+            "[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]";
+
     private ArabicText() {}
 
     public static final class Norm {
