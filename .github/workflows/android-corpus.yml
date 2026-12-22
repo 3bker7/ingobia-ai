@@ -69,15 +69,16 @@ jobs:
             adb push data/corpus/heldout.tsv /sdcard/Android/data/ai.ingobia.voice/files/corpus.tsv
             adb shell wc -l /sdcard/Android/data/ai.ingobia.voice/files/corpus.tsv || { echo 'FAILED: the corpus is not on the phone'; exit 1; }
             bash tools/seed_contacts.sh
+            TOKEN=$(sed 's/MEASURE_TOKEN: //' build/token.txt); echo "TOKEN LENGTH: ${#TOKEN}"
             adb logcat -c
-            adb shell "am start -n ai.ingobia.voice/.Home --es measure corpus --es corpus /sdcard/Android/data/ai.ingobia.voice/files/corpus.tsv --es out /sdcard/Android/data/ai.ingobia.voice/files/corpus-out.tsv --es from 0 --es max 1178 --es budget 900 --activity-clear-top" 2>&1 | tail -3
+            adb shell "am start -n ai.ingobia.voice/.Home --es measure corpus --es token $TOKEN   --es from 0 --es max 1178 --es budget 900 --activity-clear-top" 2>&1 | tail -3
             sleep 70
             adb logcat -d -s INGOBIA_CORPUS:I INGOBIA-MEASURE:I | tail -20
             adb logcat -d -s INGOBIA_CORPUS:I | grep -q 'asked in=' || { echo 'FAILED: the corpus door was never reached'; adb logcat -d | tail -60; exit 1; }
             adb logcat -d -s INGOBIA-MEASURE:I | grep -q 'corpus row ' || { echo 'FAILED: the door ran and no row came back in a minute'; adb logcat -d | tail -80; exit 1; }
             adb pull /sdcard/Android/data/ai.ingobia.voice/files/corpus-out.tsv corpus-out.tsv || adb shell "cat /sdcard/Android/data/ai.ingobia.voice/files/corpus-out.tsv" > corpus-out.tsv
             echo "AFTER THE FIRST CHUNK: $(wc -l < corpus-out.tsv) rows"
-            for k in 2 3 4 5 6 7; do adb shell "am start -n ai.ingobia.voice/.Home --es measure corpus --es corpus /sdcard/Android/data/ai.ingobia.voice/files/corpus.tsv --es out /sdcard/Android/data/ai.ingobia.voice/files/corpus-out.tsv --es from 0 --es max 1178 --es budget 900 --activity-clear-top" > /dev/null 2>&1; sleep 940; adb pull /sdcard/Android/data/ai.ingobia.voice/files/corpus-out.tsv corpus-out.tsv || adb shell "cat /sdcard/Android/data/ai.ingobia.voice/files/corpus-out.tsv" > corpus-out.tsv; echo "AFTER CHUNK $k: $(wc -l < corpus-out.tsv) rows"; if [ "$(wc -l < corpus-out.tsv)" -ge 1178 ]; then echo 'the whole corpus is measured'; break; fi; done
+            for k in 2 3 4 5 6 7; do adb shell "am start -n ai.ingobia.voice/.Home --es measure corpus --es token $TOKEN   --es from 0 --es max 1178 --es budget 900 --activity-clear-top" > /dev/null 2>&1; sleep 940; adb pull /sdcard/Android/data/ai.ingobia.voice/files/corpus-out.tsv corpus-out.tsv || adb shell "cat /sdcard/Android/data/ai.ingobia.voice/files/corpus-out.tsv" > corpus-out.tsv; echo "AFTER CHUNK $k: $(wc -l < corpus-out.tsv) rows"; if [ "$(wc -l < corpus-out.tsv)" -ge 1178 ]; then echo 'the whole corpus is measured'; break; fi; done
             L2=$(wc -l < corpus-out.tsv); echo "CORPUS: $L2 rows of 1178"
             adb logcat -d -s INGOBIA_CORPUS:I INGOBIA-MEASURE:I | tail -60 > corpus-progress.txt
             echo '--- the first rows, as the phone wrote them ---'

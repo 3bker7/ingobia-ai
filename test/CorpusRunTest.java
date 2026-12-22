@@ -130,8 +130,31 @@ public class CorpusRunTest {
         t(silent == 0, "no measurement line is allowed to fail quietly (" + silent + ")");
         t(!wf.contains("assets/heldout"), "the corpus is not put in the build");
 
+        // ---- the door is not open to every app on the phone (main's blocking review, 22 December) ----
+        t(wf.contains("--es token"), "the workflow carries the build's token on every ask");
+        String build = new String(Files.readAllBytes(Paths.get("build.sh")), StandardCharsets.UTF_8);
+        t(build.contains("BuildToken.java") && build.contains("MEASURE_TOKEN"),
+                "the build generates the token and compiles it in");
+        String device = new String(Files.readAllBytes(Paths.get(".github/workflows/android-device.yml")),
+                StandardCharsets.UTF_8);
+        int doors = 0, withoutToken = 0;
+        for (String raw : device.split("\n", -1)) {
+            if (!raw.contains("--es measure ")) continue;
+            doors++;
+            if (!raw.contains("--es token")) withoutToken++;
+        }
+        t(doors > 0 && withoutToken == 0,
+                "every ask in the device run carries the token (" + doors + " asks, " + withoutToken + " without)");
+
         String home = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/Home.java")),
                 StandardCharsets.UTF_8);
+        t(home.contains("BuildToken.VALUE.equals(token)"), "the home screen refuses an ask with no token");
+        t(home.indexOf("BuildToken.VALUE.equals(token)") < home.indexOf("Measure.corpus("),
+                "the token is checked before anything is measured");
+        t(!home.contains("getStringExtra(\"corpus\")") && !home.contains("getStringExtra(\"out\")"),
+                "no file path is taken from the intent");
+        t(home.contains("Measure.CORPUS_IN") && home.contains("getExternalFilesDir"),
+                "the corpus paths are the app's own directory");
         t(home.contains("\"corpus\".equalsIgnoreCase"), "the app has the corpus door");
         t(home.contains("Measure.corpus("), "the door hands the rows to the runner");
 

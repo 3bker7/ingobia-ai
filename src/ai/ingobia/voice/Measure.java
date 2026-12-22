@@ -148,6 +148,10 @@ public final class Measure {
 
     // ---- the corpus, on the phone ----
 
+    /** The corpus file and the result file, in the app's own external files directory and never from an intent. */
+    public static final String CORPUS_IN = "corpus.tsv";
+    public static final String CORPUS_OUT = "corpus-out.tsv";
+
     /** The name every row is said with: how he actually speaks to it, and what the wake strip removes again. */
     public static final String WAKE = "إنجوبيا ";
     /** One row may not hold the run forever: a turn that never answers is a finding, not a hang. */

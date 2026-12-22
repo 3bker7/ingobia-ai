@@ -79,6 +79,14 @@ public class Home extends Activity implements VoiceEngine.Listener {
     private void measureIfAsked() {
         String what = getIntent() == null ? null : getIntent().getStringExtra("measure");
         if (what == null || what.length() == 0) return;
+        // this screen is exported because it is the icon he presses, so the door has to know who is knocking: the
+        // token is generated for this build and compiled in, and an ask without it is refused - the app carries on
+        // exactly as if nothing was asked (main's blocking review, 22 December)
+        String token = getIntent().getStringExtra("token");
+        if (!BuildToken.VALUE.equals(token) || "unset".equals(BuildToken.VALUE)) {
+            android.util.Log.i("INGOBIA_MEASURE", "refused: the ask did not carry this build's token");
+            return;
+        }
         // a sentence driven from adb through the service's own door: `--es measure turns --es said "…"`. The shell
         // cannot start ListeningService itself (it is exported=false since 14 December, and rightly so), so the
         // app hands the sentence over exactly as the elder screen does — same action, same method, same codes in
@@ -86,18 +94,21 @@ public class Home extends Activity implements VoiceEngine.Listener {
         // the corpus, row by row, on the phone: `--es measure corpus --es corpus <file> --es out <file>`. The rows
         // are the held-out set, said the way he says them, and the file it writes is the evidence (main, 22 December).
         if ("corpus".equalsIgnoreCase(what.trim())) {
-            String in = getIntent().getStringExtra("corpus");
-            String out = getIntent().getStringExtra("out");
+            // the paths are the app's own, never the intent's: a file path handed in from outside is control over
+            // where this app reads and writes (main's blocking review, 22 December)
+            java.io.File dir = getExternalFilesDir(null);
+            if (dir == null) {
+                android.util.Log.i("INGOBIA_CORPUS", "no external files directory: nothing to measure");
+                return;
+            }
+            java.io.File in = new java.io.File(dir, Measure.CORPUS_IN);
+            java.io.File out = new java.io.File(dir, Measure.CORPUS_OUT);
             int from = number(getIntent().getStringExtra("from"), 0);
             int max = number(getIntent().getStringExtra("max"), 100000);
             int budget = number(getIntent().getStringExtra("budget"), 600);
-            android.util.Log.i("INGOBIA_CORPUS", "asked in=" + in + " out=" + out + " from=" + from
-                    + " max=" + max + " budget=" + budget);
-            if (in == null || out == null) {
-                android.util.Log.i("INGOBIA_CORPUS", "asked with no file: nothing to measure");
-                return;
-            }
-            Measure.corpus(this, in, out, from, max, budget);
+            android.util.Log.i("INGOBIA_CORPUS", "asked in=" + in.getName() + " out=" + out.getName()
+                    + " from=" + from + " max=" + max + " budget=" + budget);
+            Measure.corpus(this, in.getAbsolutePath(), out.getAbsolutePath(), from, max, budget);
             return;
         }
         if ("turns".equalsIgnoreCase(what.trim())) {
