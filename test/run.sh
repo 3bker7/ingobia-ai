@@ -386,6 +386,7 @@ run ReplayTest 60
 run MoneyTest 60
 run SignalTest 60
 run LaterGateTest 60
+run StatusBodyTest 60
 run UnderstandingTest 90
 run ReviewTest 8
 run BreakTest 20

@@ -1411,6 +1411,23 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
+        // TWO REQUESTS IN ONE BREATH, SAID AS ONE SENTENCE (main's order, 22 December: both halves, or one at a
+        // time). The phone showed what the old order cost: «انشر بالتوفيق للجميع في الحالة وشغل الانستجرام» posted a
+        // status and stayed silent on the open - rows 69-73 of the corpus, four rows of one shape. The test is the
+        // one the door at run() already uses; it is here as well because the plan, the model and the status screen
+        // are all reached before run(), and every one of them can act on half of a sentence.
+        if (Split.secondRequest(said)) {
+            String two = Split.oneAtATime(said);
+            Trail.add(this, "طلبين في نفس واحد — واحد واحد: " + said);
+            SafeLog.add("SPLIT", "TWO_AT_DOOR");
+            setNote(two);
+            Notice.result(two);
+            Speak.say(this, two);
+            busy = false;
+            Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         // a place inside an app with a person in it: the path is said in his words and he decides, because a wrong
         // step inside an app is his own account doing something he did not ask for (Ahmed, 15 December)
         // «علّمني» is his press: the session he was offered starts, and nothing is watched before it

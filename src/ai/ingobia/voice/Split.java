@@ -187,6 +187,28 @@ public final class Split {
      * that worked stopped working (the suite caught it, 18 December). A second request has a verb of its own; a number
      * does not.
      */
+    /**
+     * The sentence up to the first second request: «انشر بالتوفيق للجميع وشغل الانستجرام» is «انشر بالتوفيق للجميع».
+     *
+     * <p>It exists because a body is words and a second request is not part of them: the parser put «وشغل الانستجرام»
+     * inside a WhatsApp status as its text (rows 69-73 of the phone corpus, 22 December), and a status that leaves the
+     * phone cannot be taken back. A «و» that starts a word the app answers to ends the body; nothing else does.
+     */
+    public static String beforeSecond(String said) {
+        String s = said == null ? "" : said.trim();
+        if (s.length() == 0) return "";
+        String[] w = s.split("\\s+");
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < w.length; i++) {
+            // the first word counts too: «انشر في الحالة وشغل الانستجرام» leaves the body starting at «وشغل», and
+            // that is a request joined to the words before it, not the first word of the status
+            if (w[i].length() > 1 && w[i].charAt(0) == 'و' && CommandWords.is(w[i].substring(1))) break;
+            if (b.length() > 0) b.append(' ');
+            b.append(w[i]);
+        }
+        return b.toString().trim();
+    }
+
     public static boolean secondRequest(String said) {
         if (!secondClause(said)) return false;
         String s = said == null ? "" : said.trim();

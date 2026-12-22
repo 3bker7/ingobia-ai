@@ -518,14 +518,35 @@ public final class CommandParser {
     }
 
     private static void parseStatus(Command c, ArabicText.Norm n, List<T> ts, int stIdx) {
+        c.type = Command.WA_STATUS;
+        // THE BODY CAN COME BEFORE THE STATUS WORD: «انشر بالتوفيق للجميع في الحالة». Until 22 December only the
+        // words after the status word were read, so that sentence posted «وشغل الانستجرام» - the second request, as
+        // the status text - and dropped the open. Four rows of the phone corpus (69-73) were that shape, and a status
+        // that has left the phone cannot be taken back.
+        String before = "";
+        // the body before the status word belongs to the publish verb that introduced it: «انشر بالتوفيق للجميع في
+        // الحالة» has one, and «افتح واتساب وانشر الحالة صلي على النبي» has its words after the status word - the
+        // words before it there are the first request, and taking them as the body would post «افتح واتساب»
+        int verb = -1;
+        for (int k = 0; k < stIdx; k++) if (eq(ts.get(k).w, PUBLISH_WORDS)) verb = k;
+        if (verb >= 0 && stIdx > verb + 1) {
+            int from = verb + 1;
+            int to = stIdx;
+            // the connectors that only join the body to the status word («في الحالة», «على الحالة») are not body
+            while (to - 1 >= from && eq(ts.get(to - 1).w, SKIP_IN_STATUS)) to--;
+            if (to > from) before = n.rawSlice(c.raw, ts.get(from).s, ts.get(to - 1).e).trim();
+        }
         int i = stIdx + 1;
         while (i < ts.size() && (isWa(ts.get(i).w) || eq(ts.get(i).w, SKIP_IN_STATUS))) i++;
-        c.type = Command.WA_STATUS;
-        if (i >= ts.size()) {
+        String after = i >= ts.size() ? "" : n.rawSlice(c.raw, ts.get(i).s, ts.get(ts.size() - 1).e).trim();
+        if (before.length() > 0 && after.length() > 0) {
+            // words on both sides of the status word: the app cannot tell the body from the rest of the sentence, and
+            // posting the wrong words is worse than asking - an empty body asks «أنشر إيه؟»
             c.text = "";
             return;
         }
-        c.text = n.rawSlice(c.raw, ts.get(i).s, ts.get(ts.size() - 1).e).trim();
+        // a second request is not part of the body, whichever side of the status word it was said on
+        c.text = Split.beforeSecond(before.length() > 0 ? before : after);
     }
 
     private static void parseCall(Command c, ArabicText.Norm n, List<T> ts, int callIdx) {

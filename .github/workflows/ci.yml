@@ -53,7 +53,19 @@ jobs:
         # the release that was published. The build above just replaced that binary with a fresh one, so the check
         # would compare a new file against an old sha and go red for the wrong reason. Restoring the committed APK
         # keeps the release claim checked against the release, and the build still proves the code compiles.
-        run: git checkout -- ingobia-ai.apk ingobia-ai-nonative.apk
+        #
+        # 22 December: the code branch keeps no APK and no patch file (the site is published from its own branch), so
+        # `git checkout -- ingobia-ai.apk` failed with "pathspec did not match any file(s) known to git" and made this
+        # job red on every push since the binaries left the tree - seven pushes in a row. A job that is always red
+        # cannot report a real failure, so the step now restores only the files git actually has.
+        run: |
+          for f in ingobia-ai.apk ingobia-ai-nonative.apk; do
+            if git ls-files --error-unmatch "$f" >/dev/null 2>&1; then
+              git checkout -- "$f"
+            else
+              echo "no committed $f in this branch: nothing to restore"
+            fi
+          done
 
       - name: The whole suite
         # the app is for a phone in Cairo: the tests pin the instant, and the JVM is pinned to the same zone inside
