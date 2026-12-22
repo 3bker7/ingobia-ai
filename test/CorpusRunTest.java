@@ -243,7 +243,9 @@ public class CorpusRunTest {
 
         t(service2.contains("if (!running && !confirmed) return;"),
                 "a confirmed sentence is never dropped by the service's running flag");
-        t(service2.contains("\"DROPPED\" : \"KEPT\""), "and every decision turn says why the guard did or did not fire");
+        t(service2.contains("\"DROPPED\" : \"KEPT\")"), "and every decision turn says why the guard did or did not fire");
+        t(service2.contains("+ \"_R\" + (ran ? 1 : 0) + \"S\" + (said ? 1 : 0)"),
+                "with the facts in the first value, so the result row keeps them");
 
         System.out.println(pass + " ok, " + fail + " failed");
         if (fail > 0) System.exit(1);

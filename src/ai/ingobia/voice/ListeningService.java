@@ -698,8 +698,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         boolean ran = TurnMark.ranType().length() > 0;
         boolean said = Speak.lastSaidAt() != saidAt;
         // the three facts, so a row that read a decision and did nothing says why the guard did or did not fire
-        if (decision) SafeLog.add("SILENT", (Silent.drop(decision, ran, said) ? "DROPPED" : "KEPT"),
-                "R" + (ran ? 1 : 0) + "S" + (said ? 1 : 0));
+        // the facts go in the first value, not the second: the result row keeps one value per code, and R/S in the
+        // second were dropped from the file (slice on 8.88, row 109 read SILENT:KEPT with no facts)
+        if (decision) SafeLog.add("SILENT", (Silent.drop(decision, ran, said) ? "DROPPED" : "KEPT")
+                + "_R" + (ran ? 1 : 0) + "S" + (said ? 1 : 0));
         if (Silent.drop(decision, ran, said) && candidates != null && !candidates.isEmpty()) {
             SafeLog.add("SILENT", "GUARD");
             notUnderstood(candidates.get(0), "");
