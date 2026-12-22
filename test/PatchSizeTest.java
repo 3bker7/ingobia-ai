@@ -55,7 +55,18 @@ public class PatchSizeTest {
             if (!f.exists()) missing++;
             from = comma;
         }
-        check("every patch the manifest names is on disk (" + named + " named, " + missing + " missing)", missing == 0);
+        // THE CODE BRANCH KEEPS NO PATCH FILE (the site is published from its own branch), so on a runner every one
+        // of them is "missing" and this check made the ci job red for a property that only exists where the release
+        // is built. It still bites where the files are: on the release machine a manifest that names a patch the tree
+        // does not have is a broken release, and the site itself is checked by patch_gate, which rebuilds every patch.
+        boolean anyPatchInTree = new File("patches").isDirectory();
+        if (anyPatchInTree) {
+            check("every patch the manifest names is on disk (" + named + " named, " + missing + " missing)",
+                    missing == 0);
+        } else {
+            System.out.println("patches: this tree carries no patches/ (" + named + " named in the manifest); the"
+                    + " patches are checked where the release is built, and by patch_gate on the site");
+        }
         long treeBytes = treeSize(new File("."), 0);
         long treeMb = treeBytes / (1024 * 1024);
         check("the tree without .git is under " + TREE_MAX_MB + " MB (" + treeMb + " MB)", treeMb < TREE_MAX_MB);
