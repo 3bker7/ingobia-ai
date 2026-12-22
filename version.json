@@ -23,10 +23,10 @@
  "patch": {
   "fromCode": 106,
   "fromName": "5.74",
-  "url": "https://3bker7.github.io/ingobia-ai/patches/106-433.bin",
-  "sha256": "34a97f71e6ae612ae420c6c93cfd8d7ed1f9626117fdb691da7be6ef1e00ddf9",
-  "size": 1020196,
-  "resultSha256": "67939aeb2109095678014cd9daea7d2233f148525feea41c67c1b18031f9a71b"
+  "url": "https://3bker7.github.io/ingobia-ai/patches/106-434.bin",
+  "sha256": "891805028dd8bd42f9db2636abb9b7edd99a44d9ab74232b1e701a96063bff5e",
+  "size": 1021168,
+  "resultSha256": "c50c0bbbaf32b693ffc5e66878cb76f12e5bf72160ea5c65f9eb687749360765"
  },
  "apkSize": 15144452,
  "patches": [
