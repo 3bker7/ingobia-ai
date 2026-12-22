@@ -59,24 +59,75 @@ public final class Maps {
         return n;
     }
 
-    /** The one memory: everything it learned about him and his apps, read back from its own file. */
+    /**
+     * The one memory: the snapshot with the log of what changed since applied on top.
+     *
+     * <p>Reading merges the two, so a turn never pays for the size of the memory to write one fact.
+     */
     public static Memory memory(Context c) {
         try {
-            File f = new File(c.getFilesDir(), MEMORY_FILE);
-            if (!f.exists()) return new Memory();
-            return Memory.load(Io.readText(f));
+            String snapshot = Io.readText(new File(c.getFilesDir(), MEMORY_FILE));
+            String log = Io.readText(new File(c.getFilesDir(), LOG_FILE));
+            if (log.length() == 0) return Memory.load(snapshot);
+            return Memory.load(MemoryFile.merge(snapshot, log));
         } catch (Throwable t) {
             return new Memory();
         }
     }
 
     static final String MEMORY_FILE = "memory.tsv";
+    static final String LOG_FILE = "memory.log";
 
+    /** One fact, appended. This is what a turn pays: one line, whatever the memory has grown to. */
+    public static void append(Context c, String kind, String key, String value, long at) {
+        try {
+            File f = new File(c.getFilesDir(), LOG_FILE);
+            java.io.FileOutputStream out = new java.io.FileOutputStream(f, true);
+            try { out.write((MemoryFile.record(kind, key, value, at) + "\n").getBytes("UTF-8")); }
+            finally { out.close(); }
+            // the fold happens here, after the fact is already safe, and it is one pass over a file we just read
+            if (MemoryFile.needsCompact(Io.readText(f))) compact(c);
+        } catch (Throwable t) {
+            Trail.add(c, "الذاكرة ماتحفظتش: " + t.getClass().getSimpleName());
+        }
+    }
+
+    /**
+     * Folds the log into the snapshot and empties it.
+     *
+     * <p>The snapshot is written to a second file and renamed over the first, so a phone that dies mid-fold still
+     * has a whole memory: either the old snapshot with its log, or the new snapshot with an empty one.
+     */
+    public static synchronized void compact(Context c) {
+        try {
+            File dir = c.getFilesDir();
+            File snap = new File(dir, MEMORY_FILE), log = new File(dir, LOG_FILE);
+            String merged = MemoryFile.merge(Io.readText(snap), Io.readText(log));
+            File tmp = new File(dir, MEMORY_FILE + ".tmp");
+            java.io.FileOutputStream out = new java.io.FileOutputStream(tmp, false);
+            try { out.write(merged.getBytes("UTF-8")); } finally { out.close(); }
+            if (!tmp.renameTo(snap)) {
+                // the rename can fail on a phone that has the old file open; write it in place and lose nothing
+                java.io.FileOutputStream direct = new java.io.FileOutputStream(snap, false);
+                try { direct.write(merged.getBytes("UTF-8")); } finally { direct.close(); }
+                tmp.delete();
+            }
+            java.io.FileOutputStream empty = new java.io.FileOutputStream(log, false);
+            try { empty.write(new byte[0]); } finally { empty.close(); }
+        } catch (Throwable t) {
+            Trail.add(c, "الذاكرة ماتضغطتش: " + t.getClass().getSimpleName());
+        }
+    }
+
+    /** The whole memory written at once. Kept for the fold and for anything that must start from a clean file. */
     public static void writeMemory(Context c, Memory m) {
         try {
             File f = new File(c.getFilesDir(), MEMORY_FILE);
             java.io.FileOutputStream out = new java.io.FileOutputStream(f, false);
             try { out.write(m.save().getBytes("UTF-8")); } finally { out.close(); }
+            // the log is already inside what was just written
+            java.io.FileOutputStream empty = new java.io.FileOutputStream(new File(c.getFilesDir(), LOG_FILE), false);
+            try { empty.write(new byte[0]); } finally { empty.close(); }
         } catch (Throwable t) {
             Trail.add(c, "الذاكرة ماتكتبتش: " + t.getClass().getSimpleName());
         }

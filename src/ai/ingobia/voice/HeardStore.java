@@ -25,21 +25,35 @@ public final class HeardStore {
         if (loaded) return;
         loaded = true;
         try { Heard.load(prefs(c).getString(KEY, "")); } catch (Throwable ignored) { }
+        try {
+            java.util.List<Heard.Entry> all = Heard.all();
+            if (!all.isEmpty()) {
+                Heard.Entry last = all.get(all.size() - 1);
+                lastWritten = last == null ? "" : last.said.trim();
+            }
+        } catch (Throwable ignored) { }
     }
+
+    /** The last phrase already written into the one memory, so a turn appends one line and never rewrites it. */
+    private static String lastWritten = "";
 
     public static void save(Context c) {
         try { prefs(c).edit().putString(KEY, Heard.encode()).apply(); } catch (Throwable ignored) { }
         // and in the one memory: what he said and what it understood, so a correction is one answer per phrase and
         // not a second one beside the first (Memory, Ahmed 15 December). Nothing here leaves the phone either.
+        // ONE LINE PER TURN, not a rewrite: until 22 December this walked every phrase it had ever heard and then
+        // rewrote the whole memory file, so a turn got slower every day he used it.
         try {
-            Memory m = Maps.memory(c);
             java.util.List<Heard.Entry> all = Heard.all();
-            for (int i = 0; i < all.size(); i++) {
+            for (int i = all.size() - 1; i >= 0; i--) {
                 Heard.Entry e = all.get(i);
                 if (e == null || e.said.trim().length() == 0) continue;
-                m.correct("heard", e.said.trim(), e.understood, System.currentTimeMillis());
+                String said = e.said.trim();
+                if (said.equals(lastWritten)) break;
+                Maps.append(c, "heard", said, e.understood, System.currentTimeMillis());
+                lastWritten = said;
+                break;
             }
-            Maps.writeMemory(c, m);
         } catch (Throwable t) {
             Trail.add(c, "الذاكرة ماتحفظتش: " + t.getClass().getSimpleName());
         }
