@@ -357,3 +357,4 @@
 {"id": "build-435", "outcome": "note", "reason": "build", "version": "8.103", "note": "the warm-up says its own cost; the turn says whether it asked or stated"}
 {"id": "build-436", "outcome": "note", "reason": "build", "version": "8.104", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-436", "outcome": "note", "reason": "build", "version": "8.104", "note": "the first turn waits for the warm-up instead of loading the same tables twice"}
+{"id": "build-436-path", "outcome": "note", "reason": "build", "version": "8.104", "note": "the corrector path test pins what the phone accepts vs the flat path; the warm latch opens in finally"}

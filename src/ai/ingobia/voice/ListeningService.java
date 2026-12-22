@@ -379,18 +379,24 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         new Thread(new Runnable() {
             public void run() {
                 long t0 = System.currentTimeMillis();
-                try { AppIndex.warm(ListeningService.this); } catch (Throwable ignored) { }
-                // the parser needs the app names before the first sentence, not after it: a bare name is a command
-                try { Apps.prewarm(ListeningService.this); } catch (Throwable ignored) { }
-                try { corrector(); } catch (Throwable ignored) { }
-                try { loadNames(); } catch (Throwable ignored) { }
+                try {
+                    try { AppIndex.warm(ListeningService.this); } catch (Throwable ignored) { }
+                    // the parser needs the app names before the first sentence, not after it: a bare name is a command
+                    try { Apps.prewarm(ListeningService.this); } catch (Throwable ignored) { }
+                    try { corrector(); } catch (Throwable ignored) { }
+                    try { loadNames(); } catch (Throwable ignored) { }
+                } finally {
+                    // THE LATCH OPENS WHATEVER HAPPENS (gate, 23 December). If SafeLog.add threw before the count-down,
+                    // the latch never opened and every turn waited its full fifteen seconds - the same failure this
+                    // wait was added to remove, at fifteen seconds a sentence instead of twenty-six on the first.
+                    warmDone = true;
+                    warm.countDown();
+                }
                 // HOW LONG THE WARMING TOOK (main, 23 December). The first row of every corpus run paid 19.8 seconds
                 // inside Entry.command and every row after it paid four: either the load is that slow, or the first
                 // sentence arrives while this thread still holds the lock and waits for it. The two look the same in
                 // a row's time and they need different fixes, so the warm-up now says its own cost.
                 SafeLog.add("WARM", String.valueOf(System.currentTimeMillis() - t0));
-                warmDone = true;
-                warm.countDown();
             }
         }, "ingobia-warm").start();
     }

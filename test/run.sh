@@ -587,6 +587,7 @@ run LeadVerbTest 60
 run SectionTest 60
 run WishTest 60
 run BetterTest 60
+run CorrectorPathTest 60
 run InsideTest 60
 run InsideMapTest 60
 run YesTest 60
