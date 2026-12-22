@@ -23,8 +23,43 @@ public final class TurnMark {
     private static volatile boolean asked = false;
     private static volatile List<String> codes = new ArrayList<String>();
 
+    /**
+     * When the turn last MOVED. A stage marker moves it; a wait does not. The watchdog reads it, so a turn that is
+     * working (a search, a screen walk, opening an app) is never cut off, and a turn that is stuck with nothing
+     * happening is (main, 22 December: silence is the worst answer, but a 37-second hang is worse).
+     */
+    private static volatile long progressAt = 0L;
+
+    /** A turn that is moving still has an end; a turn that has not moved in STUCK_MS is stuck. */
+    public static final int STUCK_MS = 12000;
+    public static final int TURN_CAP_MS = 60000;
+
+    /** The turn is over. The watchdog stops watching. */
+    private static volatile boolean done = false;
+    public static void finish() { done = true; }
+    public static boolean isDone() { return done; }
+
+    public static void progress() { progressAt = System.currentTimeMillis(); }
+
+    /**
+     * What the watchdog should do about a turn, given when it started, when it last moved, and now.
+     *
+     * @return "" while the turn is working, "STUCK" when nothing has moved for STUCK_MS, "TOO_LONG" when it kept
+     *     moving past TURN_CAP_MS. Working first: a turn that is moving is never cut off for being slow.
+     */
+    public static String watch(long startedAt, long lastMovedAt, long now) {
+        if (now - lastMovedAt > STUCK_MS) return "STUCK";
+        if (now - startedAt > TURN_CAP_MS) return "TOO_LONG";
+        return "";
+    }
+    public static long lastProgress() { return progressAt; }
+
+    /** The line the app says when it gave up waiting: not an error, not technical - the words he would hear. */
+    public static final String STUCK_SAY = "معلش، مسمعتش. قولها تاني";
+
     /** Called before each measured turn, so one turn's mark can never be read as the next one's. */
     public static void reset() {
+        done = false;
         ran = "";
         ranTarget = "";
         asked = false;

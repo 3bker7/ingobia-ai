@@ -683,6 +683,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         long saidAt = Speak.lastSaidAt();
         // the mark is per turn: what ran in this turn is this turn's answer
         TurnMark.reset();
+        TurnMark.progress();
+        final long turnStartedAt = System.currentTimeMillis();
+        startWatchdog(turnStartedAt);
         try {
             onResults(candidates);
         } catch (Throwable t) {
@@ -702,10 +705,52 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // second were dropped from the file (slice on 8.88, row 109 read SILENT:KEPT with no facts)
         if (decision) SafeLog.add("SILENT", (Silent.drop(decision, ran, said) ? "DROPPED" : "KEPT")
                 + "_R" + (ran ? 1 : 0) + "S" + (said ? 1 : 0));
+        TurnMark.finish();
         if (Silent.drop(decision, ran, said) && candidates != null && !candidates.isEmpty()) {
             SafeLog.add("SILENT", "GUARD");
             notUnderstood(candidates.get(0), "");
         }
+    }
+
+    /**
+     * A turn that stops moving is ended and answered instead of hanging.
+     *
+     * <p>Main's rule, 22 December: a wait has a cap, and when it passes the app says «معلش، مسمعتش. قولها تاني»
+     * instead of going quiet. The cap is on PROGRESS, not on the clock: every stage marker moves the turn, so a
+     * search, a screen walk or an app being opened is never cut off - only a turn where nothing has moved is. A
+     * turn that keeps moving still has an end, and that is the longer cap.
+     *
+     * <p>Row 575 on 8.93 sat 37 seconds after «before_ambiguity» with nothing in the log and the phone never
+     * answered; that is the shape this exists for.
+     */
+    private void startWatchdog(final long startedAt) {
+        final ListeningService self = this;
+        Thread w = new Thread(new Runnable() {
+            public void run() {
+                while (!TurnMark.isDone()) {
+                    try { Thread.sleep(2000); } catch (InterruptedException e) { return; }
+                    if (TurnMark.isDone()) return;
+                    long now = System.currentTimeMillis();
+                    String what = TurnMark.watch(startedAt, TurnMark.lastProgress(), now);
+                    if (what.length() == 0) continue;
+                    boolean stuck = "STUCK".equals(what);
+                    // the fact goes in the record first, so the row says what happened even if speaking fails
+                    SafeLog.add("TURN", what);
+                    android.util.Log.i("INGOBIA_TURN", "watchdog " + (stuck ? "stuck" : "too long")
+                            + " at " + (now - startedAt) + "ms");
+                    Speak.say(self, TurnMark.STUCK_SAY);
+                    busy = false;
+                    // the door measuring this turn gets its answer now, not in forty seconds
+                    TurnSink sink = turnSink;
+                    if (sink != null) {
+                        try { sink.ended(new java.util.ArrayList<String>(), true); } catch (Throwable ignored) { }
+                    }
+                    return;
+                }
+            }
+        });
+        w.setDaemon(true);
+        w.start();
     }
 
     /**
@@ -891,7 +936,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // «تقصد الساعة؟»: a word two faults from a name he knows earns a question, not a search for the broken word
         // and not a different action. The one-fault rule is the rule for acting; asking can be looser, and it stops
         // after the first question (MAIN INSTRUCTION, 21 December, decision-1077)
-        android.util.Log.i("INGOBIA_STAGE", "before_dym");
+        android.util.Log.i("INGOBIA_STAGE", "before_dym"); TurnMark.progress();
         String didYouMean = DidYouMean.ask(cleanFirst.trim());
         if (didYouMean.length() > 0) {
             Trail.add(this, "تقصد: " + didYouMean);
@@ -901,15 +946,16 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // the entry decision, ahead of the parser's answer and ahead of the model (Ahmed's rule, 15 December):
         // «شوف الواتساب» opens it and «شوف أخبار الأهلي» searches it, and the shipped app list decides which
-        android.util.Log.i("INGOBIA_STAGE", "before_entry");
+        android.util.Log.i("INGOBIA_STAGE", "before_entry"); TurnMark.progress();
         Command fromEntry = talk ? null : Entry.command(cleanFirst.trim(), corrector());
-        android.util.Log.i("INGOBIA_STAGE", "after_entry");
+        android.util.Log.i("INGOBIA_STAGE", "after_entry"); TurnMark.progress();
         if (fromEntry != null) {
             chosen = fromEntry;
             Trail.add(this, "من الباب: " + fromEntry.typeName() + " «" + fromEntry.target + "»");
             SafeLog.add("ENTRY", fromEntry.typeName());
         }
-        android.util.Log.i("INGOBIA_STAGE", "before_ambiguity");
+        android.util.Log.i("INGOBIA_STAGE", "before_ambiguity"); TurnMark.progress();
+        android.util.Log.i("INGOBIA_STAGE", "after_ambiguity"); TurnMark.progress();
         if (Ambiguity.conflicts(heardWays)) {
             Trail.add(this, "الصوت: أكتر من فهم — " + Ambiguity.describe(heardWays));
             setNote(Ambiguity.SAY);
@@ -933,6 +979,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // and his own page: what the engine handed us, and what we made of it. It stays on this phone.
         Heard.add(heard, chosen == null ? "" : chosen.typeName());
         HeardStore.save(this);
+        android.util.Log.i("INGOBIA_STAGE", "after_remember"); TurnMark.progress();
         // the name as the parser took it, remembered before anything resolves it
         if (chosen != null) NameBook.add(chosen.target);
         // the local engine did the listening; who understands the words is the route's decision
@@ -1954,7 +2001,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                     return;
                 }
-                android.util.Log.i("INGOBIA_STAGE", "records");
+                android.util.Log.i("INGOBIA_STAGE", "records"); TurnMark.progress();
                 if (Records.reads(heardText)) {
                     String told = Records.Ledger.of(RecordStore.read(ListeningService.this)).say();
                     try {

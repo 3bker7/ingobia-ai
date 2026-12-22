@@ -659,6 +659,7 @@ run ExpenseParseTest 60
 run SpendChatFlowTest 60
 run SelfCheckTest 60
 run MemoryAppendTest 6
+run WatchdogTest 6
 run PatchSizeTest 60
 run ZoneTest 9
 
