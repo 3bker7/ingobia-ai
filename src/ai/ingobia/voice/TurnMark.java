@@ -48,6 +48,17 @@ public final class TurnMark {
     public static boolean isDone() { return done; }
 
     /**
+     * The same two, for the turn that owns them.
+     *
+     * <p>Gate review, 22 December: the fields are static, so the turn that was cut finished the turn in flight - its
+     * watchdog thread exited and the new turn had no watchdog at all, and its «ran» mark landed on the new turn. A
+     * turn now says its own number and nothing it does reaches another turn: finishing a turn that is no longer the
+     * turn in flight does nothing, and a turn that is no longer the turn in flight is done by definition.
+     */
+    public static void finish(int t) { if (t == seq) done = true; }
+    public static boolean isDone(int t) { return done || t != seq; }
+
+    /**
      * The turn the watchdog ended because it stopped moving.
      *
      * <p>Gate review, 22 December: a turn that was cut, then repeated by him, went on and executed anyway - the message
@@ -57,6 +68,26 @@ public final class TurnMark {
     private static volatile int expiredTurn = -1;
     public static void expire() { expiredTurn = seq; }
     public static boolean expired() { return expiredTurn == seq; }
+
+    /**
+     * Whether the turn with this number was ended by the watchdog.
+     *
+     * <p>The number is the turn's own, captured when it started: asking with the number in flight would let a cut
+     * turn through the moment he repeated himself, because the new turn's number is not the cut one's (gate review,
+     * 22 December). A turn is ended for good, not until the next one begins.
+     */
+    public static boolean expired(int t) { return expiredTurn == t; }
+
+    /**
+     * When the turn in flight began.
+     *
+     * <p>The memory takes its line's time from here, not from the moment the line is written: a turn that was cut,
+     * repeated and finished after the repeat would otherwise write a newer time than the answer he is hearing, and
+     * the older sentence would win the newest-by-time read (gate review, 22 December, case (c)).
+     */
+    private static volatile long beganAt = 0L;
+    public static void start(long at) { beganAt = at; }
+    public static long startedAt() { return beganAt; }
 
     public static void progress() { progressAt = System.currentTimeMillis(); }
 
@@ -125,6 +156,12 @@ public final class TurnMark {
      * launch (phone corpus rows 173 and 174, 22 December), so the target travels with the mark.
      */
     public static void ran(String what, String target) {
+        ran(seq, what, target);
+    }
+
+    /** The same mark, for the turn that owns it: a cut turn's mark does not land on the turn after it. */
+    public static void ran(int t, String what, String target) {
+        if (t != seq) return;
         if (what == null || what.trim().length() == 0) return;
         ran = what.trim();
         ranTarget = target == null ? "" : target.trim();

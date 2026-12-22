@@ -294,6 +294,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private boolean running;
     private boolean awaiting;
     private volatile boolean busy;
+    /** This turn's own number, so «was this turn ended» is asked about it and not about the turn in flight. */
+    private volatile int turnId = -1;
     /** One local engine for the life of the service: the model is never reloaded per sentence. */
     private VoskEngine local;
     private int hardErrors;
@@ -439,6 +441,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     // the same facts the line above carries, handed to whoever is measuring this turn: a corpus run
                     // reads them here instead of counting lines in a log that is shared with every other turn
                     TurnMark.keep(turn, Speak.questionsAsked() > askedBefore);
+                    // the turn closed itself in turn(); closing it again here by number would be the turn in flight
+                    // if he already repeated, which is how the new turn lost its watchdog (gate review, 22 December)
                     TurnSink sink = turnSink;
                     if (sink != null) {
                         try { sink.ended(turn, Speak.questionsAsked() > askedBefore); } catch (Throwable ignored) { }
@@ -527,6 +531,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
 
     private void listen() {
         if (!running || busy) return;
+        // the mic does not open while the turn before is still working: after an apology the cut turn is ended but
+        // its thread may still be inside a call, and hearing him again on top of it is how one sentence becomes two
+        // (gate review, 22 December). Ended turns are let through - that is what the apology asked for.
+        if (!TurnMark.isDone() && !TurnMark.expired()) { scheduleRetry(300); return; }
         // the one gate: nothing is heard unless he is holding the button, or unless he turned always-on on himself
         if (!Mic.mayOpen(continuousOn(this), running)) return;
         if (SpeechGate.muted()) { scheduleRetry(SpeechGate.remainingMs() + 200L); return; }
@@ -685,6 +693,10 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         TurnMark.reset();
         TurnMark.progress();
         final long turnStartedAt = System.currentTimeMillis();
+        // this turn's own number: what is asked later about "was this turn ended" is asked with it, not with the
+        // number in flight, so a repeat cannot un-end the turn that was cut (gate review, 22 December)
+        turnId = TurnMark.turn();
+        TurnMark.start(turnStartedAt);
         startWatchdog(turnStartedAt);
         try {
             onResults(candidates);
@@ -705,7 +717,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // second were dropped from the file (slice on 8.88, row 109 read SILENT:KEPT with no facts)
         if (decision) SafeLog.add("SILENT", (Silent.drop(decision, ran, said) ? "DROPPED" : "KEPT")
                 + "_R" + (ran ? 1 : 0) + "S" + (said ? 1 : 0));
-        TurnMark.finish();
+        TurnMark.finish(turnId);
         if (Silent.drop(decision, ran, said) && candidates != null && !candidates.isEmpty()) {
             SafeLog.add("SILENT", "GUARD");
             notUnderstood(candidates.get(0), "");
@@ -730,7 +742,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
      * sentence sent the message twice, and the door heard two answers for one turn.
      */
     private boolean late() {
-        if (!TurnMark.expired()) return false;
+        if (!TurnMark.expired(turnId)) return false;
         SafeLog.add("TURN", "LATE_STOP");
         android.util.Log.i("INGOBIA_TURN", "late stop: the watchdog already ended this turn");
         return true;
@@ -742,9 +754,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         final int myTurn = TurnMark.turn();
         Thread w = new Thread(new Runnable() {
             public void run() {
-                while (!TurnMark.isDone() && TurnMark.turn() == myTurn) {
+                while (!TurnMark.isDone(myTurn)) {
                     try { Thread.sleep(2000); } catch (InterruptedException e) { return; }
-                    if (TurnMark.isDone() || TurnMark.turn() != myTurn) return;
+                    if (TurnMark.isDone(myTurn)) return;
                     long now = System.currentTimeMillis();
                     String what = TurnMark.watch(startedAt, TurnMark.lastProgress(), now);
                     if (what.length() == 0) continue;
@@ -753,7 +765,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     // a repeat would run it twice (gate review, 22 December)
                     if (TurnMark.ranType().length() > 0) {
                         SafeLog.add("TURN", what + "_AFTER_RAN");
-                        TurnMark.finish();
+                        TurnMark.finish(myTurn);
                         return;
                     }
                     // the fact goes in the record first, so the row says what happened even if speaking fails
@@ -1006,6 +1018,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // sent anywhere: HisWords has no network, no upload and no log.
         // the remembering block writes files and takes locks (HisWords, Heard, NameBook, the memory): a first write on a
         // cold phone is a wait like any other, so it says so and the watchdog stays out of it
+        if (late()) { TurnMark.endLong(); return; }
         TurnMark.beginLong("remember");
         try { HisWords.keep(new java.io.File(getFilesDir(), HisWords.NAME), heard, chosen == null ? "UNKNOWN" : chosen.typeName(), System.currentTimeMillis()); } catch (Throwable ignored) { }
         // the report's own record: a code and a token, never the words. SafeLog refuses Arabic outright.
@@ -1016,7 +1029,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         TurnMark.endLong();
         android.util.Log.i("INGOBIA_STAGE", "after_remember"); TurnMark.progress();
         // the name as the parser took it, remembered before anything resolves it
-        if (chosen != null) NameBook.add(chosen.target);
+        if (chosen != null && !late()) NameBook.add(chosen.target);
         // the local engine did the listening; who understands the words is the route's decision
         final Command local = chosen;
         String work = cleanFirst.trim();
@@ -1568,7 +1581,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     // cheapest lesson there is (owner review, 17 December). An empty capture still teaches nothing.
                     AppMap.Screen learned = Capture.shot(sc.pkg, "", caps);
                     if (learned != null) {
-                        Maps.save(this, learned);
+                        if (!late()) Maps.save(this, learned);
                         SafeLog.add("SOURCE", onScreen ? "SCREEN" : "SCREEN_SAVED");
                     }
                 }
@@ -2196,7 +2209,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     }
                     // a note that was written and a sum that was worked out are actions; «احسب إيه؟» is a question,
                     // and the line between them is the one the mirror already draws (CorpusRun.assistActs)
-                    if (TurnMark.assistActs(answer.kind, told)) TurnMark.ran(TurnMark.kind(answer.kind));
+                    if (TurnMark.assistActs(answer.kind, told)) TurnMark.ran(turnId, TurnMark.kind(answer.kind), "");
                     setNote(told);
                     Notice.result(told);
                     Speak.say(this, told);
@@ -2217,7 +2230,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                             Every.parse(said)));
                 } catch (Throwable t) { assistOpened = false; }
                 // the four that create something: the screen with the resolved time is the app committing to it
-                if (assistOpened) TurnMark.ran(TurnMark.kind(answer.kind));
+                if (assistOpened) TurnMark.ran(turnId, TurnMark.kind(answer.kind), "");
                 String confirmSaid = assistOpened ? answer.confirm : "مش قادر أفتح شاشة التأكيد — قولها تاني";
                 setNote(confirmSaid);
                 if (assistOpened) Notice.waiting(); else Notice.result(confirmSaid);
@@ -3222,7 +3235,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         Contacts.Match m = Contacts.find2(ListeningService.this, name);
                         if (m == null || m.ambiguous) return "";
                         // remembered only so the report can take the name back out of anything that leaves
-                        NameBook.add(name);
+                        if (!late()) NameBook.add(name);
                         return m.p == null || m.p.number == null ? "" : m.p.number;
                     }
                 });
@@ -3237,7 +3250,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     return;
                 }
                 if (who.found()) {
-                    NameBook.add(who.name);
+                    if (!late()) NameBook.add(who.name);
                     if (!who.name.equals(c.target) || (c.text == null || c.text.length() == 0)) {
                         Trail.add(this, "المرسل إليه: «" + who.name + "» بدل «" + c.target + "»");
                     }
@@ -3275,7 +3288,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                         return;
                     }
-                    NameBook.add(own.p.name);
+                    if (!late()) NameBook.add(own.p.name);
                     Trail.add(this, "المرسل إليه من البارسر: «" + own.p.name + "»");
                     SafeLog.add("RECIPIENT", "FROM_TARGET");
                     c.target = own.p.name;
@@ -3304,7 +3317,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (late()) return;
         // the app is committing to run this: the measurement's "did something" mark, written where the commitment
         // really happens rather than inferred from a log line later
-        TurnMark.ran(c.typeName(), c.target);
+        TurnMark.ran(turnId, c.typeName(), c.target);
         Diagnostics.add("voice", c.typeName(), c.raw == null ? "" : c.raw, 0, "heard", "سمعت الأمر");
         Runner.execute(this, c, new Runner.Sink() {
             public void say(String message) {

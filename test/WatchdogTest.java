@@ -76,6 +76,41 @@ public final class WatchdogTest {
         TurnMark.reset();
         t(!TurnMark.expired(), "and the turn after it is not ended by the one before");
 
+        // A TURN THAT IS SLOW BUT STILL MOVING IS NOT STOPPED (main, 22 December): late() asks whether the WATCHDOG
+        // ended this turn, not whether it passed a cap. A twenty-second turn that keeps marking its stages runs.
+        TurnMark.reset();
+        int slow = TurnMark.turn();
+        long start = System.currentTimeMillis();
+        TurnMark.start(start);
+        t(TurnMark.watch(start, start + 19000, start + 20000).length() == 0,
+                "a turn that moved a second ago is still working at twenty seconds");
+        t(!TurnMark.expired(slow), "and it was never ended, so it runs");
+        t(TurnMark.startedAt() == start, "and it remembers when it began, which is the memory line's time");
+
+        // AN ENDED TURN STAYS ENDED (gate review, 22 December): asking with the number in flight would let the cut
+        // turn through the moment he repeated himself.
+        TurnMark.expire();
+        t(TurnMark.expired(slow), "the ended turn is ended");
+        TurnMark.reset();
+        t(TurnMark.expired(slow), "and a new turn does not un-end it");
+        t(!TurnMark.expired(TurnMark.turn()), "while the new turn is not ended");
+
+        // A CUT TURN DOES NOT TOUCH THE TURN IN FLIGHT (gate review, 22 December): the fields are static, so the cut
+        // turn's finish closed the new turn and its «ran» mark landed on it - the new turn had no watchdog at all.
+        TurnMark.reset();
+        int wasCut = TurnMark.turn();
+        TurnMark.reset();
+        int fresh = TurnMark.turn();
+        TurnMark.finish(wasCut);
+        t(!TurnMark.isDone(fresh), "the cut turn's finish does not close the turn in flight");
+        t(TurnMark.isDone(wasCut), "while the cut turn is done by definition");
+        TurnMark.ran(wasCut, "WA_MESSAGE", "someone");
+        t(TurnMark.ranType().length() == 0, "and its mark does not land on the turn in flight");
+        TurnMark.ran(fresh, "WA_STATUS", "theirs");
+        t("WA_STATUS".equals(TurnMark.ranType()), "while the turn in flight's own mark does");
+        TurnMark.finish(fresh);
+        t(TurnMark.isDone(fresh), "and the turn in flight closes itself");
+
         System.out.println(bad == 0 ? "PASS WatchdogTest" : "FAIL WatchdogTest: " + bad);
         if (bad != 0) System.exit(1);
     }

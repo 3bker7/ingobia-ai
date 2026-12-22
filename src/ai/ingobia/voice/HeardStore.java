@@ -50,13 +50,45 @@ public final class HeardStore {
                 if (e == null || e.said.trim().length() == 0) continue;
                 String said = e.said.trim();
                 if (said.equals(lastWritten)) break;
-                Maps.append(c, "heard", said, e.understood, System.currentTimeMillis());
+                Maps.append(c, "heard", said, e.understood, at());
                 lastWritten = said;
                 break;
             }
         } catch (Throwable t) {
             Trail.add(c, "الذاكرة ماتحفظتش: " + t.getClass().getSimpleName());
         }
+    }
+
+    /**
+     * When this line belongs to, which is when the turn began - not when the line was written.
+     *
+     * <p>Gate review, 22 December, case (c): a turn that was cut, repeated and finished after the repeat wrote a
+     * NEWER time than the answer he was hearing, so the newest-by-time read handed back the older sentence. With the
+     * turn's own start time the older turn's line sorts before the newer one even when it is written after it.
+     *
+     * <p>Two turns that began in the same millisecond are ordered by the turn number, so the order is the order he
+     * said them in and not the order the threads happened to wake in.
+     */
+    private static long lastAt = 0L;
+    private static int lastTurn = -1;
+
+    static synchronized long at() {
+        long began = TurnMark.startedAt();
+        if (began <= 0) began = System.currentTimeMillis();
+        int turn = TurnMark.turn();
+        if (began > lastAt) {
+            lastAt = began;
+            lastTurn = turn;
+            return began;
+        }
+        // the same millisecond: the later turn gets the later line
+        if (turn > lastTurn) {
+            lastAt = lastAt + 1;
+            lastTurn = turn;
+            return lastAt;
+        }
+        // a turn that was cut writes late with its own older time, so the newer answer still wins the read
+        return began;
     }
 
     public static void clear(Context c) {
