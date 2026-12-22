@@ -1,0 +1,78 @@
+name: android-published
+# The published file, on a phone (main, 23 December): the gate verifies the artifact byte for byte, and the corpus
+# workflow builds its own no-native flavour to measure behaviour. Neither of them ever ran the APK a person downloads.
+# This job installs exactly the file the site serves and asks it two questions: does it install and start, and what
+# version does it report. It does not try to drive the measure door - that token is random per build and is not
+# published - and it cannot hear audio; both are said in the run's own words rather than guessed.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'the manifest to read the APK from'
+        default: 'https://3bker7.github.io/ingobia-ai/version.json'
+jobs:
+  published:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ANDROID_I_WANT_MY_TCG: yes
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: نزّل الملف المنشور نفسه
+        run: |
+          CB=$(date +%s%N)
+          curl -sSL -o version.json "${{ inputs.url }}?cb=$CB"
+          APK=$(python3 -c "import json;print(json.load(open('version.json'))['apk'])")
+          echo "the manifest names: $APK"
+          curl -sSL -o app.apk "$APK?cb=$CB"
+          WANT=$(python3 -c "import json;print(json.load(open('version.json'))['sha256'])")
+          GOT=$(sha256sum app.apk | cut -d' ' -f1)
+          echo "manifest sha: $WANT"
+          echo "file sha:     $GOT"
+          [ "$WANT" = "$GOT" ] || { echo 'FAILED: the downloaded file is not the one the manifest names'; exit 1; }
+          python3 -c "import json;d=json.load(open('version.json'));print('version %s (%s)' % (d['versionName'], d['versionCode']))" | tee published-version.txt
+          echo "$GOT" > sha.txt
+
+      - name: ركّبه على المحاكي وافتحه
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          arch: x86_64
+          target: default
+          ram-size: 2048M
+          cores: 2
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 720x1560
+          script: |
+            adb wait-for-device
+            sleep 60
+            adb shell pm path android
+            sleep 20
+            adb install -r app.apk || adb install -r app.apk || { echo 'FAILED: the published file did not install'; adb logcat -d | tail -40; exit 1; }
+            adb shell pm path ai.ingobia.voice || { echo 'FAILED: the app is not installed'; exit 1; }
+            echo '--- the numbers inside the installed package ---'
+            adb shell dumpsys package ai.ingobia.voice | grep -E 'versionName|versionCode' | head -4
+            adb shell svc power stayon true
+            adb shell settings put global hide_error_dialogs 1
+            adb logcat -c
+            adb shell am start -n ai.ingobia.voice/.Home 2>&1 | tail -3
+            sleep 45
+            echo '--- is it still running, or did it die on the way up ---'
+            adb shell pidof ai.ingobia.voice || echo 'the process is not running'
+            adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -3
+            adb logcat -d > logcat-published.txt
+            echo '--- the app its own words in the log ---'
+            grep -E 'INGOBIA|AndroidRuntime|FATAL' logcat-published.txt | tail -40
+            if grep -q 'FATAL EXCEPTION' logcat-published.txt; then echo 'FAILED: the published app crashed on start'; exit 1; fi
+            adb shell pidof ai.ingobia.voice > /dev/null || { echo 'FAILED: the published app is not running after start'; exit 1; }
+            echo 'PASS: the published file installs, starts and stays up'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: published-run
+          path: |
+            logcat-published.txt
+            published-version.txt
+            sha.txt
