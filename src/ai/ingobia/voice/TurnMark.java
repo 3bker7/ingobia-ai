@@ -47,6 +47,17 @@ public final class TurnMark {
     public static void finish() { done = true; }
     public static boolean isDone() { return done; }
 
+    /**
+     * The turn the watchdog ended because it stopped moving.
+     *
+     * <p>Gate review, 22 December: a turn that was cut, then repeated by him, went on and executed anyway - the message
+     * was sent twice for one sentence, and the door was told twice for one turn. Ending a turn is not advice: a turn
+     * the watchdog ended runs nothing and writes nothing, so every commit point asks this first.
+     */
+    private static volatile int expiredTurn = -1;
+    public static void expire() { expiredTurn = seq; }
+    public static boolean expired() { return expiredTurn == seq; }
+
     public static void progress() { progressAt = System.currentTimeMillis(); }
 
     /**

@@ -1,0 +1,133 @@
+diff --git a/src/ai/ingobia/voice/Better.java b/src/ai/ingobia/voice/Better.java
+index 854e987..0f7932e 100644
+--- a/src/ai/ingobia/voice/Better.java
++++ b/src/ai/ingobia/voice/Better.java
+@@ -71,7 +71,7 @@ public final class Better {
+         if (KnownApps.exact(t)) return true;                        // an app's whole name
+         if (IntentRoute.verb(t)) return true;                       // a command verb
+         if (Roles.of(t).length() > 0) return true;                  // a person he names by role
+-        if (Numbers.digits(t).length() > 0) return true;            // a number
++        if (Numbers.isNumber(t)) return true;                       // a number
+         // a word of a two-word app's name: «بزنس» in «واتساب بزنس», «لايت» in «فيسبوك لايت»
+         if (i + 1 < w.length && KnownApps.exact(t + " " + w[i + 1])) return true;
+         if (i > 0 && KnownApps.exact(w[i - 1] + " " + t)) return true;
+@@ -100,9 +100,59 @@ public final class Better {
+         if (!keepsOrders(before, after)) return false;
+         if (!keepsDays(before, after)) return false;
+         if (!keepsMeaning(before, after)) return false;
++        if (!keepsKnownWords(cor, before, after)) return false;
++        if (!repairsAVerb(cor, before, after)) return false;
+         return known(cor, after) > known(cor, before);
+     }
+ 
++    /**
++     * The one repair the app can check for itself: a word it does not know, standing where a verb it answers to
++     * belongs, becomes that verb.
++     *
++     * <p>Added 22 December, after main's rule that accuracy beats count. Opening the number guard lifted the accepted
++     * repairs from 23 to 459 on the 1178 held-out sentences, and reading the first 45 of them by eye found 2 right and
++     * 43 wrong: «احجز تذكرة قطار» became «احجز تذكره فطار», «ادفع القسط» became «ادفع القسم», «قولهم» became «قولها»
++     * (the recipient changed), «فيسبوك لايت» became «فيسبوك تلات». The count and the guards cannot tell a repair from a
++     * different sentence; the app's own verb list can. So a repair is kept only when it changes a word the app does
++     * not know into a verb it answers to - «تكرني» to «فكرني» - and everything else waits.
++     */
++    public static boolean repairsAVerb(Corrector cor, String before, String after) {
++        if (before == null || after == null) return false;
++        String[] b = IngobiaModel.norm(before).split(" ");
++        String[] a = IngobiaModel.norm(after).split(" ");
++        // an insertion or a drop is not a repair of a word: the same number of words, one of them different
++        if (b.length != a.length) return false;
++        boolean changed = false;
++        for (int i = 0; i < b.length; i++) {
++            if (b[i].equals(a[i])) continue;
++            changed = true;
++            if (knows(cor, b[i])) return false;
++            if (!IntentRoute.verb(a[i])) return false;
++        }
++        return changed;
++    }
++
++    /**
++     * A repair fixes a word the app does not know; it does not swap one word it knows for another.
++     *
++     * <p>Added 22 December, with the number guard above fixed. With the guard dead every repair was refused, so the
++     * rule was never tested against a repair that does more harm than good: «احجز اوضة في فندق» became «احجز ابوه في
++     * ندقص», and it passed the count because the two words it landed on are commoner in the corpus than the two it
++     * replaced. «تكرني» is not a word the app knows, so repairing it to «فكرني» is allowed; «اوضة» and «فندق» are.
++     */
++    public static boolean keepsKnownWords(Corrector cor, String before, String after) {
++        if (before == null || before.length() == 0) return true;
++        String[] b = IngobiaModel.norm(before).split(" ");
++        String a = " " + IngobiaModel.norm(after) + " ";
++        for (int i = 0; i < b.length; i++) {
++            String w = b[i];
++            if (w.length() == 0 || !knows(cor, w)) continue;
++            if (a.indexOf(" " + w + " ") >= 0 || a.startsWith(" " + w + " ")) continue;
++            return false;
++        }
++        return true;
++    }
++
+     /**
+      * Every word that carries an order in {@code before} is still in {@code after}, as the same word.
+      *
+diff --git a/src/ai/ingobia/voice/Numbers.java b/src/ai/ingobia/voice/Numbers.java
+index db6ad3b..e18fff8 100644
+--- a/src/ai/ingobia/voice/Numbers.java
++++ b/src/ai/ingobia/voice/Numbers.java
+@@ -29,6 +29,22 @@ public final class Numbers {
+         return b.toString();
+     }
+ 
++    /**
++     * Whether this word carries a number: a numeral, a number word, or a fraction like «ربع».
++     *
++     * <p>Added 22 December. {@link Better} guards a word that carries meaning from being changed by a correction, and
++     * it asked {@code digits(w).length() > 0} for "is this a number" - but {@code digits} hands back the whole sentence
++     * with the numbers written as digits, so it is never empty for any word at all. Every word of every sentence read
++     * as a number, every correction was refused for changing one, and 509 of the 938 repairs the corrector proposed on
++     * the 1178 held-out sentences were thrown away, «معاد» → «موعد» among them. 23 were accepted.
++     */
++    public static boolean isNumber(String t) {
++        if (t == null || t.length() == 0) return false;
++        for (int i = 0; i < t.length(); i++) if (Character.isDigit(t.charAt(i))) return true;
++        String n = NameSlot.norm(t);
++        return !digits(t).equals(n);
++    }
++
+     /** The sentence with every number word written as a digit, so two ways of saying the same number compare equal. */
+     public static String digits(String said) {
+         if (said == null) return "";
+diff --git a/test/BetterTest.java b/test/BetterTest.java
+index 23fa13c..b755af3 100644
+--- a/test/BetterTest.java
++++ b/test/BetterTest.java
+@@ -1,5 +1,6 @@
+ import ai.ingobia.voice.Better;
+ import ai.ingobia.voice.Corrector;
++import ai.ingobia.voice.Numbers;
+ 
+ /**
+  * What counts as a better sentence, and why the old count threw the repair away.
+@@ -30,6 +31,21 @@ public class BetterTest {
+         t(Better.known(cor, "المنبه بعد يومين") > Better.known(cor, "اللمنبه بعد يومين"),
+                 "the repaired sentence knows more than the damaged one");
+         t(!Better.better(cor, "شغل الواتساب", "شغل الواتساب"), "the same sentence is not better");
++        // 22 December: the guard asked Numbers.digits(w).length() > 0 for "is this a number", and digits hands back
++        // the whole sentence, so every word read as a number and every repair was refused for changing one. 509 of
++        // the 938 repairs on the 1178 held-out sentences were thrown away there, «معاد» → «موعد» among them.
++        t(Numbers.isNumber("ربع"), "a fraction word is a number");
++        t(Numbers.isNumber("٤") && Numbers.isNumber("٤٠"), "a numeral is a number");
++        t(!Numbers.isNumber("ساعة") && !Numbers.isNumber("محتاج"), "a plain word is not a number");
++        t(Better.keepsMeaning("فكرني في موعد", "فكرني في موعد"), "a sentence kept as it is keeps its meaning");
++        t(!Better.keepsMeaning("فكرني بعد ربع ساعة", "فكرني بعد نص ساعة"), "a correction may not change the number");
++        t(Better.better(cor, "محتاج تكرني بعد ربع ساعة", "محتاج فكرني بعد ربع ساعة"),
++                "a repaired verb is a better sentence");
++        t(Better.better(cor, "فكرني في معاد", "فكرني في موعد"), "a repaired word the corpus knows is kept");
++        t(!Better.better(cor, "خلاص كام \u0664 زايد \u0664", "خلاص كام \u0664\u0660 زايد \u0664\u0660"),
++                "a repair may not change a number");
++        t(!Better.better(cor, "فكرني في موعد", "فكرني في جميعا"),
++                "a repair that swaps one known word for another is thrown away");
+         System.out.println(bad == 0 ? "BETTER: PASS" : "BETTER: FAIL " + bad);
+         if (bad > 0) System.exit(1);
+     }

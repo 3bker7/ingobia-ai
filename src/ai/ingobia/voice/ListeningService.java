@@ -723,6 +723,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
      * <p>Row 575 on 8.93 sat 37 seconds after «before_ambiguity» with nothing in the log and the phone never
      * answered; that is the shape this exists for.
      */
+    /**
+     * A turn the watchdog ended does nothing more: no command runs, no note is written, no screen opens.
+     *
+     * <p>Gate review, 22 December: the cut turn was only told to stop by a thread of its own; the work went on. One
+     * sentence sent the message twice, and the door heard two answers for one turn.
+     */
+    private boolean late() {
+        if (!TurnMark.expired()) return false;
+        SafeLog.add("TURN", "LATE_STOP");
+        android.util.Log.i("INGOBIA_TURN", "late stop: the watchdog already ended this turn");
+        return true;
+    }
+
     private void startWatchdog(final long startedAt) {
         final ListeningService self = this;
         // the watchdog belongs to THIS turn: a thread left over from the turn before must not judge the next one
@@ -736,8 +749,17 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     String what = TurnMark.watch(startedAt, TurnMark.lastProgress(), now);
                     if (what.length() == 0) continue;
                     boolean stuck = "STUCK".equals(what);
+                    // a turn that already ran something is not asked to be said again: the request went through, and
+                    // a repeat would run it twice (gate review, 22 December)
+                    if (TurnMark.ranType().length() > 0) {
+                        SafeLog.add("TURN", what + "_AFTER_RAN");
+                        TurnMark.finish();
+                        return;
+                    }
                     // the fact goes in the record first, so the row says what happened even if speaking fails
                     SafeLog.add("TURN", what);
+                    // the turn is over as of now: what it would have gone on to do, it no longer does
+                    TurnMark.expire();
                     android.util.Log.i("INGOBIA_TURN", "watchdog " + (stuck ? "stuck" : "too long")
                             + " at " + (now - startedAt) + "ms");
                     Speak.say(self, TurnMark.STUCK_SAY);
@@ -2158,8 +2180,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         if (n == null) {
                             told = "مش قادر أقرا ملاحظاتك — مأضفتش حاجة عشان مايضيعش اللي عندك";
                         } else {
-                            n.add(body, System.currentTimeMillis());
-                            if (!saveNotes(n)) told = "مش عارف أحفظ الملاحظة — جرب تاني";
+                            // a note is a write: a turn the watchdog ended does not write one
+                            if (!late()) {
+                                n.add(body, System.currentTimeMillis());
+                                if (!saveNotes(n)) told = "مش عارف أحفظ الملاحظة — جرب تاني";
+                            } else {
+                                return;
+                            }
                         }
                     }
                     // a question about a time is a question with a place for the answer: the next thing he says, if
@@ -2182,6 +2209,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     return;
                 }
                 // the four that create something: one screen with the resolved time, then it completes
+                // a screen that completes a request is a commitment too: a turn the watchdog ended opens nothing
+                if (late()) return;
                 boolean assistOpened = true;
                 try {
                     startActivity(ConfirmAssist.intent(this, answer.confirm, answer.kind, answer.at, Clock.text(said),
@@ -3270,6 +3299,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         final boolean[] firstSaid = {false};
         Stages.open(Stages.ACTING, System.currentTimeMillis());
         stageNote();
+        // a turn the watchdog ended runs nothing: the sentence was answered with «قولها تاني», and running it now
+        // would be the second execution of one sentence (gate review, 22 December)
+        if (late()) return;
         // the app is committing to run this: the measurement's "did something" mark, written where the commitment
         // really happens rather than inferred from a log line later
         TurnMark.ran(c.typeName(), c.target);

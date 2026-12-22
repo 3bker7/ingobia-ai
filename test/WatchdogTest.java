@@ -67,6 +67,15 @@ public final class WatchdogTest {
         TurnMark.reset();
         t(TurnMark.longNow() == 0, "and a new turn starts with the watchdog able to see");
 
+        // A TURN THE WATCHDOG ENDED DOES NOTHING MORE (gate review, 22 December): the cut turn only heard «قولها تاني»
+        // and went on executing - one sentence sent the message twice, and the door was told twice for one turn.
+        TurnMark.reset();
+        t(!TurnMark.expired(), "a fresh turn is not ended");
+        TurnMark.expire();
+        t(TurnMark.expired(), "a turn the watchdog ended says so, and every commit point asks");
+        TurnMark.reset();
+        t(!TurnMark.expired(), "and the turn after it is not ended by the one before");
+
         System.out.println(bad == 0 ? "PASS WatchdogTest" : "FAIL WatchdogTest: " + bad);
         if (bad != 0) System.exit(1);
     }

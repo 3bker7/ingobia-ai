@@ -351,3 +351,4 @@
 {"id": "build-431", "outcome": "note", "reason": "build", "version": "8.99", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-432", "outcome": "note", "reason": "build", "version": "8.100", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-433", "outcome": "note", "reason": "build", "version": "8.101", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-433-turn", "outcome": "note", "reason": "build", "version": "8.101", "note": "turn safety: a turn the watchdog ended runs nothing and writes nothing"}
