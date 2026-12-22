@@ -293,7 +293,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean running;
     private boolean awaiting;
-    private boolean busy;
+    private volatile boolean busy;
     /** One local engine for the life of the service: the model is never reloaded per sentence. */
     private VoskEngine local;
     private int hardErrors;
@@ -725,11 +725,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
      */
     private void startWatchdog(final long startedAt) {
         final ListeningService self = this;
+        // the watchdog belongs to THIS turn: a thread left over from the turn before must not judge the next one
+        final int myTurn = TurnMark.turn();
         Thread w = new Thread(new Runnable() {
             public void run() {
-                while (!TurnMark.isDone()) {
+                while (!TurnMark.isDone() && TurnMark.turn() == myTurn) {
                     try { Thread.sleep(2000); } catch (InterruptedException e) { return; }
-                    if (TurnMark.isDone()) return;
+                    if (TurnMark.isDone() || TurnMark.turn() != myTurn) return;
                     long now = System.currentTimeMillis();
                     String what = TurnMark.watch(startedAt, TurnMark.lastProgress(), now);
                     if (what.length() == 0) continue;
@@ -947,7 +949,13 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // the entry decision, ahead of the parser's answer and ahead of the model (Ahmed's rule, 15 December):
         // «شوف الواتساب» opens it and «شوف أخبار الأهلي» searches it, and the shipped app list decides which
         android.util.Log.i("INGOBIA_STAGE", "before_entry"); TurnMark.progress();
-        Command fromEntry = talk ? null : Entry.command(cleanFirst.trim(), corrector());
+        // the entry decision reads the shipped app list under a lock, and on the phone the first load took 10.8s
+        // («Long monitor contention in KnownApps.loaded()», logcat 22 December): a lock is a wait like any other,
+        // so the stage says so instead of looking like a hang to the watchdog
+        TurnMark.beginLong("entry");
+        Command fromEntry;
+        try { fromEntry = talk ? null : Entry.command(cleanFirst.trim(), corrector()); }
+        finally { TurnMark.endLong(); }
         android.util.Log.i("INGOBIA_STAGE", "after_entry"); TurnMark.progress();
         if (fromEntry != null) {
             chosen = fromEntry;
@@ -955,8 +963,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             SafeLog.add("ENTRY", fromEntry.typeName());
         }
         android.util.Log.i("INGOBIA_STAGE", "before_ambiguity"); TurnMark.progress();
+        boolean conflicted = Ambiguity.conflicts(heardWays);
         android.util.Log.i("INGOBIA_STAGE", "after_ambiguity"); TurnMark.progress();
-        if (Ambiguity.conflicts(heardWays)) {
+        if (conflicted) {
             Trail.add(this, "الصوت: أكتر من فهم — " + Ambiguity.describe(heardWays));
             setNote(Ambiguity.SAY);
             Notice.result(Ambiguity.SAY);
@@ -973,12 +982,16 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // his own words and what the app did with them, on his phone and nowhere else (the BUILD DECISION through the
         // release gate, 21 December: the app learns from his speech). Written here, where both are known, and never
         // sent anywhere: HisWords has no network, no upload and no log.
+        // the remembering block writes files and takes locks (HisWords, Heard, NameBook, the memory): a first write on a
+        // cold phone is a wait like any other, so it says so and the watchdog stays out of it
+        TurnMark.beginLong("remember");
         try { HisWords.keep(new java.io.File(getFilesDir(), HisWords.NAME), heard, chosen == null ? "UNKNOWN" : chosen.typeName(), System.currentTimeMillis()); } catch (Throwable ignored) { }
         // the report's own record: a code and a token, never the words. SafeLog refuses Arabic outright.
         SafeLog.add("CMD", chosen == null ? "UNKNOWN" : chosen.typeName());
         // and his own page: what the engine handed us, and what we made of it. It stays on this phone.
         Heard.add(heard, chosen == null ? "" : chosen.typeName());
         HeardStore.save(this);
+        TurnMark.endLong();
         android.util.Log.i("INGOBIA_STAGE", "after_remember"); TurnMark.progress();
         // the name as the parser took it, remembered before anything resolves it
         if (chosen != null) NameBook.add(chosen.target);

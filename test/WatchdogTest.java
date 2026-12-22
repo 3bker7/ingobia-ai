@@ -51,6 +51,15 @@ public final class WatchdogTest {
         TurnMark.endLong();
         t(TurnMark.longNow() == 0, "and the declaration is taken back");
 
+        // A WATCHDOG BELONGS TO ITS TURN (gate review, 22 December): after a new turn starts, the old watchdog must
+        // not judge it - two watchdogs on one turn would say «معلش مسمعتش» twice.
+        TurnMark.reset();
+        int first = TurnMark.turn();
+        TurnMark.reset();
+        int second = TurnMark.turn();
+        t(second != first, "every turn has its own number: " + first + " then " + second);
+        t(TurnMark.turn() == second, "and the turn in flight is the new one");
+
         System.out.println(bad == 0 ? "PASS WatchdogTest" : "FAIL WatchdogTest: " + bad);
         if (bad != 0) System.exit(1);
     }

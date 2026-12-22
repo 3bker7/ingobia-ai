@@ -36,6 +36,14 @@ public final class TurnMark {
 
     /** The turn is over. The watchdog stops watching. */
     private static volatile boolean done = false;
+
+    /**
+     * Which turn this is. A watchdog belongs to the turn that started it: without a number, a thread from the turn
+     * before wakes up two seconds later, sees done=false (the new turn reset it) and judges the NEW turn with the OLD
+     * start time - two watchdogs on one turn, and two «معلش مسمعتش» lines (gate review, 22 December).
+     */
+    private static volatile int seq = 0;
+    public static int turn() { return seq; }
     public static void finish() { done = true; }
     public static boolean isDone() { return done; }
 
@@ -81,6 +89,7 @@ public final class TurnMark {
 
     /** Called before each measured turn, so one turn's mark can never be read as the next one's. */
     public static void reset() {
+        seq++;
         done = false;
         ran = "";
         ranTarget = "";
