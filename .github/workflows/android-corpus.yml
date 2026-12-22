@@ -103,13 +103,8 @@ jobs:
             # line wrote a 0-byte file on every run: the --where clause went through adb shell and the host shell, the
             # quotes did not survive, the query failed into stderr and `|| true` hid it. A number measured on a phone
             # whose address book nobody wrote down is a number nobody can explain.
-            adb shell content query --uri content://com.android.contacts/data --projection data1 2>&1 | grep -i 'data1' > contacts.txt || true
-            NAMES=$(wc -l < contacts.txt)
-            echo "CONTACTS: $NAMES names on the phone"
-            cat contacts.txt
-            if [ "$NAMES" -lt 1 ]; then
-              echo '::warning title=contacts::the phone wrote no contact names: every send row in this run is a phone with an empty address book'
-            fi
+            # every line here runs in its own shell (the emulator action splits the script by line), so this stays one line: no variable survives to the next line, and a multi-line if/for breaks the script.
+            NAMES=$(adb shell content query --uri content://com.android.contacts/data --projection data1 2>&1 | grep -ci 'data1'); adb shell content query --uri content://com.android.contacts/data --projection data1 2>&1 | grep -i 'data1' > contacts.txt || true; echo "CONTACTS: $NAMES names on the phone"; cat contacts.txt; [ "$NAMES" -ge 1 ] || echo '::warning title=contacts::the phone wrote no contact names: every send row in this run is a phone with an empty address book'
             echo '--- how the run went, in its own words ---'
             cat corpus-progress.txt
             if [ "$L2" -lt 1 ]; then echo 'FAILED: the phone wrote no rows at all'; exit 1; fi
