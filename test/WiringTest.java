@@ -49,6 +49,10 @@ public class WiringTest {
                 s.contains("LaterOpen.app(c)") && s.contains("LaterOpen.ask(")
                         && s.contains("laterNotNow(c, c.raw"));
         check("the future-time gate sits where every command passes", s.contains("LaterGate.blocks(c, said)"));
+        // 22 December: «أنا عايز تقول لـطارق اني جاي» said «مش لاقي طارق» with طارق in the phone, because the
+        // recipient split could not read the shape and the parser's own name was never looked up
+        check("the parser's own recipient is looked up before the app refuses",
+                s.contains("Contacts.find2(this, c.target)") && s.contains("FROM_TARGET"));
         check("the self test is wired to the service", s.contains("SelfCheck.asks(said)")
                 && s.contains("SelfCheckPage.class"));
         System.out.println("WiringTest: " + passed + " passed, " + failed + " failed");

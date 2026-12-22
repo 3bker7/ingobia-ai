@@ -3155,18 +3155,41 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     c.target = who.name;
                     if (who.body.length() > 0) c.text = who.body;
                 } else if (!NameBook.isNumber(c.target)) {
-                    // the name is nobody in his contacts: «ابعت للبنك» is not a message to send. Sending to the
-                    // parser's first word is how a message goes to the wrong person, so it asks instead
-                    // (BUILD DECISION, 17 December: the recipient must be a name that exists).
-                    Trail.add(this, "المرسل إليه: «" + c.target + "» مش في جهات الاتصال");
-                    SafeLog.add("RECIPIENT", "NOTFOUND");
-                    String line = "مش لاقي «" + c.target + "» في جهات الاتصال — قولي الاسم زي ما هو متسجل";
-                    setNote(line);
-                    Notice.result(line);
-                    Speak.say(this, line);
-                    busy = false;
-                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
-                    return;
+                    // THE PARSER'S OWN NAME IS CHECKED TOO. «أنا عايز تقول لـطارق اني جاي» is a send whose shape
+                    // Recipient.split does not read, so it came back empty and the app said «مش لاقي طارق» with
+                    // طارق in the phone - 36 rows of the corpus, 22 December. A name the parser named is looked up
+                    // like any other; only a name that is nobody stays a refusal, and two people is a question.
+                    Contacts.Match own = null;
+                    try { own = Contacts.find2(this, c.target); } catch (Throwable ignored) { own = null; }
+                    if (own != null && own.ambiguous) {
+                        Trail.add(this, "المرسل إليه: أكتر من واحد اسمه «" + c.target + "»");
+                        SafeLog.add("RECIPIENT", "AMBIGUOUS");
+                        String which = "فيه أكتر من واحد اسمه «" + c.target + "» — مين فيهم؟";
+                        setNote(which);
+                        Notice.result(which);
+                        Speak.say(this, which);
+                        busy = false;
+                        scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                        return;
+                    }
+                    if (own == null || own.p == null || own.p.number == null) {
+                        // the name is nobody in his contacts: «ابعت للبنك» is not a message to send. Sending to the
+                        // parser's first word is how a message goes to the wrong person, so it asks instead
+                        // (BUILD DECISION, 17 December: the recipient must be a name that exists).
+                        Trail.add(this, "المرسل إليه: «" + c.target + "» مش في جهات الاتصال");
+                        SafeLog.add("RECIPIENT", "NOTFOUND");
+                        String line = "مش لاقي «" + c.target + "» في جهات الاتصال — قولي الاسم زي ما هو متسجل";
+                        setNote(line);
+                        Notice.result(line);
+                        Speak.say(this, line);
+                        busy = false;
+                        scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                        return;
+                    }
+                    NameBook.add(own.p.name);
+                    Trail.add(this, "المرسل إليه من البارسر: «" + own.p.name + "»");
+                    SafeLog.add("RECIPIENT", "FROM_TARGET");
+                    c.target = own.p.name;
                 }
             } catch (Throwable t) {
                 // the name could not be checked against his contacts at all. Carrying on with the parser's
