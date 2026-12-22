@@ -354,3 +354,4 @@
 {"id": "build-433-turn2", "outcome": "note", "reason": "build", "version": "8.101", "note": "turn safety: marks and gates bound to the turn's own number"}
 {"id": "build-433-memline", "outcome": "note", "reason": "build", "version": "8.101", "note": "memory line: the store refuses a closed turn; corrector repairs only a verb it answers to"}
 {"id": "build-434", "outcome": "note", "reason": "build", "version": "8.102", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-434-pubcheck", "outcome": "note", "reason": "build", "version": "8.102", "note": "publish refuses a version.json whose patch keys do not point at the file being published"}

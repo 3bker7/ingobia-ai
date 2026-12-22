@@ -11,6 +11,56 @@ cd "$(dirname "$0")/.."
 : "${GITHUB_TOKEN:?set GITHUB_TOKEN}"
 SITE=$(mktemp -d)
 mkdir -p "$SITE/patches"
+# BEFORE ANYTHING LEAVES (main, 23 December): two keys in version.json have to agree - `patch`, the one the phone
+# picks, and `patches`, the list - and the publish step used to check neither, so a release went out with `patch` still
+# pointing at the patch from the version before (8.102/434, caught by the gate at 00:02 and fixed by hand). The rule
+# belongs here, in the one place the files leave, not in the step that is supposed to remember to ask.
+python3 - <<'PYCHECK' || { echo "STOP: version.json and the files it names do not agree"; exit 1; }
+import hashlib, json, os, sys
+v = json.load(open('version.json', encoding='utf-8'))
+code, name, sha = v.get('versionCode'), v.get('versionName'), v.get('sha256')
+bad = []
+def sha_of(p):
+    h = hashlib.sha256()
+    with open(p, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''):
+            h.update(b)
+    return h.hexdigest()
+if not os.path.isfile('ingobia-ai.apk'):
+    bad.append('ingobia-ai.apk is not here to publish')
+elif sha_of('ingobia-ai.apk') != sha:
+    bad.append('version.json sha256 is not the APK in this directory')
+keys = []
+if isinstance(v.get('patch'), dict):
+    keys.append(('patch', v['patch']))
+for i, x in enumerate(v.get('patches') or []):
+    keys.append(('patches[%d]' % i, x))
+if not keys:
+    bad.append('version.json names no patch at all')
+for where, x in keys:
+    path = os.path.join('patches', str(x.get('url', '')).rsplit('/', 1)[-1])
+    if not os.path.isfile(path):
+        bad.append('%s: %s is not here' % (where, path))
+        continue
+    if sha_of(path) != x.get('sha256'):
+        bad.append('%s: %s is not the file version.json records' % (where, path))
+    if os.path.getsize(path) != x.get('size'):
+        bad.append('%s: %s is not the size version.json records' % (where, path))
+    if x.get('resultSha256') != sha:
+        bad.append('%s: produces %s, not the file being published (%s)'
+                   % (where, str(x.get('resultSha256'))[:12], str(sha)[:12]))
+# and the one patch a phone on the oldest release picks is the one from 5.74 (main's rule, 22 December)
+six = [x for w, x in keys if x.get('fromCode') == 106]
+if not six:
+    bad.append('no patch from 5.74 (106): the phone on the oldest release would download the whole file')
+elif isinstance(v.get('patch'), dict) and v['patch'].get('fromCode') != 106:
+    bad.append('the single patch a phone picks is not the one from 5.74 (106)')
+for b in bad:
+    print('  ' + b)
+if bad:
+    sys.exit(1)
+print('publish check: %s (%s), %d patch key(s), all pointing at the file being published' % (name, code, len(keys)))
+PYCHECK
 cp index.html version.json ingobia-ai.apk "$SITE/"
 for v in $(python3 -c "import json;print(' '.join(x.rsplit('-',1)[1][:-4] for x in json.load(open('version.json'))['previous']))"); do
   [ -f "ingobia-ai-$v.apk" ] && cp "ingobia-ai-$v.apk" "$SITE/"
