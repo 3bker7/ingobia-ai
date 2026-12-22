@@ -99,8 +99,17 @@ jobs:
             echo '--- the last rows ---'
             tail -5 corpus-out.tsv
             echo '--- the names the phone had, before any row was measured ---'
-            adb shell content query --uri content://com.android.contacts/data --projection data1 --where "mimetype='vnd.android.cursor.item/name'" > contacts.txt || true
+            # the names the phone has, written down so every send number can be explained. Until 22 December this
+            # line wrote a 0-byte file on every run: the --where clause went through adb shell and the host shell, the
+            # quotes did not survive, the query failed into stderr and `|| true` hid it. A number measured on a phone
+            # whose address book nobody wrote down is a number nobody can explain.
+            adb shell content query --uri content://com.android.contacts/data --projection data1 2>&1 | grep -i 'data1' > contacts.txt || true
+            NAMES=$(wc -l < contacts.txt)
+            echo "CONTACTS: $NAMES names on the phone"
             cat contacts.txt
+            if [ "$NAMES" -lt 1 ]; then
+              echo '::warning title=contacts::the phone wrote no contact names: every send row in this run is a phone with an empty address book'
+            fi
             echo '--- how the run went, in its own words ---'
             cat corpus-progress.txt
             if [ "$L2" -lt 1 ]; then echo 'FAILED: the phone wrote no rows at all'; exit 1; fi
