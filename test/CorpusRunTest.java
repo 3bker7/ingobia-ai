@@ -218,6 +218,20 @@ public class CorpusRunTest {
         t(CorpusRun.DONE.equals(CorpusRun.verdictOf("SEARCH")), "and so is a search");
         t(!CorpusRun.DONE.equals(CorpusRun.verdictOf(CorpusRun.ASK)), "and a question is never done");
 
+        // ---- no silent drop ----
+        // main, 22 December: «حطلي موعد الأحد الجاي» decided CALENDAR twice and ended with nothing; the hole is that
+        // any row can fall between the decision and the answer and look like silence. The service now asks instead.
+        String service2 = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/ListeningService.java")),
+                StandardCharsets.UTF_8);
+        t(service2.contains("droppedSilently("), "the service has the no-silent-drop check");
+        t(service2.contains("SafeLog.add(\"SILENT\", \"GUARD\")"), "and it leaves a code when it fires");
+        t(service2.contains("notUnderstood(candidates.get(0), \"\")"), "and it asks instead of ending in silence");
+        int turnAt = service2.indexOf("private void turn(java.util.List<String> candidates)");
+        int guardAt = service2.indexOf("droppedSilently(codesBefore, saidAt)");
+        t(turnAt > 0 && guardAt > turnAt, "the check sits in turn(), after the turn has run");
+        t(service2.contains("if (Speak.lastSaidAt() != saidAt) return false;"),
+                "and a turn that said something is never this case");
+
         System.out.println(pass + " ok, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

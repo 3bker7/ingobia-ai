@@ -679,6 +679,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
      * Thread-13}). One sentence ended every sentence after it, and the measurement after that read as silence.
      */
     private void turn(java.util.List<String> candidates) {
+        long codesBefore = SafeLog.total();
+        long saidAt = Speak.lastSaidAt();
         try {
             onResults(candidates);
         } catch (Throwable t) {
@@ -686,6 +688,33 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             android.util.Log.i("INGOBIA_TURN", "threw " + t.getClass().getSimpleName());
             busy = false;
         }
+        // NO SILENT DROP (main's order, 22 December, after «حطلي موعد الأحد الجاي» decided CALENDAR twice and ended
+        // with nothing): a turn that read a decision out of the sentence and then neither did it nor said a word is a
+        // question, not silence. It is the difference between an app that did not understand and one that understood
+        // and dropped it - the first asks, the second is a hole any row can fall into and look like silence.
+        if (droppedSilently(codesBefore, saidAt) && candidates != null && !candidates.isEmpty()) {
+            SafeLog.add("SILENT", "GUARD");
+            notUnderstood(candidates.get(0), "");
+        }
+    }
+
+    /**
+     * True when this turn decided something and then said nothing: the decision codes are the evidence, and the last
+     * thing said is how a spoken answer or a question shows up. A turn with no decision at all is not this case - that
+     * is a sentence the app never read, and notUnderstood already answers it where it belongs.
+     */
+    private boolean droppedSilently(long codesBefore, long saidAt) {
+        if (Speak.lastSaidAt() != saidAt) return false;
+        java.util.List<String> all = SafeLog.lines(SafeLog.MAX);
+        int added = (int) Math.max(0, SafeLog.total() - codesBefore);
+        for (int i = Math.max(0, all.size() - added); i < all.size(); i++) {
+            String line = all.get(i);
+            int at = line.indexOf('\u00b7');
+            String tag = (at < 0 ? line : line.substring(0, at)).trim();
+            if (tag.equals("ENTRY") || tag.equals("MODEL") || tag.equals("CMD") || tag.equals("PATH")
+                    || tag.equals("SIGNAL") || tag.equals("TAKEAWAY")) return true;
+        }
+        return false;
     }
 
     public void onResults(List<String> candidates) {
