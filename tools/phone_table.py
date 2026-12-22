@@ -23,6 +23,7 @@ Usage: python3 tools/phone_table.py <mirror-rows.tsv> <corpus-phone.tsv> [<out.m
 """
 import sys
 import io
+import os
 
 FAMILIES = [
     ("منبه", "ALARM"),
@@ -139,7 +140,20 @@ def main():
     say("- المِرور بأحواضه اللي هو نفسه طبعها: **%d صح / %d اتسأل / %d سكت / %d غلط / %d التليفون بيحكم**"
         % (mt["right"], mt["asked"], mt["silent"], mt["wrong"], mt["decides"]))
     if only_mirror:
-        say("- صفوف المِرور اللي التليفون ماقاسهاش: **%d** (المركبة مش بيقيسها المِرور أصلًا)" % len(only_mirror))
+        say("- صفوف في المِرور ولسه ماتقاسوش على التليفون: **%d**" % len(only_mirror))
+    corpus = "data/corpus/heldout.tsv"
+    if os.path.exists(corpus):
+        rows = 0
+        compound = 0
+        for line in io.open(corpus, encoding="utf-8"):
+            f = line.rstrip("\n").split("\t")
+            if line.startswith("#") or len(f) < 3:
+                continue
+            rows += 1
+            if f[1].strip() == "COMPOUND":
+                compound += 1
+        say("- الكوربس كله: **%d صف**، منها **%d مركبة** مش في جدول المِرور أصلًا (`PathHeld` بيتخطاها)"
+            % (rows, compound))
     if only_phone:
         say("- صفوف على التليفون مش في المِرور: **%d**" % len(only_phone))
     say()
