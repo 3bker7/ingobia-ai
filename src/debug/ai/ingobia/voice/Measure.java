@@ -158,6 +158,28 @@ public final class Measure {
     public static final int ROW_TIMEOUT_S = 40;
 
     /**
+     * Every thread's stack, for a row that never answered.
+     *
+     * <p>The stack is names, methods and line numbers only: no sentence, no target, nothing he said. Twelve frames
+     * deep is enough to see the blocking call, and the thread name says which one it is.
+     */
+    static void dumpThreads(int row) {
+        try {
+            java.util.Map<Thread, StackTraceElement[]> all = Thread.getAllStackTraces();
+            for (java.util.Map.Entry<Thread, StackTraceElement[]> e : all.entrySet()) {
+                Thread t = e.getKey();
+                StackTraceElement[] st = e.getValue();
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < st.length && i < 12; i++) {
+                    sb.append(" <- ").append(st[i].getClassName()).append('.').append(st[i].getMethodName())
+                            .append(':').append(st[i].getLineNumber());
+                }
+                Log.i("INGOBIA_HANG", "row " + row + " " + t.getName() + " " + t.getState() + sb);
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    /**
      * The whole corpus, one row at a time, through the same door his own confirmed sentence uses.
      *
      * <p>Main's order, 22 December: the corpus number he has came from the mirror, and the mirror is not the phone.
@@ -233,6 +255,10 @@ public final class Measure {
                 Log.i(TAG, "corpus row " + row.index + " threw " + e.getClass().getSimpleName());
             }
             long ms = SystemClock.uptimeMillis() - t1;
+            // a row that never answered is a hang, and a hang is only worth something with the frame that was stuck:
+            // row 575 on 8.93 sat 37 seconds after «before_ambiguity» and the log named no frame at all (22 December).
+            // Every thread's stack goes to the log, class.method:line only - never a word he said.
+            if (!answered) dumpThreads(row.index);
             String decided = CorpusRun.decided(CorpusRun.ranType(), CorpusRun.ranTarget(), CorpusRun.codes());
             // the verdict comes from the decision, not from a second reading of the same turn: the two disagreed and
             // every question the app asked with PATH · ASK was written as silence (22 December)
