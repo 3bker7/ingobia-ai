@@ -20,7 +20,11 @@ public final class Signal {
 
     /** The families it will answer for. Empty when the sentence says nothing it can be sure of. */
     public static String intent(String said) {
-        String[] t = words(said);
+        // the verb with the pronoun on it is the verb (main's order, 22 December): «حطلي موعد ١١ الظهر» and «ابحثلي
+        // في يوتيوب عن كهربائي» are complete requests, and the app asked «مفهمتش» on both because the model had never
+        // seen the glued form. The words are read without the pronoun, and the pronoun stays for the answer.
+        String plain = Glue.split(said);
+        String[] t = words(plain);
         if (t.length == 0) return "";
         // a sum has numbers in it and a word that means arithmetic, and that is not a guess
         // «في» is both the multiplication word and the word for «in», so it only counts in a sentence that is
@@ -36,6 +40,17 @@ public final class Signal {
         if (has(t, "منبه", "نبهني", "نبهنى", "صحيني", "صحّيني", "صحيلي", "اصحى", "أصحى", "نبه")) return "ALARM";
         if (has(t, "فكرني", "ذكرني", "افتكرني", "تنساني", "تنسيش", "فكرنى")) return "REMIND";
         if (has(t, "اكتب", "سجل", "سجلها", "دون", "اكتبلي")) return "NOTE";
+        // a calendar: the word for an appointment and a time in the sentence. Without a time it is a question
+        // («حطلي موعد» alone asks when), which is the line main drew on 22 December
+        String family = Glue.family(t[0]);
+        if ("CALENDAR".equals(family) && (numbers(t) >= 1 || has(t, "الصبح", "الضهر", "الظهر", "المغرب", "بالليل",
+                "بليل", "العصر", "الفجر", "بكرة", "النهاردة", "النهارده", "السبت", "الحد", "الاتنين", "التلات",
+                "الاربع", "الخميس", "الجمعة", "بعد"))) return "CALENDAR";
+        // a search with its place and its question: «ابحثلي في يوتيوب عن كهربائي» is complete, «دور على حاجة» is not
+        if ("SEARCH".equals(family) && (has(t, "عن") || has(t, "على") || has(t, "علي")) && t.length >= 4) return "SEARCH";
+        // the note and the alarm keep their own words below, and the glued form is one of them
+        if ("NOTE".equals(family)) return "NOTE";
+        if ("ALARM".equals(family) && numbers(t) >= 1) return "ALARM";
         if (has(t, "الكشاف", "الفلاش", "الفلاشة", "النور", "الكشافه")) {
             return has(t, "اقفل", "طفي", "قفل") ? "TORCH_OFF" : "TORCH_ON";
         }

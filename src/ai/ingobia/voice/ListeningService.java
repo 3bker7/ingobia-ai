@@ -1836,8 +1836,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 }
                 // a low score that is not empty is not a refusal: it is a question, and he answers it by
                 // saying the sentence again
+                // and the words outrank an unsure model here too: the same rule that keeps a certain reading out of the
+                // ASK branch above applies to a low score, or «حطلي موعد ١١ الظهر» would still be asked although the
+                // sentence carries its verb, its thing and its time (main's order, 22 December)
                 if (trainedOn() && tg != null && tg.score >= Understanding.ASK_MIN
-                        && tg.score < Understanding.THRESHOLD && !hot()) {
+                        && tg.score < Understanding.THRESHOLD && !hot() && !wordsAreSure) {
                     Trail.add(this, "المسار: سؤال (" + Math.round(tg.score * 100) + "%)");
                     SafeLog.add("PATH", "ASK", Math.round(tg.score * 100) + "PCT");
                     setNote(Understanding.ASK);

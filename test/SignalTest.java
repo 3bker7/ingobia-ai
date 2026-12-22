@@ -18,6 +18,26 @@ public class SignalTest {
     static void ok(String label, boolean c) {
         if (c) { pass++; return; }
         fail++;
+        // main, 22 December: the verb with the pronoun on it is the verb, and a complete sentence is executed
+        // rather than asked about. The glue is a rule (a known verb plus a pronoun), not a list of sentences.
+        String[] glued = {"حطلي موعد ١١ الظهر", "حطلي موعد السبت الصبح", "ابحثلي في يوتيوب عن كهربائي",
+                "دورلي في جوجل على كهربائي", "سجلها عندك اشتري لبس", "صحيلي ١١ الظهر"};
+        String[] want = {"CALENDAR", "CALENDAR", "SEARCH", "SEARCH", "NOTE", "ALARM"};
+        for (int i = 0; i < glued.length; i++) {
+            String got = ai.ingobia.voice.Signal.intent(glued[i]);
+            ok("a glued verb is the verb: «" + glued[i] + "» -> " + got, want[i].equals(got));
+        }
+        // and the pronoun is kept, so an answer can carry it
+        ok("the pronoun is kept: «حطلي» -> حط + لي",
+                "حط".equals(ai.ingobia.voice.Glue.stem("حطلي")) && "لي".equals(ai.ingobia.voice.Glue.pronoun("حطلي")));
+        ok("«سجلها» -> سجل + ها",
+                "سجل".equals(ai.ingobia.voice.Glue.stem("سجلها")) && "ها".equals(ai.ingobia.voice.Glue.pronoun("سجلها")));
+        ok("a word that is not a glued verb is left alone", ai.ingobia.voice.Glue.split("الواتساب").equals("الواتساب"));
+        ok("and a bare verb is not glued", ai.ingobia.voice.Glue.stem("حط").length() == 0);
+        // the line main drew: a complete sentence executes, an incomplete one still asks
+        ok("an appointment with no time still asks", "".equals(ai.ingobia.voice.Signal.intent("حطلي موعد")));
+        ok("a search with nothing to search for still asks", "".equals(ai.ingobia.voice.Signal.intent("دور على حاجة")));
+
         System.out.println("FAIL " + label);
     }
 
