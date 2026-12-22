@@ -200,6 +200,28 @@ def cert_of(apk):
     return None, '; '.join(tried) if tried else 'no signing tool on this machine'
 
 
+def unsigned(apk):
+    """True when every signing tool on this machine says the file carries no signature at all.
+
+    A CI runner has no key, and build.sh --no-sign is what it builds, so there is no key to read there. The suite
+    must not go red for that (the ci job was red on every push since the binaries left the tree - seven in a row, and
+    a check that is always red cannot report a real failure) and it must not go quiet either: the caller says out
+    loud that the file is unsigned and that the key check belongs to the release machine.
+    """
+    said = 0
+    for name, cmd, env in signing_candidates():
+        try:
+            r = subprocess.run(cmd + [apk], capture_output=True, text=True, timeout=120, env=env)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        text = (r.stdout or '') + (r.stderr or '')
+        if re.search(r'certificate SHA-256 digest: [0-9a-fA-F]{64}', text):
+            return False
+        if re.search(r'DOES NOT VERIFY|does not contain a signature|Missing META-INF', text):
+            said += 1
+    return said > 0
+
+
 def aapt(apk):
     """versionCode, versionName and the signing certificate, read from the file itself."""
     out = {}

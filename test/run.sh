@@ -109,7 +109,18 @@ sys.path.insert(0, 'tools')
 import patch_gate as g
 digest, tool = g.cert_of('ingobia-ai.apk')
 if not digest or not re.fullmatch(r'[0-9a-f]{64}', digest):
-    print('FAIL the gate cannot read the signing key of the APK in this repo: %s' % tool)
+    # a runner has no key and builds with --no-sign, so there is nothing to read there. That is said out loud, not
+    # skipped in silence, and the key is still compared on the machine that signs the release (22 December: the ci
+    # job was red on every push for this, which is a check nobody can read).
+    if g.unsigned('ingobia-ai.apk'):
+        print('gate: this APK is unsigned (a --no-sign build and no key on this machine), so there is no signing key '
+              'to read here; the key is compared on the release machine')
+    else:
+        print('FAIL the gate cannot read the signing key of the APK in this repo: %s' % tool)
+        sys.exit(1)
+# and a file that is not an APK is not "unsigned" either: it is unreadable, and that is still a failure
+if g.unsigned('README.md'):
+    print('FAIL the gate calls a file that is not an APK "unsigned", so a broken read would look like a missing key')
     sys.exit(1)
 none, why = g.cert_of('README.md')
 if none is not None:
