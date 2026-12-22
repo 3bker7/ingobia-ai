@@ -697,6 +697,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         boolean decision = decidedSomething(codesBefore);
         boolean ran = TurnMark.ranType().length() > 0;
         boolean said = Speak.lastSaidAt() != saidAt;
+        // the three facts, so a row that read a decision and did nothing says why the guard did or did not fire
+        if (decision) SafeLog.add("SILENT", (Silent.drop(decision, ran, said) ? "DROPPED" : "KEPT"),
+                "R" + (ran ? 1 : 0) + "S" + (said ? 1 : 0));
         if (Silent.drop(decision, ran, said) && candidates != null && !candidates.isEmpty()) {
             SafeLog.add("SILENT", "GUARD");
             notUnderstood(candidates.get(0), "");
@@ -728,7 +731,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // the turn is the unit: a question asked inside it belongs to his request, one asked outside does not
         Attempts.turnStarted();
         try {
-        if (!running) return;
+        // a sentence the app itself vouched for is never dropped by the service's own running flag: a stopSelf from the
+        // turn before can land between the intent and this thread, and the sentence disappeared with only STAGE ·
+        // SAID_IN in the log - two correct rows on the 8.87 slice (133 «ابحثلي في يوتيوب عن حلاق» and 143 «دورلي في
+        // جوجل على مكتبة») were read on 8.85 and lost on 8.87 by that race (22 December)
+        if (!running && !confirmed) return;
         if (candidates == null || candidates.isEmpty()) {
             scheduleRetry(400);
             return;

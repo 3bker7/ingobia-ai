@@ -241,6 +241,10 @@ public class CorpusRunTest {
         t(retryAt < 0 || service2.indexOf("&& TurnMark.ranType().length() == 0", service2.indexOf("String bare = Lead.tail(said);")) > 0,
                 "the tail retry never runs a sentence that already ran");
 
+        t(service2.contains("if (!running && !confirmed) return;"),
+                "a confirmed sentence is never dropped by the service's running flag");
+        t(service2.contains("\"DROPPED\" : \"KEPT\""), "and every decision turn says why the guard did or did not fire");
+
         System.out.println(pass + " ok, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
