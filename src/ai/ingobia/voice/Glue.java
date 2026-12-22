@@ -32,7 +32,8 @@ public final class Glue {
             {"فكر", "REMIND"}, {"ذكر", "REMIND"},
             {"كلم", "CALL"}, {"رن", "CALL"}, {"اتصل", "CALL"},
             {"ابعت", "SEND"}, {"بعت", "SEND"}, {"قول", "SAY"},
-            {"افتح", "OPEN"}, {"فتح", "OPEN"}, {"شغل", "OPEN"}, {"قفل", "CLOSE"}, {"اقفل", "CLOSE"}
+            {"افتح", "OPEN"}, {"فتح", "OPEN"}, {"شغل", "OPEN"}, {"دخل", "OPEN"}, {"خش", "OPEN"},
+            {"قفل", "CLOSE"}, {"اقفل", "CLOSE"}
     };
 
     /** The verb's stem when the word is a verb with a pronoun on it, or empty. */
@@ -59,6 +60,25 @@ public final class Glue {
     /** What the sentence is when it leads with a verb, glued or not: CALENDAR, NOTE, SEARCH… Empty when it does not. */
     public static String family(String word) {
         String w = Normalize.of(word == null ? "" : word);
+        String f = known(w);
+        if (f.length() > 0) return f;
+        // the present tense in front of the verb: «أضيف» is «ضيف» and «ادخل» is «دخل» - the same letter the wish frame
+        // puts there (Wish). Only a verb the app already knows takes it back, so «أشترى» stays a word about buying.
+        if (w.length() > 3) {
+            char c = w.charAt(0);
+            if (c == 'ا' || c == 'أ' || c == 'ت' || c == 'ي') {
+                String bare = w.substring(1);
+                f = known(bare);
+                if (f.length() > 0) return f;
+                f = known("ا" + bare);
+                if (f.length() > 0) return f;
+            }
+        }
+        return "";
+    }
+
+    /** The family of a word that is one of the verbs in the table, alone or with a pronoun on it. */
+    private static String known(String w) {
         for (int i = 0; i < VERBS.length; i++) {
             String v = Normalize.of(VERBS[i][0]);
             if (w.equals(v)) return VERBS[i][1];

@@ -36,6 +36,17 @@ public class SignalTest {
         ok("and a bare verb is not glued", ai.ingobia.voice.Glue.stem("حط").length() == 0);
         // the line main drew: a complete sentence executes, an incomplete one still asks
         ok("an appointment with no time still asks", "".equals(ai.ingobia.voice.Signal.intent("حطلي موعد")));
+        // the over-ask the phone measured: a softener in front is not part of the request, and a verb the entry was
+        // not taught still opens the app he named (slice on 8.84, 22 December: «معلش عايز أضيف موعد السبت الصبح» and
+        // «معلش ادخل الواتساب بسرعة» were the only two real over-asks in the 70 rows)
+        ok("a softener in front is not part of the request: «معلش عايز أضيف موعد السبت الصبح» -> CALENDAR",
+                "CALENDAR".equals(ai.ingobia.voice.Signal.intent("معلش عايز أضيف موعد السبت الصبح")));
+        ok("and «معلش ادخل الواتساب بسرعة» -> OPEN",
+                "OPEN".equals(ai.ingobia.voice.Signal.intent("معلش ادخل الواتساب بسرعة")));
+        ok("a verb with an app he has opens it: «ادخل الواتساب»",
+                "OPEN".equals(ai.ingobia.voice.Signal.intent("ادخل الواتساب")));
+        ok("a verb with no app stays a question: «ادخل البيت»",
+                "".equals(ai.ingobia.voice.Signal.intent("ادخل البيت")));
         ok("a search with nothing to search for still asks", "".equals(ai.ingobia.voice.Signal.intent("دور على حاجة")));
 
         System.out.println("FAIL " + label);
@@ -76,6 +87,32 @@ public class SignalTest {
             if (Signal.sure(Signal.intent(f[2].trim()))) answered++;
         }
         ok("it does not answer for the ambiguous set: " + answered + " of " + n, answered == 0);
+
+        // main, 22 December: the verb with the pronoun on it is the verb, and a complete sentence is executed
+        // rather than asked about. The glue is a rule (a known verb plus a pronoun), not a list of sentences.
+        String[] glued = {"حطلي موعد ١١ الظهر", "حطلي موعد السبت الصبح", "ابحثلي في يوتيوب عن كهربائي",
+                "دورلي في جوجل على كهربائي", "سجلها عندك اشتري لبس", "صحيلي ١١ الظهر"};
+        String[] want = {"CALENDAR", "CALENDAR", "SEARCH", "SEARCH", "NOTE", "ALARM"};
+        for (int i = 0; i < glued.length; i++) {
+            String got = Signal.intent(glued[i]);
+            ok("a glued verb is the verb: «" + glued[i] + "» -> " + got, want[i].equals(got));
+        }
+        ok("the pronoun is kept: «حطلي» -> حط + لي",
+                "حط".equals(ai.ingobia.voice.Glue.stem("حطلي")) && "لي".equals(ai.ingobia.voice.Glue.pronoun("حطلي")));
+        ok("«سجلها» -> سجل + ها",
+                "سجل".equals(ai.ingobia.voice.Glue.stem("سجلها")) && "ها".equals(ai.ingobia.voice.Glue.pronoun("سجلها")));
+        ok("a word that is not a glued verb is left alone", ai.ingobia.voice.Glue.split("الواتساب").equals("الواتساب"));
+        ok("and a bare verb is not glued", ai.ingobia.voice.Glue.stem("حط").length() == 0);
+        // the line main drew: a complete sentence executes, an incomplete one still asks
+        ok("an appointment with no time still asks", "".equals(Signal.intent("حطلي موعد")));
+        ok("a search with nothing to search for still asks", "".equals(Signal.intent("دور على حاجة")));
+        // the two real over-asks the phone measured on 8.84: a softener in front is not part of the request, and a
+        // verb the parser does not read still opens the app he named
+        ok("a softener in front is not part of the request: «معلش عايز أضيف موعد السبت الصبح»",
+                "CALENDAR".equals(Signal.intent("معلش عايز أضيف موعد السبت الصبح")));
+        ok("and «معلش ادخل الواتساب بسرعة» -> OPEN", "OPEN".equals(Signal.intent("معلش ادخل الواتساب بسرعة")));
+        ok("a verb with an app he has opens it: «ادخل الواتساب»", "OPEN".equals(Signal.intent("ادخل الواتساب")));
+        ok("a verb with no app stays a question: «ادخل البيت»", "".equals(Signal.intent("ادخل البيت")));
 
         System.out.println("SignalTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

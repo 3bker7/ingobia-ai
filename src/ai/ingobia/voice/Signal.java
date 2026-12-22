@@ -42,10 +42,24 @@ public final class Signal {
         if (has(t, "اكتب", "سجل", "سجلها", "دون", "اكتبلي")) return "NOTE";
         // a calendar: the word for an appointment and a time in the sentence. Without a time it is a question
         // («حطلي موعد» alone asks when), which is the line main drew on 22 December
-        String family = Glue.family(t[0]);
+        // the verb may not be the first word: «معلش عايز أضيف موعد السبت الصبح» carries a softener and a wish before it,
+        // and the app asked although the request was complete (phone corpus slice, 22 December)
+        String family = "";
+        int verbAt = -1;
+        for (int i = 0; i < t.length && i < 3; i++) {
+            String f = Glue.family(t[i]);
+            if (f.length() > 0) { family = f; verbAt = i; break; }
+        }
         if ("CALENDAR".equals(family) && (numbers(t) >= 1 || has(t, "الصبح", "الضهر", "الظهر", "المغرب", "بالليل",
                 "بليل", "العصر", "الفجر", "بكرة", "النهاردة", "النهارده", "السبت", "الحد", "الاتنين", "التلات",
                 "الاربع", "الخميس", "الجمعة", "بعد"))) return "CALENDAR";
+        // an app the phone knows, behind a verb that is not the one the entry was taught: «معلش ادخل الواتساب بسرعة»
+        // asked although the app was named. The list decides - a word that is not an app stays a question.
+        if ("OPEN".equals(family) && verbAt >= 0 && t.length > verbAt + 1 && KnownApps.loaded()
+                && (KnownApps.exact(t[verbAt + 1]) || KnownApps.names(t[verbAt + 1]))
+                // and only where nothing else already reads it: «افتح يوتيوب» is the parser's, and this must stay
+                // quiet about it (SignalTest holds that), while «ادخل الواتساب» is the one the parser does not read
+                && CommandParser.parse(plain).type == Command.UNKNOWN) return "OPEN";
         // a search with its place and its question: «ابحثلي في يوتيوب عن كهربائي» is complete, «دور على حاجة» is not
         if ("SEARCH".equals(family) && (has(t, "عن") || has(t, "على") || has(t, "علي")) && t.length >= 4) return "SEARCH";
         // the note and the alarm keep their own words below, and the glued form is one of them
