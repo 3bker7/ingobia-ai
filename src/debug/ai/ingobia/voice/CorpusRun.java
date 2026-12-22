@@ -108,6 +108,10 @@ public final class CorpusRun {
                 // «مفهمتش» (ListeningService.notUnderstood). Missing it made 176 rows read as silence when the app had
                 // answered - found while reading the first full chunk of the phone's own file, 22 December
                 else if (tag.equals("ASK")) ask = true;
+                // the route's own «ask him»: the app says Understanding.ASK out loud and writes PATH · ASK · nPCT.
+                // 166 turns ended that way in run 50989185193 and every one of them read as silence, because the
+                // line it says does not end with a question mark and no ASK code follows it (22 December)
+                else if (tag.equals("PATH") && val.equals("ASK")) ask = true;
                 else if (tag.equals("DYM") || tag.equals("TARGET") || tag.equals("TAKEAWAY") || tag.equals("SPLIT")
                         || tag.equals("SEND_BODY") || tag.equals("CALL_DAY")) ask = true;
                 else if (tag.equals("RECIPIENT") && (val.equals("AMBIGUOUS") || val.equals("NOTFOUND"))) ask = true;
@@ -185,7 +189,30 @@ public final class CorpusRun {
     public static String line(Row r, String decided, String verdict, boolean asked, long ms) {
         if (r == null) return "";
         return r.index + "\t" + r.kind + "\t" + r.gold + "\t" + decided + "\t" + verdict + "\t"
-                + (asked ? "1" : "0") + "\t" + ms;
+                + (asked ? "1" : "0") + "\t" + ms + "\t" + codeField(codes());
+    }
+
+    /**
+     * The turn's own codes, as the eighth field: what the verdict was read from, kept beside it so a judgement can be
+     * re-read on a computer instead of costing another run of the phone. ASCII only, because the file leaves the phone.
+     */
+    public static String codeField(List<String> codes) {
+        if (codes == null || codes.isEmpty()) return "";
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < codes.size(); i++) {
+            String c = codes.get(i);
+            if (c == null) continue;
+            String tag = tag(c);
+            String val = value(c);
+            if (tag.length() == 0) continue;
+            if (b.length() > 0) b.append('|');
+            b.append(tag);
+            if (val.length() > 0) b.append(':').append(val);
+        }
+        String out = b.toString();
+        StringBuilder ascii = new StringBuilder();
+        for (int i = 0; i < out.length(); i++) ascii.append(out.charAt(i) < 128 ? out.charAt(i) : '?');
+        return ascii.toString();
     }
 
     /** True when nothing in the string needs an encoding to read it. The result file must pass this. */

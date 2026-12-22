@@ -67,6 +67,7 @@ def load_phone(path):
         rows[int(f[0])] = {
             "kind": f[1], "gold": f[2], "decided": f[3], "verdict": f[4],
             "asked": f[5] == "1", "ms": int(f[6]) if f[6].isdigit() else 0,
+            "codes": f[7] if len(f) > 7 else "",
         }
     return rows
 

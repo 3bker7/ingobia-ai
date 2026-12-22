@@ -92,6 +92,8 @@ public class CorpusRunTest {
                 "understood nothing and did nothing is NOTHING");
         t("ASK".equals(CorpusRun.decided("", codes("CMD \u00b7 UNKNOWN", "ASK \u00b7 GENERIC"))),
                 "the app's own «I asked him» code is an answer, not silence (176 rows read as silence without it)");
+        t("ASK".equals(CorpusRun.decided("", codes("CMD \u00b7 UNKNOWN", "PATH \u00b7 ASK", "PATH \u00b7 44PCT"))),
+                "the route's own ask is an answer too (166 turns read as silence without it)");
 
         // ---- three words, and the line the mirror draws ----
         t(CorpusRun.DONE.equals(CorpusRun.verdict("ALARM", false)), "a command that ran is done");
@@ -110,7 +112,7 @@ public class CorpusRunTest {
         CorpusRun.Row one = CorpusRun.parse(3, "long\tCALENDAR\tحطلي موعد السبت الصبح");
         String line = CorpusRun.line(one, "CALENDAR", CorpusRun.DONE, false, 812);
         t(CorpusRun.ascii(line), "the result line is ASCII, so it cannot carry a word he said");
-        t(line.split("\t", -1).length == 7, "the result line has seven fields");
+        t(line.split("\t", -1).length == 8, "the result line has eight fields, the last one the codes it was read from");
         t(!line.contains("موعد"), "the sentence is not in the result line");
         t(line.startsWith("3\tlong\tCALENDAR\tCALENDAR\tdone\t0\t812"), "the result line is index, kind, wanted, decided, verdict, asked, ms");
         t(!CorpusRun.ascii("صحيلي"), "the ASCII check would catch a sentence");
