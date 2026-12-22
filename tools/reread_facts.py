@@ -34,9 +34,25 @@ def tags(line):
     return out
 
 
+def last_turn(line):
+    """The codes of the last turn in a row that holds several (a retry re-runs the row, and the last turn is the answer)."""
+    parts = [p.strip() for p in (line or '').split('|') if p.strip()]
+    start = 0
+    for i, p in enumerate(parts):
+        if p.startswith('STAGE') and 'GATE_0' in p:
+            start = i
+    return '|'.join(parts[start:])
+
+
 def facts_in(line):
-    """The facts this turn wrote (R0S1 and its three siblings), or "" when it wrote none."""
-    for tag, value, third in tags(line):
+    """The facts of the row's last turn (R0S1 and its three siblings), or "" when it wrote none.
+
+    The slice is part of the rule, not of the caller: a row with a retry holds two turns and two facts lines, and
+    reading the whole line takes the first turn's facts for the row's answer. Rows 540, 542 and 545 on 8.88 are
+    that shape - the first attempt wrote R1S1 and the second wrote R0S1 - and reading the first one wrote them as
+    silence when the row had spoken (22 December).
+    """
+    for tag, value, third in tags(last_turn(line)):
         if tag != 'SILENT':
             continue
         if FACT.match(third or ''):

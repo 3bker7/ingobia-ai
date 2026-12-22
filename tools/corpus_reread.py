@@ -14,7 +14,7 @@ The rules are CorpusRun's, in the same order: what ran, then the answer codes, t
 import io,re,sys
 from collections import Counter
 sys.path.insert(0,'tools')
-from reread_facts import facts_in
+from reread_facts import facts_in, last_turn
 src=io.open('/tmp/reread.py',encoding='utf-8').read().replace('\nmain()\n','\n')
 ns={}; exec(src, ns)
 mirror=ns['load_mirror']('/tmp/mirror-rows-soft2.tsv')

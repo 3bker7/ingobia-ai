@@ -41,6 +41,8 @@ cases = [
     ("STAGE \u00b7 GATE_0|SILENT \u00b7 DROPPED_R1S0", "R1S0"),
     ("STAGE \u00b7 GATE_0|SILENT \u00b7 KEPT", ""),
     ("STAGE \u00b7 GATE_0|CMD \u00b7 UNKNOWN", ""),
+    # a row with a retry holds two turns and two facts lines; the row's answer is the last turn (rows 540, 542, 545)
+    ("STAGE \u00b7 GATE_0|SILENT \u00b7 KEPT \u00b7 R1S1|STAGE \u00b7 SAID_IN|STAGE \u00b7 GATE_0|MODEL \u00b7 REMIND|SILENT \u00b7 KEPT \u00b7 R0S1", "R0S1"),
 ]
 bad = [(line, want, facts_in(line)) for line, want in cases if facts_in(line) != want]
 if bad:
