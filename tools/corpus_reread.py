@@ -14,7 +14,7 @@ The rules are CorpusRun's, in the same order: what ran, then the answer codes, t
 import io,re,sys
 from collections import Counter
 sys.path.insert(0,'tools')
-from reread_facts import facts_in, last_turn
+from reread_facts import facts_in, last_turn, spoke_and_did_nothing
 src=io.open('/tmp/reread.py',encoding='utf-8').read().replace('\nmain()\n','\n')
 ns={}; exec(src, ns)
 mirror=ns['load_mirror']('/tmp/mirror-rows-soft2.tsv')
@@ -42,6 +42,8 @@ def read(i):
     r=phone[i]; parts=last_turn(logrows.get(i,''))
     tags=[(p.split('\u00b7')[0].strip(), (p.split('\u00b7')[1].strip() if p.count('\u00b7')>=1 else ''), (p.split('\u00b7')[2].strip() if p.count('\u00b7')>=2 else '')) for p in parts]
     facts=facts_in(logrows.get(i,''))
+    # he heard words: that is a reply, not silence, whatever the row's own decision column says (main, 22 December)
+    if spoke_and_did_nothing(facts, r['asked'], r['verdict']): return 'SAY', facts
     if 'R1' in facts or r['verdict']=='done': return r['decided'], facts
     for t,v,x in tags:
         if t=='LATER': return 'ASK', facts
@@ -76,3 +78,5 @@ print('rows',len(shared),dict(b))
 sil=[i for i in shared if bucket2(i)=='silent']
 print('silent:',[(i, mirror[i]['sentence'][:32]) for i in sil])
 print('READER_BROKEN:',len([i for i in shared if read(i)[0]=='READER_BROKEN']))
+said=[i for i in shared if spoke_and_did_nothing(read(i)[1], phone[i]['asked'], phone[i]['verdict'])]
+print('SAID AND DID NOTHING:',len(said))

@@ -63,3 +63,18 @@ def facts_in(line):
             if FACT.match(tail):
                 return tail
     return ''
+
+
+def spoke(facts):
+    """True when the turn's own facts say he heard something: S1 is «said out loud»."""
+    return 'S1' in (facts or '')
+
+
+def spoke_and_did_nothing(facts, acted, verdict):
+    """A reply that did not do the thing: he heard words, no action ran, and the row is not done.
+
+    MAIN'S RULE, 22 December: silence means he heard not one word and nothing happened. Any words at all is a reply,
+    even words that are useless or misunderstood - the quality of the reply is counted in the wrong column, not in
+    the silence column. This is its own class and it is counted apart from a useful question.
+    """
+    return spoke(facts) and not acted and verdict != 'done'
