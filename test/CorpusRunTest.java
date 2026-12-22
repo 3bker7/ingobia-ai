@@ -134,6 +134,17 @@ public class CorpusRunTest {
 
         // ---- the door is not open to every app on the phone (main's blocking review, 22 December) ----
         t(wf.contains("--es token"), "the workflow carries the build's token on every ask");
+        // every line of the emulator script runs in its own shell, so a token held in a variable on the line before is
+        // empty by the time the ask is made: run 50984407874 dispatched "pkg=from" and never reached the door. The
+        // token is read from the build's own file on the same line.
+        int bareVar = 0, inline = 0;
+        for (String raw : wf.split("\n", -1)) {
+            if (!raw.contains("--es token")) continue;
+            if (raw.contains("--es token $TOKEN")) bareVar++;
+            if (raw.contains("build/token.txt")) inline++;
+        }
+        t(bareVar == 0, "no ask takes its token from a shell variable that does not survive the line (" + bareVar + ")");
+        t(inline > 0, "the asks read the token from the build's own file (" + inline + ")");
         String build = new String(Files.readAllBytes(Paths.get("build.sh")), StandardCharsets.UTF_8);
         t(build.contains("BuildToken.java") && build.contains("MEASURE_TOKEN"),
                 "the build generates the token and compiles it in");

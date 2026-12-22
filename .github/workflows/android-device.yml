@@ -74,8 +74,7 @@ jobs:
             # line through /bin/sh, and a line continuation plus a `||` chain is what killed the last two
             # attempts ("Syntax error: \"||\" unexpected"). The install step below carries the retries.
             sleep 60
-            TOKEN=$(sed 's/MEASURE_TOKEN: //' build/token.txt)
-            adb shell pm path android
+              adb shell pm path android
             sleep 15
             adb shell pm path android
             sleep 15
@@ -117,7 +116,7 @@ jobs:
             sleep 6
             # the app drives its own drag through the same touch handler a finger uses, and says where it ended:
             # a swipe from a slow emulator lands wherever it lands, a synthetic sequence lands where it is told
-            adb shell am start -n ai.ingobia.voice/.Home --es measure strip --es token $TOKEN
+            adb shell am start -n ai.ingobia.voice/.Home --es measure strip --es token $(sed 's/MEASURE_TOKEN: //' build/token.txt)
             sleep 8
             adb logcat -d > logcat-drive.txt
             echo '--- the strip driving itself ---'
@@ -150,7 +149,7 @@ jobs:
             # then start with the extra: onCreate sees "turns" and skips the shape question.
             adb shell am force-stop ai.ingobia.voice || true
             sleep 2
-            adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es token $TOKEN --es said 'إنجوبيا دفعت ٢٠ مواصلات ٢٦ أكل ٤٠ شحن'" || true
+            adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es token $(sed 's/MEASURE_TOKEN: //' build/token.txt) --es said 'إنجوبيا دفعت ٢٠ مواصلات ٢٦ أكل ٤٠ شحن'" || true
             # the long sentence is the heavy one: it reaches the model stage, and on the TCG emulator that is slower
             # than the twenty-five seconds the first runs allowed, so the next sentence's force-stop killed it
             # before its turn line was ever written (runs 50893088806 and 50901847776, 21 December)
@@ -180,7 +179,7 @@ jobs:
             grep -o 'INGOBIA_STORE: count .*' logcat-expense-twice.txt | tail -2 || true
             adb shell am force-stop ai.ingobia.voice || true
             sleep 2
-            adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es token $TOKEN --es said 'إنجوبيا ضيفها فاتورة كهربا ٢٠٠ جنيه'" || true
+            adb shell "am start -n ai.ingobia.voice/.Home --es measure turns --es token $(sed 's/MEASURE_TOKEN: //' build/token.txt) --es said 'إنجوبيا ضيفها فاتورة كهربا ٢٠٠ جنيه'" || true
             sleep 60
             # nothing is saved without his press, so the run presses the same button he presses. The evidence is
             # taken BEFORE the press and saved whatever happens: a step that failed first cost the whole dump and
@@ -280,7 +279,7 @@ jobs:
             # -W and the unsuppressed output: a start that fails says so, and this used to be hidden behind
             # > /dev/null 2>&1, which made a refused intent look the same as an instrument that ran and found nothing
             echo '--- asking for the tap measurement ---'
-            adb shell am start -W -n ai.ingobia.voice/.Home --es measure tap --es token $TOKEN --activity-clear-top 2>&1 | tail -6 || true
+            adb shell am start -W -n ai.ingobia.voice/.Home --es measure tap --es token $(sed 's/MEASURE_TOKEN: //' build/token.txt) --activity-clear-top 2>&1 | tail -6 || true
             sleep 12
             adb logcat -d | grep -E 'INGOBIA-MEASURE|INGOBIA-SAFELOG' | tail -40 > measure.txt || true
             echo '--- the tap number ---'
@@ -290,7 +289,7 @@ jobs:
             adb shell dumpsys accessibility > a11y.txt
             # the app's own stop codes. SafeLog holds codes and short tokens only, so this file cannot carry a word
             # he said. Without it every question about the service costs another device run
-            adb shell am start -W -n ai.ingobia.voice/.Home --es measure safelog --es token $TOKEN --activity-clear-top 2>&1 | tail -6 || true
+            adb shell am start -W -n ai.ingobia.voice/.Home --es measure safelog --es token $(sed 's/MEASURE_TOKEN: //' build/token.txt) --activity-clear-top 2>&1 | tail -6 || true
             sleep 4
             adb logcat -d | grep -E 'INGOBIA-SAFELOG' | tail -60 > safelog.txt || true
             echo '--- the stop codes the app recorded ---'
