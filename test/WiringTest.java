@@ -42,8 +42,13 @@ public class WiringTest {
         // «اختبر نفسك»: the screen must be reachable from the service, not only from a test
         check("the near-day offer is wired to the service",
                 s.contains("NearDay.pending(") && s.contains("NearDay.arm(") && s.contains("NearDay.guess("));
+        // 22 December: the offer moved out of the local path and into one function both doors call, so this check
+        // reads the new wiring - and it also insists the gate is called where every command passes, which is the
+        // half that was missing when 19 rows opened the app on the spot
         check("the app-at-a-time offer is wired to the service",
-                s.contains("LaterOpen.app(local)") && s.contains("LaterOpen.ask("));
+                s.contains("LaterOpen.app(c)") && s.contains("LaterOpen.ask(")
+                        && s.contains("laterNotNow(c, c.raw"));
+        check("the future-time gate sits where every command passes", s.contains("LaterGate.blocks(c, said)"));
         check("the self test is wired to the service", s.contains("SelfCheck.asks(said)")
                 && s.contains("SelfCheckPage.class"));
         System.out.println("WiringTest: " + passed + " passed, " + failed + " failed");

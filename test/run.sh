@@ -578,12 +578,6 @@ run ScreenShapeTest 2
 run LearnersTest 2
 run PostTest 2
 run AliveQuietTest 9
-if [ "$FAILS" -eq 0 ]; then
-  echo "SUITE: PASS"
-else
-  echo "SUITE: FAIL ($FAILS test programs failed)"
-  exit 1
-fi
 run SectionLetterTest 60
 run SectionsLoadTest 60
 run NameBoundaryTest 60
@@ -617,3 +611,14 @@ run SpendChatFlowTest 60
 run SelfCheckTest 60
 run PatchSizeTest 60
 run ZoneTest 9
+
+# THE VERDICT IS THE LAST THING IN THE FILE. Until 22 December this block sat in the middle, and every `run` line
+# below it - WiringTest among them - ran after the suite had already printed PASS: a failing test that the verdict
+# never counted, which is the same "green that means nothing" the top of this file warns about. WiringTest was red
+# on 8.92 while the suite said PASS, and that is how it was found.
+if [ "$FAILS" -eq 0 ]; then
+  echo "SUITE: PASS"
+else
+  echo "SUITE: FAIL ($FAILS test programs failed)"
+  exit 1
+fi
