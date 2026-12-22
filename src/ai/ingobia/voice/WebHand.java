@@ -124,6 +124,7 @@ public final class WebHand implements Hand {
         Thread worker = new Thread(new Runnable() {
             public void run() {
                 try {
+                    TurnMark.beginLong("page");             // a page that takes 25 seconds is work, not a hang
                     HttpURLConnection c = (HttpURLConnection) new URL(target).openConnection();
                     conn[0] = c;
                     c.setRequestProperty("User-Agent", UA);
@@ -138,6 +139,8 @@ public final class WebHand implements Hand {
                     ok[0] = code < 400 && body.length() > 0;
                 } catch (Throwable t) {
                     got[0] = null;
+                } finally {
+                    TurnMark.endLong();
                 }
             }
         });

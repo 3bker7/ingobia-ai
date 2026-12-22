@@ -134,6 +134,7 @@ public final class Pack {
             long before = have;
             HttpURLConnection conn = null;
             try {
+                TurnMark.beginLong("download");   // a download can outlast the short cap: work, not a hang
                 conn = (HttpURLConnection) new URL(URL).openConnection();
                 conn.setConnectTimeout(20000);
                 conn.setReadTimeout(30000);

@@ -42,12 +42,34 @@ public final class TurnMark {
     public static void progress() { progressAt = System.currentTimeMillis(); }
 
     /**
+     * How many long steps are running right now.
+     *
+     * <p>MANDATORY for anything that can wait longer than STUCK_MS: a network call, a page load, a download. The step
+     * says so with beginLong and takes it back with endLong, and the watchdog stays out of it - the long cap still
+     * ends a turn that never comes back. The suite fails a class that opens a connection without declaring itself.
+     */
+    private static volatile long longUntil = 0L;
+
+    /**
+     * How long a declaration lasts. A step that forgets to take it back must not switch the watchdog off for the rest
+     * of the process, so the declaration expires on its own.
+     */
+    public static final int LONG_STEP_MS = 45000;
+
+    public static void beginLong(String what) { longUntil = System.currentTimeMillis() + LONG_STEP_MS; progress(); }
+    public static void endLong() { longUntil = 0L; progress(); }
+    public static int longNow() { return System.currentTimeMillis() < longUntil ? 1 : 0; }
+
+    /**
      * What the watchdog should do about a turn, given when it started, when it last moved, and now.
      *
      * @return "" while the turn is working, "STUCK" when nothing has moved for STUCK_MS, "TOO_LONG" when it kept
      *     moving past TURN_CAP_MS. Working first: a turn that is moving is never cut off for being slow.
      */
     public static String watch(long startedAt, long lastMovedAt, long now) {
+        // a step that declared itself long is not judged by the short cap: a link that answers in 25 seconds is work,
+        // not a hang, and cutting it off would tell him «مسمعتش» while the app was busy (main, 22 December)
+        if (longNow() > 0) return now - startedAt > TURN_CAP_MS ? "TOO_LONG" : "";
         if (now - lastMovedAt > STUCK_MS) return "STUCK";
         if (now - startedAt > TURN_CAP_MS) return "TOO_LONG";
         return "";

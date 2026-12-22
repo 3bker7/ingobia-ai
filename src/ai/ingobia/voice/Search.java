@@ -99,6 +99,7 @@ public final class Search {
 
     /** A GET with the app's own user agent, which is what Wikimedia asks for. One at a time. */
     private static String get(String url) throws Exception {
+        TurnMark.beginLong("search");                       // up to 13s of waiting: work, not a hang
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setRequestMethod("GET");
         conn.setConnectTimeout(5000);
@@ -110,10 +111,12 @@ public final class Search {
             return read(code >= 400 ? conn.getErrorStream() : conn.getInputStream());
         } finally {
             conn.disconnect();
+            TurnMark.endLong();
         }
     }
 
     private static String post(String url, String body) throws Exception {
+        TurnMark.beginLong("search-post");
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setRequestMethod("POST");
         conn.setConnectTimeout(5000);

@@ -133,6 +133,7 @@ public final class Updater {
             public void run() {
                 HttpURLConnection conn = null;
                 try {
+                    TurnMark.beginLong("download");   // a download can outlast the short cap: work, not a hang
                     conn = (HttpURLConnection) new URL(VERSION_URL).openConnection();
                     conn.setConnectTimeout(15000);
                     conn.setReadTimeout(15000);
@@ -258,6 +259,7 @@ public final class Updater {
         HttpURLConnection conn = null;
         try {
             long have = part.exists() ? part.length() : 0L;
+            TurnMark.beginLong("download");   // a download can outlast the short cap: work, not a hang
             conn = (HttpURLConnection) new URL(url).openConnection();
             conn.setConnectTimeout(20000);
             conn.setReadTimeout(30000);

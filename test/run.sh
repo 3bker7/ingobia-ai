@@ -28,6 +28,22 @@ python3 tools/app_files.py || exit 1
 # computer compiled different files from the ones that ship (his rule, 15 December)
 python3 tools/pure_check.py || { echo 'the harness and the APK are not compiling the same code'; exit 1; }
 python3 tools/corpus_check.py
+python3 - <<'LONGSTEP'
+import glob, sys
+# A STEP THAT CAN WAIT LONGER THAN THE WATCHDOG'S SHORT CAP MUST SAY SO (main, 22 December). A page that answers in
+# 25 seconds is work, not a hang, and a watchdog that cut it off would tell him «مسمعتش» while the app was busy.
+# So every class that opens a connection declares itself long, and this check fails the build if one does not.
+missing = []
+for f in sorted(glob.glob('src/**/*.java', recursive=True)):
+    src = open(f, encoding='utf-8').read()
+    if 'openConnection' in src and 'TurnMark.beginLong' not in src:
+        missing.append(f)
+if missing:
+    print('FAIL these classes open a connection and never declare the step long:')
+    for m in missing: print('  ' + m)
+    sys.exit(1)
+print('long steps: every class that opens a connection declares itself long')
+LONGSTEP
 python3 - <<'PYFACTS'
 import sys
 sys.path.insert(0, 'tools')

@@ -246,6 +246,7 @@ public final class VoskPack {
         InputStream in = null;
         OutputStream out = null;
         try {
+            TurnMark.beginLong("download");   // a download can outlast the short cap: work, not a hang
             conn = (HttpURLConnection) new URL(url).openConnection();
             conn.setConnectTimeout(15000);
             conn.setReadTimeout(30000);

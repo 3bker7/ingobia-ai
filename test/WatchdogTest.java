@@ -32,6 +32,25 @@ public final class WatchdogTest {
                 "the line it says is «معلش، مسمعتش. قولها تاني»");
         t(TurnMark.STUCK_MS < TurnMark.TURN_CAP_MS, "the stuck cap is shorter than the working cap");
 
+        // A STAGE THAT TAKES 30 SECONDS WHILE IT IS WORKING IS NOT CUT OFF (main, 22 December): it writes a marker
+        // every five seconds, so the turn never stops moving.
+        long t1 = 2000000L;
+        boolean cut = false;
+        for (long at = t1; at <= t1 + 30000; at += 1000) {
+            long lastMove = at - (at % 5000);              // the last marker: never more than five seconds old
+            if (!"".equals(TurnMark.watch(t1, lastMove, at))) cut = true;
+        }
+        t(!cut, "a 30-second stage that marks its progress every 5s is never cut off");
+        // THE SAME 30 SECONDS WITH NO MARKER IS A HANG, and it is cut at the short cap.
+        t("STUCK".equals(TurnMark.watch(t1, t1, t1 + 30000)), "the same 30 seconds with no marker is a hang");
+        // AND A STEP THAT DECLARED ITSELF LONG IS LEFT ALONE even with no marker, because a page can take 25 seconds
+        TurnMark.beginLong("page");
+        t("".equals(TurnMark.watch(t1, t1, t1 + 25000)), "a step that declared itself long is not cut at 12s");
+        t("TOO_LONG".equals(TurnMark.watch(t1, t1, t1 + TurnMark.TURN_CAP_MS + 1)),
+                "but a long step that never comes back still ends the turn");
+        TurnMark.endLong();
+        t(TurnMark.longNow() == 0, "and the declaration is taken back");
+
         System.out.println(bad == 0 ? "PASS WatchdogTest" : "FAIL WatchdogTest: " + bad);
         if (bad != 0) System.exit(1);
     }
