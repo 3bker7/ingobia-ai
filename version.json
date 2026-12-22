@@ -1,9 +1,10 @@
 {
- "versionCode": 428,
- "versionName": "8.96",
+ "versionCode": 429,
+ "versionName": "8.97",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "54a0bc995d70ba2edebf637be47c73bd2d76111770062d7642841a4b714566ca",
+ "sha256": "86dc6cfd9f7a68895016da9c7f74cebe990f3de35d5143d942f89a2c92fc7912",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.96.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.95.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.93.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.92.apk",
@@ -13,32 +14,32 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.88.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk"
  ],
- "notes": "الذاكرة بقت تتكتب سطر واحد كل دور بدل ما الملف كله يتكتب من الأول — التطبيق مابقاش يبطأ مع الاستخدام.",
+ "notes": "الذاكرة بقت تاخد الأحدث بالوقت مش آخر سطر، وبقت تتكتب سطر واحد كل دور — التطبيق مابقاش يبطأ مع الاستخدام ومابينساش حاجة اتعلمها.",
  "patch": {
   "fromCode": 106,
   "fromName": "5.74",
-  "url": "https://3bker7.github.io/ingobia-ai/patches/106-428.bin",
-  "sha256": "68c2ae4e2656cecebfafe202335bb6434364d53675ce9b91af9bd527d61b5b33",
+  "url": "https://3bker7.github.io/ingobia-ai/patches/106-429.bin",
+  "sha256": "0687164086c4fade49591c0b624fb29a87650d1992983018cb66f4593e655646",
   "size": 1019419,
-  "resultSha256": "54a0bc995d70ba2edebf637be47c73bd2d76111770062d7642841a4b714566ca"
+  "resultSha256": "86dc6cfd9f7a68895016da9c7f74cebe990f3de35d5143d942f89a2c92fc7912"
  },
  "apkSize": 15140356,
  "patches": [
   {
    "fromCode": 106,
    "fromName": "5.74",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/106-428.bin",
-   "sha256": "68c2ae4e2656cecebfafe202335bb6434364d53675ce9b91af9bd527d61b5b33",
+   "url": "https://3bker7.github.io/ingobia-ai/patches/106-429.bin",
+   "sha256": "0687164086c4fade49591c0b624fb29a87650d1992983018cb66f4593e655646",
    "size": 1019419,
-   "resultSha256": "54a0bc995d70ba2edebf637be47c73bd2d76111770062d7642841a4b714566ca"
+   "resultSha256": "86dc6cfd9f7a68895016da9c7f74cebe990f3de35d5143d942f89a2c92fc7912"
   },
   {
-   "fromCode": 427,
-   "fromName": "8.95",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/427-428.bin",
-   "sha256": "98f746797df1fd4d0a3c94807b9290a6eaaf0435fe44afe671aa829734239264",
-   "size": 720615,
-   "resultSha256": "54a0bc995d70ba2edebf637be47c73bd2d76111770062d7642841a4b714566ca"
+   "fromCode": 428,
+   "fromName": "8.96",
+   "url": "https://3bker7.github.io/ingobia-ai/patches/428-429.bin",
+   "sha256": "7c1e400af9efe7be2c86a6f12ead277baaa61f90359856d904ff3890b1d4e891",
+   "size": 698052,
+   "resultSha256": "86dc6cfd9f7a68895016da9c7f74cebe990f3de35d5143d942f89a2c92fc7912"
   }
  ]
 }
