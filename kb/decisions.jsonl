@@ -351,3 +351,4 @@
 {"id": "build-430", "outcome": "note", "reason": "build", "version": "8.98", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-431", "outcome": "note", "reason": "build", "version": "8.99", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-432", "outcome": "note", "reason": "build", "version": "8.100", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "build-433", "outcome": "fix", "reason": "latency", "version": "8.101", "note": "a new turn never starts blind-folded. reset() did not clear longUntil and four download paths called beginLong without endLong (Updater 136 and 262, Pack 137, VoskPack 249), so after any update check or download the watchdog was blind for 45 seconds - exactly when the next turn might hang. reset() now clears the declaration, all four take theirs back in a finally, and WatchdogTest checks that a new turn starts with the watchdog able to see."}

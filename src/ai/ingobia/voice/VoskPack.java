@@ -313,6 +313,7 @@ public final class VoskPack {
             if (in != null) try { in.close(); } catch (Throwable ignored) { }
             if (out != null) try { out.close(); } catch (Throwable ignored) { }
             if (conn != null) try { conn.disconnect(); } catch (Throwable ignored) { }
+            TurnMark.endLong();
         }
     }
 

@@ -91,6 +91,10 @@ public final class TurnMark {
     public static void reset() {
         seq++;
         done = false;
+        // a new turn starts with the watchdog able to see: a declaration left over from the turn before (a download
+        // that forgot to take it back) would blind the watchdog for 45 seconds of the turn that needs it (gate
+        // review, 22 December)
+        longUntil = 0L;
         ran = "";
         ranTarget = "";
         asked = false;

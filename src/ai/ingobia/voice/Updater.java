@@ -182,6 +182,7 @@ public final class Updater {
                     cb.onError("النت قطع أو السيرفر مش رادّ");
                 } finally {
                     if (conn != null) conn.disconnect();
+                    TurnMark.endLong();
                 }
             }
         }).start();
@@ -301,6 +302,7 @@ public final class Updater {
             p.onDone(false, "التنزيل وقف — هيكمل من " + (kept / 1024) + " كيلو لما تحاول تاني");
         } finally {
             if (conn != null) conn.disconnect();
+            TurnMark.endLong();
         }
     }
 

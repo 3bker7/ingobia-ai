@@ -197,6 +197,7 @@ public final class Pack {
                 return;
             } finally {
                 if (conn != null) conn.disconnect();
+                TurnMark.endLong();
             }
         }
         p.onDone(false, "الملف اللي على السيرفر اتغير وأنا بنزّل — هينزل من الأول");

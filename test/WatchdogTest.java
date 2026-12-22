@@ -60,6 +60,13 @@ public final class WatchdogTest {
         t(second != first, "every turn has its own number: " + first + " then " + second);
         t(TurnMark.turn() == second, "and the turn in flight is the new one");
 
+        // A NEW TURN NEVER STARTS BLIND-FOLDED (gate review, 22 December): a download that declared itself long and
+        // never took it back must not leave the watchdog blind for the next turn's first 45 seconds.
+        TurnMark.beginLong("download");
+        t(TurnMark.longNow() == 1, "a long step is declared");
+        TurnMark.reset();
+        t(TurnMark.longNow() == 0, "and a new turn starts with the watchdog able to see");
+
         System.out.println(bad == 0 ? "PASS WatchdogTest" : "FAIL WatchdogTest: " + bad);
         if (bad != 0) System.exit(1);
     }
