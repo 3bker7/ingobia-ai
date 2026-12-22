@@ -145,4 +145,12 @@ else
   if ! unzip -l "$OUT" | grep -q "lib/arm64-v8a/"; then echo 'the real build lost its native libraries' >&2; exit 1; fi
   if ! unzip -l "$OUT" | grep -q "lib/armeabi-v7a/"; then echo 'the real build lost its 32-bit native libraries' >&2; exit 1; fi
 fi
-ls -lh "$OUT"
+# THE VERSIONED COPY IS NAMED BY THE BUILD, NOT BY HAND (22 December): 8.94's own APK was never written down
+# under its name, so the site could not serve it and the previous list offered a file that 404s. The name comes
+# from version.json, which is what the release is called, so it cannot disagree with the build.
+if [ "$NONATIVE" = "1" ]; then
+  cp "$OUT" "ingobia-ai-$VN-nonative.apk"
+else
+  cp "$OUT" "ingobia-ai-$VN.apk"
+fi
+ls -lh "$OUT" "ingobia-ai-$VN.apk"

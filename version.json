@@ -29,6 +29,14 @@
    "sha256": "fd0e6b3ed0b9a23b04a3a551651ac3de39ed24852e5f9f28afe00a4ada62cb57",
    "size": 1019419,
    "resultSha256": "ac56e898ebf2bf39b1050d5b4722d428e4028d8d77206ce9b97d5fb4d57fa681"
+  },
+  {
+   "fromCode": 425,
+   "fromName": "8.93",
+   "url": "https://3bker7.github.io/ingobia-ai/patches/425-427.bin",
+   "sha256": "de4d9a268a59b9317ead67288f7d66cda42b0e4d7561160f22e086dbf676a10d",
+   "size": 722168,
+   "resultSha256": "ac56e898ebf2bf39b1050d5b4722d428e4028d8d77206ce9b97d5fb4d57fa681"
   }
  ]
 }

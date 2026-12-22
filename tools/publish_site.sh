@@ -14,7 +14,8 @@ mkdir -p "$SITE/patches"
 cp index.html version.json ingobia-ai.apk "$SITE/"
 for v in $(python3 -c "import json;print(' '.join(x.rsplit('-',1)[1][:-4] for x in json.load(open('version.json'))['previous']))"); do
   [ -f "ingobia-ai-$v.apk" ] && cp "ingobia-ai-$v.apk" "$SITE/"
-  [ -f "ingobia-ai-$v.apk" ] || echo "MISSING ingobia-ai-$v.apk"
+  # a version in previous that the site cannot serve is a fallback that 404s: stop, do not publish it (22 December)
+  [ -f "ingobia-ai-$v.apk" ] || { echo "STOP: version.json lists $v in previous and ingobia-ai-$v.apk is not here"; exit 1; }
 done
 cp patches/*.bin "$SITE/patches/"
 cd "$SITE"
