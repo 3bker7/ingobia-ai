@@ -24,3 +24,7 @@ git -c user.email=site@ingobia -c user.name=ingobia add -A
 git -c user.email=site@ingobia -c user.name=ingobia commit -q -m "site $(sed -n 's/.*"versionName": "\([^"]*\)".*/\1/p' version.json | head -1)"
 git push -q --force "https://$GITHUB_TOKEN@github.com/3bker7/ingobia-ai.git" HEAD:gh-pages
 echo "published $(du -sh . | cut -f1) to gh-pages"
+# the site is built in a temp dir and the temp dir was never removed: twelve of them held 3 GB of the box by
+# 22 December, and the box ran out of room. Clean up after a successful publish.
+cd /
+rm -rf "$SITE"
