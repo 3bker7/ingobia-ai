@@ -218,19 +218,28 @@ public class CorpusRunTest {
         t(CorpusRun.DONE.equals(CorpusRun.verdictOf("SEARCH")), "and so is a search");
         t(!CorpusRun.DONE.equals(CorpusRun.verdictOf(CorpusRun.ASK)), "and a question is never done");
 
-        // ---- no silent drop ----
-        // main, 22 December: «حطلي موعد الأحد الجاي» decided CALENDAR twice and ended with nothing; the hole is that
-        // any row can fall between the decision and the answer and look like silence. The service now asks instead.
+        // ---- no silent drop: the rule, on real cases ----
+        // main, 22 December: «حطلي موعد الأحد الجاي» decided CALENDAR twice and ended with nothing. And the gate's
+        // correction the same hour: the first rule asked "did it speak" and fired on turns that had already succeeded,
+        // so an app that opened and stayed quiet was answered with «مفهمتش» after it had done the thing. The rule now
+        // asks whether anything RAN.
+        t(!ai.ingobia.voice.Silent.drop(true, true, false),
+                "a turn that ran something and said nothing is an answer, not a question");
+        t(!ai.ingobia.voice.Silent.drop(true, false, true), "a turn that said something is never this case");
+        t(!ai.ingobia.voice.Silent.drop(true, true, true), "and neither is one that ran and spoke");
+        t(ai.ingobia.voice.Silent.drop(true, false, false), "a decision that neither ran nor spoke is a question");
+        t(!ai.ingobia.voice.Silent.drop(false, false, false), "a sentence the app never read is not this case");
         String service2 = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/ListeningService.java")),
                 StandardCharsets.UTF_8);
-        t(service2.contains("droppedSilently("), "the service has the no-silent-drop check");
-        t(service2.contains("SafeLog.add(\"SILENT\", \"GUARD\")"), "and it leaves a code when it fires");
-        t(service2.contains("notUnderstood(candidates.get(0), \"\")"), "and it asks instead of ending in silence");
+        t(service2.contains("Silent.drop("), "the service uses that rule");
+        t(service2.contains("TurnMark.ranType().length() > 0"), "and reads what ran from the turn's own mark");
         int turnAt = service2.indexOf("private void turn(java.util.List<String> candidates)");
-        int guardAt = service2.indexOf("droppedSilently(codesBefore, saidAt)");
-        t(turnAt > 0 && guardAt > turnAt, "the check sits in turn(), after the turn has run");
-        t(service2.contains("if (Speak.lastSaidAt() != saidAt) return false;"),
-                "and a turn that said something is never this case");
+        int guardAt = service2.indexOf("Silent.drop(decision, ran, said)");
+        t(turnAt > 0 && guardAt > turnAt, "the rule sits in turn(), after the turn has run");
+        // and the retry of a sentence without its last word may not run it a second time
+        int retryAt = service2.indexOf("LEAD\", \"TAIL_RETRY");
+        t(retryAt < 0 || service2.indexOf("&& TurnMark.ranType().length() == 0", service2.indexOf("String bare = Lead.tail(said);")) > 0,
+                "the tail retry never runs a sentence that already ran");
 
         System.out.println(pass + " ok, " + fail + " failed");
         if (fail > 0) System.exit(1);
