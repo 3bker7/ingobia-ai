@@ -296,8 +296,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
     private volatile boolean busy;
     /** This turn's own number, so «was this turn ended» is asked about it and not about the turn in flight. */
     private volatile int turnId = -1;
-    /** Whether the warming thread has finished. A turn that waits for it is the reason the first row is slow. */
+    /**
+     * Whether the warming thread has finished.
+     *
+     * <p>The gate caught this field written and never read (23 December): a field that looks like a barrier and is not
+     * one is worse than no field, because the next person trusts it. Nothing waits on the warm-up today - the first
+     * turn loads what it needs itself, in parallel with this thread, and that duplication is what the first row pays
+     * for. It stays here with a reader that says so out loud until the fix removes the duplicate load.
+     */
     private volatile boolean warmDone = false;
+
+    /** Counted down by the warming thread: a turn may wait on it instead of loading the same tables a second time. */
+    private final java.util.concurrent.CountDownLatch warm = new java.util.concurrent.CountDownLatch(1);
     /** When this turn began: the memory's line is timed from here, not from the moment it is written. */
     private volatile long turnBeganAt = 0L;
     /** One local engine for the life of the service: the model is never reloaded per sentence. */
@@ -380,6 +390,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 // a row's time and they need different fixes, so the warm-up now says its own cost.
                 SafeLog.add("WARM", String.valueOf(System.currentTimeMillis() - t0));
                 warmDone = true;
+                warm.countDown();
             }
         }, "ingobia-warm").start();
     }
@@ -704,6 +715,24 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         TurnMark.reset();
         TurnMark.progress();
         final long turnStartedAt = System.currentTimeMillis();
+        // WAIT FOR THE WARM-UP INSTEAD OF LOADING IT AGAIN (23 December). The first row of every run cost 26 seconds
+        // and every row after it four. The warm thread's own number is 9,036 ms and the first turn's codes carried
+        // WARM · ? - it ran while the warm-up was still going, and it loaded the same tables itself. Two loads, and
+        // the one the user waits for was the redundant one. So a turn that arrives early waits for the warm-up
+        // (declared long, so the watchdog stays out of it) and then uses what is already loaded.
+        if (!warmDone) {
+            TurnMark.beginLong("warm");
+            try {
+                long t0 = System.currentTimeMillis();
+                if (!warm.await(15000, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                    SafeLog.add("WARM", "TIMED_OUT");
+                }
+                SafeLog.add("WARM", "WAITED_" + (System.currentTimeMillis() - t0));
+            } catch (Throwable ignored) {
+            } finally {
+                TurnMark.endLong();
+            }
+        }
         // this turn's own number: what is asked later about "was this turn ended" is asked with it, not with the
         // number in flight, so a repeat cannot un-end the turn that was cut (gate review, 22 December)
         turnId = TurnMark.turn();
