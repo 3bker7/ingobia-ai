@@ -358,3 +358,4 @@
 {"id": "build-436", "outcome": "note", "reason": "build", "version": "8.104", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-436", "outcome": "note", "reason": "build", "version": "8.104", "note": "the first turn waits for the warm-up instead of loading the same tables twice"}
 {"id": "build-436-path", "outcome": "note", "reason": "build", "version": "8.104", "note": "the corrector path test pins what the phone accepts vs the flat path; the warm latch opens in finally"}
+{"id": "build-437-pull-wait", "outcome": "note", "reason": "build", "version": "8.105", "note": "the wait for the warm-up was measured on 436 (row 540 26,632ms vs 26,117ms on 435, WARM:WAITED_15005 then loaded anyway) and pulled: the warm thread does not finish until ~50s into a run, so the latch was waiting for a thread that is not scheduled"}
