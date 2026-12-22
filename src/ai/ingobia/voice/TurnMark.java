@@ -19,19 +19,34 @@ public final class TurnMark {
     private TurnMark() { }
 
     private static volatile String ran = "";
+    private static volatile String ranTarget = "";
     private static volatile boolean asked = false;
     private static volatile List<String> codes = new ArrayList<String>();
 
     /** Called before each measured turn, so one turn's mark can never be read as the next one's. */
     public static void reset() {
         ran = "";
+        ranTarget = "";
         asked = false;
         codes = new ArrayList<String>();
     }
 
     /** Called where the app commits to doing something: the command it runs, or the screen that completes it. */
     public static void ran(String what) {
-        if (what != null && what.trim().length() > 0) ran = what.trim();
+        ran(what, "");
+    }
+
+    /**
+     * The same mark, with the thing the command names.
+     *
+     * <p>«طفي الفلاش» is an OPEN_APP whose target is the phone's own «TORCH_OFF»: the type name alone says OPEN and
+     * the capability is what runs. A measurement that kept only the type read the app's right answer as a program
+     * launch (phone corpus rows 173 and 174, 22 December), so the target travels with the mark.
+     */
+    public static void ran(String what, String target) {
+        if (what == null || what.trim().length() == 0) return;
+        ran = what.trim();
+        ranTarget = target == null ? "" : target.trim();
     }
 
     /** Called once per turn by the service, after the turn has ended. */
@@ -41,6 +56,9 @@ public final class TurnMark {
     }
 
     public static String ranType() { return ran; }
+
+    /** The name the command carried - an app, a capability id, a person. Empty when the mark named nothing. */
+    public static String ranTarget() { return ranTarget; }
 
     public static boolean asked() { return asked; }
 

@@ -188,6 +188,22 @@ public class CorpusRunTest {
         t(debugDoor.contains("\"corpus\".equalsIgnoreCase"), "the measurement build has the corpus door");
         t(debugDoor.contains("Measure.corpus("), "the door hands the rows to the runner");
 
+        // ---- a capability is the phone's answer, not a program launch ----
+        // the app carries «طفي الفلاش» as an OPEN_APP whose target is the phone's own «TORCH_OFF», and the torch is
+        // what runs. Reading the type name alone called two right rows a program launch (phone corpus 173/174,
+        // 22 December), so the target is read the way the mirror reads it.
+        t("TORCH".equals(CorpusRun.intent("OPEN_APP", "TORCH_OFF")), "a torch id reads as TORCH, not as OPEN");
+        t("TORCH".equals(CorpusRun.intent("OPEN_APP", "TORCH_ON")), "and so does the other half of the switch");
+        t("VOLUME".equals(CorpusRun.intent("OPEN_APP", "VOL_DOWN")), "a volume id reads as VOLUME");
+        t("VOLUME".equals(CorpusRun.intent("OPEN_APP", "MUTE")), "and so does mute");
+        t("OPEN".equals(CorpusRun.intent("OPEN_APP", "واتساب")), "a real program name is still an OPEN");
+        t("OPEN".equals(CorpusRun.intent("OPEN_APP", "")), "and a command that names nothing is still an OPEN");
+        t("OPEN".equals(CorpusRun.intent("OPEN_APP")), "the old one-argument reading is unchanged");
+        t("TORCH".equals(CorpusRun.decided("OPEN_APP", "TORCH_OFF", codes())),
+                "the decided column reads it too: «معلش طفي الفلاش» -> TORCH");
+        t("OPEN".equals(CorpusRun.decided("OPEN_APP", "حاجة من التطبيقات", codes())),
+                "and a placeholder is not a capability: «شغل حاجة من التطبيقات» -> OPEN");
+
         System.out.println(pass + " ok, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

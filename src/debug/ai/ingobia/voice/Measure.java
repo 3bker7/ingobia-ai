@@ -233,7 +233,7 @@ public final class Measure {
                 Log.i(TAG, "corpus row " + row.index + " threw " + e.getClass().getSimpleName());
             }
             long ms = SystemClock.uptimeMillis() - t1;
-            String decided = CorpusRun.decided(CorpusRun.ranType(), CorpusRun.codes());
+            String decided = CorpusRun.decided(CorpusRun.ranType(), CorpusRun.ranTarget(), CorpusRun.codes());
             String verdict = answered ? CorpusRun.verdict(CorpusRun.ranType(), CorpusRun.asked()) : CorpusRun.TIMEOUT;
             append(out, CorpusRun.line(row, decided, verdict, CorpusRun.asked(), ms));
             Log.i(TAG, "corpus row " + row.index + " " + decided + " " + verdict + " " + ms + "ms");

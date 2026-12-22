@@ -32,10 +32,14 @@ public final class Vague {
     /** True when the request has a placeholder or nothing where its object should be. */
     public static boolean of(String said) {
         String[] t = tokens(said);
-        int i = 0;
-        while (i < t.length && isLead(t[i])) i++;
-        if (i >= t.length) return true;
-        for (; i < t.length; i++) if (!isPlaceholder(t[i])) return false;
+        // a carrying word is skipped wherever it sits, not only at the front: «شغل حاجة من التطبيقات» is «حاجة» with
+        // a preposition in it, and the old front-only skip let the «من» count as the thing he asked for - the model
+        // read OPEN, the app opened a program called that, and the row sat in the wrong column (phone corpus row 30,
+        // 22 December). This is the same rule word() already applies to a command's target.
+        for (int i = 0; i < t.length; i++) {
+            if (isLead(t[i])) continue;
+            if (!isPlaceholder(t[i])) return false;
+        }
         return true;
     }
 

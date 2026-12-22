@@ -94,6 +94,15 @@ public class VagueTest {
         t(guardAt > 0 && localAt > 0 && guardAt < localAt, "and before a locally parsed command runs");
         t(service.contains("MoneyGuard.LINE"), "and the refusal is said out loud, not silent");
 
+        // a carrying word inside the request is not the thing he asked for: the front-only skip let the «من» in
+        // «شغل حاجة من التطبيقات» count as an object, the model read OPEN and the phone opened a program called that
+        // (phone corpus row 30, 22 December - the last wrong row of the «ask» family on the device)
+        t(Vague.of("شغل حاجة من التطبيقات"), "a preposition inside a placeholder sentence does not make it a request");
+        t(Vague.of("شغل حاجة"), "and the short form still asks");
+        t(Vague.of("افتح البرنامج"), "and a placeholder behind a verb still asks");
+        t(!Vague.of("شغل الواتساب"), "a real name is still a request");
+        t(!Vague.of("دور على قهوة"), "and a real object after a preposition is still a request");
+
         System.out.println(bad == 0 ? "VagueTest: all passed" : "VagueTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
     }

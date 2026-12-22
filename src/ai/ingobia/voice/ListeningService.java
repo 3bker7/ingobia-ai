@@ -3126,7 +3126,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         stageNote();
         // the app is committing to run this: the measurement's "did something" mark, written where the commitment
         // really happens rather than inferred from a log line later
-        TurnMark.ran(c.typeName());
+        TurnMark.ran(c.typeName(), c.target);
         Diagnostics.add("voice", c.typeName(), c.raw == null ? "" : c.raw, 0, "heard", "سمعت الأمر");
         Runner.execute(this, c, new Runner.Sink() {
             public void say(String message) {

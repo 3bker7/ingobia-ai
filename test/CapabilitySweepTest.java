@@ -56,6 +56,15 @@ public class CapabilitySweepTest {
         t(!"HOME".equals(ShippedPath.act("اقفل الطيران", true, true, new String[1])),
                 "«اقفل الطيران» is not a program: " + ShippedPath.act("اقفل الطيران", true, true, new String[1]));
 
+        // a capability the entry hands over is the phone's own answer, not a program: «معلش طفي الفلاش» and
+        // «خلاص خلي الصوت واطي» leave the entry as an OPEN_APP whose target is the capability id, and Runner.open
+        // runs the capability rather than looking a program up (the gate there is what the owner asked for on
+        // 17 December). What was wrong was the measurement reading that as a program launch - fixed in CorpusRun.
+        t("TORCH".equals(ShippedPath.act("معلش طفي الفلاش", true, true, new String[1])),
+                "and the path still turns the flash off: " + ShippedPath.act("معلش طفي الفلاش", true, true, new String[1]));
+        t("VOLUME".equals(ShippedPath.act("خلاص خلي الصوت واطي", true, true, new String[1])),
+                "and still turns the volume down: " + ShippedPath.act("خلاص خلي الصوت واطي", true, true, new String[1]));
+
         System.out.println("CapabilitySweepTest: " + n + " sentences, " + silent + " silent, " + homeOnSwitch
                 + " taken for a program, " + answered + " answered");
         System.out.println(bad == 0 ? "CapabilitySweepTest: PASS" : "CapabilitySweepTest: " + bad + " failed");

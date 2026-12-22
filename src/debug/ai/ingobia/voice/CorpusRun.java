@@ -68,6 +68,22 @@ public final class CorpusRun {
      * were written apart: the same answer is OPEN_APP there and OPEN here, and a table that compared the two strings
      * directly would report a defect on every message and every app.
      */
+    /**
+     * The same, with the thing the command named: a capability is the phone's answer, and the app carries it as an
+     * OPEN_APP whose target is the id. «معلش طفي الفلاش» decided OPEN_APP «TORCH_OFF» and what runs is the torch;
+     * reading the type name alone called that a program launch and put two right rows in the wrong column (phone
+     * corpus rows 173 and 174, 22 December). The mirror reads it the same way (ShippedPath: a handled capability
+     * target is Capability.intent), so this is the phone's table speaking the language both sides already agreed on.
+     */
+    public static String intent(String typeName, String target) {
+        String t = intent(typeName);
+        if ("OPEN".equals(t) && target != null && target.length() > 0 && Capability.handles(target)) {
+            String cap = Capability.intent(target);
+            if (cap.length() > 0) return cap;
+        }
+        return t;
+    }
+
     public static String intent(String typeName) {
         if (typeName == null) return "";
         String t = typeName.trim();
@@ -92,6 +108,10 @@ public final class CorpusRun {
      * person, which of two requests) is a designed answer rather than a miss.
      */
     public static String decided(String ran, List<String> codes) {
+        return decided(ran, "", codes);
+    }
+
+    public static String decided(String ran, String target, List<String> codes) {
         boolean talk = false, cannot = false, repeat = false, refused = false, ask = false, noWake = false, gated = false;
         String cmd = "";
         if (codes != null) {
@@ -122,14 +142,14 @@ public final class CorpusRun {
             }
         }
         if (refused) return REFUSED;
-        String r = intent(ran);
+        String r = intent(ran, target);
         if (r.length() > 0) return r;
         if (talk) return SAY;
         if (cannot) return CANNOT;
         if (repeat) return REPEAT;
         if (ask) return ASK;
         if (cmd.equals("REFUSED")) return REFUSED;
-        if (cmd.length() > 0 && !cmd.equals("UNKNOWN")) return intent(cmd);
+        if (cmd.length() > 0 && !cmd.equals("UNKNOWN")) return intent(cmd, target);
         if (noWake) return NOWAKE;
         if (gated) return GATED;
         return NOTHING;
@@ -231,6 +251,9 @@ public final class CorpusRun {
     public static void keep(java.util.List<String> turnCodes, boolean turnAsked) { TurnMark.keep(turnCodes, turnAsked); }
 
     public static String ranType() { return TurnMark.ranType(); }
+
+    /** The name the command carried, so a capability id is read as the capability and not as an app. */
+    public static String ranTarget() { return TurnMark.ranTarget(); }
 
     public static boolean asked() { return TurnMark.asked(); }
 
