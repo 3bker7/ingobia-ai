@@ -58,6 +58,26 @@ public final class MemoryAppendTest {
                 + MemoryFile.record("heard", "روح", "REMIND", 2L));
         t(MemoryFile.lines(twice) == 1 && twice.contains("REMIND"), "one answer per phrase, and it is the newest");
 
+        // THE NEWEST BY ITS OWN TIME, NOT THE LAST LINE: the older answer must never replace the newer one, whichever
+        // order the lines arrive in. Main's two checks, 22 December.
+        Memory a = new Memory();
+        a.put("heard", "روح", "new", 20L);
+        a.put("heard", "روح", "old", 10L);
+        t("new".equals(a.get("heard", "روح")), "new(20) then old(10): the newer answer stays");
+        Memory b = new Memory();
+        b.put("heard", "روح", "old", 10L);
+        b.put("heard", "روح", "new", 20L);
+        t("new".equals(b.get("heard", "روح")), "old(10) then new(20): the newer answer wins");
+        // and through the two files: the snapshot holds the newer one, the log carries an older line
+        String two = MemoryFile.merge(MemoryFile.record("heard", "روح", "new", 20L),
+                MemoryFile.record("heard", "روح", "old", 10L) + "\n");
+        t(two.contains("new") && !two.contains("old"), "a newer snapshot beats an older line in the log");
+        // no time on the record: the last line wins, and that is a fallback, not the rule
+        Memory c = new Memory();
+        c.put("heard", "روح", "first", 0L);
+        c.put("heard", "روح", "second", 0L);
+        t("second".equals(c.get("heard", "روح")), "a record with no time falls back to the last line");
+
         System.out.println(bad == 0 ? "PASS MemoryAppendTest" : "FAIL MemoryAppendTest: " + bad);
         if (bad != 0) System.exit(1);
     }

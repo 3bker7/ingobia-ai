@@ -33,13 +33,25 @@ public final class Memory {
 
     private final List<Record> records = new ArrayList<Record>();
 
-    /** The same key with a new value replaces the old one: one answer per question, and it is the newest. */
+    /**
+     * The same key with a new value replaces the old one: one answer per question, and it is the newest.
+     *
+     * <p>NEWEST BY THE TIME ON THE RECORD, NOT BY THE ORDER THE LINES ARRIVED. Reading a snapshot and then a log, or
+     * a phone whose clock went back, or a write from another path, all put an older line last - and taking the last
+     * line would let the older answer win, so the app forgets something it learned and nobody notices (main,
+     * 22 December). A record with no time at all is the fallback: then the last line wins, because there is nothing
+     * else to order them by.
+     */
     public synchronized void put(String kind, String key, String value, long at) {
         String k = (kind == null ? "" : kind).trim(), id = (key == null ? "" : key).trim();
         if (k.length() == 0 || id.length() == 0) return;
         for (int i = records.size() - 1; i >= 0; i--) {
             Record r = records.get(i);
-            if (r.kind.equals(k) && r.key.equals(id)) records.remove(i);
+            if (!r.kind.equals(k) || !r.key.equals(id)) continue;
+            // both have a time: the older one never replaces the newer one
+            if (at > 0 && r.at > 0 && r.at > at) return;
+            records.remove(i);
+            break;
         }
         records.add(new Record(k, id, value, at));
     }
