@@ -91,6 +91,58 @@ public class CorpusRunTest {
         // the nineteen future-time rows on 8.92: the app answered out loud, ran nothing, and the row read as silence
         t("ASK".equals(CorpusRun.decided("", codes("CMD \u00b7 UNKNOWN", "LATER \u00b7 ?", "SILENT \u00b7 KEPT_R0S1"))),
                 "a request at a time to come is an answer, not silence");
+        // 22 December, the phone's own facts: row 24 «حط مؤقت» ran nothing and SAID something (R0S1) while the app
+        // asked «قوللي المدة», and the row was written NOTHING. 77 of the 80 rows called silence were that shape.
+        t("SAY".equals(CorpusRun.decided("", codes("CMD \u00b7 UNKNOWN", "MODEL \u00b7 TIMER \u00b7 70PCT",
+                "SILENT \u00b7 KEPT \u00b7 R0S1"))),
+                "a turn that spoke and ran nothing is an answer, not silence");
+        t("SAY".equals(CorpusRun.decided("", codes("MODEL \u00b7 ALARM \u00b7 60PCT", "SILENT \u00b7 KEPT \u00b7 R0S1"))),
+                "and so is a spoken answer from the alarm path");
+        t("NOTHING".equals(CorpusRun.decided("", codes("CMD \u00b7 UNKNOWN", "SILENT \u00b7 KEPT \u00b7 R0S0"))),
+                "a turn that ran nothing and said nothing is still silence");
+        t("ALARM".equals(CorpusRun.decided("ALARM", codes("SILENT \u00b7 KEPT \u00b7 R1S0"))),
+                "and what ran still outranks what was said");
+        t("ASK".equals(CorpusRun.decided("", codes("ASK \u00b7 NOTUNDERSTOOD", "SILENT \u00b7 KEPT \u00b7 R0S1"))),
+                "an explicit «I did not understand» stays a question, not a say");
+
+        // ---- every combination of the turn's own facts has a rule (main, 22 December) ----
+        for (int i = 0; i < CorpusRun.FACTS.length; i++) {
+            String facts = CorpusRun.FACTS[i];
+            String answer = CorpusRun.answerOf(facts);
+            t(!CorpusRun.READER_BROKEN.equals(answer), "the facts " + facts + " have a rule: " + answer);
+        }
+        t("SAY".equals(CorpusRun.answerOf("R0S1")), "nothing ran and he heard something: an answer");
+        t("NOTHING".equals(CorpusRun.answerOf("R0S0")), "nothing ran and nothing was said: silence");
+        t("".equals(CorpusRun.answerOf("R1S1")) && "".equals(CorpusRun.answerOf("R1S0")),
+                "something ran: what ran decides, spoken or not");
+        t(CorpusRun.READER_BROKEN.equals(CorpusRun.answerOf("R2S1")), "an unknown combination is the reader's failure");
+        t(CorpusRun.READER_BROKEN.equals(CorpusRun.decided("", codes("SILENT \u00b7 KEPT \u00b7 R2S1"))),
+                "and it is said out loud in the row's own answer");
+        t("".equals(CorpusRun.factsOf(codes("CMD \u00b7 UNKNOWN"))), "a turn with no facts line has no facts");
+        t("".equals(CorpusRun.answerOf("")), "and no facts line is not a combination to answer");
+
+        // ---- a code the reader has never seen must fail this check, not pass unseen ----
+        String[] notADecision = {"BROWSE", "BUBBLE", "CALL", "CALLS", "CALL_ROLE", "CALL_TIME", "CAPTURE", "CLOCK", "CLOSE_APP", "CONTACTS", "CORRECT", "DEVICE", "DISPLAY", "ELDER", "EMERGENCY", "ENGINE", "ENTRY", "EXIT", "FIND", "FONT", "GATE", "HABITS", "HOUR_ONLY", "HYBRID", "INSIDE", "LAST", "LEAD", "MAP", "MATCH", "MEASURE", "MODEL", "NAMES", "NEARDAY", "OPEN_DESCRIBES", "PACE", "PERM", "PERSONAL_QUESTION", "PHOTO", "PROTECT", "READ", "READ_OUT", "RECORDS", "REF", "REPLY", "REPORT", "ROUTE", "RUN", "SAID", "SCHEDULE", "SCREEN", "SEARCH", "SELFCHECK", "SELF_FIX", "SEND", "SERVICE", "SHAPE", "SIGNAL", "SOURCE", "STATE", "STATUS", "STORE", "STRIP", "TEACH", "TIME_ANSWER", "TRY", "TURN", "UPDATE", "WA", "WALK", "WATCH"};
+        java.util.Set<String> known = new java.util.HashSet<String>();
+        for (int i = 0; i < notADecision.length; i++) known.add(notADecision[i]);
+        String[] read = {"ETHICS", "TALK", "CANNOT", "REPEAT", "ASK", "PATH", "DYM", "TARGET", "TAKEAWAY", "SPLIT",
+                "SEND_BODY", "CALL_DAY", "RECIPIENT", "WA_STATUS", "CMD", "STAGE", "MONEY", "CODE", "LATER", "SILENT"};
+        for (int i = 0; i < read.length; i++) known.add(read[i]);
+        java.io.File dir = new java.io.File("src/ai/ingobia/voice");
+        java.io.File[] files = dir.listFiles();
+        java.util.TreeSet<String> unknown = new java.util.TreeSet<String>();
+        if (files != null) {
+            for (int i = 0; i < files.length; i++) {
+                if (!files[i].getName().endsWith(".java")) continue;
+                String body = new String(java.nio.file.Files.readAllBytes(files[i].toPath()),
+                        java.nio.charset.StandardCharsets.UTF_8);
+                java.util.regex.Matcher m = java.util.regex.Pattern
+                        .compile("SafeLog\\.add\\(\"([A-Z_0-9]+)\"").matcher(body);
+                while (m.find()) if (!known.contains(m.group(1))) unknown.add(m.group(1));
+            }
+        }
+        t(unknown.isEmpty(), "every code the app writes has a rule in the reader, or says it is not a decision: "
+                + unknown);
         t("SAY".equals(CorpusRun.decided("", codes("TALK \u00b7 NOT_A_REQUEST"))),
                 "talk is not a request");
         t("CANNOT".equals(CorpusRun.decided("", codes("CANNOT \u00b7 TIMER_THING"))),

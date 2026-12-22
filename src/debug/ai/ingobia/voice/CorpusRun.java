@@ -31,6 +31,8 @@ public final class CorpusRun {
     public static final String ASK = "ASK";
     public static final String SAY = "SAY";
     public static final String CANNOT = "CANNOT";
+    /** A combination of facts this reader has no rule for: the reader is wrong, not the row. Never a verdict. */
+    public static final String READER_BROKEN = "READER_BROKEN";
     public static final String REFUSED = "REFUSED";
     public static final String REPEAT = "REPEAT";
     public static final String NOWAKE = "NOWAKE";
@@ -113,6 +115,10 @@ public final class CorpusRun {
 
     public static String decided(String ran, String target, List<String> codes) {
         boolean talk = false, cannot = false, repeat = false, refused = false, ask = false, noWake = false, gated = false;
+        // the turn said something out loud: the guard's own R/S facts carry it, and a spoken answer with no other code
+        // is still an answer (row 24 «حط مؤقت» on the phone: MODEL · TIMER, R0S1, and the row read as NOTHING while
+        // the app had asked «قوللي المدة» - 77 of the 80 rows called silence were that, 22 December)
+        boolean saidOutLoud = false;
         String cmd = "";
         if (codes != null) {
             for (int i = 0; i < codes.size(); i++) {
@@ -145,6 +151,10 @@ public final class CorpusRun {
                 // refusal) and runs nothing. The phone's rows 283-311 on 8.92 were that - LATER:? with
                 // SILENT:KEPT_R0S1 - and every one of them was written as NOTHING because no code named the answer
                 else if (tag.equals("LATER")) ask = true;
+                else if (tag.equals("SILENT")) {
+                    String facts = extra(c);
+                    if (facts.contains("S1")) saidOutLoud = true;
+                }
                 else if (tag.equals("CMD")) cmd = val;
                 else if (tag.equals("STAGE") && val.equals("NO_WAKE")) noWake = true;
                 else if (tag.equals("STAGE") && val.startsWith("GATE_") && !val.equals("GATE_0")) gated = true;
@@ -160,6 +170,14 @@ public final class CorpusRun {
         if (repeat) return REPEAT;
         if (ask) return ASK;
         if (cmd.equals("REFUSED")) return REFUSED;
+        // he heard an answer, so the turn is not a hole: this goes before the parser's CMD fallback, because the
+        // parser's reading is what the app considered, not what it did or said
+        String facts = factsOf(codes);
+        if (facts.length() > 0) {
+            String byFacts = answerOf(facts);
+            if (byFacts.equals(READER_BROKEN)) return READER_BROKEN;  // loud: no rule for this combination
+            if (byFacts.equals(SAY)) return SAY;
+        }
         if (cmd.length() > 0 && !cmd.equals("UNKNOWN")) return intent(cmd, target);
         if (noWake) return NOWAKE;
         if (gated) return GATED;
@@ -291,6 +309,61 @@ public final class CorpusRun {
         if (line == null) return "";
         int at = line.indexOf('\u00b7');
         return (at < 0 ? line : line.substring(0, at)).trim();
+    }
+
+    /**
+     * The four facts a turn can end with, and what each one means on its own.
+     *
+     * <p>MAIN, 22 December: the reader must have a rule for every combination of the facts, not only the ones it has
+     * seen, and a combination with no rule is the reader's own failure - not an unknown row. A turn either ran
+     * something or did not, and either said something or did not: four combinations, and every one has an answer here.
+     *
+     * <ul>
+     *   <li>R1S1, R1S0 - something ran: what ran is the answer, spoken or not.</li>
+     *   <li>R0S1 - nothing ran and he heard something: an answer out loud, which is what 77 of the 80 rows called
+     *       silence on the phone actually were.</li>
+     *   <li>R0S0 - nothing ran and nothing was said: silence, and the guard is supposed to have turned it into a
+     *       question before the turn ended.</li>
+     * </ul>
+     *
+     * @return the answer this combination gives on its own, or "" when what ran decides it, or READER_BROKEN when the
+     *     combination has no rule - which is the reader's fault, never the row's
+     */
+    public static String answerOf(String facts) {
+        // a turn that wrote no facts line has no combination to read: the other codes decide it
+        if (facts == null || facts.length() == 0) return "";
+        if (facts.equals("R1S1") || facts.equals("R1S0")) return "";
+        if (facts.equals("R0S1")) return SAY;
+        if (facts.equals("R0S0")) return NOTHING;
+        return READER_BROKEN;
+    }
+
+    /** The four combinations, for the check that every one of them has an answer. */
+    public static final String[] FACTS = {"R0S0", "R0S1", "R1S0", "R1S1"};
+
+    /** The turn's own facts, read from the guard's line, or "" when the turn wrote none. */
+    public static String factsOf(java.util.List<String> codes) {
+        if (codes == null) return "";
+        for (int i = 0; i < codes.size(); i++) {
+            String c = codes.get(i);
+            if (c == null || !tag(c).equals("SILENT")) continue;
+            String facts = extra(c);
+            if (facts.length() > 0) return facts;
+        }
+        return "";
+    }
+
+    /** The second fact of a safe-log line: «SILENT · KEPT · R0S1» keeps R and S here, not in the first. */
+    static String extra(String line) {
+        if (line == null) return "";
+        int at = line.indexOf('·');
+        if (at < 0) return "";
+        String rest = line.substring(at + 1).trim();
+        int next = rest.indexOf('·');
+        if (next < 0) return "";
+        String tail = rest.substring(next + 1).trim();
+        int more = tail.indexOf('·');
+        return (more < 0 ? tail : tail.substring(0, more)).trim();
     }
 
     /** The first fact of a safe-log line, which is what tells two lines with the same tag apart. */
