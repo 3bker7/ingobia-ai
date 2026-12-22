@@ -90,6 +90,8 @@ public class CorpusRunTest {
                 "a sentence the microphone gate dropped is counted as that");
         t("NOTHING".equals(CorpusRun.decided("", codes("STAGE \u00b7 GATE_0", "CMD \u00b7 UNKNOWN"))),
                 "understood nothing and did nothing is NOTHING");
+        t("ASK".equals(CorpusRun.decided("", codes("CMD \u00b7 UNKNOWN", "ASK \u00b7 GENERIC"))),
+                "the app's own «I asked him» code is an answer, not silence (176 rows read as silence without it)");
 
         // ---- three words, and the line the mirror draws ----
         t(CorpusRun.DONE.equals(CorpusRun.verdict("ALARM", false)), "a command that ran is done");

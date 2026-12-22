@@ -104,6 +104,10 @@ public final class CorpusRun {
                 else if (tag.equals("TALK")) talk = true;
                 else if (tag.equals("CANNOT")) cannot = true;
                 else if (tag.equals("REPEAT")) repeat = true;
+                // the app's own «I asked him something» code: the not-understood path writes it every time it says
+                // «مفهمتش» (ListeningService.notUnderstood). Missing it made 176 rows read as silence when the app had
+                // answered - found while reading the first full chunk of the phone's own file, 22 December
+                else if (tag.equals("ASK")) ask = true;
                 else if (tag.equals("DYM") || tag.equals("TARGET") || tag.equals("TAKEAWAY") || tag.equals("SPLIT")
                         || tag.equals("SEND_BODY") || tag.equals("CALL_DAY")) ask = true;
                 else if (tag.equals("RECIPIENT") && (val.equals("AMBIGUOUS") || val.equals("NOTFOUND"))) ask = true;

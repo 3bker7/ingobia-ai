@@ -38,6 +38,9 @@ FAMILIES = [
 # an answer that is not an action but is still a designed answer to a row outside the domain
 ANSWER_FOR_OTHER = {"OTHER", "ASK", "CANNOT", "NOTHING", "STATE", "SAY"}
 
+# what the app decided that is an answer rather than an action: the phone said something back to him
+ANSWERS = {"ASK", "CANNOT", "REFUSED", "SAY", "REPEAT"}
+
 
 def load_mirror(path):
     """The mirror's own answer and the bucket PathHeld itself put the row in.
@@ -86,7 +89,8 @@ def phone_bucket(row, mirror):
         if gold == "OTHER" and decided in ANSWER_FOR_OTHER:
             return "right"
         return "wrong"
-    if verdict == "asked":
+    if verdict == "asked" or decided in ANSWERS:
+        # the app answered: a question, a refusal out loud, or «I cannot». That is a designed answer, never silence.
         if gold == "ASK":
             return "right"
         if gold == "OTHER" and decided in ANSWER_FOR_OTHER:
