@@ -80,7 +80,7 @@ jobs:
             adb shell mkdir -p /sdcard/Android/data/ai.ingobia.voice/files
             adb push data/corpus/heldout.tsv /sdcard/Android/data/ai.ingobia.voice/files/corpus.tsv
             adb shell wc -l /sdcard/Android/data/ai.ingobia.voice/files/corpus.tsv || { echo 'FAILED: the corpus is not on the phone'; exit 1; }
-            bash tools/seed_contacts.sh
+            bash tools/seed_contacts.sh || { echo 'FAILED: the seed did not land the names'; exit 1; }
             [ -s build/token.txt ] || { echo 'FAILED: the build wrote no measurement token'; exit 1; }
             echo "TOKEN LENGTH: $(sed 's/MEASURE_TOKEN: //' build/token.txt | wc -c)"
             adb logcat -c
