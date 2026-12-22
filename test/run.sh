@@ -202,9 +202,12 @@ if g.hanging_labels(bad_label) != ['لسه متجربش على تليفون']:
 if not g.signing_candidates():
     print('FAIL the gate has no signing tool to try at all')
     sys.exit(1)
+# the summary has to survive the unsigned case too: it read digest[:16] and tool, and on a runner with no key both
+# are None, so the check crashed with a TypeError after doing its work (ci, 22 December)
 print('gate: the signing key is read from the APK itself with %s (%s...), a file that is not an APK yields no key,'
       ' the version inside the APK reads %s (%s) with %s, and a title or a label with nothing under it is seen'
-      % (tool, digest[:16], inside['versionName'], inside['versionCode'], g.packaging_tool()))
+      % (tool or 'no key on this machine', (digest or '')[:16] or 'unsigned',
+         inside['versionName'], inside['versionCode'], g.packaging_tool()))
 PYGATE
 
 rm -rf out-test
