@@ -1,36 +1,25 @@
 {
- "versionCode": 426,
- "versionName": "8.94",
+ "versionCode": 427,
+ "versionName": "8.95",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "696fd2664028690445037e3ed1b1edbd0397f5d68f4d3f75b4b696a0e0f688e4",
+ "sha256": "ac56e898ebf2bf39b1050d5b4722d428e4028d8d77206ce9b97d5fb4d57fa681",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.94.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.93.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.92.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.91.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.90.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.89.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.88.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.87.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.86.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.85.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.84.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.83.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.82.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.81.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.80.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.79.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.78.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.76.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk"
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.88.apk"
  ],
- "notes": "«قول لطارق إني جاي» بقى يلاقي طارق في جهات الاتصال بدل ما يقول مش لاقيه.",
+ "notes": "القارئ بقى يقرا الحقائق زي ما التطبيق بيكتبها: الدور اللي التطبيق نطق فيه وما نفّذش حاجة مابقاش يتكتب سكوت.",
  "patch": {
   "fromCode": 106,
   "fromName": "5.74",
-  "url": "https://3bker7.github.io/ingobia-ai/patches/106-426.bin",
-  "sha256": "924ec30281042c955f3a61ac72cb0ad0e12eb6872f3e620c769fe8f155f6c14f",
+  "url": "https://3bker7.github.io/ingobia-ai/patches/106-427.bin",
+  "sha256": "fd0e6b3ed0b9a23b04a3a551651ac3de39ed24852e5f9f28afe00a4ada62cb57",
   "size": 1019419,
-  "resultSha256": "696fd2664028690445037e3ed1b1edbd0397f5d68f4d3f75b4b696a0e0f688e4"
+  "resultSha256": "ac56e898ebf2bf39b1050d5b4722d428e4028d8d77206ce9b97d5fb4d57fa681"
  },
  "apkSize": 15140356,
  "patches": [
