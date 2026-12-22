@@ -142,14 +142,16 @@ public class DeviceRunTest {
                 "every driven sentence is given 60s or more before the log is read (" + waited + "/" + driven + ")");
 
         // the door has to exist on the app's side, and it has to be the service's own action, not a second way
-        String home = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/Home.java")),
+        String home = new String(Files.readAllBytes(Paths.get("src/debug/ai/ingobia/voice/MeasureDoor.java")),
                 StandardCharsets.UTF_8);
         String listen = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/Listen.java")),
                 StandardCharsets.UTF_8);
         String elder = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/ElderActivity.java")),
                 StandardCharsets.UTF_8);
+        // the door moved into the measurement build (main, 22 December: the published build has no door at all), and
+        // it still hands the sentence to the service the same way the elder screen does
         t(home.contains("\"turns\"") && home.contains("Listen.say("),
-                "Home hands a driven sentence to the service through Listen.say");
+                "the measurement door hands a driven sentence to the service through Listen.say");
         t(elder.contains("Listen.say("), "the elder screen's own confirmed sentence goes through the same call");
         t(listen.contains("ListeningService.ACTION_SAID") && listen.contains("startForegroundService"),
                 "Listen uses ACTION_SAID and starts the service as a foreground service from 26 on");

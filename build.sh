@@ -68,7 +68,15 @@ echo "MEASURE_TOKEN: $MEASURE_TOKEN" | tee build/token.txt
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml -A assets build/res.zip \
   --java build/gen --min-sdk-version 28 --target-sdk-version 34 --version-code "$VC" --version-name "$VN"
-javac --release 11 -encoding UTF-8 -classpath "$JAR:app-libs/vosk-classes.jar:app-libs/jna-classes.jar:app-libs/tess-classes.jar" -d build/classes $(find src build/gen -name '*.java')
+# The measurement door is not in the build that is published (main, 22 December): src/debug carries MeasureDoor,
+# Measure and CorpusRun, and only a measurement build compiles them. The sentence path is the same file either way, so
+# what is measured is what ships. DEBUG=1 ./build.sh builds the door in; anything else builds the release stub.
+if [ "${DEBUG:-0}" = "1" ]; then
+  APP_SOURCES="$(find src -name '*.java' ! -path 'src/ai/ingobia/voice/MeasureDoor.java') $(find src/debug -name '*.java') $(find build/gen -name '*.java')"
+else
+  APP_SOURCES="$(find src -name '*.java' ! -path 'src/debug/*') $(find build/gen -name '*.java')"
+fi
+javac --release 11 -encoding UTF-8 -classpath "$JAR:app-libs/vosk-classes.jar:app-libs/jna-classes.jar:app-libs/tess-classes.jar" -d build/classes $APP_SOURCES
 "$BT/d8" --release --min-api 24 --lib "$JAR" --output build/dex $(find build/classes -name '*.class') app-libs/vosk-classes.jar app-libs/jna-classes.jar app-libs/tess-classes.jar
 cp build/base.apk build/app-unsigned.apk
 ( cd build/dex && zip -q ../app-unsigned.apk classes.dex )

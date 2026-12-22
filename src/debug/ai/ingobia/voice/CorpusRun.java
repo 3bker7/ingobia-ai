@@ -143,6 +143,10 @@ public final class CorpusRun {
      * are actions; «احسب إيه؟» and «قوللي الملاحظة نفسها» are questions.
      */
     public static boolean assistActs(int kind, String told) {
+        return TurnMark.assistActs(kind, told);
+    }
+
+    static boolean assistActsOld(int kind, String told) {
         if (told == null) return false;
         String t = told.trim();
         if (t.length() == 0) return false;
@@ -155,6 +159,10 @@ public final class CorpusRun {
 
     /** The corpus's own name for what the assistant decided to do, which is what the table compares. */
     public static String kind(int kind) {
+        return TurnMark.kind(kind);
+    }
+
+    static String kindOld(int kind) {
         if (kind == Assist.CALC) return "CALC";
         if (kind == Assist.NOTE) return "NOTE";
         if (kind == Assist.NOTE_READ) return "NOTE_READ";
@@ -185,35 +193,17 @@ public final class CorpusRun {
         return true;
     }
 
-    // ---- the turn in flight: what the service marks, and what the runner reads ----
+    // ---- the turn in flight is TurnMark's: this class only reads it ----
 
-    private static volatile String ran = "";
-    private static volatile boolean asked = false;
-    private static volatile List<String> codes = new ArrayList<String>();
+    public static void reset() { TurnMark.reset(); }
 
-    /** Called by the runner before each row, so one row's mark can never be read as the next row's. */
-    public static void reset() {
-        ran = "";
-        asked = false;
-        codes = new ArrayList<String>();
-    }
+    public static void keep(java.util.List<String> turnCodes, boolean turnAsked) { TurnMark.keep(turnCodes, turnAsked); }
 
-    /** Called where the app commits to doing something: the command it runs, or the screen that completes it. */
-    public static void ran(String what) {
-        if (what != null && what.trim().length() > 0) ran = what.trim();
-    }
+    public static String ranType() { return TurnMark.ranType(); }
 
-    /** Called once per turn by the service, after the turn has ended. */
-    public static void keep(List<String> turnCodes, boolean turnAsked) {
-        codes = turnCodes == null ? new ArrayList<String>() : turnCodes;
-        asked = turnAsked;
-    }
+    public static boolean asked() { return TurnMark.asked(); }
 
-    public static String ranType() { return ran; }
-
-    public static boolean asked() { return asked; }
-
-    public static List<String> codes() { return codes; }
+    public static java.util.List<String> codes() { return TurnMark.codes(); }
 
     /** The tag of a safe-log line: the code before the first separator. */
     static String tag(String line) {

@@ -148,15 +148,30 @@ public class CorpusRunTest {
 
         String home = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/Home.java")),
                 StandardCharsets.UTF_8);
-        t(home.contains("BuildToken.VALUE.equals(token)"), "the home screen refuses an ask with no token");
-        t(home.indexOf("BuildToken.VALUE.equals(token)") < home.indexOf("Measure.corpus("),
+        // ---- the door is not in the published build at all (main, 22 December) ----
+        String stub = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/MeasureDoor.java")),
+                StandardCharsets.UTF_8);
+        t(!stub.contains("getStringExtra"), "the release build's door reads no extra");
+        t(stub.contains("return false"), "the release build's door answers false");
+        t(build.contains("! -path 'src/debug/*'"), "the release build compiles no file from src/debug");
+        t(build.contains("DEBUG"), "the build decides which door to compile in");
+        t(home.contains("MeasureDoor.ask(this)"), "the home screen asks the door, not an extra");
+        t(!home.contains("getStringExtra(\"measure\")"), "the home screen no longer reads measure itself");
+        t(home.contains("boolean measured = measuredAsk;"),
+                "a refused ask changes nothing: the elder screen follows the door's answer");
+        String door = new String(Files.readAllBytes(Paths.get("src/debug/ai/ingobia/voice/MeasureDoor.java")),
+                StandardCharsets.UTF_8);
+        t(door.contains("BuildToken.VALUE.equals(token)"), "the measurement door refuses an ask with no token");
+        t(door.indexOf("BuildToken.VALUE.equals(token)") < door.indexOf("Measure.corpus("),
                 "the token is checked before anything is measured");
-        t(!home.contains("getStringExtra(\"corpus\")") && !home.contains("getStringExtra(\"out\")"),
+        t(!door.contains("getStringExtra(\"corpus\")") && !door.contains("getStringExtra(\"out\")"),
                 "no file path is taken from the intent");
-        t(home.contains("Measure.CORPUS_IN") && home.contains("getExternalFilesDir"),
+        t(door.contains("Measure.CORPUS_IN") && door.contains("getExternalFilesDir"),
                 "the corpus paths are the app's own directory");
-        t(home.contains("\"corpus\".equalsIgnoreCase"), "the app has the corpus door");
-        t(home.contains("Measure.corpus("), "the door hands the rows to the runner");
+        String debugDoor = new String(Files.readAllBytes(Paths.get("src/debug/ai/ingobia/voice/MeasureDoor.java")),
+                StandardCharsets.UTF_8);
+        t(debugDoor.contains("\"corpus\".equalsIgnoreCase"), "the measurement build has the corpus door");
+        t(debugDoor.contains("Measure.corpus("), "the door hands the rows to the runner");
 
         System.out.println(pass + " ok, " + fail + " failed");
         if (fail > 0) System.exit(1);

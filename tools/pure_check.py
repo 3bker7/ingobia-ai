@@ -67,9 +67,15 @@ def main():
 
     # the same language level on both sides
     harness = [l for l in run.splitlines() if 'javac' in l and '$PURE' in l]
-    apk = [l for l in read('build.sh').splitlines() if 'javac' in l and 'src build/gen' in l]
+    build = read('build.sh')
+    apk = [l for l in build.splitlines() if 'javac' in l and ('$APP_SOURCES' in l or 'src build/gen' in l)]
     if not apk or '--release 11' not in apk[0]:
         problems.append('build.sh no longer compiles the APK at --release 11: the check needs updating')
+    # the sources the APK compiles are chosen by build.sh, so the check follows the list it really uses: every file
+    # under src, minus the measurement door's directory when this is the published build (main, 22 December)
+    if '$APP_SOURCES' in ''.join(apk):
+        if 'find src' not in build:
+            problems.append('build.sh builds the APK from a list that does not come from src')
     if not harness or '--release 11' not in harness[0]:
         problems.append('test/run.sh compiles the harness at a different language level from the APK')
 

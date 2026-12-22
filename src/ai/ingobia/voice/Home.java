@@ -76,65 +76,27 @@ public class Home extends Activity implements VoiceEngine.Listener {
         catch (Throwable t) { return fallback; }
     }
 
+    /** True when this activity accepted a measurement ask, so the elder screen must not take over. */
+    private boolean measuredAsk;
+
+    /**
+     * The measurement door, and it is not in the build that is published: {@link MeasureDoor} in src/debug carries
+     * the whole thing, and the one compiled into the release build answers false and reads nothing (main's
+     * instruction, 22 December: «سيب الباب في النهاية يتشال من بناء النشر خالص، مش يتقفل بتوكن»).
+     *
+     * <p>A refused ask changes nothing on the screen: before this, the extra was read again here and a request with
+     * no token still skipped the elder screen and opened this one (the gate's review, 22 December).
+     */
     private void measureIfAsked() {
-        String what = getIntent() == null ? null : getIntent().getStringExtra("measure");
-        if (what == null || what.length() == 0) return;
-        // this screen is exported because it is the icon he presses, so the door has to know who is knocking: the
-        // token is generated for this build and compiled in, and an ask without it is refused - the app carries on
-        // exactly as if nothing was asked (main's blocking review, 22 December)
-        String token = getIntent().getStringExtra("token");
-        if (!BuildToken.VALUE.equals(token) || "unset".equals(BuildToken.VALUE)) {
-            android.util.Log.i("INGOBIA_MEASURE", "refused: the ask did not carry this build's token");
-            return;
-        }
-        // a sentence driven from adb through the service's own door: `--es measure turns --es said "…"`. The shell
-        // cannot start ListeningService itself (it is exported=false since 14 December, and rightly so), so the
-        // app hands the sentence over exactly as the elder screen does — same action, same method, same codes in
-        // the log. The words are never written to the log; only the codes the service already prints.
-        // the corpus, row by row, on the phone: `--es measure corpus --es corpus <file> --es out <file>`. The rows
-        // are the held-out set, said the way he says them, and the file it writes is the evidence (main, 22 December).
-        if ("corpus".equalsIgnoreCase(what.trim())) {
-            // the paths are the app's own, never the intent's: a file path handed in from outside is control over
-            // where this app reads and writes (main's blocking review, 22 December)
-            java.io.File dir = getExternalFilesDir(null);
-            if (dir == null) {
-                android.util.Log.i("INGOBIA_CORPUS", "no external files directory: nothing to measure");
-                return;
-            }
-            java.io.File in = new java.io.File(dir, Measure.CORPUS_IN);
-            java.io.File out = new java.io.File(dir, Measure.CORPUS_OUT);
-            int from = number(getIntent().getStringExtra("from"), 0);
-            int max = number(getIntent().getStringExtra("max"), 100000);
-            int budget = number(getIntent().getStringExtra("budget"), 600);
-            android.util.Log.i("INGOBIA_CORPUS", "asked in=" + in.getName() + " out=" + out.getName()
-                    + " from=" + from + " max=" + max + " budget=" + budget);
-            Measure.corpus(this, in.getAbsolutePath(), out.getAbsolutePath(), from, max, budget);
-            return;
-        }
-        if ("turns".equalsIgnoreCase(what.trim())) {
-            String said = getIntent().getStringExtra("said");
-            // a code only, never the words: the run has to be able to tell "the door was reached" from "the door
-            // was never called", and an empty log answered neither (run 50856180720).
-            boolean hasSentence = said != null && said.trim().length() > 0;
-            android.util.Log.i("INGOBIA_MEASURE", "turns asked hasSentence=" + hasSentence);
-            if (said != null && said.trim().length() > 0) {
-                try {
-                    int before = -1;
-                    try { before = RecordStore.read(this).size(); } catch (Throwable ignored) { }
-                    android.util.Log.i("INGOBIA_STORE", "before " + before + " rows");
-                    Listen.say(this, said, true);
-                    android.util.Log.i("INGOBIA_MEASURE", "turns dispatched");
-                } catch (Throwable t) {
-                    SafeLog.add("MEASURE", "FAILED", t.getClass().getSimpleName());
-                    android.util.Log.i("INGOBIA_MEASURE", "turns failed " + t.getClass().getSimpleName());
-                }
-            }
-            return;
-        }
+        measuredAsk = MeasureDoor.ask(this);
+    }
+
+    /** The strip's own drag, driven through the same touch handler a finger goes through. */
+    void driveStrip() {
         // the strip's own drag, driven through the same touch handler a finger goes through. A device run cannot
         // be trusted to deliver a swipe to the right place on a slow emulator, so the app moves itself and says
         // where it ended up; what a finger still has to prove is only that the framework delivers the touch.
-        if ("strip".equalsIgnoreCase(what.trim()) && strip != null) {
+        if (strip != null) {
             final StripView sv = strip;
             new Thread(new Runnable() {
                 public void run() {
@@ -164,34 +126,6 @@ public class Home extends Activity implements VoiceEngine.Listener {
             }).start();
             return;
         }
-        // the app's own stop codes, printed so a device job can put them in its artifact. SafeLog refuses anything
-        // but a code and short ASCII tokens, so this cannot carry a word he said or a name from his screen
-        if ("safelog".equalsIgnoreCase(what.trim())) {
-            for (String line : SafeLog.lines(SafeLog.MAX)) android.util.Log.i("INGOBIA-SAFELOG", line);
-            android.util.Log.i("INGOBIA-SAFELOG", "done count=" + SafeLog.count());
-            return;
-        }
-        final String mode = what;
-        // entered, said out loud: without this line an empty measurement cannot be told apart from a hook that was
-        // never reached, which is exactly the reading that cost three device runs
-        android.util.Log.i(Measure.TAG, "asked mode=" + mode);
-        new Thread(new Runnable() {
-            public void run() {
-                try { Thread.sleep(3000); } catch (InterruptedException ignored) { }
-                try {
-                    android.accessibilityservice.AccessibilityService svc = WhatsAppStatusService.instance();
-                    MeasureMode plan = Measure.forMode(mode);
-                    if (plan.apps) Measure.apps(Home.this);
-                    if (plan.tree) Measure.tree(svc, 15);
-                    if (plan.gesture) Measure.gesture(svc, 5);
-                    if (plan.tree) Measure.tree(svc, 15);
-                    android.util.Log.i(Measure.TAG, "done mode=" + mode);
-                } catch (Throwable t) {
-                    // an instrument that dies quietly is the instrument that lies: the failure goes to the same log
-                    android.util.Log.i(Measure.TAG, "failed mode=" + mode + " " + t.getClass().getSimpleName());
-                }
-            }
-        }, "ingobia-measure").start();
     }
 
     /**
@@ -230,7 +164,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
         try { measureIfAsked(); } catch (Throwable ignored) { }
         // the shape he chose on the first morning (19 December): the simple screen opens instead of this one, and
         // the device run is not redirected - a measurement asked for from adb must still land on this screen
-        boolean measured = getIntent() != null && getIntent().getStringExtra("measure") != null;
+        boolean measured = measuredAsk;
         if (!measured) {
             try {
                 if (ShapeScreen.shouldOpenElder(this)) {

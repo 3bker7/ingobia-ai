@@ -38,6 +38,26 @@ public class ReleaseTest {
         }
     }
 
+    /** Every string in the APK's classes.dex, read out of the zip: what a build carries, not what a source says. */
+    static String dexStrings(File apk) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            java.util.zip.ZipFile z = new java.util.zip.ZipFile(apk);
+            java.util.zip.ZipEntry e = z.getEntry("classes.dex");
+            if (e != null) {
+                java.io.InputStream in = z.getInputStream(e);
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                in.close();
+                sb.append(new String(out.toByteArray(), "ISO-8859-1"));
+            }
+            z.close();
+        } catch (Throwable t) { }
+        return sb.toString();
+    }
+
     public static void main(String[] a) {
         String json = "";
         try { json = new String(Files.readAllBytes(new File("version.json").toPath()), Charset.forName("UTF-8")); }
@@ -59,6 +79,13 @@ public class ReleaseTest {
         t(declared.length() == 64, "version.json names a sha: " + declared);
         t(declared.equals(real), "the sha in version.json is the sha of the binary on disk"
                 + (declared.equals(real) ? "" : " (says " + declared + ", file is " + real + ")"));
+
+        // main, 22 December: «سيب الباب في النهاية يتشال من بناء النشر خالص، مش يتقفل بتوكن.» The door is compiled only
+        // into a measurement build, and this is the check that says the binary on disk is not one: the corpus strings
+        // and the corpus file name are the door's own, and a build that carries them is not a build to publish.
+        String dex = dexStrings(apk);
+        t(!dex.contains("INGOBIA_CORPUS"), "the published build carries no corpus door (no INGOBIA_CORPUS in its dex)");
+        t(!dex.contains("corpus.tsv"), "and no corpus file name either");
 
         t(json.contains("\"versionCode\"") && json.contains("\"versionName\""), "it names a version");
         t(json.contains("ingobia-ai.apk"), "and points at the file that is here");

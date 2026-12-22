@@ -36,7 +36,7 @@ jobs:
 
       - name: ابنِ النسخة من المصدر
         run: |
-          MEASURE_SIGN=1 ./build.sh --no-native
+          DEBUG=1 MEASURE_SIGN=1 ./build.sh --no-native
           cp ingobia-ai-nonative.apk app.apk
           sha256sum app.apk | tee sha.txt
           ls -lh app.apk

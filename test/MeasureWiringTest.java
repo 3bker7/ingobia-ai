@@ -70,8 +70,12 @@ public final class MeasureWiringTest {
         for (int i = home.indexOf("measureIfAsked()"); i >= 0; i = home.indexOf("measureIfAsked()", i + 1)) calls++;
         ok("the measurement is reachable from both entry points, not one", calls >= 2);
 
-        // the stop codes the app keeps in memory, printed so a device job can carry them off the phone
-        String measure = body(home, "private void measureIfAsked(");
+        // the door itself lives in the measurement build (main, 22 December: the published build has no door), so the
+        // modes are read from there and the home screen is only the one that asks it
+        String door = read("src/debug/ai/ingobia/voice/MeasureDoor.java");
+        ok("the measurement build carries the door", door.length() > 0);
+        ok("Home asks the door and nothing else", body(home, "private void measureIfAsked(").indexOf("MeasureDoor.ask(") >= 0);
+        String measure = body(door, "public static boolean ask(");
         ok("the safelog mode is a mode the app answers", measure.indexOf("\"safelog\"") >= 0);
         ok("and it prints the codes under one tag a workflow can grep", measure.indexOf("INGOBIA-SAFELOG") >= 0);
         ok("and it prints what SafeLog holds, which refuses anything but a code and short tokens",

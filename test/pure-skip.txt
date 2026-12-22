@@ -40,7 +40,9 @@ src/ai/ingobia/voice/Live.java Android only: needs android.accessibilityservice.
 src/ai/ingobia/voice/LogPage.java Android only: needs android.app.Activity
 src/ai/ingobia/voice/MainActivity.java Android only: needs android.Manifest
 src/ai/ingobia/voice/Maps.java Android only: needs android.content.Context
-src/ai/ingobia/voice/Measure.java Android only: needs android.accessibilityservice.AccessibilityService
+src/debug/ai/ingobia/voice/Measure.java Android only: needs android.accessibilityservice.AccessibilityService (the measurement build only)
+src/debug/ai/ingobia/voice/MeasureDoor.java Android only: needs android.app.Activity (the measurement door, never in the published build)
+src/ai/ingobia/voice/MeasureDoor.java Android only: the release build's door, which reads nothing and answers false
 src/ai/ingobia/voice/Media.java Android only: needs android.app.SearchManager
 src/ai/ingobia/voice/MicView.java Android only: needs android.content.Context
 src/ai/ingobia/voice/Music.java Android only: needs android.content.Context
