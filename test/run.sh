@@ -28,6 +28,28 @@ python3 tools/app_files.py || exit 1
 # computer compiled different files from the ones that ship (his rule, 15 December)
 python3 tools/pure_check.py || { echo 'the harness and the APK are not compiling the same code'; exit 1; }
 python3 tools/corpus_check.py
+python3 - <<'PYFACTS'
+import sys
+sys.path.insert(0, 'tools')
+from reread_facts import facts_in
+# The measurement side and the app's own reader must read a turn's facts the same way. 8.93 glued the facts onto the
+# status word and only the app's reader was kept in step, so the Python reader wrote down five rows that spoke as
+# silence (22 December). Same three shapes here as in test/CorpusRunTest.
+cases = [
+    ("STAGE \u00b7 GATE_0|CMD \u00b7 UNKNOWN|SILENT \u00b7 KEPT_R0S1", "R0S1"),
+    ("STAGE \u00b7 GATE_0|SILENT \u00b7 KEPT \u00b7 R0S1", "R0S1"),
+    ("STAGE \u00b7 GATE_0|SILENT \u00b7 DROPPED_R1S0", "R1S0"),
+    ("STAGE \u00b7 GATE_0|SILENT \u00b7 KEPT", ""),
+    ("STAGE \u00b7 GATE_0|CMD \u00b7 UNKNOWN", ""),
+]
+bad = [(line, want, facts_in(line)) for line, want in cases if facts_in(line) != want]
+if bad:
+    print('FAIL the measurement reader does not read the facts the app writes:')
+    for line, want, got in bad:
+        print('  want %r got %r  <- %s' % (want, got, line))
+    sys.exit(1)
+print('facts: the measurement reader reads both shapes the app writes, and reads no facts where there are none')
+PYFACTS
 # a decision attributed to the owner with no message id is a false attribution, and two shipped that way (8.26,
 # decision-1077). This check is the thing that stops the third one.
 python3 tools/claim_check.py || { echo "a decision is attributed to the owner with no message id"; exit 1; }

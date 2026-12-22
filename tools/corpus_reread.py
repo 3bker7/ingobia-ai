@@ -5,13 +5,16 @@
     python3 tools/corpus_reread.py <corpus-out.tsv> <logcat>...
 
 The result file keeps the first two facts of every code (`SILENT:KEPT`), and the two that matter for a spoken answer
-(`R0S1`) are in the third one, which only the log has. So the log is not optional: without it 77 rows that spoke read
+(`R0S1`) ride on the status word in the log (`SILENT · KEPT_R0S1`, and a third field before 8.93). tools/reread_facts
+is the one rule for both shapes. So the log is not optional: without it 77 rows that spoke read
 as silence (22 December). A row with a retry holds several turns and the last one is the row's answer.
 
 The rules are CorpusRun's, in the same order: what ran, then the answer codes, then the facts of the turn.
 """
 import io,re,sys
 from collections import Counter
+sys.path.insert(0,'tools')
+from reread_facts import facts_in
 src=io.open('/tmp/reread.py',encoding='utf-8').read().replace('\nmain()\n','\n')
 ns={}; exec(src, ns)
 mirror=ns['load_mirror']('/tmp/mirror-rows-soft2.tsv')
@@ -38,9 +41,7 @@ AFO={'OTHER','ASK','CANNOT','NOTHING','STATE','SAY'}
 def read(i):
     r=phone[i]; parts=last_turn(logrows.get(i,''))
     tags=[(p.split('\u00b7')[0].strip(), (p.split('\u00b7')[1].strip() if p.count('\u00b7')>=1 else ''), (p.split('\u00b7')[2].strip() if p.count('\u00b7')>=2 else '')) for p in parts]
-    facts=''
-    for t,v,x in tags:
-        if t=='SILENT' and x: facts=x
+    facts=facts_in(logrows.get(i,''))
     if 'R1' in facts or r['verdict']=='done': return r['decided'], facts
     for t,v,x in tags:
         if t=='LATER': return 'ASK', facts

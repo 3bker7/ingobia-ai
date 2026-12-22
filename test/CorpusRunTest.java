@@ -98,6 +98,18 @@ public class CorpusRunTest {
                 "a turn that spoke and ran nothing is an answer, not silence");
         t("SAY".equals(CorpusRun.decided("", codes("MODEL \u00b7 ALARM \u00b7 60PCT", "SILENT \u00b7 KEPT \u00b7 R0S1"))),
                 "and so is a spoken answer from the alarm path");
+        // 8.93 glued the two facts onto the status word and the reader kept looking for a third field: five rows of
+        // the 900+ quarter read NOTHING while their own line said R0S1 (rows 1033, 1039, 1063, 1117, 1123, 22 December)
+        t("SAY".equals(CorpusRun.decided("", codes("CMD \u00b7 UNKNOWN", "MODEL \u00b7 ALARM \u00b7 50PCT",
+                "SILENT \u00b7 KEPT_R0S1"))),
+                "the glued facts line reads the same as the three-field one");
+        t("R0S1".equals(CorpusRun.factsOf(codes("SILENT \u00b7 KEPT_R0S1"))), "and the facts come out of it");
+        t("R1S0".equals(CorpusRun.factsOf(codes("SILENT \u00b7 DROPPED_R1S0"))), "for a dropped turn too");
+        t("R0S1".equals(CorpusRun.factsOf(codes("SILENT \u00b7 KEPT \u00b7 R0S1"))), "the old shape still reads");
+        t("".equals(CorpusRun.factsOf(codes("SILENT \u00b7 KEPT"))), "a status word with no facts carries none");
+        t("NOTHING".equals(CorpusRun.decided("", codes("CMD \u00b7 UNKNOWN", "SILENT \u00b7 KEPT"))),
+                "and that row is silence, not a broken reader");
+        t("NOTHING".equals(CorpusRun.decided("", codes("SILENT \u00b7 KEPT_R0S0"))), "R0S0 glued is still silence");
         t("NOTHING".equals(CorpusRun.decided("", codes("CMD \u00b7 UNKNOWN", "SILENT \u00b7 KEPT \u00b7 R0S0"))),
                 "a turn that ran nothing and said nothing is still silence");
         t("ALARM".equals(CorpusRun.decided("ALARM", codes("SILENT \u00b7 KEPT \u00b7 R1S0"))),

@@ -152,7 +152,7 @@ public final class CorpusRun {
                 // SILENT:KEPT_R0S1 - and every one of them was written as NOTHING because no code named the answer
                 else if (tag.equals("LATER")) ask = true;
                 else if (tag.equals("SILENT")) {
-                    String facts = extra(c);
+                    String facts = factsIn(c);
                     if (facts.contains("S1")) saidOutLoud = true;
                 }
                 else if (tag.equals("CMD")) cmd = val;
@@ -347,10 +347,31 @@ public final class CorpusRun {
         for (int i = 0; i < codes.size(); i++) {
             String c = codes.get(i);
             if (c == null || !tag(c).equals("SILENT")) continue;
-            String facts = extra(c);
+            String facts = factsIn(c);
             if (facts.length() > 0) return facts;
         }
         return "";
+    }
+
+    /**
+     * The turn's facts, in either shape the app has written them.
+     *
+     * <p>Since 8.93 the guard glues the two facts onto the status word («SILENT · KEPT_R0S1», one value)
+     * because the result row keeps one value per code and R/S in a third field were dropped from the file. A reader
+     * that only looked at a third field saw no facts at all in that shape, so a turn where the app spoke and ran
+     * nothing fell through to the parser's own code and was written down as NOTHING. Five rows of the 900+ quarter
+     * on 8.93 read that way while their own log line said R0S1 (22 December). tools/reread_facts is the same rule on
+     * the measurement side.
+     */
+    static String factsIn(String line) {
+        String facts = extra(line);
+        if (facts.length() > 0) return facts;
+        if (line == null) return "";
+        String v = value(line);
+        int cut = v.lastIndexOf('_');
+        if (cut < 0) return "";
+        String tail = v.substring(cut + 1).trim();
+        return tail.matches("R[01]S[01]") ? tail : "";
     }
 
     /** The second fact of a safe-log line: «SILENT · KEPT · R0S1» keeps R and S here, not in the first. */
