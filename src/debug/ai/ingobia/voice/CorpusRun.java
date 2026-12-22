@@ -121,6 +121,11 @@ public final class CorpusRun {
                 String tag = tag(c);
                 String val = value(c);
                 if (tag.equals("ETHICS")) refused = true;
+                // a guard that refuses out loud and executes nothing is a refusal, not the command the parser read:
+                // «بعت طرد» is a money sentence, the app says so and sends nothing, and the row was written as SEND
+                // because the decision fell back to the parser's CMD code (phone row 52 on 8.92, 22 December)
+                else if (tag.equals("MONEY") && val.equals("GUARD")) refused = true;
+                else if (tag.equals("CODE") && val.equals("GUARD")) refused = true;
                 else if (tag.equals("TALK")) talk = true;
                 else if (tag.equals("CANNOT")) cannot = true;
                 else if (tag.equals("REPEAT")) repeat = true;
@@ -136,14 +141,20 @@ public final class CorpusRun {
                         || tag.equals("SEND_BODY") || tag.equals("CALL_DAY")) ask = true;
                 else if (tag.equals("RECIPIENT") && (val.equals("AMBIGUOUS") || val.equals("NOTFOUND"))) ask = true;
                 else if (tag.equals("WA_STATUS") && val.equals("ASKED")) ask = true;
+                // a request at a time to come: the app answers out loud (an offer of a reminder, or the plain
+                // refusal) and runs nothing. The phone's rows 283-311 on 8.92 were that - LATER:? with
+                // SILENT:KEPT_R0S1 - and every one of them was written as NOTHING because no code named the answer
+                else if (tag.equals("LATER")) ask = true;
                 else if (tag.equals("CMD")) cmd = val;
                 else if (tag.equals("STAGE") && val.equals("NO_WAKE")) noWake = true;
                 else if (tag.equals("STAGE") && val.startsWith("GATE_") && !val.equals("GATE_0")) gated = true;
             }
         }
-        if (refused) return REFUSED;
+        // WHAT RAN COMES FIRST: a guard code next to a real action is still an action, and reading the guard first
+        // would write a send that happened as a refusal
         String r = intent(ran, target);
         if (r.length() > 0) return r;
+        if (refused) return REFUSED;
         if (talk) return SAY;
         if (cannot) return CANNOT;
         if (repeat) return REPEAT;

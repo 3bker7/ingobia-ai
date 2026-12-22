@@ -73,8 +73,24 @@ public class CorpusRunTest {
                 "the ran command wins over a parser that said UNKNOWN");
         t("REFUSED".equals(CorpusRun.decided("", codes("ETHICS \u00b7 NO_WEAPONS"))),
                 "a refusal out loud is never an action");
-        t("REFUSED".equals(CorpusRun.decided("CALL", codes("ETHICS \u00b7 NO_WEAPONS"))),
-                "a refusal beats a command that was about to run");
+        // 22 December: the order changed, and the reason is the phone. A guard code next to a real action is still an
+        // action - reading the guard first would write a send that happened as a refusal - so what ran comes first.
+        // The old case here passed the parser's command as "ran", which is exactly the confusion that made row 52 read
+        // as a send when nothing had run.
+        t("CALL".equals(CorpusRun.decided("CALL", codes("ETHICS \u00b7 NO_WEAPONS"))),
+                "what ran is the answer even next to a refusal");
+        t("REFUSED".equals(CorpusRun.decided("", codes("ETHICS \u00b7 NO_WEAPONS", "CMD \u00b7 CALL"))),
+                "and a refusal with nothing run is a refusal, whatever the parser read");
+        // «بعت طرد» on 8.92: the money guard refused out loud, nothing ran, and the row was written as a send
+        t("REFUSED".equals(CorpusRun.decided("", codes("CMD \u00b7 WA_MESSAGE", "MONEY \u00b7 GUARD \u00b7 0ACTIONS"))),
+                "a money sentence is a refusal, not the send the parser read");
+        t("REFUSED".equals(CorpusRun.decided("", codes("CODE \u00b7 GUARD \u00b7 0ACTIONS"))),
+                "and so is a request to write code");
+        t("SEND".equals(CorpusRun.decided("WA_MESSAGE", codes("MONEY \u00b7 GUARD \u00b7 0ACTIONS"))),
+                "but a send that really ran is a send, guard code or not");
+        // the nineteen future-time rows on 8.92: the app answered out loud, ran nothing, and the row read as silence
+        t("ASK".equals(CorpusRun.decided("", codes("CMD \u00b7 UNKNOWN", "LATER \u00b7 ?", "SILENT \u00b7 KEPT_R0S1"))),
+                "a request at a time to come is an answer, not silence");
         t("SAY".equals(CorpusRun.decided("", codes("TALK \u00b7 NOT_A_REQUEST"))),
                 "talk is not a request");
         t("CANNOT".equals(CorpusRun.decided("", codes("CANNOT \u00b7 TIMER_THING"))),

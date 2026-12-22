@@ -58,6 +58,26 @@ public class ReleaseTest {
         return sb.toString();
     }
 
+    /**
+     * True when the APK carries a signing block: the magic a v2/v3 signature leaves in the file.
+     *
+     * <p>A CI runner has no key and builds with --no-sign, so its APK can never be the published one. The sha in
+     * version.json describes the signed release, and comparing it with a fresh unsigned build made the ci job red on
+     * every push for a property that only exists on the release machine (22 December, the fifth of that family).
+     */
+    static boolean signed(File apk) {
+        try {
+            byte[] all = Files.readAllBytes(apk.toPath());
+            String magic = "APK Sig Block 42";
+            outer:
+            for (int i = all.length - magic.length(); i >= 0; i--) {
+                for (int j = 0; j < magic.length(); j++) if (all[i + j] != (byte) magic.charAt(j)) continue outer;
+                return true;
+            }
+        } catch (Throwable t) { }
+        return false;
+    }
+
     public static void main(String[] a) {
         String json = "";
         try { json = new String(Files.readAllBytes(new File("version.json").toPath()), Charset.forName("UTF-8")); }
@@ -77,8 +97,15 @@ public class ReleaseTest {
             if (q1 > 0 && q2 > q1) declared = json.substring(q1 + 1, q2);
         }
         t(declared.length() == 64, "version.json names a sha: " + declared);
-        t(declared.equals(real), "the sha in version.json is the sha of the binary on disk"
-                + (declared.equals(real) ? "" : " (says " + declared + ", file is " + real + ")"));
+        if (signed(apk)) {
+            t(declared.equals(real), "the sha in version.json is the sha of the binary on disk"
+                    + (declared.equals(real) ? "" : " (says " + declared + ", file is " + real + ")"));
+        } else {
+            // said out loud, never skipped in silence: this build is not a release, and the sha is compared where the
+            // release is signed
+            System.out.println("release: the APK on disk is not signed (a --no-sign build), so version.json's sha"
+                    + " describes the published file and is compared on the release machine");
+        }
 
         // main, 22 December: «سيب الباب في النهاية يتشال من بناء النشر خالص، مش يتقفل بتوكن.» The door is compiled only
         // into a measurement build, and this is the check that says the binary on disk is not one: the corpus strings
