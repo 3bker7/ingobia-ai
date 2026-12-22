@@ -826,6 +826,17 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             heardWays.add(parsed);
             if (parsed.type != Command.UNKNOWN && chosen == null) chosen = parsed;
         }
+        // an open whose target names nothing is a question, and the question comes BEFORE the act (main's order,
+        // 22 December, after «شغل حاجة من التطبيقات» opened a program called «من» on the phone while the model was
+        // still saying it was not sure): the parser answered OPEN_APP, the door ran it, and the model's ASK arrived
+        // after the app was already open. A target made of placeholder words is not a program.
+        if (chosen != null && Vague.noObject(chosen)) {
+            Trail.add(this, "هدف مبهم — هسأل قبل ما أفتح: " + chosen.target);
+            SafeLog.add("TARGET", "ASK_NO_OBJECT");
+            String q = chosen.type == Command.CALL || chosen.type == Command.DIAL ? "أكلم مين؟" : "أفتح إيه؟";
+            saidAndDone(q);
+            return;
+        }
         // talk is not a request: «افتكرت أكلم المدير» is him saying he remembered, and it made a call (his
         // evaluation of the Muse file, 15 December). A sentence about what he did or will do goes to the
         // assistant, and neither the entry decision nor the parser's answer is used for it

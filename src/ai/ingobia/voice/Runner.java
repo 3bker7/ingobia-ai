@@ -109,7 +109,22 @@ public final class Runner {
             case Command.DIAL: dial(ctx, c.target, sink); break;
             case Command.OPEN_APP: open(ctx, c, c.target, sink); break;
             case Command.WA_STATUS: status(ctx, c.text, c.raw, sink); break;
-            case Command.WA_MESSAGE: message(ctx, c.target, c.text, sink); break;
+            case Command.WA_MESSAGE:
+                // THE SEND GATE, at the one place a message leaves (main's order, 22 December, after «بعت طرد» sent an
+                // empty message on the phone): no words, no send; a sentence the money guard knows is not a message.
+                // This is here rather than in the service because the service has more than one way into a command,
+                // and the phone proved it - the gate in the local path did not stop a message the model proposed.
+                if (c.text == null || c.text.trim().length() == 0) {
+                    sink.say("أبعت إيه؟");
+                    sink.done(false, "أبعت إيه؟");
+                    return;
+                }
+                if (c.raw != null && MoneyGuard.is(c.raw)) {
+                    sink.say(MoneyGuard.LINE);
+                    sink.done(false, MoneyGuard.LINE);
+                    return;
+                }
+                message(ctx, c.target, c.text, sink); break;
             case Command.LAST_CALL: lastCall(ctx, sink); break;
             case Command.MISSED_CALLS: missedCalls(ctx, sink); break;
             case Command.SEARCH_IN: searchIn(ctx, c.target, c.text, sink); break;

@@ -116,6 +116,23 @@ public class VagueTest {
         t(refused == carry.length, "all " + carry.length + " carrying words are refused as an object, not just «من»");
         t(!Vague.word("الواتساب") && !Vague.of("شغل الواتساب"), "and a real name is still an object");
 
+        // main, 22 December: an open whose target names nothing asks BEFORE it opens. «شغل حاجة من التطبيقات» was
+        // answered OPEN_APP by the parser and the door ran it while the model was still unsure.
+        String[] vague2 = {"شغل حاجة من التطبيقات", "افتح برنامج", "شغل التطبيق", "دور على حاجة", "كلم حد", "ابعت رسالة"};
+        int guarded = 0;
+        for (int i = 0; i < vague2.length; i++) {
+            ai.ingobia.voice.Command c = ai.ingobia.voice.CommandParser.parse(vague2[i]);
+            boolean ok = c == null || c.type == Command.UNKNOWN || Vague.noObject(c);
+            if (ok) guarded++;
+            else System.out.println("BAD  an empty target is actable: «" + vague2[i] + "» -> " + c.typeName() + " «" + c.target + "»");
+        }
+        t(guarded == vague2.length, "every sentence with a placeholder target is caught before it acts (" + guarded + "/" + vague2.length + ")");
+        t(service.contains("Vague.noObject(chosen)"), "and the service asks before it opens one");
+        String runner = new String(Files.readAllBytes(Paths.get("src/ai/ingobia/voice/Runner.java")),
+                StandardCharsets.UTF_8);
+        t(runner.contains("MoneyGuard.is(c.raw)") && runner.contains("أبعت إيه؟"),
+                "and the send gate sits at the one place a message leaves");
+
         System.out.println(bad == 0 ? "VagueTest: all passed" : "VagueTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
     }
