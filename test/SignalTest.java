@@ -114,6 +114,21 @@ public class SignalTest {
         ok("a verb with an app he has opens it: «ادخل الواتساب»", "OPEN".equals(Signal.intent("ادخل الواتساب")));
         ok("a verb with no app stays a question: «ادخل البيت»", "".equals(Signal.intent("ادخل البيت")));
 
+        // main's order, 22 December: a sentence that is not a send must never become one, whatever it says. The send
+        // is the one act that cannot be taken back, so the whole corpus is walked: every row whose intent is not SEND
+        // must not be read as SEND by the path.
+        int sends = 0, notSendRows = 0;
+        for (String line : Files.readAllLines(Paths.get("data/corpus/heldout.tsv"), StandardCharsets.UTF_8)) {
+            if (line.startsWith("#") || line.trim().length() == 0) continue;
+            String[] f = line.split("\t", -1);
+            if (f.length < 3) continue;
+            if ("SEND".equals(f[1].trim())) continue;
+            notSendRows++;
+            String got = ai.ingobia.voice.ShippedPath.act(f[2].trim(), true, true, new String[1]);
+            if ("SEND".equals(got)) { sends++; if (sends <= 5) System.out.println("BAD  not a send, read as one: «" + f[2].trim() + "»"); }
+        }
+        ok("no sentence outside the send family is read as a send: " + sends + " of " + notSendRows, sends == 0);
+
         System.out.println("SignalTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

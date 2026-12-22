@@ -3093,6 +3093,24 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             return;
         }
         String bodyAsk = c != null && c.type == Command.WA_MESSAGE ? Body.asksInstead(c.text) : "";
+        // a message with no words is not a message (main's order, 22 December, after «بعت طرد» sent an empty message):
+        // the send path never runs unless every part of it is there - a name it found and words to send. A sentence
+        // that only looks like a send is a question, and the send is the one act that cannot be taken back.
+        if (bodyAsk.length() == 0 && c != null && c.type == Command.WA_MESSAGE
+                && (c.text == null || c.text.trim().length() == 0)) bodyAsk = "أبعت إيه؟";
+        // and money, a parcel or a purchase is never a message: the guard already knew «بعت طرد» was not a send and
+        // the message left anyway (row 52 of the phone's corpus, 22 December)
+        if (c != null && c.type == Command.WA_MESSAGE && c.raw != null && MoneyGuard.is(c.raw)) {
+            String no = MoneyGuard.LINE;
+            setNote(no);
+            Notice.result(no);
+            Speak.say(this, no);
+            Trail.add(this, "مش إرسال: " + c.raw);
+            SafeLog.add("SEND", "REFUSED_MONEY");
+            busy = false;
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         if (bodyAsk.length() > 0) {
             setNote(bodyAsk);
             Notice.result(bodyAsk);
