@@ -4,6 +4,7 @@
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
  "sha256": "25aa29b6c7668abac11d82944846aad5516b1dac386fbe494ca6b393d05867ad",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.108.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.107.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.106.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.105.apk",
@@ -41,6 +42,14 @@
    "url": "https://3bker7.github.io/ingobia-ai/patches/106-441.bin",
    "sha256": "7cc099971def977e65b9c80a9bb174d91d8704cf53b1de4b1646dd57a9ab46be",
    "size": 1042203,
+   "resultSha256": "25aa29b6c7668abac11d82944846aad5516b1dac386fbe494ca6b393d05867ad"
+  },
+  {
+   "fromCode": 440,
+   "fromName": "8.108",
+   "url": "https://3bker7.github.io/ingobia-ai/patches/440-441.bin",
+   "sha256": "7130661db6f311586ac367e578fb453fa431fdf48308cf412e5e2ae6a21f45a7",
+   "size": 744809,
    "resultSha256": "25aa29b6c7668abac11d82944846aad5516b1dac386fbe494ca6b393d05867ad"
   }
  ]
