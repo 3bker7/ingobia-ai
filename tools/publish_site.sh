@@ -67,7 +67,35 @@ for v in $(python3 -c "import json;print(' '.join(x.rsplit('-',1)[1][:-4] for x 
   # a version in previous that the site cannot serve is a fallback that 404s: stop, do not publish it (22 December)
   [ -f "ingobia-ai-$v.apk" ] || { echo "STOP: version.json lists $v in previous and ingobia-ai-$v.apk is not here"; exit 1; }
 done
-cp patches/*.bin "$SITE/patches/"
+# NO FILE ON THE SITE THAT THE MANIFEST DOES NOT NAME (main, 23 December). The site was built by copying every
+# patch in patches/, so ingobia-ai-106-436 stayed reachable after the rollback to 435: a file nobody points at, still
+# served, and the gate found it. Two rules instead: only the patches version.json names are published, and a patch
+# built for the version being published that version.json does not name stops the publish instead of being left.
+python3 - "$SITE" <<'PYPATCHES' || { echo "STOP: patches/ and version.json do not agree"; exit 1; }
+import json, os, shutil, sys
+site = sys.argv[1]
+v = json.load(open('version.json', encoding='utf-8'))
+code = v.get('versionCode')
+named = []
+if isinstance(v.get('patch'), dict):
+    named.append(v['patch'])
+named += list(v.get('patches') or [])
+files = []
+for x in named:
+    f = str(x.get('url', '')).rsplit('/', 1)[-1]
+    if f and f not in files:
+        files.append(f)
+here = sorted(f for f in os.listdir('patches') if f.endswith('.bin'))
+suffix = '-%s.bin' % code
+orphans = [f for f in here if f.endswith(suffix) and f not in files]
+if orphans:
+    print('  a patch built for %s that version.json does not name: %s' % (code, ', '.join(orphans)))
+    sys.exit(1)
+left = [f for f in here if f not in files]
+for f in files:
+    shutil.copy(os.path.join('patches', f), os.path.join(site, 'patches', f))
+print('patches published: %d named, %d left behind (%s)' % (len(files), len(left), ', '.join(left) if left else 'none'))
+PYPATCHES
 cd "$SITE"
 git init -q
 git -c user.email=site@ingobia -c user.name=ingobia add -A
