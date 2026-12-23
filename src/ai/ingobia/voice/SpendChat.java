@@ -141,6 +141,14 @@ public final class SpendChat {
     }
 
     /**
+     * «فاضل عليّ كام؟» — the total he owes, said on its own, or null when the sentence is not that question.
+     */
+    public static String owed(String said, java.util.List<String> rows) {
+        if (!Records.asksOwed(said)) return null;
+        return Records.Ledger.of(rows).owedSay();
+    }
+
+    /**
      * A bill he says he paid: the same row becomes the expense that left (main, 23 December), or null when the
      * sentence is not about paying a bill at all. Nothing is written here either.
      */

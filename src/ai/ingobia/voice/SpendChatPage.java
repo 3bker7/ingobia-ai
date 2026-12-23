@@ -229,6 +229,9 @@ public final class SpendChatPage extends Activity {
             say(done ? paid.reply : "مش لاقي الفاتورة دي. مفيش حاجة اتغيرت", false);
             return;
         }
+        // «فاضل عليّ كام؟»: what he owes, on its own, before anything reads the sentence as spending (main, 23 December)
+        String owed = SpendChat.owed(said, rows);
+        if (owed != null) { say(owed, false); return; }
         SpendChat.Turn turn = SpendChat.turn(said, ledgerLine());
         if (!turn.saves()) { say(turn.reply, false); return; }
         if (SpendChat.needsPreview(turn.plan)) {

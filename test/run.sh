@@ -637,6 +637,7 @@ run ExpenseAskTest 60
 run RecordFixTest 60
 run ExpenseLoopTest 60
 run BillPayTest 60
+run OwedAskTest 60
 run BackToAppTest 60
 run IdleTest 60
 run StatusGuardTest 60

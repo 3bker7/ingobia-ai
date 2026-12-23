@@ -2178,7 +2178,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 }
                 android.util.Log.i("INGOBIA_STAGE", "records"); TurnMark.progress();
                 if (Records.reads(heardText)) {
-                    String told = Records.Ledger.of(RecordStore.read(ListeningService.this)).say();
+                    // «فاضل عليّ كام؟» gets what he owes on its own, not the whole summary (main, 23 December)
+                    Records.Ledger led = Records.Ledger.of(RecordStore.read(ListeningService.this));
+                    String told = Records.asksOwed(heardText) ? led.owedSay() : led.say();
                     try {
                         startActivity(RecordList.intent(ListeningService.this));
                     } catch (Throwable t) {

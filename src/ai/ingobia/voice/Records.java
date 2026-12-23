@@ -342,6 +342,32 @@ public final class Records {
          * The sum of everything used to be spoken as one number, so a bill he had not paid was said as money
          * he had spent. What he spent and what he owes are two sentences now, and the days are said with them.
          */
+        /**
+         * What he still owes, on its own (main, 23 December): the total, the names of the bills it is made of, and
+         * what he spent said separately so the two numbers never mix. «عليك ٣٠٠ جنيه: الكهربا ٣٠٠. صرفت ٢٠٠ جنيه.»
+         */
+        public String owedSay() {
+            long owed = owed(), spent = spent();
+            if (owed == 0) {
+                if (spent == 0) return "مفيش حاجة عليك، ومفيش حاجة متسجلة.";
+                return "مفيش حاجة عليك. صرفت " + money(spent) + " جنيه.";
+            }
+            StringBuilder sb = new StringBuilder();
+            sb.append("عليك ").append(money(owed)).append(" جنيه");
+            StringBuilder names = new StringBuilder();
+            for (int i = lines.size() - 1; i >= 0; i--) {
+                Line l = lines.get(i);
+                if (EXPENSE.equals(l.kind) || l.piastres <= 0) continue;
+                if (names.length() > 0) names.append("، ");
+                names.append(l.category).append(' ').append(money(l.piastres));
+                if (names.length() > 80) break;
+            }
+            if (names.length() > 0) sb.append(": ").append(names);
+            sb.append('.');
+            if (spent > 0) sb.append(" صرفت ").append(money(spent)).append(" جنيه.");
+            return sb.toString();
+        }
+
         public String say() {
             if (lines.isEmpty()) return "مفيش حاجة متسجلة";
             long spent = spent(), owed = owed();
@@ -598,9 +624,24 @@ public final class Records {
      *
      * Asked before parse(), because «مصاريفي كام» has no amount and would otherwise be nothing at all.
      */
+    /**
+     * True when he is asking what he still OWES (main, 23 December): «فاضل عليّ كام؟» is a different number from
+     * what he spent, and it used to answer «مفهمتش إن ده مصروف» because no money word was in it.
+     */
+    public static boolean asksOwed(String said) {
+        String n = Normalize.of(said);
+        if (n.length() == 0) return false;
+        boolean ask = n.contains("كام") || n.contains("قد ايه") || n.contains("اد ايه");
+        boolean owed = n.contains("علي") || n.contains("فاضل") || n.contains("مستحق") || n.contains("لسه");
+        if (ask && owed) return true;
+        // «فاضل إيه عليّا؟» asks the same thing without the word «كام»
+        return owed && n.contains("ايه");
+    }
+
     public static boolean reads(String said) {
         String n = Normalize.of(said);
         if (n.length() == 0) return false;
+        if (asksOwed(said)) return true;
         boolean ask = n.contains("اقرا") || n.contains("اعرض") || n.contains("قوللي")
                 || n.contains("كام") || n.contains("مجموع") || n.contains("كشف");
         boolean money = n.contains("مصاريف") || n.contains("مصروف") || n.contains("حساب")
