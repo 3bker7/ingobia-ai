@@ -212,6 +212,20 @@ public final class SpendChatPage extends Activity {
         // «لأ، ١٥ مش ٥٠» changes the row he just made, and it never becomes a second row
         java.util.List<String> rows = null;
         try { rows = RecordStore.read(this); } catch (Throwable ignored) { }
+        // «خلص القسط»: the plan stops, the months already made stay (main, 23 December)
+        java.util.List<String> stop = Dues.stop(rows, said);
+        if (!stop.isEmpty()) {
+            boolean all = true;
+            for (int i = 0; i < stop.size(); i++) all = RecordStore.drop(this, stop.get(i)) && all;
+            say(all ? "وقف القسط. الشهور اللي فاتت فضلت عليك." : "مش لاقي القسط. مفيش حاجة اتغيرت", false);
+            return;
+        }
+        // the month's own debt is made here, once, with the key that stops it being made twice
+        try {
+            java.util.List<String> fresh = Dues.roll(rows, System.currentTimeMillis());
+            for (int i = 0; i < fresh.size(); i++) RecordStore.of(this).write(fresh.get(i));
+            if (!fresh.isEmpty()) rows = RecordStore.read(this);
+        } catch (Throwable ignored) { }
         SpendChat.Fix fix = SpendChat.fix(said, rows);
         if (fix != null) {
             if (!fix.ok) { say(fix.reply, false); return; }

@@ -32,7 +32,10 @@ public final class Dues {
     public static int dayOf(RecordRow r) {
         if (r == null) return 0;
         if (r.repeat.startsWith("monthly:")) {
-            try { return Integer.parseInt(r.repeat.substring("monthly:".length()).trim()); } catch (Throwable t) { }
+            // «monthly:10» or «monthly:10:r:2026-12» - the day is the first part either way
+            String rest = r.repeat.substring("monthly:".length()).trim();
+            int colon = rest.indexOf(':');
+            try { return Integer.parseInt((colon < 0 ? rest : rest.substring(0, colon)).trim()); } catch (Throwable t) { }
         }
         // «يوم ١٠» in the row's own day words
         String w = r.when == null ? "" : r.when;
@@ -46,6 +49,17 @@ public final class Dues {
             }
         }
         return 0;
+    }
+
+    /** The due day written in a row's own day words («يوم ١٠»), or 0 when it does not say one. */
+    public static int dayIn(String when) {
+        String w = when == null ? "" : when;
+        int at = w.indexOf("يوم");
+        if (at < 0) return 0;
+        String[] parts = w.substring(at + 3).trim().split("\\s+");
+        if (parts.length == 0) return 0;
+        long d = Records.amountOfWord(parts[0]);
+        return d > 0 && d % 100 == 0 ? (int) (d / 100) : 0;
     }
 
     /** The month key a copy is made under: «2026-12» in the owner's own timezone. */
@@ -121,6 +135,40 @@ public final class Dues {
         boolean over = n.contains("خلص") || n.contains("خلصت") || n.contains("قفلت") || n.contains("وقفت")
                 || n.contains("بطّل") || n.contains("بطل");
         return over && (n.contains("قسط") || n.contains("اقساط") || n.contains("أقساط"));
+    }
+
+    /** A reminder that is due now: what to say, and the schedule row marked so it is said once. */
+    public static final class Reminder {
+        public final String said;
+        public final String oldLine;
+        public final String newLine;
+        Reminder(String said, String oldLine, String newLine) {
+            this.said = said; this.oldLine = oldLine; this.newLine = newLine;
+        }
+    }
+
+    /**
+     * The one reminder (main, 23 December): on the due day or the day before, never after, and never twice. The
+     * month it reminded for is written on the schedule row, so the phone can be opened ten times that day and he
+     * hears it once.
+     */
+    public static Reminder reminder(List<String> rows, long now) {
+        if (rows == null) return null;
+        String month = monthKey(now);
+        int today = dayNow(now);
+        for (int i = 0; i < rows.size(); i++) {
+            RecordRow r = RecordRow.parse(rows.get(i));
+            if (!isSchedule(r)) continue;
+            int day = dayOf(r);
+            if (day <= 0) continue;
+            if (today != day && today != day - 1) continue;           // before the day or after it: no word
+            if (r.repeat.contains(":r:" + month)) continue;           // said once for this month
+            String when = today == day ? "النهاردة" : "بكرة";
+            String said = when + " قسط " + r.category + " " + Records.money(r.piastres) + " جنيه.";
+            String marker = "monthly:" + day + ":r:" + month;
+            return new Reminder(said, r.raw, r.withRepeat(marker).line());
+        }
+        return null;
     }
 
     /** The row as a monthly schedule: the day he gave, or 0 when he did not say one. */

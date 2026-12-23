@@ -90,6 +90,25 @@ public final class DuesTest {
         ok("an old installment row is still owed", Records.Ledger.of(old).owed() == 75000);
         ok("and it makes no months of its own", Dues.roll(old, at(15)).size() == 0);
 
+        // --- the reminder: the day before or on the day, once, never after
+        List<String> live = new ArrayList<String>();
+        live.add(sched.line());
+        ok("a reminder the day before: «" + (Dues.reminder(live, at(9)) == null ? "" : Dues.reminder(live, at(9)).said) + "»",
+                Dues.reminder(live, at(9)) != null && Dues.reminder(live, at(9)).said.startsWith("بكرة"));
+        ok("and on the day: «" + (Dues.reminder(live, at(10)) == null ? "" : Dues.reminder(live, at(10)).said) + "»",
+                Dues.reminder(live, at(10)) != null && Dues.reminder(live, at(10)).said.startsWith("النهاردة"));
+        ok("but not a week early", Dues.reminder(live, at(3)) == null);
+        ok("and never after the day", Dues.reminder(live, at(20)) == null);
+        // it is said once: the row remembers the month it reminded for
+        Dues.Reminder rem = Dues.reminder(live, at(9));
+        List<String> reminded = new ArrayList<String>();
+        reminded.add(rem.newLine);
+        ok("once said, the same day says nothing more", Dues.reminder(reminded, at(9)) == null);
+        ok("and the due day itself says nothing more either", Dues.reminder(reminded, at(10)) == null);
+        ok("while the row is still a schedule with its day: " + Dues.dayOf(RecordRow.parse(rem.newLine)),
+                Dues.isSchedule(RecordRow.parse(rem.newLine)) && Dues.dayOf(RecordRow.parse(rem.newLine)) == 10);
+        ok("and it still makes its month row", Dues.roll(reminded, at(10)).size() == 1);
+
         System.out.println("DuesTest: " + pass + " pass, " + fail + " fail");
         if (fail > 0) System.exit(1);
     }

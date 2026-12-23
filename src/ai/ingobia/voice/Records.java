@@ -208,6 +208,23 @@ public final class Records {
                     + (l.edited ? "1" : "0") + "\t" + fix(source);
         }
 
+        /**
+         * The line the store keeps: the row, then the moment it was written, then - for an installment he gave a
+         * due day for - the section and the monthly marker (main, 23 December). The marker sits after the moment
+         * because that is where the stored format keeps the two optional columns, and an installment with a day is
+         * a SCHEDULE: a description of a plan, not a debt of its own.
+         */
+        public String storedRow(int index, long now) {
+            String base = row(index) + "\t" + now;
+            if (index < 0 || index >= lines.size()) return base;
+            Line l = lines.get(index);
+            if (!INSTALLMENT.equals(l.kind)) return base;
+            int day = Dues.dayIn(l.when);
+            if (day <= 0) return base;
+            String section = RecordRow.of(l.kind, l.piastres, l.category, l.when, source, "").section;
+            return base + "\t" + section + "\tmonthly:" + day;
+        }
+
         /** S \t the sentence, then kind \t piastres \t category \t when \t edited, one line per record. */
         public String encode() {
             StringBuilder sb = new StringBuilder("S\t").append(fix(source));
@@ -429,7 +446,7 @@ public final class Records {
             for (int i = 0; i < plan.lines.size(); i++) {
                 String key = planId + "#" + i;
                 if (written.contains(key)) continue;
-                if (store == null || !store.write(plan.row(i) + "\t" + now)) return failed(saved);
+                if (store == null || !store.write(plan.storedRow(i, now))) return failed(saved);
                 written.add(key);
                 saved++;
             }

@@ -2178,6 +2178,12 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 }
                 android.util.Log.i("INGOBIA_STAGE", "records"); TurnMark.progress();
                 if (Records.reads(heardText)) {
+                    // the month's installment debt is made here, once per month per schedule (main, 23 December)
+                    try {
+                        java.util.List<String> before = RecordStore.read(ListeningService.this);
+                        java.util.List<String> fresh = Dues.roll(before, System.currentTimeMillis());
+                        for (int i = 0; i < fresh.size(); i++) RecordStore.of(ListeningService.this).write(fresh.get(i));
+                    } catch (Throwable ignored) { }
                     // «فاضل عليّ كام؟» gets what he owes on its own, not the whole summary (main, 23 December)
                     Records.Ledger led = Records.Ledger.of(RecordStore.read(ListeningService.this));
                     String told = Records.asksOwed(heardText) ? led.owedSay() : led.say();
