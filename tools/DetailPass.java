@@ -39,7 +39,8 @@ public class DetailPass {
                 else { c[1]++; wrongs.add(axis + " | «" + said + "» wanted «" + want + "» got «" + d + "»"); }
                 continue;
             }
-            if (same(got, want) || ("app".equals(axis) && sameApp(got, want))) c[0]++;
+            boolean ok = "amount".equals(axis) ? latin(got).equals(latin(want)) : same(got, want);
+            if (ok || ("app".equals(axis) && sameApp(got, want))) c[0]++;
             else { c[1]++; wrongs.add(axis + " | «" + said + "» wanted «" + want + "» got «" + d + "»"); }
         }
         System.out.println("axis          rows   right  wrong  asked");
@@ -61,6 +62,11 @@ public class DetailPass {
     /** The value the detail carries on one axis, or "" when it carries none. */
     static String value(String axis, String d) {
         if (d == null) return "";
+        // the mirror writes CAMERA / SETTINGS / CALENDAR where he said «الكاميرا» / «الاعدادات» / «التقويم». main's
+        // rule: a code that never reaches his ear is a defect in this tool, not in the app, so it is mapped back to the
+        // name he said before anything is graded (24 December)
+        d = d.replace("app=CAMERA", "app=الكاميرا").replace("app=SETTINGS", "app=الاعدادات")
+             .replace("app=CALENDAR", "app=التقويم");
         if ("name".equals(axis)) {
             if (d.startsWith("to=")) return d.substring(3).trim();
             int at = d.indexOf("phone=contact ");
@@ -78,7 +84,36 @@ public class DetailPass {
             }
             return "";
         }
+        if ("hour".equals(axis)) {
+            // the hour the app would ring at, whether or not the line also carries the day: «at=07:00» and
+            // «at=2026-12-25 06:00» both carry one clock time
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{1,2}:\\d{2})").matcher(d);
+            if (!m.find()) return "";
+            String time = m.group(1);
+            if (time.length() == 4) time = "0" + time;
+            return time;
+        }
+        if ("repeat".equals(axis)) {
+            int ev = d.indexOf("every=");
+            return ev < 0 ? "" : d.substring(ev + 6).trim();
+        }
+        if ("amount".equals(axis)) {
+            int c = d.indexOf("calc=");
+            return c < 0 ? "" : latin(d.substring(c + 5).trim());
+        }
         return "";
+    }
+
+    /** Arabic-Indic digits as the numbers they are, so «٣٥٠» and «350» are the same amount. */
+    static String latin(String s) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch >= '\u0660' && ch <= '\u0669') sb.append((char) ('0' + (ch - '\u0660')));
+            else if (ch == '\u066B' || ch == '\u066C') sb.append('.');
+            else sb.append(ch);
+        }
+        return sb.toString().trim();
     }
 
     /**
