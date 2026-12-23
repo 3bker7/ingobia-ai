@@ -15,6 +15,10 @@ mkdir -p "$SITE/patches"
 # picks, and `patches`, the list - and the publish step used to check neither, so a release went out with `patch` still
 # pointing at the patch from the version before (8.102/434, caught by the gate at 00:02 and fixed by hand). The rule
 # belongs here, in the one place the files leave, not in the step that is supposed to remember to ask.
+# AND THE TWO SETS NOBODY HERE WROTE (main, 23 December): a number we generate ourselves can tell us we improved;
+# only a set nobody here wrote can tell us we did not break something. A regression there stops the release the
+# same way a red suite does. It runs the code the build produced, not a rebuilt copy.
+bash tools/external_gate.sh || { echo "STOP: an external set has a wrong action; nothing is published"; exit 1; }
 python3 - <<'PYCHECK' || { echo "STOP: version.json and the files it names do not agree"; exit 1; }
 import hashlib, json, os, sys
 v = json.load(open('version.json', encoding='utf-8'))

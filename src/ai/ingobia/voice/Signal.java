@@ -38,7 +38,13 @@ public final class Signal {
                 && has(t, "احسب", "احسبلي", "حسبة", "حسبه", "حساب", "كام", "كم", "زايد", "ناقص", "في", "ضرب",
                         "قسمة", "مجموع", "اضرب", "اقسم", "اطرح", "اجمع")) return "CALC";
         if (has(t, "منبه", "نبهني", "نبهنى", "صحيني", "صحّيني", "صحيلي", "اصحى", "أصحى", "نبه")) return "ALARM";
-        if (has(t, "فكرني", "ذكرني", "افتكرني", "تنساني", "تنسيش", "فكرنى")) return "REMIND";
+        // «تنبيه» is the noun for the same request as «فكرني»: «حط تنبيه ٣ ساعات» and «حط تنبيه الغدا الساعة ٢» went
+        // to CALENDAR as an appointment, because «حط» is an appointment verb and the word saying what kind of thing it
+        // is was not in this list. Both external sets read those rows as a wrong action - an appointment where a
+        // reminder was asked for - and they were the only wrong rows left on either set (23 December).
+        // The plural «التنبيهات» is deliberately not here: «الغي التنبيهات» is a switch the app cannot throw, and it
+        // is answered before this line runs.
+        if (has(t, "فكرني", "ذكرني", "افتكرني", "تنساني", "تنسيش", "فكرنى", "تنبيه", "تنبيهي")) return "REMIND";
         if (has(t, "اكتب", "سجل", "سجلها", "دون", "اكتبلي")) return "NOTE";
         // a calendar: the word for an appointment and a time in the sentence. Without a time it is a question
         // («حطلي موعد» alone asks when), which is the line main drew on 22 December

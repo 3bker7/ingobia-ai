@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# The two sets nobody here wrote, as a gate rather than a number somebody remembers to take.
+#
+#   tools/external_gate.sh
+#
+# main's rule, 23 December: every release runs both sets, and a regression there blocks the release the same way a
+# red suite does. A number we generate ourselves can tell us we improved; only a set nobody here wrote can tell us we
+# did not break something.
+#
+#   data/corpus/foreign-eg.tsv     816 Egyptian commands, Kandil7/egyptian-voice-commands, MIT
+#   data/corpus/foreign-blind.tsv  151 rows of that dataset's own eval and test splits, never tuned on
+#
+# Both are read through the shipped path (tools/ForeignOut) and scored by tools/foreign_score.py, which carries every
+# exception in writing. The gate fails on any wrong action; questions are not failures - an honest question is the
+# safe answer - but the count is printed so it can be watched.
+set -e
+cd "$(dirname "$0")/.."
+export JAVA_HOME="${JAVA_HOME:-$HOME/jdk}"
+export PATH="$JAVA_HOME/bin:$PATH"
+SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/android-sdk}}"
+JAR="$(ls "$SDK"/platforms/*/android.jar 2>/dev/null | sort -V | tail -1)"
+[ -f "$JAR" ] || { echo "no android.jar under $SDK" >&2; exit 1; }
+LIBS="$JAR:app-libs/vosk-classes.jar:app-libs/jna-classes.jar:app-libs/tess-classes.jar"
+if [ ! -d build/classes ]; then
+  echo "build/classes is missing: run ./build.sh first (the gate measures the code the build produces)" >&2
+  exit 1
+fi
+OUTDIR="build/external-gate"
+mkdir -p "$OUTDIR"
+javac --release 11 -encoding UTF-8 -nowarn -cp "build/classes:$LIBS" -d "$OUTDIR" test/ShippedPath.java tools/ForeignOut.java
+fail=0
+for set in foreign-eg foreign-blind; do
+  java -Dfile.encoding=UTF-8 -cp "$OUTDIR:build/classes:$LIBS" ForeignOut "data/corpus/$set.tsv" > "$OUTDIR/$set.out"
+  echo "== $set"
+  python3 tools/foreign_score.py "$OUTDIR/$set.out" > "$OUTDIR/$set.txt"
+  grep -E "^TOTAL" "$OUTDIR/$set.txt"
+  wrong="$(grep -E "^TOTAL" "$OUTDIR/$set.txt" | awk '{print $NF}')"
+  if [ "$wrong" != "0" ]; then
+    echo "EXTERNAL GATE: FAIL - $set has $wrong wrong action(s); the release stops here" >&2
+    sed -n '/wrong:/,$p' "$OUTDIR/$set.txt" | head -10 >&2
+    fail=1
+  fi
+done
+if [ "$fail" != "0" ]; then exit 1; fi
+echo "EXTERNAL GATE: PASS - zero wrong actions on both sets nobody here wrote"

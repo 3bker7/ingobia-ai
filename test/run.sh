@@ -423,6 +423,9 @@ run ConfirmTest 60
 run WawTest 60
 run AppCloseTest 90
 run VerbFormsTest 90
+# «تنبيه» is a reminder, and «حط» alone does not make an appointment (23 December: the two external sets each had
+# exactly one wrong class left, and it was this one)
+run ReminderNounTest 90
 run MicTest 60
 run LeadTest 90
 run RelativeTimeTest 60
