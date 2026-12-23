@@ -30,7 +30,7 @@ Sources, all read from the repository at run time:
   assets/sections.tsv            the 15 places inside an app
   src/ai/ingobia/voice/IntentModel.java   the phrases the app was already taught (never held out)
 
-Run: python3 tools/corpus_gen.py [--check]
+Run: python3 tools/corpus_gen.py [--check] [--v2] [--out DIR] [--seed2 N]
   --check prints the counts and exits non-zero if a rule above is broken, without writing anything.
 """
 import json
@@ -499,11 +499,22 @@ STATE_STATEMENTS = {
     "الفلاش شغال ولا لأ", "الصوت عالي خالص",                # the second held-out seed
 }
 # 2. A day with no hour on it is not an alarm time: the app has to ask what time he means. He corrected
-#    «الأحد الجاي» (held-out) and «الخميس» (training) to ASK; the rows carrying them expected the action.
-#    Note for the next reader: «الجمعة الجاية» and «بعد يومين» are the same shape and he did NOT correct them,
-#    so this rule is the two phrases he named, not "a day without an hour" as a general rule. Widening it would
-#    be a new decision and a v2, not a port.
-BARE_DAY_ASK = ("الأحد الجاي", "الخميس")
+#    «الأحد الجاي» and «الخميس» by hand; main's decision on 23 December is that this is the rule and not the two
+#    phrases - «الجمعة الجاية» and «بعد يومين» are the same sentence with different words, and the app already
+#    offers «أصحيك الأحد الساعة ٨ الصبح؟» rather than setting anything silently. That makes this corpus v2: the
+#    same families, a different expectation on these rows, its own baselines beside the frozen v1.
+#
+#    Where the line is drawn: a weekday name and an explicit day offset («بعد يومين»، «بعد أسبوع») carry no hour at
+#    all, so the app has nothing to set. «بكرة»، «النهارده» and «بعد بكرة» do carry one the way people say them -
+#    tomorrow morning - and v1 already treats them as actions; changing those is a separate decision and would
+#    move 61 training rows, so they stay out and are named here rather than left implicit.
+#    The rule lives behind --v2 and is off by default: v1 is frozen and the drift check has to keep reproducing it
+#    byte for byte. `--v2` writes the candidate v2 files somewhere else (--out), so v1 keeps its numbers and v2 can
+#    be measured beside it before anything is switched over.
+V2_DAY_WITHOUT_HOUR = ("الأحد الجاي", "الجمعة الجاية", "الخميس", "بعد يومين", "بعد أسبوع")
+# the two phrases v1 corrects by hand, and the only ones its rule may touch
+V1_BARE_DAY_ASK = ("الأحد الجاي", "الخميس")
+DAY_WITHOUT_HOUR = V1_BARE_DAY_ASK
 # named apart from the generator's own TIME_INTENTS on purpose: that one decides which tail a template gets,
 # and shadowing it changed the sentences themselves the first time this was written - 105 training rows came out
 # different, which is how a port of three corrections turned into a rewrite of the corpus.
@@ -511,6 +522,12 @@ DAY_ASK_INTENTS = {"ALARM", "CALENDAR", "REMIND", "NOTE"}
 # 3. A bare «وريني» is not a question (19 December): it opens the screen that shows the last sentence heard.
 #    It sat in the held-out ASK templates, so every regeneration expected a question he had ruled out.
 BARE_SHOW = "وريني"
+
+
+def use_v2(on):
+    """Switch the day-without-hour rule between the frozen v1 (two phrases) and the general v2."""
+    global DAY_WITHOUT_HOUR
+    DAY_WITHOUT_HOUR = V2_DAY_WITHOUT_HOUR if on else V1_BARE_DAY_ASK
 
 
 def corrections(rows):
@@ -525,7 +542,7 @@ def corrections(rows):
         fixed = intent
         if sentence in STATE_STATEMENTS:
             fixed = "STATE"
-        elif intent in DAY_ASK_INTENTS and any(d in sentence for d in BARE_DAY_ASK):
+        elif intent in DAY_ASK_INTENTS and any(d in sentence for d in DAY_WITHOUT_HOUR):
             fixed = "ASK"
         elif sentence == BARE_SHOW:
             fixed = "OPEN"
@@ -855,6 +872,8 @@ def seed2(n):
 
 def main(argv):
     global OUT
+    if "--v2" in argv:
+        use_v2(True)
     if "--out" in argv:
         # write somewhere else than data/corpus: the drift check regenerates into a temp directory and
         # compares, so it can prove the committed files are what the generator makes without touching them.
