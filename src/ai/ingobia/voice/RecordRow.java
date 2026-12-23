@@ -24,8 +24,22 @@ public final class RecordRow {
      */
     public final String section;
 
+    /**
+     * The optional ninth column: what makes this row a MONTHLY SCHEDULE rather than a debt (main, 23 December).
+     * «monthly:10» means "this is the description of an installment that comes down on day 10, once a month";
+     * «copy:<name>:<amount>:<month>» marks the month row a schedule produced, so generating twice in one month
+     * cannot write the same debt twice. Empty on every ordinary row, and an old row without the column is an
+     * ordinary row - which is what keeps every stored line readable.
+     */
+    public final String repeat;
+
     private RecordRow(String raw, String kind, long piastres, String category, String when, boolean edited,
                       String source, long at, String section) {
+        this(raw, kind, piastres, category, when, edited, source, at, section, "");
+    }
+
+    private RecordRow(String raw, String kind, long piastres, String category, String when, boolean edited,
+                      String source, long at, String section, String repeat) {
         this.raw = raw;
         this.kind = kind == null ? "" : kind;
         this.piastres = piastres;
@@ -35,6 +49,7 @@ public final class RecordRow {
         this.source = source == null ? "" : source;
         this.at = at;
         this.section = section == null || section.length() == 0 ? of(kind) : section;
+        this.repeat = repeat == null ? "" : repeat;
     }
 
     /**
@@ -69,26 +84,40 @@ public final class RecordRow {
         long at = 0;
         if (f.length > 6) { try { at = Long.parseLong(f[6].trim()); } catch (Throwable ignored) { at = 0; } }
         String section = f.length > 7 ? f[7].trim() : "";
-        return new RecordRow(line, f[0].trim(), piastres, f[2], f[3], "1".equals(f[4].trim()), f[5], at, section);
+        String repeat = f.length > 8 ? f[8].trim() : "";
+        return new RecordRow(line, f[0].trim(), piastres, f[2], f[3], "1".equals(f[4].trim()), f[5], at, section, repeat);
     }
 
     /** The same record with the two things he can correct changed, and marked as corrected by him. */
     public RecordRow with(long piastres, String category) {
         RecordRow r = new RecordRow("", kind, piastres, category, when, true, source, at, section);
-        return new RecordRow(r.line(), kind, piastres, category, when, true, source, at, section);
+        return new RecordRow(r.line(), kind, piastres, category, when, true, source, at, section, repeat);
     }
 
     /** The same record under another kind: a bill he paid becomes the expense that left. */
     public RecordRow withKind(String kind) {
-        RecordRow r = new RecordRow("", kind, piastres, category, when, true, source, at, section);
-        return new RecordRow(r.line(), kind, piastres, category, when, true, source, at, section);
+        RecordRow r = new RecordRow("", kind, piastres, category, when, true, source, at, section, repeat);
+        return new RecordRow(r.line(), kind, piastres, category, when, true, source, at, section, repeat);
     }
 
     /** The same record with the day corrected: «امبارح مش النهاردة». */
     public RecordRow withWhen(String when) {
         String w = when == null ? "" : when;
-        RecordRow r = new RecordRow("", kind, piastres, category, w, true, source, at, section);
-        return new RecordRow(r.line(), kind, piastres, category, w, true, source, at, section);
+        RecordRow r = new RecordRow("", kind, piastres, category, w, true, source, at, section, repeat);
+        return new RecordRow(r.line(), kind, piastres, category, w, true, source, at, section, repeat);
+    }
+
+    /** A row built from its parts, the way the store writes one: used by the monthly schedule when it makes a month. */
+    public static RecordRow of(String kind, long piastres, String category, String when, String source, String repeat) {
+        RecordRow r = new RecordRow("", kind, piastres, category, when, false, source, 0, of(kind), repeat);
+        return new RecordRow(r.line(), kind, piastres, category, when, false, source, 0, r.section, r.repeat);
+    }
+
+    /** The same record marked as a monthly schedule, or with the month key that says it was already made. */
+    public RecordRow withRepeat(String marker) {
+        String m = marker == null ? "" : marker;
+        RecordRow r = new RecordRow("", kind, piastres, category, when, edited, source, at, section, m);
+        return new RecordRow(r.line(), kind, piastres, category, when, edited, source, at, section, m);
     }
 
     /** The line this record is stored as, in the same shape the store wrote it. */
@@ -97,7 +126,15 @@ public final class RecordRow {
                 + "\t" + fix(source) + "\t" + at;
         // a row whose section is the one its kind already means is written exactly as it was before this column
         // existed, so an old row reads back byte for byte and only a section he chose is spelled out
-        return section.equals(of(kind)) ? base : base + "\t" + fix(section);
+        String row = section.equals(of(kind)) ? base : base + "\t" + fix(section);
+        // the marker is only written when it is there, so every row from before this column reads back unchanged.
+        // It needs the section column in front of it even when the section is the default one, or the marker would
+        // land in the section's place and be read back as a section name.
+        if (repeat.length() > 0) {
+            if (row.equals(base)) row = base + "\t" + fix(section);
+            row = row + "\t" + fix(repeat);
+        }
+        return row;
     }
 
     /** «٢٥ جنيه مواصلات» — what he reads on the edit screen, in his numerals and his word. */

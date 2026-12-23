@@ -261,6 +261,9 @@ public final class Records {
                 if (f.length > 6) {
                     try { at = Long.parseLong(f[6]); } catch (Throwable ignored) { }
                 }
+                // a monthly schedule is a description of a debt, not the debt: counting it would add a bill he
+                // does not owe yet (main, 23 December)
+                if (f.length > 8 && f[8].startsWith("monthly:")) continue;
                 l.lines.add(new Line(f[0], amount, f[2], f[3], "1".equals(f[4]), at, rows.get(i)));
             }
             return l;
