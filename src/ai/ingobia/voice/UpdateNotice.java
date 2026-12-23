@@ -22,9 +22,15 @@ public final class UpdateNotice {
     }
 
     /** Nothing newer: said plainly, so «مفيش تحديث» is never silence. */
+    /**
+     * «عندك أحدث نسخة.» — and the number is NOT repeated here (main, 23 December: one version visible anywhere).
+     *
+     * <p>The update card already prints «الإصدار 8.109 (441)» one line above this, so saying «عندك أحدث نسخة: 8.109»
+     * put the same version on the same card twice - which is what he saw and complained about. The number belongs
+     * in one place; this line says the state.
+     */
     public static String upToDate(String mineName) {
-        String n = mineName == null || mineName.trim().length() == 0 ? "" : mineName.trim();
-        return "عندك أحدث نسخة" + (n.length() > 0 ? ": " + n : "");
+        return "عندك أحدث نسخة.";
     }
 
     /** No network is not a failure of the app: it says so and keeps working. */

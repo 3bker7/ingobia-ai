@@ -15,8 +15,14 @@ public final class UpdateNoticeTest {
         ok("a newer version is said with its number: " + UpdateNotice.banner("5.76", 108),
                 UpdateNotice.banner("5.76", 108).contains("5.76") && UpdateNotice.banner("5.76", 108).contains("تحديث"));
         ok("with no name it still names something", UpdateNotice.banner("", 108).contains("108"));
+        // the version is printed once, on the line above this one: the card showed «الإصدار 5.76» and then
+        // «عندك أحدث نسخة: 5.76» - the same number twice on one card (main, 23 December: one version visible)
         ok("up to date is said, never silence: " + UpdateNotice.upToDate("5.76"),
-                UpdateNotice.upToDate("5.76").contains("أحدث نسخة") && UpdateNotice.upToDate("5.76").contains("5.76"));
+                UpdateNotice.upToDate("5.76").contains("أحدث نسخة"));
+        ok("and the number is not said twice: " + UpdateNotice.upToDate("5.76"),
+                !UpdateNotice.upToDate("5.76").contains("5.76"));
+        ok("not with any other version either", !UpdateNotice.upToDate("8.109").contains("8.109")
+                && !UpdateNotice.upToDate("441").contains("441"));
         ok("no net is not a failure of the app", UpdateNotice.noNet().contains("مفيش نت")
                 && UpdateNotice.noNet().contains("شغال"));
 
