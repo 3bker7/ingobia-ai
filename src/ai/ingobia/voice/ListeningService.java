@@ -374,12 +374,23 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         new Thread(new Runnable() {
             public void run() {
                 long t0 = System.currentTimeMillis();
+                // WHERE THE WARM-UP'S TIME GOES, step by step (main, 23 December). Its own number says 9 seconds of
+                // work and its code only lands about fifty seconds into a run, and those two facts together cannot
+                // tell a thread that is scheduled late from one that is stuck inside a load. Logcat carries a wall
+                // clock per line, so a line before the thread's first statement and one after each load separates
+                // them: if "start" itself is late the thread was not scheduled, and if one step swallows the time the
+                // thread was stuck. The codes stay out of this: a sentence's row must not grow a field for a thread.
+                android.util.Log.i("INGOBIA_WARM", "start");
                 try {
                     try { AppIndex.warm(ListeningService.this); } catch (Throwable ignored) { }
+                    android.util.Log.i("INGOBIA_WARM", "index " + (System.currentTimeMillis() - t0));
                     // the parser needs the app names before the first sentence, not after it: a bare name is a command
                     try { Apps.prewarm(ListeningService.this); } catch (Throwable ignored) { }
+                    android.util.Log.i("INGOBIA_WARM", "apps " + (System.currentTimeMillis() - t0));
                     try { corrector(); } catch (Throwable ignored) { }
+                    android.util.Log.i("INGOBIA_WARM", "corrector " + (System.currentTimeMillis() - t0));
                     try { loadNames(); } catch (Throwable ignored) { }
+                    android.util.Log.i("INGOBIA_WARM", "names " + (System.currentTimeMillis() - t0));
                 } finally {
                     // set even if one of the loads threw: a half-warmed service is a fact the next reader may want
                     warmDone = true;
