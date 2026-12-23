@@ -1,9 +1,10 @@
 {
- "versionCode": 437,
- "versionName": "8.105",
+ "versionCode": 438,
+ "versionName": "8.106",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "4cae019336b9c1b7e07fa4ae793e8f18793a932831c23c51b3c20f2f02029b87",
+ "sha256": "ebd1d5d4d774b03b22b95d68261c569af5a1b96cfb7d865ea1757906180c2247",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.105.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.103.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.102.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.101.apk",
@@ -21,32 +22,29 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.88.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk"
  ],
- "notes": "الشاهد مايغيبش بعد تنزيل أو فحص تحديث: كل إعلان طويل بيترجع، والدور الجديد بيبدأ والشاهد شايف. اللي اتغيّر في النسخة دي: «اتل بيه» و«اصتل بيه» بقوا مكالمة. ولما تقول «نبهني بعد يومين» أو «حطلي موعد بعد أسبوع» من غير ساعة، التطبيق بيسألك الساعة كام بدل ما يظبطها ٨ الصبح من نفسه. و«حط تنبيه» بقى تذكير مش موعد في التقويم.",
+ "notes": "سِتّ صرخات بقوا مفهومين: «أنا في خطر»، «في لص»، «في سرقة»، «أنا بحترق»، «مش عارف فين أنا» — قبل كده كان التطبيق يقول «مفهمتش». ولو قلت اسم برنامج من غير فعل، بيقولك مش لاقيه بدل ما يقولك مفهمتش. و«في رنات؟» و«حد كلمني؟» و«قولي المكالمات» بقوا يفتحوا سجل المكالمات بدل ما يسألوك تكلم مين. و«اتل بيه» و«اصتل بيه» بقوا مكالمة. ولما تقول «نبهني بعد يومين» أو «حطلي موعد بعد أسبوع» من غير ساعة، التطبيق بيسألك الساعة كام بدل ما يظبطها ٨ الصبح من نفسه. و«حط تنبيه» بقى تذكير مش موعد في التقويم.",
  "patch": {
   "fromCode": 106,
-  "fromName": "5.74",
-  "url": "https://3bker7.github.io/ingobia-ai/patches/106-437.bin",
-  "sha256": "f2a5ddf1ff86358bfc7613cc948adda2f13ecfaf10d2476c88ec994b0c362879",
+  "url": "https://3bker7.github.io/ingobia-ai/patches/106-438.bin",
+  "sha256": "338431e4b39c4bd06dd8a2e5fef5af206e6c77f91adfb4e6da3db6c21adb71fc",
   "size": 1023515,
-  "resultSha256": "4cae019336b9c1b7e07fa4ae793e8f18793a932831c23c51b3c20f2f02029b87"
+  "resultSha256": "ebd1d5d4d774b03b22b95d68261c569af5a1b96cfb7d865ea1757906180c2247"
  },
  "apkSize": 15144452,
  "patches": [
   {
    "fromCode": 106,
-   "fromName": "5.74",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/106-437.bin",
-   "sha256": "f2a5ddf1ff86358bfc7613cc948adda2f13ecfaf10d2476c88ec994b0c362879",
+   "url": "https://3bker7.github.io/ingobia-ai/patches/106-438.bin",
+   "sha256": "338431e4b39c4bd06dd8a2e5fef5af206e6c77f91adfb4e6da3db6c21adb71fc",
    "size": 1023515,
-   "resultSha256": "4cae019336b9c1b7e07fa4ae793e8f18793a932831c23c51b3c20f2f02029b87"
+   "resultSha256": "ebd1d5d4d774b03b22b95d68261c569af5a1b96cfb7d865ea1757906180c2247"
   },
   {
-   "fromCode": 435,
-   "fromName": "8.103",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/435-437.bin",
-   "sha256": "e471e73eace8042930f70d781ef8960e8864f5163ad1233394c0951fcfe0a395",
-   "size": 726915,
-   "resultSha256": "4cae019336b9c1b7e07fa4ae793e8f18793a932831c23c51b3c20f2f02029b87"
+   "fromCode": 437,
+   "url": "https://3bker7.github.io/ingobia-ai/patches/437-438.bin",
+   "sha256": "91fd1b793c0431e6887552c96d519357df3bc4c80cc0fc64e15ebc6ebfc3b316",
+   "size": 726226,
+   "resultSha256": "ebd1d5d4d774b03b22b95d68261c569af5a1b96cfb7d865ea1757906180c2247"
   }
  ]
 }
