@@ -32,15 +32,25 @@ public class LengthFaultTest {
 
     public static void main(String[] a) {
         // ---- the length as it is said ----
-        ok("«بعد يومين» is two days", at("ذكرني بعد يومين") == NOW + 2 * DAY);
+        // A DAY IS READ, AND THEN ASKED (main's decision, 23 December): a day to come with no hour in the sentence is
+        // the same sentence shape as «الأحد الجاي», which the app already asks about, so «بعد يومين» asks too - with
+        // the day named back and the default in it, «أفكرك بعد يومين الساعة ٨ الصبح؟». Two things are checked here and
+        // they are different things: the reader still reads two days, and the reminder no longer turns a day nobody
+        // gave an hour for into a moment. Before this it rang two days out at three in the afternoon.
+        ok("«بعد يومين» reads as two days", Clock.duration("ذكرني بعد يومين") == 2 * DAY);
+        ok("and the reminder asks the hour instead of picking one", Clock.reminder("ذكرني بعد يومين", NOW).firesAt == 0);
+        ok("the question names the day back", Clock.reminder("ذكرني بعد يومين", NOW).say.contains("بعد يومين"));
+        ok("with the default in it", Clock.reminder("ذكرني بعد يومين", NOW).say.contains("الساعة ٨ الصبح"));
         ok("«بعد تلات ساعات» is three hours", at("فكرني بعد تلات ساعات") == NOW + 3 * HOUR);
 
         // ---- and with one letter damaged ----
-        ok("«يوممين» with a doubled letter is still two days", at("ذكرني بعد يوممين") == NOW + 2 * DAY);
-        ok("«يوميين» with a doubled letter is still two days", at("فكرني بعد يوميين") == NOW + 2 * DAY);
-        ok("«يوين» with a letter dropped is still two days", at("ذكرني بعد يوين") == NOW + 2 * DAY);
-        ok("«يومن» with a letter dropped is still two days", at("فكرني بعد يومن") == NOW + 2 * DAY);
-        ok("«يومني» with two letters swapped is still two days", at("ذكرني بعد يومني") == NOW + 2 * DAY);
+        // the damaged word is still the length it was, and still asks: the reader is what the fault test is about
+        ok("«يوممين» with a doubled letter is still two days", Clock.duration("ذكرني بعد يوممين") == 2 * DAY);
+        ok("«يوميين» with a doubled letter is still two days", Clock.duration("فكرني بعد يوميين") == 2 * DAY);
+        ok("«يوين» with a letter dropped is still two days", Clock.duration("ذكرني بعد يوين") == 2 * DAY);
+        ok("«يومن» with a letter dropped is still two days", Clock.duration("فكرني بعد يومن") == 2 * DAY);
+        ok("«يومني» with two letters swapped is still two days", Clock.duration("ذكرني بعد يومني") == 2 * DAY);
+        ok("and a damaged day still asks rather than setting a time", Clock.reminder("ذكرني بعد يوممين", NOW).firesAt == 0);
         ok("«ساات» with a letter dropped is still hours", at("فكرني بعد تلات ساات") == NOW + 3 * HOUR);
         ok("«سعات» with a letter dropped is still hours", at("فكرني بعد تلات سعات") == NOW + 3 * HOUR);
 

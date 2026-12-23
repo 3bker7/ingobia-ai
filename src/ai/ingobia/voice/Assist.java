@@ -92,6 +92,10 @@ public final class Assist {
             return new Reply(REMIND, "", t.say + " — أفكرك؟", t.firesAt);
         }
         if ("CALENDAR".equals(intent)) {
+            // a day to come with no hour asks the hour as an offer, the same shape the alarm and the reminder use
+            // (main, 23 December): «حطلي موعد بعد يومين» wrote an appointment two days out at a time nobody said
+            String offC = Clock.dayOffsetWords(said);
+            if (offC.length() > 0) return new Reply(CALENDAR, "أحطه " + offC + " الساعة ٨ الصبح؟", "", 0);
             When.Out w = When.resolve(said, now);
             // the day said and the hour not: «أحطه الأحد الساعة ٨ الصبح؟», the same short shape as the alarm and the
             // reminder (owner, 19 December: one rule for all three)

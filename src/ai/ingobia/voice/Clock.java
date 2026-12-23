@@ -65,6 +65,10 @@ public final class Clock {
         if ((n.contains("تاني") || n.contains("تانى") || n.contains("واحد كمان")) && countHours(n) >= 2) {
             return new Alarm(0, "منبهين في جملة واحدة — قوللي كل منبه لوحده");
         }
+        // a day to come with no hour asks the hour as an offer with the default in it, the same shape the weekday
+        // already uses (main, 23 December)
+        String offA = dayOffsetWords(said);
+        if (offA.length() > 0) return new Alarm(0, "أصحيك " + offA + " الساعة ٨ الصبح؟");
         When.Out w = When.resolve(said, now);
         if (!w.ok()) {
             // the day is heard and the hour is what is missing: the question asks for the hour in that day, not for the
@@ -152,6 +156,11 @@ public final class Clock {
         // and the thing to remember was the misheard word (found 21 December, the same third seed)
         said = repairLength(said);
         long ms = duration(said);
+        // a day to come with no hour asks the hour as an offer with the default in it, before the length is turned
+        // into a moment: «ذكرني بعد يومين» rang two days out at three in the afternoon, a time nobody said (main's
+        // decision, 23 December - the same shape the weekday already asks in)
+        String offR = dayOffsetWords(said);
+        if (offR.length() > 0) return new Timer(0, 0, "", "أفكرك " + offR + " الساعة ٨ الصبح؟");
         // «قبل ما أنام» is an hour he has in mind and has not said: the app asks it instead of picking eleven at night
         // (owner's seventh set, U49, 19 December)
         if (namesNight(said)) return new Timer(0, 0, "", NIGHT_QUESTION);
@@ -237,6 +246,33 @@ public final class Clock {
     }
 
     /** The duration in a sentence: «١٠ دقايق»، «ساعتين»، «نص ساعة»، «بعد ٣ ساعات». */
+    /**
+     * The day he named to come, with no hour in it: «بعد يومين»، «بعد أسبوع». Empty when there is an hour, a part of
+     * the day, or no day at all.
+     *
+     * <p>Main's decision, 23 December: «الجمعة الجاية» asks the hour and «بعد أسبوع» asks, and «بعد يومين» set an alarm
+     * two days out at eight - the same sentence shape with three different behaviours. The family asks the same way:
+     * a concrete offer with the default in it, «أصحيك بعد يومين الساعة ٨ الصبح؟», which is one «أيوه» and names his own
+     * words back, not the open question «الساعة كام؟». Measured on the v2 candidate: 13 held-out rows read as wrong
+     * because the app acted where the sentence gave it no hour.
+     */
+    public static String dayOffsetWords(String said) {
+        String n = " " + NameSlot.norm(said) + " ";
+        if (When.clockHour(n) >= 0 || hasDayPart(n) || nearDayPart(n)) return "";
+        if (duration(said) < 24L * 60 * 60 * 1000) return "";
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile(" بعد\\s+(\\S+)(?:\\s+(\\S+))?").matcher(n);
+        if (!m.find()) return "";
+        String one = m.group(1) == null ? "" : m.group(1);
+        String two = m.group(2) == null ? "" : m.group(2);
+        // the unit is what makes it a day: «بعد يومين»، «بعد أسبوع»، «بعد تلات ايام»
+        if (one.startsWith("يوم") || one.startsWith("أسبوع") || one.startsWith("اسبوع") || one.startsWith("يومين"))
+            return ("بعد " + one).trim();
+        if (two.startsWith("يوم") || two.startsWith("أسبوع") || two.startsWith("اسبوع"))
+            return ("بعد " + one + " " + two).trim();
+        return "";
+    }
+
     public static long duration(String said) {
         // the spoken numbers first, so a teen is one number: «خمسه عشر دقيقه» is fifteen minutes and not ten (the
         // calculator's own table decides what a number is, so the two cannot disagree)

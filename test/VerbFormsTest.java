@@ -52,7 +52,11 @@ public class VerbFormsTest {
         t("CALC".equals(act("اقسم ٢٠ على ٤")), "and «اقسم ٢٠ على ٤»: " + act("اقسم ٢٠ على ٤"));
         t("CALC".equals(act("احسب 15 في المية من 400")), "and «احسب 15 في المية من 400»: " + act("احسب 15 في المية من 400"));
         t("CALENDAR".equals(act("حطلي موعد ٦ المغرب")), "«حطلي موعد ٦ المغرب» is an appointment: " + act("حطلي موعد ٦ المغرب"));
-        t("CALENDAR".equals(act("حطلي موعد بعد يومين")), "and «حطلي موعد بعد يومين»: " + act("حطلي موعد بعد يومين"));
+        // an appointment at a time he named is an appointment; a day to come with no hour asks the hour first
+        // (main's decision, 23 December): the answer is the question «أحطه بعد يومين الساعة ٨ الصبح؟», not an entry at
+        // a time nobody said. The appointment family is unchanged when the hour is there - the line above holds.
+        t("ASK".equals(act("حطلي موعد بعد يومين")), "and «حطلي موعد بعد يومين» asks the hour: " + act("حطلي موعد بعد يومين"));
+        t("CALENDAR".equals(act("حطلي موعد ٦ المغرب")), "and an appointment with its hour is still an appointment");
         // and the guard: a reminder that mentions the appointment is still a reminder
         String rem = act("فكرني بالميعاد يوم الأحد");
         t(!"CALENDAR".equals(rem), "«فكرني بالميعاد يوم الأحد» is not turned into an appointment: " + rem);
