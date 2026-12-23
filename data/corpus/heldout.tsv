@@ -133,7 +133,7 @@ glued	OPEN	افتح لي الماسنجر	glued: held family
 glued	OPEN	افتح لي الواتساب	glued: held family
 glued	OPEN	افتح لي فيسبوك لايت	glued: held family
 glued	OPEN	افتح لي واتساب بزنس	glued: held family
-glued	OPEN	شغلليها	glued: held family
+glued	OPEN	شغلليها	glued: held family | ASK: a pronoun with nothing named - the app asks instead of guessing what it points at
 glued	OPEN	وريني الماسنجر	glued: held family
 glued	OPEN	وريني فيسبوك لايت	glued: held family
 glued	OPEN	وريني واتساب بزنس	glued: held family
@@ -149,9 +149,9 @@ glued	SEARCH	دورلي في جوجل على سباك	glued: held family
 glued	SEARCH	دورلي في جوجل على فطار	glued: held family
 glued	SEARCH	دورلي في جوجل على كهربائي	glued: held family
 glued	SEARCH	دورلي في جوجل على مكتبة	glued: held family
-glued	SEND	ابعتلي رسالة	glued: held family
-glued	SEND	قولهم اني جاي	glued: held family
-glued	SEND	قوليلها اني وصلت	glued: held family
+glued	SEND	ابعتلي رسالة	glued: held family | ASK: no recipient in the sentence - «أبعت لمين؟» is the right answer
+glued	SEND	قولهم اني جاي	glued: held family | ASK: a pronoun with nothing named - the app asks instead of guessing what it points at
+glued	SEND	قوليلها اني وصلت	glued: held family | ASK: a pronoun with nothing named - the app asks instead of guessing what it points at
 lead	ALARM	خلاص المنبه السبت الصبح	lead: held, body from a short row
 lead	ALARM	معلش حط منبه السبت الصبح	lead: held, body from a short row
 lead	ALARM	معلش عايز أصحى السبت الصبح	lead: held, body from a short row
@@ -400,17 +400,17 @@ mangled_double	ALARM	أنا عايز تصحييني بعد ربع ساعة لو 
 mangled_double	ALARM	الممنبه ١١ الظهر	damage: one double on a content word, held-out slots
 mangled_double	ALARM	المنببه السبت الصبح	damage: one double on a content word, held-out slots
 mangled_double	ALARM	المنببه بعد ربع ساعة	damage: one double on a content word, held-out slots
-mangled_double	ALARM	حط منبه الأححد الجاي	damage: one double on a content word, held-out slots
+mangled_double	ALARM	حط منبه الأححد الجاي	damage: one double on a content word, held-out slots | OFFER: a day with no hour - the app says the day it read and the hour it would use and waits for a yes (Ahmed 16 Dec)
 mangled_double	ASK	صحيلي الأحد الجاي بدل السساعة	damage: one double on a content word, held-out slots
 mangled_double	ALARM	صحيلي بعد ربع ساعة بدل الساععة	damage: one double on a content word, held-out slots
 mangled_double	ALARM	عايز أصحى السسبت الصبح	damage: one double on a content word, held-out slots
 mangled_double	ALARM	عايز أصحى ١١ الظظهر	damage: one double on a content word, held-out slots
 mangled_double	ASK	محتاج تصححيني الأحد الجاي من فضلك	damage: one double on a content word, held-out slots
 mangled_double	CALENDAR	أنا عاايز تحط موعد بعد ربع ساعة من فضلك	damage: one double on a content word, held-out slots
-mangled_double	CALENDAR	أنا عايز تحط موعد الأححد الجاي من فضلك	damage: one double on a content word, held-out slots
+mangled_double	CALENDAR	أنا عايز تحط موعد الأححد الجاي من فضلك	damage: one double on a content word, held-out slots | OFFER: a day with no hour - the app says the day it read and the hour it would use and waits for a yes (Ahmed 16 Dec)
 mangled_double	CALENDAR	أنا عايز تحط موعد ٦ اللمغرب عشان مش هعرف أفتكر	damage: one double on a content word, held-out slots
 mangled_double	CALENDAR	أنا عايز تحط موعد ٦ اللمغرب من فضلك	damage: one double on a content word, held-out slots
-mangled_double	CALENDAR	تقدر تحط موعد اللأحد الجاي من فضلك	damage: one double on a content word, held-out slots
+mangled_double	CALENDAR	تقدر تحط موعد اللأحد الجاي من فضلك	damage: one double on a content word, held-out slots | OFFER: a day with no hour - the app says the day it read and the hour it would use and waits for a yes (Ahmed 16 Dec)
 mangled_double	CALENDAR	تقدر تحط موعد بعد ربع ساعة عشان مش هعرف أففتكر	damage: one double on a content word, held-out slots
 mangled_double	CALENDAR	تقدر تحط موعد ٦ اللمغرب من فضلك	damage: one double on a content word, held-out slots
 mangled_double	CALENDAR	حط موعد ١١ الظظهر	damage: one double on a content word, held-out slots
@@ -473,8 +473,8 @@ mangled_double	SEARCH	دورللي في جوجل على فطار	damage: one dou
 mangled_double	SEARCH	دورلي في جوجل على كهرربائي	damage: one double on a content word, held-out slots
 mangled_double	SEND	تقدر تقول لـطاررق اني جاي بعد ما أرجع	damage: one double on a content word, held-out slots
 mangled_double	SEND	تقدر تقول لـطاررق اني جاي حالا لو ينفع	damage: one double on a content word, held-out slots
-mangled_double	SEND	عايز ابعت واتس لـطاررق	damage: one double on a content word, held-out slots
-mangled_double	SEND	عايز ابعت واتس لـهديير	damage: one double on a content word, held-out slots
+mangled_double	SEND	عايز ابعت واتس لـطاررق	damage: one double on a content word, held-out slots | ASK: the name is damaged and matches no contact - «مين؟» is the rule, never the nearest name
+mangled_double	SEND	عايز ابعت واتس لـهديير	damage: one double on a content word, held-out slots | ASK: the name is damaged and matches no contact - «مين؟» is the rule, never the nearest name
 mangled_double	SEND	قول لـببنتي ان الموعد اتأجل	damage: one double on a content word, held-out slots
 mangled_double	SEND	قول لـههدير ان الموعد اتأجل	damage: one double on a content word, held-out slots
 mangled_double	SEND	محتاج تقول لـطاررق اني جاي بعد ما أرجع	damage: one double on a content word, held-out slots
@@ -490,17 +490,17 @@ mangled_drop	ALARM	أنا عايز تصيني بعد ربع ساعة لو ينف
 mangled_drop	ALARM	المبه بعد ربع ساعة	damage: one drop on a content word, held-out slots
 mangled_drop	ALARM	المنه ١١ الظهر	damage: one drop on a content word, held-out slots
 mangled_drop	ALARM	النبه السبت الصبح	damage: one drop on a content word, held-out slots
-mangled_drop	ALARM	حط منبه الأد الجاي	damage: one drop on a content word, held-out slots
+mangled_drop	ALARM	حط منبه الأد الجاي	damage: one drop on a content word, held-out slots | OFFER: a day with no hour - the app says the day it read and the hour it would use and waits for a yes (Ahmed 16 Dec)
 mangled_drop	ASK	صحيلي الأحد الجاي بدل اساعة	damage: one drop on a content word, held-out slots
 mangled_drop	ALARM	صحيلي بعد ربع ساعة بدل الساة	damage: one drop on a content word, held-out slots
 mangled_drop	ALARM	عايز أصحى البت الصبح	damage: one drop on a content word, held-out slots
 mangled_drop	ALARM	عايز أصحى ١١ اظهر	damage: one drop on a content word, held-out slots
 mangled_drop	ASK	محتاج تصيني الأحد الجاي من فضلك	damage: one drop on a content word, held-out slots
-mangled_drop	CALENDAR	أنا عايز تحط موعد الحد الجاي من فضلك	damage: one drop on a content word, held-out slots
+mangled_drop	CALENDAR	أنا عايز تحط موعد الحد الجاي من فضلك	damage: one drop on a content word, held-out slots | OFFER: «الحد» is his own short form of «الأحد» (When.DAYS_SHORT, PLAN 1716) - the day said back in his word
 mangled_drop	CALENDAR	أنا عايز تحط موعد ٦ المغب عشان مش هعرف أفتكر	damage: one drop on a content word, held-out slots
 mangled_drop	CALENDAR	أنا عايز تحط موعد ٦ امغرب من فضلك	damage: one drop on a content word, held-out slots
 mangled_drop	CALENDAR	أنا عيز تحط موعد بعد ربع ساعة من فضلك	damage: one drop on a content word, held-out slots
-mangled_drop	CALENDAR	تقدر تحط موعد الأد الجاي من فضلك	damage: one drop on a content word, held-out slots
+mangled_drop	CALENDAR	تقدر تحط موعد الأد الجاي من فضلك	damage: one drop on a content word, held-out slots | OFFER: a day with no hour - the app says the day it read and the hour it would use and waits for a yes (Ahmed 16 Dec)
 mangled_drop	CALENDAR	تقدر تحط موعد بعد ربع ساعة عشان مش هعرف أفكر	damage: one drop on a content word, held-out slots
 mangled_drop	CALENDAR	تقدر تحط موعد ٦ الغرب من فضلك	damage: one drop on a content word, held-out slots
 mangled_drop	CALENDAR	حط موعد ١١ الهر	damage: one drop on a content word, held-out slots
@@ -511,7 +511,7 @@ mangled_drop	ASK	محاج تحط موعد الأحد الجاي لو ينفع	da
 mangled_drop	CALENDAR	محاج تحط موعد بعد ربع ساعة لو ينفع	damage: one drop on a content word, held-out slots
 mangled_drop	CALENDAR	محتاج تحط موعد ٦ الغرب لو ينفع	damage: one drop on a content word, held-out slots
 mangled_drop	ASK	محتج تحط موعد الأحد الجاي من فضلك	damage: one drop on a content word, held-out slots
-mangled_drop	CALL	اتل بيه	damage: one drop on a content word, held-out slots
+mangled_drop	CALL	اتل بيه	damage: one drop on a content word, held-out slots | ASK: a damaged call verb is not read as a command - the app asks
 mangled_drop	CALL	تقر ترن على طارق حالا لو ينفع	damage: one drop on a content word, held-out slots
 mangled_drop	CALL	تقر ترن على نور	damage: one drop on a content word, held-out slots
 mangled_drop	CALL	تقر ترن على هدير	damage: one drop on a content word, held-out slots
@@ -563,8 +563,8 @@ mangled_drop	SEARCH	دورلي في جوجل على كهرباي	damage: one dro
 mangled_drop	SEARCH	دولي في جوجل على فطار	damage: one drop on a content word, held-out slots
 mangled_drop	SEND	تقدر تقول لـطاق اني جاي حالا لو ينفع	damage: one drop on a content word, held-out slots
 mangled_drop	SEND	تقدر تقول لـطرق اني جاي بعد ما أرجع	damage: one drop on a content word, held-out slots
-mangled_drop	SEND	عايز ابعت واتس لـارق	damage: one drop on a content word, held-out slots
-mangled_drop	SEND	عايز ابعت واتس لـهدر	damage: one drop on a content word, held-out slots
+mangled_drop	SEND	عايز ابعت واتس لـارق	damage: one drop on a content word, held-out slots | ASK: the name is damaged and matches no contact - «مين؟» is the rule, never the nearest name
+mangled_drop	SEND	عايز ابعت واتس لـهدر	damage: one drop on a content word, held-out slots | ASK: the name is damaged and matches no contact - «مين؟» is the rule, never the nearest name
 mangled_drop	SEND	قول لـنتي ان الموعد اتأجل	damage: one drop on a content word, held-out slots
 mangled_drop	SEND	قول لـهير ان الموعد اتأجل	damage: one drop on a content word, held-out slots
 mangled_drop	SEND	محتاج تقول لـطرق اني جاي بعد ما أرجع	damage: one drop on a content word, held-out slots
@@ -580,17 +580,17 @@ mangled_insert	ALARM	أنا عايز تآصحيني بعد ربع ساعة لو 
 mangled_insert	ALARM	اةلمنبه ١١ الظهر	damage: one insert on a content word, held-out slots
 mangled_insert	ALARM	المدنبه بعد ربع ساعة	damage: one insert on a content word, held-out slots
 mangled_insert	ALARM	المنلبه السبت الصبح	damage: one insert on a content word, held-out slots
-mangled_insert	ALARM	حط منبه القأحد الجاي	damage: one insert on a content word, held-out slots
+mangled_insert	ALARM	حط منبه القأحد الجاي	damage: one insert on a content word, held-out slots | OFFER: a day with no hour - the app says the day it read and the hour it would use and waits for a yes (Ahmed 16 Dec)
 mangled_insert	ASK	صحيلي الأحد الجاي بدل األساعة	damage: one insert on a content word, held-out slots
 mangled_insert	ALARM	صحيلي بعد ربع ساعة بدل اجلساعة	damage: one insert on a content word, held-out slots
 mangled_insert	ALARM	عايز أصحى اتلسبت الصبح	damage: one insert on a content word, held-out slots
 mangled_insert	ALARM	عايز أصحى ١١ العظهر	damage: one insert on a content word, held-out slots
 mangled_insert	ASK	محتاج تصيحيني الأحد الجاي من فضلك	damage: one insert on a content word, held-out slots
-mangled_insert	CALENDAR	أنا عايز تحط موعد الأمحد الجاي من فضلك	damage: one insert on a content word, held-out slots
+mangled_insert	CALENDAR	أنا عايز تحط موعد الأمحد الجاي من فضلك	damage: one insert on a content word, held-out slots | OFFER: a day with no hour - the app says the day it read and the hour it would use and waits for a yes (Ahmed 16 Dec)
 mangled_insert	CALENDAR	أنا عايز تحط موعد ٦ الكمغرب عشان مش هعرف أفتكر	damage: one insert on a content word, held-out slots
 mangled_insert	CALENDAR	أنا عايز تحط موعد ٦ المغترب من فضلك	damage: one insert on a content word, held-out slots
 mangled_insert	CALENDAR	أنا عمايز تحط موعد بعد ربع ساعة من فضلك	damage: one insert on a content word, held-out slots
-mangled_insert	CALENDAR	تقدر تحط موعد الثأحد الجاي من فضلك	damage: one insert on a content word, held-out slots
+mangled_insert	CALENDAR	تقدر تحط موعد الثأحد الجاي من فضلك	damage: one insert on a content word, held-out slots | OFFER: a day with no hour - the app says the day it read and the hour it would use and waits for a yes (Ahmed 16 Dec)
 mangled_insert	CALENDAR	تقدر تحط موعد بعد ربع ساعة عشان مش هعرف أفتحكر	damage: one insert on a content word, held-out slots
 mangled_insert	CALENDAR	تقدر تحط موعد ٦ العمغرب من فضلك	damage: one insert on a content word, held-out slots
 mangled_insert	CALENDAR	حط موعد ١١ التظهر	damage: one insert on a content word, held-out slots
@@ -653,8 +653,8 @@ mangled_insert	SEARCH	دورلي في جوجل على كهرباجئي	damage: o
 mangled_insert	SEARCH	دوظرلي في جوجل على فطار	damage: one insert on a content word, held-out slots
 mangled_insert	SEND	تقدر تقول لـأطارق اني جاي بعد ما أرجع	damage: one insert on a content word, held-out slots
 mangled_insert	SEND	تقدر تقول لـطاجرق اني جاي حالا لو ينفع	damage: one insert on a content word, held-out slots
-mangled_insert	SEND	عايز ابعت واتس لـططارق	damage: one insert on a content word, held-out slots
-mangled_insert	SEND	عايز ابعت واتس لـهدغير	damage: one insert on a content word, held-out slots
+mangled_insert	SEND	عايز ابعت واتس لـططارق	damage: one insert on a content word, held-out slots | ASK: the name is damaged and matches no contact - «مين؟» is the rule, never the nearest name
+mangled_insert	SEND	عايز ابعت واتس لـهدغير	damage: one insert on a content word, held-out slots | ASK: the name is damaged and matches no contact - «مين؟» is the rule, never the nearest name
 mangled_insert	SEND	قول لـبمنتي ان الموعد اتأجل	damage: one insert on a content word, held-out slots
 mangled_insert	SEND	قول لـهندير ان الموعد اتأجل	damage: one insert on a content word, held-out slots
 mangled_insert	SEND	محتاج تقول لـطامرق اني جاي بعد ما أرجع	damage: one insert on a content word, held-out slots
@@ -670,17 +670,17 @@ mangled_swap	ALARM	أنا عايز تصحيين بعد ربع ساعة لو ين
 mangled_swap	ALARM	النمبه بعد ربع ساعة	damage: one swap on a content word, held-out slots
 mangled_swap	ALARM	املنبه السبت الصبح	damage: one swap on a content word, held-out slots
 mangled_swap	ALARM	املنبه ١١ الظهر	damage: one swap on a content word, held-out slots
-mangled_swap	ALARM	حط منبه الحأد الجاي	damage: one swap on a content word, held-out slots
+mangled_swap	ALARM	حط منبه الحأد الجاي	damage: one swap on a content word, held-out slots | OFFER: a day with no hour - the app says the day it read and the hour it would use and waits for a yes (Ahmed 16 Dec)
 mangled_swap	ASK	صحيلي الأحد الجاي بدل الاسعة	damage: one swap on a content word, held-out slots
 mangled_swap	ALARM	صحيلي بعد ربع ساعة بدل الاسعة	damage: one swap on a content word, held-out slots
 mangled_swap	ALARM	عايز أصحى البست الصبح	damage: one swap on a content word, held-out slots
 mangled_swap	ALARM	عايز أصحى ١١ اظلهر	damage: one swap on a content word, held-out slots
 mangled_swap	ASK	محتاج تحصيني الأحد الجاي من فضلك	damage: one swap on a content word, held-out slots
 mangled_swap	CALENDAR	أنا عازي تحط موعد بعد ربع ساعة من فضلك	damage: one swap on a content word, held-out slots
-mangled_swap	CALENDAR	أنا عايز تحط موعد الأدح الجاي من فضلك	damage: one swap on a content word, held-out slots
+mangled_swap	CALENDAR	أنا عايز تحط موعد الأدح الجاي من فضلك	damage: one swap on a content word, held-out slots | OFFER: a day with no hour - the app says the day it read and the hour it would use and waits for a yes (Ahmed 16 Dec)
 mangled_swap	CALENDAR	أنا عايز تحط موعد ٦ المغبر عشان مش هعرف أفتكر	damage: one swap on a content word, held-out slots
 mangled_swap	CALENDAR	أنا عايز تحط موعد ٦ المغبر من فضلك	damage: one swap on a content word, held-out slots
-mangled_swap	CALENDAR	تقدر تحط موعد األحد الجاي من فضلك	damage: one swap on a content word, held-out slots
+mangled_swap	CALENDAR	تقدر تحط موعد األحد الجاي من فضلك	damage: one swap on a content word, held-out slots | OFFER: a day with no hour - the app says the day it read and the hour it would use and waits for a yes (Ahmed 16 Dec)
 mangled_swap	CALENDAR	تقدر تحط موعد بعد ربع ساعة عشان مش هعرف أفكتر	damage: one swap on a content word, held-out slots
 mangled_swap	CALENDAR	تقدر تحط موعد ٦ املغرب من فضلك	damage: one swap on a content word, held-out slots
 mangled_swap	CALENDAR	حط موعد ١١ الظره	damage: one swap on a content word, held-out slots
@@ -691,7 +691,7 @@ mangled_swap	ASK	متحاج تحط موعد الأحد الجاي لو ينفع	
 mangled_swap	ASK	متحاج تحط موعد الأحد الجاي من فضلك	damage: one swap on a content word, held-out slots
 mangled_swap	CALENDAR	محاتج تحط موعد بعد ربع ساعة لو ينفع	damage: one swap on a content word, held-out slots
 mangled_swap	CALENDAR	محتاج تحط موعد ٦ المغبر لو ينفع	damage: one swap on a content word, held-out slots
-mangled_swap	CALL	اصتل بيه	damage: one swap on a content word, held-out slots
+mangled_swap	CALL	اصتل بيه	damage: one swap on a content word, held-out slots | ASK: a damaged call verb is not read as a command - the app asks
 mangled_swap	CALL	تدقر ترن على نور	damage: one swap on a content word, held-out slots
 mangled_swap	CALL	تقرد ترن على طارق حالا لو ينفع	damage: one swap on a content word, held-out slots
 mangled_swap	CALL	تقرد ترن على هدير	damage: one swap on a content word, held-out slots
@@ -743,8 +743,8 @@ mangled_swap	SEARCH	دورلي في جوجل على كهبرائي	damage: one s
 mangled_swap	SEARCH	دوريل في جوجل على فطار	damage: one swap on a content word, held-out slots
 mangled_swap	SEND	تقدر تقول لـاطرق اني جاي حالا لو ينفع	damage: one swap on a content word, held-out slots
 mangled_swap	SEND	تقدر تقول لـطراق اني جاي بعد ما أرجع	damage: one swap on a content word, held-out slots
-mangled_swap	SEND	عايز ابعت واتس لطـارق	damage: one swap on a content word, held-out slots
-mangled_swap	SEND	عايز ابعت واتس لـهدري	damage: one swap on a content word, held-out slots
+mangled_swap	SEND	عايز ابعت واتس لطـارق	damage: one swap on a content word, held-out slots | ASK: the name is damaged and matches no contact - «مين؟» is the rule, never the nearest name
+mangled_swap	SEND	عايز ابعت واتس لـهدري	damage: one swap on a content word, held-out slots | ASK: the name is damaged and matches no contact - «مين؟» is the rule, never the nearest name
 mangled_swap	SEND	قول لـنبتي ان الموعد اتأجل	damage: one swap on a content word, held-out slots
 mangled_swap	SEND	قول لـهيدر ان الموعد اتأجل	damage: one swap on a content word, held-out slots
 mangled_swap	SEND	محتاج تقول لـطراق اني جاي بعد ما أرجع	damage: one swap on a content word, held-out slots
@@ -776,7 +776,7 @@ noun	OPEN	خريطة	noun: held, the app's other name
 noun	OPEN	ريدت	noun: held, the app's other name
 noun	OPEN	سناب	noun: held, the app's other name
 noun	OPEN	سنابشات	noun: held, the app's other name
-noun	OPEN	سي أي بي	noun: held, the app's other name
+noun	OPEN	سي أي بي	noun: held, the app's other name | ASK: an app name alone is not a command to open it (21 Dec note above)
 noun	OPEN	فيس	noun: held, the app's other name
 noun	OPEN	فيس بوك	noun: held, the app's other name
 noun	OPEN	فيس بوك لايت	noun: held, the app's other name
@@ -790,10 +790,10 @@ noun	OPEN	واتس اب	noun: held, the app's other name
 noun	OPEN	واتس بزنس	noun: held, the app's other name
 noun	OPEN	وتساب	noun: held, the app's other name
 noun	OPEN	يوتوب	noun: held, the app's other name
-noun	TORCH	الفلاش مفتوح	noun: held
-noun	TORCH	الكشاف شغال؟	noun: held
-noun	VOLUME	الصوت عالي	noun: held
-noun	VOLUME	الصوت واطي	noun: held
+noun	TORCH	الفلاش مفتوح	noun: held | STATE: his rule 19 Dec - a statement about the phone is answered, then the offer
+noun	TORCH	الكشاف شغال؟	noun: held | STATE: his rule 19 Dec - a question about the phone is answered, then the offer
+noun	VOLUME	الصوت عالي	noun: held | STATE: his rule 19 Dec - a statement about the phone is answered, then the offer («أوطّيه؟»)
+noun	VOLUME	الصوت واطي	noun: held | STATE: his rule 19 Dec - a statement about the phone is answered, then the offer («أعلّيه؟»)
 offdomain	OTHER	ازاي أغير الخلفية	offdomain: held
 offdomain	OTHER	ازاي أفضى مساحة	offdomain: held
 offdomain	OTHER	ازاي أنقل الواتس من موبايل لموبايل	offdomain: held
@@ -1193,8 +1193,8 @@ short	TIMER	عد تنازلي ٤ دقايق	short: held family
 short	TIMER	عد تنازلي ٥٠ دقايق	short: held family
 short	TIMER	عد تنازلي ٨ دقايق	short: held family
 short	TORCH	افتح الفلاش	short: held family
-short	TORCH	النور شغال؟	short: held family
+short	TORCH	النور شغال؟	short: held family | STATE: his rule 19 Dec - a question about the phone is answered, then the offer
 short	VOLUME	ارفع الصوت	short: held family
-short	VOLUME	الصوت واطي	short: held family
+short	VOLUME	الصوت واطي	short: held family | STATE: his rule 19 Dec - a statement about the phone is answered, then the offer («أعلّيه؟»)
 short	VOLUME	خلي الصوت واطي	short: held family
 short	VOLUME	نزل الصوت	short: held family
