@@ -520,10 +520,20 @@ public final class Records {
             else if (in(INSTALLMENT_WORDS, tok[i])) kind = INSTALLMENT;
             if (in(MONEY, tok[i])) money = true;
         }
+        // «يوم ٥» is the day the installment comes down, not an amount: read as an amount it made
+        // «عليا قسط ٥٠٠ يوم ٥» two records - the installment named «يوم» and a five-pound expense he never spent
+        int dueDay = 0;
+        int dayAt = -1;
+        for (int i = 0; i + 1 < tok.length; i++) {
+            if (!"يوم".equals(tok[i])) continue;
+            long d = amountOf(tok[i + 1]);
+            if (d > 0 && d % 100 == 0) { dueDay = (int) (d / 100); dayAt = i + 1; }
+        }
         // the amounts, each followed by the words that name what it was
         List<Line> out = new ArrayList<Line>();
         int pairs = 0;
         for (int i = 0; i < tok.length; i++) {
+            if (i == dayAt) continue;
             long amount = amountOf(tok[i]);
             // «اشتريت عيش بـ٥ جنيه»: the «بـ» that means "for" sits on the number, and the amount was invisible
             if (amount < 0 && tok[i].length() > 1 && tok[i].charAt(0) == '\u0628') amount = amountOf(tok[i].substring(1));
@@ -537,6 +547,8 @@ public final class Records {
                 // «فاتورة الكهربا ٣٠٠ ودفعت ٢٠» named the bill «ودفعت»
                 if (in(VERBS, bare(tok[j]))) break;
                 if (in(GLUE, tok[j])) continue;
+                // «يوم» and the day after it are when it comes down, not what it was
+                if ("يوم".equals(tok[j]) || j == dayAt) continue;
                 if (in(CURRENCY, bare(tok[j]))) continue;
                 if (in(WHEN_WORDS, tok[j])) { when = when.length() == 0 ? tok[j] : when + " " + tok[j]; continue; }
                 if (cat.length() > 0) cat.append(' ');
@@ -550,6 +562,8 @@ public final class Records {
             // it under today
             if (when.length() == 0) when = whenBefore(tok, i);
             if (cat.length() > 0) pairs++;
+            // the day the installment comes down travels with the row, in his own words
+            if (when.length() == 0 && dueDay > 0) when = "يوم " + Calc.toArabicDigits(String.valueOf(dueDay));
             // the kind comes from the words nearest this amount, never from the sentence: «فاتورة الكهربا ٣٠٠
             // ودفعت ٢٠ مواصلات» is a bill of 300 and a ride of 20, and one kind for the sentence made the ride
             // a bill, which is the app telling him he owes money he has already spent
