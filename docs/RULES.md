@@ -156,3 +156,26 @@ Why exactly that:
 4. No follow-up question. «تحب أبعت حاجة تانية؟» is extra words to somebody who said a sentence and stopped.
 
 This extends the 19 December rule that a statement about a state is said, not acted on.
+
+## 20. A number that moved is not the app moving until you check the tool
+
+Second half of the lesson above, written 23 December after it happened twice in one day. Changing how the harness
+prints its own answer turned **every** SAY row in both external sets wrong in a single run: 614/202/0 became
+593/201/22, and 132/19/0 became 125/19/7, with no line of app code touched. The app had not moved; the measurement had.
+
+So: **when a number moves, ask which side moved.** Read the words off the command the app produced, not off the
+harness's label for it, and never change the harness to make a test easier to write.
+
+## 21. A name written from knowledge is not a name seen on a screen
+
+Main's decision, 23 December, for the per-app map. A table may carry what each app calls a place inside it
+(`assets/app-sections.tsv`), written from public knowledge of its Arabic interface. Such a row is **unverified**, and
+an unverified row may not act on its own, whatever it says.
+
+What it may do is build a path and walk it. On arrival the app reads the screen it stopped on and looks for the row's
+own words: a match makes the row `verified`, because the screen is the evidence; no match means no execution, and the
+answer names the missing word and what was actually there («مش لاقي «الحالات» في واتساب، اللي لاقيته «Chats»، «Calls»»).
+
+`verified` is never written from a file, a version number or a guess - only from a screen that was read. A row may
+hold names and an anchor; a tap sequence, a coordinate or a resource id in that table is a defect, because those
+belong to the learned route where they are checked every time.

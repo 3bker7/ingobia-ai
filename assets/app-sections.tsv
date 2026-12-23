@@ -1,0 +1,19 @@
+pkg	section	words	anchor	state	note
+com.instagram	status	ستوري,الستوري,قصتك,القصص	القصص	unverified	the ring of stories at the top of the home screen
+com.instagram	post	بوست,البوست,المنشور,المنشورات	المنشورات	unverified	one thing on the feed
+com.instagram	chat	الرسائل,المحادثات,الدرك	الرسائل	unverified	the message list
+com.instagram	comment	تعليق,التعليق,تعليقات,التعليقات	أضف تعليقا	unverified	the box under a post
+com.instagram	reels	ريلز,الريلز,الريل	ريلز	unverified	the reels tab
+com.instagram	profile	الملف الشخصي,بروفايل,البروفايل,حسابي	الملف الشخصي	unverified	his own profile
+com.instagram	search	بحث,البحث	بحث	unverified	the search tab
+com.facebook	status	ستوري,الستوري,القصص	القصص	unverified	stories at the top of the feed
+com.facebook	post	بوست,البوست,منشور,المنشورات	المنشورات	unverified	one thing on the feed
+com.facebook	chat	الماسنجر,الدردشات,الرسائل	الدردشات	unverified	the messenger list
+com.facebook	reels	ريلز,الريلز	ريلز	unverified	the reels tab
+com.facebook	profile	الملف الشخصي,بروفايل	الملف الشخصي	unverified	his own profile
+com.facebook	search	بحث,البحث	بحث	unverified	the search tab
+com.whatsapp	status	الحالة,الحالات,حالاتي,ستوري	الحالات	unverified	WhatsApp calls a story a status
+com.whatsapp	chat	المحادثات,الدردشات,المحادثة	المحادثات	unverified	the chat list
+com.whatsapp	comment	الرد,رد	الرد	unverified	the reply box inside a status
+com.whatsapp	profile	الملف الشخصي,بروفايلي	الملف الشخصي	unverified	his own profile
+com.whatsapp	search	بحث,البحث	بحث	unverified	the search box at the top
