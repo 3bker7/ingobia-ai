@@ -1,8 +1,8 @@
 {
- "versionCode": 440,
- "versionName": "8.108",
+ "versionCode": 441,
+ "versionName": "8.109",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "1a7fdf32ff05bfe59ea0c6faebbcd3cf37d5a822be1a11603a5618c8db0242a7",
+ "sha256": "25aa29b6c7668abac11d82944846aad5516b1dac386fbe494ca6b393d05867ad",
  "previous": [
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.107.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.106.apk",
@@ -24,24 +24,24 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.88.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk"
  ],
- "notes": "«افتح ستوري عمر على الانستجرام» بقى بيفتح انستجرام فعلًا، ويقرا الشاشة اللي وقف عليها، ويقولك إنت فين: «وصلت لستوري عمر على الانستجرام. هي قدامك، افتحها بإيدك.» ولو الشاشة مش زي اللي متسجلة بيقولك وقف فين. و«بعته لسارة إنّي مش هاجي امبارح» مابقاش يفتح خطة إرسال — بقى «تمام، مفيش حاجة محتاجة تتعمل.» والطوارئ بقت تفهم أسماء الإصابة: «في نزيف»، «ايدي مكسورة»، «أنا اتسممت»، «في حرق». و«كلم الدكتور» و«رن على العمدة» بيدوّروا في جهات الاتصال ويأكدوا قبل ما يرنوا.",
+ "notes": "المصاريف والفواتير والأقساط: «صرفت ٥٠» بيسألك صرفت الـ٥٠ جنيه في إيه؟، و«دفعت الكهربا» بيسأل بكام، و«مش مواصلات، أكل» و«لأ، ١٥ مش ٥٠» بيصلحوا نفس الحركة مش بيسجلوا حركة جديدة، و«شيل اللي سجلته» بيشيلها. و«دفعتها» بعد الفاتورة بتحولها مصروف في نفس السطر، و«فاضل عليّ كام؟» بيقول اللي عليك لوحده واللي صرفته لوحده. والقسط اللي ليه يوم بيتكرر كل شهر لوحده، وبيفكرك مرة واحدة قبل المعاد بيوم أو في يومه. **والمسجّل مقفول في النسخة دي** لحد ما تجرب الخريطة اللي في ٨.١٠٨.",
  "patch": {
   "fromCode": 106,
   "fromName": "5.74",
-  "url": "https://3bker7.github.io/ingobia-ai/patches/106-440.bin",
-  "sha256": "acfe80f9f683a45d325d002c1e6caf9f034add6b60c2e9f6fdc51d00f4fac3d5",
-  "size": 1032031,
-  "resultSha256": "1a7fdf32ff05bfe59ea0c6faebbcd3cf37d5a822be1a11603a5618c8db0242a7"
+  "url": "https://3bker7.github.io/ingobia-ai/patches/106-441.bin",
+  "sha256": "7130661db6f311586ac367e578fb453fa431fdf48308cf412e5e2ae6a21f45a7",
+  "size": 744809,
+  "resultSha256": "25aa29b6c7668abac11d82944846aad5516b1dac386fbe494ca6b393d05867ad"
  },
- "apkSize": 15152713,
+ "apkSize": 15165001,
  "patches": [
   {
    "fromCode": 106,
    "fromName": "5.74",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/106-440.bin",
-   "sha256": "acfe80f9f683a45d325d002c1e6caf9f034add6b60c2e9f6fdc51d00f4fac3d5",
-   "size": 1032031,
-   "resultSha256": "1a7fdf32ff05bfe59ea0c6faebbcd3cf37d5a822be1a11603a5618c8db0242a7"
+   "url": "https://3bker7.github.io/ingobia-ai/patches/106-441.bin",
+   "sha256": "7130661db6f311586ac367e578fb453fa431fdf48308cf412e5e2ae6a21f45a7",
+   "size": 744809,
+   "resultSha256": "25aa29b6c7668abac11d82944846aad5516b1dac386fbe494ca6b393d05867ad"
   },
   {
    "fromCode": 439,
