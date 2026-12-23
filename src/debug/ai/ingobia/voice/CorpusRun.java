@@ -115,6 +115,8 @@ public final class CorpusRun {
 
     public static String decided(String ran, String target, List<String> codes) {
         boolean talk = false, cannot = false, repeat = false, refused = false, ask = false, noWake = false, gated = false;
+        // a refusal said out loud executes nothing and answers him (24 December)
+        boolean negation = false;
         // the turn said something out loud: the guard's own R/S facts carry it, and a spoken answer with no other code
         // is still an answer (row 24 «حط مؤقت» on the phone: MODEL · TIMER, R0S1, and the row read as NOTHING while
         // the app had asked «قوللي المدة» - 77 of the 80 rows called silence were that, 22 December)
@@ -133,6 +135,9 @@ public final class CorpusRun {
                 else if (tag.equals("MONEY") && val.equals("GUARD")) refused = true;
                 else if (tag.equals("CODE") && val.equals("GUARD")) refused = true;
                 else if (tag.equals("TALK")) talk = true;
+                // a refusal said out loud executes nothing and answers him: «مش افتح الواتس» is the app saying it
+                // heard the no, not silence (24 December)
+                else if (tag.equals("NEGATION")) negation = true;
                 else if (tag.equals("CANNOT")) cannot = true;
                 else if (tag.equals("REPEAT")) repeat = true;
                 // the app's own «I asked him something» code: the not-understood path writes it every time it says
@@ -166,6 +171,7 @@ public final class CorpusRun {
         if (r.length() > 0) return r;
         if (refused) return REFUSED;
         if (talk) return SAY;
+        if (negation) return SAY;
         if (cannot) return CANNOT;
         if (repeat) return REPEAT;
         if (ask) return ASK;

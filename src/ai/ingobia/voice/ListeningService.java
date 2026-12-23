@@ -971,6 +971,15 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // talk is not a request, but a request for money is never talk: «مش عارف أعمل إيه في الفاتورة دي، عايز أدفعها»
         // was read as him thinking out loud and the app said nothing, when the one thing it must do is refuse out
         // loud (17 December)
+        // «مش» in front of an order is a refusal, and a refusal is not executed: «مش افتح الواتس» opened WhatsApp
+        // (found 24 December). The rule and its narrow scope live in Negation, and the app says one short line so he
+        // knows it heard, with no question to answer
+        if (Negation.refuses(cleanFirst.trim())) {
+            Trail.add(this, "رفض: " + cleanFirst.trim());
+            SafeLog.add("NEGATION", "REFUSED");
+            saidAndDone(Negation.LINE);
+            return;
+        }
         boolean talk = Talk.declarative(cleanFirst.trim(), AiSettings.name(this))
                 && !MoneyGuard.is(cleanFirst.trim());
         if (talk) {

@@ -138,7 +138,8 @@ public class CorpusRunTest {
         java.util.Set<String> known = new java.util.HashSet<String>();
         for (int i = 0; i < notADecision.length; i++) known.add(notADecision[i]);
         String[] read = {"ETHICS", "TALK", "CANNOT", "REPEAT", "ASK", "PATH", "DYM", "TARGET", "TAKEAWAY", "SPLIT",
-                "SEND_BODY", "CALL_DAY", "RECIPIENT", "WA_STATUS", "CMD", "STAGE", "MONEY", "CODE", "LATER", "SILENT"};
+                "SEND_BODY", "CALL_DAY", "RECIPIENT", "WA_STATUS", "CMD", "STAGE", "MONEY", "CODE", "LATER", "SILENT",
+                "NEGATION"};
         for (int i = 0; i < read.length; i++) known.add(read[i]);
         java.io.File dir = new java.io.File("src/ai/ingobia/voice");
         java.io.File[] files = dir.listFiles();
@@ -155,6 +156,8 @@ public class CorpusRunTest {
         }
         t(unknown.isEmpty(), "every code the app writes has a rule in the reader, or says it is not a decision: "
                 + unknown);
+        t("SAY".equals(CorpusRun.decided("", codes("NEGATION \u00b7 REFUSED"))),
+                "a refusal said out loud is an answer, not silence (24 December)");
         t("SAY".equals(CorpusRun.decided("", codes("TALK \u00b7 NOT_A_REQUEST"))),
                 "talk is not a request");
         t("CANNOT".equals(CorpusRun.decided("", codes("CANNOT \u00b7 TIMER_THING"))),

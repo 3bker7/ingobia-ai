@@ -417,6 +417,8 @@ public final class ShippedPath {
         String s = WordFix.fix(VerbFix.fix(said == null ? "" : said));
         // the update question is answered out loud, and the detail carries the line he would hear
         if (UpdateAsk.is(s)) return "say=" + UpdateAsk.LINE;
+        // a refusal is a line the app says: «تمام، مش هعمله.»
+        if (Negation.refuses(s)) return "say=" + Negation.LINE;
         if (NextTime.torchCondition(s) && "CANNOT".equals(act(s, true, true, new String[1])))
             return "say=" + NextTime.TORCH_CONDITION;
         Command c = CommandParser.parse(s);
@@ -793,6 +795,8 @@ public final class ShippedPath {
         // two requests in one breath: doing the first and staying quiet about the second looks like success and leaves
         // half the sentence undone (owner's blind set, 18 December). Nothing runs until he says which
         if (Split.secondRequest(said)) { out[0] = said; return ask(18); }
+        // «مش» in front of an order is a refusal, and a refusal is not executed (24 December)
+        if (Negation.refuses(said)) { out[0] = Negation.LINE; return "SAY"; }
         // the short things he says that are not orders: «استنى»، «اسكت»، «بتعرف تعمل إيه» have answers, not «مش فاهم»
         String reply = Reply.to(said);
         if (reply.length() > 0) { out[0] = reply; return "SAY"; }
