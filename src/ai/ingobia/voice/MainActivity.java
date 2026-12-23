@@ -503,7 +503,7 @@ public class MainActivity extends Activity {
         permCard.setOrientation(LinearLayout.VERTICAL);
         permCard.setBackground(box(SOFT, 22, LINE));
         permCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        permCard.addView(label("الصلاحيات", 14, INK, true));
+        permCard.addView(label("الصلاحيات", 16, INK, true));
         permView = label("", 13, MUTED, false);
         permView.setPadding(0, dp(8), 0, dp(10));
         permCard.addView(permView);
@@ -566,7 +566,7 @@ public class MainActivity extends Activity {
         setCard.setOrientation(LinearLayout.VERTICAL);
         setCard.setBackground(box(SOFT, 20, LINE));
         setCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        setCard.addView(label("الصلاحيات والإعدادات", 14, INK, true));
+        setCard.addView(label("الصلاحيات والإعدادات", 16, INK, true));
         TextView setHint = label("كل سطر بيوريك مفعّل ولا مقفول، والزرار بيفتح شاشته", 15, MUTED, false);
         setHint.setPadding(0, dp(4), 0, dp(10));
         setCard.addView(setHint);
@@ -622,7 +622,7 @@ public class MainActivity extends Activity {
         packCard.setOrientation(LinearLayout.VERTICAL);
         packCard.setBackground(box(SOFT, 20, LINE));
         packCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        packCard.addView(label("موديل ويسبر (30.7 ميجا) — اختياري", 14, INK, true));
+        packCard.addView(label("موديل سماع تاني (٣٠٫٧ ميجا) — اختياري", 16, INK, true));
         final Speech.State speech = Speech.of(VoskPack.ready(this), android.os.Build.VERSION.SDK_INT);
         TextView speechLine = label(speech.sentence
                 + (speech.offline() ? "" : "\n" + Speech.installPath(false)), 12, MUTED, false);
@@ -631,7 +631,7 @@ public class MainActivity extends Activity {
         packView = label("", 12, MUTED, false);
         packView.setPadding(0, dp(6), 0, dp(10));
         packCard.addView(packView);
-        packBtn = label("نزّل موديل ويسبر (30.7 ميجا)", 15, SOFT, true);
+        packBtn = label("نزّل موديل السماع التاني (٣٠٫٧ ميجا)", 16, SOFT, true);
         packBtn.setGravity(Gravity.CENTER);
         packBtn.setBackground(box(INK, 14, 0));
         packBtn.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -648,7 +648,7 @@ public class MainActivity extends Activity {
         searchCard.setOrientation(LinearLayout.VERTICAL);
         searchCard.setBackground(box(SOFT, 20, LINE));
         searchCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        searchCard.addView(label("البحث", 14, INK, true));
+        searchCard.addView(label("البحث", 16, INK, true));
         final boolean hasTavily = Search.tavilyKey(this).length() > 0;
         final TextView searchState = label(hasTavily
                 ? "بيدور دلوقتي بـ Tavily — أول نتيجتين بنصهم"
@@ -692,7 +692,7 @@ public class MainActivity extends Activity {
         modelCard.setOrientation(LinearLayout.VERTICAL);
         modelCard.setBackground(box(SOFT, 20, LINE));
         modelCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        modelCard.addView(label("الموديل على التليفون ده", 14, INK, true));
+        modelCard.addView(label("الموديل على التليفون ده", 16, INK, true));
         modelState = label("", 13, INK, false);
         modelState.setPadding(0, dp(6), 0, dp(10));
         modelCard.addView(modelState);
@@ -717,7 +717,7 @@ public class MainActivity extends Activity {
         testCard.setOrientation(LinearLayout.VERTICAL);
         testCard.setBackground(box(SOFT, 20, LINE));
         testCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        testCard.addView(label("اختبر المسار كامل", 14, INK, true));
+        testCard.addView(label("اختبر المسار كامل", 16, INK, true));
         final TextView testOut = label("دوس واتكلم: بيسمع، بيسجل الملف، ويقول هيتنفذ إيه", 12, MUTED, false);
         testOut.setPadding(0, dp(6), 0, dp(8));
         testCard.addView(testOut);
@@ -746,15 +746,15 @@ public class MainActivity extends Activity {
         engCard.setOrientation(LinearLayout.VERTICAL);
         engCard.setBackground(box(SOFT, 20, LINE));
         engCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        engCard.addView(label("المحرك", 14, INK, true));
+        engCard.addView(label("المحرك", 16, INK, true));
         // the line follows the engine that will really listen, not the one we wish for
         String engineLine;
         if (Apps.localEngineActive(this)) {
             engineLine = "بيسمع دلوقتي: محلي (Vosk) — من غير نت";
         } else if (Pack.ready(this) && EnginePick.WHISPER.equals(Apps.chosenEngine(this))) {
-            engineLine = "بيسمع دلوقتي: محلي (ويسبر)";
+            engineLine = "بيسمع دلوقتي: محلي (السماع التاني)";
         } else if (Pack.ready(this)) {
-            engineLine = "بيسمع دلوقتي: محلي (ويسبر) — حزمة فوسك العربي مش نازلة";
+            engineLine = "بيسمع دلوقتي: محلي (السماع التاني) — حزمة فوسك العربي مش نازلة";
         } else {
             engineLine = "مفيش حزمة نازلة — نزّل واحدة من الاتنين عشان يسمع من غير نت";
         }
@@ -837,8 +837,8 @@ public class MainActivity extends Activity {
         upCard.setOrientation(LinearLayout.VERTICAL);
         upCard.setBackground(box(SOFT, 20, LINE));
         upCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        upCard.addView(label("تحديث البرنامج", 14, INK, true));
-        final TextView verView = label("الإصدار " + Updater.versionName(this) + " (" + Updater.versionCode(this) + ")", 13, MUTED, false);
+        upCard.addView(label("تحديث البرنامج", 16, INK, true));
+        final TextView verView = label("الإصدار " + Updater.versionName(this) + " (" + Updater.versionCode(this) + ")", 16, MUTED, false);
         verView.setPadding(0, dp(4), 0, dp(10));
         upCard.addView(verView);
         final TextView upBtn = label("حدّث البرنامج", 15, SOFT, true);
@@ -887,7 +887,7 @@ public class MainActivity extends Activity {
         heardCard.setOrientation(LinearLayout.VERTICAL);
         heardCard.setBackground(box(SOFT, 20, LINE));
         heardCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        heardCard.addView(label("اللي سمعته", 14, INK, true));
+        heardCard.addView(label("اللي سمعته", 16, INK, true));
         TextView heardHint = label("آخر طلباتك: اللي المحرك سمعه، واللي فهمته منه. ده على تليفونك بس ومش بيتبعت لحد", 12, MUTED, false);
         heardHint.setPadding(0, dp(2), 0, dp(10));
         heardCard.addView(heardHint);
@@ -914,7 +914,7 @@ public class MainActivity extends Activity {
         diagCard.setOrientation(LinearLayout.VERTICAL);
         diagCard.setBackground(box(SOFT, 20, LINE));
         diagCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        diagCard.addView(label("افحص التطبيق", 14, INK, true));
+        diagCard.addView(label("افحص التطبيق", 16, INK, true));
         // first thing on the page: can this app's engine even load on this phone. It is the one fact only
         // his phone can answer, and it decides whether offline hearing is possible there at all.
         final boolean engineFits = Abi.engineSupported(android.os.Build.SUPPORTED_ABIS);
@@ -1714,15 +1714,15 @@ public class MainActivity extends Activity {
             return;
         }
         if (Pack.ready(this)) {
-            packView.setText("موديل ويسبر موجود على التليفون (" + (have / (1024 * 1024)) + " ميجا) — بتفضل مع تحديثات البرنامج");
-            packBtn.setText("امسح موديل ويسبر");
+            packView.setText("موديل السماع التاني موجود على التليفون (" + (have / (1024 * 1024)) + " ميجا) — بتفضل مع تحديثات البرنامج");
+            packBtn.setText("امسح موديل السماع التاني");
             verifyPackQuietly();
         } else if (have > 0) {
-            packView.setText("موديل ويسبر ناقص: نزل " + (have / (1024 * 1024)) + " من 30.7 ميجا — التنزيل بيكمّل من نفس المكان");
+            packView.setText("موديل السماع التاني ناقص: نزل " + (have / (1024 * 1024)) + " من ٣٠٫٧ ميجا — التنزيل بيكمّل من نفس المكان");
             packBtn.setText("كمّل التنزيل");
         } else {
-            packView.setText("موديل ويسبر مش موجود (30.7 ميجا). من غيره البرنامج بيستخدم محرك التليفون.");
-            packBtn.setText("نزّل موديل ويسبر (30.7 ميجا)");
+            packView.setText("موديل السماع التاني مش موجود (٣٠٫٧ ميجا). من غيره البرنامج بيستخدم محرك التليفون.");
+            packBtn.setText("نزّل موديل السماع التاني (٣٠٫٧ ميجا)");
         }
     }
 
@@ -1737,13 +1737,13 @@ public class MainActivity extends Activity {
                         if (st == Pack.CORRUPT) {
                             // kept, not deleted: the file stays on the phone until he chooses to replace it
                             packView.setText("الملف موجود بس فيه مشكلة (البصمة مش مطابقة) — تقدر تنزله تاني");
-                            packBtn.setText("نزّل موديل ويسبر تاني");
+                            packBtn.setText("نزّل موديل السماع التاني");
                             Trail.add(MainActivity.this, Pack.describe(MainActivity.this));
                             updateEngine();
                         } else if (st == Pack.OK) {
                             long have = Pack.sizeOnDisk(MainActivity.this);
-                            packView.setText("موديل ويسبر موجود وسليم (" + (have / (1024 * 1024)) + " ميجا) — بتفضل مع تحديثات البرنامج");
-                            packBtn.setText("امسح موديل ويسبر");
+                            packView.setText("موديل السماع التاني موجود وسليم (" + (have / (1024 * 1024)) + " ميجا) — بتفضل مع تحديثات البرنامج");
+                            packBtn.setText("امسح موديل السماع التاني");
                         }
                     }
                 });
@@ -1846,7 +1846,7 @@ public class MainActivity extends Activity {
                                 appendLog("الحزمة: " + message);
                                 updateEngine();
                                 refreshModelState();
-                                setStatus(ok ? "موديل ويسبر جاهز — هسمعك من غير نت" : message);
+                                setStatus(ok ? "موديل السماع التاني جاهز — هسمعك من غير نت" : message);
                             }
                         });
                     }
@@ -2008,19 +2008,19 @@ public class MainActivity extends Activity {
         String line;
         int color = INK;
         if (!Pack.ready(this)) {
-            line = "الموديل: موديل ويسبر مش موجود على التليفون (30.7 ميجا)";
+            line = "الموديل: موديل السماع التاني مش موجود على التليفون (30.7 ميجا)";
             color = BAD;
-            if (modelBtn != null) modelBtn.setText("نزّل موديل ويسبر الأول");
+            if (modelBtn != null) modelBtn.setText("نزّل موديل السماع التاني الأول");
         } else {
             String last = getSharedPreferences("ingobia", MODE_PRIVATE).getString(PREF_MODEL, "");
             if ("ok".equals(last)) {
-                line = "الموديل: موديل ويسبر شغال";
+                line = "الموديل: موديل السماع التاني شغال";
                 color = GOOD;
             } else if ("fail".equals(last)) {
-                line = "الموديل: موديل ويسبر فشل تحميله";
+                line = "الموديل: موديل السماع التاني فشل تحميله";
                 color = BAD;
             } else {
-                line = "الموديل: موديل ويسبر موجود — ما اتجربش";
+                line = "الموديل: موديل السماع التاني موجود — ما اتجربش";
             }
             if (modelBtn != null) modelBtn.setText("جرّب الموديل");
         }
@@ -2033,8 +2033,8 @@ public class MainActivity extends Activity {
     /** Feeds a short clip that ships inside the app through the same engine the microphone uses. */
     private void runModelTest() {
         if (!Pack.ready(this)) {
-            setStatus("نزّل موديل ويسبر الأول");
-            Speak.say(this, "نزّل موديل ويسبر الأول");
+            setStatus("نزّل موديل السماع التاني الأول");
+            Speak.say(this, "نزّل موديل السماع التاني الأول");
             appendLog("تجربة الموديل: الحزمة ناقصة — بوديه على التنزيل");
             if (packCardRef != null && scroll != null) {
                 final int y = packCardRef.getTop();

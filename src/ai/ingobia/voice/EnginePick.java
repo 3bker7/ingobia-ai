@@ -33,8 +33,8 @@ public final class EnginePick {
             return new EnginePick("", "فوسك مش جاهز: " + why(voskWhy), "محتاج ننزّل الحزمة");
         }
         if (WHISPER.equals(pick)) {
-            if (whisperReady) return new EnginePick(WHISPER, "حزمة ويسبر موجودة", "");
-            return new EnginePick("", "ويسبر مش جاهز: " + why(whisperWhy), "محتاج ننزّل الحزمة");
+            if (whisperReady) return new EnginePick(WHISPER, "حزمة السماع التاني موجودة", "");
+            return new EnginePick("", "السماع التاني مش جاهز: " + why(whisperWhy), "محتاج ننزّل الحزمة");
         }
         if (GOOGLE.equals(pick)) {
             if (googleAllowed) return new EnginePick(GOOGLE, "جوجل مسموح من الإعدادات", "");

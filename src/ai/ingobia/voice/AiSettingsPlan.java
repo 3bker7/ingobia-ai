@@ -49,7 +49,7 @@ public final class AiSettingsPlan {
 
     public static String engineWords(String engine) {
         if (EnginePick.GOOGLE.equals(engine)) return "جوجل";
-        if (EnginePick.WHISPER.equals(engine)) return "ويسبر";
+        if (EnginePick.WHISPER.equals(engine)) return "السماع التاني";
         return "حزمة إنجوبيا";
     }
 

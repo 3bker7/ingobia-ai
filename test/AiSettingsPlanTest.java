@@ -78,7 +78,10 @@ public final class AiSettingsPlanTest {
         // --- the way it listens, in his words
         ok("the local pack is «حزمة إنجوبيا»", "حزمة إنجوبيا".equals(AiSettingsPlan.engineWords(EnginePick.VOSK)));
         ok("google is «جوجل»", "جوجل".equals(AiSettingsPlan.engineWords(EnginePick.GOOGLE)));
-        ok("whisper is «ويسبر»", "ويسبر".equals(AiSettingsPlan.engineWords(EnginePick.WHISPER)));
+        // the second engine is named in his language, not by its brand (main, 23 December: no English or jargon on
+        // the screen). It was «ويسبر» - a transliteration he has no reason to know.
+        ok("the second engine is «السماع التاني»",
+                "السماع التاني".equals(AiSettingsPlan.engineWords(EnginePick.WHISPER)));
         ok("an unknown engine is still shown as the pack, which is what really listens",
                 "حزمة إنجوبيا".equals(AiSettingsPlan.engineWords("whatever")));
 

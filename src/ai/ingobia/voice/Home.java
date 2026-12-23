@@ -464,6 +464,9 @@ public class Home extends Activity implements VoiceEngine.Listener {
         // the way back to the simple screen, at any time (main's review, 19 December): a button, not a grey label,
         // because a line that looks like a label is a line nobody presses. It sits under the two places, so the
         // first screen is still the microphone and his two places, with this one way out below them.
+        // «الشكل البسيط» was a THIRD place on his home screen, and the code's own rule says two (main, 23 December:
+        // a home with more than five things is a menu he did not ask for). The elder screen is still one press away
+        // inside «ادخل», where the person setting the phone up goes once - not on the screen he looks at every day.
         TextView simple = new TextView(this);
         simple.setText(ShapePick.HOME_LINE);
         simple.setTextSize(22);
@@ -481,6 +484,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
         simple.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(ElderActivity.intent(Home.this)); }
         });
+        simple.setVisibility(View.GONE);          // its path lives in «ادخل» (EnterScreen.elderRow)
         root.addView(simple, smp);
         // the pack line and the working line live here, under his two places, small (Ahmed, 16 December)
         LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(
@@ -519,7 +523,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
 
         diag = new TextView(this);
         diag.setText("");
-        diag.setTextSize(15);
+        diag.setTextSize(20);          // nothing he reads on this screen is under 20sp (main, 23 December)
         diag.setTextColor(MUTED);
         diag.setGravity(Gravity.CENTER);
         diag.setPadding(0, dp(6), 0, 0);

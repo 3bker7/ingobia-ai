@@ -53,7 +53,7 @@ public final class HomePlan {
             return PACK_MISSING;
         }
         if (t.contains("الحزمة")) return PACK_BROKEN;
-        if (t.contains("المكتبة") || t.contains("الموديل")) return "الموديل مش شغال";
+        if (t.contains("المكتبة") || t.contains("الموديل")) return "السماع مش شغال على التليفون ده";
         if (t.contains("المايك") || t.contains("ميكروفون")) return t.length() > 24 ? "مش لاقي المايك" : t;
         if (t.contains("سامع")) return "مش سامعك";
         if (t.contains("استنى")) return "استنى";
