@@ -81,6 +81,13 @@ public class PathHeld {
         for (int k = 0; k + 1 < a.length; k++) if ("-rows".equals(a[k])) rowsOut = a[k + 1];
         StringBuilder dump = new StringBuilder();
         ShippedPath.load();
+        // -flat: the same rows with the tiered engine taken off the corrector, so the phone's own corrector and the
+        // flat one are compared on failing rows instead of on accepted repairs (main, 23 December: "fewer accepted
+        // corrections is not automatically worse. A row the app reads correctly without correcting anything is a
+        // pass."). The phone runs the tiered engine (ShippedPath.load sets it), so this is the exception, not the rule.
+        boolean flat = false;
+        for (int k = 0; k < a.length; k++) if ("-flat".equals(a[k])) flat = true;
+        if (flat && ShippedPath.cor != null) { ShippedPath.cor.tier = null; System.out.println("FLAT PATH: the tiered engine is off the corrector"); }
         // the measure runs at one fixed instant, so two releases are compared at the same moment: Saturday 19 December
         // 2026, 15:00 in Cairo. The wall clock made the same build read 997 at 06:39 and 993 at 08:11 (19 December).
         ShippedPath.fixNow(FIXED);
