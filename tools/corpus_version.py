@@ -26,6 +26,15 @@ def main(argv):
     quiet = '--quiet' in argv
     meta = json.load(open(os.path.join(HERE, 'data/corpus/VERSION.json'), encoding='utf-8'))
     bad = []
+    # the frozen v1 stays on disk beside the live corpus, and it must still be the file whose numbers were reported
+    for name, rec in (meta.get('v1') or {}).items():
+        if not isinstance(rec, dict) or 'sha256' not in rec:
+            continue
+        path = os.path.join(HERE, 'data/corpus/v1/%s.tsv' % name)
+        if not os.path.isfile(path):
+            bad.append('the frozen v1 %s.tsv is missing' % name)
+        elif rec.get('sha256') and sha(path) != rec['sha256']:
+            bad.append('the frozen v1 %s.tsv changed: it is not the file the earlier numbers were measured on' % name)
     for name in ('heldout', 'heldout2', 'train'):
         want = meta.get(name, {}).get('sha256')
         path = os.path.join(HERE, 'data/corpus/%s.tsv' % name)

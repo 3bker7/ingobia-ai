@@ -50,7 +50,11 @@ public final class AskRuleTest {
             // a day with no hour is ASK since 20 December (decision 172): the app asks «الأحد الساعة ٨ الصبح؟» and the
             // question comes from the clock, not from this rule. Those rows are counted on the full path, not here,
             // or this test would be measuring the clock's work against a rule that was never asked to do it.
-            if ("ASK".equals(r[1]) && !dayOnly(r[2])) {
+            // corpus v2 (23 December): the day-without-hour rule is general now, so «الجمعة الجاية» and «بعد يومين»
+            // are ASK for the same reason «الأحد الجاي» was - the question comes from the clock, not from this rule.
+            // Clock.dayAsks is the app's own answer to "would it ask about the time here", so the rows it owns are
+            // left to the full path and this test keeps measuring the rule it was written for.
+            if ("ASK".equals(r[1]) && !dayOnly(r[2]) && !ai.ingobia.voice.Clock.dayAsks(r[2])) {
                 askRows.add(r[2]);
             } else if (action.contains(r[1]) && !r[0].startsWith("mangled")) {
                 clearRows.add(r[2]);

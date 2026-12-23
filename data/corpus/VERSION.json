@@ -1,13 +1,28 @@
 {
- "corpus": "v1",
+ "corpus": "v2",
  "frozen": "2026-12-23",
- "why": "the held-out set as it stands after the owner's corrections and the state relabel: frozen so a row number keeps meaning the same sentence. A change to the rows is v2, with its own numbering and its own baselines.",
+ "why": "v2 is v1 with the owner's day-without-hour rule made general: a weekday name or an explicit day offset with no hour asks the hour instead of acting. v1 stays frozen under data/corpus/v1/ so the numbers already reported keep meaning what they meant; v2 has its own numbering, its own hashes and its own baselines.",
+ "v1": {
+  "dir": "data/corpus/v1",
+  "train": {
+   "sha256": "2a484c1df904977f06e6fe35043d00fcdfbed7dae44e6a8346ef06113a91f8aa",
+   "rows": 1859
+  },
+  "heldout": {
+   "sha256": "4ca529e1b56b2a50837b369756c03ff93bce9729404a392c3049c102dd3f019a",
+   "rows": 1178
+  },
+  "heldout2": {
+   "sha256": "e197de8e22d7ece3706824d795eee06a2ca20043577a908a1dcb3225e30bc4ca",
+   "rows": 344
+  }
+ },
  "heldout": {
-  "sha256": "4ca529e1b56b2a50837b369756c03ff93bce9729404a392c3049c102dd3f019a",
+  "sha256": "9ee87ddd61897add5057ebf923fae7db6c5e2215a99716cb1df9fd1b5930a3cf",
   "rows": 1178
  },
  "heldout2": {
-  "sha256": "e197de8e22d7ece3706824d795eee06a2ca20043577a908a1dcb3225e30bc4ca",
+  "sha256": "fbb6733490da57988cea3fada0597aec30d041b8dc644b6288344a739391f4dd",
   "rows": 344
  },
  "train": {

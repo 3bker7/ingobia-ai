@@ -525,7 +525,11 @@ BARE_SHOW = "وريني"
 
 
 def use_v2(on):
-    """Switch the day-without-hour rule between the frozen v1 (two phrases) and the general v2."""
+    """Switch the day-without-hour rule between the frozen v1 (two phrases) and the general v2.
+
+    v2 is the default since 23 December: it is the corpus the suite measures and the rule the app runs. --v1
+    reproduces the frozen set, which is kept under data/corpus/v1/ so the numbers already reported keep their meaning.
+    """
     global DAY_WITHOUT_HOUR
     DAY_WITHOUT_HOUR = V2_DAY_WITHOUT_HOUR if on else V1_BARE_DAY_ASK
 
@@ -872,8 +876,7 @@ def seed2(n):
 
 def main(argv):
     global OUT
-    if "--v2" in argv:
-        use_v2(True)
+    use_v2("--v1" not in argv)
     if "--out" in argv:
         # write somewhere else than data/corpus: the drift check regenerates into a temp directory and
         # compares, so it can prove the committed files are what the generator makes without touching them.

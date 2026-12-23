@@ -273,6 +273,19 @@ public final class Clock {
         return "";
     }
 
+    /**
+     * True when the sentence names a day to come and no hour, so the app asks the hour instead of acting: a weekday
+     * name («الجمعة الجاية») or an explicit day offset («بعد يومين»), with no clock hour and no part of the day.
+     *
+     * <p>Public because the measurement asks the same question the app asks (test/CorpusTest), the way it already asks
+     * StateAsk for a statement about the phone's own state. Corpus v2, 23 December.
+     */
+    public static boolean dayAsks(String said) {
+        if (dayOffsetWords(said).length() > 0) return true;
+        String n = NameSlot.norm(said);
+        return When.namesDay(said) && When.clockHour(n) < 0 && !hasDayPart(n);
+    }
+
     public static long duration(String said) {
         // the spoken numbers first, so a teen is one number: «خمسه عشر دقيقه» is fifteen minutes and not ten (the
         // calculator's own table decides what a number is, so the two cannot disagree)

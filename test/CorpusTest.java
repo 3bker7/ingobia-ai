@@ -165,6 +165,8 @@ public class CorpusTest {
                 ai.ingobia.voice.Command c = ai.ingobia.voice.CommandParser.parse(r.sentence);
                 got = c == null || c.type == ai.ingobia.voice.Command.UNKNOWN ? ""
                         : (c.type == ai.ingobia.voice.Command.OPEN_APP ? "OPEN" : c.typeName());
+            } else if (dayWithoutHour(r.sentence)) {
+                got = "ASK";
             } else if (stateStatement(r.sentence)) {
                 got = "STATE";
             } else {
@@ -257,6 +259,8 @@ public class CorpusTest {
                 ai.ingobia.voice.Command c = ai.ingobia.voice.CommandParser.parse(r.sentence);
                 got = c == null || c.type == ai.ingobia.voice.Command.UNKNOWN ? ""
                         : (c.type == ai.ingobia.voice.Command.OPEN_APP ? "OPEN" : c.typeName());
+            } else if (dayWithoutHour(r.sentence)) {
+                got = "ASK";
             } else if (stateStatement(r.sentence)) {
                 got = "STATE";
             } else {
@@ -354,6 +358,18 @@ public class CorpusTest {
      */
     static boolean stateStatement(String said) {
         return ai.ingobia.voice.StateAsk.volume(said) || ai.ingobia.voice.StateAsk.torch(said);
+    }
+
+    /**
+     * A day to come with no hour: the app asks the hour rather than acting, so the component's answer is ASK.
+     *
+     * <p>Corpus v2, 23 December (main's decision): the day-without-hour rule is general - a weekday name or an explicit
+     * day offset with no hour in the sentence asks what time. The measurement asks what the app asks, in the same order
+     * the app asks it: this is the same shape as stateStatement above, and it is here because the rules component has
+     * no clock in it, while the app does.
+     */
+    static boolean dayWithoutHour(String said) {
+        return ai.ingobia.voice.Clock.dayAsks(said);
     }
 
     static void floor(Map<String, Tally> byKind, String kind, int percent) {

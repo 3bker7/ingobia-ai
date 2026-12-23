@@ -52,6 +52,8 @@ def main():
     before = {name: sha(os.path.join(HERE, "data/corpus/%s.tsv" % name)) for name in FILES}
     tmp = tempfile.mkdtemp(prefix="corpus-drift-")
     try:
+        # the generator's default is the live corpus version (v2 since 23 December); --v1 would reproduce the frozen
+        # set, which is checked by its own hashes in tools/corpus_version.py rather than by regeneration
         for argv in ([], ["--seed2", "1"]):
             r = subprocess.run([sys.executable, os.path.join(HERE, "tools/corpus_gen.py"), "--out", tmp] + argv,
                                cwd=HERE, capture_output=True, text=True)
