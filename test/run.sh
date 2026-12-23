@@ -31,6 +31,9 @@ python3 tools/corpus_check.py
 # WHICH CORPUS THIS RUN IS MEASURING (main, 23 December): frozen as v1, checked against its own sha, printed so a
 # number can never be read as belonging to a different held-out set than the one it came from.
 python3 tools/corpus_version.py || exit 1
+# DOES THE GENERATOR STILL MAKE THE FROZEN CORPUS (main, 23 December): regenerate into a temp directory and
+# compare rows. His corrections live in the generator now, so a regeneration cannot quietly undo one.
+python3 tools/corpus_drift.py || exit 1
 python3 - <<'LONGSTEP'
 import glob, sys
 # A STEP THAT CAN WAIT LONGER THAN THE WATCHDOG'S SHORT CAP MUST SAY SO (main, 22 December). A page that answers in

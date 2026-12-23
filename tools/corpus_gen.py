@@ -485,6 +485,54 @@ def mangled(sentence, op, rng):
 
 
 # ---------------------------------------------------------------- building
+# --- the owner's corrections, ported into the generator on 23 December 2026 -------------------------
+# These were corrections he made to the corpus by hand, and until today they lived only in the frozen files:
+# any regeneration quietly put the wrong expectation back. Each one is here as a rule, with the sentence or the
+# words it acts on, so the drift check can prove the generator still makes the file he corrected.
+#
+# 1. A statement about the phone's own state is answered with the state, not acted on (19 December: «واحد بيقولك
+#    الصوت واطي مش بيقولك وطّيه»). The generator still writes these as TORCH/VOLUME commands, which is the
+#    expectation the app had before his rule.
+STATE_STATEMENTS = {
+    "الفلاش مفتوح", "الكشاف شغال؟", "النور شغال؟",          # held-out, the noun family and the short family
+    "الصوت عالي", "الصوت واطي",                             # held-out, twice: the noun family and the short family
+    "الفلاش شغال ولا لأ", "الصوت عالي خالص",                # the second held-out seed
+}
+# 2. A day with no hour on it is not an alarm time: the app has to ask what time he means. He corrected
+#    «الأحد الجاي» (held-out) and «الخميس» (training) to ASK; the rows carrying them expected the action.
+#    Note for the next reader: «الجمعة الجاية» and «بعد يومين» are the same shape and he did NOT correct them,
+#    so this rule is the two phrases he named, not "a day without an hour" as a general rule. Widening it would
+#    be a new decision and a v2, not a port.
+BARE_DAY_ASK = ("الأحد الجاي", "الخميس")
+# named apart from the generator's own TIME_INTENTS on purpose: that one decides which tail a template gets,
+# and shadowing it changed the sentences themselves the first time this was written - 105 training rows came out
+# different, which is how a port of three corrections turned into a rewrite of the corpus.
+DAY_ASK_INTENTS = {"ALARM", "CALENDAR", "REMIND", "NOTE"}
+# 3. A bare «وريني» is not a question (19 December): it opens the screen that shows the last sentence heard.
+#    It sat in the held-out ASK templates, so every regeneration expected a question he had ruled out.
+BARE_SHOW = "وريني"
+
+
+def corrections(rows):
+    """Apply the owner's corrections to the rows as they were generated, and say nothing else.
+
+    Applied here rather than by editing the phrase lists: taking the state phrases out of the TORCH/VOLUME
+    lists churns 221 damaged rows and renumbers every row after them, which is a re-baseline, and the row
+    numbers already quoted to him would point at different sentences.
+    """
+    out = []
+    for kind, intent, sentence, source in rows:
+        fixed = intent
+        if sentence in STATE_STATEMENTS:
+            fixed = "STATE"
+        elif intent in DAY_ASK_INTENTS and any(d in sentence for d in BARE_DAY_ASK):
+            fixed = "ASK"
+        elif sentence == BARE_SHOW:
+            fixed = "OPEN"
+        out.append((kind, fixed, sentence, source))
+    return out
+
+
 def build():
     rng = random.Random(SEED + ROT)
     apps_all = app_table()
@@ -734,10 +782,16 @@ def clean(train, held, taught, third=None):
 
 
 def write(path, bucket, header):
+    """Write one file, sorted by kind, intent and sentence, with his corrections applied last.
+
+    Corrected last on purpose: a correction changes the intent column of a row, not the row's place in the file.
+    Sorting the corrected rows instead moves them into their new intent's block and shifts everything after them,
+    which changes what a row number means - and row numbers have been quoted to him.
+    """
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(header)
-        for kind, intent, sentence, source in sorted(bucket, key=lambda r: (r[0], r[1], r[2])):
+        for kind, intent, sentence, source in corrections(sorted(bucket, key=lambda r: (r[0], r[1], r[2]))):
             f.write(kind + "\t" + intent + "\t" + sentence + "\t" + source + "\n")
 
 
@@ -800,6 +854,11 @@ def seed2(n):
 
 
 def main(argv):
+    global OUT
+    if "--out" in argv:
+        # write somewhere else than data/corpus: the drift check regenerates into a temp directory and
+        # compares, so it can prove the committed files are what the generator makes without touching them.
+        OUT = argv[argv.index("--out") + 1]
     if "--seed2" in argv:
         n = int(argv[argv.index("--seed2") + 1])
         kept = seed2(n)
