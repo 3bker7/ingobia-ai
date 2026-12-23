@@ -136,3 +136,23 @@
    على `versionCode` و`versionName` و`sha256`، وشغّال في السويت وفي مسار النشر.
 
 الدرس اللي بيمسك الخمسة: **الفحص لازم يبقى في الخطوة اللي بتغيّر، مش في حد يفتكر.**
+
+## 19. A sentence about something that is already done gets a short acknowledgement
+
+Main's decision, 23 December, from «بعته لسارة إنّي مش هاجي امبارح»: the app answered «الحاجة دي مش بعرف أعملها لسه» —
+a refusal to something that was not a request.
+
+The rule: **a sentence about something that has already happened is met with a short acknowledgement, with no claim
+that the app did anything, and with no question on the end.** The line is «تمام، مفيش حاجة محتاجة تتعمل.»
+
+Why exactly that:
+
+1. It is an acknowledgement, not a refusal — he said a sentence about something finished, not an order, so there is
+   nothing to fix.
+2. The app neither acts nor claims to have acted: no «سجلت» and no «بعتت». The app does not store sent messages, so
+   «سجلت» would be a lie.
+3. It closes the loop in two words, which is what a man who cannot see the screen needs in order to know the sentence
+   landed and nothing is missing.
+4. No follow-up question. «تحب أبعت حاجة تانية؟» is extra words to somebody who said a sentence and stopped.
+
+This extends the 19 December rule that a statement about a state is said, not acted on.

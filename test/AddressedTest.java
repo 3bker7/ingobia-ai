@@ -115,6 +115,18 @@ public final class AddressedTest {
         ok(done.type != Command.WA_MESSAGE, "the same sentence with «امبارح» is a report, not a send");
         String doneAct = ai.ingobia.voice.ShippedPath.act("بعته لسارة إني مش هاجي امبارح", true, true, new String[1]);
         ok(!"PHONE".equals(doneAct) && !"SEND".equals(doneAct), "and it opens no send plan at all (got " + doneAct + ")");
+        // WHAT IT SAYS BACK (main, 23 December): an acknowledgement, with no claim that anything was stored and no
+        // question on the end. «سجلت» would be a lie - the app does not keep sent messages - and «مش بعرف أعملها» is a
+        // refusal to something that was not a request.
+        // read off the command itself: the mirror reports the kind of answer (SAY), and the words are the command's.
+        // Changing the mirror to print the line instead of the kind made every other SAY row in both external sets
+        // score wrong (614/202/0 -> 593/201/22), which the external gate caught in the same run.
+        ok(done.type == Command.SAY, "the answer is a sentence, not an action (got " + done.type + ")");
+        String said = done.text == null ? "" : done.text;
+        ok(said.indexOf("تمام") >= 0, "and it is an acknowledgement (got «" + said + "»)");
+        ok(said.indexOf("مش بعرف") < 0, "not a refusal");
+        ok(said.indexOf("سجلت") < 0, "and not a claim that anything was recorded");
+        ok(said.indexOf("أبعت") < 0 && said.indexOf("ابعت") < 0, "and no question about sending something else");
         // the rule that shipped today is untouched: the same words without a finished marker are still a send
         ok(CommandParser.parse("بعته لسارة إني مش هاجي").type == Command.WA_MESSAGE,
                 "«بعته لسارة إني مش هاجي» with no marker is still a send");

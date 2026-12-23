@@ -86,6 +86,10 @@ if bad:
     sys.exit(1)
 print('publish check: %s (%s), %d patch key(s), all pointing at the file being published' % (name, code, len(keys)))
 PYCHECK
+# ONE STEP CLEANS BOTH (main, 23 December): the publish decided which patches reached the site but nothing pruned
+# the repo, so the files grew with every release until PatchSizeTest went red on 14 files against a window of 12. The
+# prune runs here, where a release is already being made, so the repo and the site cannot drift apart on this again.
+python3 tools/prune_patches.py || { echo "STOP: the patch directory cannot be brought inside its window"; exit 1; }
 cp index.html version.json ingobia-ai.apk "$SITE/"
 for v in $(python3 -c "import json;print(' '.join(x.rsplit('-',1)[1][:-4] for x in json.load(open('version.json'))['previous']))"); do
   [ -f "ingobia-ai-$v.apk" ] && cp "ingobia-ai-$v.apk" "$SITE/"

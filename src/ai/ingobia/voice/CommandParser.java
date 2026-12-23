@@ -415,7 +415,14 @@ public final class CommandParser {
         // is a word that can only point backwards - «امبارح», «امس», «البارح», «قبل كده», «من شوية» - and not a day
         // word like «النهاردة», which is just as likely to be what the message says.
         boolean pastMarker = find(ts, 0, "امبارح", "امس", "أمس", "البارح", "قبل كده", "من شويه", "من شوية") >= 0;
-        if (attachedSend && (!hasRecipientLam(ts) || pastMarker)) msgTrig = -1;
+        // A REPORT ABOUT A MESSAGE THAT WENT GETS AN ACKNOWLEDGEMENT (main, 23 December), not «مش بعرف أعملها» and
+        // not a send plan: an acknowledgement, with no claim that anything was stored and no question on the end.
+        if (attachedSend && pastMarker) {
+            c.type = Command.SAY;
+            c.text = SendWords.NOTHING_TO_DO;
+            return c;
+        }
+        if (attachedSend && !hasRecipientLam(ts)) msgTrig = -1;
         boolean strongMsg = msgWord || eq(ts.get(msgTrig < 0 ? 0 : msgTrig).w, "قول", "بلغ", "send", "tell", "message", "text", "ابعت", "بعت",
                 "بعته", "بعتهم", "بعتلها",
                 "اقول", "أقول", "اقوله", "أقوله", "اقولها", "أقولها", "اقولهم", "أقولهم",
