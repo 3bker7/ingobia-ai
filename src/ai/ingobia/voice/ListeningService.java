@@ -2148,6 +2148,22 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 }
                 Records.Plan money = Records.parse(heardText);
                 android.util.Log.i("INGOBIA_STAGE", "plan=" + (money == null ? -1 : money.lines.size()));
+                if (money != null && !money.empty() && !money.savable()) {
+                    // NOTHING IS RECORDED ON A GUESS (main, 23 December): a line with no amount or no name does not
+                    // open a confirmation screen that cannot be right. He hears the one thing that is missing, named
+                    // the way he said it, and the turn waits for his answer.
+                    String ask = money.question();
+                    if (ask.length() == 0) ask = "في سطر ناقص — كمّله وأنا أسجله";
+                    setNote(ask);
+                    Notice.result(ask);
+                    Speak.say(ListeningService.this, ask);
+                    Trail.add(ListeningService.this, "المصاريف: سؤال — " + ask);
+                    SafeLog.add("RECORDS", "ASK", money.lines.size() + "LINE");
+                    busy = false;
+                    Attempts.ended(System.currentTimeMillis(), true);
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                    return;
+                }
                 if (money != null && !money.empty()) {
                     boolean opened = true;
                     try {

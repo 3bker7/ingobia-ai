@@ -145,6 +145,33 @@ public final class Records {
         }
 
         /** The sentence above the lines: what will be saved, in his words, before he presses. */
+        /**
+         * THE ONE QUESTION THIS PLAN NEEDS (main, 23 December): the chat asks for exactly what is missing, by name.
+         * «في سطر ناقص — كمّل المبلغ أو اكتب المصروف إيه» is a sentence that tells him something is wrong without
+         * telling him what to say; these ask for the amount or the thing, whichever is absent, in his own words.
+         */
+        public String question() {
+            if (lines.isEmpty()) return "";
+            if (savable()) return "";
+            Line l = null;
+            for (int i = 0; i < lines.size(); i++) if (!lines.get(i).sure()) { l = lines.get(i); break; }
+            if (l == null) return "";
+            boolean hasAmount = l.piastres > 0;
+            boolean hasWhat = l.category.length() > 0;
+            String what = l.category;
+            if (what.startsWith("ال") && what.length() > 2) what = what.substring(2);
+            if (hasWhat && !hasAmount) return what + " بكام؟";
+            String amt = Calc.toArabicDigits(String.valueOf(l.piastres / 100)) + " جنيه";
+            if (hasAmount && !hasWhat) {
+                // the question carries the kind: «قسط ٥٠٠ جنيه» is not an expense, and asking «صرفت» would tell him
+                // the app filed it wrong before he answered
+                if (BILL.equals(l.kind)) return "فاتورة إيه بـ" + amt + "؟";
+                if (INSTALLMENT.equals(l.kind)) return "قسط إيه بـ" + amt + "؟";
+                return "صرفت " + amt + " في إيه؟";
+            }
+            return "صرفت كام، وفي إيه؟";
+        }
+
         public String headline() {
             if (lines.isEmpty()) return "مفيش حاجة تتسجل";
             if (!savable()) return "في سطر ناقص — كمّل المبلغ أو اكتب المصروف إيه";
@@ -404,6 +431,12 @@ public final class Records {
             // «دفعت امبارح ٤٠ أكل» is a record of yesterday, and the day he said travels with the row (main, 21 December)
             "امبارح", "امبارحه"};
     /** The verbs that start a new record. A noun like «فاتورة» names the record it follows; a verb begins one. */
+    /**
+     * The note verbs. With no amount in the sentence they leave it the note it was (main's rule, 21 December), so a
+     * note never becomes an expense waiting for its price: «سجل عندي تذكير النهاردة» and «سجلها عندك اشتري لبس».
+     */
+    private static final String[] NOTE_WORDS = {"سجل", "سجلها", "سجله", "سجللي", "سجّلها", "ضيف", "ضيفها", "ضيفه"};
+
     private static final String[] VERBS = {"دفعت", "صرفت", "اشتريت", "دفعنا", "صرفنا", "حاسب",
             // the note verbs, when an amount follows them: «سجل ٤٥ مواصلات» is an expense and not a note (main's rule,
             // 21 December - the app was saving it as a note, which is a wrong record written in silence). With no
@@ -444,6 +477,8 @@ public final class Records {
         int pairs = 0;
         for (int i = 0; i < tok.length; i++) {
             long amount = amountOf(tok[i]);
+            // «اشتريت عيش بـ٥ جنيه»: the «بـ» that means "for" sits on the number, and the amount was invisible
+            if (amount < 0 && tok[i].length() > 1 && tok[i].charAt(0) == '\u0628') amount = amountOf(tok[i].substring(1));
             if (amount < 0) continue;
             StringBuilder cat = new StringBuilder();
             String when = "";
@@ -476,8 +511,15 @@ public final class Records {
             i = j - 1;
         }
         if (out.isEmpty()) {
-            // no amount at all: «ضيفها فاتورة كهربا دي» is a bill waiting for its number
-            if (money && (BILL.equals(kind) || INSTALLMENT.equals(kind))) {
+            // no amount at all: «ضيفها فاتورة كهربا دي» is a bill waiting for its number, and «صرفت مواصلات» or
+            // «دفعت الكهربا» is an expense waiting for one (main, 23 December: the chat asks for exactly what is
+            // missing instead of answering nothing at all)
+            // a note is a note: «سجل عندي تذكير النهاردة» and «سجلها عندك اشتري لبس» carry a money verb and no
+            // amount, and turning them into an expense waiting for its price would file a note as a purchase
+            // (found by ScheduleTest and DetailTest, 23 December)
+            boolean note = false;
+            for (int i = 0; i < tok.length; i++) if (in(NOTE_WORDS, tok[i])) { note = true; break; }
+            if (money && !(note && EXPENSE.equals(kind))) {
                 StringBuilder cat = new StringBuilder();
                 for (int i = 0; i < tok.length; i++) {
                     if (in(MONEY, tok[i]) || in(BILL_WORDS, tok[i]) || in(INSTALLMENT_WORDS, tok[i])

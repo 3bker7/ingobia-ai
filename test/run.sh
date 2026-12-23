@@ -633,6 +633,7 @@ run WakeNameTest 60
 run DeltaTest 60
 run PatchPickTest 60
 run SpendChatTest 60
+run ExpenseAskTest 60
 run BackToAppTest 60
 run IdleTest 60
 run StatusGuardTest 60

@@ -145,12 +145,10 @@ public final class SpendChat {
      */
     public static String missing(Records.Plan plan) {
         if (plan == null || plan.empty()) return NOT_MONEY;
-        for (int i = 0; i < plan.lines.size(); i++) {
-            Records.Line l = plan.lines.get(i);
-            if (l.piastres <= 0 && l.category.length() > 0) return l.category + " بكام؟";
-            if (l.piastres > 0 && l.category.length() == 0) return money(l.piastres) + " على إيه؟";
-        }
-        return "في سطر ناقص — كمّله وأنا أسجله";
+        // one question, asked once, from the plan itself: the chat and the voice turn must not invent two different
+        // questions for the same missing piece (main, 23 December)
+        String q = plan.question();
+        return q.length() == 0 ? "في سطر ناقص — كمّله وأنا أسجله" : q;
     }
 
     /**

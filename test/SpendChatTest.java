@@ -50,8 +50,11 @@ public final class SpendChatTest {
         // --- an amount with no name asks what it was for
         SpendChat.Turn unnamed = SpendChat.turn("دفعت 50", "");
         ok("an amount with no name is not saved", unnamed.plan == null || !unnamed.saves());
+        // the question names the amount he said and what it was for (main, 23 December: one specific question,
+        // not «مش فاهم»). It used to be «50 على إيه؟» - a number with no noun - and the amount now comes with
+        // «جنيه» and the word «صرفت», so his answer completes a sentence instead of filling a blank.
         ok("and the question asks what it was for: " + unnamed.reply,
-                unnamed.reply.indexOf("على إيه") >= 0 || unnamed.reply.indexOf("بكام") >= 0);
+                unnamed.reply.indexOf("في إيه") >= 0 || unnamed.reply.indexOf("بكام") >= 0);
 
         // --- nothing heard, and something that is not money
         ok("nothing heard is said plainly", SpendChat.turn("   ", "").reply.equals(SpendChat.HEARD_NOTHING));
