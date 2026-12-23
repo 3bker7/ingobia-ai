@@ -14,8 +14,14 @@ for arg in "$@"; do
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
 done
-OUT="ingobia-ai.apk"
-if [ "$NONATIVE" = "1" ]; then OUT="ingobia-ai-nonative.apk"; fi
+# A BUILD NEVER WRITES THE PUBLISHED FILE (main, 23 December). `ingobia-ai.apk` is the artifact version.json
+# names and the site serves; before this, every local build overwrote it, so the file in the tree could stop being
+# the file on the site without anyone deciding that, and ReleaseTest went red for a reason that looked like a
+# release defect. A build now writes into build/ and says where. Publishing is a separate, explicit step:
+# tools/promote_build.sh puts a build at the published path, and tools/restore_published_apk.sh puts the
+# published binary back, checked against the manifest.
+OUT="build/ingobia-ai.apk"
+if [ "$NONATIVE" = "1" ]; then OUT="build/ingobia-ai-nonative.apk"; fi
 # the tools may come from the machine (a CI runner) or from the home directory (his laptop and this box)
 export JAVA_HOME="${JAVA_HOME:-$HOME/jdk}"
 export PATH="$JAVA_HOME/bin:$PATH"
@@ -149,8 +155,13 @@ fi
 # under its name, so the site could not serve it and the previous list offered a file that 404s. The name comes
 # from version.json, which is what the release is called, so it cannot disagree with the build.
 if [ "$NONATIVE" = "1" ]; then
-  cp "$OUT" "ingobia-ai-$VN-nonative.apk"
+  cp "$OUT" "build/ingobia-ai-$VN-nonative.apk"
+  VERSIONED="build/ingobia-ai-$VN-nonative.apk"
 else
-  cp "$OUT" "ingobia-ai-$VN.apk"
+  cp "$OUT" "build/ingobia-ai-$VN.apk"
+  VERSIONED="build/ingobia-ai-$VN.apk"
 fi
-ls -lh "$OUT" "ingobia-ai-$VN.apk"
+ls -lh "$OUT" "$VERSIONED"
+echo "built into build/ only. the published ingobia-ai.apk was not touched:"
+if [ -f ingobia-ai.apk ]; then sha256sum ingobia-ai.apk; fi
+echo "to publish this build: tools/promote_build.sh "$OUT""
