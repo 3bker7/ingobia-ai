@@ -307,6 +307,9 @@ public final class ShippedPath {
                 || (r.kind == Assist.CALC && r.say.length() > 0 && !r.say.endsWith("؟")
                         && !Calc.UNSURE.equals(r.say))
                 || (r.kind == Assist.NOTE && r.say.startsWith("كتبت"));
+        // the intent was read and did not act (an alarm with no hour, a message with nobody): the app asks the
+        // question its own route would ask, and the site is recorded so the row can be joined to those words
+        if (!acts) lastAskSite = "s40 (acted: read, did not act)";
         return acts ? intent : "ASK";
     }
 
