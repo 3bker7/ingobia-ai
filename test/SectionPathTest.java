@@ -65,8 +65,12 @@ public final class SectionPathTest {
                 labels("القصص", "عمر", "قصتك"));
         ok(here.arrived && here.personSeen, "the app reached the place and saw the person");
         ok(!here.mayAct, "and it still does not act: no press in this version, even on a match");
-        ok(here.said.equals("وصلت لستوري عمر على الانستجرام. مش هفتح حاجة لوحدي."),
+        ok(here.said.equals("وصلت لستوري عمر على الانستجرام. هي قدامك، افتحها بإيدك."),
                 "the words while standing on his screen: «" + here.said + "»");
+        // main's correction, 23 December: a sentence that explains what the app does not do is a bad sentence. This
+        // one says where he is and what to do with his own hand.
+        ok(here.said.indexOf("مش هفتح") < 0 && here.said.indexOf("لوحدي") < 0,
+                "and it does not talk about the app's own caution");
         ok(here.said.split("\\s+").length <= ai.ingobia.voice.SectionPath.MAX_WORDS, "and it is one breath");
         ok(here.said.indexOf("فتحت") < 0 && here.said.indexOf("بعتت") < 0 && here.said.indexOf("عملت") < 0,
                 "and it claims no action");
@@ -83,6 +87,14 @@ public final class SectionPathTest {
         // and the gate is the same function the test can call: not a second copy inside the path
         ok(ai.ingobia.voice.SectionPath.ACTION_PRESSES_ALLOWED == false, "this version allows no action press");
         ok(!AppSections.mayExecuteAlone(ig), "and the row gate itself still says an unverified row may not act");
+
+        // 5. THE RUNNER CALLS THIS FUNCTION, AND THE TEST SAYS SO BY READING THE RUNNER (main, 23 December). A test
+        // that calls a function while the path builds its own sentence proves nothing about the path.
+        String runner = new String(java.nio.file.Files.readAllBytes(
+                java.nio.file.Paths.get("src/ai/ingobia/voice/ListeningService.java")), java.nio.charset.StandardCharsets.UTF_8);
+        ok(runner.indexOf("SectionPath.stop(") >= 0, "the runner calls SectionPath.stop");
+        ok(runner.indexOf("SectionPath.failed(") >= 0, "and records a failure through the same class");
+        ok(runner.indexOf("· الطريق اللي أعرفه") < 0, "and it no longer composes its own sentence beside it");
 
         System.out.println("SectionPathTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);

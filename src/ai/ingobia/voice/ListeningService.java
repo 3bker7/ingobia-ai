@@ -1612,6 +1612,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             try { online = Net.online(this); } catch (Throwable ignored) { }
             String want = Inside.sectionWord(inside.section);
             boolean onScreen = false;
+            // what the screen in front of him actually says: the stop line is built from this, not from a guess
+            java.util.List<String> seenLabels = new java.util.ArrayList<String>();
             try {
                 WhatsAppStatusService svc = WhatsAppStatusService.instance();
                 Screen sc = svc == null ? null : Live.read(svc, WhatsAppStatusService.lastFrontPkg());
@@ -1622,6 +1624,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         if (n == null || !n.visible) continue;
                         caps.add(new MapBuild.Captured(n.text, n.id, n.editable ? "EDIT" : "CLICK", n.password, n.desc));
                         if (n.clickable && (n.text.trim().equals(want) || n.desc.trim().equals(want))) onScreen = true;
+                        if (n.text != null && n.text.trim().length() > 0) seenLabels.add(n.text.trim());
                     }
                     // every screen read teaches the map, not only the one that happens to hold the word he asked
                     // for: the map is the way in for the next time, and a screen he showed the app once is the
@@ -1654,8 +1657,16 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 SafeLog.add("MAP", planned);
                 Trail.add(this, "الطريق من الخريطة: " + planned);
             }
-            String said2 = path + (planned.length() > 0 ? " · الطريق اللي أعرفه: " + planned : "")
-                    + " — " + Sources.line(onScreen, false, online, false);
+            // THE STOP IS THE BEHAVIOUR, AND IT IS THE SAME FUNCTION THE TEST CALLS (main, 23 December): the app
+            // reads the screen it is standing on, asks SectionPath.stop what it sees, and says that - not a second
+            // sentence composed here. A test that calls one function while the path builds its own line is not a
+            // guard, it is reassurance.
+            AppSections.Row mapRow = null;
+            String mapPkg = AppTable.pkgFor(inside.app);
+            if (mapPkg.length() > 0) mapRow = AppSections.shipped().row(mapPkg, inside.section);
+            SectionPath.Stop stop = SectionPath.stop(inside.app, mapRow, inside.person, seenLabels);
+            if (mapRow != null && !stop.arrived) SectionPath.failed(mapPkg, mapRow.words[0]);
+            String said2 = stop.said;
             if (!onScreen && online && Route.lookupAllowed(lookupOn())) {
                 // the network is the last thing tried, on a thread of its own so the app never waits on it, and
                 // only an answer that names the app, names the place and says what to press is used (Find)

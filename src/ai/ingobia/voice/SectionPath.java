@@ -151,6 +151,12 @@ public final class SectionPath {
             return new Stop(true, false, false, "وصلت " + toPlace(place) + " على " + app + "، مش لاقي " + who
                     + " على الشاشة. أفتح " + place + "؟");
         }
-        return new Stop(true, true, gate, "وصلت " + toPlace(place) + " " + who + " على " + app + ". مش هفتح حاجة لوحدي.");
+        // MAIN'S CORRECTION, 23 December: the first version of this line talked about the app's caution («مش هفتح حاجة
+        // لوحدي») instead of telling him where he is and what to do. «هي قدامك، افتحها بإيدك» is a place and one
+        // action, and the pronoun is on his hand, so nothing is promised that this version does not do.
+        // WHEN THE ACTION PRESS OPENS (after the device checks), this same moment becomes «أفتحها؟» and one «أيوه»
+        // does it - the two sentences swap together, never one leaving the other behind.
+        return new Stop(true, true, gate, "وصلت " + toPlace(place) + " " + who + " على " + app
+                + ". هي قدامك، افتحها بإيدك.");
     }
 }

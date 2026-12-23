@@ -179,3 +179,20 @@ answer names the missing word and what was actually there («مش لاقي «ا�
 `verified` is never written from a file, a version number or a guess - only from a screen that was read. A row may
 hold names and an anchor; a tap sequence, a coordinate or a resource id in that table is a defect, because those
 belong to the learned route where they are checked every time.
+
+## 22. A sentence that explains what the app does not do is a bad sentence
+
+Main's correction, 23 December, to the line the app said while standing on Omar's screen:
+
+> old: «وصلت لستوري عمر على الانستجرام. مش هفتح حاجة لوحدي.»
+> new: «وصلت لستوري عمر على الانستجرام. هي قدامك، افتحها بإيدك.»
+
+The old one talks to itself. He does not want to know how careful the app is being; he wants to know where he is and
+what to do now. A sentence that says what the app will not do puts him where «مش فاهم الأمر» puts him: knowing that
+something did not happen, and not knowing what to do about it.
+
+The rule: **when there is no action the app can take, the sentence says where he is and what he can do, not why the
+app is standing still.** The pronoun goes on his hand, never on the app's.
+
+**And when the action press opens** (after the device checks), that same moment becomes «أفتحها؟» and one «أيوه» does
+it. The two sentences swap together; neither is left behind, and the test holds both.
