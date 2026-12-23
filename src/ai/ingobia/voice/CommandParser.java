@@ -410,7 +410,12 @@ public final class CommandParser {
         // without this guard it became a message to a contact called «امبارح». So the attached forms count only when
         // a «لـ» recipient is in the sentence; a past report has none and stays out.
         boolean attachedSend = msgTrig >= 0 && eq(ts.get(msgTrig).w, "بعته", "بعتهم", "بعتلها");
-        if (attachedSend && !hasRecipientLam(ts)) msgTrig = -1;
+        // A SEND THAT IS ALREADY IN THE PAST IS NOT A SEND (main, 23 December). «بعته لسارة إنّي مش هاجي امبارح» says
+        // the message went yesterday; opening a send plan for it is one press away from sending it twice. The marker
+        // is a word that can only point backwards - «امبارح», «امس», «البارح», «قبل كده», «من شوية» - and not a day
+        // word like «النهاردة», which is just as likely to be what the message says.
+        boolean pastMarker = find(ts, 0, "امبارح", "امس", "أمس", "البارح", "قبل كده", "من شويه", "من شوية") >= 0;
+        if (attachedSend && (!hasRecipientLam(ts) || pastMarker)) msgTrig = -1;
         boolean strongMsg = msgWord || eq(ts.get(msgTrig < 0 ? 0 : msgTrig).w, "قول", "بلغ", "send", "tell", "message", "text", "ابعت", "بعت",
                 "بعته", "بعتهم", "بعتلها",
                 "اقول", "أقول", "اقوله", "أقوله", "اقولها", "أقولها", "اقولهم", "أقولهم",

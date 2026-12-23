@@ -101,6 +101,30 @@ public final class AddressedTest {
         Command past = CommandParser.parse("بعته امبارح");
         ok(past.type != Command.WA_MESSAGE, "«بعته امبارح» is a past report, not a message to a person called «امبارح»");
 
+        // THE MATCHED PAIR main asked for on 23 December, with a fake recipient, because the sentence that shipped
+        // today is the one that can break without anyone noticing. Both ends, same person, same body:
+        //   1. the short command -> the ordinary review, a plan that names the person and the words;
+        //   2. the same words with a finished marker -> no send plan at all, because it reports a message that went
+        //      yesterday and one press from a plan is a message sent twice.
+        Command shortForm = CommandParser.parse("ابعت لسارة إني مش هاجي");
+        ok(shortForm.type == Command.WA_MESSAGE && "سارة".equals(shortForm.target),
+                "the short command still goes to the ordinary review");
+        ok("PHONE".equals(ai.ingobia.voice.ShippedPath.act("ابعت لسارة إني مش هاجي", true, true, new String[1])),
+                "and the phone is what opens the plan");
+        Command done = CommandParser.parse("بعته لسارة إني مش هاجي امبارح");
+        ok(done.type != Command.WA_MESSAGE, "the same sentence with «امبارح» is a report, not a send");
+        String doneAct = ai.ingobia.voice.ShippedPath.act("بعته لسارة إني مش هاجي امبارح", true, true, new String[1]);
+        ok(!"PHONE".equals(doneAct) && !"SEND".equals(doneAct), "and it opens no send plan at all (got " + doneAct + ")");
+        // the rule that shipped today is untouched: the same words without a finished marker are still a send
+        ok(CommandParser.parse("بعته لسارة إني مش هاجي").type == Command.WA_MESSAGE,
+                "«بعته لسارة إني مش هاجي» with no marker is still a send");
+        // AND THE R13 FIX DOES NOT COME BACK BROKEN (owner, 18 December): a body that carries a length of time asks
+        // «أبعت دلوقتي ولا أفكرك؟» - the time is about when, not part of what he is sending.
+        Command inTime = CommandParser.parse("ابعت لمحمود بعد نص ساعة إني جاي");
+        ok(inTime.type == Command.WA_MESSAGE, "a body with a length of time is still a message");
+        ok("ASK".equals(ai.ingobia.voice.ShippedPath.act("ابعت لمحمود بعد نص ساعة إني جاي", true, true, new String[1])),
+                "and R13 still holds: the time asks instead of going into the message");
+
         System.out.println("AddressedTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
