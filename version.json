@@ -1,9 +1,10 @@
 {
- "versionCode": 435,
- "versionName": "8.103",
+ "versionCode": 437,
+ "versionName": "8.105",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "544866bfee1f0d8d0f3ac819e38f79ebfbabdf5a40dce15a4445c5ef26f46a32",
+ "sha256": "4cae019336b9c1b7e07fa4ae793e8f18793a932831c23c51b3c20f2f02029b87",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.103.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.102.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.101.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.100.apk",
@@ -20,32 +21,32 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.88.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk"
  ],
- "notes": "الشاهد مايغيبش بعد تنزيل أو فحص تحديث: كل إعلان طويل بيترجع، والدور الجديد بيبدأ والشاهد شايف.",
+ "notes": "الشاهد مايغيبش بعد تنزيل أو فحص تحديث: كل إعلان طويل بيترجع، والدور الجديد بيبدأ والشاهد شايف. اللي اتغيّر في النسخة دي: «اتل بيه» و«اصتل بيه» بقوا مكالمة. ولما تقول «نبهني بعد يومين» أو «حطلي موعد بعد أسبوع» من غير ساعة، التطبيق بيسألك الساعة كام بدل ما يظبطها ٨ الصبح من نفسه. و«حط تنبيه» بقى تذكير مش موعد في التقويم.",
  "patch": {
   "fromCode": 106,
   "fromName": "5.74",
-  "url": "https://3bker7.github.io/ingobia-ai/patches/106-435.bin",
-  "sha256": "993fe0ed35b9f1fc5ee7b2d1e0905beaa8713091cb0342ece5ce612f1ed6ccda",
-  "size": 1021417,
-  "resultSha256": "544866bfee1f0d8d0f3ac819e38f79ebfbabdf5a40dce15a4445c5ef26f46a32"
+  "url": "https://3bker7.github.io/ingobia-ai/patches/106-437.bin",
+  "sha256": "f2a5ddf1ff86358bfc7613cc948adda2f13ecfaf10d2476c88ec994b0c362879",
+  "size": 1023515,
+  "resultSha256": "4cae019336b9c1b7e07fa4ae793e8f18793a932831c23c51b3c20f2f02029b87"
  },
  "apkSize": 15144452,
  "patches": [
   {
    "fromCode": 106,
    "fromName": "5.74",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/106-435.bin",
-   "sha256": "993fe0ed35b9f1fc5ee7b2d1e0905beaa8713091cb0342ece5ce612f1ed6ccda",
-   "size": 1021417,
-   "resultSha256": "544866bfee1f0d8d0f3ac819e38f79ebfbabdf5a40dce15a4445c5ef26f46a32"
+   "url": "https://3bker7.github.io/ingobia-ai/patches/106-437.bin",
+   "sha256": "f2a5ddf1ff86358bfc7613cc948adda2f13ecfaf10d2476c88ec994b0c362879",
+   "size": 1023515,
+   "resultSha256": "4cae019336b9c1b7e07fa4ae793e8f18793a932831c23c51b3c20f2f02029b87"
   },
   {
-   "fromCode": 434,
-   "fromName": "8.102",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/434-435.bin",
-   "sha256": "8a1f46d4718577cc7b8e8b327c343459d4bd5464890a2cf366a1f68c77a2d726",
-   "size": 721698,
-   "resultSha256": "544866bfee1f0d8d0f3ac819e38f79ebfbabdf5a40dce15a4445c5ef26f46a32"
+   "fromCode": 435,
+   "fromName": "8.103",
+   "url": "https://3bker7.github.io/ingobia-ai/patches/435-437.bin",
+   "sha256": "e471e73eace8042930f70d781ef8960e8864f5163ad1233394c0951fcfe0a395",
+   "size": 726915,
+   "resultSha256": "4cae019336b9c1b7e07fa4ae793e8f18793a932831c23c51b3c20f2f02029b87"
   }
  ]
 }
