@@ -1612,6 +1612,30 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             try { online = Net.online(this); } catch (Throwable ignored) { }
             String want = Inside.sectionWord(inside.section);
             boolean onScreen = false;
+            // OPEN THE APP FIRST (main, 23 December). The stop line is only true if the app is in front of him, and
+            // opening a program is the one thing here that is old and stable. This is an open, not a press inside an
+            // app: nothing is tapped, nothing is posted, and no route is invented.
+            boolean openHere = false;
+            try {
+                AppIndex.Hit hit = AppIndex.hitFor(this, inside.app, inside.app);
+                if (hit != null && hit.intent != null) {
+                    hit.intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(hit.intent);
+                    try { Thread.sleep(1200L); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                    openHere = Launcher.opened(WhatsAppStatusService.lastFrontPkg(), Runner.pkgOf(hit.intent));
+                }
+            } catch (Throwable ignored) { }
+            if (!openHere) {
+                // it did not come to the front: say that, and offer the one thing it can do
+                String notOpen = "مش قادر أفتح " + inside.app + ". أفتحه تاني؟";
+                setNote(notOpen);
+                Notice.result(notOpen);
+                Speak.say(this, notOpen);
+                SafeLog.add("INSIDE", "OPEN_FAILED");
+                busy = false;
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return;
+            }
             // what the screen in front of him actually says: the stop line is built from this, not from a guess
             java.util.List<String> seenLabels = new java.util.ArrayList<String>();
             try {
@@ -1664,7 +1688,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             AppSections.Row mapRow = null;
             String mapPkg = AppTable.pkgFor(inside.app);
             if (mapPkg.length() > 0) mapRow = AppSections.shipped().row(mapPkg, inside.section);
-            SectionPath.Stop stop = SectionPath.stop(inside.app, mapRow, inside.person, seenLabels);
+            SectionPath.Stop stop = SectionPath.stop(inside.app, mapRow, inside.person, seenLabels, true);
             if (mapRow != null && !stop.arrived) SectionPath.failed(mapPkg, mapRow.words[0]);
             String said2 = stop.said;
             if (!onScreen && online && Route.lookupAllowed(lookupOn())) {

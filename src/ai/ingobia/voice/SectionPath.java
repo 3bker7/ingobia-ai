@@ -132,9 +132,26 @@ public final class SectionPath {
      * guard, it is reassurance.
      */
     public static Stop stop(String appName, AppSections.Row row, String person, List<String> screenLabels) {
+        return stop(appName, row, person, screenLabels, false);
+    }
+
+    /**
+     * The same stop, told whether the app was opened a moment ago. When it was, «أفتح واتساب نفسه؟» is an offer to do
+     * what was just done, so the line says the app is open and what is not on its screen, and leaves the searching to
+     * him - the same rule as the line above: say where he is and what he can do.
+     */
+    public static Stop stop(String appName, AppSections.Row row, String person, List<String> screenLabels,
+                            boolean justOpened) {
         String app = appName == null || appName.trim().length() == 0 ? "البرنامج" : appName.trim();
         AppSections.Arrival a = AppSections.arrival(row, screenLabels, app);
-        if (!a.arrived) return new Stop(false, false, false, missed(app, row, screenLabels));
+        if (!a.arrived) {
+            if (justOpened && row != null) {
+                String look = row.anchor.length() > 0 ? row.anchor : row.words[0];
+                return new Stop(false, false, false, "فتحت " + app + "، مش لاقي «" + look
+                        + "» على الشاشة. دوّر عليها بإيدك.");
+            }
+            return new Stop(false, false, false, missed(app, row, screenLabels));
+        }
         String who = person == null ? "" : person.trim();
         // his word for the place, not the anchor: the anchor is what the screen is checked against, and saying
         // «وصلت لـالقصص» is not how he says it - «وصلت لستوري» is
@@ -148,8 +165,10 @@ public final class SectionPath {
         }
         boolean gate = AppSections.mayExecuteAlone(row) && ACTION_PRESSES_ALLOWED;
         if (!seen) {
+            // the offer is something the app can actually do: walking into the section is the learned route, which
+            // is not built yet, so the honest offer is what his own hand can do on the screen in front of him
             return new Stop(true, false, false, "وصلت " + toPlace(place) + " على " + app + "، مش لاقي " + who
-                    + " على الشاشة. أفتح " + place + "؟");
+                    + " على الشاشة. دوّر عليه بإيدك.");
         }
         // MAIN'S CORRECTION, 23 December: the first version of this line talked about the app's caution («مش هفتح حاجة
         // لوحدي») instead of telling him where he is and what to do. «هي قدامك، افتحها بإيدك» is a place and one

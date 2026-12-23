@@ -79,7 +79,9 @@ public final class SectionPathTest {
                 labels("القصص", "سارة"));
         ok(noHim.arrived && !noHim.personSeen, "the place was found without the person");
         ok(!noHim.mayAct, "no press for that either");
-        ok(ai.ingobia.voice.SectionPath.offersSomething(noHim.said), "and it offers something: «" + noHim.said + "»");
+        ok(noHim.said.indexOf("دوّر عليه بإيدك") >= 0,
+                "and it tells him what his own hand can do, because walking inside the section is not built: «" + noHim.said + "»");
+        ok(noHim.said.indexOf("أفتح ستوري") < 0, "it does not offer a walk it cannot make");
         // a shape that does not match stops him where he is: no press on a screen we did not recognise
         ai.ingobia.voice.SectionPath.Stop changed = ai.ingobia.voice.SectionPath.stop("واتساب", wa, "عمر",
                 labels("Chats", "Calls"));
@@ -95,6 +97,17 @@ public final class SectionPathTest {
         ok(runner.indexOf("SectionPath.stop(") >= 0, "the runner calls SectionPath.stop");
         ok(runner.indexOf("SectionPath.failed(") >= 0, "and records a failure through the same class");
         ok(runner.indexOf("· الطريق اللي أعرفه") < 0, "and it no longer composes its own sentence beside it");
+        ok(runner.indexOf("AppIndex.hitFor(this, inside.app") >= 0 && runner.indexOf("Launcher.opened(") >= 0,
+                "the runner opens the app itself before it reads the screen");
+
+        // 6. WITH THE APP JUST OPENED (main, 23 December): the app opens the program itself, then reads the screen.
+        // When the place is not on that screen, «أفتح واتساب نفسه؟» would offer what was just done.
+        ai.ingobia.voice.SectionPath.Stop fresh = ai.ingobia.voice.SectionPath.stop("الانستجرام", ig, "عمر",
+                labels("الرئيسية", "البحث"), true);
+        ok(!fresh.arrived && !fresh.mayAct, "a fresh screen without the place means no press");
+        ok(fresh.said.indexOf("فتحت الانستجرام") >= 0 && fresh.said.indexOf("دوّر عليها بإيدك") >= 0,
+                "and it says the app is open and leaves the searching to him: «" + fresh.said + "»");
+        ok(fresh.said.indexOf("أفتح الانستجرام نفسه") < 0, "it does not offer to open what it just opened");
 
         System.out.println("SectionPathTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
