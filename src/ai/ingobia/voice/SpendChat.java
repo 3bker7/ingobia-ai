@@ -99,6 +99,64 @@ public final class SpendChat {
     public static synchronized void forget() { lastKey = ""; lastAt = 0; lastPlan = null; }
 
     /**
+     * A correction applied to the newest row in the ledger (main, 23 December): «لأ، ١٥ مش ٥٠» is one row changed,
+     * not two rows added, and the row it changes is the newest one - the record he just made and can still see in
+     * his head. Nothing is written here; the caller writes {@code newLine} over {@code oldLine} (or drops it), so
+     * the store keeps the one place that decides what is saved.
+     */
+    public static final class Fix {
+        public final String reply;    // what he hears
+        public final String oldLine;  // the stored row the change lands on
+        public final String newLine;  // its corrected form, or null when the row goes
+        public final boolean ok;      // true when the row really changes
+        public final boolean asking;  // true when nothing changes because the app asked instead
+        Fix(String reply, String oldLine, String newLine, boolean ok, boolean asking) {
+            this.reply = reply; this.oldLine = oldLine == null ? "" : oldLine;
+            this.newLine = newLine; this.ok = ok; this.asking = asking;
+        }
+    }
+
+    /**
+     * The correction in {@code said}, aimed at the newest row of {@code rows} (the store's own lines, oldest first),
+     * or null when the sentence is not a correction at all.
+     */
+    public static Fix fix(String said, java.util.List<String> rows) {
+        if (!RecordFix.isFix(said)) return null;
+        RecordRow newest = null;
+        String lastTwo = "";
+        if (rows != null) {
+            for (int i = rows.size() - 1; i >= 0 && newest == null; i--) {
+                RecordRow r = RecordRow.parse(rows.get(i));
+                if (r != null) newest = r;
+            }
+            lastTwo = lastTwo(rows);
+        }
+        RecordFix.Landed landed = RecordFix.land(newest, RecordFix.read(said, lastTwo));
+        if (newest == null || !landed.ok) {
+            return new Fix(landed.said.length() == 0 ? "مفيش حركة تصححها. قول المصروف الأول." : landed.said,
+                    "", null, false, RecordFix.UNSURE.equals(RecordFix.read(said, lastTwo).kind));
+        }
+        return new Fix(landed.said, newest.raw,
+                landed.row == null ? null : landed.row.line(), true, false);
+    }
+
+    /** The newest two rows as he would name them, for the one question when the correction does not say which. */
+    static String lastTwo(java.util.List<String> rows) {
+        StringBuilder b = new StringBuilder();
+        int taken = 0;
+        if (rows != null) {
+            for (int i = rows.size() - 1; i >= 0 && taken < 2; i--) {
+                RecordRow r = RecordRow.parse(rows.get(i));
+                if (r == null) continue;
+                if (b.length() > 0) b.append(" و");
+                b.append("«").append(r.text()).append("»");
+                taken++;
+            }
+        }
+        return b.toString();
+    }
+
+    /**
      * One turn: what he said, and what is already recorded (for «مصاريفي كام»).
      */
     public static Turn turn(String said, String ledger) {

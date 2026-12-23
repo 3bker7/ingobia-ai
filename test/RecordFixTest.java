@@ -77,6 +77,41 @@ public final class RecordFixTest {
         ok("a day correction lands too",
                 RecordFix.land(row, RecordFix.read("امبارح مش النهاردة", LAST)).row.when.equals("امبارح"));
 
+        // --- the live shape: the correction aimed at the newest row of the store, then written over it
+        java.util.List<String> rows = new java.util.ArrayList<String>();
+        rows.add("expense\t2000\tاكل\t\t0\tصرفت ٢٠ أكل\t1700000000000");
+        rows.add("expense\t5000\tمواصلات\t\t0\tصرفت ٥٠ مواصلات\t1700000000001");
+        ai.ingobia.voice.SpendChat.Fix f1 = ai.ingobia.voice.SpendChat.fix("لأ، ١٥ مش ٥٠", rows);
+        ok("the correction aims at the newest row, not the one before it",
+                f1 != null && f1.ok && f1.oldLine.equals(rows.get(1)));
+        ok("and the new line is the same row at fifteen", f1 != null && f1.newLine != null
+                && ai.ingobia.voice.RecordRow.parse(f1.newLine).piastres == 1500);
+        ok("while the row before it is untouched: «" + rows.get(0) + "»",
+                ai.ingobia.voice.RecordRow.parse(rows.get(0)).piastres == 2000);
+        ok("and the line he hears names the row: «" + (f1 == null ? "" : f1.reply) + "»",
+                f1 != null && f1.reply.startsWith("ظبطتها") && f1.reply.contains("مواصلات"));
+        // the second correction is aimed at the corrected row, which is now the newest one in the store
+        java.util.List<String> after = new java.util.ArrayList<String>(rows);
+        after.set(1, f1.newLine);
+        ai.ingobia.voice.SpendChat.Fix f2 = ai.ingobia.voice.SpendChat.fix("مش مواصلات، أكل", after);
+        ok("a second correction lands on the same row", f2 != null && f2.ok && f2.oldLine.equals(f1.newLine)
+                && "اكل".equals(ai.ingobia.voice.RecordRow.parse(f2.newLine).category)
+                && ai.ingobia.voice.RecordRow.parse(f2.newLine).piastres == 1500);
+        after.set(1, f2.newLine);
+        ai.ingobia.voice.SpendChat.Fix f3 = ai.ingobia.voice.SpendChat.fix("شيل اللي سجلته", after);
+        ok("and the removal aims at that same row and takes it out",
+                f3 != null && f3.ok && f3.newLine == null && f3.oldLine.equals(f2.newLine));
+        ok("the row before it is still there", ai.ingobia.voice.RecordRow.parse(rows.get(0)).piastres == 2000);
+        // nothing to aim at is said, and the question names the last two records
+        ai.ingobia.voice.SpendChat.Fix empty = ai.ingobia.voice.SpendChat.fix("لأ، ١٥ مش ٥٠",
+                new java.util.ArrayList<String>());
+        ok("with nothing stored it says so instead of writing: «" + (empty == null ? "" : empty.reply) + "»",
+                empty != null && !empty.ok && empty.reply.contains("مفيش حركة"));
+        ai.ingobia.voice.SpendChat.Fix ask = ai.ingobia.voice.SpendChat.fix("لأ", rows);
+        ok("and «لأ» alone asks, naming the last two: «" + (ask == null ? "" : ask.reply) + "»",
+                ask != null && !ask.ok && ask.asking && ask.reply.contains("مواصلات") && ask.reply.contains("اكل"));
+        ok("a plain expense is not a correction", ai.ingobia.voice.SpendChat.fix("صرفت ٢٠ مواصلات", rows) == null);
+
         System.out.println("RecordFixTest: " + pass + " pass, " + fail + " fail");
         if (fail > 0) System.exit(1);
     }

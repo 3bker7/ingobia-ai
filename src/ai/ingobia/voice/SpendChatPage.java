@@ -208,6 +208,19 @@ public final class SpendChatPage extends Activity {
             }
             SpendChat.clearRepeat();
         }
+        // a correction lands on the newest row before anything else reads the sentence (main, 23 December):
+        // «لأ، ١٥ مش ٥٠» changes the row he just made, and it never becomes a second row
+        java.util.List<String> rows = null;
+        try { rows = RecordStore.read(this); } catch (Throwable ignored) { }
+        SpendChat.Fix fix = SpendChat.fix(said, rows);
+        if (fix != null) {
+            if (!fix.ok) { say(fix.reply, false); return; }
+            boolean done = fix.newLine == null
+                    ? RecordStore.drop(this, fix.oldLine)
+                    : RecordStore.replace(this, fix.oldLine, fix.newLine);
+            say(done ? fix.reply : "مش لاقي الحركة اللي تصححها. مفيش حاجة اتغيرت", false);
+            return;
+        }
         SpendChat.Turn turn = SpendChat.turn(said, ledgerLine());
         if (!turn.saves()) { say(turn.reply, false); return; }
         if (SpendChat.needsPreview(turn.plan)) {
