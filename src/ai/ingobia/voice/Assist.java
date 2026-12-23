@@ -44,7 +44,13 @@ public final class Assist {
         // «فكرني في معاد» and «اكتب حاجة» and «احسب لي» are the shape of a request with the thing left out:
         // the assistant asks for it rather than writing a note called «حاجة» (measured on the held-out slice)
         if (Vague.of(said)) {
-            if ("CALC".equals(intent)) return new Reply(CALC, "احسب إيه؟", "", 0);
+            // a sum the calculator can read is not a request with the thing left out: «كويس كام ٤ زايد ٤» is a sum
+            // with a word in front, and asking «احسب إيه؟» throws away the sum he said (23 December)
+            if ("CALC".equals(intent)) {
+                String sum = Calc.answerAfterLead(said);
+                if (!Calc.UNSURE.equals(sum)) return new Reply(CALC, sum, "", 0);
+                return new Reply(CALC, "احسب إيه؟", "", 0);
+            }
             if ("NOTE".equals(intent)) return new Reply(NOTE, "قوللي الملاحظة نفسها", "", 0);
             if ("REMIND".equals(intent) || "ALARM".equals(intent) || "TIMER".equals(intent)) {
                 return new Reply(REMIND, "فكرك بإيه وامتى؟", "", 0);

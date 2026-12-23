@@ -91,6 +91,49 @@ public final class Lead {
         return s;
     }
 
+    /** Words that turn a sentence around: taken off the front, what is left is not what he asked for. */
+    static final String[] NEGATIONS = {"مش", "ما", "مات", "لا", "لأ", "لاء", "بلاش", "مبت", "غير", "بدون", "دون"};
+
+    /**
+     * The sentence with one word, then two, taken off the front.
+     *
+     * <p>For a reading that leads nowhere and a word in front that no list knows. Main's rule, 23 December: a list of
+     * exception words is a chase - every week brings a word nobody wrote down - and a rule that works on any word is
+     * the fix. «كويس كام ٤ زايد ٤» needs nobody to have written «كويس» anywhere.
+     *
+     * <p>The caller decides what "reads as a command" means; the guards live here. A negation is never taken off, and
+     * nothing is taken off when the first word is one, so «مش عايز أحسب» cannot become «عايز أحسب». At most two words
+     * come off: a sentence that needs three is not a command with a word in front of it.
+     */
+    public static String[] peeled(String said, int max) {
+        if (said == null) return new String[0];
+        String s = said.trim();
+        String[] w = s.split("\\s+");
+        if (w.length < 2) return new String[0];
+        if (negation(w[0])) return new String[0];
+        // no String.join here: it is API 26 and the app runs below that, and the suite's API test says so
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        int upto = Math.min(max, w.length - 1);
+        for (int k = 1; k <= upto; k++) {
+            StringBuilder sb = new StringBuilder();
+            for (int j = k; j < w.length; j++) {
+                if (sb.length() > 0) sb.append(' ');
+                sb.append(w[j]);
+            }
+            String rest = sb.toString().trim();
+            if (rest.length() == 0) break;
+            out.add(rest);
+        }
+        return out.toArray(new String[0]);
+    }
+
+    /** Whether the word says no: a negation is never taken off the front of a sentence. */
+    public static boolean negation(String w) {
+        String n = Cover.norm(w == null ? "" : w);
+        for (int i = 0; i < NEGATIONS.length; i++) if (n.equals(Cover.norm(NEGATIONS[i]))) return true;
+        return false;
+    }
+
     static String once(String s) {
         String n = Cover.norm(s);
         for (int i = 0; i < FILLERS.length; i++) {

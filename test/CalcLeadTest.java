@@ -1,5 +1,6 @@
 import ai.ingobia.voice.Calc;
 import ai.ingobia.voice.KnownApps;
+import ai.ingobia.voice.Lead;
 import ai.ingobia.voice.ShippedPath;
 
 /**
@@ -38,6 +39,27 @@ public class CalcLeadTest {
         t("١".equals(Calc.answerAfterLead("معلش احسبلي ٤ على ٤")), "«معلش احسبلي ٤ على ٤» is one: " + Calc.answerAfterLead("معلش احسبلي ٤ على ٤"));
         t("٩".equals(Calc.answerAfterLead("طب كام ٧ زايد ٢")), "«طب كام ٧ زايد ٢» is nine: " + Calc.answerAfterLead("طب كام ٧ زايد ٢"));
         t("٨".equals(Calc.answerAfterLead("خلاص كام ٤ زايد ٤ يساوي كام")), "a sum that repeats its question still comes to eight: " + Calc.answerAfterLead("خلاص كام ٤ زايد ٤ يساوي كام"));
+
+        // a word in front that no list knows, because the rule does not need a list (main, 23 December)
+        String[] unknown = {"كويس", "تمام", "أوكي", "طبعا"};
+        for (int i = 0; i < unknown.length; i++) {
+            String said = unknown[i] + " كام ٤ زايد ٤";
+            String got = Calc.answerAfterLead(said);
+            t("٨".equals(got), "«" + said + "» comes to eight with nobody having written «" + unknown[i] + "» anywhere: " + got);
+        }
+        // two words in front still come off, three do not: a sentence that needs three is not a command
+        t("٨".equals(Calc.answerAfterLead("كويس تمام كام ٤ زايد ٤")), "two words in front still come off: " + Calc.answerAfterLead("كويس تمام كام ٤ زايد ٤"));
+        t(Calc.UNSURE.equals(Calc.answerAfterLead("يا عم يا عم كام ٤ زايد ٤")), "three words in front is not a command with a word in front: " + Calc.answerAfterLead("يا عم يا عم كام ٤ زايد ٤"));
+
+        // a negation is never taken off: «مش عايز أحسب» must not become «عايز أحسب»
+        t(Calc.UNSURE.equals(Calc.answerAfterLead("مش كام ٤ زايد ٤")), "a sentence that starts with a negation is not peeled: " + Calc.answerAfterLead("مش كام ٤ زايد ٤"));
+        t(Calc.UNSURE.equals(Calc.answerAfterLead("مش عايز أحسب ٤ زايد ٤")), "«مش عايز أحسب» never becomes a sum: " + Calc.answerAfterLead("مش عايز أحسب ٤ زايد ٤"));
+        t(Calc.UNSURE.equals(Calc.answerAfterLead("بلاش كام ٤ زايد ٤")), "«بلاش» in front is not peeled either: " + Calc.answerAfterLead("بلاش كام ٤ زايد ٤"));
+        t(Lead.negation("مش") && Lead.negation("بلاش") && !Lead.negation("كويس"), "the negation reader knows a negation and does not think every word is one");
+
+        // a misheard sentence is not a sum however few words are left: the suite's verb sweep caught «احسب في ٤» being
+        // peeled down to «٤» and answered four (24 December), so the remainder has to be a sum, not a number
+        t(Calc.UNSURE.equals(Calc.answerAfterLead("احسب في ٤")), "«احسب في ٤» is not a sum: " + Calc.answerAfterLead("احسب في ٤"));
 
         // what already worked is untouched
         t("٨".equals(Calc.answerAfterLead("كام ٤ زايد ٤")), "«كام ٤ زايد ٤» is still eight: " + Calc.answerAfterLead("كام ٤ زايد ٤"));

@@ -150,9 +150,21 @@ public final class Calc {
         String a = answer(said);
         if (!UNSURE.equals(a)) return a;
         String bare = Lead.strip(said);
-        if (bare.length() == 0 || bare.equals(said)) return a;
-        String b = answer(bare);
-        return b == null || b.length() == 0 ? a : b;
+        if (bare.length() > 0 && !bare.equals(said)) {
+            String b = answer(bare);
+            if (b != null && b.length() > 0 && !UNSURE.equals(b)) return b;
+        }
+        // a word in front that no list knows: «كويس كام ٤ زايد ٤»، «تمام كام ٤ زايد ٤». One word off, then two, and
+        // only when what is left is a sum - the answer itself is the proof that the rest reads as a command
+        String[] cut = Lead.peeled(said, 2);
+        for (int i = 0; i < cut.length; i++) {
+            // and what is left has to be a sum, not a number on its own: «احسب في ٤» - a misheard sentence - was
+            // peeled down to «٤» and answered four (caught by the suite's verb sweep, 24 December)
+            if (!isSum(cut[i])) continue;
+            String c = answer(cut[i]);
+            if (c != null && c.length() > 0 && !UNSURE.equals(c)) return c;
+        }
+        return a;
     }
 
     /** A number as he would say it: no trailing zeros, no exponent, Arabic-Indic digits. */
