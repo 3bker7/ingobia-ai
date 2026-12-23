@@ -69,6 +69,8 @@ for where, x in keys:
         bad.append('%s: %s is not the file version.json records' % (where, path))
     if os.path.getsize(path) != x.get('size'):
         bad.append('%s: %s is not the size version.json records' % (where, path))
+    if not x.get('fromName'):
+        bad.append('%s: no fromName, so the patch gate cannot check it against the file it is made from' % where)
     if x.get('resultSha256') != sha:
         bad.append('%s: produces %s, not the file being published (%s)'
                    % (where, str(x.get('resultSha256'))[:12], str(sha)[:12]))
@@ -119,6 +121,11 @@ for f in files:
     shutil.copy(os.path.join('patches', f), os.path.join(site, 'patches', f))
 print('patches published: %d named, %d left behind (%s)' % (len(files), len(left), ', '.join(left) if left else 'none'))
 PYPATCHES
+# THE CHECK THAT RAN FROM THE WRONG DIRECTORY (23 December): `cd "$SITE"` came before the manifest comparison, so
+# `python3 tools/manifest_sync.py` looked for the tool inside the temp directory and died there - after the site had
+# already been pushed. The check that decides whether a publish finished must not depend on where the shell is
+# standing, so the repo path is captured and used absolutely.
+REPO="$(pwd)"
 cd "$SITE"
 git init -q
 git -c user.email=site@ingobia -c user.name=ingobia add -A
@@ -126,7 +133,7 @@ git -c user.email=site@ingobia -c user.name=ingobia commit -q -m "site $(sed -n 
 git push -q --force "https://$GITHUB_TOKEN@github.com/3bker7/ingobia-ai.git" HEAD:gh-pages
 # AND PROVE IT AFTERWARDS: the site is what a phone reads, so the comparison runs against the live manifest and
 # waits for the CDN. A publish that leaves the two disagreeing is a publish that did not finish.
-python3 tools/manifest_sync.py --wait 180 || { echo "STOP: the site and the repo disagree about what a phone installs" >&2; exit 1; }
+python3 "$REPO/tools/manifest_sync.py" --wait 180 || { echo "STOP: the site and the repo disagree about what a phone installs" >&2; exit 1; }
 echo "published $(du -sh . | cut -f1) to gh-pages"
 # the site is built in a temp dir and the temp dir was never removed: twelve of them held 3 GB of the box by
 # 22 December, and the box ran out of room. Clean up after a successful publish.
