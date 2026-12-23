@@ -37,12 +37,21 @@ public final class EmergencySay {
     static final String[] MEDICAL = {"اتنفس", "بتنفس", "بنزف", "نزف", "دم", "صدري", "قلبي", "وجعني", "بوقع", "وقعت",
             "مغمى", "مش حاسس", "اتحرقت", "كسرت", "بتألم", "دوخة", "دوخه", "هموت", "بموت", "اغمى", "مش بشوف"};
     /** Fire: the fire brigade. «الجو نار» is how he describes heat, not a fire, so «نار» is not here. */
-    static final String[] FIREW = {"حريق", "حريقه", "دخان"};
+    static final String[] FIREW = {"حريق", "حريقه", "دخان",
+            // «أنا بحترق» - he is burning, not describing heat. «بحرق» alone stays out: it is also how he says he is
+            // burning something in the kitchen.
+            "بحترق", "بتحترق", "بيحترق"};
     /** Somebody in the flat, or a theft: the police. */
     static final String[] POLICEW = {"حرامي", "حرامية", "اتسرق", "بيتسرق", "بوليس", "شرطة", "حد داخل", "واحد داخل",
-            "حد في الشقة", "حد خبط", "بيخبط على الباب", "حد بيكسر"};
+            "حد في الشقة", "حد خبط", "بيخبط على الباب", "حد بيكسر",
+            // «في لص» and «في سرقة» are how a person says it, and the app answered «مفهمتش» (the external set, 23
+            // December: six of its sixteen emergency rows asked). «لص» and «سرقة» are the nouns the list was missing.
+            "لص", "لصوص", "سرقة", "سرقه", "بيسرق", "بيسرقوا", "هيتسرق"};
     /** A cry for help that does not say what happened: the general number. */
-    static final String[] GENERICW = {"ضايع", "تايه"};
+    static final String[] GENERICW = {"ضايع", "تايه",
+            // «أنا في خطر» and «مش عارف فين أنا» are the same cry with different words, and the app asked «مفهمتش»
+            // at the one moment a question is the worst answer (the external set, 23 December).
+            "في خطر", "خطر", "مش عارف فين انا", "مش عارفه فين انا", "مش عارف انا فين", "تايهة"};
 
     /**
      * Words that are an emergency on their own, whatever else the sentence says (main's ruling, 21 December): he is

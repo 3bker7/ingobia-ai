@@ -79,8 +79,15 @@ public class PathHeld {
             String v = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("data/corpus/VERSION.json")),
                     java.nio.charset.StandardCharsets.UTF_8);
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"corpus\": \"([^\"]+)\"").matcher(v);
-            java.util.regex.Matcher s = java.util.regex.Pattern.compile("\"sha256\": \"([0-9a-f]{12})").matcher(v);
-            return "CORPUS " + (m.find() ? m.group(1) : "?") + (s.find() ? " (heldout sha " + s.group(1) + ")" : "");
+            // THE HELDOUT HASH, not the first hash in the file: after corpus v2 was added the first one is train's, and a
+            // number labelled with the wrong file is the defect this whole day was about (found 23 December, reported).
+            // the LAST "heldout" block: VERSION.json keeps the frozen v1 nested above the live corpus, and the live one
+            // is the one this number belongs to
+            java.util.regex.Matcher s = java.util.regex.Pattern
+                    .compile("\"heldout\": \\{\\s*\"sha256\": \"([0-9a-f]{12})").matcher(v);
+            String heldSha = "";
+            while (s.find()) heldSha = s.group(1);
+            return "CORPUS " + (m.find() ? m.group(1) : "?") + (heldSha.length() > 0 ? " (heldout sha " + heldSha + ")" : "");
         } catch (Throwable e) {
             return "CORPUS ? (VERSION.json could not be read)";
         }

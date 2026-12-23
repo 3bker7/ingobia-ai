@@ -54,6 +54,11 @@ public final class ClockQTest {
         ok("the date is the day, the month and the year: " + date, date.contains("١٩") && date.contains("ديسمبر") && date.contains("٢٠٢٦"));
         String day = ClockQ.answer(ClockQ.DAY, LATE);
         ok("the day names today and tomorrow: " + day, day.contains("السبت") && day.contains("الأحد"));
+        // «قول الوقت» and «وقت إيه؟» are the same question as «الساعة كام» (the external set, 23 December): «الوقت»
+        // with the article was in the list and the bare «وقت» was not, and «قولي» was there but «قول» was not.
+        ok("«قول الوقت» is the time", ClockQ.TIME.equals(ClockQ.which("قول الوقت")));
+        ok("«وقت إيه؟» is the time", ClockQ.TIME.equals(ClockQ.which("وقت إيه؟")));
+        ok("and an alarm is still an alarm", !ClockQ.TIME.equals(ClockQ.which("نبهني الساعة ٧")));
         System.out.println("ClockQTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

@@ -79,6 +79,17 @@ public class EmergencySayTest {
                 EmergencySay.FIRE.equals(EmergencySay.number("التليفزيون بيقول في حريقة")));
         check("and it does not dial on its own",
                 EmergencySay.SAID_OTHER.equals(EmergencySay.answer("شغل الكشاف")));
+        // THE CRIES THE SET WRITTEN BY SOMEBODY ELSE SHOWED WERE MISSED (23 December): six of its sixteen emergency
+        // rows were answered «مفهمتش». These are the words a person uses when they are not asking for a program.
+        check("«في خطر» offers the number", EmergencySay.number("في خطر").length() > 0);
+        check("«أنا في خطر» too", EmergencySay.number("أنا في خطر").length() > 0);
+        check("«في لص» is the police", EmergencySay.POLICE.equals(EmergencySay.number("في لص")));
+        check("«في سرقة» is the police", EmergencySay.POLICE.equals(EmergencySay.number("في سرقة")));
+        check("«أنا بحترق» is the fire brigade", EmergencySay.FIRE.equals(EmergencySay.number("أنا بحترق")));
+        check("«مش عارف فين أنا» offers the number", EmergencySay.number("مش عارف فين أنا").length() > 0);
+        // and the ruling of 21 December still holds: «مش قادر» on its own is how he says he cannot close a light
+        check("«مش قادر» alone is not an emergency", EmergencySay.number("مش قادر").length() == 0);
+        check("«مش قادر أقفل النور» is a command, not a cry", EmergencySay.number("مش قادر أقفل النور").length() == 0);
         System.out.println("EmergencySayTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }
