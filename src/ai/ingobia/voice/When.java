@@ -110,9 +110,10 @@ public final class When {
         // «المسا» has its own hour: main's mapping, 24 December - المسا = ٧، بالليل = ٩. He said the evening is the
         // hour people gather, not the six a dictionary gives, so the two are not one part
         if (w.contains("المسا") || w.contains("مسا")) return 5;
-        // «الفجر» keeps its old reading for now: main's mapping (الفجر = ٤) meets two tests that hold the opposite,
-        // and the external set rewards four by three rows with zero wrong - so it is measured, reported, and waiting
-        // for his word before the tests are changed under him
+        // «الفجر» asks, and the reason is the season, not the old code: the dawn moves between four and half past five
+        // in Egypt across the year, so any fixed hour is right for two months and wrong for ten (main, 24 December).
+        // It is not read here on purpose - a part of the day whose hour moves is a question, never a guess. Solving it
+        // properly means prayer times by governorate, which is its own item and not a fix
         if (w.contains("بالليل") || w.contains("الليل") || w.contains("بالعشا") || w.contains("العشا")) return 4;
         // «بليل» is how he says it, and it was read as the morning: «نبهني الساعة ٨ بليل» was set at 8:00 ص while
         // «بالليل» in the same sentence was 8:00 م (measured 21 December, the set written by somebody else). Word
