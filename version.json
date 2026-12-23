@@ -42,14 +42,6 @@
    "sha256": "7130661db6f311586ac367e578fb453fa431fdf48308cf412e5e2ae6a21f45a7",
    "size": 744809,
    "resultSha256": "25aa29b6c7668abac11d82944846aad5516b1dac386fbe494ca6b393d05867ad"
-  },
-  {
-   "fromCode": 439,
-   "fromName": "8.107",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/439-440.bin",
-   "sha256": "722d2c76871d795f4f82f65155b884d0900f854245c8bc84b29560114a5a50c8",
-   "size": 737819,
-   "resultSha256": "1a7fdf32ff05bfe59ea0c6faebbcd3cf37d5a822be1a11603a5618c8db0242a7"
   }
  ]
 }
