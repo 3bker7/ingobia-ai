@@ -798,6 +798,7 @@ public final class ShippedPath {
         if (reply.length() > 0) { out[0] = reply; return "SAY"; }
         // he changed his mind inside the sentence: the name before the correction is not the name he wants
         if (SelfFix.has(said)) { out[0] = said; return ask(19); }
+
         String first = actOnce(said, correctorOn, modelLive, out);
         // the same retry the app does: a softener at the end comes off only when the sentence as heard led nowhere
         if ("NOTHING".equals(first)) {
@@ -1040,6 +1041,21 @@ public final class ShippedPath {
         // it does not record a bill of nothing. The note frame is the one that yields to an amount (main's rule).
         String frameFirst = Entry.intent(said);
         boolean moneyFrame = "REMIND".equals(frameFirst) || "ALARM".equals(frameFirst) || "CALENDAR".equals(frameFirst);
+        // THE RECORDS PATH, as the phone runs it (main, 23 December): inside the records branch and before the
+        // parse, exactly where ListeningService asks - a correction of a stored row, a bill he says he paid, and
+        // what he still owes. It sits here and not at the top of the mirror: at the top it claimed sentences the
+        // router sends elsewhere («سجل ٤٥ مواصلات» is an expense), which turned 51 held-out rows wrong.
+        java.util.List<String> recRows = recordsStore();
+        ai.ingobia.voice.SpendChat.Fix recFix = ai.ingobia.voice.SpendChat.fix(said, recRows);
+        if (recFix != null) { out[0] = recFix.reply; return "FIX"; }
+        ai.ingobia.voice.BillPay.Out recPaid = ai.ingobia.voice.SpendChat.paid(said, recRows);
+        if (recPaid != null) { out[0] = recPaid.reply; return "PAID"; }
+        String recOwed = ai.ingobia.voice.SpendChat.owed(said, recRows);
+        if (recOwed != null) { out[0] = recOwed; return "OWED"; }
+        if (ai.ingobia.voice.Records.reads(said)) {
+            out[0] = ai.ingobia.voice.Records.Ledger.of(recRows).say();
+            return "READ";
+        }
         if (!moneyFrame && !MoneyGuard.is(said)) {
             Records.Plan money = Records.parse(said);
             if (money != null && !money.empty()) {
@@ -1230,6 +1246,17 @@ public final class ShippedPath {
     }
 
     /** The switches, loaded once, for the tests that measure the path rather than a function. */
+    /**
+     * The store the records path is measured against: one bill he still owes and one expense he already made. Fixed
+     * on purpose - a pass whose store changes between runs is a number about the store.
+     */
+    static java.util.List<String> recordsStore() {
+        java.util.List<String> rows = new java.util.ArrayList<String>();
+        rows.add("expense\t5000\tمواصلات\t\t0\tصرفت ٥٠ مواصلات\t1700000000000");
+        rows.add("bill\t30000\tالكهربا\t\t0\tفاتورة الكهربا ٣٠٠\t1700000000001");
+        return rows;
+    }
+
     public static void load() throws Exception {
         TextEngine tier = TextEngine.load("assets/words-sorted.tsv", "assets/bigrams-sorted.tsv",
                 "assets/hot-words.tsv", "assets/hot-index.tsv");

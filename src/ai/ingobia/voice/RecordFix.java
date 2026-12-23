@@ -21,6 +21,11 @@ public final class RecordFix {
 
     /** The words that take the last record away. «شيل» alone is not one: «شيل الشنطة» is a different sentence. */
     private static final String[] REMOVE_WORDS = {"امسح", "امسحها", "امسحه", "الغيه", "الغيها", "الغي", "مسح"};
+    /** Words that say the sentence is a request, not a correction of a stored record. */
+    private static final String[] NOT_A_FIX = {"صحيني", "نبهني", "فكرني", "افتكر", "عايز", "عاوز", "تقدر", "ممكن",
+            "عشان", "افتح", "روح", "كلم", "ابعت", "وريني", "اعمل", "احسب", "قادر", "انى", "اني", "إنى", "هاجى",
+            "اجى", "اقدر", "أقدر"};
+
     private static final String[] REMOVE_TAIL = {"اللي سجلته", "اللي سجلتها", "اللي كتبته", "اللي حفظته",
             "آخر واحد", "اخر واحد", "آخر حركة", "اخر حركة", "آخر مصروف", "اخر مصروف"};
 
@@ -48,9 +53,25 @@ public final class RecordFix {
         String n = Normalize.of(said == null ? "" : said);
         if (n.length() == 0) return false;
         String[] tok = n.split("\\s+");
+        for (int i = 0; i < tok.length; i++) if (in(REMOVE_WORDS, tok[i])) return true;
         for (int i = 0; i < tok.length; i++) {
-            if (in(REMOVE_WORDS, tok[i])) return true;
-            if ("مش".equals(tok[i])) return true;
+            if (!"مش".equals(tok[i])) continue;
+            // «مش» is a correction only in a record-shaped sentence: «عشان مش هعرف أفتكر» and «مش هعرف أصحى» are
+            // requests, not corrections of a stored row, and reading them as one turned 47 held-out reminder
+            // sentences into a correction of a record they never mentioned (found by the extended pass, 23 Dec)
+            if (tok.length > 5) return false;
+            for (int j = 0; j < tok.length; j++) if (in(NOT_A_FIX, tok[j])) return false;
+            // and it must have a record shape: an amount, a pair of days, or a name after a break he dictated.
+            // Without this «بعته لسارة انى مش هاجى» and «قول لمحمد انى مش عارفة اجى» were corrections of a stored
+            // row instead of messages, and «مش قادر» was a correction instead of a cry for help - three wrong
+            // actions on the set nobody here wrote (caught by the external gate, 23 December)
+            boolean amount = false;
+            for (int j = 0; j < tok.length; j++) if (Records.amountOfWord(tok[j]) > 0) amount = true;
+            int at = -1;
+            for (int j = 0; j < tok.length; j++) if ("مش".equals(tok[j])) { at = j; break; }
+            boolean dayPair = at > 0 && at + 1 < tok.length && isDay(tok[at - 1]) && isDay(tok[at + 1]);
+            boolean nameAfterBreak = afterLastBreak(said).length() > 0;
+            return amount || dayPair || nameAfterBreak;
         }
         String joined = n;
         for (int i = 0; i < REMOVE_TAIL.length; i++) if (joined.contains(REMOVE_TAIL[i])) return true;

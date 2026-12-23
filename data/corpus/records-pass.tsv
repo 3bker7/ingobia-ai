@@ -1,0 +1,15 @@
+# The records path, as the phone answers it (main, 23 December): what he says, and what the app must do.
+# Nobody here tunes the app to these lines: they are the shapes main named, written the way he says them.
+# want is one of FIX (a stored row corrected), PAID (a bill paid), OWED (what he owes), READ (the list).
+FIX	FIX	لأ، ١٥ مش ٥٠
+FIX	FIX	مش مواصلات، أكل
+FIX	FIX	امبارح مش النهاردة
+FIX	FIX	شيل اللي سجلته
+PAID	PAID	دفعتها
+PAID	PAID	دفعت الكهربا
+PAID	PAID	سددت الفاتورة
+OWED	OWED	فاضل عليّ كام؟
+OWED	OWED	عليّ كام
+OWED	OWED	فاضل إيه عليّا
+OWED	OWED	مستحق عليّ كام
+READ	READ	مصاريفي كام
