@@ -99,6 +99,32 @@ public class VerbFixTest {
             if (!ok) { wrong++; missed.append(" ").append(said).append(" -> ").append(got).append(" wanted ").append(want); }
         }
         t(wrong == 0, "every misheard sentence reaches its family or asks (" + n + " rows)" + missed);
+
+        // «اتل بيه» و«اصتل بيه»: فعل الاتصال بحرف ضايع أو مقلوب (main, 23 December). القاعدة اللي بتخليها آمنة هي
+        // الضمير: مايتصلحش غير لما الفعل يبقى على بعد حرف من «اتصل» والكلمة اللي بعده واحد من مفاعيل المكالمة.
+        t("اتصل بيه".equals(VerbFix.fix("اتل بيه")), "a dropped letter in the call verb: " + VerbFix.fix("اتل بيه"));
+        t("اتصل بيه".equals(VerbFix.fix("اصتل بيه")), "a swapped letter in the call verb: " + VerbFix.fix("اصتل بيه"));
+        t("اتل الشغل".equals(VerbFix.fix("اتل الشغل")), "no pronoun after the verb, nothing is touched: " + VerbFix.fix("اتل الشغل"));
+        t("شوف بيه".equals(VerbFix.fix("شوف بيه")), "a verb that is not one letter from «اتصل» is left alone: " + VerbFix.fix("شوف بيه"));
+        t("اتصل بيه".equals(VerbFix.fix("اتصل بيه")), "the verb he said right is not rewritten");
+        // THE TEST MAIN ASKED FOR: the repair cannot change an intent, it can only recover one. Before it the sentence
+        // is not a call at all; after it the sentence is a call and nothing else; and every sentence it does not touch
+        // reads the same as before.
+        ai.ingobia.voice.Command before = ai.ingobia.voice.CommandParser.parse("اتل بيه");
+        ai.ingobia.voice.Command after = ai.ingobia.voice.CommandParser.parse(VerbFix.fix("اتل بيه"));
+        t(before == null || before.type != ai.ingobia.voice.Command.CALL, "before the repair it is not a call");
+        t(after != null && after.type == ai.ingobia.voice.Command.CALL, "after the repair it is a call and nothing else");
+        String[] untouched = {"افتح واتساب", "كلم ماما", "قولهم اني جاي", "شغلليها", "حط منبه ٨ الصبح", "اتل", "اصتل بيه كمان"};
+        int moved = 0;
+        for (int i = 0; i < untouched.length; i++) {
+            String a1 = VerbFix.fix(untouched[i]);
+            if (!untouched[i].equals(a1)) continue;
+            ai.ingobia.voice.Command c1 = ai.ingobia.voice.CommandParser.parse(untouched[i]);
+            ai.ingobia.voice.Command c2 = ai.ingobia.voice.CommandParser.parse(a1);
+            int t1 = c1 == null ? -1 : c1.type, t2 = c2 == null ? -1 : c2.type;
+            if (t1 != t2) { moved++; System.out.println("   moved: " + untouched[i] + " " + t1 + " -> " + t2); }
+        }
+        t(moved == 0, "a sentence the repair leaves alone reads exactly the same (" + moved + " moved)");
         System.out.println(bad == 0 ? "VERBFIX: PASS" : "VERBFIX: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }

@@ -54,7 +54,7 @@ public final class VerbFix {
         for (int i = 0; i < PAIRS.length; i++) {
             out = replace(out, PAIRS[i][0], PAIRS[i][1]);
         }
-        return alarmNoun(statusVerb(undouble(out)));
+        return alarmNoun(callVerb(statusVerb(undouble(out))));
     }
 
     /**
@@ -101,6 +101,32 @@ public final class VerbFix {
             b.append(t[i]);
         }
         return b.toString();
+    }
+
+    /**
+     * «اتل بيه» و«اصتل بيه»: فعل الاتصال بحرف ضايع أو مقلوب، والضمير بعده هو اللي بيقول إنه اتصال.
+     *
+     * <p>Main's rule, 23 December: a sentence with a recognisable intent never ends at «مش فاهم الأمر». The gate that
+     * makes the repair safe is the pronoun: it fires only when the first word is one letter from «اتصل» AND the word
+     * after it is one of the objects the call family takes («بيه»، «بها»، «بيهم»، «بيها»، «عليه»، «عليها»، «عليهم»).
+     * So it cannot invent a call - the sentence had to be one already - and it cannot touch a word that is not in that
+     * shape. «اتل الشغل» and «شوف بيه» are both left exactly as they were, and the test holds that.
+     */
+    static String callVerb(String said) {
+        String[] t = said.trim().split("\\s+");
+        if (t.length < 2) return said;
+        String v = NameSlot.norm(t[0]);
+        if (v.equals("اتصل") || v.equals("كلم") || v.equals("رن") || v.equals("اتكلم")) return said;
+        if (!Clock.oneApart(v, "اتصل")) return said;
+        if (!isCallObject(NameSlot.norm(t[1]))) return said;
+        return "اتصل" + said.trim().substring(t[0].length());
+    }
+
+    /** The object a call takes when the person is a pronoun: «بيه»، «بها»، «بيهم» … */
+    static boolean isCallObject(String w) {
+        String[] p = {"بيه", "بها", "بيهم", "بيها", "عليه", "عليها", "عليهم"};
+        for (int i = 0; i < p.length; i++) if (p[i].equals(w)) return true;
+        return false;
     }
 
     /** «ككلم» ← «كلم»: أول حرف مكرر على فعل معروف بس. */
