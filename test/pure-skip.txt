@@ -56,6 +56,7 @@ src/ai/ingobia/voice/RecordList.java Android only: needs android.app.Activity
 src/ai/ingobia/voice/RecordStore.java Android only: needs android.content.Context
 src/ai/ingobia/voice/Recorder.java Android only: needs android.media.AudioFormat
 src/ai/ingobia/voice/RemindReceiver.java Android only: needs android.app.Notification
+src/ai/ingobia/voice/DuesTick.java Android only: needs android.app.AlarmManager and the reminder notification
 src/ai/ingobia/voice/RouteAsk.java Android only: needs android.content.Context
 src/ai/ingobia/voice/Routes.java Android only: needs android.content.Context
 src/ai/ingobia/voice/Runner.java Android only: needs android.Manifest

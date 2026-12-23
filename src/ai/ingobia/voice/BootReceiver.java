@@ -22,6 +22,10 @@ public class BootReceiver extends BroadcastReceiver {
         // restart, and a reminder that dies at the first reboot was never a reminder (owner's second review, 18 December)
         try { ReminderStore.rearm(c, System.currentTimeMillis()); }
         catch (Throwable t) { Trail.add(c, "بعد التشغيل: التذكيرات ماترجعوش — " + t.getClass().getSimpleName()); }
+        // the daily installment check is an alarm too, and an alarm does not survive a restart: without this line
+        // the one reminder that matters would be the one that never came (main, 23 December)
+        try { DuesTick.schedule(c); }
+        catch (Throwable t) { Trail.add(c, "بعد التشغيل: فحص الأقساط ماتظبطش — " + t.getClass().getSimpleName()); }
         // and only if he turned always-on on himself: a press-and-hold session is not a standing permission to
         // listen after the phone restarts (measured 16 December: the engine made a command out of 48 of 80 clips of
         // ordinary speech, so an open microphone is a real risk, not a tidy default)

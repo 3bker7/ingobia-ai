@@ -30,6 +30,15 @@ public final class DuesTest {
         return c.getTimeInMillis();
     }
 
+    static String read(String path) {
+        try {
+            byte[] b = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(path));
+            return new String(b, "UTF-8");
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
     public static void main(String[] a) {
         // --- the schedule row: a description, not a debt
         RecordRow inst = RecordRow.of(Records.INSTALLMENT, 50000, "التلاجة", "يوم ١٠", "قسط التلاجة ٥٠٠ يوم ١٠", "");
@@ -108,6 +117,19 @@ public final class DuesTest {
         ok("while the row is still a schedule with its day: " + Dues.dayOf(RecordRow.parse(rem.newLine)),
                 Dues.isSchedule(RecordRow.parse(rem.newLine)) && Dues.dayOf(RecordRow.parse(rem.newLine)) == 10);
         ok("and it still makes its month row", Dues.roll(reminded, at(10)).size() == 1);
+
+        // --- the trigger that makes it a reminder and not a sentence in a test (main, 23 December):
+        // it rides the app's own reminder receiver, it is INEXACT, and it comes back after a restart
+        String tick = read("src/ai/ingobia/voice/DuesTick.java");
+        String boot = read("src/ai/ingobia/voice/BootReceiver.java");
+        String recv = read("src/ai/ingobia/voice/RemindReceiver.java");
+        ok("the daily check exists", tick.length() > 0);
+        ok("it is an inexact alarm, not an exact one", tick.contains("am.set(AlarmManager.RTC_WAKEUP")
+                && !tick.contains("setExact"));
+        ok("it uses the app's own reminder channel", tick.contains("RemindReceiver.CHANNEL"));
+        ok("it re-arms itself after every fire", tick.contains("finally") && tick.contains("schedule(c)"));
+        ok("the reminder receiver routes the check", recv.contains("DuesTick.fire(c)"));
+        ok("and the phone restarting puts it back", boot.contains("DuesTick.schedule(c)"));
 
         System.out.println("DuesTest: " + pass + " pass, " + fail + " fail");
         if (fail > 0) System.exit(1);

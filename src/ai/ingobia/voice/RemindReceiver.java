@@ -21,6 +21,11 @@ public final class RemindReceiver extends BroadcastReceiver {
 
     @Override public void onReceive(Context c, Intent i) {
         if (i == null) return;
+        // the daily installment check rides the same receiver, so every reminder comes from one place
+        if (i.getBooleanExtra(DuesTick.EXTRA_DUES, false)) {
+            DuesTick.fire(c);
+            return;
+        }
         try {
             String id = i.getStringExtra(EXTRA_ID);
             long due = i.getLongExtra(EXTRA_DUE, -1L);
