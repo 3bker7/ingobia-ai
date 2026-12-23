@@ -216,8 +216,10 @@ public final class Runner {
         }
         Contacts.Match m = Contacts.find2(ctx, name);
         if (m == null) {
-            sink.say("مش لاقي حد اسمه " + name);
-            Speak.say(ctx, "مش لاقي حد اسمه " + name);
+            // say what was not found, then ask the question he can answer (main, 23 December)
+            String line = Roles.notFound(name);
+            sink.say(line);
+            Speak.say(ctx, line);
             return;
         }
         if (m.ambiguous) {

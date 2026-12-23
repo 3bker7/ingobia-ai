@@ -1775,19 +1775,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
             return;
         }
-        // a role is not a name: «كلم الدكتور» asks which one instead of ringing whoever it finds (seventh set, U22, 19 December)
-        Command roleC = CommandParser.parse(work);
-        if ((roleC.type == Command.CALL || roleC.type == Command.DIAL) && Roles.of(roleC.target).length() > 0) {
-            String line = Roles.question(Roles.of(roleC.target));
-            setNote(line);
-            Notice.result(line);
-            Speak.say(this, line);
-            Trail.add(this, "مكالمة لرتبة مش لاسم: " + line);
-            SafeLog.add("CALL_ROLE", "ASKED");
-            busy = false;
-            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
-            return;
-        }
+        // A ROLE IS LOOKED UP, NOT REFUSED (main, 23 December). The 19 December rule - «كلم الدكتور» must not ring
+        // whoever the app finds first - is kept where it belongs: the confirmation screen stands between a match and
+        // the ring, for every call. What changes is that the address book is asked first. One match comes back as
+        // «أكلم د. كذا؟», several as the choose screen, none as «مش لاقي حد اسمه كذا» plus the question he can
+        // answer. Asking «أنهي دكتور؟» before looking was a question the phone could have answered itself.
         // a request to read something back: the notes are read from his own store, and a message he cannot be read to him
         // is said plainly instead of turning into a note or a question about who to send to (seventh set, U14, U07)
         // a list he asks to hear: the reminders are the app's own, and the call log, the calendar and the bills live

@@ -691,6 +691,7 @@ run MemoryAppendTest 6
 run WatchdogTest 6
 run PatchSizeTest 60
 run ZoneTest 9
+run RoleCallTest 60
 
 # THE VERDICT IS THE LAST THING IN THE FILE. Until 22 December this block sat in the middle, and every `run` line
 # below it - WiringTest among them - ran after the suite had already printed PASS: a failing test that the verdict

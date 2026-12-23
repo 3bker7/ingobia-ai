@@ -25,8 +25,19 @@ public final class Roles {
         return "";
     }
 
-    /** The question a role asks for: «أنهي دكتور؟». */
+    /** The question a role asks for: «أنهي دكتور؟». Kept for the places that have no address book to ask. */
     public static String question(String role) {
         return "أنهي " + role + "؟";
+    }
+
+    /**
+     * The words when the address book has nobody by that word (main, 23 December): say what the app could not find,
+     * then ask the question he can answer - what he calls the man himself. «مفهمتش» is not an answer to «كلم البقال»,
+     * and neither is a refusal; the name he uses is something only he knows.
+     */
+    public static String notFound(String word) {
+        String w = word == null ? "" : word.trim();
+        if (w.length() == 0) return "مش لاقي حد في جهات الاتصال. انت بتنده عليه إيه؟";
+        return "مش لاقي حد اسمه " + w + ". انت بتنده عليه إيه؟";
     }
 }

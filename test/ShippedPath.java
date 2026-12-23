@@ -127,7 +127,13 @@ public final class ShippedPath {
         // a role is not a name: «كلم الدكتور» is a call to a man he has not named (owner's seventh set, U22, 19 December)
         // a role alone is not a name («كلم الدكتور»), but a role with a name after it is («كلم ولدي كريم»): the address
         // book decides the second one (main's instruction, 21 December)
-        if (Roles.of(t).length() > 0) return c.type == Command.CALL && t.trim().indexOf(' ') > 0 ? "PHONE" : "ASK";
+        // A ROLE GOES TO THE ADDRESS BOOK TOO (main, 23 December). «كلم الدكتور» used to ask «أنهي دكتور؟» without
+        // looking, and «رن على العمدة» answered «مفهمتش» on the set nobody here wrote: the app knew the word was a
+        // role and never asked the phone whether it had one. Now it looks: one match comes back as the call
+        // confirmation with the name in it, several come back as the choose screen, and none comes back as «مش لاقي
+        // حد اسمه كذا» plus the question he can answer. The dialling rule of 19 December is untouched - a role never
+        // rings on a match alone, because the confirmation screen is between the match and the ring.
+        if (Roles.of(t).length() > 0) return "PHONE";
         // a body that is a reference to an old message, a thing, or a time has nothing to send, whatever the phone knows
         if (c.type == Command.WA_MESSAGE && Body.asksInstead(c.text).length() > 0) return ask(4);
         if (isPerson(t)) return "OK";
