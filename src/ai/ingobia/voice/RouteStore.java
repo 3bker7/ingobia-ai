@@ -39,6 +39,8 @@ public final class RouteStore {
         for (int i = 0; i < r.steps.size(); i++) {
             SectionWalk.Step s = r.steps.get(i);
             if (s == null || s.shape.isEmpty() || s.tap.length() == 0) return false;
+            // a step recorded in another app voids the route: it would replay somewhere else entirely
+            if (s.pkg.length() > 0 && !s.pkg.equals(r.pkg)) return false;
         }
         return true;
     }
@@ -53,7 +55,8 @@ public final class RouteStore {
                .append(name == null ? "" : name).append('\n');
             for (int j = 0; j < r.steps.size(); j++) {
                 SectionWalk.Step s = r.steps.get(j);
-                out.append("step\t").append(j + 1).append('\t').append(s.tap).append('\t');
+                out.append("step\t").append(j + 1).append('\t').append(s.tap).append('\t')
+                   .append(s.pkg).append('\t');
                 for (int k = 0; k < s.shape.size(); k++) {
                     if (k > 0) out.append('|');
                     out.append(s.shape.get(k));
@@ -79,14 +82,14 @@ public final class RouteStore {
                 pkg = f[1].trim();
                 section = f[2].trim();
                 steps = new ArrayList<SectionWalk.Step>();
-            } else if ("step".equals(f[0]) && f.length >= 4 && pkg != null) {
+            } else if ("step".equals(f[0]) && f.length >= 5 && pkg != null) {
                 List<String> shape = new ArrayList<String>();
-                String[] parts = f[3].split("\\|");
+                String[] parts = f[4].split("\\|");
                 for (int k = 0; k < parts.length; k++) {
                     String p = parts[k].trim();
                     if (p.length() > 0) shape.add(p);
                 }
-                steps.add(new SectionWalk.Step(f[2].trim(), shape));
+                steps.add(new SectionWalk.Step(f[2].trim(), shape, f[3].trim()));
             }
         }
         if (pkg != null) out.add(new SectionWalk.Route(pkg, section, steps));

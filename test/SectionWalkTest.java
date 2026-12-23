@@ -81,6 +81,16 @@ public final class SectionWalkTest {
                 "the walker presses nothing itself");
         ok(src.indexOf("steps.get(i).tap") >= 0, "and every step's tap comes out of the recorded route");
 
+        // 7. A ROUTE BELONGS TO ONE APP (main, 23 December): a step recorded in another program voids the route, in the
+        // recording and in the walking, because replaying it would press somewhere else entirely.
+        List<SectionWalk.Step> mixed = new ArrayList<SectionWalk.Step>();
+        mixed.add(new SectionWalk.Step("القصص", s("القصص"), "com.instagram"));
+        mixed.add(new SectionWalk.Step("المحادثات", s("المحادثات"), "com.whatsapp"));
+        SectionWalk.Outcome foreign = SectionWalk.walk("الانستجرام",
+                new SectionWalk.Route("com.instagram", "status", mixed), manyScreens);
+        ok(SectionWalk.FOREIGN_STEP.equals(foreign.state), "a step from another app voids the route");
+        ok(foreign.said.indexOf("برنامج تاني") >= 0, "and it says so: «" + foreign.said + "»");
+
         System.out.println("SectionWalkTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

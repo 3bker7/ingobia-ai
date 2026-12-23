@@ -30,14 +30,18 @@ public final class SectionWalk {
     /** How many steps a walk may take before it gives up and says so. */
     public static final int MAX_STEPS = 8;
 
-    /** One recorded step: what was pressed, and the shape of the screen it was pressed on. */
+    /** One recorded step: what was pressed, the shape of the screen it was pressed on, and which app it was in. */
     public static final class Step {
         public final String tap;
         public final List<String> shape;
+        public final String pkg;
 
-        public Step(String tap, List<String> shape) {
+        public Step(String tap, List<String> shape) { this(tap, shape, ""); }
+
+        public Step(String tap, List<String> shape, String pkg) {
             this.tap = tap == null ? "" : tap;
             this.shape = shape == null ? new ArrayList<String>() : new ArrayList<String>(shape);
+            this.pkg = pkg == null ? "" : pkg;
         }
     }
 
@@ -57,6 +61,8 @@ public final class SectionWalk {
     public static final String SHAPE_CHANGED = "SHAPE_CHANGED";
     public static final String NO_ROUTE = "NO_ROUTE";
     public static final String TOO_LONG = "TOO_LONG";
+    /** A step recorded in another app: the route belongs to one app, so this route is void. */
+    public static final String FOREIGN_STEP = "FOREIGN_STEP";
 
     public static final class Outcome {
         public final String state;
@@ -79,6 +85,15 @@ public final class SectionWalk {
         String app = appName == null || appName.trim().length() == 0 ? "البرنامج" : appName.trim();
         if (route == null || route.steps.isEmpty()) {
             return new Outcome(NO_ROUTE, 0, "معنديش مسار مسجل لـ" + app + ". تسجّله بإيدك مرة واحدة؟");
+        }
+        // A ROUTE BELONGS TO ONE APP (main, 23 December). A step recorded inside another program would be replayed
+        // somewhere else entirely, so it voids the route instead of being skipped.
+        for (int i = 0; i < route.steps.size(); i++) {
+            String stepPkg = route.steps.get(i).pkg;
+            if (stepPkg.length() > 0 && route.pkg.length() > 0 && !stepPkg.equals(route.pkg)) {
+                failed(route.pkg, route.section, route.steps.get(i).tap);
+                return new Outcome(FOREIGN_STEP, i, "المسار فيه دوسة في برنامج تاني. مش هتحرك.");
+            }
         }
         List<List<String>> seen = screens == null ? new ArrayList<List<String>>() : screens;
         for (int i = 0; i < route.steps.size(); i++) {

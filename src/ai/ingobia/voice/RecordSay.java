@@ -76,6 +76,24 @@ public final class RecordSay {
         return "فيه مسار قديم باسم «" + what + "» في " + where + ". أستبدله بالجديد؟";
     }
 
+    /**
+     * He left the app while recording (main, 23 December). A step recorded outside the app would replay somewhere else
+     * entirely, so the recording stops and asks - it does not save by itself and it does not throw his work away.
+     */
+    public static String leftApp(String app) {
+        String where = app == null || app.trim().length() == 0 ? "البرنامج" : app.trim();
+        return "خرجت من " + where + ". أحفظ اللي سجلته؟";
+    }
+
+    /** The back button is not a step: it takes the last press off, and the route keeps only real presses. */
+    public static final String BACK_UNDO = "الرجوع مش خطوة. شيلت آخر دوسة. كمّل.";
+
+    /** Back with nothing to take off: still not a step, and nothing to undo. */
+    public static final String BACK_EMPTY = "الرجوع مش خطوة، ومفيش دوسة تتشال. كمّل.";
+
+    /** The one settings trip the recorder needs, in the words the app already uses for it. */
+    public static final String A11Y = "محتاج تشغّل إذن الوصول الأول — الإعدادات › إمكانية الوصول › إنجوبيا";
+
     /** Refused or dropped: say what stands, without pretending anything was kept. */
     public static final String NOT_SAVED = "مفيش حاجة اتحفظت. المسار اللي كان موجود زي ما هو.";
 

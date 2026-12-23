@@ -60,6 +60,23 @@ public final class RouteStoreTest {
         ok(RouteStore.forSection(new ArrayList<SectionWalk.Route>(), "com.instagram", "status") == null,
                 "an empty store means no route, not a broken one");
 
+        // a step recorded in another app makes the whole route unusable, at the store as at the walk
+        List<SectionWalk.Step> mixedSteps = new ArrayList<SectionWalk.Step>();
+        mixedSteps.add(new SectionWalk.Step("القصص", s("القصص"), "com.instagram"));
+        mixedSteps.add(new SectionWalk.Step("المحادثات", s("المحادثات"), "com.whatsapp"));
+        SectionWalk.Route mixedRoute = new SectionWalk.Route("com.instagram", "status", mixedSteps);
+        ok(!RouteStore.valid(mixedRoute), "a route with a step from another app is not usable");
+        ok(RouteStore.forSection(java.util.Collections.singletonList(mixedRoute), "com.instagram", "status") == null,
+                "and the lookup will not hand it to the walker");
+        // and the app travels with the step through the file
+        List<SectionWalk.Route> one = new ArrayList<SectionWalk.Route>();
+        List<SectionWalk.Step> ok2 = new ArrayList<SectionWalk.Step>();
+        ok2.add(new SectionWalk.Step("القصص", s("القصص"), "com.instagram"));
+        one.add(new SectionWalk.Route("com.instagram", "status", ok2));
+        List<SectionWalk.Route> back2 = RouteStore.parse(RouteStore.write(one, "ستوري"));
+        ok(back2.size() == 1 && "com.instagram".equals(back2.get(0).steps.get(0).pkg),
+                "the step's app survives being written and read");
+
         System.out.println("RouteStoreTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

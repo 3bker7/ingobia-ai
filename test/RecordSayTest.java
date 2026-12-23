@@ -55,6 +55,17 @@ public final class RecordSayTest {
 
         ok(RecordSay.oneBreath(RecordSay.NOT_SAVED), "a refusal says what still stands");
 
+        // 6. LEAVING THE APP AND THE BACK BUTTON (main, 23 December)
+        String left = RecordSay.leftApp("الانستجرام");
+        ok(left.equals("خرجت من الانستجرام. أحفظ اللي سجلته؟"), "leaving the app asks, and does not save alone: «" + left + "»");
+        ok(left.endsWith("؟") && RecordSay.oneBreath(left), "one question, one breath");
+        ok(RecordSay.BACK_UNDO.indexOf("الرجوع مش خطوة") >= 0 && RecordSay.BACK_UNDO.indexOf("شيلت آخر دوسة") >= 0,
+                "the back button is not a step: it takes the last press off");
+        ok(RecordSay.oneBreath(RecordSay.BACK_UNDO) && RecordSay.oneBreath(RecordSay.BACK_EMPTY),
+                "both back-button lines are one breath");
+        ok(RecordSay.A11Y.indexOf("إمكانية الوصول") >= 0 && RecordSay.A11Y.indexOf("الإعدادات") >= 0,
+                "the one settings trip is said in the app's own words: «" + RecordSay.A11Y + "»");
+
         System.out.println("RecordSayTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }
