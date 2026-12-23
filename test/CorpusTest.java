@@ -165,6 +165,8 @@ public class CorpusTest {
                 ai.ingobia.voice.Command c = ai.ingobia.voice.CommandParser.parse(r.sentence);
                 got = c == null || c.type == ai.ingobia.voice.Command.UNKNOWN ? ""
                         : (c.type == ai.ingobia.voice.Command.OPEN_APP ? "OPEN" : c.typeName());
+            } else if (stateStatement(r.sentence)) {
+                got = "STATE";
             } else {
                 got = RULES.answer(r.sentence, rules);
             }
@@ -255,6 +257,8 @@ public class CorpusTest {
                 ai.ingobia.voice.Command c = ai.ingobia.voice.CommandParser.parse(r.sentence);
                 got = c == null || c.type == ai.ingobia.voice.Command.UNKNOWN ? ""
                         : (c.type == ai.ingobia.voice.Command.OPEN_APP ? "OPEN" : c.typeName());
+            } else if (stateStatement(r.sentence)) {
+                got = "STATE";
             } else {
                 got = RULES.answer(r.sentence, rules);
             }
@@ -339,6 +343,17 @@ public class CorpusTest {
                 + totalRight + " of them as he meant, per kind above");
         System.out.println("CorpusTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
+    }
+
+    /**
+     * THE APP ANSWERS A STATE STATEMENT BEFORE THE MODEL EVER SEES IT (owner, 19 December: «واحد بيقولك الصوت واطي مش
+     * بيقولك وطّيه»). This per-kind number is meant to be the decision the app makes; asking the model alone about a
+     * sentence the app settles with a rule was measuring a component the phone never consults, and it read as the app
+     * acting on a statement (23 December: short 156 of 166). The floor is untouched; what changed is that the
+     * component is now the one the app has.
+     */
+    static boolean stateStatement(String said) {
+        return ai.ingobia.voice.StateAsk.volume(said) || ai.ingobia.voice.StateAsk.torch(said);
     }
 
     static void floor(Map<String, Tally> byKind, String kind, int percent) {

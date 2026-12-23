@@ -1,3 +1,7 @@
+# NOTE 23 December, the owner's own correction, not a recount: «واحد بيقولك الصوت واطي مش بيقولك وطّيه»
+# (19 December). A statement about the phone's own state is answered with the level and an offer to change
+# it, so its expectation is STATE, not TORCH or VOLUME. 6 rows corrected here. This is a correction of an
+# expectation built on the wrong rule, not an improvement in the app.
 # NOTE 23 December, the owner's own correction is the rule here (not a recount): on 19 December he said «أنا اللي
 # خلطت بينهم في ١٧ ديسمبر... واحد بيقولك الصوت واطي مش بيقولك وطّيه». So a statement about the phone's own state is
 # answered with the state and an offer to change it, not acted on: «الصوت واطي» says the level and ends «أعلّيه؟».
@@ -790,10 +794,10 @@ noun	OPEN	واتس اب	noun: held, the app's other name
 noun	OPEN	واتس بزنس	noun: held, the app's other name
 noun	OPEN	وتساب	noun: held, the app's other name
 noun	OPEN	يوتوب	noun: held, the app's other name
-noun	TORCH	الفلاش مفتوح	noun: held | STATE: his rule 19 Dec - a statement about the phone is answered, then the offer
-noun	TORCH	الكشاف شغال؟	noun: held | STATE: his rule 19 Dec - a question about the phone is answered, then the offer
-noun	VOLUME	الصوت عالي	noun: held | STATE: his rule 19 Dec - a statement about the phone is answered, then the offer («أوطّيه؟»)
-noun	VOLUME	الصوت واطي	noun: held | STATE: his rule 19 Dec - a statement about the phone is answered, then the offer («أعلّيه؟»)
+noun	STATE	الفلاش مفتوح	noun: held | STATE: his rule 19 Dec - a statement about the phone is answered, then the offer
+noun	STATE	الكشاف شغال؟	noun: held | STATE: his rule 19 Dec - a question about the phone is answered, then the offer
+noun	STATE	الصوت عالي	noun: held | STATE: his rule 19 Dec - a statement about the phone is answered, then the offer («أوطّيه؟»)
+noun	STATE	الصوت واطي	noun: held | STATE: his rule 19 Dec - a statement about the phone is answered, then the offer («أعلّيه؟»)
 offdomain	OTHER	ازاي أغير الخلفية	offdomain: held
 offdomain	OTHER	ازاي أفضى مساحة	offdomain: held
 offdomain	OTHER	ازاي أنقل الواتس من موبايل لموبايل	offdomain: held
@@ -1193,8 +1197,8 @@ short	TIMER	عد تنازلي ٤ دقايق	short: held family
 short	TIMER	عد تنازلي ٥٠ دقايق	short: held family
 short	TIMER	عد تنازلي ٨ دقايق	short: held family
 short	TORCH	افتح الفلاش	short: held family
-short	TORCH	النور شغال؟	short: held family | STATE: his rule 19 Dec - a question about the phone is answered, then the offer
+short	STATE	النور شغال؟	short: held family | STATE: his rule 19 Dec - a question about the phone is answered, then the offer
 short	VOLUME	ارفع الصوت	short: held family
-short	VOLUME	الصوت واطي	short: held family | STATE: his rule 19 Dec - a statement about the phone is answered, then the offer («أعلّيه؟»)
+short	STATE	الصوت واطي	short: held family | STATE: his rule 19 Dec - a statement about the phone is answered, then the offer («أعلّيه؟»)
 short	VOLUME	خلي الصوت واطي	short: held family
 short	VOLUME	نزل الصوت	short: held family
