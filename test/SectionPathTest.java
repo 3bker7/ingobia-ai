@@ -58,6 +58,32 @@ public final class SectionPathTest {
         ok(m.row("com.whatsapp", "status") != null, "and the row is still in the table after failing");
         ok(SectionPath.failures("com.instagram", "ستوري") == 0, "another app's row is not affected");
 
+        // 4. THE FIRST VERSION OPENS, REACHES AND STOPS (main, 23 December). No press does anything, even when the
+        // screen matched, and the words are what he hears while standing on the person's screen.
+        AppSections.Row ig = m.row("com.instagram", "status");
+        ai.ingobia.voice.SectionPath.Stop here = ai.ingobia.voice.SectionPath.stop("الانستجرام", ig, "عمر",
+                labels("القصص", "عمر", "قصتك"));
+        ok(here.arrived && here.personSeen, "the app reached the place and saw the person");
+        ok(!here.mayAct, "and it still does not act: no press in this version, even on a match");
+        ok(here.said.equals("وصلت لستوري عمر على الانستجرام. مش هفتح حاجة لوحدي."),
+                "the words while standing on his screen: «" + here.said + "»");
+        ok(here.said.split("\\s+").length <= ai.ingobia.voice.SectionPath.MAX_WORDS, "and it is one breath");
+        ok(here.said.indexOf("فتحت") < 0 && here.said.indexOf("بعتت") < 0 && here.said.indexOf("عملت") < 0,
+                "and it claims no action");
+        // the same place, a screen without him: it says what it sees and offers, and still does not act
+        ai.ingobia.voice.SectionPath.Stop noHim = ai.ingobia.voice.SectionPath.stop("الانستجرام", ig, "عمر",
+                labels("القصص", "سارة"));
+        ok(noHim.arrived && !noHim.personSeen, "the place was found without the person");
+        ok(!noHim.mayAct, "no press for that either");
+        ok(ai.ingobia.voice.SectionPath.offersSomething(noHim.said), "and it offers something: «" + noHim.said + "»");
+        // a shape that does not match stops him where he is: no press on a screen we did not recognise
+        ai.ingobia.voice.SectionPath.Stop changed = ai.ingobia.voice.SectionPath.stop("واتساب", wa, "عمر",
+                labels("Chats", "Calls"));
+        ok(!changed.arrived && !changed.mayAct, "a screen we do not recognise means no press at all");
+        // and the gate is the same function the test can call: not a second copy inside the path
+        ok(ai.ingobia.voice.SectionPath.ACTION_PRESSES_ALLOWED == false, "this version allows no action press");
+        ok(!AppSections.mayExecuteAlone(ig), "and the row gate itself still says an unverified row may not act");
+
         System.out.println("SectionPathTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

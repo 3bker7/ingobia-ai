@@ -97,4 +97,60 @@ public final class SectionPath {
     public static synchronized void clearFails() {
         FAILS.clear();
     }
+
+    /**
+     * THE FIRST VERSION OPENS, REACHES AND STOPS (main, 23 December). No press in this version does anything: the app
+     * opens the app, walks to the place, looks for the person on the screen, and says what it sees. Opening a story,
+     * posting, sending - none of it, even when the screen matched. The words are the product here, so they are one
+     * breath and the last one is a question one word answers.
+     */
+    public static final class Stop {
+        public final boolean arrived;        // the place was found on the screen
+        public final boolean personSeen;     // his name was on that screen
+        public final boolean mayAct;         // always false in this version, by decision
+        public final String said;
+
+        Stop(boolean arrived, boolean personSeen, boolean mayAct, String said) {
+            this.arrived = arrived; this.personSeen = personSeen; this.mayAct = mayAct; this.said = said;
+        }
+    }
+
+
+    /** «وصلت لستوري» and «وصلت للحالة»: the «ل» before a word with «ال» becomes «لل», and no tatweel is spoken. */
+    static String toPlace(String place) {
+        if (place == null || place.length() == 0) return "";
+        if (place.startsWith("ال") && place.length() > 2) return "لل" + place.substring(2);
+        return "ل" + place;
+    }
+
+    /** No press that does something is allowed in this version, whatever the screen shows. */
+    public static final boolean ACTION_PRESSES_ALLOWED = false;
+
+    /**
+     * What he hears once the app has walked and stopped. The gate is {@link AppSections#mayExecuteAlone}, called
+     * here rather than re-implemented: a test that calls one function while the path does its own check is not a
+     * guard, it is reassurance.
+     */
+    public static Stop stop(String appName, AppSections.Row row, String person, List<String> screenLabels) {
+        String app = appName == null || appName.trim().length() == 0 ? "البرنامج" : appName.trim();
+        AppSections.Arrival a = AppSections.arrival(row, screenLabels, app);
+        if (!a.arrived) return new Stop(false, false, false, missed(app, row, screenLabels));
+        String who = person == null ? "" : person.trim();
+        // his word for the place, not the anchor: the anchor is what the screen is checked against, and saying
+        // «وصلت لـالقصص» is not how he says it - «وصلت لستوري» is
+        String place = row == null || row.words.length == 0 ? "" : row.words[0];
+        boolean seen = false;
+        if (who.length() > 0 && screenLabels != null) {
+            String w = Sections.fold(who);
+            for (int i = 0; i < screenLabels.size(); i++) {
+                if (Sections.fold(screenLabels.get(i)).indexOf(w) >= 0) { seen = true; break; }
+            }
+        }
+        boolean gate = AppSections.mayExecuteAlone(row) && ACTION_PRESSES_ALLOWED;
+        if (!seen) {
+            return new Stop(true, false, false, "وصلت " + toPlace(place) + " على " + app + "، مش لاقي " + who
+                    + " على الشاشة. أفتح " + place + "؟");
+        }
+        return new Stop(true, true, gate, "وصلت " + toPlace(place) + " " + who + " على " + app + ". مش هفتح حاجة لوحدي.");
+    }
 }
