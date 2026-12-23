@@ -19,6 +19,20 @@ import java.util.List;
  */
 public final class RecordGate {
 
+    /**
+     * Whether the recorder may record at all (main, 23 December: «انشر ٤٤١ — بس والمسجّل مقفول»).
+     *
+     * <p>The recorder is the only thing in this release that touches the accessibility service the whole app stands
+     * on, and it is worth nothing to the owner until he has tried the section map that shipped in 440: nobody records
+     * a route before knowing where the app already goes. So the code stays, tested and wired, and sleeps here until
+     * the map has been tried on his phone; it opens in 442.
+     *
+     * <p>False means the door is shut: {@link #recording()} is false whatever anyone started, {@link #observe} answers
+     * "" for every press, and the status path in the accessibility service is untouched. The release gate reads this
+     * value out of the built dex, not out of the tree, so a build that ships with it open cannot go out.
+     */
+    public static final boolean RECORDER_ENABLED = false;
+
     /** How many presses one recording may take. */
     public static final int MAX_STEPS = 12;
 
@@ -29,6 +43,7 @@ public final class RecordGate {
     private RecordGate() { }
 
     public static synchronized void start(String appName, String packageName, String section) {
+        if (!RECORDER_ENABLED) return;                 // the recorder sleeps until the map has been tried (441)
         app = appName == null ? "" : appName;
         pkg = packageName == null ? "" : packageName;
         current = new RouteRecorder(app, pkg, section);
@@ -36,7 +51,7 @@ public final class RecordGate {
 
     public static synchronized void stop() { current = null; }
 
-    public static synchronized boolean recording() { return current != null; }
+    public static synchronized boolean recording() { return RECORDER_ENABLED && current != null; }
 
     public static synchronized RouteRecorder current() { return current; }
 

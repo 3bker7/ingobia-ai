@@ -44,6 +44,8 @@ public final class RouteRecorder {
     /** He pressed something on this screen: the screen becomes the step's shape and the press becomes the step. */
     public String pressed(List<String> screenLabels, String tap) {
         if (stopped) return RecordSay.NOT_SAVED;
+        // the recorder holds its own cap, so a caller that forgets the gate's check cannot record forever
+        if (steps.size() >= RecordGate.MAX_STEPS) { stopped = true; return RecordSay.cap(); }
         if (screenLabels == null || screenLabels.isEmpty()) {
             gap = true;                                   // unreadable: a gap, not a wall
             return RecordSay.UNREADABLE;

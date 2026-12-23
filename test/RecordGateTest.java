@@ -30,38 +30,51 @@ public final class RecordGateTest {
         ok(RecordGate.observe("com.instagram", s("القصص"), "القصص").equals(""),
                 "and an event with no recording says nothing at all");
 
-        // 2. open: a press with a readable screen becomes a step
-        RecordGate.start("الانستجرام", "com.instagram", "status");
-        ok(RecordGate.recording(), "recording opens the door");
-        String one = RecordGate.observe("com.instagram", s("الرئيسية", "القصص"), "القصص");
+        // 2. the recording itself: a press with a readable screen becomes a step. Since 441 the door is shut at the
+        // gate (the recorder sleeps until the map has been tried), so the recorder's own logic is exercised here
+        // directly - the behaviour is still tested, it is the DOOR that is closed, and that is tested above.
+        ai.ingobia.voice.RouteRecorder rec = new ai.ingobia.voice.RouteRecorder("الانستجرام", "com.instagram", "status");
+        String one = rec.pressed(s("الرئيسية", "القصص"), "القصص");
         ok(one.indexOf("سجلت دوسة واحدة") >= 0, "a press becomes a step: «" + one + "»");
-        ok(RecordGate.steps() == 1, "and it is counted");
+        ok(rec.count() == 1, "and it is counted");
 
         // 3. failure closed: a screen that cannot be read records nothing
-        String bad = RecordGate.observe("com.instagram", new ArrayList<String>(), "القصص");
+        String bad = rec.pressed(new ArrayList<String>(), "القصص");
         ok(bad.equals(RecordSay.UNREADABLE), "an unreadable screen is a gap, not a step");
-        ok(RecordGate.steps() == 1, "and no step was added for it");
+        ok(rec.count() == 1, "and no step was added for it");
 
         // 4. leaving the app stops the recording
-        String left = RecordGate.observe("com.whatsapp", s("المحادثات"), "المحادثات");
+        String left = rec.leftApp("واتساب");
         ok(left.indexOf("خرجت من الانستجرام") >= 0, "a press in another app stops the recording");
-        ok(!RecordGate.recording(), "and the door shuts");
+        ok(rec.stopped(), "and the recording stops");
 
         // 5. the cap: it stops and says so
-        RecordGate.start("الانستجرام", "com.instagram", "status");
-        String last = "";
+        ai.ingobia.voice.RouteRecorder capped = new ai.ingobia.voice.RouteRecorder("الانستجرام", "com.instagram", "status");
+        String atCap = "";
         for (int i = 0; i < RecordGate.MAX_STEPS + 2; i++) {
-            String line = RecordGate.observe("com.instagram", s("شاشة"), "دوسة" + i);
-            if (line.length() > 0) last = line;      // the door shuts after the cap, and later events say nothing
+            String line = capped.pressed(s("شاشة"), "دوسة" + i);
+            if (RecordSay.cap().equals(line)) atCap = line;   // the cap says itself once, then the door is shut
         }
-        ok(last.equals(RecordSay.cap()), "at the cap it stops and says so: «" + last + "»");
-        ok(!RecordGate.recording(), "and the door shuts");
+        ok(RecordSay.cap().equals(atCap), "at the cap it stops and says so: «" + atCap + "»");
+        ok(capped.stopped(), "and the recording stops");
+        ok(capped.count() == RecordGate.MAX_STEPS, "with exactly the cap's steps kept: " + capped.count());
 
         // 6. labels: a long screen cannot flood the shape, and repeats are dropped
         List<String> many = new ArrayList<String>();
         for (int i = 0; i < 30; i++) many.add("كلمة" + i);
         many.add("كلمة0");
         ok(RecordGate.labels(many).size() <= 12, "a screen's labels are capped");
+
+        // --- the recorder sleeps in this release (main, 23 December): the flag is false, and even a start leaves
+        // nothing recording, so a press inside an app cannot become a step while the map is still untried
+        ok(!RecordGate.RECORDER_ENABLED, "the recorder is asleep in this release");
+        RecordGate.clearForTest();
+        RecordGate.start("الانستجرام", "com.instagram.android", "ستوري");
+        ok(!RecordGate.recording(), "starting it while asleep leaves nothing recording");
+        ok(RecordGate.observe("com.instagram.android",
+                java.util.Arrays.asList("القصص", "عمر"), "القصص").length() == 0,
+                "and a press inside an app records nothing");
+        RecordGate.clearForTest();
 
         System.out.println("RecordGateTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
