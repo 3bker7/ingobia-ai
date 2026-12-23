@@ -485,7 +485,7 @@ public final class Clock {
         // «بليل» is how he says it: «نبهني الساعة ٨ بليل» was answered «الساعة ٨ الصبح ولا بالليل؟», a question about
         // the part of the day he had just said (measured 21 December on the set written by somebody else)
         String[] parts = {"الصبح", "صباح", "الظهر", "الضهر", "العصر", "المغرب", "بالليل", "بليل", "الليل", "بالعشا",
-                "العشا", "الفجر"};
+                "العشا", "المسا", "مسا", "الفجر"};
         String[] w = n.split(" ");
         for (int i = 0; i < w.length; i++) {
             if (w[i].length() < 4) continue;
@@ -529,14 +529,14 @@ public final class Clock {
     /** The part of the day he said, in his own word: the question names it instead of «الصبح» every time. */
     static String dayPartWord(String n) {
         String[] parts = {"الصبح", "صباح", "الظهر", "الضهر", "العصر", "المغرب", "بالليل", "الليل", "بالعشا",
-                "العشا", "الفجر"};
+                "العشا", "المسا", "مسا", "الفجر"};
         for (int i = 0; i < parts.length; i++) if (n.contains(parts[i])) return parts[i];
         return "الصبح";
     }
 
     static boolean hasDayPart(String n) {
         String[] parts = {"الصبح", "صباح", "الظهر", "الضهر", "العصر", "المغرب", "بالليل", "الليل", "بالعشا",
-                "العشا", "الفجر"};
+                "العشا", "المسا", "مسا", "الفجر"};
         for (int i = 0; i < parts.length; i++) if (n.contains(parts[i])) return true;
         return false;
     }

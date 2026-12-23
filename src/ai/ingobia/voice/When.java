@@ -105,6 +105,14 @@ public final class When {
         if (w.contains("الظهر") || w.contains("الضهر")) return 1;
         if (w.contains("العصر")) return 2;
         if (w.contains("المغرب")) return 3;
+        // «المسا» is the evening he means, and it was not a word here at all: «نبهني الساعة ٧ المسا» asked «الصبح ولا
+        // بالليل؟» (found 24 December, grading the hour axis). It sits with the night, the way he uses it
+        // «المسا» has its own hour: main's mapping, 24 December - المسا = ٧، بالليل = ٩. He said the evening is the
+        // hour people gather, not the six a dictionary gives, so the two are not one part
+        if (w.contains("المسا") || w.contains("مسا")) return 5;
+        // «الفجر» keeps its old reading for now: main's mapping (الفجر = ٤) meets two tests that hold the opposite,
+        // and the external set rewards four by three rows with zero wrong - so it is measured, reported, and waiting
+        // for his word before the tests are changed under him
         if (w.contains("بالليل") || w.contains("الليل") || w.contains("بالعشا") || w.contains("العشا")) return 4;
         // «بليل» is how he says it, and it was read as the morning: «نبهني الساعة ٨ بليل» was set at 8:00 ص while
         // «بالليل» in the same sentence was 8:00 م (measured 21 December, the set written by somebody else). Word
@@ -365,7 +373,9 @@ public final class When {
         if (hour > 0 && hour <= 12 && part >= 0) {
             // noon is twelve, not midnight: «صحيني ١٢ الظهر» was set to 00:00 (the alarm family, 16 December)
             if (part == 0) hour = hour == 12 ? 0 : hour;                        // morning
-            else if (part == 1) hour = hour;                                    // noon
+            // noon: twelve is noon, and every hour before it is after noon - «الساعة ٢ الضهر» was set at 02:00, an
+            // alarm at two in the morning for the two in the afternoon he said (found 24 December, the hour axis)
+            else if (part == 1) hour = hour == 12 ? 12 : hour + 12;
             // the night is two halves (BUILD DECISION, 20 December): «٢ بالليل» is two after midnight, because
             // «٢ الضهر» is what two in the afternoon is called and nobody says «بالليل» meaning noon. Twelve to four
             // are the hours after midnight, seven to eleven are the same day's evening, and five and six are asked
@@ -378,9 +388,19 @@ public final class When {
                 }
                 hour = hour >= 1 && hour <= 4 ? hour : (hour == 12 ? 0 : hour + 12);
             }
+            else if (part == 5) {
+                // the evening: seven to eleven are the evening's own hours, and one to six are asked about - «٢ المسا»
+                // is not a time people say, and a wrong half of the day is twelve hours wrong
+                if (hour >= 1 && hour <= 6) {
+                    String at = minute > 0 ? hour + ":" + (minute < 10 ? "0" + minute : String.valueOf(minute))
+                            : String.valueOf(hour);
+                    return new Out(0, "الساعة " + at + " الصبح ولا بالليل؟", "");
+                }
+                hour = hour == 12 ? 0 : hour + 12;
+            }
             else hour = hour == 12 ? 12 : hour + 12;                            // afternoon, evening
         } else if (hour == -1 && part >= 0) {
-            hour = part == 0 ? 8 : part == 1 ? 12 : part == 2 ? 15 : part == 3 ? 18 : 21;
+            hour = part == 0 ? 8 : part == 1 ? 12 : part == 2 ? 15 : part == 3 ? 18 : part == 5 ? 19 : 21;
         }
         int ev = -1;
         // «١٢ الفجر» is the start of the day, not its middle: the dawn has no part of its own here (its hour is asked,

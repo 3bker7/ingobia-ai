@@ -1,0 +1,77 @@
+import ai.ingobia.voice.Clock;
+import ai.ingobia.voice.KnownApps;
+import ai.ingobia.voice.ShippedPath;
+
+/**
+ * The parts of the day, as he says them and as this country says them.
+ *
+ * <p>Found 24 December grading the hour axis: «فكرني بكرة الساعة ٢ الضهر» was set for 02:00 - an alarm at two in the
+ * morning for the two in the afternoon he said - and «نبهني الساعة ٧ المسا» asked «الصبح ولا بالليل؟» because «المسا»
+ * was not a word the clock reader knew at all.
+ *
+ * <p>main's mapping: الضهر = ١٢، العصر = ٣، المغرب = ٦، المسا = ٧، بالليل = ٩، الفجر = ٤، نص الليل = ١٢ بالليل،
+ * الصبح = صباح - and the hour said with a part is the hour inside that part («الساعة ٢ الضهر» is two after noon), not
+ * the part's own hour. What is not clear is asked, never guessed.
+ */
+public class DayPartTest {
+
+    static int bad = 0;
+
+    static void t(boolean c, String label) {
+        if (!c) bad++;
+        System.out.println((c ? "OK   " : "BAD  ") + label);
+    }
+
+    public static void main(String[] a) throws Exception {
+        ShippedPath.load();
+        KnownApps.load("assets/apps.tsv");
+        long now = java.time.ZonedDateTime.of(2026, 12, 23, 23, 0, 0, 0,
+                java.time.ZoneId.of("Africa/Cairo")).toInstant().toEpochMilli();
+        ShippedPath.fixNow(now);
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US);
+
+        // the hour said inside the part: the part decides which half of the day it is in
+        String[][] inside = {
+                {"فكرني الساعة ٢ الضهر", "2026-12-24 14:00"},
+                {"فكرني الساعة ١٢ الضهر", "2026-12-24 12:00"},
+                {"فكرني الساعة ٣ العصر", "2026-12-24 15:00"},
+                {"فكرني الساعة ٦ المغرب", "2026-12-24 18:00"},
+                {"فكرني الساعة ٧ المسا", "2026-12-24 19:00"},
+                {"فكرني الساعة ١٠ المسا", "2026-12-24 22:00"},
+                {"فكرني الساعة ٩ بالليل", "2026-12-24 21:00"},
+                {"فكرني الساعة ٢ بالليل", "2026-12-24 02:00"},
+                {"فكرني الساعة ٤ الفجر", "2026-12-24 04:00"},
+                {"فكرني الساعة ٧ الصبح", "2026-12-24 07:00"},
+                {"فكرني الساعة ١٢ الصبح", "2026-12-24 00:00"},
+        };
+        for (int i = 0; i < inside.length; i++) {
+            long at = Clock.reminder(inside[i][0], now).firesAt;
+            String got = f.format(new java.util.Date(at));
+            t(inside[i][1].equals(got), "«" + inside[i][0] + "» rings at " + inside[i][1] + ": " + got);
+        }
+
+        // the part on its own is its own hour, main's numbers
+        String[][] alone = {
+                {"نبهني الضهر", "2026-12-24 12:00"},
+                {"نبهني العصر", "2026-12-24 15:00"},
+                {"نبهني المغرب", "2026-12-24 18:00"},
+                {"نبهني المسا", "2026-12-24 19:00"},
+                {"نبهني نص الليل", "2026-12-24 00:00"},
+        };
+        for (int i = 0; i < alone.length; i++) {
+            long at = Clock.reminder(alone[i][0], now).firesAt;
+            String got = f.format(new java.util.Date(at));
+            t(alone[i][1].equals(got), "«" + alone[i][0] + "» rings at " + alone[i][1] + ": " + got);
+        }
+
+        // what is not clear is asked, not guessed
+        String[] unclear = {"فكرني الساعة ٥ المسا", "فكرني الساعة ٢ المسا", "نبهني الساعة ٧"};
+        for (int i = 0; i < unclear.length; i++) {
+            String d = ShippedPath.detail(unclear[i]);
+            t(d.startsWith("ask=") && d.contains("الصبح ولا بالليل"), "«" + unclear[i] + "» asks which half of the day: " + d);
+        }
+
+        System.out.println(bad == 0 ? "DayPartTest: PASS" : "DayPartTest: " + bad + " failed");
+        if (bad > 0) System.exit(1);
+    }
+}

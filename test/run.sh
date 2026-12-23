@@ -681,6 +681,7 @@ run WeekdaySweepTest 60
 run DayOfMonthTest 60
 run CalcLeadTest 60
 run NegationTest 60
+run DayPartTest 60
 run WakeVerbTest 60
 run AppVerbSweepTest 60
 run PlaceSweepTest 60
