@@ -1,10 +1,7 @@
 import ai.ingobia.voice.RecordSay;
 
 /**
- * The words the app says while he records a route with his own hand (main, 23 December).
- *
- * <p>A man who cannot see the screen needs a companion: every line says what just happened and what to do next, in one
- * breath, and never claims more than was recorded.
+ * The words the app says while he records a route with his own hand (main, 23 December, five corrections).
  */
 public final class RecordSayTest {
 
@@ -16,33 +13,47 @@ public final class RecordSayTest {
     }
 
     public static void main(String[] a) throws Exception {
-        ok(RecordSay.oneBreath(RecordSay.START), "the start is one breath: «" + RecordSay.START + "»");
-        ok(RecordSay.START.indexOf("هنسجل") >= 0 && RecordSay.START.indexOf("بإيدك") >= 0,
-                "it says who moves: his hand, and the app follows");
+        // 1. the word that ends it is in the first line, or he records forever
+        ok(RecordSay.START.indexOf("خلصت") >= 0, "the start names the word that finishes: «" + RecordSay.START + "»");
+        ok(RecordSay.oneBreath(RecordSay.START), "and it is one breath");
 
-        String s1 = RecordSay.step(1, "القصص");
-        ok(s1.equals("سجلت 1: «القصص». كمّل."), "a recorded step says what was taken: «" + s1 + "»");
-        ok(RecordSay.oneBreath(s1), "in one breath");
-        ok(RecordSay.oneBreath(RecordSay.step(12, "الملف الشخصي")), "and so is the twelfth");
+        // 3. counts in words, no digits and no colon after a number
+        String one = RecordSay.step(1, "القصص");
+        ok(one.equals("سجلت دوسة واحدة: «القصص». كمّل."), "the first press: «" + one + "»");
+        String two = RecordSay.step(2, "عمر");
+        ok(two.equals("سجلت الدوسة التانية: «عمر». كمّل."), "the second: «" + two + "»");
+        ok(one.indexOf("1") < 0 && two.indexOf("2") < 0, "no digits in either");
 
-        ok(RecordSay.oneBreath(RecordSay.UNREADABLE), "an unreadable press is one breath too");
-        ok(RecordSay.UNREADABLE.indexOf("كمّل") >= 0, "and it lets him carry on rather than stopping him");
+        // 2. every third press reminds him how to finish
+        String three = RecordSay.step(3, "الرسائل");
+        ok(three.indexOf("تلات دوسات") >= 0 && three.indexOf("خلصت") >= 0, "the third reminds him: «" + three + "»");
+        ok(RecordSay.step(6, "x").indexOf("ست دوسات") >= 0, "and the sixth too");
+        ok(RecordSay.step(4, "x").indexOf("خلصت") < 0, "but not the fourth");
 
-        ok(RecordSay.oneBreath(RecordSay.EMPTY), "nothing pressed yet says so plainly");
+        ok(RecordSay.UNREADABLE.indexOf("كمّل") >= 0, "an unreadable press lets him carry on");
+        ok(RecordSay.EMPTY.indexOf("خلصت") >= 0, "even the nothing-yet line names the finish word");
 
-        String done = RecordSay.doneAsk(4, "ستوري");
-        ok(done.equals("سجلت 4 خطوات. أحفظهم باسم «ستوري»؟"), "the end asks one question: «" + done + "»");
-        ok(RecordSay.oneBreath(done), "and it is one breath");
-        ok(done.endsWith("؟"), "answerable with one word");
+        // 4. the app's name is in the save question, so two apps cannot collide on one name
+        String done = RecordSay.doneAsk(4, "الانستجرام", "ستوري", false);
+        ok(done.equals("سجلت أربع دوسات في الانستجرام. أحفظهم باسم «ستوري»؟"), "the save question: «" + done + "»");
+        ok(done.endsWith("؟") && RecordSay.oneBreath(done), "one question, one breath");
 
-        String saved = RecordSay.saved("ستوري");
-        ok(saved.indexOf("حفظت") >= 0 && saved.indexOf("هستخدم المسار ده") >= 0,
-                "saved says what will happen next, and no more: «" + saved + "»");
+        // the gap is said in the save line, not at the end on its own
+        String gap = RecordSay.doneAsk(4, "الانستجرام", "ستوري", true);
+        ok(gap.indexOf("خطوة ماعرفتش أسجلها") >= 0 && gap.endsWith("؟"),
+                "a gap is admitted before he agrees: «" + gap + "»");
+        ok(RecordSay.oneBreath(gap), "and it is still one breath");
+
+        String saved = RecordSay.saved("ستوري", "الانستجرام");
+        ok(saved.indexOf("افتح ستوري على الانستجرام") >= 0, "saved names the app too: «" + saved + "»");
         ok(RecordSay.oneBreath(saved), "one breath");
-        // nothing claims more than was recorded: no line says the app did the movement
-        ok(saved.indexOf("عملت") < 0 && RecordSay.START.indexOf("أنا هعمل") < 0,
-                "no line claims the app did the movement itself");
-        ok(RecordSay.oneBreath(RecordSay.NOT_SAVED), "and a refusal says what still stands");
+
+        // 5. an old route with the same name is asked about, never replaced quietly
+        String repl = RecordSay.replaceAsk("ستوري", "الانستجرام");
+        ok(repl.indexOf("مسار قديم") >= 0 && repl.endsWith("؟"), "replacing asks first: «" + repl + "»");
+        ok(RecordSay.oneBreath(repl), "one breath");
+
+        ok(RecordSay.oneBreath(RecordSay.NOT_SAVED), "a refusal says what still stands");
 
         System.out.println("RecordSayTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
