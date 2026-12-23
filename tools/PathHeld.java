@@ -164,7 +164,12 @@ public class PathHeld {
             else if ("NOTHING".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || "STATE".equals(got)
                     || got.length() == 0) {
                 asked++; t[2]++; dumpRow(dump, r, got, "asked");
-                if (verbose) System.out.println("ASKED\t" + r.kind + "\t«" + r.sentence + "»\t-> " + got + "\twanted " + r.intent + "\tsaid: " + out[0]);
+                // AN ASK IS NOT AUTOMATICALLY A FAILURE (main, 23 December: count failing rows). A request with the
+                // thing missing - an alarm with no hour, a message with no words - is answered correctly by a
+                // question, and counting it as a failure inflated this column. Goal.enough is the app's own test for
+                // whether the sentence carried everything, so the row says which kind of ask it is.
+                if (verbose) System.out.println("ASKED\t" + r.kind + "\t«" + r.sentence + "»\t-> " + got + "\twanted " + r.intent
+                        + "\tenough=" + Goal.enough(r.intent, r.sentence) + "\tsaid: " + out[0]);
                 // the asked column holds two different things, and they are not the same answer: a question he can
                 // act on, and the app saying nothing at all. Lumping them let a silence read as a question for a
                 // whole day of numbers (17 December), so they are counted apart from here on.

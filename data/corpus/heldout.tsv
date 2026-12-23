@@ -1,3 +1,10 @@
+# NOTE 23 December, the owner's own correction is the rule here (not a recount): on 19 December he said «أنا اللي
+# خلطت بينهم في ١٧ ديسمبر... واحد بيقولك الصوت واطي مش بيقولك وطّيه». So a statement about the phone's own state is
+# answered with the state and an offer to change it, not acted on: «الصوت واطي» says the level and ends «أعلّيه؟».
+# Six rows below expect the change instead (lines 786 «الفلاش مفتوح», 787 «الكشاف شغال؟», 788 «الصوت عالي»,
+# 789 «الصوت واطي», 1189 «النور شغال؟», 1191 «الصوت واطي») and therefore read as asked in the harness. That is the app
+# following his rule, not a miss - do not "fix" it back into an action. The expectation is left as it is so the number
+# stays comparable: 1042 right / 33 asked / 0 wrong as measured, and 1048 / 27 / 0 if these six counted as right.
 # NOTE 21 December, main's design decision (not a recount): «شغّل <app> بكرة الصبح / بعد ما أرجع» is an offer, not an
 # open. The app says once per app «أقدر أفكرك تفتحه، مش أفتحه لوحدي — أعمل كده؟», records his answer, and applies it
 # after the first time. 38 rows of that family expected OPEN until today; the expectation is what changed. The number
