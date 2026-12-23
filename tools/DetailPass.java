@@ -1,0 +1,111 @@
+import ai.ingobia.voice.KnownApps;
+import ai.ingobia.voice.ShippedPath;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+
+/**
+ * The detail set, graded one axis at a time.
+ *
+ * <p>main's rule, 23 December: a number that says «قرأ الطلب صح» for both «حط منبه ٧ الصبح» and «حط منبه ٨ الصبح» cannot
+ * say whether the hour was read right. Each axis gets its own column, and a wrong value is wrong - not a question and
+ * not a partial success.
+ *
+ * <p>Three columns per axis: right (the detail carries the value the sentence named), wrong (it carries a different
+ * value - the dangerous one), and asked (the app asked instead of acting; safe, and counted apart).
+ */
+public class DetailPass {
+
+    public static void main(String[] a) throws Exception {
+        ShippedPath.load();
+        KnownApps.load("assets/apps.tsv");
+        String path = a.length > 0 ? a[0] : "data/corpus/detail.tsv";
+        Map<String, int[]> byAxis = new LinkedHashMap<String, int[]>();
+        List<String> wrongs = new ArrayList<String>();
+        List<String> asks = new ArrayList<String>();
+        int n = 0;
+        for (String line : Files.readAllLines(Paths.get(path), StandardCharsets.UTF_8)) {
+            if (line.startsWith("#") || line.trim().length() == 0) continue;
+            String[] f = line.split("\t");
+            if (f.length < 3) continue;
+            String axis = f[0].trim(), said = f[1].trim(), want = f[2].trim();
+            n++;
+            int[] c = byAxis.get(axis);
+            if (c == null) { c = new int[3]; byAxis.put(axis, c); }
+            String d = ShippedPath.detail(said);
+            String got = value(axis, d);
+            if (got.length() == 0) {
+                if (d.startsWith("ask=") || d.length() == 0 || d.startsWith("say=")) { c[2]++; asks.add(axis + " | «" + said + "» -> " + d); }
+                else { c[1]++; wrongs.add(axis + " | «" + said + "» wanted «" + want + "» got «" + d + "»"); }
+                continue;
+            }
+            if (same(got, want) || ("app".equals(axis) && sameApp(got, want))) c[0]++;
+            else { c[1]++; wrongs.add(axis + " | «" + said + "» wanted «" + want + "» got «" + d + "»"); }
+        }
+        System.out.println("axis          rows   right  wrong  asked");
+        for (Map.Entry<String, int[]> e : byAxis.entrySet()) {
+            int[] c = e.getValue();
+            System.out.printf("%-12s %5d %7d %6d %6d%n", e.getKey(), c[0] + c[1] + c[2], c[0], c[1], c[2]);
+        }
+        System.out.println("TOTAL         " + n);
+        if (!wrongs.isEmpty()) {
+            System.out.println("WRONG (" + wrongs.size() + "):");
+            for (int i = 0; i < wrongs.size(); i++) System.out.println("  " + wrongs.get(i));
+        }
+        if (!asks.isEmpty()) {
+            System.out.println("ASKED (" + asks.size() + "):");
+            for (int i = 0; i < asks.size(); i++) System.out.println("  " + asks.get(i));
+        }
+    }
+
+    /** The value the detail carries on one axis, or "" when it carries none. */
+    static String value(String axis, String d) {
+        if (d == null) return "";
+        if ("name".equals(axis)) {
+            if (d.startsWith("to=")) return d.substring(3).trim();
+            int at = d.indexOf("phone=contact ");
+            if (at >= 0) return d.substring(at + 14).trim();
+            return "";
+        }
+        if ("app".equals(axis)) {
+            // the phone decides which program a name is: «phone=app البلاي ستور» carries the name, and the phone is what
+            // resolves it - that is not a wrong app
+            if (d.startsWith("phone=app ")) return d.substring(10).trim();
+            if (d.startsWith("app=")) {
+                String v = d.substring(4);
+                int place = v.indexOf(" place=");
+                return place >= 0 ? v.substring(0, place).trim() : v.trim();
+            }
+            return "";
+        }
+        return "";
+    }
+
+    /**
+     * Whether two ways of saying the program are the same program. The detail carries the name as parsed, not the
+     * package the phone would open, so «الوتساب» and «الواتساب» look different here while the app's own reader may
+     * take them to the same program. Both are put through that reader and compared there; when neither resolves, they
+     * are compared as written.
+     */
+    static boolean sameApp(String a, String b) {
+        String ca = ai.ingobia.voice.KnownApps.close(a);
+        String cb = ai.ingobia.voice.KnownApps.close(b);
+        if (ca.length() > 0 && cb.length() > 0) return norm(ca).equals(norm(cb));
+        return false;
+    }
+
+    /** The same name, said the same way: the article and the ta-marbuta are how it is written, not what it is. */
+    static boolean same(String a, String b) {
+        return norm(a).equals(norm(b));
+    }
+
+    static String norm(String s) {
+        String t = s == null ? "" : s.trim();
+        t = t.replace('\u0623', '\u0627').replace('\u0625', '\u0627').replace('\u0622', '\u0627')
+             .replace('\u0629', '\u0647').replace('\u0649', '\u064A')
+             .replace('\u0626', '\u064A').replace('\u0624', '\u0648');
+        t = t.replace("\u0621", "");
+        if (t.startsWith("\u0627\u0644") && t.length() > 3) t = t.substring(2);
+        return t;
+    }
+}

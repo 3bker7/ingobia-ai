@@ -1,0 +1,54 @@
+# The detail set: one row per sentence, the axis it grades, and the value that axis must carry.
+# The label says what kind of request it is; this file says what the answer must actually contain - the app can say
+# SEND and name the wrong person, or say OPEN and open the wrong program, and a count of labels cannot see either.
+# Columns: axis \t sentence \t the value the detail must carry
+name	كلم طارق	طارق
+name	اتصل على هدير	هدير
+name	رن على محمود	محمود
+name	كلم ابني	ابني
+name	كلم بنتي	بنتي
+name	كلم مراتي	مراتي
+name	كلم العمدة	العمدة
+name	اتصل على نور	نور
+name	كلم ماما	ماما
+name	كلم بابا	بابا
+name	كلم صاحب الشغل	صاحب الشغل
+name	اتصل على جوز اختي	جوز اختي
+name	ابعت رسالة لـطارق قوله اني جاي	طارق
+name	ابعت واتس لـهدير قولها اني وصلت	هدير
+name	ابعت رسالة لـنور فيها اني هتأخر	نور
+name	ابعت واتس لـمراتي قولها جاي	مراتي
+name	ابعت واتس لـمحمود قوله تمام	محمود
+name	قول لطارق اني جاي	طارق
+name	بلغ هدير اني وصلت	هدير
+name	اتصل على اخويا	اخويا
+name	كلم اختي	اختي
+name	كلم الاستاذ محمد	الاستاذ محمد
+name	اتصل على الرقم ده	الرقم ده
+name	ابعت رسالة لـابني قوله ذاكر	ابني
+name	كلم جارنا	جارنا
+app	افتح الواتساب	الواتساب
+app	افتح الانستجرام	الانستجرام
+app	افتح الفيسبوك	الفيسبوك
+app	افتح الماسنجر	الماسنجر
+app	افتح التليجرام	التليجرام
+app	افتح يوتيوب	يوتيوب
+app	افتح لينكد ان	لينكد ان
+app	افتح سناب شات	سناب شات
+app	افتح تيك توك	تيك توك
+app	شغل الواتس	الواتس
+app	شغل الانستجرام	الانستجرام
+app	افتح الخرائط	الخرائط
+app	افتح الكاميرا	الكاميرا
+app	افتح جوجل	جوجل
+app	افتح المتصفح	المتصفح
+app	افتح الاعدادات	الاعدادات
+app	افتح الكاميرا وصور	الكاميرا
+app	افتح الالة الحاسبة	الالة الحاسبة
+app	افتح التقويم	التقويم
+app	افتح البلاي ستور	البلاي ستور
+app	افتح الوتساب	الواتساب
+app	افتح الانستقرام	الانستجرام
+app	افتح فيس بوك	الفيسبوك
+app	افتح المسنجر	الماسنجر
+app	افتح التلجرام	التليجرام
