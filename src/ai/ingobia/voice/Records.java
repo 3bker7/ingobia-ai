@@ -461,9 +461,25 @@ public final class Records {
      * that is how he says a list. A sentence with one amount needs a money word, or «اتصل على ٢٠» would
      * become an expense.
      */
+    /** The amount in one word, for a correction that has to read a number the same way a record does. */
+    static long amountOfWord(String w) {
+        long a = amountOf(w);
+        if (a < 0 && w != null && w.length() > 1 && w.charAt(0) == '\u0628') a = amountOf(w.substring(1));
+        return a;
+    }
+
+    /** A day word, for «امبارح مش النهاردة». */
+    static boolean isWhenWord(String w) { return in(WHEN_WORDS, w); }
+
+    /** A word with no meaning of its own, for «مش» corrections. */
+    static boolean isGlue(String w) { return in(GLUE, w); }
+
     public static Plan parse(String said) {
         String n = Normalize.of(said);
         if (n.length() == 0) return null;
+        // a correction is never a record (main, 23 December): «لأ، ١٥ مش ٥٠» was two new rows, and the ledger
+        // ended up wrong without him knowing. The correction is read by RecordFix, not parsed as spending.
+        if (RecordFix.isFix(said)) return null;
         String[] tok = n.split("\\s+");
         String kind = EXPENSE;
         boolean money = false;

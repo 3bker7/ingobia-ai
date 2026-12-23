@@ -1,0 +1,146 @@
+package ai.ingobia.voice;
+
+/**
+ * A correction said out loud, about the record he just made (main, 23 December): a man who cannot see the
+ * screen does not delete, he corrects - «لأ، ١٥ مش ٥٠», «مش مواصلات، أكل», «امبارح مش النهاردة», «شيل اللي
+ * سجلته». The rule that makes this class worth having is the one that was broken: A CORRECTION NEVER MAKES A
+ * NEW RECORD. Measured on the simulator before this existed, «لأ، ١٥ مش ٥٠» came back «هيتسجلوا ٢ حركات» -
+ * two rows where he had asked for one to be fixed - so the ledger would be wrong and he would never know.
+ *
+ * <p>Nothing here writes. It reads the sentence and says which part of the record he is changing and to what,
+ * and when it cannot tell, it asks ONE question that names the last two records rather than a list.
+ */
+public final class RecordFix {
+
+    public static final String AMOUNT = "AMOUNT";
+    public static final String WHAT = "WHAT";
+    public static final String WHEN = "WHEN";
+    public static final String REMOVE = "REMOVE";
+    public static final String UNSURE = "UNSURE";
+    public static final String NONE = "NONE";
+
+    /** The words that take the last record away. «شيل» alone is not one: «شيل الشنطة» is a different sentence. */
+    private static final String[] REMOVE_WORDS = {"امسح", "امسحها", "امسحه", "الغيه", "الغيها", "الغي", "مسح"};
+    private static final String[] REMOVE_TAIL = {"اللي سجلته", "اللي سجلتها", "اللي كتبته", "اللي حفظته",
+            "آخر واحد", "اخر واحد", "آخر حركة", "اخر حركة", "آخر مصروف", "اخر مصروف"};
+
+    public static final class Out {
+        public final String kind;
+        public final long piastres;   // AMOUNT: the number he wants instead
+        public final String category; // WHAT: the name he wants instead
+        public final String when;     // WHEN: the day he wants instead
+        public final String question; // UNSURE: the one question, naming the last two records
+
+        Out(String kind, long piastres, String category, String when, String question) {
+            this.kind = kind;
+            this.piastres = piastres;
+            this.category = category == null ? "" : category;
+            this.when = when == null ? "" : when;
+            this.question = question == null ? "" : question;
+        }
+        static Out none() { return new Out(NONE, 0, "", "", ""); }
+    }
+
+    private RecordFix() { }
+
+    /** True when the sentence is a correction of the record, and so must never become a record itself. */
+    public static boolean isFix(String said) {
+        String n = Normalize.of(said == null ? "" : said);
+        if (n.length() == 0) return false;
+        String[] tok = n.split("\\s+");
+        for (int i = 0; i < tok.length; i++) {
+            if (in(REMOVE_WORDS, tok[i])) return true;
+            if ("مش".equals(tok[i])) return true;
+        }
+        String joined = n;
+        for (int i = 0; i < REMOVE_TAIL.length; i++) if (joined.contains(REMOVE_TAIL[i])) return true;
+        // «لأ، …» said as its own break is the correction word (Correction owns that reading), but «لأ» alone
+        // with nothing after it is only a correction when he was just shown a record - the caller decides that
+        // by passing what was last said; here the break is what makes it one.
+        Correction.Said c = Correction.parse(said);
+        return c.correction;
+    }
+
+    /**
+     * Read the correction. {@code lastTwo} is the last record or two in his own words, used only for the one
+     * question when the sentence does not say what it is fixing.
+     */
+    public static Out read(String said, String lastTwo) {
+        String n = Normalize.of(said == null ? "" : said);
+        if (n.length() == 0) return Out.none();
+        String[] tok = n.split("\\s+");
+
+        // --- take it away: «شيل اللي سجلته» / «امسح آخر واحد»
+        for (int i = 0; i < tok.length; i++) if (in(REMOVE_WORDS, tok[i])) return new Out(REMOVE, 0, "", "", "");
+        for (int i = 0; i < REMOVE_TAIL.length; i++) if (n.contains(REMOVE_TAIL[i])) return new Out(REMOVE, 0, "", "", "");
+
+        int mish = -1;
+        for (int i = 0; i < tok.length; i++) if ("مش".equals(tok[i])) { mish = i; break; }
+        if (mish < 0) {
+            Correction.Said c = Correction.parse(said);
+            if (c.correction) return new Out(UNSURE, 0, "", "", ask(lastTwo));
+            return Out.none();
+        }
+
+        // --- the amount: «لأ، ١٥ مش ٥٠» - the number in front of «مش» is the one he wants
+        for (int i = mish - 1; i >= 0; i--) {
+            long a = Records.amountOfWord(tok[i]);
+            if (a > 0) return new Out(AMOUNT, a, "", "", "");
+        }
+
+        // --- the day: «امبارح مش النهاردة» - both are days, and the one in front of «مش» is the right one
+        String before = mish > 0 ? tok[mish - 1] : "";
+        String after = mish + 1 < tok.length ? tok[mish + 1] : "";
+        if (isDay(before) && isDay(after)) return new Out(WHEN, 0, "", before, "");
+
+        // --- «مش عارف» and «مش فاهم» are him saying he does not know, not a new name for the record
+        if (isUnsure(after)) return new Out(UNSURE, 0, "", "", ask(lastTwo));
+
+        // --- the name: «مش مواصلات، أكل» - the break he dictated is what separates the wrong name from the right
+        // one, and the normaliser takes the comma out, so the raw sentence is where the break is still visible
+        String afterBreak = afterLastBreak(said);
+        if (afterBreak.length() > 0) {
+            String fresh = Normalize.of(afterBreak).trim();
+            if (fresh.length() > 0 && !isDay(fresh)) return new Out(WHAT, 0, fresh, "", "");
+        }
+        StringBuilder name = new StringBuilder();
+        for (int i = mish + 1; i < tok.length; i++) {
+            if (Records.isGlue(tok[i])) continue;
+            if (name.length() > 0) name.append(' ');
+            name.append(tok[i]);
+        }
+        String said2 = name.toString().trim();
+        if (said2.length() > 0 && !isDay(said2)) return new Out(WHAT, 0, said2, "", "");
+        return new Out(UNSURE, 0, "", "", ask(lastTwo));
+    }
+
+    /** The part after the last break he dictated: «مش مواصلات، أكل» ends in «أكل». */
+    static String afterLastBreak(String said) {
+        String raw = said == null ? "" : said;
+        int at = Math.max(raw.lastIndexOf('،'), raw.lastIndexOf(','));
+        return at < 0 ? "" : raw.substring(at + 1).trim();
+    }
+
+    /** A day word, including «امبارح», which the record parser keeps in its own list of day words. */
+    static boolean isDay(String w) {
+        if (w == null || w.length() == 0) return false;
+        return Records.isWhenWord(w) || "امبارح".equals(w) || "امبارحة".equals(w) || "النهاردة".equals(w);
+    }
+
+    /** «مش عارف» / «مش فاهم» / «مش متأكد»: he is saying he does not know, and the app has to ask. */
+    static boolean isUnsure(String w) {
+        return "عارف".equals(w) || "فاهم".equals(w) || "متأكد".equals(w) || "متاكد".equals(w) || "فاكر".equals(w);
+    }
+
+    /** One question, with the last two records by name - not a list of everything he ever recorded. */
+    static String ask(String lastTwo) {
+        String t = lastTwo == null ? "" : lastTwo.trim();
+        if (t.length() == 0) return "تصحح إيه؟ قول مثلًا «لأ، ١٥ مش ٥٠» أو «مش مواصلات، أكل».";
+        return "تصحح إيه؟ آخر حاجتين: " + t + ".";
+    }
+
+    static boolean in(String[] list, String w) {
+        for (int i = 0; i < list.length; i++) if (list[i].equals(w)) return true;
+        return false;
+    }
+}
