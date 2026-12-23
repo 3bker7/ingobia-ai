@@ -1083,6 +1083,34 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // «لأ» straight after a command: the last thing it learned from that command loses, and if he said
         // the right request in the same breath, that request is handled as an ordinary one below
         Correction.Said corr = Correction.parse(work);
+        // a correction about a record is about the record (main, 23 December): «لأ، ١٥ مش ٥٠» fixes the newest
+        // stored row and is spoken back with the row named, instead of unlearning a phrase or becoming an expense
+        if (!corr.refusal) {
+            java.util.List<String> fixRows = null;
+            try { fixRows = RecordStore.read(this); } catch (Throwable ignored) { }
+            SpendChat.Fix recFix = SpendChat.fix(work, fixRows);
+            if (recFix != null) {
+                String fixSaid;
+                if (recFix.ok) {
+                    boolean done = recFix.newLine == null
+                            ? RecordStore.drop(this, recFix.oldLine)
+                            : RecordStore.replace(this, recFix.oldLine, recFix.newLine);
+                    fixSaid = done ? recFix.reply : "مش لاقي الحركة اللي تصححها. مفيش حاجة اتغيرت";
+                    SafeLog.add("RECORDS", "FIX", done ? "1LINE" : "FAIL");
+                } else {
+                    fixSaid = recFix.reply;
+                    SafeLog.add("RECORDS", "FIXASK", "1LINE");
+                }
+                setNote(fixSaid);
+                Notice.result(fixSaid);
+                Speak.say(this, fixSaid);
+                Trail.add(this, "المصاريف: تصحيح — " + fixSaid);
+                busy = false;
+                Attempts.ended(System.currentTimeMillis(), recFix.asking);
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return;
+            }
+        }
         if (corr.refusal) {
             // he said no. Nothing unlearns, nothing runs, and no confirmation appears for the thing he just
             // refused: «لا تكلم محمود» used to unlearn the last lesson and then offer to call the man.

@@ -54,11 +54,14 @@ public final class RecordFix {
         }
         String joined = n;
         for (int i = 0; i < REMOVE_TAIL.length; i++) if (joined.contains(REMOVE_TAIL[i])) return true;
-        // «لأ، …» said as its own break is the correction word (Correction owns that reading), but «لأ» alone
-        // with nothing after it is only a correction when he was just shown a record - the caller decides that
-        // by passing what was last said; here the break is what makes it one.
+        // «لأ» on its own is the correction word, and right after a record it is a correction of that record.
+        // «لأ، افتح الفيسبوك» is NOT: he is correcting a command, and the phrase-correction path owns it, so the
+        // rest of the sentence has to be a record shape (an amount, a day, or a name) before this claims it.
         Correction.Said c = Correction.parse(said);
-        return c.correction;
+        if (!c.correction) return false;
+        if (c.rest.length() == 0) return true;
+        for (int i = 0; i < tok.length; i++) if (Records.amountOfWord(tok[i]) > 0) return true;
+        return false;
     }
 
     /**
@@ -70,12 +73,13 @@ public final class RecordFix {
         if (n.length() == 0) return Out.none();
         String[] tok = n.split("\\s+");
 
+        int mish = -1;
+        for (int i = 0; i < tok.length; i++) if ("مش".equals(tok[i])) { mish = i; break; }
+
         // --- take it away: «شيل اللي سجلته» / «امسح آخر واحد»
         for (int i = 0; i < tok.length; i++) if (in(REMOVE_WORDS, tok[i])) return new Out(REMOVE, 0, "", "", "");
         for (int i = 0; i < REMOVE_TAIL.length; i++) if (n.contains(REMOVE_TAIL[i])) return new Out(REMOVE, 0, "", "", "");
 
-        int mish = -1;
-        for (int i = 0; i < tok.length; i++) if ("مش".equals(tok[i])) { mish = i; break; }
         if (mish < 0) {
             Correction.Said c = Correction.parse(said);
             if (c.correction) return new Out(UNSURE, 0, "", "", ask(lastTwo));

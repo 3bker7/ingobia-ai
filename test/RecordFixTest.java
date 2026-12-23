@@ -111,6 +111,10 @@ public final class RecordFixTest {
         ok("and «لأ» alone asks, naming the last two: «" + (ask == null ? "" : ask.reply) + "»",
                 ask != null && !ask.ok && ask.asking && ask.reply.contains("مواصلات") && ask.reply.contains("اكل"));
         ok("a plain expense is not a correction", ai.ingobia.voice.SpendChat.fix("صرفت ٢٠ مواصلات", rows) == null);
+        // «لأ» correcting a command belongs to the phrase path, not to the ledger: it must not take a row away
+        ok("«لأ، افتح الفيسبوك» is not a record correction",
+                ai.ingobia.voice.SpendChat.fix("لأ، افتح الفيسبوك", rows) == null);
+        ok("and neither is «لا تكلم محمود»", ai.ingobia.voice.SpendChat.fix("لا تكلم محمود", rows) == null);
 
         System.out.println("RecordFixTest: " + pass + " pass, " + fail + " fail");
         if (fail > 0) System.exit(1);
