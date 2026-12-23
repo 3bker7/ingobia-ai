@@ -41,7 +41,14 @@ public final class CommandParser {
     private static final String[] WA_WORDS = {"واتس", "واتساب", "وتساب", "الواتس", "الواتساب", "whatsapp", "whats", "wa"};
     private static final String[] PUBLISH_WORDS = {"انشر", "انزل", "نشر", "حط", "ارفع", "post", "publish", "upload"};
     // «أقول» is how he says «قول»: «عايز أقول لطارق اني جاي» was not parsed at all (measured 19 December)
-    private static final String[] MSG_TRIGGERS = {"رساله", "مسج", "ابعت", "بعت", "بلغ", "قول", "send", "message", "tell", "text",
+    private static final String[] MSG_TRIGGERS = {"رساله", "مسج", "ابعت", "بعت",
+            // «بعتّه لسارة إنّي مش هاجي» is how a send is said fast: the pronoun at the end of the verb is the thing
+            // being sent, not the person it went to. Read as past tense it was UNKNOWN, and thirteen rows of the set
+            // nobody here wrote came back CANNOT or ASK (23 December). The app still shows the plan screen that names
+            // the person and the words before WhatsApp opens, so a sentence he meant in the past is a screen he can
+            // refuse, not a message that leaves.
+            "بعته", "بعتهم", "بعتلها",
+            "بلغ", "قول", "send", "message", "tell", "text",
             "اقول", "أقول", "اقوله", "أقوله", "اقولها", "أقولها", "اقولهم", "أقولهم",
             // owner, 19 December: «بكرة» after the message's boundary word (إن / قوله / أقول / تقول / بلغه / خبره)
             // is what the message says, not when it goes - so «تقول» is a message verb like «أقول»
@@ -397,7 +404,15 @@ public final class CommandParser {
         }
         int msgTrig = find(ts, 0, MSG_TRIGGERS);
         boolean msgWord = find(ts, 0, "رساله", "مسج") >= 0;
+        // A SEND SAID WITH THE THING ATTACHED NEEDS SOMEBODY TO SEND IT TO (23 December). «بعته لسارة إنّي مش هاجي» is
+        // the imperative with the object on the verb, and reading it as past tense made thirteen rows of the set
+        // nobody here wrote come back CANNOT. But «بعته امبارح» is a man telling the app he sent it yesterday, and
+        // without this guard it became a message to a contact called «امبارح». So the attached forms count only when
+        // a «لـ» recipient is in the sentence; a past report has none and stays out.
+        boolean attachedSend = msgTrig >= 0 && eq(ts.get(msgTrig).w, "بعته", "بعتهم", "بعتلها");
+        if (attachedSend && !hasRecipientLam(ts)) msgTrig = -1;
         boolean strongMsg = msgWord || eq(ts.get(msgTrig < 0 ? 0 : msgTrig).w, "قول", "بلغ", "send", "tell", "message", "text", "ابعت", "بعت",
+                "بعته", "بعتهم", "بعتلها",
                 "اقول", "أقول", "اقوله", "أقوله", "اقولها", "أقولها", "اقولهم", "أقولهم",
                 "تقول", "تقوله", "تقولها", "تقولهم", "تقولي");
         if (msgTrig >= 0 && (hasWa || strongMsg)) {
@@ -569,6 +584,17 @@ public final class CommandParser {
         }
         // a second request is not part of the body, whichever side of the status word it was said on
         c.text = Split.beforeSecond(before.length() > 0 ? before : after);
+    }
+
+    /** True when the sentence carries a «لـ» recipient: «لماما», «ل سارة», «إلى سارة». */
+    private static boolean hasRecipientLam(List<T> ts) {
+        for (int i = 0; i < ts.size(); i++) {
+            String w = ts.get(i).w;
+            if (w == null) continue;
+            if (w.equals("ل") || w.equals("الى") || w.equals("إلى")) return true;
+            if (w.length() > 2 && w.charAt(0) == '\u0644') return true;   // «لماما», «لسارة»
+        }
+        return false;
     }
 
     private static void parseCall(Command c, ArabicText.Norm n, List<T> ts, int callIdx) {

@@ -1,5 +1,6 @@
 import ai.ingobia.voice.Addressed;
 import ai.ingobia.voice.Command;
+import ai.ingobia.voice.CommandParser;
 import ai.ingobia.voice.IntentRoute;
 import ai.ingobia.voice.SendGate;
 import ai.ingobia.voice.Volume;
@@ -86,6 +87,19 @@ public final class AddressedTest {
         // and a write verb with nothing to say still opens the chat, because there he types the words himself
         Command empty = IntentRoute.from("NOTE", "اكتب لبابا على واتساب");
         ok(empty != null && empty.type == Command.WA_MESSAGE, "«اكتب لبابا على واتساب» still opens the chat");
+
+        // A SEND SAID FAST (23 December): «بعته لسارة إنّي مش هاجي» is the imperative with the thing on the verb, and
+        // reading it as past tense made thirteen rows of the set nobody here wrote come back CANNOT. The attached
+        // form counts only with a «لـ» recipient, so a past report is still a report.
+        Command fast = CommandParser.parse("بعته لسارة انى مش هاجى");
+        ok(fast.type == Command.WA_MESSAGE, "«بعته لسارة انى مش هاجى» is a message, not a report of one");
+        ok("سارة".equals(fast.target), "and the person is سارة");
+        ok(fast.text != null && fast.text.indexOf("هاجى") >= 0, "and the words are what it says");
+        Command fast2 = CommandParser.parse("بعته لماما انى خارجة");
+        ok(fast2.type == Command.WA_MESSAGE && "ماما".equals(fast2.target), "«بعته لماما انى خارجة» too");
+        // the other end of the same line: a man telling the app he sent it yesterday is not asking it to send
+        Command past = CommandParser.parse("بعته امبارح");
+        ok(past.type != Command.WA_MESSAGE, "«بعته امبارح» is a past report, not a message to a person called «امبارح»");
 
         System.out.println("AddressedTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
