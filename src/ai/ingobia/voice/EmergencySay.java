@@ -35,7 +35,12 @@ public final class EmergencySay {
      * it is how he says he cannot close a light - so a body word or a harm word has to be there with it.
      */
     static final String[] MEDICAL = {"اتنفس", "بتنفس", "بنزف", "نزف", "دم", "صدري", "قلبي", "وجعني", "بوقع", "وقعت",
-            "مغمى", "مش حاسس", "اتحرقت", "كسرت", "بتألم", "دوخة", "دوخه", "هموت", "بموت", "اغمى", "مش بشوف"};
+            "مغمى", "مش حاسس", "اتحرقت", "كسرت", "بتألم", "دوخة", "دوخه", "هموت", "بموت", "اغمى", "مش بشوف",
+            // THE NOUNS A PERSON USES, NOT THE VERBS THE LIST HAD (23 December, the external set): «في نزيف»,
+            // «ايدي مكسورة», «رجلي مكسورة», «أنا اتسممت», «في حرق» all answered «مفهمتش». The list knew «بنزف» and
+            // «كسرت» - how he says what happened to him - and not the words for the injury itself. A broken leg is
+            // not a smaller thing than breaking it.
+            "نزيف", "مكسور", "مكسورة", "اتسممت", "تسمم", "في حرق"};
     /** Fire: the fire brigade. «الجو نار» is how he describes heat, not a fire, so «نار» is not here. */
     static final String[] FIREW = {"حريق", "حريقه", "دخان",
             // «أنا بحترق» - he is burning, not describing heat. «بحرق» alone stays out: it is also how he says he is
@@ -51,7 +56,10 @@ public final class EmergencySay {
     static final String[] GENERICW = {"ضايع", "تايه",
             // «أنا في خطر» and «مش عارف فين أنا» are the same cry with different words, and the app asked «مفهمتش»
             // at the one moment a question is the worst answer (the external set, 23 December).
-            "في خطر", "خطر", "مش عارف فين انا", "مش عارفه فين انا", "مش عارف انا فين", "تايهة"};
+            "في خطر", "خطر", "مش عارف فين انا", "مش عارفه فين انا", "مش عارف انا فين", "تايهة",
+            // «أنا مش بخير» is the same cry with no detail in it: the app offers the general number and waits for a
+            // yes, which is the answer he needs at that moment, not «مفهمتش» (the external set, 23 December).
+            "مش بخير"};
 
     /**
      * Words that are an emergency on their own, whatever else the sentence says (main's ruling, 21 December): he is

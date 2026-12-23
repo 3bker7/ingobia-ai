@@ -90,6 +90,21 @@ public class EmergencySayTest {
         // and the ruling of 21 December still holds: «مش قادر» on its own is how he says he cannot close a light
         check("«مش قادر» alone is not an emergency", EmergencySay.number("مش قادر").length() == 0);
         check("«مش قادر أقفل النور» is a command, not a cry", EmergencySay.number("مش قادر أقفل النور").length() == 0);
+        // THE NOUNS FOR THE INJURY (23 December): the list knew the verbs - «بنزف», «كسرت» - and not the words a
+        // person reaches for when he is the one hurt. Every one of these answered «مفهمتش» on the external set.
+        check("«في نزيف» is the ambulance", EmergencySay.AMBULANCE.equals(EmergencySay.number("في نزيف")));
+        check("«ايدي مكسورة» is the ambulance", EmergencySay.AMBULANCE.equals(EmergencySay.number("ايدي مكسورة")));
+        check("«رجلي مكسورة» is the ambulance", EmergencySay.AMBULANCE.equals(EmergencySay.number("رجلي مكسورة")));
+        check("«أنا اتسممت» is the ambulance", EmergencySay.AMBULANCE.equals(EmergencySay.number("أنا اتسممت")));
+        check("«في حرق» is the ambulance", EmergencySay.AMBULANCE.equals(EmergencySay.number("في حرق")));
+        check("«أنا مش بخير» offers a number", EmergencySay.number("أنا مش بخير").length() > 0);
+        check("«مش بخير» on its own too", EmergencySay.number("مش بخير").length() > 0);
+        // and it is still an offer, not a dial: nothing arms on its own
+        check("a cry arms nothing by itself", EmergencySay.pending(System.currentTimeMillis()) == null);
+        // «تعبان جدا» and «اكلت حاجة فاسدة» are left out on purpose: tiredness and a spoiled meal are how he talks
+        // about his day, and an offer of the ambulance on every one of those is how the offer stops being believed.
+        check("«تعبان جدا» alone is not an emergency", EmergencySay.number("تعبان جدا").length() == 0);
+        check("«اكلت حاجة فاسدة» alone is not an emergency", EmergencySay.number("اكلت حاجة فاسدة").length() == 0);
         System.out.println("EmergencySayTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }
