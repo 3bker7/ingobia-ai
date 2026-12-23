@@ -6,8 +6,8 @@
 sentence	bucket	site	the words the app would say	kind
 شغلليها	ASK	s25 (Target.playOnly)	ASK «تقصد مين؟ قوللي الاسم وأنا أعمله» (Target.ASK_WHO:47)	partial
 ابعتلي رسالة	ASK	s11 (route null)	ASK «أبعت لمين؟» (Actions.askFor SEND:85)	useful
-قولهم اني جاي	ASK	s11 (route null)	GENERIC «مش فاهم الأمر» (Runner:142, the end of the app path)	generic
-قوليلها اني وصلت	ASK	s24 (talk, not a request)	GENERIC «مش فاهم الأمر» (Runner:142, the end of the app path)	generic
+قولهم اني جاي	ASK	s11 (route null)	ASK «أبعت لمين؟» — PronounTarget reads THEM/HER and TaskState.recipientFor returns empty with no name said earlier, so the app asks; the mirror answers generic because it does not model the conversation state	app-handled (harness gap)
+قوليلها اني وصلت	ASK	s24 (talk, not a request)	ASK «أبعت لمين؟» — PronounTarget reads THEM/HER and TaskState.recipientFor returns empty with no name said earlier, so the app asks; the mirror answers generic because it does not model the conversation state	app-handled (harness gap)
 حط منبه الأححد الجاي	ASK	s40 (acted: read, did not act) -> Clock.alarm	OFFER «أصحيك الاحد الساعة ٨ الصبح؟» (Clock.alarm, the alarm reader)	useful
 أنا عايز تحط موعد الأححد الجاي من فضلك	ASK	s40 (acted: read, did not act) -> Clock.alarm	OFFER «أصحيك الاحد الساعة ٨ الصبح؟» (Clock.alarm, the alarm reader)	useful
 تقدر تحط موعد اللأحد الجاي من فضلك	ASK	s40 (acted: read, did not act) -> Clock.alarm	OFFER «أصحيك الاحد الساعة ٨ الصبح؟» (Clock.alarm, the alarm reader)	useful
