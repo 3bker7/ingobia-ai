@@ -99,6 +99,12 @@ public final class SectionPathTest {
         ok(runner.indexOf("· الطريق اللي أعرفه") < 0, "and it no longer composes its own sentence beside it");
         ok(runner.indexOf("AppIndex.hitFor(this, inside.app") >= 0 && runner.indexOf("Launcher.opened(") >= 0,
                 "the runner opens the app itself before it reads the screen");
+        // AND THE MAP BRANCH PRESSES NOTHING (main, 23 December): the claim is about this path, not about the whole
+        // app - the browser agent presses elsewhere and is not part of this.
+        int at = runner.indexOf("SectionPath.stop(");
+        String around = at < 0 ? "" : runner.substring(Math.max(0, at - 4000), Math.min(runner.length(), at + 400));
+        ok(around.indexOf("tapIn(") < 0 && around.indexOf(".press(") < 0,
+                "and the map branch presses nothing: it opens, reads and stops");
 
         // 6. WITH THE APP JUST OPENED (main, 23 December): the app opens the program itself, then reads the screen.
         // When the place is not on that screen, «أفتح واتساب نفسه؟» would offer what was just done.

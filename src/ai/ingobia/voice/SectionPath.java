@@ -123,7 +123,13 @@ public final class SectionPath {
         return "ل" + place;
     }
 
-    /** No press that does something is allowed in this version, whatever the screen shows. */
+    /**
+     * THE MAP PATH NEVER PRESSES (main's correction, 23 December). Not "the app does not press" - the browser agent
+     * path presses and has done for weeks, and it is not part of this. This flag guards the one moment the map would
+     * offer to act on what it found; with it false, a stop says where he is and leaves the press to his own hand.
+     * It is read in {@link #stop}, and the map branch of ListeningService calls nothing else: it opens the app, reads
+     * the screen, and says the line.
+     */
     public static final boolean ACTION_PRESSES_ALLOWED = false;
 
     /**
