@@ -51,6 +51,16 @@ public final class CallsTest {
         ok("«عايز أقول لطارق اني جاي» is a message to طارق: target «" + say.target + "»",
                 say.type == ai.ingobia.voice.Command.WA_MESSAGE && "طارق".equals(say.target));
 
+        // A CALL WORD WITH NOBODY TO CALL IS THE CALL LOG (23 December, from the set nobody here wrote): seven rows
+        // there asked «تكلم مين؟» because the only way into the call log was the word for a missed call.
+        ok("«في رنات؟» asks the call log", CommandParser.parse("في رنات؟").type == Command.MISSED_CALLS);
+        ok("«حد كلمني؟» too", CommandParser.parse("حد كلمني؟").type == Command.MISSED_CALLS);
+        ok("«قولي المكالمات» too", CommandParser.parse("قولي المكالمات").type == Command.MISSED_CALLS);
+        ok("«اعرفني الاتصالات» too", CommandParser.parse("اعرفني الاتصالات").type == Command.MISSED_CALLS);
+        ok("«في اتصالات واردة؟» too", CommandParser.parse("في اتصالات واردة؟").type == Command.MISSED_CALLS);
+        ok("«كلمني على ٠١٠١٢٣٤٥٦٧٨» is a call, not the log",
+                CommandParser.parse("كلمني على ٠١٠١٢٣٤٥٦٧٨").type != Command.MISSED_CALLS);
+        ok("«كلمته» is the last call he made", CommandParser.parse("مين آخر حد كلمته").type == Command.LAST_OUT);
         System.out.println("CallsTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

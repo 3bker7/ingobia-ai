@@ -27,3 +27,14 @@ scheduling have been measured and both bought nothing.
 
 Every reading number is about text the harness fed the app. Nothing measures what the recogniser does with his voice,
 and the app's whole first step is that. A reading number from the harness is not a claim about what he says.
+
+## ٤ — سجل المكالمات
+
+«في رنات؟» و«حد كلمني؟» و«قولي المكالمات» بقوا يروحوا لسجل المكالمات بدل ما يسألوا «تكلم مين؟» — **والقراءة دي
+متجرّبتش على تليفون.** اللي اتقاس على المحاكي إن الجملة بتتقرا صح؛ اللي ما اتقاسش إن التطبيق بيلاقي السجل
+فعلاً على شاشته: سامسونج وشاومي وأوبو بيسموه «المكالمات» أو «Recent» أو «Call log»، وفيه ناس بتحطه جوه تطبيق
+التليفون مش على الشاشة الأولى.
+
+What to do: افتح التطبيق على تليفونه، قول «في رنات؟»، وقول لي: (١) فتح سجل المكالمات ولا لأ، (٢) ولو فتح،
+الشاشة اللي فتحت هي بتاعته ولا شاشة تانية. لو مافتحش، ابعتلي اسم الشاشة اللي بيفتحها لما يدوس على سجل
+المكالمات بإيده — الاسم ده هو اللي هيتضاف للخريطة.

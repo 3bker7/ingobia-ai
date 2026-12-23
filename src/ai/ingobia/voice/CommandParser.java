@@ -277,6 +277,28 @@ public final class CommandParser {
             c.type = Command.MISSED_CALLS;
             return c;
         }
+        // A CALL WORD WITH NOBODY TO CALL IS THE CALL LOG, NOT A CALL (23 December, from the set nobody here wrote).
+        // «في رنات؟», «حد كلمني؟», «قولي المكالمات», «اعرفني الاتصالات» and «في اتصالات واردة؟» all asked «تكلم مين؟»,
+        // because the only way into the call log was the word for a call that was missed. "Who called me" is one of
+        // the few things a person asks a phone for over and over, and asking back is the wrong answer to it.
+        // The guards are what keep a real call a call: a number in the sentence («كلمني على ٠١٠…»), a person named
+        // after «من», or an outgoing marker («كلمته»، «رنيت»، «اتصلت») all leave it alone.
+        boolean callWord = find(ts, 0, "مكالمات", "مكالمة", "مكالم", "اتصالات", "اتصال", "رنات", "رنة", "calls") >= 0
+                || find(ts, 0, "كلمني", "كلمنى", "اتصلوا", "رنوا") >= 0;
+        boolean asksAbout = find(ts, 0, "في", "فيه", "قولي", "قول", "اعرفني", "اعرف", "وريني", "حد", "ايه", "إيه") >= 0;
+        boolean outgoingMark = find(ts, 0, "كلمته", "كلمتها", "رنيت", "اتصلت", "كلمت") >= 0;
+        boolean aNumber = raw.matches(".*[0-9٠-٩].*");
+        boolean personNamed = find(ts, 0, "من") >= 0 && CallAsk.person(raw).length() > 0;
+        // «مين آخر حد كلمني» asks who, and the last-call reading below owns that question: the suite caught this
+        // rule swallowing it on its first run (Check, 23 December), which is what the guard is for.
+        boolean whoAsked = find(ts, 0, "مين", "آخر", "اخر", "اخيره") >= 0;
+        // «جهات الاتصال» is the contact book, and its «اتصال» is not a call: the suite caught this rule swallowing
+        // «وريني جهات الاتصال» on its second run (EndToEndTest, 23 December). The phrase names the book, not a call.
+        boolean contactBook = find(ts, 0, "جهات", "جهة", "كونتاكت", "contact") >= 0;
+        if (callWord && asksAbout && !outgoingMark && !aNumber && !personNamed && !whoAsked && !contactBook) {
+            c.type = Command.MISSED_CALLS;
+            return c;
+        }
         boolean lastWord = find(ts, 0, "اخر", "آخر", "اخيره", "last") >= 0;
         boolean callerWord = find(ts, 0, "متصل", "كلمني", "كلمنى", "اتصل", "اتصلوا", "caller", "called") >= 0;
         // «شوف مين اتصل» is the same question as «آخر واحد اتصل»: the word «مين» asks for the person, and the app already
