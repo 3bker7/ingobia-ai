@@ -471,6 +471,12 @@ public final class Records {
     /** A day word, for «امبارح مش النهاردة». */
     static boolean isWhenWord(String w) { return in(WHEN_WORDS, w); }
 
+    /** A bill word, for «دفعت الفاتورة». */
+    static boolean isBillWord(String w) { return in(BILL_WORDS, w); }
+
+    /** An installment word, for «دفعت القسط». */
+    static boolean isInstallmentWord(String w) { return in(INSTALLMENT_WORDS, w); }
+
     /** A word with no meaning of its own, for «مش» corrections. */
     static boolean isGlue(String w) { return in(GLUE, w); }
 

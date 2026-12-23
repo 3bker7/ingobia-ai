@@ -78,6 +78,12 @@ public final class RecordRow {
         return new RecordRow(r.line(), kind, piastres, category, when, true, source, at, section);
     }
 
+    /** The same record under another kind: a bill he paid becomes the expense that left. */
+    public RecordRow withKind(String kind) {
+        RecordRow r = new RecordRow("", kind, piastres, category, when, true, source, at, section);
+        return new RecordRow(r.line(), kind, piastres, category, when, true, source, at, section);
+    }
+
     /** The same record with the day corrected: «امبارح مش النهاردة». */
     public RecordRow withWhen(String when) {
         String w = when == null ? "" : when;

@@ -221,6 +221,14 @@ public final class SpendChatPage extends Activity {
             say(done ? fix.reply : "مش لاقي الحركة اللي تصححها. مفيش حاجة اتغيرت", false);
             return;
         }
+        // «دفعتها»: the bill he owes becomes the expense that left, in the same row (main, 23 December)
+        BillPay.Out paid = SpendChat.paid(said, rows);
+        if (paid != null) {
+            if (!paid.ok) { say(paid.reply, false); return; }
+            boolean done = RecordStore.replace(this, paid.oldLine, paid.newLine);
+            say(done ? paid.reply : "مش لاقي الفاتورة دي. مفيش حاجة اتغيرت", false);
+            return;
+        }
         SpendChat.Turn turn = SpendChat.turn(said, ledgerLine());
         if (!turn.saves()) { say(turn.reply, false); return; }
         if (SpendChat.needsPreview(turn.plan)) {

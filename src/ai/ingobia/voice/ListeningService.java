@@ -1111,6 +1111,31 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 return;
             }
         }
+        // «دفعتها» بالصوت: نفس الفاتورة بتبقى المصروف اللي خرج، مش سطر جديد (main, 23 December)
+        if (!corr.refusal) {
+            java.util.List<String> payRows = null;
+            try { payRows = RecordStore.read(this); } catch (Throwable ignored) { }
+            BillPay.Out paid = SpendChat.paid(work, payRows);
+            if (paid != null) {
+                String paySaid;
+                if (paid.ok) {
+                    boolean done = RecordStore.replace(this, paid.oldLine, paid.newLine);
+                    paySaid = done ? paid.reply : "مش لاقي الفاتورة دي. مفيش حاجة اتغيرت";
+                    SafeLog.add("RECORDS", "PAID", done ? "1LINE" : "FAIL");
+                } else {
+                    paySaid = paid.reply;
+                    SafeLog.add("RECORDS", "PAIDASK", "1LINE");
+                }
+                setNote(paySaid);
+                Notice.result(paySaid);
+                Speak.say(this, paySaid);
+                Trail.add(this, "المصاريف: دفع فاتورة — " + paySaid);
+                busy = false;
+                Attempts.ended(System.currentTimeMillis(), paid.asking);
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return;
+            }
+        }
         if (corr.refusal) {
             // he said no. Nothing unlearns, nothing runs, and no confirmation appears for the thing he just
             // refused: «لا تكلم محمود» used to unlearn the last lesson and then offer to call the man.

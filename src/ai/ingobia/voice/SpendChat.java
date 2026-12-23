@@ -140,6 +140,14 @@ public final class SpendChat {
                 landed.row == null ? null : landed.row.line(), true, false);
     }
 
+    /**
+     * A bill he says he paid: the same row becomes the expense that left (main, 23 December), or null when the
+     * sentence is not about paying a bill at all. Nothing is written here either.
+     */
+    public static BillPay.Out paid(String said, java.util.List<String> rows) {
+        return BillPay.isPay(said) ? BillPay.read(said, rows) : null;
+    }
+
     /** The newest two rows as he would name them, for the one question when the correction does not say which. */
     static String lastTwo(java.util.List<String> rows) {
         StringBuilder b = new StringBuilder();
