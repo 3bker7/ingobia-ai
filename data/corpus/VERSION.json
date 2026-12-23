@@ -1,0 +1,17 @@
+{
+ "corpus": "v1",
+ "frozen": "2026-12-23",
+ "why": "the held-out set as it stands after the owner's corrections and the state relabel: frozen so a row number keeps meaning the same sentence. A change to the rows is v2, with its own numbering and its own baselines.",
+ "heldout": {
+  "sha256": "4ca529e1b56b2a50837b369756c03ff93bce9729404a392c3049c102dd3f019a",
+  "rows": 1178
+ },
+ "heldout2": {
+  "sha256": "e197de8e22d7ece3706824d795eee06a2ca20043577a908a1dcb3225e30bc4ca",
+  "rows": 344
+ },
+ "train": {
+  "sha256": "2a484c1df904977f06e6fe35043d00fcdfbed7dae44e6a8346ef06113a91f8aa",
+  "rows": 1859
+ }
+}

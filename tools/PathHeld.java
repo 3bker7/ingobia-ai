@@ -73,6 +73,19 @@ public class PathHeld {
         return t.length() > 0 && ShippedPath.isPerson(t);
     }
 
+    /** Which corpus this number belongs to, read from the frozen record: a number without it is ambiguous. */
+    static String corpusVersion() {
+        try {
+            String v = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("data/corpus/VERSION.json")),
+                    java.nio.charset.StandardCharsets.UTF_8);
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"corpus\": \"([^\"]+)\"").matcher(v);
+            java.util.regex.Matcher s = java.util.regex.Pattern.compile("\"sha256\": \"([0-9a-f]{12})").matcher(v);
+            return "CORPUS " + (m.find() ? m.group(1) : "?") + (s.find() ? " (heldout sha " + s.group(1) + ")" : "");
+        } catch (Throwable e) {
+            return "CORPUS ? (VERSION.json could not be read)";
+        }
+    }
+
     public static void main(String[] a) throws Exception {
         verbose = a.length > 1 && "-v".equals(a[1]);
         // -rows <file>: every row's own answer, keyed by the line it sits on, so the same rows measured on the phone
@@ -80,6 +93,7 @@ public class PathHeld {
         String rowsOut = "";
         for (int k = 0; k + 1 < a.length; k++) if ("-rows".equals(a[k])) rowsOut = a[k + 1];
         StringBuilder dump = new StringBuilder();
+        System.out.println(corpusVersion());
         ShippedPath.load();
         // -flat: the same rows with the tiered engine taken off the corrector, so the phone's own corrector and the
         // flat one are compared on failing rows instead of on accepted repairs (main, 23 December: "fewer accepted

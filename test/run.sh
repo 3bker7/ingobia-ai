@@ -28,6 +28,9 @@ python3 tools/app_files.py || exit 1
 # computer compiled different files from the ones that ship (his rule, 15 December)
 python3 tools/pure_check.py || { echo 'the harness and the APK are not compiling the same code'; exit 1; }
 python3 tools/corpus_check.py
+# WHICH CORPUS THIS RUN IS MEASURING (main, 23 December): frozen as v1, checked against its own sha, printed so a
+# number can never be read as belonging to a different held-out set than the one it came from.
+python3 tools/corpus_version.py || exit 1
 python3 - <<'LONGSTEP'
 import glob, sys
 # A STEP THAT CAN WAIT LONGER THAN THE WATCHDOG'S SHORT CAP MUST SAY SO (main, 22 December). A page that answers in
