@@ -511,7 +511,9 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 try {
                     startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-                    setStatus("فعّل «إنجوبيا AI» من قائمة خدمات الوصول");
+                    // one action, not an address (main, 23 December): the screen is open in front of him, and the
+                    // sentence tells him what to do in it
+                    setStatus(ai.ingobia.voice.RecordSay.A11Y_OPENED);
                 } catch (Throwable t) {
                     setStatus(Shortcuts.manualAccessibility(MainActivity.this));
                 }

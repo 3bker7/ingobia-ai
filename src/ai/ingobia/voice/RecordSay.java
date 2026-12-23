@@ -91,7 +91,17 @@ public final class RecordSay {
     /** Back with nothing to take off: still not a step, and nothing to undo. */
     public static final String BACK_EMPTY = "الرجوع مش خطوة، ومفيش دوسة تتشال. كمّل.";
 
-    /** The one settings trip the recorder needs, in the words the app already uses for it. */
+    /**
+     * The one settings trip the recorder needs. Main's correction, 23 December: «الإعدادات › إمكانية الوصول › إنجوبيا»
+     * is a path written for somebody who can see the screen. The app opens that screen itself and then says one action,
+     * so what he hears is a thing to do, not an address.
+     */
+    public static final String A11Y_OPENED = "فتحت لك شاشة إمكانية الوصول. دوّر على «إنجوبيا» في القايمة وشغّله.";
+
+    /** And when he comes back with the service running. */
+    public static final String A11Y_ON = "تمام، الإذن شغال.";
+
+    /** Kept for the places that cannot open the screen: the same trip, said as a fallback. */
     public static final String A11Y = "محتاج تشغّل إذن الوصول الأول — الإعدادات › إمكانية الوصول › إنجوبيا";
 
     /** Refused or dropped: say what stands, without pretending anything was kept. */
