@@ -678,6 +678,7 @@ run CapabilitySweepTest 60
 run NotesSweepTest 60
 run ReadListTest 60
 run WeekdaySweepTest 60
+run DayOfMonthTest 60
 run WakeVerbTest 60
 run AppVerbSweepTest 60
 run PlaceSweepTest 60

@@ -490,13 +490,18 @@ public final class When {
     /**
      * The token that is a day of the month: «كل شهر يوم ٥» and «يوم ٥ في الشهر», or -1 when the sentence names none.
      *
-     * <p>Only when a month is in the sentence, and never the number right after «الساعة» - in «الساعة ١٠ يوم ٥ في
-     * الشهر» the first number is the hour and the second is the day.
+     * <p>Never the number right after «الساعة» - in «الساعة ١٠ يوم ٥ في الشهر» the first number is the hour and the
+     * second is the day.
+     *
+     * <p>«يوم ٥» on its own is the fifth of the month, with or without the word «شهر» in the sentence: «فكرني يوم ٥
+     * أدفع الإيجار» asked «الساعة ٥ الصبح ولا بالليل؟» - a clock hour the sentence never said - and «ذكرني يوم ١٥»
+     * asked «الساعة ١٥ الصبح ولا بالليل؟», an hour no clock has (found 23 December, on his own sentences). What the
+     * word before «يوم» decides: «كل يوم ٥ الصبح» is every day at five and «بعد يوم ٥» is a length of five days, so
+     * neither is a date and both are left to the hour and the duration readers.
      */
     static int dayOfMonthIndex(String[] tok) {
         boolean monthSaid = false;
         for (int i = 0; i < tok.length; i++) if (tok[i].equals("شهر") || tok[i].equals("الشهر")) { monthSaid = true; break; }
-        if (!monthSaid) return -1;
         for (int i = 0; i < tok.length; i++) {
             String d = latinDigits(tok[i]);
             if (d.length() == 0 || d.contains(":")) continue;
@@ -507,7 +512,13 @@ public final class When {
             boolean after = i + 2 < tok.length && (tok[i + 1].equals("في") || tok[i + 1].equals("من"))
                     && (tok[i + 2].equals("الشهر") || tok[i + 2].equals("شهر"));
             boolean hourSaid = i > 0 && (tok[i - 1].equals("الساعه") || tok[i - 1].equals("الساعة"));
-            if ((before || after) && !hourSaid) return i;
+            if (hourSaid) continue;
+            if (before && !monthSaid) {
+                boolean everyDay = i >= 2 && (tok[i - 2].equals("كل") || tok[i - 2].equals("بعد"));
+                if (!everyDay) return i;
+                continue;
+            }
+            if (before || after) return i;
         }
         return -1;
     }
