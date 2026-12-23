@@ -19,6 +19,8 @@ mkdir -p "$SITE/patches"
 # only a set nobody here wrote can tell us we did not break something. A regression there stops the release the
 # same way a red suite does. It runs the code the build produced, not a rebuilt copy.
 bash tools/external_gate.sh || { echo "STOP: an external set has a wrong action; nothing is published"; exit 1; }
+# THE RECORDER'S CONDITIONS (main, 23 December): the first thing the release gate checks, before anything else.
+python3 tools/recorder_gate.py || { echo "STOP: the recorder's conditions do not hold; nothing is published"; exit 1; }
 # THE REPO AND THE SITE MOVE TOGETHER (main, 23 December): the release that published 437 left version.json on main
 # saying 435, and the only reason anyone noticed is that a person went looking. That is the fourth time two places
 # that must agree were updated by different steps - the patch key, the orphan patch, the local build that overwrote

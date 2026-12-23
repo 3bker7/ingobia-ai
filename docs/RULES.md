@@ -196,3 +196,13 @@ app is standing still.** The pronoun goes on his hand, never on the app's.
 
 **And when the action press opens** (after the device checks), that same moment becomes «أفتحها؟» and one «أيوه» does
 it. The two sentences swap together; neither is left behind, and the test holds both.
+
+## 23. Before you name a file, search for the name
+
+23 December. A new class was named `Recorder`, which is the microphone recorder that already exists in this tree. The
+file was overwritten, and the app stopped compiling - `Recorder.capture` was gone.
+
+The build check at the head of the suite caught it in six seconds, and the file was restored from `HEAD`. That is the
+check doing exactly what it is for. The rule is cheaper than the check: **before creating a file, look for the name.**
+A collision in this tree does not fail loudly at the moment it happens - it fails at the next build, which may be
+somebody else's.

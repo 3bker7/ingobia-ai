@@ -104,6 +104,11 @@ public final class RecordSay {
     /** Kept for the places that cannot open the screen: the same trip, said as a fallback. */
     public static final String A11Y = "محتاج تشغّل إذن الوصول الأول — الإعدادات › إمكانية الوصول › إنجوبيا";
 
+    /** The step cap: it stops, and says so, rather than recording a route nobody could follow. */
+    public static String cap() {
+        return "وصلت لحد التسجيل. هوقف هنا. أحفظ اللي سجلته؟";
+    }
+
     /** Refused or dropped: say what stands, without pretending anything was kept. */
     public static final String NOT_SAVED = "مفيش حاجة اتحفظت. المسار اللي كان موجود زي ما هو.";
 

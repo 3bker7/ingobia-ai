@@ -234,6 +234,36 @@ public class WhatsAppStatusService extends AccessibilityService {
      * could take the tap meant for it. No node is walked here and no text is read.
      */
     @Override public void onAccessibilityEvent(android.view.accessibility.AccessibilityEvent event) {
+        // THE RECORDER'S DOOR, AND ONLY THE RECORDER'S (main, 23 December). When nothing is being recorded this returns
+        // "" and every line below runs exactly as it did before; the status path in this service is not touched. When
+        // a recording is open, a press inside the recorded app becomes a step - and a screen that cannot be read
+        // becomes a gap, never a guessed step.
+        try {
+            if (RecordGate.recording()) {
+                CharSequence evPkg = event == null ? null : event.getPackageName();
+                String where = evPkg == null ? "" : evPkg.toString();
+                java.util.List<String> labels = new java.util.ArrayList<String>();
+                String tapped = "";
+                try {
+                    Screen sc = Live.read(this, where);
+                    if (sc != null && sc.nodes != null) {
+                        for (int i = 0; i < sc.nodes.size(); i++) {
+                            Screen.Node n = sc.nodes.get(i);
+                            if (n == null || !n.visible) continue;
+                            labels.add(n.text);
+                            if (n.clickable && tapped.length() == 0) tapped = n.text;
+                        }
+                    }
+                } catch (Throwable ignored) { }
+                String line = RecordGate.observe(where, RecordGate.labels(labels), tapped);
+                if (line.length() > 0) {
+                    Speak.say(this, line);
+                    Notice.result(line);
+                    SafeLog.add("RECORD", RecordGate.recording() ? "STEP" : "STOPPED");
+                    return;
+                }
+            }
+        } catch (Throwable ignored) { }
         try {
             CharSequence p = event == null ? null : event.getPackageName();
             String pkg = p == null ? "" : p.toString();
