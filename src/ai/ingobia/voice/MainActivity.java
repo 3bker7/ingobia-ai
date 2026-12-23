@@ -338,8 +338,8 @@ public class MainActivity extends Activity {
             }
         } catch (Throwable ignored) { }
         root.addView(label("إعدادات إنجوبيا", 28, INK, true));
-        // «إعدادات AI»: the design's six rows, one press from here (16 December)
-        TextView aiBtn = label("إعدادات AI ›", 20, INK, true);
+        // «إعدادات الكلام والذكاء»: the design's six rows, one press from here (16 December)
+        TextView aiBtn = label("إعدادات الكلام والذكاء ›", 20, INK, true);
         aiBtn.setPadding(dp(16), dp(12), dp(16), dp(12));
         aiBtn.setBackground(box(0xFFFFFDF8, 16, 1));
         aiBtn.setOnClickListener(new View.OnClickListener() {
@@ -622,7 +622,7 @@ public class MainActivity extends Activity {
         packCard.setOrientation(LinearLayout.VERTICAL);
         packCard.setBackground(box(SOFT, 20, LINE));
         packCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        packCard.addView(label("موديل سماع تاني (٣٠٫٧ ميجا) — اختياري", 16, INK, true));
+        packCard.addView(label("موديل سماع تاني (30.7 ميجا) — اختياري", 16, INK, true));
         final Speech.State speech = Speech.of(VoskPack.ready(this), android.os.Build.VERSION.SDK_INT);
         TextView speechLine = label(speech.sentence
                 + (speech.offline() ? "" : "\n" + Speech.installPath(false)), 12, MUTED, false);
@@ -631,7 +631,7 @@ public class MainActivity extends Activity {
         packView = label("", 12, MUTED, false);
         packView.setPadding(0, dp(6), 0, dp(10));
         packCard.addView(packView);
-        packBtn = label("نزّل موديل السماع التاني (٣٠٫٧ ميجا)", 16, SOFT, true);
+        packBtn = label("نزّل موديل السماع التاني (30.7 ميجا)", 16, SOFT, true);
         packBtn.setGravity(Gravity.CENTER);
         packBtn.setBackground(box(INK, 14, 0));
         packBtn.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -754,7 +754,7 @@ public class MainActivity extends Activity {
         } else if (Pack.ready(this) && EnginePick.WHISPER.equals(Apps.chosenEngine(this))) {
             engineLine = "بيسمع دلوقتي: محلي (السماع التاني)";
         } else if (Pack.ready(this)) {
-            engineLine = "بيسمع دلوقتي: محلي (السماع التاني) — حزمة فوسك العربي مش نازلة";
+            engineLine = "بيسمع دلوقتي: محلي (السماع التاني) — حزمة السماع العربي مش نازلة";
         } else {
             engineLine = "مفيش حزمة نازلة — نزّل واحدة من الاتنين عشان يسمع من غير نت";
         }
@@ -776,10 +776,10 @@ public class MainActivity extends Activity {
 
         // the pack is only ever fetched by this button: nothing downloads on its own
         final boolean voskNow = VoskPack.readyCached(this, null);
-        final TextView packState = label(voskNow ? "حزمة فوسك العربي موجودة (104 ميجا)" : "حزمة فوسك العربي — بنشوف لو نازلة…", 12, MUTED, false);
+        final TextView packState = label(voskNow ? "حزمة السماع العربي موجودة (104 ميجا)" : "حزمة السماع العربي — بنشوف لو نازلة…", 12, MUTED, false);
         packState.setPadding(0, 0, 0, dp(6));
         engCard.addView(packState);
-        TextView voskBtn = label(voskNow ? "امسح حزمة فوسك" : "نزّل حزمة فوسك", 14, SOFT, true);
+        TextView voskBtn = label(voskNow ? "امسح حزمة السماع" : "نزّل حزمة السماع", 14, SOFT, true);
         voskBtn.setGravity(Gravity.CENTER);
         voskBtn.setBackground(box(INK, 12, 0));
         voskBtn.setPadding(dp(12), dp(10), dp(12), dp(10));
@@ -788,25 +788,25 @@ public class MainActivity extends Activity {
         VoskPack.warm(this, new Runnable() {
             public void run() {
                 boolean ok = VoskPack.readyCached(MainActivity.this, null);
-                packState.setText(ok ? "حزمة فوسك العربي موجودة (104 ميجا)" : "حزمة فوسك العربي مش نازلة (104 ميجا)");
-                voskBtnRef.setText(ok ? "امسح حزمة فوسك" : "نزّل حزمة فوسك");
+                packState.setText(ok ? "حزمة السماع العربي موجودة (104 ميجا)" : "حزمة السماع العربي مش نازلة (104 ميجا)");
+                voskBtnRef.setText(ok ? "امسح حزمة السماع" : "نزّل حزمة السماع");
                 updateEngine();
             }
         });
         voskBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (VoskPack.ready(MainActivity.this)) {
-                    Trail.add(MainActivity.this, "مسح حزمة فوسك من الزرار");
+                    Trail.add(MainActivity.this, "مسح حزمة السماع من الزرار");
                     deleteTree(VoskPack.modelsRoot(MainActivity.this));
                     getSharedPreferences("ingobia", MODE_PRIVATE).edit().remove("vosk_model_dir").commit();
                     VoskPack.forget();
-                    packState.setText("حزمة فوسك العربي مش نازلة (104 ميجا)");
-                    voskBtnRef.setText("نزّل حزمة فوسك");
+                    packState.setText("حزمة السماع العربي مش نازلة (104 ميجا)");
+                    voskBtnRef.setText("نزّل حزمة السماع");
                     return;
                 }
                 voskBtnRef.setEnabled(false);
                 voskBtnRef.setText("بينزّل...");
-                Trail.add(MainActivity.this, "بدأ تنزيل حزمة فوسك من الزرار");
+                Trail.add(MainActivity.this, "بدأ تنزيل حزمة السماع من الزرار");
                 VoskPack.install(MainActivity.this, new VoskPack.Progress() {
                     public void onProgress(final String stage, final int percent, final String line) {
                         runOnUiThread(new Runnable() {
@@ -820,9 +820,9 @@ public class MainActivity extends Activity {
                         runOnUiThread(new Runnable() {
                             public void run() {
                                 voskBtnRef.setEnabled(true);
-                                voskBtnRef.setText(ok ? "امسح حزمة فوسك" : "نزّل حزمة فوسك");
-                                packState.setText(ok ? "حزمة فوسك جاهزة" : why);
-                                appendLog("حزمة فوسك: " + why);
+                                voskBtnRef.setText(ok ? "امسح حزمة السماع" : "نزّل حزمة السماع");
+                                packState.setText(ok ? "حزمة السماع جاهزة" : why);
+                                appendLog("حزمة السماع: " + why);
                             }
                         });
                     }
@@ -950,7 +950,10 @@ public class MainActivity extends Activity {
         TextView diagHint = label("تقرير واحد بحالة التطبيق — من غير أسامي ولا رسايل ولا كلامك", 12, MUTED, false);
         diagHint.setPadding(0, dp(2), 0, dp(10));
         diagCard.addView(diagHint);
-        TextView diagBtn = label("افحص التطبيق", 15, SOFT, true);
+        // the card above already says «افحص التطبيق»: a button under it with the same words is the same label twice
+        // on one screen (main, 23 December), and the question for any button is whether a man who fears the app
+        // would press it - «افحص دلوقتي» answers when, the heading answers what
+        TextView diagBtn = label("افحص دلوقتي", 16, SOFT, true);
         diagBtn.setGravity(Gravity.CENTER);
         diagBtn.setBackground(box(INK, 14, 0));
         diagBtn.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -1718,11 +1721,11 @@ public class MainActivity extends Activity {
             packBtn.setText("امسح موديل السماع التاني");
             verifyPackQuietly();
         } else if (have > 0) {
-            packView.setText("موديل السماع التاني ناقص: نزل " + (have / (1024 * 1024)) + " من ٣٠٫٧ ميجا — التنزيل بيكمّل من نفس المكان");
+            packView.setText("موديل السماع التاني ناقص: نزل " + (have / (1024 * 1024)) + " من 30.7 ميجا — التنزيل بيكمّل من نفس المكان");
             packBtn.setText("كمّل التنزيل");
         } else {
-            packView.setText("موديل السماع التاني مش موجود (٣٠٫٧ ميجا). من غيره البرنامج بيستخدم محرك التليفون.");
-            packBtn.setText("نزّل موديل السماع التاني (٣٠٫٧ ميجا)");
+            packView.setText("موديل السماع التاني مش موجود (30.7 ميجا). من غيره البرنامج بيستخدم محرك التليفون.");
+            packBtn.setText("نزّل موديل السماع التاني (30.7 ميجا)");
         }
     }
 

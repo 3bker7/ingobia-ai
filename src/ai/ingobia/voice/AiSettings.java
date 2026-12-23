@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * The six rows of «إعدادات AI», read and written in one place so the screen, the microphone and the voice
+ * The six rows of «إعدادات الكلام والذكاء», read and written in one place so the screen, the microphone and the voice
  * cannot disagree about what he chose.
  *
  * <p>Only rows the app really obeys have a writer here. The call name is used wherever the app says the name

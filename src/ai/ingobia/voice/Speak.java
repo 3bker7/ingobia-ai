@@ -102,7 +102,7 @@ public final class Speak {
     public static int questionsAsked() { return questions; }
 
     public static void say(Context c, String rawText) {
-        // «يتكلم بصوت» in «إعدادات AI»: when it is off the app says nothing aloud, and the words stay on screen
+        // «يتكلم بصوت» in «إعدادات الكلام والذكاء»: when it is off the app says nothing aloud, and the words stay on screen
         if (c != null && !AiSettings.speak(c)) return;
         lastSaidAt = System.currentTimeMillis();
         if (rawText == null || rawText.trim().length() == 0) return;

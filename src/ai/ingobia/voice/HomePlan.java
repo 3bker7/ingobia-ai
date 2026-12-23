@@ -102,7 +102,7 @@ public final class HomePlan {
         return CALL;
     }
 
-    /** The same line with the name he chose in «إعدادات AI». */
+    /** The same line with the name he chose in «إعدادات الكلام والذكاء». */
     public static String callLine(String name) {
         String n = clean(name);
         return n.length() == 0 ? CALL : "أو قول يا " + n;

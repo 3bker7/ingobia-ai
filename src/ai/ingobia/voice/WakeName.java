@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * The name he calls the app, as the app really hears it.
  *
- * <p>Ahmed, 16 December: «إعدادات AI» was saving a name that nothing listened for - the screen said «يا أحمد» and
+ * <p>Ahmed, 16 December: «إعدادات الكلام والذكاء» was saving a name that nothing listened for - the screen said «يا أحمد» and
  * the app only answered «يا إنجوبيا». So the name in the settings is the one place this comes from, and the app's
  * own name stays a way in forever: a rename can never lock him out of his own app.
  */

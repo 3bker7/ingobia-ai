@@ -60,7 +60,7 @@ public final class Speech {
      */
     public static String installPath(boolean packReady) {
         if (packReady) return "";
-        return "أقصر طريق: زرار «نزّل حزمة العربي» في آخر الإعدادات — ٣٠.٧ ميجا، وبعدها السماع من غير نت";
+        return "أقصر طريق: زرار «نزّل حزمة العربي» في آخر الإعدادات — 30.7 ميجا، وبعدها السماع من غير نت";
     }
 
     /** What the app says about its mode in one line, for the log and the report. */

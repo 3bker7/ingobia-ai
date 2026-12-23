@@ -65,6 +65,18 @@ public final class CalmHomeTest {
         ok("no English inside what he reads", !latin);
         ok("and none of the jargon words is on it", !jargon);
 
+        // --- the words that name the code stay off the screen (main, 23 December: any name that matters to the
+        // code never appears in front of him; if the diagnostics need it, it lives somewhere hidden)
+        String main = read("src/ai/ingobia/voice/MainActivity.java");
+        String ai = read("src/ai/ingobia/voice/AiSettingsPlan.java");
+        ok("no «فوسك» in what he reads", !main.contains("فوسك") && !ai.contains("فوسك"));
+        ok("no «AI» on a screen", !main.contains("إعدادات AI") && !ai.contains("إعدادات AI"));
+        ok("and the settings screen is named in his words", main.contains("إعدادات الكلام والذكاء"));
+        // the numbers stay Latin on purpose (main, 23 December): «5.74» is how he writes it, and ٠-٩ makes it
+        // harder to read, not easier. What changes is the words, not the digits.
+        ok("the numbers on the screens stay Latin, the way he writes them",
+                main.contains("30.7") && !main.contains("٣٠٫٧"));
+
         // --- one version on the update card, not two
         String notice = read("src/ai/ingobia/voice/UpdateNotice.java");
         ok("the up-to-date line carries no version number", !notice.contains(": \" + n"));

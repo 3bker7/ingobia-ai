@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * «إعدادات AI», the six rows of the design, described once so the screen and a test read the same thing.
+ * «إعدادات الكلام والذكاء», the six rows of the design, described once so the screen and a test read the same thing.
  *
  * <p>Every row says what it really is. A row whose switch the app honours is a switch; a row the app cannot
  * change yet is a status that shows what happens today, because a control that does nothing is a lie he will
