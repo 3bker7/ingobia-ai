@@ -139,6 +139,22 @@ public final class Calc {
         return trim(v);
     }
 
+    /**
+     * The answer to a sum with a filler word in front: «خلاص كام ٤ زايد ٤»، «معلش احسبلي ٤ على ٤»، «طيب كام ٤ زايد ٤»
+     * all said «مش فاهم العملية» while the same sums without the word in front came to eight (found 23 December,
+     * measuring the detail instead of the label). The lead rule already runs in front of every other request; this is
+     * the one reading it never reached. The sentence as heard is read first, and the word comes off only when that
+     * reading leads nowhere - so a sum that already worked cannot change.
+     */
+    public static String answerAfterLead(String said) {
+        String a = answer(said);
+        if (!UNSURE.equals(a)) return a;
+        String bare = Lead.strip(said);
+        if (bare.length() == 0 || bare.equals(said)) return a;
+        String b = answer(bare);
+        return b == null || b.length() == 0 ? a : b;
+    }
+
     /** A number as he would say it: no trailing zeros, no exponent, Arabic-Indic digits. */
     public static String trim(BigDecimal v) {
         BigDecimal s = v.stripTrailingZeros();

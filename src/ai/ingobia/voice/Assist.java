@@ -52,7 +52,8 @@ public final class Assist {
             if ("CALENDAR".equals(intent)) return new Reply(CALENDAR, "موعد إيه وامتى؟", "", 0);
         }
         if ("CALC".equals(intent)) {
-            String a = Calc.answer(said);
+            // a filler word in front carries nothing, and the sum behind it is still the sum: «خلاص كام ٤ زايد ٤»
+            String a = Calc.answerAfterLead(said);
             return new Reply(CALC, a, "", 0);
         }
         if ("NOTE".equals(intent)) {

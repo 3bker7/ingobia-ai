@@ -564,7 +564,7 @@ public final class ShippedPath {
         // a sum's answer is the detail: «خلاص كام ٤ زايد ٤» and «معلش احسبلي ٤ على ٤» carried none, so the row could
         // say CALC and nothing about what it came to (19 December)
         if (Calc.isSum(s)) {
-            String ans = Calc.answer(s);
+            String ans = Calc.answerAfterLead(s);
             if (ans != null && ans.length() > 0) return "calc=" + ans;
         }
         String torch = Utilities.capability(s);
