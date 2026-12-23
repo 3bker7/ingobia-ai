@@ -486,6 +486,31 @@ public class Home extends Activity implements VoiceEngine.Listener {
         });
         simple.setVisibility(View.GONE);          // its path lives in «ادخل» (EnterScreen.elderRow)
         root.addView(simple, smp);
+
+        // the seventh thing (main, 23 December): the check, one press away and always visible, because it is the
+        // only way anyone learns what works on his phone - there is no emulator to ask.
+        TextView check = new TextView(this);
+        check.setText(HomePlan.CHECK);
+        check.setTextSize(22);
+        check.setTextColor(INK);
+        check.setGravity(Gravity.CENTER);
+        GradientDrawable cg = new GradientDrawable();
+        cg.setShape(GradientDrawable.RECTANGLE);
+        cg.setCornerRadius(dp(18));
+        cg.setColor(0xFFF6F0E4);
+        cg.setStroke(dp(2), INK);
+        check.setBackground(cg);
+        check.setMinHeight(dp(56));
+        check.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                Intent i = new Intent(Home.this, MainActivity.class);
+                i.putExtra(MainActivity.EXTRA_CHECK, true);
+                startActivity(i);
+            }
+        });
+        LinearLayout.LayoutParams ckp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56));
+        ckp.topMargin = dp(10);
+        root.addView(check, ckp);
         // the pack line and the working line live here, under his two places, small (Ahmed, 16 December)
         LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);

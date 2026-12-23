@@ -20,6 +20,9 @@ public final class HomePlan {
     public static final String PACK_LINE = "نزّل الصوت من «ادخل» — مرة واحدة بس";
     public static final String TRY_IT = "جرّب حركة";
 
+    /** The seventh thing on the home screen: the only way anyone knows what works on his phone (no emulator here). */
+    public static final String CHECK = "اتأكد إن كل حاجة شغالة";
+
     /**
      * The status line: the one line that tells him what to do next, so it is the biggest of the small print.
      *

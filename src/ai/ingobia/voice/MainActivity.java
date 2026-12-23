@@ -259,6 +259,9 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    /** Opening this screen with this extra lands on the check card, not on the permissions above it. */
+    public static final String EXTRA_CHECK = "open_check";
+
     private View buildUi() {
         ScrollView sc = new ScrollView(this);
         scroll = sc;
@@ -914,7 +917,7 @@ public class MainActivity extends Activity {
         diagCard.setOrientation(LinearLayout.VERTICAL);
         diagCard.setBackground(box(SOFT, 20, LINE));
         diagCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        diagCard.addView(label("افحص التطبيق", 16, INK, true));
+        diagCard.addView(label("اتأكد إن كل حاجة شغالة", 16, INK, true));
         // first thing on the page: can this app's engine even load on this phone. It is the one fact only
         // his phone can answer, and it decides whether offline hearing is possible there at all.
         final boolean engineFits = Abi.engineSupported(android.os.Build.SUPPORTED_ABIS);
@@ -1056,6 +1059,35 @@ public class MainActivity extends Activity {
         logView.setTypeface(Typeface.MONOSPACE);
         logView.setPadding(0, dp(6), 0, 0);
         root.addView(logView);
+
+        // ONE CARD FOR THE CHECKS (main, 23 December): «جرّب حركة», «جرّب الموديل», «اختبر المسار كامل» and
+        // «امشي خمس صفحات» are the only way anyone knows what works on his phone - there is no emulator here - so
+        // they must stay one press away, and they must be one card instead of five. The views are MOVED, not
+        // rebuilt: every one keeps its own button and its own words. «اسأل على المتصفح» stays out of it: that is a
+        // capability he uses, not a check.
+        try {
+            java.util.List<View> tools = new java.util.ArrayList<View>();
+            tools.add(testCard);
+            tools.add(modelCard);
+            tools.add(tryBtn);
+            tools.add(walkBtn);
+            for (int i = 0; i < tools.size(); i++) {
+                View v = tools.get(i);
+                ViewGroup parent = (ViewGroup) v.getParent();
+                if (parent != null) parent.removeView(v);
+                diagCard.addView(v, lp(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT, 6, 0));
+            }
+        } catch (Throwable t) {
+            Trail.add(this, "كارت الفحص ماتجمعش: " + t.getClass().getSimpleName());
+        }
+
+        if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_CHECK, false)) {
+            final View target = diagCard;
+            sc.post(new Runnable() {
+                public void run() { sc.smoothScrollTo(0, target.getTop()); }
+            });
+        }
 
         return sc;
     }

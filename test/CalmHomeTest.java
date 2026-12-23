@@ -43,8 +43,12 @@ public final class CalmHomeTest {
         Matcher size = Pattern.compile("setTextSize\\((\\d+)\\)").matcher(home);
         while (size.find()) sizes.add(size.group(1));
         int visible = added - gone;
-        ok("the home column holds at most five things he looks at: " + visible + " of " + added
-                + " added, " + gone + " hidden until they have something to say", visible <= 5);
+        // seven on the home screen is the shape main settled on (23 December): the title, the microphone and its
+        // label, the wake line, «ادخل», «عالم إنجوبيا» and the check. The check is not clutter - with no emulator
+        // anywhere, it is the only way anyone learns what works on his phone.
+        ok("the home column holds the seven things main named: " + visible + " of " + added
+                + " added, " + gone + " hidden until they have something to say", visible <= 7);
+        ok("and the check is one of them", home.contains("HomePlan.CHECK"));
 
         // --- nothing he reads under 20sp on the home screen
         int smallest = 99;
@@ -70,6 +74,9 @@ public final class CalmHomeTest {
         String main = read("src/ai/ingobia/voice/MainActivity.java");
         String ai = read("src/ai/ingobia/voice/AiSettingsPlan.java");
         ok("no «فوسك» in what he reads", !main.contains("فوسك") && !ai.contains("فوسك"));
+        // one card for the checks, and its name is a sentence a man who fears the app understands
+        ok("the checks are one card, named in his words",
+                main.contains("اتأكد إن كل حاجة شغالة") && !main.contains("diagCard.addView(label(\"افحص التطبيق\""));
         ok("no «AI» on a screen", !main.contains("إعدادات AI") && !ai.contains("إعدادات AI"));
         ok("and the settings screen is named in his words", main.contains("إعدادات الكلام والذكاء"));
         // the numbers stay Latin on purpose (main, 23 December): «5.74» is how he writes it, and ٠-٩ makes it
