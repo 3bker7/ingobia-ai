@@ -1,0 +1,39 @@
+# The 33 held-out rows the harness counts as asked, and the words the app would say for each.
+# Read 23 December, من المحاكي: the bucket and the ask site come from PathHeld/ShippedPath on the phone's corrector;
+# the words come from the app's own producer for that route, named with its class and line.
+# useful = a question he can answer to get the thing done; generic = the app says it did not understand;
+# harness-only = the words depend on the phone's contact book, which the harness does not have.
+sentence	bucket	site	the words the app would say	kind
+شغلليها	ASK	s25 (Target.playOnly)	ASK «تقصد مين؟ قوللي الاسم وأنا أعمله» (Target.ASK_WHO:47)	partial
+ابعتلي رسالة	ASK	s11 (route null)	ASK «أبعت لمين؟» (Actions.askFor SEND:85)	useful
+قولهم اني جاي	ASK	s11 (route null)	GENERIC «مش فاهم الأمر» (Runner:142, the end of the app path)	generic
+قوليلها اني وصلت	ASK	s24 (talk, not a request)	GENERIC «مش فاهم الأمر» (Runner:142, the end of the app path)	generic
+حط منبه الأححد الجاي	ASK	alarm reader	OFFER «أصحيك الاحد الساعة ٨ الصبح؟» (Clock.alarm, the alarm reader)	useful
+أنا عايز تحط موعد الأححد الجاي من فضلك	ASK	alarm reader	OFFER «أصحيك الاحد الساعة ٨ الصبح؟» (Clock.alarm, the alarm reader)	useful
+تقدر تحط موعد اللأحد الجاي من فضلك	ASK	alarm reader	OFFER «أصحيك الاحد الساعة ٨ الصبح؟» (Clock.alarm, the alarm reader)	useful
+عايز ابعت واتس لـطاررق	ASK	s39 (end of path)	ASK «أبعت لمين؟» (Actions.askFor SEND); on a phone with a contact book the name is searched and the app says PersonAsk.notFound or Target.ASK_WHO	harness-only
+عايز ابعت واتس لـهديير	ASK	s39 (end of path)	ASK «أبعت لمين؟» (Actions.askFor SEND); on a phone with a contact book the name is searched and the app says PersonAsk.notFound or Target.ASK_WHO	harness-only
+حط منبه الأد الجاي	ASK	alarm reader	OFFER «أصحيك الاحد الساعة ٨ الصبح؟» (Clock.alarm, the alarm reader)	useful
+أنا عايز تحط موعد الحد الجاي من فضلك	ASK	alarm reader	OFFER «أصحيك الاحد الساعة ٨ الصبح؟» (Clock.alarm, the alarm reader)	useful
+تقدر تحط موعد الأد الجاي من فضلك	ASK	alarm reader	OFFER «أصحيك الاحد الساعة ٨ الصبح؟» (Clock.alarm, the alarm reader)	useful
+اتل بيه	ASK	s11 (route null)	GENERIC «مش فاهم الأمر» (Runner:142, the end of the app path)	generic
+عايز ابعت واتس لـارق	ASK	s39 (end of path)	ASK «أبعت لمين؟» (Actions.askFor SEND); on a phone with a contact book the name is searched and the app says PersonAsk.notFound or Target.ASK_WHO	harness-only
+عايز ابعت واتس لـهدر	ASK	s39 (end of path)	ASK «أبعت لمين؟» (Actions.askFor SEND); on a phone with a contact book the name is searched and the app says PersonAsk.notFound or Target.ASK_WHO	harness-only
+حط منبه القأحد الجاي	ASK	alarm reader	OFFER «أصحيك الاحد الساعة ٨ الصبح؟» (Clock.alarm, the alarm reader)	useful
+أنا عايز تحط موعد الأمحد الجاي من فضلك	ASK	alarm reader	OFFER «أصحيك الاحد الساعة ٨ الصبح؟» (Clock.alarm, the alarm reader)	useful
+تقدر تحط موعد الثأحد الجاي من فضلك	ASK	alarm reader	OFFER «أصحيك الاحد الساعة ٨ الصبح؟» (Clock.alarm, the alarm reader)	useful
+عايز ابعت واتس لـططارق	ASK	s39 (end of path)	ASK «أبعت لمين؟» (Actions.askFor SEND); on a phone with a contact book the name is searched and the app says PersonAsk.notFound or Target.ASK_WHO	harness-only
+عايز ابعت واتس لـهدغير	ASK	s39 (end of path)	ASK «أبعت لمين؟» (Actions.askFor SEND); on a phone with a contact book the name is searched and the app says PersonAsk.notFound or Target.ASK_WHO	harness-only
+حط منبه الحأد الجاي	ASK	alarm reader	OFFER «أصحيك الاحد الساعة ٨ الصبح؟» (Clock.alarm, the alarm reader)	useful
+أنا عايز تحط موعد الأدح الجاي من فضلك	ASK	alarm reader	OFFER «أصحيك الاحد الساعة ٨ الصبح؟» (Clock.alarm, the alarm reader)	useful
+تقدر تحط موعد األحد الجاي من فضلك	ASK	alarm reader	OFFER «أصحيك الاحد الساعة ٨ الصبح؟» (Clock.alarm, the alarm reader)	useful
+اصتل بيه	ASK	s11 (route null)	GENERIC «مش فاهم الأمر» (Runner:142, the end of the app path)	generic
+عايز ابعت واتس لطـارق	ASK	s39 (end of path)	ASK «أبعت لمين؟» (Actions.askFor SEND); on a phone with a contact book the name is searched and the app says PersonAsk.notFound or Target.ASK_WHO	harness-only
+عايز ابعت واتس لـهدري	ASK	s39 (end of path)	ASK «أبعت لمين؟» (Actions.askFor SEND); on a phone with a contact book the name is searched and the app says PersonAsk.notFound or Target.ASK_WHO	harness-only
+سي أي بي	ASK	s39 (end of path)	GENERIC «مش فاهم الأمر» (Runner:142, the end of the app path)	generic
+الفلاش مفتوح	STATE	state reader	STATE the level, then «أعلّيه؟» / «أوطّيه؟» (Volume.stateOnly + Volume.offer, his rule 19 Dec)	his rule
+الكشاف شغال؟	STATE	state reader	STATE the level, then «أعلّيه؟» / «أوطّيه؟» (Volume.stateOnly + Volume.offer, his rule 19 Dec)	his rule
+الصوت عالي	STATE	state reader	STATE the level, then «أعلّيه؟» / «أوطّيه؟» (Volume.stateOnly + Volume.offer, his rule 19 Dec)	his rule
+الصوت واطي	STATE	state reader	STATE the level, then «أعلّيه؟» / «أوطّيه؟» (Volume.stateOnly + Volume.offer, his rule 19 Dec)	his rule
+النور شغال؟	STATE	state reader	STATE the level, then «أعلّيه؟» / «أوطّيه؟» (Volume.stateOnly + Volume.offer, his rule 19 Dec)	his rule
+الصوت واطي	STATE	state reader	STATE the level, then «أعلّيه؟» / «أوطّيه؟» (Volume.stateOnly + Volume.offer, his rule 19 Dec)	his rule
