@@ -130,6 +130,17 @@ public final class DuesTest {
         ok("it re-arms itself after every fire", tick.contains("finally") && tick.contains("schedule(c)"));
         ok("the reminder receiver routes the check", recv.contains("DuesTick.fire(c)"));
         ok("and the phone restarting puts it back", boot.contains("DuesTick.schedule(c)"));
+        // the order of a reminder that must arrive (main, 23 December, correcting his own earlier order): the
+        // permission is checked first, the notification is published, and only then is it marked as said
+        int perm = tick.indexOf("canNotify(c)");
+        int pub = tick.indexOf("notify(c, r.said)");
+        int mark = tick.indexOf("RecordStore.replace(c, r.oldLine, r.newLine)");
+        ok("the permission is checked before anything is written", perm > 0 && perm < mark);
+        ok("the notification is published before the marker", pub > 0 && pub < mark);
+        ok("and a failed publish leaves no marker", tick.contains("if (!notify(c, r.said))"));
+        ok("so the next check says it again", tick.contains("no marker, so the next check says it again"));
+        ok("and he is told when notifications are off", tick.contains("NOTIFICATIONS_OFF"));
+        ok("the screen can show it", read("src/ai/ingobia/voice/MainActivity.java").contains("DuesTick.blocked()"));
 
         System.out.println("DuesTest: " + pass + " pass, " + fail + " fail");
         if (fail > 0) System.exit(1);

@@ -327,6 +327,16 @@ public class MainActivity extends Activity {
         });
         header.addView(tryBtn, tbp);
         root.addView(header, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0));
+        // a reminder that could not be posted is said on the screen, not only in the log: an app that counts a
+        // reminder as sent while it cannot send is the one thing worse than no reminder (main, 23 December)
+        try {
+            if (DuesTick.blocked()) {
+                TextView off = label(DuesTick.NOTIFICATIONS_OFF, 15, INK, true);
+                off.setPadding(dp(14), dp(10), dp(14), dp(10));
+                off.setBackground(box(SOFT, 14, LINE));
+                root.addView(off, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 8));
+            }
+        } catch (Throwable ignored) { }
         root.addView(label("إعدادات إنجوبيا", 28, INK, true));
         // «إعدادات AI»: the design's six rows, one press from here (16 December)
         TextView aiBtn = label("إعدادات AI ›", 20, INK, true);

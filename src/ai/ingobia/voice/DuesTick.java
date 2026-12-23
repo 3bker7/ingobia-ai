@@ -69,13 +69,26 @@ public final class DuesTick {
             for (int i = 0; i < fresh.size(); i++) RecordStore.of(c).write(fresh.get(i));
             if (!fresh.isEmpty()) rows = RecordStore.read(c);
             Dues.Reminder r = Dues.reminder(rows, now);
-            if (r != null) {
-                // the marker first: if the phone dies between the two, he has already been told once
-                RecordStore.replace(c, r.oldLine, r.newLine);
-                notify(c, r.said);
-                Speak.say(c, r.said);
-                Trail.add(c, "تنبيه القسط: " + r.said);
+            if (r == null) return;
+            // 1. THE PERMISSION FIRST (main, 23 December, correcting his own earlier order): a reminder that
+            // cannot be published must not be marked as said. If notifications are off - and on Android 13+ they
+            // are off by default for a fresh install - the marker is not written at all, and he is told so.
+            if (!canNotify(c)) {
+                blocked = true;
+                Trail.add(c, "تنبيه القسط مستحق والإشعارات مقفولة: " + r.said);
+                Speak.say(c, NOTIFICATIONS_OFF);
+                return;
             }
+            blocked = false;
+            // 2. PUBLISH, THEN MARK. A mark before a publish that fails is a reminder he never gets, and the money
+            // is late without him knowing why. One extra reminder is noise; one missing reminder is money.
+            if (!notify(c, r.said)) {
+                Trail.add(c, "تنبيه القسط ماقدرتش أنشره — هيتعاد في الفحص الجاي: " + r.said);
+                return;                      // no marker, so the next check says it again
+            }
+            RecordStore.replace(c, r.oldLine, r.newLine);
+            Speak.say(c, r.said);
+            Trail.add(c, "تنبيه القسط: " + r.said);
         } catch (Throwable t) {
             Trail.add(c, "فحص الأقساط فشل: " + t.getClass().getSimpleName());
         } finally {
@@ -83,10 +96,32 @@ public final class DuesTick {
         }
     }
 
-    static void notify(Context c, String said) {
+    /** What he hears when a reminder is due and notifications are off. */
+    public static final String NOTIFICATIONS_OFF =
+            "عندك قسط مستحق، بس التنبيهات مقفولة في التليفون. افتح الإعدادات › الإشعارات وشغّل إشعارات إنجوبيا.";
+
+    /** True while a reminder is due and could not be published. Shown on the screen, not only in the log. */
+    private static volatile boolean blocked;
+    public static boolean blocked() { return blocked; }
+
+    /** Whether this app may post a notification at all: the runtime permission on 33+, and the channel setting. */
+    public static boolean canNotify(Context c) {
+        try {
+            if (Build.VERSION.SDK_INT >= 33
+                    && c.checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) return false;
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            return nm != null && nm.areNotificationsEnabled();
+        } catch (Throwable t) {
+            return false;              // unreadable is not a permission to post
+        }
+    }
+
+    /** Post it. False when nothing was posted, so the caller does not mark it as said. */
+    static boolean notify(Context c, String said) {
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm == null) return;
+            if (nm == null) return false;
             if (Build.VERSION.SDK_INT >= 26) {
                 NotificationChannel ch = new NotificationChannel(RemindReceiver.CHANNEL, "تذكيرات",
                         NotificationManager.IMPORTANCE_HIGH);
@@ -101,8 +136,10 @@ public final class DuesTick {
             b.setContentTitle("قسط").setContentText(said)
                     .setSmallIcon(android.R.drawable.ic_dialog_info).setContentIntent(pi).setAutoCancel(true);
             nm.notify("dues", 0, b.build());
+            return true;
         } catch (Throwable t) {
             Trail.add(c, "تنبيه القسط مالوش إشعار: " + t.getClass().getSimpleName());
+            return false;
         }
     }
 }
