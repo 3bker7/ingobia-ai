@@ -34,6 +34,9 @@ python3 tools/corpus_version.py || exit 1
 # DOES THE GENERATOR STILL MAKE THE FROZEN CORPUS (main, 23 December): regenerate into a temp directory and
 # compare rows. His corrections live in the generator now, so a regeneration cannot quietly undo one.
 python3 tools/corpus_drift.py || exit 1
+# THE REPO AND THE SITE MUST AGREE (main, 23 December): what a phone installs is decided by the manifest, and a
+# repo that says something else is a repo nobody could have shipped. Fourth time this shape has bitten us.
+python3 tools/manifest_sync.py || exit 1
 python3 - <<'LONGSTEP'
 import glob, sys
 # A STEP THAT CAN WAIT LONGER THAN THE WATCHDOG'S SHORT CAP MUST SAY SO (main, 22 December). A page that answers in

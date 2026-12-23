@@ -17,6 +17,28 @@ public final class Needs {
     /** The last resort, when the sentence names no verb it knows. */
     public static final String GENERIC = "مفهمتش — قولها تاني بكلامك";
 
+    /** Every word that opens a request the app knows, so a sentence carrying one is never read as a bare name. */
+    static final java.util.Set<String> VERB_WORDS = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "كلم", "كلمه", "كلمها", "كلمهم", "اتصل", "رن", "كلمني", "ابعت", "ابعث", "ابعتله", "ابعتلها", "ارسل",
+            "رسالة", "رساله", "افتح", "افتحه", "افتحها", "افتحلي", "شغل", "شغله", "شغلها", "وريني", "ورينى",
+            "دور", "ابحث", "بحث", "نبهني", "نبهنى", "فكرني", "فكرنى", "ذكرني", "افتكرني", "اكتب", "سجل", "سجلها",
+            "احسب", "احسبلي", "كام", "اضرب", "اقسم", "اطرح", "اجمع", "حط", "حطلي", "ضيف", "ضيفلي", "زود", "نزل",
+            "علي", "وطي", "اقفل", "طفي", "قول", "قوله", "روح", "هات", "جيب", "اعمل", "الغي", "الغى"));
+
+    /**
+     * The words that make a short sentence a sentence rather than a name: times, pronouns, the softeners he opens with,
+     * the adjectives he answers with. «الجو حر النهاردة» is three words with no verb and it is not a program; «سي أي
+     * بي» is three words and it is. The list is what separates them, and it is deliberately short and Arabic - a name
+     * that happens to be an Arabic common word is the phone's to find, and the phone is asked before this line runs.
+     */
+    static final java.util.Set<String> SENTENCE_WORDS = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "الجو", "جو", "حر", "برد", "النهاردة", "النهارده", "انهارده", "بكرة", "بكره", "امبارح", "دلوقتي", "دلوقتى",
+            "قوي", "قوى", "شوية", "شويه", "خالص", "اوي", "جدا", "لسه", "خلاص", "معلش", "ممكن", "عايز", "عايزة",
+            "محتاج", "محتاجة", "في", "على", "علي", "من", "عن", "ان", "اني", "انه", "انها", "هو", "هي", "انا", "احنا",
+            "انت", "حاضر", "تمام", "ماشي", "الصبح", "الضهر", "الظهر", "المغرب", "بالليل", "بليل", "العصر", "الفجر",
+            "امتى", "امتي", "فين", "ليه", "ازاي", "ايه", "إيه", "كده", "كدا", "ده", "دي", "اللي", "الذي", "ولا", "او",
+            "أو", "و", "بس", "بعد", "قبل", "النهاردة", "الليل", "النهار"));
+
     private Needs() { }
 
     /** Personal questions cannot be answered by a public search or by guessing what's in his calendar. */
@@ -100,7 +122,33 @@ public final class Needs {
             if (who.length() > 0) return "أقول ل" + who + " إيه؟";
             return "أقوله لمين؟";
         }
+        // A BARE NAME IS A PROGRAM WE COULD NOT FIND, AND THE APP SAYS WHICH ONE (main, 23 December). «سي أي بي» and
+        // «كول اوف ديوتي» were answered «مفهمتش — قولها تاني بكلامك», which tells him nothing he can act on and asks
+        // him to repeat a sentence the app heard perfectly. The line names what it looked for, in the same words the
+        // open path already uses (PlanRun), so he knows whether to say the name differently or stop asking for it.
+        String bare = bareName(s);
+        if (bare.length() > 0) return "مش لاقي برنامج اسمه «" + bare + "» — قولي اسمه زي ما هو على الشاشة";
         return GENERIC;
+    }
+
+    /**
+     * The sentence when it is only a name: one to three words, no verb the app knows, and not one of the words that
+     * stand in for a name. Empty otherwise, so every sentence that does carry a verb keeps its own question.
+     */
+    public static String bareName(String said) {
+        String s = NameSlot.norm(Normalize.of(said == null ? "" : said)).trim();
+        if (s.length() == 0) return "";
+        String[] w = s.split("\\s+");
+        if (w.length > 3) return "";
+        for (int i = 0; i < Actions.GENERIC_TARGETS.length; i++) {
+            if (s.equals(NameSlot.norm(Normalize.of(Actions.GENERIC_TARGETS[i])).trim())) return "";
+        }
+        for (int i = 0; i < w.length; i++) {
+            if (VERB_WORDS.contains(w[i])) return "";
+            // a word that makes the phrase a sentence rather than a name: «الجو حر النهاردة» is not a program
+            if (SENTENCE_WORDS.contains(w[i])) return "";
+        }
+        return said.trim();
     }
 
     /** The app he named, when the phone's own table knows it: the name as he said it, never a translation. */

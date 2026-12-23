@@ -19,6 +19,25 @@ mkdir -p "$SITE/patches"
 # only a set nobody here wrote can tell us we did not break something. A regression there stops the release the
 # same way a red suite does. It runs the code the build produced, not a rebuilt copy.
 bash tools/external_gate.sh || { echo "STOP: an external set has a wrong action; nothing is published"; exit 1; }
+# THE REPO AND THE SITE MOVE TOGETHER (main, 23 December): the release that published 437 left version.json on main
+# saying 435, and the only reason anyone noticed is that a person went looking. That is the fourth time two places
+# that must agree were updated by different steps - the patch key, the orphan patch, the local build that overwrote
+# the shipped binary, and this. So publishing commits version.json and the patches it names to main first: if that
+# push fails, nothing is published, and there is no moment where the site is ahead of the repo.
+echo "== writing version.json and the patches it names to main"
+git add version.json patches/ 2>/dev/null || true
+if git diff --cached --quiet; then
+  echo "   nothing to commit: main already carries this version.json"
+else
+  git -c user.name=ingobia -c user.email=ingobia@users.noreply.github.com \
+      commit -q -m "release: $(python3 -c "import json;d=json.load(open('version.json'));print(d['versionName']+' ('+str(d['versionCode'])+')')") published, and the manifest says so" \
+    || { echo "STOP: the release commit failed; nothing is published" >&2; exit 1; }
+fi
+H="!f() { echo username=x-access-token; echo password=$GITHUB_TOKEN; }; f"
+git -c credential.helper="$H" push origin HEAD:main \
+  || { echo "STOP: version.json could not be pushed to main, so nothing is published (the site would be ahead of the repo)" >&2; exit 1; }
+echo "   main carries this version.json"
+
 python3 - <<'PYCHECK' || { echo "STOP: version.json and the files it names do not agree"; exit 1; }
 import hashlib, json, os, sys
 v = json.load(open('version.json', encoding='utf-8'))
@@ -105,6 +124,9 @@ git init -q
 git -c user.email=site@ingobia -c user.name=ingobia add -A
 git -c user.email=site@ingobia -c user.name=ingobia commit -q -m "site $(sed -n 's/.*"versionName": "\([^"]*\)".*/\1/p' version.json | head -1)"
 git push -q --force "https://$GITHUB_TOKEN@github.com/3bker7/ingobia-ai.git" HEAD:gh-pages
+# AND PROVE IT AFTERWARDS: the site is what a phone reads, so the comparison runs against the live manifest and
+# waits for the CDN. A publish that leaves the two disagreeing is a publish that did not finish.
+python3 tools/manifest_sync.py --wait 180 || { echo "STOP: the site and the repo disagree about what a phone installs" >&2; exit 1; }
 echo "published $(du -sh . | cut -f1) to gh-pages"
 # the site is built in a temp dir and the temp dir was never removed: twelve of them held 3 GB of the box by
 # 22 December, and the box ran out of room. Clean up after a successful publish.
