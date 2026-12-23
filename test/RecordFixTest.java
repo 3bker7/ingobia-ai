@@ -56,6 +56,27 @@ public final class RecordFixTest {
         ok("and with nothing recorded it still asks something he can answer",
                 RecordFix.read("لأ", "").question.length() > 0);
 
+        // --- landing it: the row that changes is the row he hears named, and a second correction lands on it
+        ai.ingobia.voice.RecordRow row = ai.ingobia.voice.RecordRow.parse(
+                "expense\t5000\tمواصلات\t\t0\tصرفت ٥٠ مواصلات\t1700000000000");
+        ok("the row reads back", row != null && row.piastres == 5000);
+        RecordFix.Landed one = RecordFix.land(row, RecordFix.read("لأ، ١٥ مش ٥٠", LAST));
+        ok("the correction lands", one.ok && one.row != null && one.row.piastres == 1500);
+        ok("and it says so with the row named: «" + one.said + "»",
+                one.said.contains("١٥") && one.said.contains("مواصلات") && one.said.startsWith("ظبطتها"));
+        // the second correction goes to the row the first one produced, not back to the fifty
+        RecordFix.Landed two = RecordFix.land(one.row, RecordFix.read("مش مواصلات، أكل", LAST));
+        ok("a second correction lands on the same row", two.ok && two.row != null && two.row.piastres == 1500
+                && "اكل".equals(two.row.category));
+        ok("and names both changes: «" + two.said + "»", two.said.contains("١٥") && two.said.contains("اكل"));
+        RecordFix.Landed gone = RecordFix.land(two.row, RecordFix.read("شيل اللي سجلته", LAST));
+        ok("and it can be taken away: «" + gone.said + "»", gone.ok && gone.row == null
+                && gone.said.startsWith("شلت") && gone.said.contains("اكل"));
+        ok("nothing to correct is said, not guessed",
+                !RecordFix.land(null, RecordFix.read("لأ، ١٥ مش ٥٠", LAST)).ok);
+        ok("a day correction lands too",
+                RecordFix.land(row, RecordFix.read("امبارح مش النهاردة", LAST)).row.when.equals("امبارح"));
+
         System.out.println("RecordFixTest: " + pass + " pass, " + fail + " fail");
         if (fail > 0) System.exit(1);
     }

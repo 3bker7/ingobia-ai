@@ -132,6 +132,46 @@ public final class RecordFix {
         return "عارف".equals(w) || "فاهم".equals(w) || "متأكد".equals(w) || "متاكد".equals(w) || "فاكر".equals(w);
     }
 
+    /** What a landed correction leaves: the row as it now reads, and the line he hears. */
+    public static final class Landed {
+        public final RecordRow row;   // null after a removal
+        public final String said;
+        public final boolean ok;
+        Landed(RecordRow row, String said, boolean ok) { this.row = row; this.said = said; this.ok = ok; }
+    }
+
+    /**
+     * Land the correction on the row it belongs to (main, 23 December): the row he hears named afterwards is the
+     * row that changed, and a second correction lands on THIS row, not on the one before it. The sentence names
+     * the row, because without it he cannot tell whether the fix hit the right row - and cannot fix it again if
+     * it did not.
+     */
+    public static Landed land(RecordRow current, Out fix) {
+        if (current == null) return new Landed(null, "مفيش حركة تصححها. قول المصروف الأول.", false);
+        if (fix == null || NONE.equals(fix.kind)) return new Landed(current, "", false);
+        if (UNSURE.equals(fix.kind)) return new Landed(current, fix.question, false);
+        if (REMOVE.equals(fix.kind)) return new Landed(null, "شلت آخر واحد: " + current.text() + ".", true);
+        if (AMOUNT.equals(fix.kind)) {
+            if (fix.piastres <= 0) return new Landed(current, "المبلغ لازم يبقى أكبر من صفر — مفيش حاجة اتغيرت", false);
+            RecordRow now = current.with(fix.piastres, current.category);
+            return new Landed(now, "ظبطتها: " + now.text() + ".", true);
+        }
+        if (WHAT.equals(fix.kind)) {
+            String cat = fix.category == null ? "" : fix.category.trim();
+            if (cat.length() == 0) return new Landed(current, "اسم إيه؟ مفيش حاجة اتغيرت", false);
+            if (current.piastres <= 0) {
+                return new Landed(current.with(0, cat), "ظبطتها: " + cat + "، بس المبلغ لسه ناقص.", true);
+            }
+            RecordRow now = current.with(current.piastres, cat);
+            return new Landed(now, "ظبطتها: " + now.text() + ".", true);
+        }
+        if (WHEN.equals(fix.kind)) {
+            RecordRow now = current.withWhen(fix.when);
+            return new Landed(now, "ظبطتها: " + now.text() + (now.when.length() > 0 ? " " + now.when : "") + ".", true);
+        }
+        return new Landed(current, "", false);
+    }
+
     /** One question, with the last two records by name - not a list of everything he ever recorded. */
     static String ask(String lastTwo) {
         String t = lastTwo == null ? "" : lastTwo.trim();

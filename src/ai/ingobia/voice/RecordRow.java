@@ -78,6 +78,13 @@ public final class RecordRow {
         return new RecordRow(r.line(), kind, piastres, category, when, true, source, at, section);
     }
 
+    /** The same record with the day corrected: «امبارح مش النهاردة». */
+    public RecordRow withWhen(String when) {
+        String w = when == null ? "" : when;
+        RecordRow r = new RecordRow("", kind, piastres, category, w, true, source, at, section);
+        return new RecordRow(r.line(), kind, piastres, category, w, true, source, at, section);
+    }
+
     /** The line this record is stored as, in the same shape the store wrote it. */
     public String line() {
         String base = kind + "\t" + piastres + "\t" + fix(category) + "\t" + fix(when) + "\t" + (edited ? "1" : "0")
