@@ -316,7 +316,10 @@ public final class Cannot {
         // «افتح مكالمة في الواتساب» names a place in WhatsApp and is an open. It was refused as the speaker switch
         // while «افتح المكالمات في الواتساب» opened (measured 20 December, sweeping every section word inside the apps)
         if (run && has(t, CALL_THINGS) && !placeInApp(said)) return true;
-        if (send && has(t, MONEY)) return true;
+        // a message that mentions money is a message, not money leaving: «ابعت لمحمود ان معايا ٥٠٠ جنيه» was refused
+        // with «مش بعرف أعملها» and he could not tell a friend what he had (found 24 December). «ابعت فلوس لمحمود»
+        // is still refused - the thing right after the verb is the money itself (MoneyGuard.messageAboutMoney)
+        if (send && has(t, MONEY) && !MoneyGuard.messageAboutMoney(t)) return true;
         // measured on the third held-out family, 17 December: «اسحب فلوس من الماكينة» was answered as a sum,
         // «اطلب اكل من بره» was answered as a search, and «ابعت رسالة على الايميل» started a WhatsApp message
         if (has(t, TAKE) && has(t, MONEY)) return true;

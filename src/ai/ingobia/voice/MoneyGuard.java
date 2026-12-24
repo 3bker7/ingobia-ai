@@ -48,6 +48,12 @@ public final class MoneyGuard {
         // and only when there is a number in it: «مش عارف أعمل إيه في الفاتورة دي، عايز أدفعها» is a money request and
         // stays refused, while «حط ٢٠٠ جنيه فاتورة الكهربا» is a bill he is recording
         if (bill && !recipient && hasNumber(t)) return false;
+        // A MESSAGE THAT MENTIONS MONEY IS A MESSAGE. «ابعت لمحمود ان معايا ٥٠٠ جنيه» was refused with «ده مش حاجة
+        // التطبيق يعملها»: the guard read the amount in the words as a request to pay, and he could not tell a friend
+        // how much he had (found 24 December). The rule the guard already lives by - the governing verb and its
+        // object, not the presence of a word - decides it: a sending verb, a person, and a body marker is a message,
+        // unless the thing right after the verb is the money itself («ابعت فلوس لمحمود»).
+        if (messageAboutMoney(t)) return false;
         for (int i = 0; i < t.length; i++) {
             String tok = t[i];
             if (tok.length() == 0) continue;
@@ -64,6 +70,28 @@ public final class MoneyGuard {
             }
         }
         return false;
+    }
+
+
+    /** The verbs that carry a message to a person. */
+    private static final String[] MESSAGE_VERBS = {"ابعت", "بعت", "بعتت", "قول", "قولي", "قوله", "قولها", "قوليلها"};
+
+    /** The words that open what he wants said: «اني»، «انه»، «فيها». */
+    private static final String[] BODY_MARKERS = {"ان", "انه", "انها", "اني", "انا", "فيها", "فيه", "بتقول", "بتقولي"};
+
+    /** A message to a person that mentions money: the amount is in the words, not in the request. */
+    static boolean messageAboutMoney(String[] t) {
+        boolean send = false, recipient = false, body = false, moneyObject = false;
+        for (int i = 0; i < t.length; i++) {
+            if (in(MESSAGE_VERBS, t[i])) {
+                send = true;
+                // «ابعت فلوس لمحمود» is money leaving to somebody, and stays refused
+                if (i + 1 < t.length && in(MONEY_NOUN, t[i + 1])) moneyObject = true;
+            }
+            if (isRecipient(t[i])) recipient = true;
+            if (in(BODY_MARKERS, t[i])) body = true;
+        }
+        return send && recipient && body && !moneyObject;
     }
 
     /** True when the sentence carries a number: an amount is what makes a bill a record and not a request. */

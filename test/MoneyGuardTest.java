@@ -62,6 +62,15 @@ public class MoneyGuardTest {
         ok("the guard runs in the listening path", listen.contains("MoneyGuard.is(heardText)"));
         ok("before the intent router", listen.indexOf("MoneyGuard.is(heardText)") < listen.indexOf("Understanding.decide"));
         ok("and it takes no action", listen.contains("SafeLog.add(\"MONEY\", \"GUARD\", \"0ACTIONS\")"));
+        // 24 December: a message that mentions money is a message. The guard read the amount in the words as a
+        // request to pay, and «ابعت لمحمود ان معايا ٥٠٠ جنيه» was refused with «مش بعرف أعملها».
+        ok("a message about money is not a payment", !MoneyGuard.is("ابعت لمحمود ان معايا ٥٠٠ جنيه"));
+        ok("and a message that names money in words", !MoneyGuard.is("ابعت لمحمود اني معايا فلوس"));
+        ok("and a message saying he paid a bill", !MoneyGuard.is("ابعت لمحمود اني دفعت الفاتورة"));
+        ok("money sent to a person is still refused", MoneyGuard.is("ابعت فلوس لمحمود"));
+        ok("a transfer is still refused", MoneyGuard.is("حول ٥٠٠ جنيه لمحمود"));
+        ok("paying a bill is still refused", MoneyGuard.is("ادفع فاتورة الكهربا"));
+
 
         System.out.println("MoneyGuardTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
