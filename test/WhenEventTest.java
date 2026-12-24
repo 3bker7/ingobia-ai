@@ -202,6 +202,19 @@ public class WhenEventTest {
         t("2026-04-30 10:00".equals(stamp(When.resolve("فكرني بعد ٣ شهور", at(2026, 1, 31, 10, 0)).at)),
                 "and with no hour said the time of day is the one it started from: "
                         + stamp(When.resolve("فكرني بعد ٣ شهور", at(2026, 1, 31, 10, 0)).at));
+        // «آخر الأسبوع» IS FRIDAY (main, 24 December: the weekend here is Friday and Saturday), from whatever day he says
+        // it - and the line says which day it landed on, so a wrong choice is one word away from being fixed. The date is
+        // written out as text here, not compared against the helper that produced it.
+        When.Out weekEnd = When.resolve("فكرني آخر الأسبوع الساعة ٩ الصبح", at(2026, 1, 28, 10, 0));
+        t("2026-01-30 09:00".equals(stamp(weekEnd.at)), "from a Wednesday the end of the week is Friday: " + stamp(weekEnd.at));
+        t(weekEnd.said.contains("آخر الأسبوع") && weekEnd.said.contains("الجمعة"),
+                "and the line names the day it chose: «" + weekEnd.said + "»");
+        t("2026-02-06 09:00".equals(stamp(When.resolve("فكرني آخر الأسبوع الساعة ٩ الصبح", at(2026, 1, 30, 11, 0)).at)),
+                "on a Friday whose nine has gone it is the Friday that comes: "
+                        + stamp(When.resolve("فكرني آخر الأسبوع الساعة ٩ الصبح", at(2026, 1, 30, 11, 0)).at));
+        t("2026-02-06 09:00".equals(stamp(When.resolve("فكرني آخر الأسبوع الساعة ٩ الصبح", at(2026, 1, 31, 10, 0)).at)),
+                "and on a Saturday it is the Friday that comes: "
+                        + stamp(When.resolve("فكرني آخر الأسبوع الساعة ٩ الصبح", at(2026, 1, 31, 10, 0)).at));
         // and a clock hour after «بعد» is still a clock hour: «بعد بكرة الصبح» is the morning
         When.Out tm = When.resolve("بكرة الصبح", t0);
         java.util.Calendar ct = java.util.Calendar.getInstance();

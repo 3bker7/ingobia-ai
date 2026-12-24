@@ -284,6 +284,11 @@ public final class When {
         }
 
         boolean next = s.contains(" الجاي ") || s.contains(" الجايه ") || s.contains(" القادم ");
+        // «آخر الأسبوع» IS FRIDAY (main, 24 December: the weekend here is Friday and Saturday, so the end of the week is
+        // Friday), from whatever day he says it - and on a Friday it is the Friday that comes. It was read as tomorrow,
+        // which is a day the app picked without saying so.
+        boolean weekEnd = s.contains(" اخر الاسبوع ") || s.contains(" نهايه الاسبوع ");
+        if (weekEnd) next = true;
 
         // a date written as a month name is not read yet, and reading its number as an hour is worse than asking:
         // «٢٠ ديسمبر» came back as eight in the evening today, which is a wrong moment he would never catch
@@ -483,6 +488,7 @@ public final class When {
             }
             return new Out(0, repeat.length() > 0 ? repeat + " الساعة كام تقريبًا؟" : "يعني الساعة كام تقريبًا؟", "");
         }
+        if (weekEnd) weekday = Calendar.FRIDAY;
         if (weekday >= 0) {
             int today = c.get(Calendar.DAY_OF_WEEK);
             int diff = (weekday - today + 7) % 7;
@@ -690,6 +696,13 @@ public final class When {
         int h12 = h % 12; if (h12 == 0) h12 = 12;
         String body = Calc.toArabicDigits(d + "/" + m) + " الساعة "
                 + Calc.toArabicDigits(h12 + ":" + (min < 10 ? "0" + min : "" + min)) + " " + ampm;
+        // AND THE DAY IT CHOSE IS SAID OUT LOUD (main, 24 December): «آخر الأسبوع» is a rule, not a day, so the line says
+        // which day it landed on - «آخر الأسبوع — الجمعة ٣٠/١ الساعة ٩:٠٠ ص». A day chosen silently is a day he cannot
+        // correct with one word.
+        String saidN = " " + NameSlot.norm(said == null ? "" : said) + " ";
+        if (saidN.contains(" اخر الاسبوع ") || saidN.contains(" نهايه الاسبوع ")) {
+            body = "آخر الأسبوع — الجمعة " + body;
+        }
         return body;
     }
 }
