@@ -462,24 +462,6 @@ public final class ShippedPath {
         }
     }
 
-    static String resolvedTo(Command c) {
-        String t = c.target == null ? "" : c.target;
-        if (c.raw == null || c.raw.trim().length() == 0) return t;
-        try {
-            Recipient.Result r = Recipient.split(c.raw, new Recipient.Lookup() {
-                public String resolve(String name) {
-                    String n = name == null ? "" : name.trim();
-                    if (n.length() == 0) return "";
-                    for (int i = 0; i < PEOPLE.length; i++) if (PEOPLE[i].equals(n)) return "book:" + n;
-                    return "";
-                }
-            });
-            if (r.found()) return r.name;
-        } catch (RuntimeException e) {
-            return t;
-        }
-        return t;
-    }
 
     public static String detail(String said) {
         String s = Recipient.joinSeam(WordFix.fix(VerbFix.fix(said == null ? "" : said)));
