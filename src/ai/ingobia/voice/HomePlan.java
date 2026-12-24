@@ -20,6 +20,9 @@ public final class HomePlan {
     public static final String PACK_LINE = "نزّل الصوت من «ادخل» — مرة واحدة بس";
     public static final String TRY_IT = "جرّب حركة";
 
+    /** The seventh thing on the home screen: the only way anyone knows what works on his phone (no emulator here). */
+    public static final String CHECK = "اتأكد إن كل حاجة شغالة";
+
     /**
      * The status line: the one line that tells him what to do next, so it is the biggest of the small print.
      *
@@ -53,7 +56,7 @@ public final class HomePlan {
             return PACK_MISSING;
         }
         if (t.contains("الحزمة")) return PACK_BROKEN;
-        if (t.contains("المكتبة") || t.contains("الموديل")) return "الموديل مش شغال";
+        if (t.contains("المكتبة") || t.contains("الموديل")) return "السماع مش شغال على التليفون ده";
         if (t.contains("المايك") || t.contains("ميكروفون")) return t.length() > 24 ? "مش لاقي المايك" : t;
         if (t.contains("سامع")) return "مش سامعك";
         if (t.contains("استنى")) return "استنى";
@@ -102,7 +105,7 @@ public final class HomePlan {
         return CALL;
     }
 
-    /** The same line with the name he chose in «إعدادات AI». */
+    /** The same line with the name he chose in «إعدادات الكلام والذكاء». */
     public static String callLine(String name) {
         String n = clean(name);
         return n.length() == 0 ? CALL : "أو قول يا " + n;

@@ -15,7 +15,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 /**
- * «إعدادات AI»: the six rows of the design, each one showing what the app really does, and changing only what
+ * «إعدادات الكلام والذكاء»: the six rows of the design, each one showing what the app really does, and changing only what
  * the app can honour. The words come from {@link AiSettingsPlan}, so a row cannot say one thing here and
  * another thing in a test.
  */
@@ -56,7 +56,7 @@ public final class AiSettingsPage extends Activity {
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
-        title.setText("إعدادات AI");
+        title.setText("إعدادات الكلام والذكاء");
         title.setTextSize(26);
         title.setTextColor(INK);
         title.setGravity(Gravity.CENTER);
