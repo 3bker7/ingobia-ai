@@ -138,6 +138,9 @@ public final class CorpusRun {
                 // a refusal said out loud executes nothing and answers him: «مش افتح الواتس» is the app saying it
                 // heard the no, not silence (24 December)
                 else if (tag.equals("NEGATION")) negation = true;
+                // a yes whose moment passed executes nothing and says why («الخطة دي بقت قديمة»), so the row is an
+                // answer, not silence (rule 31, 24 December)
+                else if (tag.equals("CONSENT")) negation = true;
                 else if (tag.equals("CANNOT")) cannot = true;
                 else if (tag.equals("REPEAT")) repeat = true;
                 // the app's own «I asked him something» code: the not-understood path writes it every time it says

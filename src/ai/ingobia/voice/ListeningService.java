@@ -1307,9 +1307,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // and looking successful is worse than asking (measured on the twenty composed requests, 15 December)
         // a yes to the question below runs the two requests one after the other, each through the same path a
         // spoken sentence takes, so nothing here is a second way of doing things (Ahmed's rule 1, 15 December)
+        boolean planRanOut = false;
         if (pendingHalves != null && System.currentTimeMillis() - halvesAt > HALVES_TTL) {
             // «تمام» after minutes is an answer to something else: the question has to run out
             pendingHalves = null;
+            planRanOut = true;
+        }
+        // a yes to a plan that ran out is not a yes (main, 24 December): nothing runs, and he is told why instead of
+        // hearing «مش فاهم» for a word he just said as an answer
+        if (planRanOut && Yes.of(said)) {
+            Trail.add(this, "أيوه بعد ما الخطة بقت قديمة — مش هنفذ");
+            SafeLog.add("CONSENT", "STALE_PLAN");
+            saidAndDone(Consent.STALE);
+            return;
         }
         if (pendingHalves != null) {
             final String[] two = pendingHalves;
@@ -1341,9 +1351,29 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // a message waiting for his yes: an explicit yes sends it, a yes in a softer word asks again, and anything
         // else drops it and is read as what it is (main's instruction, 21 December)
         Command waitingSend = SendAsk.pending(System.currentTimeMillis());
+        // the same for a message: a yes after the question's life ran out sends nothing
+        if (waitingSend == null && Yes.of(said) && SendAsk.expired(System.currentTimeMillis())) {
+            Trail.add(this, "أيوه بعد ما سؤال الإرسال بقت قديمة — مش هبعت");
+            SafeLog.add("CONSENT", "STALE_SEND");
+            saidAndDone(Consent.STALE);
+            return;
+        }
         if (waitingSend != null) {
             if (Yes.commit(said)) {
                 Command send = SendAsk.take();
+                // the message he said yes to is the one he heard: if the name or the words are not the same, the yes
+                // is for something else and it does not leave the phone (main, 24 December)
+                if (!SendAsk.stillAsked(send)) {
+                    if (send != null) SendAsk.offer(send, System.currentTimeMillis());
+                    Trail.add(this, "الرسالة اتغيرت بعد السؤال — هسأل تاني");
+                    SafeLog.add("CONSENT", "REASK");
+                    setNote(Consent.REASK);
+                    Notice.waiting();
+                    Speak.say(this, Consent.REASK);
+                    busy = false;
+                    scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                    return;
+                }
                 setNote("ماشي — هبعت لـ" + send.target);
                 Trail.add(this, "إرسال مؤكد بالكلام: " + send.target);
                 SafeLog.add("SEND", "SPOKEN_YES");

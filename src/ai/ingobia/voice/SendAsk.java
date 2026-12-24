@@ -19,6 +19,9 @@ public final class SendAsk {
 
     private static Command waiting;
     private static long at;
+    // the name and the words that were said back to him: a yes answers those, not whatever the command holds now
+    private static String askedName = "";
+    private static String askedText = "";
 
     private SendAsk() { }
 
@@ -26,6 +29,8 @@ public final class SendAsk {
     public static synchronized String offer(Command message, long now) {
         waiting = message;
         at = now;
+        askedName = message == null || message.target == null ? "" : message.target;
+        askedText = message == null || message.text == null ? "" : message.text;
         return line(message == null ? "" : message.target, message == null ? "" : message.text);
     }
 
@@ -41,16 +46,33 @@ public final class SendAsk {
     /** The message waiting for an answer, or null when nothing is waiting or the time is up. */
     public static synchronized Command pending(long now) {
         if (waiting == null) return null;
-        if (now - at > LIFE_MS) { waiting = null; return null; }
+        if (now - at > LIFE_MS) { waiting = null; askedName = ""; askedText = ""; return null; }
         return waiting;
     }
 
-    /** The message, once: the answer is spent whether it was a yes or a no. */
+    /**
+     * Whether the message still says what he was asked about. «كلم محمود» then a new «ابعت لطارق …» while the question
+     * was still open would otherwise send words he never heard confirmed (main, 24 December).
+     */
+    public static synchronized boolean stillAsked(Command message) {
+        if (message == null) return false;
+        return Consent.sameSend(askedName, askedText, message.target, message.text);
+    }
+
+    /**
+     * The message, once: the answer is spent whether it was a yes or a no. What was said back to him stays until
+     * {@link #clear()}, so the caller can check the answer is for the message he heard before it runs.
+     */
     public static synchronized Command take() {
         Command c = waiting;
         waiting = null;
         return c;
     }
 
-    public static synchronized void clear() { waiting = null; }
+    /** True when a question was asked and its life ran out: a yes now answers something that is no longer there. */
+    public static synchronized boolean expired(long now) {
+        return waiting == null && at > 0 && now - at > LIFE_MS;
+    }
+
+    public static synchronized void clear() { waiting = null; askedName = ""; askedText = ""; at = 0; }
 }

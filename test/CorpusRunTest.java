@@ -139,7 +139,7 @@ public class CorpusRunTest {
         for (int i = 0; i < notADecision.length; i++) known.add(notADecision[i]);
         String[] read = {"ETHICS", "TALK", "CANNOT", "REPEAT", "ASK", "PATH", "DYM", "TARGET", "TAKEAWAY", "SPLIT",
                 "SEND_BODY", "CALL_DAY", "RECIPIENT", "WA_STATUS", "CMD", "STAGE", "MONEY", "CODE", "LATER", "SILENT",
-                "NEGATION"};
+                "NEGATION", "CONSENT"};
         for (int i = 0; i < read.length; i++) known.add(read[i]);
         java.io.File dir = new java.io.File("src/ai/ingobia/voice");
         java.io.File[] files = dir.listFiles();
@@ -158,6 +158,8 @@ public class CorpusRunTest {
                 + unknown);
         t("SAY".equals(CorpusRun.decided("", codes("NEGATION \u00b7 REFUSED"))),
                 "a refusal said out loud is an answer, not silence (24 December)");
+        t("SAY".equals(CorpusRun.decided("", codes("CONSENT \u00b7 STALE_PLAN"))),
+                "a yes after its moment is an answer out loud, not silence (rule 31)");
         t("SAY".equals(CorpusRun.decided("", codes("TALK \u00b7 NOT_A_REQUEST"))),
                 "talk is not a request");
         t("CANNOT".equals(CorpusRun.decided("", codes("CANNOT \u00b7 TIMER_THING"))),
