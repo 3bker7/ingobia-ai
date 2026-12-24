@@ -156,13 +156,34 @@ public final class Recipient {
 
     private static String body(String[] tok, int from) {
         int i = from;
-        while (i < tok.length && isMarker(tok[i])) i++;
+        while (i < tok.length && (isMarker(tok[i]) || pronounVerb(tok[i]))) i++;
         StringBuilder sb = new StringBuilder();
         for (; i < tok.length; i++) {
             if (sb.length() > 0) sb.append(' ');
             sb.append(tok[i]);
         }
         return sb.toString().trim();
+    }
+
+    /**
+     * The seam between the name and the message when the speaking verb carries the person: «قوله»، «قولها»، «قولهم»،
+     * «قلها»، «بلغه». A bare «قول» is deliberately not one - a message can begin with it («ابعت لمحمود قول اني جاي»)
+     * - but the forms with the pronoun attached are the seam, and they were going out inside the message: «ابعت رسالة
+     * لـطارق قوله اني جاي» carried the body «قوله اني جاي» (found 24 December, measuring the body after the name).
+     */
+    static boolean pronounVerb(String w) {
+        String n = ArabicText.normText(w == null ? "" : w).replace("\u0640", "");
+        if (n.length() < 3) return false;
+        String[] verbs = {"قول", "قل", "بلغ"};
+        int at = -1;
+        for (int i = 0; i < verbs.length; i++) {
+            if (n.startsWith(verbs[i])) { at = verbs[i].length(); break; }
+        }
+        if (at < 0 || n.length() <= at) return false;
+        String rest = n.substring(at);
+        String[] ends = {"هم", "هن", "ها", "ني", "لي", "كي", "ه", "ك", "ي"};
+        for (int i = 0; i < ends.length; i++) if (rest.equals(ends[i])) return true;
+        return false;
     }
 
     private static String join(String[] tok, int from, int to) {

@@ -116,9 +116,10 @@ public class RecipientTest {
 
         // «لـطارق» with the tatweel: only the «ل» was coming off and the book was asked for «ـطارق»، so a message
         // addressed to طارق asked «أبعت لمين؟» (found 24 December, driving split with the mirror's own book)
-        Book tatweel = new Book().add("طارق", "n1").add("هدير", "n2").add("نور", "n3");
+        Book tatweel = new Book().add("طارق", "n1").add("هدير", "n2").add("نور", "n3").add("محمود", "n4")
+                .add("مراتي", "n5").add("ابني", "n6");
         eq("«لـطارق» is طارق", Recipient.split("ابعت رسالة لـطارق قوله اني جاي", tatweel).name, "طارق");
-        eq("and the body behind the name is kept", Recipient.split("ابعت رسالة لـطارق قوله اني جاي", tatweel).body, "قوله اني جاي");
+        eq("and the message behind the seam is kept", Recipient.split("ابعت رسالة لـطارق قوله اني جاي", tatweel).body, "اني جاي");
         eq("«لـهدير» is هدير", Recipient.split("ابعت واتس لـهدير قولها اني وصلت", tatweel).name, "هدير");
         eq("«لـنور» is نور", Recipient.split("ابعت رسالة لـنور فيها اني هتأخر", tatweel).name, "نور");
         // a program on the way to the person is not the person: «ابعت واتس لـهدير» started the name at «واتس»
@@ -127,6 +128,18 @@ public class RecipientTest {
         // and a name that is nobody still resolves to nobody, so the app asks
         eq("a name the book does not have stays nobody",
                 Recipient.split("ابعت رسالة لـسلمى اني جاي", tatweel).name, "");
+
+        // the seam between the name and the message: a speaking verb carrying the person is the seam, a bare «قول» is
+        // not - a message can begin with it. The forms with the pronoun were going out inside the message (24 December)
+        eq("«قوله» is the seam, not the message",
+                Recipient.split("ابعت رسالة لـطارق قوله اني جاي", tatweel).body, "اني جاي");
+        eq("«قولها» is the seam", Recipient.split("ابعت واتس لـهدير قولها اني وصلت", tatweel).body, "اني وصلت");
+        eq("«قوله» before one word", Recipient.split("ابعت واتس لـمحمود قوله تمام", tatweel).body, "تمام");
+        eq("«بلغه» is the seam too", Recipient.split("ابعت رسالة لـطارق بلغه اني جاي", tatweel).body, "اني جاي");
+        eq("a bare «قول» stays in the message",
+                Recipient.split("ابعت رسالة لـطارق قول اني جاي", tatweel).body, "قول اني جاي");
+        eq("and a message with no seam keeps its words",
+                Recipient.split("ابعت رسالة لـنور فيها اني هتأخر", tatweel).body, "اني هتأخر");
 
         System.out.println("RecipientTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
