@@ -29,30 +29,58 @@ public final class Length {
     /** The length in the sentence, or -1 when it carries none. */
     public static long of(String said) {
         if (said == null) return -1;
+        // «إلا» takes from the unit, and the number layer has already written it as a fraction: the minus is read from
+        // the sentence itself, because the normalised form keeps the number and loses the sign
+        boolean minus = said.contains("إلا") || said.contains("الا") || said.contains("-0");
         String s = NameSlot.norm(Normalize.of(said)).replace("أ", "ا").replace("إ", "ا").replace("آ", "ا")
                 .replace("ى", "ي").replace("ة", "ه").trim();
         String[] w = s.split("\\s+");
         for (int i = 0; i < w.length; i++) {
             int root = rootOf(w[i]);
             if (root < 0) continue;
-            // «نص ساعة» and «ربع ساعة» carry no number: a half and a quarter of the unit he named
-            if (i > 0 && (w[i - 1].equals("نص") || w[i - 1].equals("نصف"))) return UNIT_MS[root] / 2;
-            if (i > 0 && w[i - 1].equals("ربع")) return UNIT_MS[root] / 4;
-            long n = countBefore(w, i);
-            if (n <= 0) continue;
-            long ms = n * UNIT_MS[root];
-            // «ساعة ونص»، «يوم ونص»: the half after the unit; «ساعتين وربع»: the quarter after it
-            if (i + 1 < w.length && (w[i + 1].equals("ونص") || w[i + 1].equals("ونصف"))) ms += UNIT_MS[root] / 2;
-            if (i + 1 < w.length && (w[i + 1].equals("وربع") || w[i + 1].equals("وربع ساعه"))) ms += UNIT_MS[root] / 4;
-            // «ساعة إلا ربع»: the quarter taken away, and it is the same shape as «ونص» read the other way
-            if (i + 2 < w.length && (w[i + 1].equals("الا") || w[i + 1].equals("إلا"))) {
-                if (w[i + 2].equals("ربع")) ms -= UNIT_MS[root] / 4;
-                else if (w[i + 2].equals("تلت")) ms -= UNIT_MS[root] / 3;
-                else if (w[i + 2].equals("نص")) ms -= UNIT_MS[root] / 2;
+            double n = countBefore(w, i);
+            // the number layer writes the half and the quarter as numbers, before the unit («بعد 0.5 ساعه») or after
+            // it («بعد ساعه 0.5»، «بعد ساعه -0.25»). All three are the same unit and the same sum.
+            if (i + 1 < w.length) {
+                double fr = fraction(w[i + 1]);
+                n += minus ? -Math.abs(fr) : fr;
             }
-            return ms;
+            // the words before the number layer turns them into a fraction: «إلا ربع»، «إلا نص» after the unit
+            if (i + 2 < w.length && (w[i + 1].equals("الا") || w[i + 1].equals("إلا"))) {
+                String q = w[i + 2];
+                n -= q.equals("ربع") ? 0.25 : q.equals("نص") ? 0.5 : q.equals("تلت") ? 1.0 / 3.0 : 0;
+            }
+            if (n <= 0) continue;
+            return Math.round(n * UNIT_MS[root]);
         }
         return -1;
+    }
+
+    /** A fraction a word carries: «0.5»، «-0.25»، «ونص»، «وربع»، «إلا ربع»، or 0. */
+    static double fraction(String word) {
+        if (word == null) return 0;
+        String t = word.replace("+", "");
+        try { return Double.parseDouble(t); } catch (Exception ignored) { }
+        if (t.equals("ونص") || t.equals("ونصف")) return 0.5;
+        if (t.equals("وربع")) return 0.25;
+        if (t.equals("وتلت")) return 1.0 / 3.0;
+        return 0;
+    }
+
+    /** The count in front of the unit: a digit, a spoken number, a fraction, or a dual that carries its own two. */
+    static double countBefore(String[] w, int at) {
+        String word = w[at];
+        if (word.endsWith("ين") || word.endsWith("ان")) return 2;   // a dual is two by itself
+        if (at == 0) return 1;                                      // «ساعة» alone is one hour
+        String before = w[at - 1];
+        if (before.equals("نص") || before.equals("نصف")) return 0.5;
+        if (before.equals("ربع")) return 0.25;
+        String d = Numbers.digits(before);
+        try {
+            double f = Double.parseDouble(d);
+            if (f > 0 && f <= 400) return f;
+        } catch (Exception ignored) { }
+        return 1;
     }
 
     /** Which root a word carries, or -1. Every shape of the word matches: دقايق، دقائق، ساعتين، أيام، أسابيع، شهور. */
@@ -73,23 +101,4 @@ public final class Length {
         return -1;
     }
 
-    /** The count in front of the unit: a digit, a spoken number, or a dual that carries its own two. */
-    static long countBefore(String[] w, int at) {
-        String word = w[at];
-        // a dual is two by itself: ساعتين، يومين، اسبوعين، شهرين، سنتين
-        if (word.endsWith("ين") || word.endsWith("ان")) return 2;
-        // «نص ساعة» is half an hour and «ربع ساعة» a quarter, and they carry no number
-        if (at > 0) {
-            String before = w[at - 1];
-            if (before.equals("نص") || before.equals("نصف")) return 0;      // handled as a half below
-            if (before.equals("ربع")) return 0;
-        }
-        if (at == 0) return 1;                                              // «ساعة» alone is one hour
-        String d = Numbers.digits(w[at - 1]);
-        try {
-            long n = Long.parseLong(d);
-            if (n >= 1 && n <= 400) return n;
-        } catch (Exception ignored) { }
-        return 1;
-    }
 }

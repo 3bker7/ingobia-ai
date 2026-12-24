@@ -354,15 +354,12 @@ public final class Clock {
         // «الساعة ٩» is a clock reading, not a stretch of an hour: the definite «الساعة» before a number is taken out here so
         // the reminder resolves the hour it names instead of reading «ساعة» as one hour (owner's seventh set, U18: «فكرني كل
         // يوم الساعة ٩ بالدوا» came back as one hour from now, ١٦:٠٠, and the hour it named was ٩)
-        // THE ROOT DECIDES, NOT THE SPELLING (main, 24 December): «بعد ٣ ايام» and «بعد ٣ اسابيع» are the same shape,
-        // and reading a unit by its exact spelling made one of them three in the morning and the other not a length at
-        // all. Length reads the unit from its root and every form of it, and a number that is a length is never a clock.
-        // THE ROOT READER IS NOT WIRED IN YET (24 December). Length reads every form of a unit from its root, and the
-        // first wiring of it here broke three shapes the old reader already had right: «ساعة ونص» (90 minutes),
-        // «ساعتين إلا ربع» (105) and «نص ساعة» (30). A structural fix that loses known shapes is not a fix, so the
-        // class stays, the day-offset and the time-word rule use it, and the duration reader keeps its own path until
-        // the half, the quarter and the minus are read by the root too. The rows that caught this are in the suite:
-        // WhenEventTest, TimeMomentTest, LengthFaultTest.
+        // THE ROOT DECIDES (main, 24 December): a unit is read from its root and every form of it, and the half, the
+        // quarter and the minus are read there too («ساعة ونص» ٩٠، «ساعة إلا ربع» ٤٥، «ساعتين إلا ربع» ١٠٥).
+        if (said != null && said.contains("بعد")) {
+            long length = Length.of(repairLength(said));
+            if (length > 0) return length;
+        }
         String dur = NameSlot.norm(said);
         dur = dur.replaceAll("الساعه\\s+(" + ArabicText.ARABIC + "|[0-9])", "$1");
         // «بدل الساعة» is the clock, not an hour to add: a bare «الساعة» with no number after it and no «بعد» before
