@@ -403,6 +403,11 @@ public final class ShippedPath {
         if (c.type == Command.WA_MESSAGE) {
             // a body that is only the name of a thing asks what to send: «ابعت صورة لمحمود» sent the word «صورة»
             if (Body.asksInstead(c.text).length() > 0) return ask(17);
+            // A MESSAGE WITH WORDS IS NEVER SENT ON ITS OWN: SendGate.CONFIRM puts the confirmation screen in front of
+            // it first (main, 21 December), so it belongs in the second column - said, asked, and sent on his «أيوه» -
+            // not in the first. Counting it as done-without-asking was the inflation the three columns exist to stop
+            // (found 24 December while reading the columns back)
+            lastConfirm = c.text != null && c.text.trim().length() > 0;
             return "SEND";
         }
         if (c.type == Command.SEARCH_IN) return "SEARCH";
