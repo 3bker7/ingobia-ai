@@ -20,6 +20,14 @@ public final class TwoPeopleTest {
         ok("and the app asks one at a time", TwoPeople.ONE_AT_A_TIME.equals(CommandParser.parse("كلم ماما ومحمود").text));
         ok("«ارن على طارق ونور» too", TwoPeople.asks("ارن على طارق ونور"));
         // one name is one call
+        // 24 December: a pronoun or a joiner after «و» is not a second person. «كلم محمود وانا في الشغل» asked
+        // «أكلم مين؟» with exactly one name in the sentence, and the phone never made the call.
+        ok("«كلم محمود وانا في الشغل» is one person", !TwoPeople.asks("كلم محمود وانا في الشغل"));
+        ok("«كلم محمود وانا مشغول» too", !TwoPeople.asks("كلم محمود وانا مشغول"));
+        ok("«اتصل على محمود وانا في البيت» too", !TwoPeople.asks("اتصل على محمود وانا في البيت"));
+        ok("«كلم محمود وبعدين نتكلم» too", !TwoPeople.asks("كلم محمود وبعدين نتكلم"));
+        ok("«كلم محمود وانت جاي» too", !TwoPeople.asks("كلم محمود وانت جاي"));
+        ok("«كلم ماما ومحمود» is still two people", TwoPeople.asks("كلم ماما ومحمود"));
         ok("«كلم ماما» is one person", !TwoPeople.asks("كلم ماما"));
         ok("«كلم وليد» is one person", !TwoPeople.asks("كلم وليد"));
         ok("and it is still a call", CommandParser.parse("كلم ماما").type == Command.CALL

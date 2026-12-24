@@ -16,6 +16,15 @@ public final class TwoPeople {
     private TwoPeople() { }
 
     /** True when a call request carries two names joined by «و». */
+    /** The closed class that is never a person: the pronouns, and the words that join two clauses. */
+    static final String[] NOT_A_NAME = {"انا", "انتي", "انت", "احنا", "هو", "هي", "هم", "هن", "بعدين", "كمان",
+        "بعد", "قبل", "بردو", "برضو"};
+
+    static boolean isPronounOrJoiner(String w) {
+        for (int i = 0; i < NOT_A_NAME.length; i++) if (NOT_A_NAME[i].equals(w)) return true;
+        return false;
+    }
+
     public static boolean asks(String said) {
         if (said == null) return false;
         String[] w = NameSlot.norm(Normalize.of(said)).replaceAll("[\\p{Punct}؟،]", " ").trim().split("\\s+");
@@ -32,7 +41,10 @@ public final class TwoPeople {
             if (t.length() >= 4 && t.startsWith("و")) {
                 String rest = t.substring(1);
                 // «و» alone as its own word is a separate request, which the splitter already handles
-                if (rest.length() >= 3) return true;
+                // A pronoun is not a second person: «كلم محمود وانا في الشغل» asked «أكلم مين؟» with one name in the
+                // sentence, because «وانا» was read as another name (found 24 December). This is a closed grammatical
+                // class, not a list of exception words: the pronouns and the joiners, nothing else.
+                if (rest.length() >= 3 && !isPronounOrJoiner(rest)) return true;
             }
         }
         return false;

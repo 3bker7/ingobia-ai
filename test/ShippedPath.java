@@ -419,10 +419,28 @@ public final class ShippedPath {
      * check a name - and the answer is the parser's own target when nothing resolves, so nothing is invented.
      */
     /** The recipient the app would use, as Recipient.split reads it against the mirror's contact book. */
-    static Recipient.Result resolveRecipient(Command c) {
-        if (c.raw == null || c.raw.trim().length() == 0) return null;
+    /**
+     * The name a call would use: the contact book decides, never the parser's cut. «كلم محمود وانا في الشغل» shipped
+     * to=«محمود وانا في الشغل» in the mirror while the app would call محمود (found 24 December).
+     */
+    static String callName(String said, Command c) {
+        String t = c.target == null ? "" : c.target.trim();
+        String src = t.length() > 0 ? t : (said == null ? "" : said.trim());
+        String[] w = src.split("\\s+");
+        for (int n = w.length; n >= 1; n--) {
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < n; i++) { if (i > 0) b.append(' '); b.append(w[i]); }
+            String cand = b.toString();
+            for (int i = 0; i < PEOPLE.length; i++) if (PEOPLE[i].equals(cand)) return cand;
+        }
+        return t;
+    }
+
+    static Recipient.Result resolveRecipient(String said, Command c) {
+        String raw = c.raw == null || c.raw.trim().length() == 0 ? said : c.raw;
+        if (raw == null || raw.trim().length() == 0) return null;
         try {
-            return Recipient.split(c.raw, new Recipient.Lookup() {
+            return Recipient.split(raw, new Recipient.Lookup() {
                 public String resolve(String name) {
                     String n = name == null ? "" : name.trim();
                     if (n.length() == 0) return "";
@@ -503,7 +521,10 @@ public final class ShippedPath {
         // a row handed to the phone says what the phone is deciding: the app's name, the contact, the alarm list
         if ("PHONE".equals(act(s, true, true, new String[1]))) {
             if (c.type == Command.OPEN_APP) return "phone=app " + (c.target == null ? "" : c.target);
-            if (c.type == Command.CALL || c.type == Command.WA_MESSAGE) return "phone=contact " + (c.target == null ? "" : c.target);
+            if (c.type == Command.CALL || c.type == Command.WA_MESSAGE) {
+                // the name the app would use, not the parser's cut: «كلم محمود وانا في الشغل» carried the whole clause
+                return "phone=contact " + callName(s, c);
+            }
             if (TakeAway.asksWhich(s)) return "phone=which alarm";
             return "phone";
         }
@@ -683,7 +704,7 @@ public final class ShippedPath {
         if (c.type == Command.CALL || c.type == Command.WA_MESSAGE) {
             // the name the app would use, and the words it would put in the message: both are read from the sentence by
             // the same code the app runs (Recipient.split), never the parser's cut
-            Recipient.Result r = resolveRecipient(c);
+            Recipient.Result r = resolveRecipient(s, c);
             // two names is a question in the app (ListeningService asks «فيه أكتر من اسم — مين فيهم؟»), and the
             // detail has to say so instead of falling back to the parser's cut (24 December)
             if (r != null && r.ambiguous) return "ask=" + Recipient.AMBIGUOUS;

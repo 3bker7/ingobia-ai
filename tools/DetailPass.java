@@ -37,6 +37,15 @@ public class DetailPass {
             if (c == null) { c = new int[3]; byAxis.put(axis, c); }
             String d = ShippedPath.detail(said);
             String got = value(axis, d);
+            // a row that must be asked: two names, a pronoun, a missing piece. «ASK» in the value column means the
+            // right answer is a question, and a value where a question was required is wrong (main, 24 December)
+            if ("ASK".equals(want)) {
+                // a pronoun is never a person: the app asks «مش لاقي «ده»» and that is the question this row wants
+                if (d.startsWith("ask=") || pronoun(got)) { c[0]++; continue; }
+                c[1]++;
+                wrongs.add(axis + " | «" + said + "» must be asked, got «" + d + "»");
+                continue;
+            }
             // a pronoun is not a person, and the app asks instead of inventing one: ListeningService's own recipient
             // path answers a target that is nobody in the contacts with «مش لاقي «ده» في جهات الاتصال». The detail can
             // only say what the parser cut, so a pronoun here is counted as the question the app really asks
