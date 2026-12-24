@@ -847,8 +847,12 @@ public final class ShippedPath {
     static String every(String said) {
         String rule = Every.parse(said);
         if (rule == null || rule.length() == 0) return "no";
-        if (rule.startsWith("D:")) return "daily";
-        if (rule.startsWith("W:")) return "weekly";
+        // THE TOOL MUST BE ABLE TO MEASURE THE ROW (RULES 30, main 24 December): every day-rule used to be printed as
+        // «daily» and every week-rule as «weekly», so a row asking «every three days» could never be measured - the
+        // tool could not tell it from «every day». The plain ones keep their word, because the rows that pin them say
+        // so; anything with a count of its own says the count.
+        if (rule.equals("D:1")) return "daily";
+        if (rule.equals("W:1")) return "weekly";
         return rule;
     }
 

@@ -302,11 +302,16 @@ public final class When {
         // a day of the month is a date, not an hour: «فكرني كل شهر يوم ٥» was read as five in the morning tomorrow
         // (found 20 December, sweeping the weekday × repeat forms), so that number is taken out of the hour reading
         int domIdx = dayOfMonthIndex(tok);
+        // AND A REPEAT'S COUNT IS NOT AN HOUR (main, 24 December): «فكرني كل ٣ ايام» rang at three in the morning and
+        // «كل ٦ شهور» at six, because the count in front of the unit was read as a clock hour. The count belongs to the
+        // repeat; the hour he did not say is a question, not a guess.
+        int repeatCountIdx = repeatCountIndex(tok);
         boolean skipNext = false;
         boolean elseFailed = false;
         for (int i = 0; i < tok.length; i++) {
             if (skipNext) { skipNext = false; continue; }
             if (i == domIdx) continue;
+            if (i == repeatCountIdx) continue;
             String t = tok[i];
             // a day is not an hour: «كل اتنين الصبح» read «اتنين» as two in the morning, and the reminder rang at
             // 02:00 on the wrong day (found 20 December, sweeping the weekday × repeat forms)
@@ -523,6 +528,15 @@ public final class When {
      * word before «يوم» decides: «كل يوم ٥ الصبح» is every day at five and «بعد يوم ٥» is a length of five days, so
      * neither is a date and both are left to the hour and the duration readers.
      */
+    /** The index of a repeat's count: the number right after «كل» («كل ٣ ايام» is three days, never three o'clock). */
+    static int repeatCountIndex(String[] tok) {
+        for (int i = 1; i < tok.length; i++) {
+            if (!tok[i - 1].equals("كل")) continue;
+            if (latinDigits(tok[i]).length() > 0) return i;
+        }
+        return -1;
+    }
+
     static int dayOfMonthIndex(String[] tok) {
         boolean monthSaid = false;
         for (int i = 0; i < tok.length; i++) if (tok[i].equals("شهر") || tok[i].equals("الشهر")) { monthSaid = true; break; }

@@ -31,6 +31,10 @@ public final class Every {
         if (!repeatWord) return "";
         int mins = minutesIn(t);
         if (mins > 0) return "N:" + mins;
+        // «كل» + A COUNT + A UNIT IS A RULE, WHATEVER THE UNIT (main, 24 December: a rule that works on any word is the
+        // fix, a list of phrases is a chase). The unit is read from the same root the length reader owns, so «كل ٣ ايام»،
+        // «كل ٦ شهور»، «كل سنة» and «كل اسبوعين» are rules - and none of them falls through to the clock and rings at
+        // three in the morning, which is what «كل ٣ ايام» and «كل ٦ شهور» did (measured 24 December).
         if (has(t, "كل ساعتين") || has(t, "كل ساعتان")) return "H:2";
         if (has(t, "كل ساعة") || has(t, "كل ساعه") || has(t, "كل ساعات")) return "H:1";
         // a day named after «كل» is every week on that day: «كل جمعة» and «كل يوم الاتنين» were read as one reminder
@@ -38,6 +42,11 @@ public final class Every {
         // the word «كل» has to be there: a day named without it is a single reminder, and «ذكرني السبت الصبح» became
         // a weekly one for a moment (the suite caught it, 20 December)
         if (hasWord(t, "كل") && weekdayIn(t) >= 0) return "W:1";
+        // and only after the day is read: «كل يوم الاتنين» is every Monday, not every day - the count reader would have
+        // taken «يوم» for the unit and made it a daily rule (the suite caught it, 24 December)
+        String counted = countedRule(t);
+        if (counted.length() > 0) return counted;
+
         // «كل ٣ ساعات» is every three hours, and it was a single reminder
         int hours = hoursIn(t);
         if (hours > 0) return "H:" + hours;
@@ -48,6 +57,38 @@ public final class Every {
         if (has(t, "كل شهرين")) return "M:2";
         if (has(t, "كل شهر") || has(t, "شهري") || has(t, "شهريا")) return "M:1";
         return "";
+    }
+
+    /**
+     * The rule in «كل» + a count + a unit, whatever the unit is, or "".
+     *
+     * <p>The unit comes from {@link Length}'s root reader, so a shape nobody wrote into a list here is still read: the
+     * sentence carries the count in front of the unit («كل ٣ ايام») or the unit carries its own two («كل اسبوعين»).
+     */
+    static String countedRule(String t) {
+        String[] w = NameSlot.norm(t).split("\\s+");
+        for (int i = 0; i < w.length; i++) {
+            if (!w[i].equals("كل") || i + 1 >= w.length) continue;
+            int root = Length.rootOf(w[i + 1]);
+            if (root >= 0) return rule(root, Length.countBefore(w, i + 1));
+            if (i + 2 < w.length) {
+                int later = Length.rootOf(w[i + 2]);
+                if (later >= 0) return rule(later, Length.countBefore(w, i + 2));
+            }
+        }
+        return "";
+    }
+
+    /** A root and a count as the rule the rest of the app reads. */
+    static String rule(int root, double n) {
+        int count = (int) Math.round(n);
+        if (count < 1) count = 1;
+        if (root == 0) return "N:" + (count * 60);
+        if (root == 1) return "H:" + count;
+        if (root == 2) return "D:" + count;
+        if (root == 3) return "W:" + count;
+        if (root == 4) return "M:" + count;
+        return "Y:" + count;
     }
 
     /** A count in his own digits, for the sentence he hears. */
@@ -157,6 +198,7 @@ public final class Every {
         if (unit == 'D') c.add(java.util.Calendar.DAY_OF_MONTH, count);
         else if (unit == 'W') c.add(java.util.Calendar.WEEK_OF_YEAR, count);
         else if (unit == 'M') c.add(java.util.Calendar.MONTH, count);
+        else if (unit == 'Y') c.add(java.util.Calendar.YEAR, count);
         else return dueAt;
         return c.getTimeInMillis();
     }
@@ -177,7 +219,17 @@ public final class Every {
         else if (unit == 'D') { one = "كل يوم"; two = "كل يومين"; }
         else if (unit == 'W') { one = "كل أسبوع"; two = "كل أسبوعين"; }
         else if (unit == 'M') { one = "كل شهر"; two = "كل شهرين"; }
+        else if (unit == 'Y') { one = "كل سنة"; two = "كل سنتين"; }
         else return "";
-        return count == 1 ? one : (count == 2 ? two : "كل " + count + " " + one.substring(3));
+        // the plural he would say, per unit: «كل ٣ أيام» is Arabic and «كل 3 يوم» is a number with a word after it
+        if (count == 1) return one;
+        if (count == 2) return two;
+        String many;
+        if (unit == 'H') many = "ساعات";
+        else if (unit == 'D') many = "أيام";
+        else if (unit == 'W') many = "أسابيع";
+        else if (unit == 'M') many = "شهور";
+        else many = "سنين";
+        return "كل " + arabic(String.valueOf(count)) + " " + many;
     }
 }

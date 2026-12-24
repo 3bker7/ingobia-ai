@@ -193,6 +193,18 @@ public final class AppWordTest {
         ok("«كل أسبوع» is a week", "W:1".equals(ai.ingobia.voice.Every.parse("فكرني كل اسبوع")));
         ok("«كل يومين» is two days", "D:2".equals(ai.ingobia.voice.Every.parse("فكرني كل يومين")));
         ok("«كل ساعتين» is two hours", "H:2".equals(ai.ingobia.voice.Every.parse("فكرني كل ساعتين")));
+        // «كل» + A COUNT + A UNIT IS A RULE, WHATEVER THE UNIT (main, 24 December): the unit comes from the same root the
+        // length reader owns, so a shape nobody listed is still a rule - and none of these falls through to the clock.
+        ok("«كل ٣ ايام» is every three days", "D:3".equals(ai.ingobia.voice.Every.parse("فكرني كل ٣ ايام")));
+        ok("«كل ٦ شهور» is every six months", "M:6".equals(ai.ingobia.voice.Every.parse("فكرني كل ٦ شهور")));
+        ok("«كل سنة» is every year", "Y:1".equals(ai.ingobia.voice.Every.parse("فكرني كل سنة")));
+        ok("«كل سنه» too", "Y:1".equals(ai.ingobia.voice.Every.parse("فكرني كل سنه")));
+        ok("and «كل ٣ اسابيع» is every three weeks", "W:3".equals(ai.ingobia.voice.Every.parse("فكرني كل ٣ اسابيع")));
+        ok("the rule is said back in his words, not with a number and a singular",
+                "كل ٣ أيام".equals(ai.ingobia.voice.Every.spoken("D:3"))
+                        && "كل ٦ شهور".equals(ai.ingobia.voice.Every.spoken("M:6"))
+                        && "كل سنة".equals(ai.ingobia.voice.Every.spoken("Y:1")));
+        ok("a year rule comes back a year later", ai.ingobia.voice.Every.next(0L, "Y:1") > 0);
         // a day named after «كل» is every week on that day, and «كل ٣ ساعات» is every three hours: both were read as
         // one reminder and the repeat was lost without a word (found 20 December, sweeping the repeat forms)
         ok("«كل جمعة» is every Friday", "W:1".equals(ai.ingobia.voice.Every.parse("فكرني كل جمعة ٥ العصر")));

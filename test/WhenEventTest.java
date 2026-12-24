@@ -160,6 +160,14 @@ public class WhenEventTest {
         long acrossDst = When.resolve("فكرني بعد ٣ شهور الساعة ٧ الصبح", at(2026, 1, 31, 7, 0)).at;
         t("2026-04-30 07:00".equals(stamp(acrossDst)),
                 "three months across the time change still rings at seven: " + stamp(acrossDst));
+        // A REPEAT'S COUNT IS NOT AN HOUR (main, 24 December): «فكرني كل ٣ ايام» rang at three in the morning and
+        // «كل ٦ شهور» at six, because the count in front of the unit was read as a clock hour. Without an hour said the
+        // app asks; with one said the repeat keeps it.
+        String everyThree = stamp(When.resolve("فكرني كل ٣ ايام", at(2026, 1, 31, 10, 0)).at);
+        t(!everyThree.endsWith("03:00"), "«كل ٣ ايام» is not three in the morning: " + everyThree);
+        String everyThreeAtNine = stamp(When.resolve("فكرني كل ٣ ايام الساعة ٩ الصبح", at(2026, 1, 31, 10, 0)).at);
+        t(everyThreeAtNine.endsWith("09:00"), "and with the hour said it rings at nine: " + everyThreeAtNine);
+        t("D:3".equals(ai.ingobia.voice.Every.parse("فكرني كل ٣ ايام")), "and the rule is every three days: " + ai.ingobia.voice.Every.parse("فكرني كل ٣ ايام"));
         // and a clock hour after «بعد» is still a clock hour: «بعد بكرة الصبح» is the morning
         When.Out tm = When.resolve("بكرة الصبح", t0);
         java.util.Calendar ct = java.util.Calendar.getInstance();
