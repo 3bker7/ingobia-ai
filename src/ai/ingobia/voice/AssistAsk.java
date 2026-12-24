@@ -18,17 +18,24 @@ public final class AssistAsk {
     private static long at;
     private static String what = "";
     private static String every = "";
+    private static String said = "";
     private static long askedAt;
 
     private AssistAsk() { }
 
     /** Keeps the proposal the app just said out loud. */
     public static synchronized void offer(int k, long moment, String text, String repeat, long now) {
+        offer(k, moment, text, repeat, now, "");
+    }
+
+    /** The same, keeping the sentence he said: the line that says the repeat back needs it to name the day. */
+    public static synchronized void offer(int k, long moment, String text, String repeat, long now, String sentence) {
         kind = k;
         at = moment;
         what = text == null ? "" : text;
         every = repeat == null ? "" : repeat;
         askedAt = now;
+        said = sentence == null ? "" : sentence;
     }
 
     /** True while a proposal is still waiting for its answer. */
@@ -41,6 +48,9 @@ public final class AssistAsk {
     public static synchronized String what() { return what; }
     public static synchronized String every() { return every; }
 
+    /** The sentence the offer was made from, so every path that says it back can name the day. */
+    public static synchronized String said() { return said; }
+
     /** The question is spent, whether he answered or said something else. */
-    public static synchronized void clear() { kind = Assist.NONE; at = 0; what = ""; every = ""; askedAt = 0; }
+    public static synchronized void clear() { kind = Assist.NONE; at = 0; what = ""; every = ""; said = ""; askedAt = 0; }
 }

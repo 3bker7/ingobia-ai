@@ -215,6 +215,16 @@ public final class AppWordTest {
                 "كل أسبوع".equals(ai.ingobia.voice.Every.spoken("W:1", "فكرني كل اسبوع")));
         ok("a day never attaches itself to a daily rule",
                 "كل يوم".equals(ai.ingobia.voice.Every.spoken("D:1", "فكرني كل يوم الاتنين")));
+        // AND THE OFFER KEEPS THE SENTENCE (24 December): the line that says the repeat back is written after the screen,
+        // so without the sentence the day would be lost again on the path that actually sets the reminder
+        ai.ingobia.voice.AssistAsk.offer(1, 0L, "منبه", "W:1", 0L, "فكرني كل خميس الساعة ٩ الصبح");
+        ok("the offer keeps the sentence it was made from",
+                "فكرني كل خميس الساعة ٩ الصبح".equals(ai.ingobia.voice.AssistAsk.said()));
+        ok("and the line built from it names the day",
+                "كل أسبوع يوم الخميس".equals(ai.ingobia.voice.Every.spoken(ai.ingobia.voice.AssistAsk.every(),
+                        ai.ingobia.voice.AssistAsk.said())));
+        ai.ingobia.voice.AssistAsk.clear();
+        ok("and clearing it keeps nothing", ai.ingobia.voice.AssistAsk.said().length() == 0);
         // a day named after «كل» is every week on that day, and «كل ٣ ساعات» is every three hours: both were read as
         // one reminder and the repeat was lost without a word (found 20 December, sweeping the repeat forms)
         ok("«كل جمعة» is every Friday", "W:1".equals(ai.ingobia.voice.Every.parse("فكرني كل جمعة ٥ العصر")));

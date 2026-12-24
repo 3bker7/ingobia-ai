@@ -1338,10 +1338,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 long moment = AssistAsk.at();
                 String what = AssistAsk.what();
                 String repeat = AssistAsk.every();
+                String offered = AssistAsk.said();
                 AssistAsk.clear();
                 Trail.add(this, "تأكيد بالكلام للمساعد: " + k);
                 SafeLog.add("CONSENT", "ASSIST_YES");
-                String done = AssistRun.run(this, k, moment, what, repeat);
+                String done = AssistRun.run(this, k, moment, what, repeat, offered);
                 saidAndDone(done);
                 return;
             }
@@ -2492,7 +2493,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                             Every.parse(said)));
                     // the screen is not the only way to answer: the proposal stays here for his voice too
                     AssistAsk.offer(answer.kind, answer.at, Clock.text(said), Every.parse(said),
-                            System.currentTimeMillis());
+                            System.currentTimeMillis(), said);
                 } catch (Throwable t) { assistOpened = false; }
                 // the four that create something: the screen with the resolved time is the app committing to it
                 if (assistOpened) TurnMark.ran(turnId, TurnMark.kind(answer.kind), "");

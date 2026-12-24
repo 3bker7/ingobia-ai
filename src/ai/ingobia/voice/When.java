@@ -467,7 +467,19 @@ public final class When {
             if (diff == 0 && next) diff = 7;
             dayShift = diff;
         }
-        c.add(Calendar.DAY_OF_MONTH, dayShift);
+        // «الشهر الجاي» IS NEXT MONTH, NOT TOMORROW (found 24 December, sweeping the relative dates): the sentence said
+        // next month and the app set a reminder for tomorrow - the worst kind of wrong, because it looks answered. Same
+        // for «الأسبوع الجاي»: seven days from the day he said it. A day the month does not have is clamped to its last
+        // day, the same rule a calendar length follows.
+        if (s.contains(" الشهر الجاي ") || s.contains(" الشهر الجايه ") || s.contains(" الشهر القادم ")
+                || s.contains(" الشهر اللي جاي ")) {
+            c.add(Calendar.MONTH, 1);
+        } else if (s.contains(" الاسبوع الجاي ") || s.contains(" الاسبوع الجايه ")
+                || s.contains(" الاسبوع القادم ") || s.contains(" الاسبوع اللي جاي ")) {
+            c.add(Calendar.DAY_OF_MONTH, 7);
+        } else {
+            c.add(Calendar.DAY_OF_MONTH, dayShift);
+        }
         // «أول الشهر» and «آخر الشهر» are days, and the app was reading them as nothing: «فكرني أول الشهر الساعة ١٠»
         // set a reminder for today (owner's list, 18 December)
         int want = monthDay(s);

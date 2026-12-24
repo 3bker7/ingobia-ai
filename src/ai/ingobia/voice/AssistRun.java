@@ -24,6 +24,11 @@ public final class AssistRun {
 
     /** The same, with the repeat rule the sentence carried («كل يوم»، «كل شهر»، «كل ساعة»). */
     public static String run(Context c, int kind, long at, String what, String every) {
+        return run(c, kind, at, what, every, "");
+    }
+
+    /** The same, with the sentence he said: the repeat is said back with the day he named («كل أسبوع يوم الخميس»). */
+    public static String run(Context c, int kind, long at, String what, String every, String said) {
         if (kind == Assist.ALARM) {
             try {
                 Intent i = new Intent(AlarmClock.ACTION_SET_ALARM);
@@ -59,7 +64,7 @@ public final class AssistRun {
                 // one place sets a reminder: it schedules the alarm and writes it down, so it can be found again and put
                 // back after a restart
                 ReminderStore.arm(c, at, what, every);
-                String everySay = Every.spoken(every);
+                String everySay = Every.spoken(every, said);
                 return "هفكرك " + When.readBack(at, "") + (everySay.length() > 0 ? " و" + everySay : "")
                         + (what != null && what.length() > 0 ? " بـ«" + what + "»" : "");
             } catch (Throwable t) {

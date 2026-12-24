@@ -168,6 +168,17 @@ public class WhenEventTest {
         String everyThreeAtNine = stamp(When.resolve("فكرني كل ٣ ايام الساعة ٩ الصبح", at(2026, 1, 31, 10, 0)).at);
         t(everyThreeAtNine.endsWith("09:00"), "and with the hour said it rings at nine: " + everyThreeAtNine);
         t("D:3".equals(ai.ingobia.voice.Every.parse("فكرني كل ٣ ايام")), "and the rule is every three days: " + ai.ingobia.voice.Every.parse("فكرني كل ٣ ايام"));
+        // «الشهر الجاي» IS NEXT MONTH (found 24 December, sweeping the relative dates): it was read as tomorrow, which is
+        // the worst kind of wrong because it looks answered. «الأسبوع الجاي» is seven days, and a day the month does not
+        // have is clamped to its last day.
+        t("2026-04-15 09:00".equals(stamp(When.resolve("فكرني الشهر الجاي الساعة ٩ الصبح", at(2026, 3, 15, 10, 0)).at)),
+                "next month from 15 March is 15 April: " + stamp(When.resolve("فكرني الشهر الجاي الساعة ٩ الصبح", at(2026, 3, 15, 10, 0)).at));
+        t("2027-01-20 09:00".equals(stamp(When.resolve("فكرني الشهر الجاي الساعة ٩ الصبح", at(2026, 12, 20, 10, 0)).at)),
+                "and next month from 20 December is January: " + stamp(When.resolve("فكرني الشهر الجاي الساعة ٩ الصبح", at(2026, 12, 20, 10, 0)).at));
+        t("2026-02-28 09:00".equals(stamp(When.resolve("فكرني الشهر الجاي الساعة ٩ الصبح", at(2026, 1, 31, 10, 0)).at)),
+                "and the 31st clamps to the end of a short month: " + stamp(When.resolve("فكرني الشهر الجاي الساعة ٩ الصبح", at(2026, 1, 31, 10, 0)).at));
+        t("2026-02-07 09:00".equals(stamp(When.resolve("فكرني الأسبوع الجاي الساعة ٩ الصبح", at(2026, 1, 31, 10, 0)).at)),
+                "next week is seven days: " + stamp(When.resolve("فكرني الأسبوع الجاي الساعة ٩ الصبح", at(2026, 1, 31, 10, 0)).at));
         // and a clock hour after «بعد» is still a clock hour: «بعد بكرة الصبح» is the morning
         When.Out tm = When.resolve("بكرة الصبح", t0);
         java.util.Calendar ct = java.util.Calendar.getInstance();
