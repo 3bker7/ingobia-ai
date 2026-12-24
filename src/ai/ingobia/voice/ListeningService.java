@@ -1310,6 +1310,33 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             work = merged;
         }
         final String said = work;
+        // THE ANSWER TO A PROPOSAL SAID OUT LOUD. The app asked «أظبطه؟» and opened a screen; a man talking to it answers
+        // with his voice, and that answer used to go nowhere (found 24 December, main's second column). An explicit yes
+        // runs the proposal the app itself made, a soft yes asks again, and anything else spends the question and is
+        // read as what it is - a yes answers only the moment it was given in (rule 31).
+        if (AssistAsk.waiting(System.currentTimeMillis()) && said.length() > 0) {
+            if (Yes.commit(said)) {
+                int k = AssistAsk.kind();
+                long moment = AssistAsk.at();
+                String what = AssistAsk.what();
+                String repeat = AssistAsk.every();
+                AssistAsk.clear();
+                Trail.add(this, "تأكيد بالكلام للمساعد: " + k);
+                SafeLog.add("CONSENT", "ASSIST_YES");
+                String done = AssistRun.run(this, k, moment, what, repeat);
+                saidAndDone(done);
+                return;
+            }
+            if (Yes.of(said)) {
+                setNote(Yes.ASK_AGAIN);
+                Notice.waiting();
+                Speak.say(this, Yes.ASK_AGAIN);
+                busy = false;
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return;
+            }
+            AssistAsk.clear();
+        }
         if (said.length() == 0) {
             awaiting = true;
             setNote("قول أمرك...");
@@ -2445,6 +2472,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 try {
                     startActivity(ConfirmAssist.intent(this, answer.confirm, answer.kind, answer.at, Clock.text(said),
                             Every.parse(said)));
+                    // the screen is not the only way to answer: the proposal stays here for his voice too
+                    AssistAsk.offer(answer.kind, answer.at, Clock.text(said), Every.parse(said),
+                            System.currentTimeMillis());
                 } catch (Throwable t) { assistOpened = false; }
                 // the four that create something: the screen with the resolved time is the app committing to it
                 if (assistOpened) TurnMark.ran(turnId, TurnMark.kind(answer.kind), "");
