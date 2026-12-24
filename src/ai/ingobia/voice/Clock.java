@@ -67,8 +67,26 @@ public final class Clock {
                 String when = day.length() > 0 ? day + " " : "";
                 // the hour as he says it: «الساعة ٩ بالليل», not «الساعة ٢١ بالليل»
                 int shown = partHour > 12 ? partHour - 12 : partHour;
-                return new Alarm(0, "أصحيك " + when + "الساعة " + Calc.toArabicDigits(String.valueOf(shown))
-                        + " " + part + "؟");
+                // the day has to be named for the offer to be one answer: «نبهني الصبح» alone can be today or
+                // tomorrow, and that is the am/pm shape - two answers, so it asks (AppWordTest holds it)
+                // the day is named in the offer even when he did not say one: the app resolves the coming occurrence
+                // and says which day it is («النهاردة» or «بكره»), so the offer is one answer and not a guess
+                String clock = "الساعة " + Calc.toArabicDigits(String.valueOf(shown)) + " " + part;
+                String line = "أصحيك " + when + clock;
+                // THE OFFER HAS TO BE ANSWERABLE: a proposal with no time behind it left «أيوه» with nothing to set.
+                // The hour is resolved here, so Assist carries it into its own «أظبطه؟» and one yes sets the alarm
+                When.Out offered = When.resolve(Numbers.digits((day.length() > 0 ? day + " " : "")
+                        + "الساعة " + partHour + " " + part), now);
+                if (offered.ok()) {
+                    if (day.length() == 0) {
+                        // which day the app means, said out loud
+                        long today = When.resolve(Numbers.digits("النهاردة الساعة " + partHour + " " + part), now).at;
+                        String which = today > 0 && today == offered.at ? "النهاردة " : "بكره ";
+                        line = "أصحيك " + which + clock;
+                    }
+                    return new Alarm(offered.at, line);
+                }
+                return new Alarm(0, line + "؟");
             }
             return new Alarm(0, part + " يعني الساعة كام؟");
         }

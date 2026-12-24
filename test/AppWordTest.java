@@ -328,8 +328,11 @@ public final class AppWordTest {
                 "ALARM".equals(ShippedPath.act("حط منبه السبت الصبح", true, true, new String[1])));
         ok("«نبهني السبت الصبح» sets it",
                 "ALARM".equals(ShippedPath.act("نبهني السبت الصبح", true, true, new String[1])));
-        ok("«الصبح» alone still asks the hour",
-                !"ALARM".equals(ShippedPath.act("نبهني الصبح", true, true, new String[1])));
+        // 24 December (main): a part of the day with no day named is still one answer - the app resolves the coming
+        // occurrence and says which day it is, so «نبهني الصبح» offers «أصحيك بكره الساعة ٨ الصبح» instead of asking
+        // «الصبح يعني الساعة كام؟». The old line pinned the old decision (RULES 28).
+        ok("«الصبح» alone is offered back with the day the app means",
+                "ALARM".equals(ShippedPath.act("نبهني الصبح", true, true, new String[1])));
         // «على الموبايل» is where to call, not part of the name
         ok("«كلم الدكتور على الموبايل» keeps the name «الدكتور»",
                 "الدكتور".equals(ai.ingobia.voice.CommandParser.parse("كلم الدكتور على الموبايل").target));

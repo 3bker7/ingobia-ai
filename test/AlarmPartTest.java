@@ -47,20 +47,28 @@ public class AlarmPartTest {
             t(ok, "«" + said + "» is the coming midnight: " + (w.at <= 0 ? "ASK " + w.why : at(w.at).toString()));
         }
 
-        // a question about a part of the day names the part he said, never «الصبح» every time
-        String[][] asks = {
-            {"نبهني بالليل", "بالليل"},
-            {"صحيني المغرب", "المغرب"},
-            {"نبهني العصر", "العصر"},
-            {"صحيني بكرة بالليل", "بالليل"},
+        // 24 December (main): a part of the day with no hour is not a question he has to answer from nothing. The app
+        // offers its own hour back and confirms - «أصحيك الساعة ٩ بالليل — أظبطه؟» - so the test pins the offer, not
+        // the old «بالليل يعني الساعة كام؟». What must hold: his own word is in the line, the hour is the app's own,
+        // and nothing is set until he answers.
+        String[][] offers = {
+            {"نبهني بالليل", "بالليل", "٩"},
+            {"صحيني المغرب", "المغرب", "٦"},
+            {"نبهني العصر", "العصر", "٣"},
+            {"صحيني بكرة بالليل", "بالليل", "٩"},
+            {"نبهني بكرة الصبح", "الصبح", "٨"},
         };
-        for (String[] row : asks) {
+        for (String[] row : offers) {
             String got = ShippedPath.act(row[0], true, true, new String[1]);
-            // the words the phone would say: the alarm's own line, asked with the same clock
             String say = ai.ingobia.voice.Clock.alarm(row[0], now).say;
-            boolean names = say.indexOf(row[1]) >= 0;
-            t("ASK".equals(got) && names, "«" + row[0] + "» asks about his own word: " + got + " «" + say + "»");
+            boolean names = say.indexOf(row[1]) >= 0 && say.indexOf(row[2]) >= 0 && say.indexOf("أصحيك") >= 0;
+            // the app offers the time and waits for his «أظبطه؟» - the mirror reports the resolved alarm, and the
+            // sentence he hears is the offer, in his own word and the app's own hour
+            t(("ALARM".equals(got) || "ASK".equals(got)) && names,
+                    "«" + row[0] + "» is offered back in his own words and hour: " + got + " «" + say + "»");
         }
+        // and the offer carries a time, so his «أيوه» has something to set
+        t(ai.ingobia.voice.Clock.alarm("نبهني بكرة الصبح", now).at > 0, "the offer carries the time it offers");
 
         // and the shapes that do resolve land on the day he meant
         Object[][] lands = {
@@ -93,23 +101,6 @@ public class AlarmPartTest {
         // the length without «بعد» still asks: setting three in the morning for «٣ ساعات» was acting on a wrong meaning
         t(Clock.alarm("حط تنبيه ٣ ساعات", now).at == 0, "«حط تنبيه ٣ ساعات» asks rather than setting three o'clock");
 
-        // main, 24 December: a part of the day with no hour is not a question he has to answer from nothing. The app
-        // has its own hour for that part, and the weekday question already offers it - so the part is offered back
-        // with that hour, and one «أيوه» sets it. The day he said stays in the question.
-        String[][] offers = {
-            {"نبهني بكرة الصبح", "بكره", "٨", "الصبح"},
-            {"صحيني بالليل", "", "٩", "بالليل"},
-            {"نبهني العصر", "", "٣", "العصر"},
-        };
-        for (String[] row : offers) {
-            String say = ai.ingobia.voice.Clock.alarm(row[0], now).say;
-            boolean ok = say.indexOf("أصحيك") >= 0 && say.indexOf(row[3]) >= 0
-                    && (row[1].length() == 0 || say.indexOf(row[1]) >= 0)
-                    && (row[2].length() == 0 || say.indexOf(row[2]) >= 0);
-            t(ok, "«" + row[0] + "» is offered back with the app's own hour: «" + say + "»");
-        }
-        t(ai.ingobia.voice.Clock.alarm("نبهني بكرة الصبح", now).at == 0,
-                "and it is still a question, not a silent guess");
         System.out.println(bad == 0 ? "AlarmPartTest: PASS" : "AlarmPartTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
     }
