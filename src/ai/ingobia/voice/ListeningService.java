@@ -734,6 +734,12 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         long saidAt = Speak.lastSaidAt();
         // the mark is per turn: what ran in this turn is this turn's answer
         TurnMark.reset();
+        // THE TALLY (main, 24 December): what happened to this sentence, in numbers, on the phone. Read from the app's
+        // own instruments - the questions it asked, whether a confirmation is still waiting - so nothing here looks at
+        // the words he said, and nothing leaves the phone.
+        Tally.begin();
+        final int askedAtTurnStart = Speak.questionsAsked();
+        final boolean askWaitingAtTurnStart = Ask.waiting();
         TurnMark.progress();
         final long turnStartedAt = System.currentTimeMillis();
         // NO WAIT FOR THE WARM-UP (23 December, measured and pulled). 8.104 had the first turn wait on a latch the warm
@@ -781,6 +787,12 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             SafeLog.add("SILENT", "GUARD");
             notUnderstood(candidates.get(0), "");
         }
+        // the turn is over: one of the four, counted where he is. Asked-before-running is the app having read the
+        // sentence, so it is counted as read, not as a miss.
+        TallyStore.load(this);
+        Tally.add(Tally.kind(Speak.questionsAsked() > askedAtTurnStart,
+                Ask.waiting() && !askWaitingAtTurnStart, Tally.didNotGetNow()));
+        TallyStore.save(this);
     }
 
     /**
@@ -2979,6 +2991,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         Notice.result(q);
         Speak.say(this, q);
         SafeLog.add("ASK", Needs.specific(q) ? "SPECIFIC" : "GENERIC");
+        // a generic question is the app not having read the sentence; a specific one is a detail of a sentence it did
+        // read, and is counted as read (main, 24 December: the two must not be added into one number)
+        if (!Needs.specific(q)) Tally.didNotGet();
         Trail.add(this, "مفهمتش — سألته: " + q);
         busy = false;
         scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));

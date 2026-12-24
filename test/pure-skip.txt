@@ -108,3 +108,4 @@ src/ai/ingobia/voice/ContactsSpeak.java Android only: needs Context, the contact
 src/ai/ingobia/voice/EmergencyDial.java Android only: needs TelephonyManager and the platform's emergency-number list
 src/ai/ingobia/voice/SelfCheckPage.java Android only: needs Activity, the permissions and the app list
 src/ai/ingobia/voice/Listen.java Android only: needs Context, an Intent and startForegroundService, and it exists so two callers share one call
+src/ai/ingobia/voice/TallyStore.java Android only: the four integers live in the app preferences, and Tally itself is pure and measured
