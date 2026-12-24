@@ -60,21 +60,22 @@ public class SpendChatFlowTest {
         SpendChat.Turn first = SpendChat.turn(said, "", t0);
         Fake store2 = new Fake();
         new Records.Press().run(first.plan, "spend-chat", store2, t0);
-        ai.ingobia.voice.SpendChat.saved(first.plan, t0);
+        ai.ingobia.voice.SpendChat.saved(said, first.plan, t0);
         t("one sentence writes three rows", store2.rows.size() == 3);
+        // main, 24 December: the same sentence inside a short window is one movement, not a second row, and it is not
+        // a question either - a question is still one «أيوه» away from a row he did not ask for. The old rows here
+        // pinned the old decision (RULES 28: a test pins a decision, and the decision changed).
         SpendChat.Turn again = SpendChat.turn(said, "", t0 + 1000L);
-        t("the same sentence again is a question", again.asking && again.repeat);
-        t("and it says so", again.reply.contains("زي اللي فاتت"));
-        // he says yes: two identical expenses are allowed, and the rows go in
-        Records.Plan repeat = ai.ingobia.voice.SpendChat.again(t0 + 1000L);
-        t("a yes gives the same plan back", repeat != null && repeat.lines.size() == 3);
-        Fake store3 = new Fake();
-        new Records.Press().run(repeat, "spend-chat", store3, t0 + 1000L);
-        t("and the yes writes them", store3.rows.size() == 3);
+        t("the same sentence again writes nothing and asks nothing", !again.asking && !again.saves());
+        t("and it says so", again.reply.contains("قبل كده"));
+        t("with no plan to run", again.plan == null);
+        // the same sentence after the window is a new expense
+        SpendChat.Turn muchLater = SpendChat.turn(said, "", t0 + 3L * 60L * 60L * 1000L);
+        t("the same sentence three hours later is a new expense", muchLater.saves());
         // a different movement is not a repeat
         ai.ingobia.voice.SpendChat.forget();
         SpendChat.Turn a1 = SpendChat.turn("دفعت ٣٠ جنيه اكل", "", t0);
-        ai.ingobia.voice.SpendChat.saved(a1.plan, t0);
+        ai.ingobia.voice.SpendChat.saved("دفعت ٣٠ جنيه اكل", a1.plan, t0);
         SpendChat.Turn a2 = SpendChat.turn("دفعت ٤٠ جنيه اكل", "", t0 + 1000L);
         t("a different amount is a new movement", !a2.repeat && a2.saves());
         ai.ingobia.voice.SpendChat.forget();
