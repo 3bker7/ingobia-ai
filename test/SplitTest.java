@@ -39,6 +39,14 @@ public class SplitTest {
         t(spoken.size() == 2, "the same sentence with both verbs is still two: " + spoken);
         t(Split.parts("افتح واتساب والنت").size() == 1, "«افتح واتساب والنت» stays one sentence");
         t(Split.parts("افتح تيك تيك والاشعارات").size() == 2, "a place inside an app is a place");
+        // 24 December: a second call inherits the verb. «رن على محمود وبعدين على طارق» was «مقدرتش أفصلها», and a
+        // person asking for two calls in order got nothing at all.
+        List<String> calls = Split.parts("رن على محمود وبعدين على طارق");
+        t(calls.size() == 2, "two calls in order are two steps: " + calls);
+        t(calls.size() == 2 && "رن على طارق".equals(calls.get(1)), "and the second inherits the verb: " + calls);
+        t(Split.parts("كلم محمود وبعدين كلم طارق").size() == 2, "both verbs said: still two");
+        t(!"كلم كلم طارق".equals(Split.parts("كلم محمود وبعدين كلم طارق").get(1)), "and the verb is not doubled");
+        t(Split.parts("اتصل بمحمود وبعدين بنور").size() == 2, "«اتصل بمحمود وبعدين بنور» is two calls");
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
     }

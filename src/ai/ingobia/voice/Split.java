@@ -39,6 +39,25 @@ public final class Split {
 
     public static List<String> parts(String said, Read read) { return parts(said, read, 0); }
 
+
+    /** The words that say «and then», which a second call opens with: «وبعدين على طارق». */
+    private static final String[] SEQUENCERS = {"بعدين ", "بعد كده ", "بعد كدا ", "بعدها ", "بعده ", "تاني ", "تانى "};
+
+    /** True when the sentence opens with a verb that reaches a person: a call, which a second half can inherit. */
+    static boolean callsSomeone(String said) {
+        String w = firstWord(said == null ? "" : said.trim());
+        return w.equals("كلم") || w.equals("كلمي") || w.equals("رن") || w.equals("ارن") || w.equals("اتصل");
+    }
+
+    /** What is left after a leading sequencing word, or the sentence itself when there is none. */
+    static String afterSequencer(String said) {
+        String s = said == null ? "" : said.trim();
+        for (int i = 0; i < SEQUENCERS.length; i++) {
+            if (s.startsWith(SEQUENCERS[i])) return s.substring(SEQUENCERS[i].length()).trim();
+        }
+        return s;
+    }
+
     private static List<String> parts(String said, Read read, int depth) {
         List<String> out = new ArrayList<String>();
         String s = said == null ? "" : said.trim();
@@ -62,6 +81,18 @@ public final class Split {
                     out.add(left);
                     out.add(firstWord(left) + " " + right);
                     return out;
+                }
+                // «رن على محمود وبعدين على طارق» is two calls: the second half names the person and the verb was said
+                // once, the same way «افتح واتساب وشات سمر» inherits «افتح». Only after a sequencing word, and only
+                // when the inherited sentence is one the parser knows - otherwise the sentence stays whole (24 December)
+                if (leftIsRequest(left, read) && callsSomeone(left)) {
+                    String rest = afterSequencer(right);
+                    if (rest.length() > 0 && rest.length() < right.length() && !startsWithVerb(rest)
+                            && known(firstWord(left) + " " + rest, read)) {
+                        out.addAll(parts(left, read, depth + 1));
+                        out.add(firstWord(left) + " " + rest);
+                        return out;
+                    }
                 }
                 continue;
             }
