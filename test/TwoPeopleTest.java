@@ -28,6 +28,25 @@ public final class TwoPeopleTest {
         ok("«كلم محمود وبعدين نتكلم» too", !TwoPeople.asks("كلم محمود وبعدين نتكلم"));
         ok("«كلم محمود وانت جاي» too", !TwoPeople.asks("كلم محمود وانت جاي"));
         ok("«كلم ماما ومحمود» is still two people", TwoPeople.asks("كلم ماما ومحمود"));
+        // 24 December: the shape of a word is not a person. With the book in hand, «كلم محمود وقالي» is one name, and
+        // two real names in the phone stay a question.
+        ai.ingobia.voice.TwoPeople.Book book = new ai.ingobia.voice.TwoPeople.Book() {
+            public boolean person(String n) {
+                return n.equals("محمود") || n.equals("طارق") || n.equals("ماما") || n.equals("نور");
+            }
+        };
+        ok("with the book, «كلم محمود وقالي» is one name",
+                "محمود".equals(ai.ingobia.voice.TwoPeople.singleName("كلم محمود وقالي", book)));
+        ok("and «كلم ماما ومحمود» stays two people",
+                ai.ingobia.voice.TwoPeople.singleName("كلم ماما ومحمود", book) == null);
+        ok("and «كلم محمود وطارق» stays two people",
+                ai.ingobia.voice.TwoPeople.singleName("كلم محمود وطارق", book) == null);
+        ok("a word that is nobody is not a second name",
+                "محمود".equals(ai.ingobia.voice.TwoPeople.singleName("كلم محمود وبعدين نتكلم", book)));
+        ok("«اتصل على محمود وانا في البيت» is one name too",
+                "محمود".equals(ai.ingobia.voice.TwoPeople.singleName("اتصل على محمود وانا في البيت", book)));
+        ok("with no book the old answer stands",
+                ai.ingobia.voice.TwoPeople.singleName("كلم محمود وقالي", null) == null);
         ok("«كلم ماما» is one person", !TwoPeople.asks("كلم ماما"));
         ok("«كلم وليد» is one person", !TwoPeople.asks("كلم وليد"));
         ok("and it is still a call", CommandParser.parse("كلم ماما").type == Command.CALL

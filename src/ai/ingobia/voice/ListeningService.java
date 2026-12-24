@@ -968,6 +968,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             heardWays.add(parsed);
             if (parsed.type != Command.UNKNOWN && chosen == null) chosen = parsed;
         }
+        // the parser asked «أكلم مين؟» on the shape of a word, with no book in hand: «كلم محمود وقالي» holds one name.
+        // The book answers it here, before anything is said out loud (rule 27: a rule on the word, not a word list)
+        if (chosen != null && chosen.type == Command.CALL && TwoPeople.ONE_AT_A_TIME.equals(chosen.text)) {
+            TwoPeople.settle(chosen, new TwoPeople.Book() {
+                public boolean person(String name) {
+                    try {
+                        Contacts.Match m = Contacts.find2(ListeningService.this, name);
+                        return m != null && !m.ambiguous && m.p != null;
+                    } catch (Throwable t) { return false; }
+                }
+            });
+            if (!TwoPeople.ONE_AT_A_TIME.equals(chosen.text)) Trail.add(this, "اسم واحد — أكلم " + chosen.target);
+        }
         // an open whose target names nothing is a question, and the question comes BEFORE the act (main's order,
         // 22 December, after «شغل حاجة من التطبيقات» opened a program called «من» on the phone while the model was
         // still saying it was not sure): the parser answered OPEN_APP, the door ran it, and the model's ASK arrived

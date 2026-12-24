@@ -351,10 +351,19 @@ public final class ShippedPath {
         return !KnownApps.lookalike(target);
     }
 
+    /** The names the mirror knows, as a book: the app's contact book decides the same question on the phone. */
+    static final TwoPeople.Book PEOPLE_BOOK = new TwoPeople.Book() {
+        public boolean person(String n) {
+            for (int i = 0; i < PEOPLE.length; i++) if (PEOPLE[i].equals(n)) return true;
+            return false;
+        }
+    };
+
     static String parserIntent(Command c) {
         if (c.type == Command.CALL || c.type == Command.DIAL) {
             // two names in one call: the app asks which one first (Muse's S32)
-            if (TwoPeople.asks(c.raw)) return ask(12);
+            // with the book in hand: «كلم محمود وقالي» holds one name, and «وقالي» only looked like a second one
+            if (TwoPeople.asks(c.raw) && TwoPeople.singleName(c.raw, PEOPLE_BOOK) == null) return ask(12);
             // a time phrase is not a name: «كلم مها بعد نص ساعة» rang whoever it found (owner's blind set, 18 December)
             if (TimeInName.has(c.raw == null ? "" : c.raw)) return ask(13);
             return "CALL";
