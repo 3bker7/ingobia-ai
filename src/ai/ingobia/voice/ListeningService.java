@@ -739,7 +739,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // the words he said, and nothing leaves the phone.
         Tally.begin();
         final int askedAtTurnStart = Speak.questionsAsked();
-        final boolean askWaitingAtTurnStart = Ask.waiting();
+        // the three places a confirmation waits, as they stood when the turn began: a confirmation from the turn before
+        // belongs to that turn (Tally.askedPermissionThisTurn)
+        final long turnClock = System.currentTimeMillis();
+        final boolean confirmWaitingAtTurnStart = Ask.waiting() || AssistAsk.waiting(turnClock)
+                || SendAsk.pending(turnClock) != null;
         TurnMark.progress();
         final long turnStartedAt = System.currentTimeMillis();
         // NO WAIT FOR THE WARM-UP (23 December, measured and pulled). 8.104 had the first turn wait on a latch the warm
@@ -789,9 +793,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         // the turn is over: one of the four, counted where he is. Asked-before-running is the app having read the
         // sentence, so it is counted as read, not as a miss.
+        long nowAtEnd = System.currentTimeMillis();
+        boolean confirmWaiting = Ask.waiting() || AssistAsk.waiting(nowAtEnd) || SendAsk.pending(nowAtEnd) != null;
         TallyStore.load(this);
         Tally.add(Tally.kind(Speak.questionsAsked() > askedAtTurnStart,
-                Ask.waiting() && !askWaitingAtTurnStart, Tally.didNotGetNow()));
+                Tally.askedPermissionThisTurn(confirmWaitingAtTurnStart, confirmWaiting), Tally.didNotGetNow()));
         TallyStore.save(this);
     }
 

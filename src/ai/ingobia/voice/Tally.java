@@ -70,6 +70,19 @@ public final class Tally {
         return t;
     }
 
+
+    /**
+     * Whether THIS turn is the one that asked a confirmation.
+     *
+     * <p>A confirmation left waiting from the turn before belongs to that turn: counting it again would turn the next
+     * question - a missing hour, say - into "asked before running it", and the two numbers he hears would stop meaning
+     * what they say. The app has three places a confirmation waits (a permission request, an assist offer, a message
+     * offer), and this is the one rule all three go through.
+     */
+    public static boolean askedPermissionThisTurn(boolean waitingAtStart, boolean waitingNow) {
+        return waitingNow && !waitingAtStart;
+    }
+
     /** The turn in flight could not read the sentence. Cleared by {@link #begin()}. */
     public static synchronized void didNotGet() { didNotGetThisTurn = true; }
 

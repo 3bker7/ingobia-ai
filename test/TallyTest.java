@@ -67,6 +67,17 @@ public class TallyTest {
         Tally.add(Tally.DONE);
         ok("one understood sentence out of two is a line", Tally.line().length() > 0);
 
+
+        // ---- a confirmation from the turn before is not this turn's confirmation
+        ok("nothing waiting before, a confirmation waiting now: this turn asked it",
+                Tally.askedPermissionThisTurn(false, true));
+        ok("a confirmation already waiting: it belongs to the turn that asked it",
+                !Tally.askedPermissionThisTurn(true, true));
+        ok("nothing waiting at all: no confirmation", !Tally.askedPermissionThisTurn(false, false));
+        ok("a confirmation answered and gone: still not this turn's", !Tally.askedPermissionThisTurn(true, false));
+        ok("and a detail question while an older confirmation waits is still a detail question",
+                Tally.kind(true, Tally.askedPermissionThisTurn(true, true), false) == Tally.ASKED_DETAIL);
+
         // ---- the promise: nothing in this class can hold a word he said
         boolean takesASentence = false;
         Method[] ms = Tally.class.getDeclaredMethods();
