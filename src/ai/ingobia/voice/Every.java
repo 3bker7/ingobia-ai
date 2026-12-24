@@ -23,6 +23,12 @@ public final class Every {
         // half-hour repeat became one reminder (the gap left open on 20 December, closed here)
         if (has(t, "كل نص ساعه") || has(t, "كل نص ساعة")) return "N:30";
         if (has(t, "كل ربع ساعه") || has(t, "كل ربع ساعة")) return "N:15";
+        // A LENGTH IS NOT A REPEAT. «فكرني بعد ٣ ساعات» set a reminder that rang every three hours, because the count
+        // was read without the word that makes it repeat (found 24 December). The word «كل» (or a word that already
+        // carries the repeat: يومي، أسبوعي، شهري) is what turns a count into a rule.
+        boolean repeatWord = hasWord(t, "كل") || has(t, "يومي") || has(t, "يوميا") || has(t, "اسبوعي")
+                || has(t, "اسبوعيا") || has(t, "شهري") || has(t, "شهريا");
+        if (!repeatWord) return "";
         int mins = minutesIn(t);
         if (mins > 0) return "N:" + mins;
         if (has(t, "كل ساعتين") || has(t, "كل ساعتان")) return "H:2";

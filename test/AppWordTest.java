@@ -198,6 +198,14 @@ public final class AppWordTest {
         ok("«كل جمعة» is every Friday", "W:1".equals(ai.ingobia.voice.Every.parse("فكرني كل جمعة ٥ العصر")));
         ok("«كل يوم الاتنين» is every Monday", "W:1".equals(ai.ingobia.voice.Every.parse("فكرني كل يوم الاتنين ٦ الصبح")));
         ok("«كل ٣ ساعات» is every three hours", "H:3".equals(ai.ingobia.voice.Every.parse("فكرني كل ٣ ساعات")));
+        // 24 December: a length is not a repeat. «فكرني بعد ٣ ساعات» set a reminder that rang every three hours,
+        // because the count was read without the word that makes it a rule.
+        ok("«بعد ٣ ساعات» is one reminder, not every three hours",
+                "".equals(ai.ingobia.voice.Every.parse("فكرني بعد ٣ ساعات")));
+        ok("«بعد ساعتين» too", "".equals(ai.ingobia.voice.Every.parse("فكرني بعد ساعتين")));
+        ok("«بعد ساعة» too", "".equals(ai.ingobia.voice.Every.parse("ذكرني بعد ساعة بشرب الدوا")));
+        ok("and «كل ٣ ساعات» still repeats", "H:3".equals(ai.ingobia.voice.Every.parse("فكرني كل ٣ ساعات")));
+
         ok("«كل حد» is everyone, not every Sunday", "".equals(ai.ingobia.voice.Every.parse("قول لكل حد اني جاي")));
         // a repeat in minutes (20 December, the gap left open earlier that night): the model had hours, days, weeks
         // and months, so «كل نص ساعة» became one reminder
