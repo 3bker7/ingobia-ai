@@ -128,18 +128,19 @@ public class WhenEventTest {
         // THE UNIT IS READ FROM ITS ROOT, so a plural nobody wrote into a list is still a length and its number is never
         // read as a clock hour (found 24 December, sweeping every unit shape against its own duration: «بعد ٣ شهور» rang
         // at three in the morning - 326 minutes - and «بعد سنة إلا ربع» was refused with a question)
-        long months = When.resolve("بعد ٣ شهور", t0).at - t0;
-        t(Math.abs(months - 90L * 24L * 3600000L) < 3600000L, "«بعد ٣ شهور» is ninety days: " + (months / 3600000L) + "h");
+        // A CALENDAR UNIT IS PINNED AS A DATE, NOT AS A NUMBER OF DAYS (main, 24 December): this check used to say
+        // «ninety days» and passed only because the instant it started from happened to make three calendar months
+        // ninety days long - a green that would have gone red, or worse stayed green, after any change of date.
+        t("2026-04-30 10:00".equals(stamp(When.resolve("بعد ٣ شهور", at(2026, 1, 31, 10, 0)).at)),
+                "31 January plus three months is 30 April, clamped: " + stamp(When.resolve("بعد ٣ شهور", at(2026, 1, 31, 10, 0)).at));
         long weeks = When.resolve("بعد ٣ اسابيع", t0).at - t0;
         t(Math.abs(weeks - 21L * 24L * 3600000L) < 3600000L, "«بعد ٣ اسابيع» is three weeks: " + (weeks / 3600000L) + "h");
-        long years = When.resolve("بعد ٥ سنين", t0).at - t0;
-        // a year is a calendar year now (main, 24 December), so five years carries the leap day: 1826 days from a
-        // moment that crosses one, not 5x365
-        t(Math.abs(years - 5L * 365L * 24L * 3600000L) < 2L * 86400000L, "«بعد ٥ سنين» is five years, not two: " + (years / 86400000L) + "d");
-        long yearLess = When.resolve("بعد سنة إلا ربع", t0).at - t0;
-        // a calendar year less a quarter of one: three quarters of 365 days, so 273 or 274 depending on the clock change
-        long yearLessDays = yearLess / 86400000L;
-        t(yearLessDays >= 272L && yearLessDays <= 275L, "«بعد سنة إلا ربع» is a year less a quarter: " + yearLessDays + "d");
+        // five calendar years, pinned as the date it lands on: a count of days would drift with the leap years
+        t("2031-01-31 10:00".equals(stamp(When.resolve("بعد ٥ سنين", at(2026, 1, 31, 10, 0)).at)),
+                "«بعد ٥ سنين» is five calendar years: " + stamp(When.resolve("بعد ٥ سنين", at(2026, 1, 31, 10, 0)).at));
+        // a year less a quarter is nine months on the same day, pinned as the date: 31 January to 31 October
+        t("2026-10-31 10:00".equals(stamp(When.resolve("بعد سنة إلا ربع", at(2026, 1, 31, 10, 0)).at)),
+                "«بعد سنة إلا ربع» is nine calendar months: " + stamp(When.resolve("بعد سنة إلا ربع", at(2026, 1, 31, 10, 0)).at));
         long tenDays = When.resolve("بعد ١٠ ايام", t0).at - t0;
         t(Math.abs(tenDays - 10L * 24L * 3600000L) < 3600000L, "«بعد ١٠ ايام» is ten days: " + (tenDays / 3600000L) + "h");
         // THE CALENDAR UNITS ARE COUNTED ON THE CALENDAR (main, 24 December): a month is a month on the same day, a day
