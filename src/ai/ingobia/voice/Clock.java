@@ -49,7 +49,28 @@ public final class Clock {
             // the question asks about the part of the day HE said: «نبهني بالليل» was answered «الصبح يعني الساعة
             // كام؟», a question about a word he never used (measured 20 December, sweeping every reminder shape
             // against every day part: 12 of 39 rows)
-            return new Alarm(0, dayPartWord(n) + " يعني الساعة كام؟");
+            // main, 24 December: «الصبح يعني الساعة كام؟» is a question he does not have to be asked - the app already
+            // has an hour it uses for that part of the day, and the weekday question already offers it («أصحيك الاتنين
+            // الساعة ٨ الصبح؟»). A question with one known answer is noise; a question with two is safety. So the
+            // part of the day is offered back with the app's own hour, and one «أيوه» sets it.
+            String part = dayPartWord(n);
+            int partHour = When.dayPartHour(n);
+            if (partHour > 0 && part.length() > 0) {
+                String day = When.dayWord(n);
+                // the day he said, when it is not a weekday: «نبهني بكرة الصبح» keeps its «بكرة», because a question
+                // that drops the day is asking about a different morning
+                if (day.length() == 0) {
+                    if (n.contains("بكرة")) day = "بكرة";
+                    else if (n.contains("بكره")) day = "بكره";
+                    else if (n.contains("النهاردة") || n.contains("النهارده")) day = "النهاردة";
+                }
+                String when = day.length() > 0 ? day + " " : "";
+                // the hour as he says it: «الساعة ٩ بالليل», not «الساعة ٢١ بالليل»
+                int shown = partHour > 12 ? partHour - 12 : partHour;
+                return new Alarm(0, "أصحيك " + when + "الساعة " + Calc.toArabicDigits(String.valueOf(shown))
+                        + " " + part + "؟");
+            }
+            return new Alarm(0, part + " يعني الساعة كام؟");
         }
         // an hour with no part of the day is two different hours: «٤ ونص» is four in the morning or four in the
         // afternoon, and the app asks instead of picking one (the same family)

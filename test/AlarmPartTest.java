@@ -93,6 +93,23 @@ public class AlarmPartTest {
         // the length without «بعد» still asks: setting three in the morning for «٣ ساعات» was acting on a wrong meaning
         t(Clock.alarm("حط تنبيه ٣ ساعات", now).at == 0, "«حط تنبيه ٣ ساعات» asks rather than setting three o'clock");
 
+        // main, 24 December: a part of the day with no hour is not a question he has to answer from nothing. The app
+        // has its own hour for that part, and the weekday question already offers it - so the part is offered back
+        // with that hour, and one «أيوه» sets it. The day he said stays in the question.
+        String[][] offers = {
+            {"نبهني بكرة الصبح", "بكره", "٨", "الصبح"},
+            {"صحيني بالليل", "", "٩", "بالليل"},
+            {"نبهني العصر", "", "٣", "العصر"},
+        };
+        for (String[] row : offers) {
+            String say = ai.ingobia.voice.Clock.alarm(row[0], now).say;
+            boolean ok = say.indexOf("أصحيك") >= 0 && say.indexOf(row[3]) >= 0
+                    && (row[1].length() == 0 || say.indexOf(row[1]) >= 0)
+                    && (row[2].length() == 0 || say.indexOf(row[2]) >= 0);
+            t(ok, "«" + row[0] + "» is offered back with the app's own hour: «" + say + "»");
+        }
+        t(ai.ingobia.voice.Clock.alarm("نبهني بكرة الصبح", now).at == 0,
+                "and it is still a question, not a silent guess");
         System.out.println(bad == 0 ? "AlarmPartTest: PASS" : "AlarmPartTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
     }
