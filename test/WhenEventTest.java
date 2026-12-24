@@ -192,6 +192,16 @@ public class WhenEventTest {
                 "and in a leap year it is the 29th: " + stamp(When.resolve("فكرني يوم ٢٩ الساعة ٩ الصبح", at(2028, 2, 10, 10, 0)).at));
         t("2026-01-31 09:00".equals(stamp(When.resolve("فكرني آخر الشهر الساعة ٩ الصبح", at(2026, 1, 15, 10, 0)).at)),
                 "«آخر الشهر» is still the last day: " + stamp(When.resolve("فكرني آخر الشهر الساعة ٩ الصبح", at(2026, 1, 15, 10, 0)).at));
+        // AN HOUR HE NAMED IS THE HOUR IT RINGS (found 24 December): «فكرني بعد شهر الساعة ٩ الصبح» rang at ten, because the
+        // length branch answered with its own time-of-day before the hour was read. The length decides the date, the
+        // sentence decides the clock - and «بعد ٣ شهور» with no hour keeps the time of day it started from.
+        t("2026-02-28 09:00".equals(stamp(When.resolve("فكرني بعد شهر الساعة ٩ الصبح", at(2026, 1, 31, 10, 0)).at)),
+                "a month later at the hour he said: " + stamp(When.resolve("فكرني بعد شهر الساعة ٩ الصبح", at(2026, 1, 31, 10, 0)).at));
+        t("2026-08-31 09:00".equals(stamp(When.resolve("فكرني بعد ٣ شهور الساعة ٩ الصبح", at(2026, 5, 31, 10, 0)).at)),
+                "three months later at nine: " + stamp(When.resolve("فكرني بعد ٣ شهور الساعة ٩ الصبح", at(2026, 5, 31, 10, 0)).at));
+        t("2026-04-30 10:00".equals(stamp(When.resolve("فكرني بعد ٣ شهور", at(2026, 1, 31, 10, 0)).at)),
+                "and with no hour said the time of day is the one it started from: "
+                        + stamp(When.resolve("فكرني بعد ٣ شهور", at(2026, 1, 31, 10, 0)).at));
         // and a clock hour after «بعد» is still a clock hour: «بعد بكرة الصبح» is the morning
         When.Out tm = When.resolve("بكرة الصبح", t0);
         java.util.Calendar ct = java.util.Calendar.getInstance();

@@ -159,6 +159,21 @@ public final class When {
         return near >= 0 ? DAYS[near] : "";
     }
 
+    /**
+     * Whether the sentence names an hour alongside a length: «بعد شهر الساعة ٩» and «بعد شهر ٩ الصبح» do, «بعد ٣ شهور»
+     * does not - and the three in «بعد ٣ شهور» is a count, not three o'clock. The words here are the app's own day
+     * parts, the same ones {@link #timeWord} knows, so this asks a question the app already answers rather than
+     * starting a list of its own.
+     */
+    static boolean hourNamedInLength(String s) {
+        if (s == null) return false;
+        // THE CLOCK WORD, not a part of the day: «نبهني الفجر» answered with «بعد ساعة» carries «الفجر» from the question
+        // and is one hour from now, not dawn (the suite caught it, 24 December). «الساعة» is the word that says the
+        // sentence is naming a clock time, and a length with no clock word keeps the time of day it started from.
+        String t = " " + NameSlot.norm(s) + " ";
+        return t.contains(" الساعه ") || t.contains(" الساعة ");
+    }
+
     public static int clockHour(String said) {
         String s = " " + NameSlot.norm(said) + " ";
         String[] tok = s.trim().split("\\s+");
@@ -281,12 +296,19 @@ public final class When {
         }
         // «بعد ٨ ساعات» is eight hours from now, not eight o'clock: when «بعد» is followed by a number and a unit the
         // number is a count of that unit, and reading it as an hour put the alarm at eight in the morning
+        long lengthDate = -1;
         if (afterUnit(s)) {
             // THE CALENDAR UNITS ARE COUNTED ON THE CALENDAR (main, 24 December): «بعد ٣ شهور» from 31 January is
             // 30 April, not ninety days, a day the next month does not have is clamped to its last day, and the clock
             // hour is kept as an hour so a length across the twice-yearly time change still rings when he said
             long lengthAt = Length.at(now, said);
-            if (lengthAt > now) return new Out(lengthAt, "", readBack(lengthAt, said));
+            if (lengthAt > now) {
+                // AN HOUR HE NAMED IS THE HOUR IT RINGS (found 24 December): «فكرني بعد شهر الساعة ٩ الصبح» rang at ten,
+                // because this branch answered with the length's own time-of-day before the hour was ever read. With an
+                // hour in the sentence the length decides the DATE and the normal reader decides the clock.
+                if (!hourNamedInLength(s)) return new Out(lengthAt, "", readBack(lengthAt, said));
+                lengthDate = lengthAt;
+            }
         }
         // «نص الليل» is midnight, not half past the evening: it was read as half of the night's own hour (21:30) and
         // the reminder rang two and a half hours early (measured 20 December, sweeping every reminder shape against
@@ -529,6 +551,15 @@ public final class When {
         // weekday with every reminder verb at a fixed clock)
         if (weekday >= 0 && !next && c.getTimeInMillis() <= now) c.add(Calendar.DAY_OF_MONTH, 7);
         long at = c.getTimeInMillis();
+        // the length decided the date, the sentence decided the clock: put the two together instead of letting either
+        // answer for the other
+        if (lengthDate > 0) {
+            Calendar lc = Calendar.getInstance(), dc = Calendar.getInstance();
+            lc.setTimeInMillis(lengthDate);
+            dc.setTimeInMillis(at);
+            dc.set(lc.get(Calendar.YEAR), lc.get(Calendar.MONTH), lc.get(Calendar.DAY_OF_MONTH));
+            at = dc.getTimeInMillis();
+        }
         String say = readBack(at, said);
         if (ev >= 0) say = say + " — " + EVENTS[ev][2] + ". لو عايز وقت تاني قوللي";
         return new Out(at, "", say);
