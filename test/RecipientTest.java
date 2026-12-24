@@ -1,3 +1,4 @@
+import ai.ingobia.voice.KnownApps;
 import ai.ingobia.voice.Recipient;
 
 import java.util.HashMap;
@@ -43,6 +44,8 @@ public class RecipientTest {
     }
 
     public static void main(String[] a) {
+        // the app always has its program table loaded, and the recipient reader uses it to skip a channel word
+        try { KnownApps.load("assets/apps.tsv"); } catch (Exception e) { System.out.println("FAIL " + e); }
         kin();
         Book b = new Book()
                 .add("عبد الرحمن", "c1")
@@ -110,6 +113,20 @@ public class RecipientTest {
                 Recipient.split("ابعت رسالة لمحمود اني جاي", b).name, "محمود");
         eq("a glued preposition on a two-word name still works",
                 Recipient.split("ابعت رسالة لعبد الرحمن اني جاي", b).name, "عبد الرحمن");
+
+        // «لـطارق» with the tatweel: only the «ل» was coming off and the book was asked for «ـطارق»، so a message
+        // addressed to طارق asked «أبعت لمين؟» (found 24 December, driving split with the mirror's own book)
+        Book tatweel = new Book().add("طارق", "n1").add("هدير", "n2").add("نور", "n3");
+        eq("«لـطارق» is طارق", Recipient.split("ابعت رسالة لـطارق قوله اني جاي", tatweel).name, "طارق");
+        eq("and the body behind the name is kept", Recipient.split("ابعت رسالة لـطارق قوله اني جاي", tatweel).body, "قوله اني جاي");
+        eq("«لـهدير» is هدير", Recipient.split("ابعت واتس لـهدير قولها اني وصلت", tatweel).name, "هدير");
+        eq("«لـنور» is نور", Recipient.split("ابعت رسالة لـنور فيها اني هتأخر", tatweel).name, "نور");
+        // a program on the way to the person is not the person: «ابعت واتس لـهدير» started the name at «واتس»
+        eq("«واتس» is a program, not the recipient",
+                Recipient.split("ابعت واتس لـهدير قولها اني وصلت", tatweel).name, "هدير");
+        // and a name that is nobody still resolves to nobody, so the app asks
+        eq("a name the book does not have stays nobody",
+                Recipient.split("ابعت رسالة لـسلمى اني جاي", tatweel).name, "");
 
         System.out.println("RecipientTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

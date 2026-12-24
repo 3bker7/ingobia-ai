@@ -34,6 +34,10 @@ public class DetailPass {
             if (c == null) { c = new int[3]; byAxis.put(axis, c); }
             String d = ShippedPath.detail(said);
             String got = value(axis, d);
+            // a pronoun is not a person, and the app asks instead of inventing one: ListeningService's own recipient
+            // path answers a target that is nobody in the contacts with «مش لاقي «ده» في جهات الاتصال». The detail can
+            // only say what the parser cut, so a pronoun here is counted as the question the app really asks
+            if ("name".equals(axis) && pronoun(got)) { c[2]++; asks.add(axis + " | «" + said + "» -> " + d + " (the app asks: not a person)"); continue; }
             if (got.length() == 0) {
                 if (d.startsWith("ask=") || d.length() == 0 || d.startsWith("say=")) { c[2]++; asks.add(axis + " | «" + said + "» -> " + d); }
                 else { c[1]++; wrongs.add(axis + " | «" + said + "» wanted «" + want + "» got «" + d + "»"); }
@@ -130,6 +134,14 @@ public class DetailPass {
     }
 
     /** The same name, said the same way: the article and the ta-marbuta are how it is written, not what it is. */
+    /** The words that point at something in front of him instead of naming a person. */
+    static boolean pronoun(String w) {
+        String n = norm(w);
+        String[] p = {"ده", "دي", "دا", "ده", "دول", "نفسه", "نفسها", "حد"};
+        for (int i = 0; i < p.length; i++) if (n.equals(norm(p[i]))) return true;
+        return false;
+    }
+
     static boolean same(String a, String b) {
         return norm(a).equals(norm(b));
     }

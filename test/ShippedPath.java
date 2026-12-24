@@ -413,6 +413,30 @@ public final class ShippedPath {
      * «نبهني ٧ الصبح» and «نبهني ٧ بالليل» cannot say whether the hour was read right, and 20 of his blind rows came back
      * «unclear» for that reason alone.
      */
+    /**
+     * The recipient the app would use: the longest name in the mirror's contact book that resolves, which is the rule
+     * the app itself runs (Recipient.split). The book is the corpus' own name pool, the same one the mirror uses to
+     * check a name - and the answer is the parser's own target when nothing resolves, so nothing is invented.
+     */
+    static String resolvedTo(Command c) {
+        String t = c.target == null ? "" : c.target;
+        if (c.raw == null || c.raw.trim().length() == 0) return t;
+        try {
+            Recipient.Result r = Recipient.split(c.raw, new Recipient.Lookup() {
+                public String resolve(String name) {
+                    String n = name == null ? "" : name.trim();
+                    if (n.length() == 0) return "";
+                    for (int i = 0; i < PEOPLE.length; i++) if (PEOPLE[i].equals(n)) return "book:" + n;
+                    return "";
+                }
+            });
+            if (r.found()) return r.name;
+        } catch (RuntimeException e) {
+            return t;
+        }
+        return t;
+    }
+
     public static String detail(String said) {
         String s = WordFix.fix(VerbFix.fix(said == null ? "" : said));
         // the update question is answered out loud, and the detail carries the line he would hear
@@ -635,7 +659,11 @@ public final class ShippedPath {
             if (IngobiaModel.norm(what).equals(IngobiaModel.norm(s))) what = "";
             return "at=" + clock(w.at) + (what.length() > 0 ? " what=" + what : "");
         }
-        if (c.type == Command.CALL || c.type == Command.WA_MESSAGE) return "to=" + c.target;
+        // the name the app would use, not the words the parser cut: the app resolves the recipient from the contact
+        // book after the parser (ListeningService, Recipient.split) and rewrites c.target with it. The mirror printed
+        // the parser's cut, so «ابعت رسالة لـطارق قوله اني جاي» looked like a recipient called «طارق قوله» while the
+        // app would have written to طارق (found 24 December, the same shape as the CAMERA label)
+        if (c.type == Command.CALL || c.type == Command.WA_MESSAGE) return "to=" + resolvedTo(c);
         if (c.type == Command.WA_STATUS) return "post=" + (c.text == null || c.text.trim().length() == 0 ? "nothing" : c.text);
         // the label says STATUS and the parser has no text to post: the app posts an empty status. The detail says so
         // instead of saying nothing, because the row is counted right and the phone would post nothing (found 19

@@ -102,6 +102,11 @@ public final class Recipient {
             if (!isTrigger(tok[i])) continue;
             int j = i + 1;
             while (j < tok.length && isFiller(tok[j])) j++;
+            // a program named on the way to the person is not the person: in «ابعت واتس لـهدير» the name started at
+            // «واتس» and the book was asked about it, so the message asked «أبعت لمين؟» with هدير in the sentence (found
+            // 24 December). Only when the word after it carries the «ل» of «to» - «ابعت رسالة كريم اني جاي» keeps
+            // كريم, who is a person even though a program shares the name
+            while (j + 1 < tok.length && KnownApps.exact(tok[j]) && startsWithTo(tok[j + 1])) j++;
             return j;
         }
         return -1;
@@ -111,11 +116,22 @@ public final class Recipient {
     static String stripPreposition(String w) {
         if (w == null) return "";
         String s = w.trim();
+        // «لـطارق» is how the preposition is written when a name follows it, and only the «ل» was coming off: the
+        // tatweel stayed, the book was asked for «ـطارق»، and a message addressed to طارق asked «أبعت لمين؟» (found
+        // 24 December, driving Recipient.split with the mirror's own contact list). The tatweel is a writing mark, not
+        // a letter, so it goes before anything else is read
+        s = s.replace("\u0640", "");
         if (s.length() < 3) return s;
         char c = s.charAt(0);
         if ((c == 'ل' || c == 'ب' || c == 'ك') && s.charAt(1) != ' ') return s.substring(1);
         if (s.startsWith("الي") && s.length() > 4) return s.substring(3);
         return s;
+    }
+
+    /** Whether the word carries the «ل» of «to»: «لـهدير»، «لهدير»، «لمحمود». */
+    static boolean startsWithTo(String w) {
+        String n = ArabicText.normText(w == null ? "" : w).replace("\u0640", "");
+        return n.startsWith("ل") || n.startsWith("الي");
     }
 
     private static boolean isTrigger(String w) {
