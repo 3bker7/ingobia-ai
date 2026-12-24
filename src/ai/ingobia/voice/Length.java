@@ -15,6 +15,14 @@ public final class Length {
 
     private Length() { }
 
+    /**
+     * NO FIXED SPAN: a month and a year are calendar quantities, and a function that answers them with a number is a trap
+     * (main, 24 December). Six months is 180 days in some years and 185 in others; anyone who takes a number from here
+     * and feels answered is the same mistake that rang «بعد ٣ شهور» at three in the morning. Only {@link #at} can answer
+     * these, because only it knows the day it starts from.
+     */
+    public static final long CALENDAR = Long.MIN_VALUE;
+
     /** The roots, with what one of each is worth in milliseconds. */
     static final String[] ROOTS = {"دقيق", "ساع", "يوم", "اسبوع", "شهر", "سنه"};
     static final long[] UNIT_MS = {
@@ -51,6 +59,9 @@ public final class Length {
                 n -= q.equals("ربع") ? 0.25 : q.equals("نص") ? 0.5 : q.equals("تلت") ? 1.0 / 3.0 : 0;
             }
             if (n <= 0) continue;
+            // a month and a year have no fixed span: they are calendar quantities, and at() is the only reader that can
+            // answer them, because it knows the day it starts from
+            if (root >= 4) return CALENDAR;
             return Math.round(n * UNIT_MS[root]);
         }
         return -1;

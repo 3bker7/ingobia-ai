@@ -358,6 +358,10 @@ public final class Clock {
         // quarter and the minus are read there too («ساعة ونص» ٩٠، «ساعة إلا ربع» ٤٥، «ساعتين إلا ربع» ١٠٥).
         if (said != null && said.contains("بعد")) {
             long length = Length.of(repairLength(said));
+            // A MONTH OR A YEAR HAS NO FIXED SPAN (main, 24 December): this returns "no span" instead of falling through to
+            // a number, so the caller has to go to Length.at - which knows the day it starts from - or say it cannot. A
+            // fallback number here is exactly the trap that rang «بعد ٣ شهور» at three in the morning.
+            if (length == Length.CALENDAR) return -1;
             if (length > 0) return length;
         }
         String dur = NameSlot.norm(said);

@@ -209,14 +209,27 @@ public final class AppWordTest {
         // every form below must be a length, and none of them may come back as a clock hour.
         String[][] lengths = {
             {"بعد ٣ ايام", "259200000"}, {"بعد ١٠ يوم", "864000000"}, {"بعد اسبوعين", "1209600000"},
-            {"بعد ٣ اسابيع", "1814400000"}, {"بعد شهرين", "5184000000"}, {"بعد ٦ شهور", "15552000000"},
-            {"بعد سنة", "31536000000"}, {"بعد سنتين", "63072000000"}, {"بعد نص ساعة", "1800000"},
+            {"بعد ٣ اسابيع", "1814400000"}, {"بعد نص ساعة", "1800000"},
             {"بعد ساعتين", "7200000"},
         };
         for (String[] row : lengths) {
             ok("«" + row[0] + "» is a length of " + row[1] + " ms",
                     String.valueOf(ai.ingobia.voice.Length.of(row[0])).equals(row[1]));
         }
+        // A MONTH AND A YEAR HAVE NO FIXED SPAN (main, 24 December): a number here is a trap, not an estimate - six
+        // months is 180 days in some years and 185 in others, and a caller that takes a number feels answered. of()
+        // says it has none, and only the calendar reader answers, because it knows the day it starts from.
+        String[] calendar = {"بعد شهر", "بعد شهرين", "بعد ٦ شهور", "بعد سنة", "بعد سنتين", "بعد ٥ سنين"};
+        for (int i = 0; i < calendar.length; i++) {
+            ok("«" + calendar[i] + "» has no fixed span",
+                    ai.ingobia.voice.Length.of(calendar[i]) == ai.ingobia.voice.Length.CALENDAR);
+        }
+        // and the calendar answers them as dates, from a fixed 31 January so the number cannot drift with the clock
+        ok("«بعد شهرين» from 31 January is 31 March", "2026-03-31".equals(dateOf("بعد شهرين")));
+        ok("«بعد ٦ شهور» from 31 January is 31 July", "2026-07-31".equals(dateOf("بعد ٦ شهور")));
+        ok("«بعد سنة» from 31 January 2026 is 31 January 2027", "2027-01-31".equals(dateOf("بعد سنة")));
+        ok("«بعد سنتين» is two calendar years", "2028-01-31".equals(dateOf("بعد سنتين")));
+        ok("«بعد ٥ سنين» is five calendar years, not two", "2031-01-31".equals(dateOf("بعد ٥ سنين")));
         // the half, the quarter and the minus are read by the same root (main, 24 December), and they are why the
         // duration reader is not wired to this class yet: it still answers those three with its own numbers
         String[][] parts = {
@@ -460,5 +473,14 @@ public final class AppWordTest {
                 s2 != null && s2.type == ai.ingobia.voice.Command.SEARCH_IN);
         System.out.println("AppWordTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
+    }
+
+    /** The day «بعد …» lands on, from a fixed 31 January 2026 at ten in the morning, in the phone's own time zone. */
+    static String dateOf(String said) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.clear();
+        c.set(2026, 0, 31, 10, 0, 0);
+        long at = ai.ingobia.voice.When.resolve(said, c.getTimeInMillis()).at;
+        return new java.text.SimpleDateFormat("yyyy-MM-dd").format(new java.util.Date(at));
     }
 }
