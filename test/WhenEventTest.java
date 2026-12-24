@@ -125,6 +125,19 @@ public class WhenEventTest {
         t(Math.abs(timer - 10L * 60000L) < 60000L, "«مؤقت ١٠ دقايق» is ten minutes from now: " + (timer / 60000L));
         long less = When.resolve("بعد ٨ ساعات إلا ربع", t0).at - t0;
         t(Math.abs(less - 465L * 60000L) < 60000L, "and «بعد ٨ ساعات إلا ربع» is 465 minutes: " + (less / 60000L));
+        // THE UNIT IS READ FROM ITS ROOT, so a plural nobody wrote into a list is still a length and its number is never
+        // read as a clock hour (found 24 December, sweeping every unit shape against its own duration: «بعد ٣ شهور» rang
+        // at three in the morning - 326 minutes - and «بعد سنة إلا ربع» was refused with a question)
+        long months = When.resolve("بعد ٣ شهور", t0).at - t0;
+        t(Math.abs(months - 90L * 24L * 3600000L) < 3600000L, "«بعد ٣ شهور» is ninety days: " + (months / 3600000L) + "h");
+        long weeks = When.resolve("بعد ٣ اسابيع", t0).at - t0;
+        t(Math.abs(weeks - 21L * 24L * 3600000L) < 3600000L, "«بعد ٣ اسابيع» is three weeks: " + (weeks / 3600000L) + "h");
+        long years = When.resolve("بعد ٥ سنين", t0).at - t0;
+        t(Math.abs(years - 5L * 365L * 24L * 3600000L) < 86400000L, "«بعد ٥ سنين» is five years, not two: " + (years / 86400000L) + "d");
+        long yearLess = When.resolve("بعد سنة إلا ربع", t0).at - t0;
+        t(Math.abs(yearLess - 394200L * 60000L) < 3600000L, "«بعد سنة إلا ربع» is a year less a quarter: " + (yearLess / 86400000L) + "d");
+        long tenDays = When.resolve("بعد ١٠ ايام", t0).at - t0;
+        t(Math.abs(tenDays - 10L * 24L * 3600000L) < 3600000L, "«بعد ١٠ ايام» is ten days: " + (tenDays / 3600000L) + "h");
         // and a clock hour after «بعد» is still a clock hour: «بعد بكرة الصبح» is the morning
         When.Out tm = When.resolve("بكرة الصبح", t0);
         java.util.Calendar ct = java.util.Calendar.getInstance();

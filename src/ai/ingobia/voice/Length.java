@@ -70,17 +70,21 @@ public final class Length {
     /** The count in front of the unit: a digit, a spoken number, a fraction, or a dual that carries its own two. */
     static double countBefore(String[] w, int at) {
         String word = w[at];
-        if (word.endsWith("ين") || word.endsWith("ان")) return 2;   // a dual is two by itself
-        if (at == 0) return 1;                                      // «ساعة» alone is one hour
-        String before = w[at - 1];
-        if (before.equals("نص") || before.equals("نصف")) return 0.5;
-        if (before.equals("ربع")) return 0.25;
-        String d = Numbers.digits(before);
-        try {
-            double f = Double.parseDouble(d);
-            if (f > 0 && f <= 400) return f;
-        } catch (Exception ignored) { }
-        return 1;
+        // A COUNT IN FRONT IS THE COUNT, and a word's ending never overrides it (found 24 December, sweeping the unit
+        // shapes: «بعد ٥ سنين» came back as two years). «سنين» ends like a dual and is the plural of «سنة», so the
+        // ending said two over the number he said. The ending is only read when there is no number to read instead.
+        if (at > 0) {
+            String before = w[at - 1];
+            if (before.equals("نص") || before.equals("نصف")) return 0.5;
+            if (before.equals("ربع")) return 0.25;
+            String d = Numbers.digits(before);
+            try {
+                double f = Double.parseDouble(d);
+                if (f > 0 && f <= 400) return f;
+            } catch (Exception ignored) { }
+        }
+        if (word.endsWith("ين") || word.endsWith("ان")) return 2;   // a dual carries its own two
+        return 1;                                                    // «ساعة» alone is one hour
     }
 
     /** Which root a word carries, or -1. Every shape of the word matches: دقايق، دقائق، ساعتين، أيام، أسابيع، شهور. */

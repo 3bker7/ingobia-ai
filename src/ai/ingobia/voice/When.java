@@ -581,10 +581,17 @@ public final class When {
         return false;
     }
 
+    /**
+     * Whether a word is a length's unit, read from the same root the length reader uses.
+     *
+     * <p>It was a list of fragments here (ساع، دقي، يوم، اسبوع، ثاني) and it had no «شهر» and no «سنة», so «بعد ٣ شهور»
+     * and «بعد سنة إلا ربع» never reached the length reader at all: the number was read as a clock hour and three months
+     * came back as 3:00 (326 minutes from the moment), and a year less a quarter was refused with a question (found
+     * 24 December, sweeping every unit shape against its own duration). One reader for the unit, in the class that owns
+     * the unit, is the fix; a second list here was the defect (main, 24 December: «قاعدة بتشتغل على أي كلمة = إصلاح»).
+     */
     static boolean isUnit(String w) {
-        return w.indexOf("ساع") >= 0 || w.indexOf("دقي") >= 0 || w.indexOf("دقا") >= 0
-                || w.indexOf("يوم") >= 0 || w.indexOf("اسبوع") >= 0 || w.indexOf("أسبوع") >= 0
-                || w.indexOf("ثاني") >= 0 || w.indexOf("ثواني") >= 0;
+        return Length.rootOf(w) >= 0;
     }
 
     static String latinDigits(String t) {

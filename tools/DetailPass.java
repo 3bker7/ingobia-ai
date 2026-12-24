@@ -1,3 +1,4 @@
+import ai.ingobia.voice.When;
 import ai.ingobia.voice.KnownApps;
 import ai.ingobia.voice.ShippedPath;
 import java.nio.charset.StandardCharsets;
@@ -15,6 +16,9 @@ import java.util.*;
  * value - the dangerous one), and asked (the app asked instead of acting; safe, and counted apart).
  */
 public class DetailPass {
+
+    /** The instant the length rows are measured from, so their numbers do not move with the clock. */
+    static final long LENGTH_NOW = 1766000000000L;
 
     public static void main(String[] a) throws Exception {
         ShippedPath.load();
@@ -36,7 +40,16 @@ public class DetailPass {
             int[] c = byAxis.get(axis);
             if (c == null) { c = new int[3]; byAxis.put(axis, c); }
             String d = ShippedPath.detail(said);
-            String got = value(axis, d);
+            // a length is measured on a fixed instant, in minutes from now: the clock hour is the wrong thing to grade
+            // here (a length is not an hour of the day), and a number that moves with the machine's clock is not a
+            // number (main, 24 December: the unit shapes go into the set as rows, not only into the suite)
+            String got;
+            if ("length".equals(axis)) {
+                When.Out o = When.resolve(said, LENGTH_NOW);
+                got = o.at > 0 ? Long.toString((o.at - LENGTH_NOW) / 60000L) : "";
+            } else {
+                got = value(axis, d);
+            }
             // a row that must be asked: two names, a pronoun, a missing piece. «ASK» in the value column means the
             // right answer is a question, and a value where a question was required is wrong (main, 24 December)
             if ("ASK".equals(want)) {
