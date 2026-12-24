@@ -557,6 +557,18 @@ public final class When {
         // weekday with every reminder verb at a fixed clock)
         if (weekday >= 0 && !next && c.getTimeInMillis() <= now) c.add(Calendar.DAY_OF_MONTH, 7);
         long at = c.getTimeInMillis();
+        // A MOMENT THAT HAS ALREADY GONE IS A QUESTION, NOT A REMINDER (found 24 December): «فكرني النهاردة الساعة ٩
+        // الصبح» said at ten was set for nine - an hour in the past, which rings at once or never, and he never learns
+        // why. A bare hour may slide to tomorrow, but a day he named does not slide without a word: the app asks, and
+        // the question carries both days so one word fixes it.
+        if (daySaid && at <= now) {
+            Calendar t = Calendar.getInstance(), b = Calendar.getInstance();
+            t.setTimeInMillis(at);
+            b.setTimeInMillis(at);
+            b.add(Calendar.DAY_OF_MONTH, 1);
+            return new Out(0, "الساعة " + Calc.toArabicDigits(String.valueOf(t.get(Calendar.HOUR_OF_DAY) % 12 == 0 ? 12 : t.get(Calendar.HOUR_OF_DAY) % 12))
+                    + " عدّت النهاردة — أفكرك بكرة " + readBack(b.getTimeInMillis(), "") + "؟", "");
+        }
         // the length decided the date, the sentence decided the clock: put the two together instead of letting either
         // answer for the other
         if (lengthDate > 0) {

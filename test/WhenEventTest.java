@@ -215,6 +215,15 @@ public class WhenEventTest {
         t("2026-02-06 09:00".equals(stamp(When.resolve("فكرني آخر الأسبوع الساعة ٩ الصبح", at(2026, 1, 31, 10, 0)).at)),
                 "and on a Saturday it is the Friday that comes: "
                         + stamp(When.resolve("فكرني آخر الأسبوع الساعة ٩ الصبح", at(2026, 1, 31, 10, 0)).at));
+        // A MOMENT THAT HAS GONE IS A QUESTION (found 24 December): «فكرني النهاردة الساعة ٩ الصبح» said at ten was set for
+        // nine - an hour in the past - and the question carries both days so one word fixes it. The evening of the same
+        // day is still ahead and is set.
+        When.Out past = When.resolve("فكرني النهاردة الساعة ٩ الصبح", at(2026, 1, 31, 10, 0));
+        t(!past.ok() && past.why.contains("عدّت") && past.why.contains("بكرة"),
+                "an hour that has gone today asks instead of setting it: «" + past.why + "»");
+        t("2026-01-31 21:00".equals(stamp(When.resolve("فكرني النهاردة الساعة ٩ بالليل", at(2026, 1, 31, 10, 0)).at)),
+                "and the evening of the same day is still set: "
+                        + stamp(When.resolve("فكرني النهاردة الساعة ٩ بالليل", at(2026, 1, 31, 10, 0)).at));
         // and a clock hour after «بعد» is still a clock hour: «بعد بكرة الصبح» is the morning
         When.Out tm = When.resolve("بكرة الصبح", t0);
         java.util.Calendar ct = java.util.Calendar.getInstance();
