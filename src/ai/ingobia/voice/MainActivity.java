@@ -497,6 +497,13 @@ public class MainActivity extends Activity {
         permView = label("", 13, MUTED, false);
         permView.setPadding(0, dp(8), 0, dp(10));
         permCard.addView(permView);
+        // THE ONE LINE THAT IS NOT SHAPE (main, 24 December): on Android 13 and up notifications are off by default for a
+        // fresh install, so a dues reminder that cannot be posted is lost in silence and he never learns why. It is one
+        // line inside the card that is already here, at the size the card already uses, and it exists only while the
+        // notifications are actually blocked: with them open the screen is 441 word for word.
+        try {
+            if (DuesTick.blocked()) permCard.addView(label(DuesTick.NOTIFICATIONS_OFF, 13, INK, false));
+        } catch (Throwable ignored) { }
         // the rows, each with the one press that fixes it: a list that says "press this" without a press is
         // worse than a list that only tells him
         permRows = new LinearLayout(this);
