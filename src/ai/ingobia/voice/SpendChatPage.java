@@ -200,7 +200,7 @@ public final class SpendChatPage extends Activity {
                 Records.Plan again = SpendChat.again(System.currentTimeMillis());
                 if (again != null) {
                     String wrote = press.run(again, "spend-chat", RecordStore.of(this));
-                    SpendChat.saved(again, System.currentTimeMillis());
+                    SpendChat.saved(said, again, System.currentTimeMillis());
                     say(wrote.startsWith("مفيش") || wrote.startsWith("في سطر") ? wrote
                             : SpendChat.savedLine(said, again), false);
                     return;
@@ -256,7 +256,7 @@ public final class SpendChatPage extends Activity {
         }
         // his sentence back, with what was written: main's rule, 21 December
         String wrote = press.run(turn.plan, "spend-chat", RecordStore.of(this));
-        if (!wrote.startsWith("مفيش") && !wrote.startsWith("في سطر")) SpendChat.saved(turn.plan, System.currentTimeMillis());
+        if (!wrote.startsWith("مفيش") && !wrote.startsWith("في سطر")) SpendChat.saved(said, turn.plan, System.currentTimeMillis());
         say(wrote.startsWith("مفيش") || wrote.startsWith("في سطر") ? wrote : SpendChat.savedLine(said, turn.plan), false);
     }
 
@@ -277,7 +277,7 @@ public final class SpendChatPage extends Activity {
             public void onClick(View v) {
                 save.setEnabled(false);
                 String wrote = press.run(plan, "spend-chat", RecordStore.of(SpendChatPage.this));
-                if (!wrote.startsWith("مفيش") && !wrote.startsWith("في سطر")) SpendChat.saved(plan, System.currentTimeMillis());
+                if (!wrote.startsWith("مفيش") && !wrote.startsWith("في سطر")) SpendChat.saved(said, plan, System.currentTimeMillis());
                 say(wrote.startsWith("مفيش") || wrote.startsWith("في سطر") ? wrote : SpendChat.savedLine(said, plan), false);
                 save.setVisibility(View.GONE);
             }

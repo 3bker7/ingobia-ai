@@ -91,6 +91,33 @@ public final class ExpenseLoopTest {
                 none != null && !none.ok && none.reply.contains("مفيش حركة"));
         ok("and the store is still empty", rows(f).size() == 0);
 
+        // ---- one movement, one row (main, 24 December): the sentence and the moment decide, not the sum ----
+        long t0 = 1000000L;
+        SpendChat.forget();
+        SpendChat.Turn first = SpendChat.turn("صرفت ٢٠ مواصلات", "", t0);
+        ok("the first sentence saves", first.saves());
+        SpendChat.saved("صرفت ٢٠ مواصلات", first.plan, t0);
+        SpendChat.Turn same = SpendChat.turn("صرفت ٢٠ مواصلات", "", t0 + 30000L);
+        ok("the same sentence thirty seconds later writes nothing: " + same.reply,
+                !same.saves() && same.reply.indexOf("قبل كده") >= 0);
+        SpendChat.Turn later = SpendChat.turn("صرفت ٢٠ مواصلات", "", t0 + 3L * 60L * 60L * 1000L);
+        ok("the same sentence three hours later is a new expense", later.saves());
+        SpendChat.forget();
+        SpendChat.Turn a1 = SpendChat.turn("صرفت ٢٠ مواصلات", "", t0);
+        SpendChat.saved("صرفت ٢٠ مواصلات", a1.plan, t0);
+        SpendChat.Turn a2 = SpendChat.turn("دفعت ٢٠ مواصلات النهاردة", "", t0 + 20000L);
+        ok("the same amount in another sentence is a second expense", a2.saves());
+        // and his «أيوه» twice on one offer: the second press has nothing left to write
+        final java.util.List<String> once = new java.util.ArrayList<String>();
+        ai.ingobia.voice.Records.Store store = new ai.ingobia.voice.Records.Store() {
+            public boolean write(String row) { once.add(row); return true; }
+        };
+        ai.ingobia.voice.Records.Press press = new ai.ingobia.voice.Records.Press();
+        ai.ingobia.voice.Records.Plan plan = ai.ingobia.voice.Records.parse("صرفت ٢٠ مواصلات");
+        press.run(plan, "screen-9", store, t0);
+        String twice = press.run(plan, "screen-9", store, t0);
+        ok("«أيوه» twice on the same offer writes one row: " + once.size() + " / " + twice,
+                once.size() == 1 && twice.indexOf("قبل كده") >= 0);
         f.delete();
         System.out.println("ExpenseLoopTest: " + pass + " pass, " + fail + " fail");
         if (fail > 0) System.exit(1);

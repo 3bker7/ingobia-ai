@@ -41,10 +41,16 @@ public final class SpendChat {
 
     /** How long a movement counts as "the same one again": long enough for a double press, short enough for a second
      *  coffee an hour later. */
-    public static final long REPEAT_MS = 10L * 60L * 1000L;
+    // main, 24 December: the window is a minute or two, not ten - the same sentence inside it is the second press of
+    // one movement, and the same sentence after it is a new expense
+    public static final long REPEAT_MS = 120L * 1000L;
 
     public static final String REPEAT_ASK = "دي زي اللي فاتت — أسجلها تاني؟";
 
+    /** Said instead of asking: the same sentence in the same window is one movement, and nothing is written. */
+    public static final String REPEAT_SAID = "قبل كده — ماسجلتهاش تاني";
+
+    private static String lastSaid = "";
     private static String lastKey;
     private static long lastAt;
     private static Records.Plan lastPlan;
@@ -65,7 +71,11 @@ public final class SpendChat {
     }
 
     /** A movement has been written: the next identical one within the window is a question, not a second row. */
-    public static synchronized void saved(Records.Plan plan, long now) {
+    public static synchronized void saved(Records.Plan plan, long now) { saved("", plan, now); }
+
+    /** The same, with the sentence that wrote it: the sentence and the moment are what decide a repeat, not the sum. */
+    public static synchronized void saved(String said, Records.Plan plan, long now) {
+        lastSaid = norm(said);
         lastKey = key(plan);
         lastAt = now;
         lastPlan = plan;
@@ -76,6 +86,20 @@ public final class SpendChat {
     public static synchronized boolean repeats(Records.Plan plan, long now) {
         String k = key(plan);
         return k.length() > 0 && k.equals(lastKey) && now - lastAt <= REPEAT_MS;
+    }
+
+    /**
+     * True when he said the same sentence again inside the window (main, 24 December: «الحركة مش المحتوى»). The
+     * sentence decides, not the sum: «٢٠ مواصلات» in different words is a second ride and is written, and the same
+     * words after the window are a new expense too.
+     */
+    public static synchronized boolean sameSentence(String said, long now) {
+        String k = norm(said);
+        return k.length() > 0 && k.equals(lastSaid) && now - lastAt <= REPEAT_MS;
+    }
+
+    private static String norm(String said) {
+        return said == null ? "" : NameSlot.norm(Normalize.of(said)).replaceAll("\\s+", " ").trim();
     }
 
     private static boolean repeatWaiting;
@@ -96,7 +120,7 @@ public final class SpendChat {
         return p;
     }
 
-    public static synchronized void forget() { lastKey = ""; lastAt = 0; lastPlan = null; }
+    public static synchronized void forget() { lastKey = ""; lastSaid = ""; lastAt = 0; lastPlan = null; }
 
     /**
      * A correction applied to the newest row in the ledger (main, 23 December): «لأ، ١٥ مش ٥٠» is one row changed,
@@ -193,9 +217,11 @@ public final class SpendChat {
         // the same movement twice in a row is a question, not a second row: a confirm screen that opens twice with the
         // same sentence wrote the three rows twice (found by the release gate, 21 December). He can say yes - two
         // coffees an hour apart are two coffees - but the app asks.
-        if (repeats(p, now)) {
-            repeatWaiting = true;
-            return new Turn(REPEAT_ASK + " " + describe(p), p, true, false, true);
+        // the same sentence in the same window is one movement: it writes nothing and says so, with no question to
+        // answer (main, 24 December). A question here was still one «أيوه» away from a second row he did not ask for.
+        if (sameSentence(s, now)) {
+            repeatWaiting = false;
+            return new Turn(REPEAT_SAID, null, false, false, true);
         }
         return new Turn(p.headline(), p, false, false);
     }
