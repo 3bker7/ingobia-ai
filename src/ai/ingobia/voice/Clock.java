@@ -298,7 +298,6 @@ public final class Clock {
     public static String dayOffsetWords(String said) {
         String n = " " + NameSlot.norm(said) + " ";
         if (hasDayPart(n) || nearDayPart(n)) return "";
-        if (duration(said) < 24L * 60 * 60 * 1000) return "";
         java.util.regex.Matcher m = java.util.regex.Pattern
                 .compile(" بعد\\s+(\\S+)(?:\\s+(\\S+))?").matcher(n);
         if (!m.find()) return "";
@@ -311,9 +310,16 @@ public final class Clock {
         // the plural with a count in front: «بعد ٣ ايام»، «بعد ٥ أسابيع» (found 24 December)
         else if (two.startsWith("يوم") || two.startsWith("أيام") || two.startsWith("ايام")
                 || two.startsWith("أسبوع") || two.startsWith("اسبوع")
-                || two.startsWith("أسابيع") || two.startsWith("اسابيع"))
+                || two.startsWith("أسابيع") || two.startsWith("اسابيع")
+                || two.startsWith("شهور") || two.startsWith("أشهر") || two.startsWith("اشهر")
+                || two.startsWith("سنين") || two.startsWith("سنوات") || two.startsWith("سنه"))
             offset = ("بعد " + one + " " + two).trim();
         if (offset.length() == 0) return "";
+        // the words already say days or weeks: a length the duration reader could not work out («بعد ٣ اسابيع») is
+        // still a day to come, and it used to fall through and ask «أفكرك إمتى؟» (found 24 December)
+        if (duration(said) < 24L * 60 * 60 * 1000 && !(offset.contains("اسبوع") || offset.contains("أسبوع")
+                || offset.contains("اسابيع") || offset.contains("أسابيع")
+                || offset.contains("ايام") || offset.contains("أيام") || offset.contains("يوم"))) return "";
         // «بعد ٣ ايام» is a count of days, not three o'clock: the same number was read as the hour, and a reminder for
         // three days' time rang at three in the morning the next day (found 24 December). The hour only cancels the
         // offset when it is an hour of its own - «بعد ٣ ايام الساعة ٨» keeps its eight.
@@ -348,6 +354,15 @@ public final class Clock {
         // «الساعة ٩» is a clock reading, not a stretch of an hour: the definite «الساعة» before a number is taken out here so
         // the reminder resolves the hour it names instead of reading «ساعة» as one hour (owner's seventh set, U18: «فكرني كل
         // يوم الساعة ٩ بالدوا» came back as one hour from now, ١٦:٠٠, and the hour it named was ٩)
+        // THE ROOT DECIDES, NOT THE SPELLING (main, 24 December): «بعد ٣ ايام» and «بعد ٣ اسابيع» are the same shape,
+        // and reading a unit by its exact spelling made one of them three in the morning and the other not a length at
+        // all. Length reads the unit from its root and every form of it, and a number that is a length is never a clock.
+        // THE ROOT READER IS NOT WIRED IN YET (24 December). Length reads every form of a unit from its root, and the
+        // first wiring of it here broke three shapes the old reader already had right: «ساعة ونص» (90 minutes),
+        // «ساعتين إلا ربع» (105) and «نص ساعة» (30). A structural fix that loses known shapes is not a fix, so the
+        // class stays, the day-offset and the time-word rule use it, and the duration reader keeps its own path until
+        // the half, the quarter and the minus are read by the root too. The rows that caught this are in the suite:
+        // WhenEventTest, TimeMomentTest, LengthFaultTest.
         String dur = NameSlot.norm(said);
         dur = dur.replaceAll("الساعه\\s+(" + ArabicText.ARABIC + "|[0-9])", "$1");
         // «بدل الساعة» is the clock, not an hour to add: a bare «الساعة» with no number after it and no «بعد» before
@@ -656,6 +671,9 @@ public final class Clock {
     }
 
     static boolean isTimeWord(String w) {
+        // the unit by its root, not by a spelling on a list (main, 24 December): «فكرني بعد ٦ شهور» left «شهور» as the
+        // thing to be reminded of, and the app said it would remind him of «شهور»
+        if (Length.rootOf(NameSlot.norm(w == null ? "" : w)) >= 0) return true;
         // «الليل» is part of the time it belongs to: «فكرني نص الليل» was set for midnight with «الليل» left in the
         // thing he is to be reminded of, so the app said it would remind him of the night (found 21 December)
         String[] words = {"ساعه", "ساعتين", "ساعات", "دقيقه", "دقايق", "دقيقتين", "نص", "ربع", "يوم", "يومين",

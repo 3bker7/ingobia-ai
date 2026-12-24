@@ -205,6 +205,24 @@ public final class AppWordTest {
                 ai.ingobia.voice.Clock.dayOffsetWords("فكرني بعد ٣ ايام").length() > 0);
         ok("«بعد ٣ أيام» too", ai.ingobia.voice.Clock.dayOffsetWords("فكرني بعد ٣ أيام").length() > 0);
         ok("«بعد يومين» still an offset", ai.ingobia.voice.Clock.dayOffsetWords("فكرني بعد يومين").length() > 0);
+        // main, 24 December: the unit is read from its root, not from one spelling of it. One test covers the shape:
+        // every form below must be a length, and none of them may come back as a clock hour.
+        String[][] lengths = {
+            {"بعد ٣ ايام", "259200000"}, {"بعد ١٠ يوم", "864000000"}, {"بعد اسبوعين", "1209600000"},
+            {"بعد ٣ اسابيع", "1814400000"}, {"بعد شهرين", "5184000000"}, {"بعد ٦ شهور", "15552000000"},
+            {"بعد سنة", "31536000000"}, {"بعد سنتين", "63072000000"}, {"بعد نص ساعة", "1800000"},
+            {"بعد ساعتين", "7200000"},
+        };
+        for (String[] row : lengths) {
+            ok("«" + row[0] + "» is a length of " + row[1] + " ms",
+                    String.valueOf(ai.ingobia.voice.Length.of(row[0])).equals(row[1]));
+        }
+        ok("and a clock reading is not a length", ai.ingobia.voice.Length.of("الساعة ٩ الصبح") < 0);
+        // the duration reader is not wired to the root reader yet (24 December): it lost «ساعة ونص»، «ساعتين إلا ربع»
+        // and «نص ساعة» when it was, so those three shapes are pinned in WhenEventTest and TimeMomentTest until the
+        // half, the quarter and the minus are read by the root too
+        ok("and the day-offset reader takes the plural",
+                ai.ingobia.voice.Clock.dayOffsetWords("فكرني بعد ٣ اسابيع").length() > 0);
         ok("«كل ٣ ساعات» is every three hours", "H:3".equals(ai.ingobia.voice.Every.parse("فكرني كل ٣ ساعات")));
         // 24 December: a length is not a repeat. «فكرني بعد ٣ ساعات» set a reminder that rang every three hours,
         // because the count was read without the word that makes it a rule.
