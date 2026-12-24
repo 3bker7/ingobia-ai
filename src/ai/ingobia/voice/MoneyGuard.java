@@ -83,7 +83,7 @@ public final class MoneyGuard {
     static boolean messageAboutMoney(String[] t) {
         boolean send = false, recipient = false, body = false, moneyObject = false;
         for (int i = 0; i < t.length; i++) {
-            if (in(MESSAGE_VERBS, t[i])) {
+            if (exactly(MESSAGE_VERBS, t[i])) {
                 send = true;
                 // «ابعت فلوس لمحمود» is money leaving to somebody, and stays refused
                 if (i + 1 < t.length && in(MONEY_NOUN, t[i + 1])) moneyObject = true;
@@ -127,6 +127,13 @@ public final class MoneyGuard {
 
     /** The endings a verb carries when its object is a pronoun: «أدفعها»، «أشتريه»، «أحوله». */
     private static final String[] PRONOUN_END = {"ها", "ه", "هم", "هن", "هو", "يه", "ني", "نا"};
+
+    /** The word itself, with no ending carried on it: «بعته» is not «ابعت» for this rule. */
+    private static boolean exactly(String[] list, String tok) {
+        if (tok == null) return false;
+        for (int i = 0; i < list.length; i++) if (list[i].equals(tok)) return true;
+        return false;
+    }
 
     private static boolean in(String[] list, String tok) {
         // «الفلوس» and «فلوس» are the same word: the article is not part of what he is asking for
