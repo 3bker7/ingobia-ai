@@ -455,7 +455,7 @@ public final class ShippedPath {
     }
 
     public static String detail(String said) {
-        String s = WordFix.fix(VerbFix.fix(said == null ? "" : said));
+        String s = Recipient.joinSeam(WordFix.fix(VerbFix.fix(said == null ? "" : said)));
         // the update question is answered out loud, and the detail carries the line he would hear
         if (UpdateAsk.is(s)) return "say=" + UpdateAsk.LINE;
         // a refusal is a line the app says: «تمام، مش هعمله.»
@@ -844,7 +844,7 @@ public final class ShippedPath {
     static String actRaw(String said, boolean correctorOn, boolean modelLive, String[] out) {
         // the app's door: the five families' verbs the recogniser misheard are put back before anything reads the
         // sentence (16 December, the bot's split of its own voice failures)
-        said = WordFix.fix(VerbFix.fix(said));
+        said = Recipient.joinSeam(WordFix.fix(VerbFix.fix(said)));
         // two requests in one breath: doing the first and staying quiet about the second looks like success and leaves
         // half the sentence undone (owner's blind set, 18 December). Nothing runs until he says which
         if (Split.secondRequest(said)) { out[0] = said; return ask(18); }

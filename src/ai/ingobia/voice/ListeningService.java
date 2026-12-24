@@ -943,6 +943,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         Stages.open(Stages.THINKING, System.currentTimeMillis());
         stageNote();
         Command chosen = null;
+        // the «و» that opens a message body is not a conjunction: «ابعت لمحمود وقوله اني جاي» is one send
+        heard = Recipient.joinSeam(heard);
         String cleanFirst = Waw.maybe(Lead.strip(stripWake(heard), AiSettings.name(this)));
         // every alternative the recogniser offered is parsed, and if two of them would do different things
         // it asks instead of trusting the first: the same sentence heard two ways is an ambiguity, not a

@@ -186,6 +186,36 @@ public final class Recipient {
         return false;
     }
 
+    /**
+     * The «و» that introduces the message body is not a conjunction: «ابعت لمحمود وقوله اني جاي» is one send whose
+     * body begins with «قوله»، not two requests. It is joined here, once, before any reader sees the sentence, so the
+     * splitter, the shape reader and the send reader cannot disagree about it (main, 24 December: the two look alike
+     * and mean different things - «ابعت لمحمود وقوله اني جاي» asks which name, «افتح الكاميرا وصور» runs in order).
+     */
+    public static String joinSeam(String said) {
+        if (said == null) return "";
+        String[] w = said.trim().split("\\s+");
+        // only a message has a body: «كلم ماما وقولها إني جاي بكرة» is a call and then a message, two requests, and
+        // the suite holds that sentence. The seam is the send's own
+        boolean send = false, call = false;
+        for (int i = 0; i < w.length; i++) {
+            String n = ArabicText.normText(w[i]).replace("\u0640", "");
+            if (n.startsWith("و") && n.length() > 1) n = n.substring(1);
+            if (n.equals("ابعت") || n.equals("رساله") || n.equals("رسالة") || n.equals("مسج") || n.equals("واتس")
+                    || n.equals("واتساب") || n.equals("send")) send = true;
+            if (n.equals("كلم") || n.equals("اتصل") || n.equals("رن") || n.equals("كلمي") || n.equals("كلمه")) call = true;
+        }
+        if (!send || call) return said.trim();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < w.length; i++) {
+            String t = w[i];
+            if (t.length() > 1 && t.charAt(0) == 'و' && pronounVerb(t.substring(1))) t = t.substring(1);
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(t);
+        }
+        return sb.toString();
+    }
+
     private static String join(String[] tok, int from, int to) {
         StringBuilder sb = new StringBuilder();
         for (int i = from; i < to && i < tok.length; i++) {

@@ -141,6 +141,18 @@ public class RecipientTest {
         eq("and a message with no seam keeps its words",
                 Recipient.split("ابعت رسالة لـنور فيها اني هتأخر", tatweel).body, "اني هتأخر");
 
+        // the «و» that opens the message body is not a conjunction: one send, not two requests (main, 24 December)
+        eq("the seam joins", Recipient.joinSeam("ابعت لمحمود وقوله اني جاي"), "ابعت لمحمود قوله اني جاي");
+        eq("and it joins for «قولها» too", Recipient.joinSeam("ابعت واتس لـهدير وقولها اني وصلت"),
+                "ابعت واتس لـهدير قولها اني وصلت");
+        eq("a real second request is left alone", Recipient.joinSeam("ابعت رسالة لـطارق وافتح لينكد ان"),
+                "ابعت رسالة لـطارق وافتح لينكد ان");
+        eq("a «و» on an ordinary word is left alone", Recipient.joinSeam("افتح الكاميرا وصور"), "افتح الكاميرا وصور");
+        eq("one send through the shipped path",
+                ai.ingobia.voice.ShippedPath.detail("ابعت لمحمود وقوله اني جاي"), "to=محمود body=اني جاي");
+        ok("and it is not two requests", !ai.ingobia.voice.Split.secondRequest("ابعت لمحمود وقوله اني جاي"));
+        ok("while a real two-request sentence still is", ai.ingobia.voice.Split.secondRequest("ابعت رسالة لـطارق وافتح لينكد ان"));
+
         System.out.println("RecipientTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
