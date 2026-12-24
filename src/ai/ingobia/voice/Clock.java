@@ -216,7 +216,7 @@ public final class Clock {
                 if (w18.ok()) {
                     String what18 = text(said);
                     if (what18.length() == 0) what18 = rest(said);
-                    String say18 = "هفكرك " + w18.said + "، " + Every.spoken(rule18);
+                    String say18 = "هفكرك " + w18.said + "، " + Every.spoken(rule18, rn);
                     if (what18.length() > 0) say18 = say18 + " بـ«" + what18 + "»";
                     return new Timer(w18.at - now, w18.at, what18, say18);
                 }
@@ -267,7 +267,7 @@ public final class Clock {
                 String[] wt = NameSlot.norm(said).trim().split("\\s+");
                 int dom = When.dayOfMonthIndex(wt);
                 if (dom >= 0) {
-                    String rep = Every.spoken(Every.parse(NameSlot.norm(said)));
+                    String rep = Every.spoken(Every.parse(NameSlot.norm(said)), said);
                     String head = rep.length() > 0 ? rep + " " : "";
                     return new Timer(0, 0, "", head + "يوم "
                             + Every.arabic(String.valueOf(When.dayOfMonthNumber(wt, dom))) + " الساعة كام؟");

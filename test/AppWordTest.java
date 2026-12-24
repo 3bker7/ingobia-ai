@@ -205,6 +205,16 @@ public final class AppWordTest {
                         && "كل ٦ شهور".equals(ai.ingobia.voice.Every.spoken("M:6"))
                         && "كل سنة".equals(ai.ingobia.voice.Every.spoken("Y:1")));
         ok("a year rule comes back a year later", ai.ingobia.voice.Every.next(0L, "Y:1") > 0);
+        // THE DAY HE NAMED IS IN THE LINE HE HEARS (main, 24 December): «فكرني كل خميس» was set for Thursday and said back
+        // as «كل أسبوع» - the day was read and then dropped from the one line that tells him what he set.
+        ok("«كل خميس» says the day back",
+                "كل أسبوع يوم الخميس".equals(ai.ingobia.voice.Every.spoken("W:1", "فكرني كل خميس")));
+        ok("«كل يوم الاتنين» says Monday back",
+                "كل أسبوع يوم الاتنين".equals(ai.ingobia.voice.Every.spoken("W:1", "فكرني كل يوم الاتنين")));
+        ok("and a week with no day named stays «كل أسبوع»",
+                "كل أسبوع".equals(ai.ingobia.voice.Every.spoken("W:1", "فكرني كل اسبوع")));
+        ok("a day never attaches itself to a daily rule",
+                "كل يوم".equals(ai.ingobia.voice.Every.spoken("D:1", "فكرني كل يوم الاتنين")));
         // a day named after «كل» is every week on that day, and «كل ٣ ساعات» is every three hours: both were read as
         // one reminder and the repeat was lost without a word (found 20 December, sweeping the repeat forms)
         ok("«كل جمعة» is every Friday", "W:1".equals(ai.ingobia.voice.Every.parse("فكرني كل جمعة ٥ العصر")));

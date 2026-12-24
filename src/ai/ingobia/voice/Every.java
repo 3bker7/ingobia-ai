@@ -203,6 +203,25 @@ public final class Every {
         return c.getTimeInMillis();
     }
 
+    /** The day as it is said back, in the same order WEEK lists its spellings. */
+    static final String[] DAY_SAID = {"الأحد", "الأحد", "الاتنين", "الاتنين", "التلات", "التلات",
+            "الأربع", "الأربع", "الخميس", "الجمعة", "الجمعة", "السبت"};
+
+    /**
+     * The repeat as he hears it, with the day he named.
+     *
+     * <p>«فكرني كل خميس» was set for Thursday and said back as «كل أسبوع» - the day was read and then dropped from the
+     * one line that tells him what he set (found 24 December). A day belongs to a weekly rule: «كل يوم الاتنين» is
+     * every Monday and says so; «كل يوم» says «كل يوم».
+     */
+    public static String spoken(String rule, String said) {
+        String base = spoken(rule);
+        if (base.length() == 0 || said == null || rule == null || !rule.startsWith("W:")) return base;
+        int day = weekdayIn(said);
+        if (day < 0 || day >= DAY_SAID.length) return base;
+        return base + " يوم " + DAY_SAID[day];
+    }
+
     /** What he hears when it is set, so a repeat is never a surprise: «كل أسبوع» is said back to him. */
     public static String spoken(String rule) {
         if (rule == null || rule.length() < 3) return "";

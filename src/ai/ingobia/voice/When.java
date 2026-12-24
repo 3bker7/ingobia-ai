@@ -452,7 +452,7 @@ public final class When {
             // his words, and the one thing the sentence did not say
             // the repeat he said is kept in the question: «فكرني كل يوم بالدوا» must hear «كل يوم» back, or the app has
             // quietly dropped the one thing that makes it a daily reminder (Muse's fifth set, S45, 19 December)
-            String repeat = Every.spoken(Every.parse(said));
+            String repeat = Every.spoken(Every.parse(said), said);
             int day = dayOfMonthNumber(tok, domIdx);
             if (day > 0) {
                 // the day he named stays in the question, and only the hour is missing
