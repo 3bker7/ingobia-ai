@@ -684,6 +684,9 @@ public final class ShippedPath {
             // the name the app would use, and the words it would put in the message: both are read from the sentence by
             // the same code the app runs (Recipient.split), never the parser's cut
             Recipient.Result r = resolveRecipient(c);
+            // two names is a question in the app (ListeningService asks «فيه أكتر من اسم — مين فيهم؟»), and the
+            // detail has to say so instead of falling back to the parser's cut (24 December)
+            if (r != null && r.ambiguous) return "ask=" + Recipient.AMBIGUOUS;
             String body = r != null && r.found() && r.body.length() > 0 ? r.body
                     : (c.text == null ? "" : c.text.trim());
             return "to=" + (r != null && r.found() ? r.name : (c.target == null ? "" : c.target))

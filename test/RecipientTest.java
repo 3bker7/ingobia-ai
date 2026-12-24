@@ -153,6 +153,12 @@ public class RecipientTest {
         ok("and it is not two requests", !ai.ingobia.voice.Split.secondRequest("ابعت لمحمود وقوله اني جاي"));
         ok("while a real two-request sentence still is", ai.ingobia.voice.Split.secondRequest("ابعت رسالة لـطارق وافتح لينكد ان"));
 
+        // two names is a second recipient, not the message: «ابعت رسالة لمحمود وطارق» carried «وطارق» as the text
+        ok("two names is a question", Recipient.split("ابعت رسالة لمحمود وطارق", tatweel).ambiguous);
+        ok("and nothing is resolved for it", !Recipient.split("ابعت رسالة لمحمود وطارق", tatweel).found());
+        ok("a body that is not a name is still a body",
+                !Recipient.split("ابعت رسالة لمحمود قوله اني جاي", tatweel).ambiguous);
+
         System.out.println("RecipientTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

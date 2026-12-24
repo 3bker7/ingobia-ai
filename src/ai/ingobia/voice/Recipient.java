@@ -71,6 +71,16 @@ public final class Recipient {
         if (found.at < 0) return new Result("", "", false, "");
         String name = join(found.tok, start, start + found.at);
         String body = body(found.tok, start + found.at);
+        // a second name where the message should start is a second recipient, not the words to send: «ابعت رسالة
+        // لمحمود وطارق» carried «وطارق» as the message text, so محمود would have been sent the word «وطارق» (found
+        // 24 December, the answer-state round). Two people is a question, the same way two names in a call are.
+        if (body.length() > 0) {
+            String first = body.split("\\s+")[0];
+            String bare = first.length() > 1 && first.charAt(0) == 'و' ? first.substring(1) : first;
+            if (bare.length() > 0 && lookup.resolve(bare) != null && lookup.resolve(bare).length() > 0) {
+                return new Result("", "", true, AMBIGUOUS);
+            }
+        }
         return new Result(name, body, false, "");
     }
 
