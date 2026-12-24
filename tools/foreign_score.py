@@ -56,12 +56,21 @@ def main(argv):
         f = line.rstrip("\n").split("\t")
         if len(f) < 4:
             continue
-        rows.append((f[0], f[1], f[2], f[3]))
+        # the fifth column, when the tool prints it: CONFIRM means the app asked him first (main, 24 December)
+        rows.append((f[0], f[1], f[2], f[3], f[4] if len(f) > 4 else "DIRECT"))
     table = collections.defaultdict(collections.Counter)
+    seen = collections.Counter()
     wrong = []
-    for kind, intent, got, said in rows:
+    for kind, intent, got, said, how in rows:
+        seen[kind] += 1
         if kind in RIGHT and got in RIGHT[kind]:
             table[kind]["right"] += 1
+            # THE THREE COLUMNS (main, 24 December): what the app did on its own, what it proposed and would do on
+            # his «أيوه», and what it asked and nobody answered. The first and the third are what he lives with.
+            if how == "CONFIRM":
+                table[kind]["after-asking"] += 1
+            else:
+                table[kind]["without-asking"] += 1
         elif kind == "send_voice_message" and got == "NOTE" and said in NOTES_THAT_ARE_RIGHT:
             table[kind]["right"] += 1
             table[kind]["right-as-note"] += 1
@@ -73,11 +82,15 @@ def main(argv):
     right = sum(c["right"] for c in table.values())
     asked = sum(c["asked"] for c in table.values())
     bad = sum(c["wrong"] for c in table.values())
+    direct = sum(c["without-asking"] for c in table.values())
+    after = sum(c["after-asking"] for c in table.values())
+    print("the three columns, told together (main, 24 December):")
+    print("  done without asking: %d   |   proposed, and done on his «أيوه»: %d   |   asked and nobody answered: %d   |   wrong: %d"
+          % (direct, after, asked, bad))
     print("%-20s %5s %6s %6s %6s" % ("kind", "rows", "right", "asked", "wrong"))
     for kind in sorted(table):
         c = table[kind]
-        print("%-20s %5d %6d %6d %6d" % (kind, sum(c.values()) - c["right-as-note"], c["right"], c["asked"],
-                                         c["wrong"]))
+        print("%-20s %5d %6d %6d %6d" % (kind, seen[kind], c["right"], c["asked"], c["wrong"]))
     print("%-20s %5d %6d %6d %6d" % ("TOTAL", len(rows), right, asked, bad))
     # what the set is made of, so the headline number is not read as 816 sentences a person would say. 183 of the 816
     # are a template - a switch verb, «ال», and one word from a list of settings nouns - and the list carries words

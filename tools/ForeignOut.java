@@ -13,8 +13,12 @@ public class ForeignOut {
             if (line.startsWith("#") || line.trim().length() == 0) continue;
             String[] f = line.split("\t");
             if (f.length < 3) continue;
+            ShippedPath.lastConfirm = false;
             String got = ShippedPath.act(f[2].trim(), true, true, out);
-            System.out.println(f[0].trim() + "\t" + f[1].trim() + "\t" + got + "\t" + f[2].trim());
+            // the fifth column says whether the app asked him first: a line that reaches a confirmation is not a line
+            // that ran (main, 24 December)
+            System.out.println(f[0].trim() + "\t" + f[1].trim() + "\t" + got + "\t" + f[2].trim()
+                    + "\t" + (ShippedPath.lastConfirm ? "CONFIRM" : "DIRECT"));
         }
     }
 }

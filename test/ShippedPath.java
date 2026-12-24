@@ -307,6 +307,9 @@ public final class ShippedPath {
         if (Clock.namesOnlyHour(said)) return ask(10);
         Assist.Reply r = Assist.decide(intent, said, NOW);
         if (r == null) return ask(11);
+        // whether the app asked him first before it would do this: main's three columns (24 December) - done without
+        // asking, done after asking, and asked with nobody answering - start here, with the app's own reply
+        lastConfirm = r.needsConfirm();
         boolean acts = r.at > 0 || r.needsConfirm()
                 // «مش فاهم العملية» is the calculator asking, not answering: counting it as an action is what made
                 // «احسب ٢٥ في» look like the app did something with it (16 December)
@@ -358,6 +361,9 @@ public final class ShippedPath {
             return false;
         }
     };
+
+    /** True when the last act was a proposal the app waits for his «أيوه» on, not something it did on its own. */
+    public static boolean lastConfirm = false;
 
     static String parserIntent(Command c) {
         if (c.type == Command.CALL || c.type == Command.DIAL) {
