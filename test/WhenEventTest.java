@@ -179,6 +179,19 @@ public class WhenEventTest {
                 "and the 31st clamps to the end of a short month: " + stamp(When.resolve("فكرني الشهر الجاي الساعة ٩ الصبح", at(2026, 1, 31, 10, 0)).at));
         t("2026-02-07 09:00".equals(stamp(When.resolve("فكرني الأسبوع الجاي الساعة ٩ الصبح", at(2026, 1, 31, 10, 0)).at)),
                 "next week is seven days: " + stamp(When.resolve("فكرني الأسبوع الجاي الساعة ٩ الصبح", at(2026, 1, 31, 10, 0)).at));
+        // A DATE THE MONTH DOES NOT HAVE IS A QUESTION (found 24 December): «يوم ٣١» in February was read as «last day of
+        // the month» because the sentinel and the day were the same number, and «يوم ٢٩» in a common year rolled to
+        // 1 March. Neither is a day he said, so both ask; a day the month does have is set.
+        When.Out no31 = When.resolve("فكرني يوم ٣١ الساعة ٩ الصبح", at(2026, 2, 10, 10, 0));
+        t(!no31.ok() && no31.why.contains("مالوش"), "«يوم ٣١» in February asks: «" + no31.why + "»");
+        t("2026-03-31 09:00".equals(stamp(When.resolve("فكرني يوم ٣١ الساعة ٩ الصبح", at(2026, 3, 10, 10, 0)).at)),
+                "and in a month that has a 31st it is set: " + stamp(When.resolve("فكرني يوم ٣١ الساعة ٩ الصبح", at(2026, 3, 10, 10, 0)).at));
+        When.Out no29 = When.resolve("فكرني يوم ٢٩ الساعة ٩ الصبح", at(2026, 2, 10, 10, 0));
+        t(!no29.ok() && no29.why.contains("مالوش"), "«يوم ٢٩» in a common-year February asks: «" + no29.why + "»");
+        t("2028-02-29 09:00".equals(stamp(When.resolve("فكرني يوم ٢٩ الساعة ٩ الصبح", at(2028, 2, 10, 10, 0)).at)),
+                "and in a leap year it is the 29th: " + stamp(When.resolve("فكرني يوم ٢٩ الساعة ٩ الصبح", at(2028, 2, 10, 10, 0)).at));
+        t("2026-01-31 09:00".equals(stamp(When.resolve("فكرني آخر الشهر الساعة ٩ الصبح", at(2026, 1, 15, 10, 0)).at)),
+                "«آخر الشهر» is still the last day: " + stamp(When.resolve("فكرني آخر الشهر الساعة ٩ الصبح", at(2026, 1, 15, 10, 0)).at));
         // and a clock hour after «بعد» is still a clock hour: «بعد بكرة الصبح» is the morning
         When.Out tm = When.resolve("بكرة الصبح", t0);
         java.util.Calendar ct = java.util.Calendar.getInstance();

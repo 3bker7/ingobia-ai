@@ -484,6 +484,15 @@ public final class When {
         // set a reminder for today (owner's list, 18 December)
         int want = monthDay(s);
         if (want == 0) want = dayOfMonthNumber(tok, domIdx);
+        // A DATE THE MONTH DOES NOT HAVE IS A QUESTION, NOT A GUESS (found 24 December): «فكرني يوم ٣١» in February was
+        // set for 28 February and «يوم ٢٩» in a common-year February rolled to 1 March - two different wrong answers for
+        // one thing, and neither is a day he named. The app already asks for «٣٠ فبراير»; now every month's own limit
+        // asks the same way, and a length's clamp stays where it belongs (a length has no day to be wrong about).
+        int namedDay = dayOfMonthNumber(tok, domIdx);
+        if (namedDay > want) want = namedDay;
+        if (want > 0 && want != LAST && want > c.getActualMaximum(Calendar.DAY_OF_MONTH)) {
+            return new Out(0, "الشهر ده مالوش يوم " + Every.arabic(String.valueOf(want)) + " — قولي تاريخ تاني", "");
+        }
         if (want > 0) {
             int y = c.get(Calendar.YEAR), m = c.get(Calendar.MONTH);
             c.set(Calendar.DAY_OF_MONTH, 1);
@@ -525,8 +534,14 @@ public final class When {
         return new Out(at, "", say);
     }
 
-    /** The last day of the month, as {@link #monthDay} returns it. */
-    static final int LAST = 31;
+    /**
+     * The last day of the month, as {@link #monthDay} returns it.
+     *
+     * <p>It was 31, and 31 is also a day he can say: «فكرني يوم ٣١» in February was read as «last day of the month» and
+     * set for 28 February, a date he never said (found 24 December). A sentinel that is also a real value is the same
+     * trap as a number where the truth is a date, so it is 99 - a day no month has.
+     */
+    static final int LAST = 99;
 
     /**
      * The token that is a day of the month: «كل شهر يوم ٥» and «يوم ٥ في الشهر», or -1 when the sentence names none.
