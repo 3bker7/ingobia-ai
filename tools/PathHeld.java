@@ -119,6 +119,8 @@ public class PathHeld {
         List<Row> held = load(a.length > 0 ? a[0] : "data/corpus/heldout.tsv");
         Map<String, int[]> byKind = new LinkedHashMap<String, int[]>();
         int right = 0, asked = 0, wrong = 0, n = 0, phone = 0, detailed = 0;
+        // the right column split the way main asked: done on its own, and done after he said «أيوه»
+        int withoutAsking = 0, afterAsking = 0;
         // The names the phone actually has. The corpus's undamaged rows are the ones that say a name the way a person
         // says it, so a recipient that matches one of them exactly is a contact the phone would find; a damaged
         // spelling is not, and asking about it is right. Main's decision, 21 December: a clean name in a message row
@@ -141,7 +143,11 @@ public class PathHeld {
         for (int i = 0; i < held.size(); i++) {
             Row r = held.get(i);
             if ("COMPOUND".equals(r.intent)) continue;
+            ShippedPath.lastConfirm = false;
             String got = ShippedPath.act(r.sentence, true, true, out);
+            // main, 24 December: three states, not two. A row the app did on its own, a row it proposed and would do
+            // on his «أيوه», and a row it asked and nobody answered. The first and the third are what he lives with.
+            boolean confirm = ShippedPath.lastConfirm;
             if (ShippedPath.detail(r.sentence).length() > 0) detailed++;
             int[] t = byKind.get(r.kind);
             // five slots, because the phone's column and the wrong column are two different answers: the old
@@ -181,7 +187,11 @@ public class PathHeld {
             // answer is what it is asking for, and «امتى التحديث الجديد» was the row that proved it - it sat in the
             // asked column as silence until the app learned to answer it (20 December)
             if (r.intent.equals(got) || ("ASK".equals(r.intent)
-                    && ("NOTHING".equals(got) || "ASK".equals(got) || got.length() == 0))) { right++; t[1]++; dumpRow(dump, r, got, "right"); }
+                    && ("NOTHING".equals(got) || "ASK".equals(got) || got.length() == 0))) {
+                right++; t[1]++;
+                if (confirm) afterAsking++; else withoutAsking++;
+                dumpRow(dump, r, got, confirm ? "right-after-asking" : "right");
+            }
             else if ("NOTHING".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || "STATE".equals(got)
                     || got.length() == 0) {
                 asked++; t[2]++; dumpRow(dump, r, got, "asked");
@@ -215,6 +225,9 @@ public class PathHeld {
             System.out.println(String.format("%-16s %5d %7d %6d %6d %6d", e.getKey(), t[0], t[1], t[2], t[3], t[4]));
         }
         System.out.println("THE FULL PATH, " + n + " held-out rows: " + right + " right, " + asked + " asked, " + wrong + " wrong");
+        // the three columns, always told together (main, 24 December)
+        System.out.println("  of the right: " + withoutAsking + " done without asking, " + afterAsking
+                + " proposed and done on his «أيوه»; of the asked: " + asked + " still waiting for an answer");
         if (phoneByContact.length() > 0) {
             System.out.println("  of those, a message to a name the phone has (" + phoneByContact.toString().trim().split("\\n").length + "):");
             System.out.print(phoneByContact);
