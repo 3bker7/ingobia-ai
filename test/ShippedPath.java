@@ -710,8 +710,12 @@ public final class ShippedPath {
             if (r != null && r.ambiguous) return "ask=" + Recipient.AMBIGUOUS;
             String body = r != null && r.found() && r.body.length() > 0 ? r.body
                     : (c.text == null ? "" : c.text.trim());
-            return "to=" + (r != null && r.found() ? r.name : (c.target == null ? "" : c.target))
-                    + (body.length() > 0 ? " body=" + body : "");
+            // a call has no message trigger, so Recipient.split cannot find its name: the book does (callName). Without
+            // this the row «كلم محمود وانا في الشغل» could not be measured at all, and a row that cannot be measured
+            // stays in the set and is reported as unmeasured, never deleted (main, 24 December)
+            String who = c.type == Command.CALL ? callName(s, c)
+                    : (r != null && r.found() ? r.name : (c.target == null ? "" : c.target));
+            return "to=" + who + (body.length() > 0 ? " body=" + body : "");
         }
         if (c.type == Command.WA_STATUS) return "post=" + (c.text == null || c.text.trim().length() == 0 ? "nothing" : c.text);
         // the label says STATUS and the parser has no text to post: the app posts an empty status. The detail says so
