@@ -19,6 +19,9 @@ public class DetailPass {
     public static void main(String[] a) throws Exception {
         ShippedPath.load();
         KnownApps.load("assets/apps.tsv");
+        // a fixed clock, so a day can be graded: 23 December 2026, eleven at night, Cairo
+        ShippedPath.fixNow(java.time.ZonedDateTime.of(2026, 12, 23, 23, 0, 0, 0,
+                java.time.ZoneId.of("Africa/Cairo")).toInstant().toEpochMilli());
         String path = a.length > 0 ? a[0] : "data/corpus/detail.tsv";
         Map<String, int[]> byAxis = new LinkedHashMap<String, int[]>();
         List<String> wrongs = new ArrayList<String>();
@@ -72,7 +75,11 @@ public class DetailPass {
         d = d.replace("app=CAMERA", "app=الكاميرا").replace("app=SETTINGS", "app=الاعدادات")
              .replace("app=CALENDAR", "app=التقويم");
         if ("name".equals(axis)) {
-            if (d.startsWith("to=")) return d.substring(3).trim();
+            if (d.startsWith("to=")) {
+                String v = d.substring(3).trim();
+                int b = v.indexOf(" body=");
+                return b >= 0 ? v.substring(0, b).trim() : v;
+            }
             int at = d.indexOf("phone=contact ");
             if (at >= 0) return d.substring(at + 14).trim();
             return "";
@@ -100,6 +107,14 @@ public class DetailPass {
         if ("repeat".equals(axis)) {
             int ev = d.indexOf("every=");
             return ev < 0 ? "" : d.substring(ev + 6).trim();
+        }
+        if ("body".equals(axis)) {
+            int b = d.indexOf("body=");
+            return b < 0 ? "" : d.substring(b + 5).trim();
+        }
+        if ("day".equals(axis)) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("at=(\\d{4}-\\d{2}-\\d{2})").matcher(d);
+            return m.find() ? m.group(1) : "";
         }
         if ("amount".equals(axis)) {
             int c = d.indexOf("calc=");

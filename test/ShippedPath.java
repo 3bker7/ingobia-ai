@@ -418,6 +418,23 @@ public final class ShippedPath {
      * the app itself runs (Recipient.split). The book is the corpus' own name pool, the same one the mirror uses to
      * check a name - and the answer is the parser's own target when nothing resolves, so nothing is invented.
      */
+    /** The recipient the app would use, as Recipient.split reads it against the mirror's contact book. */
+    static Recipient.Result resolveRecipient(Command c) {
+        if (c.raw == null || c.raw.trim().length() == 0) return null;
+        try {
+            return Recipient.split(c.raw, new Recipient.Lookup() {
+                public String resolve(String name) {
+                    String n = name == null ? "" : name.trim();
+                    if (n.length() == 0) return "";
+                    for (int i = 0; i < PEOPLE.length; i++) if (PEOPLE[i].equals(n)) return "book:" + n;
+                    return "";
+                }
+            });
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     static String resolvedTo(Command c) {
         String t = c.target == null ? "" : c.target;
         if (c.raw == null || c.raw.trim().length() == 0) return t;
@@ -663,7 +680,15 @@ public final class ShippedPath {
         // book after the parser (ListeningService, Recipient.split) and rewrites c.target with it. The mirror printed
         // the parser's cut, so «ابعت رسالة لـطارق قوله اني جاي» looked like a recipient called «طارق قوله» while the
         // app would have written to طارق (found 24 December, the same shape as the CAMERA label)
-        if (c.type == Command.CALL || c.type == Command.WA_MESSAGE) return "to=" + resolvedTo(c);
+        if (c.type == Command.CALL || c.type == Command.WA_MESSAGE) {
+            // the name the app would use, and the words it would put in the message: both are read from the sentence by
+            // the same code the app runs (Recipient.split), never the parser's cut
+            Recipient.Result r = resolveRecipient(c);
+            String body = r != null && r.found() && r.body.length() > 0 ? r.body
+                    : (c.text == null ? "" : c.text.trim());
+            return "to=" + (r != null && r.found() ? r.name : (c.target == null ? "" : c.target))
+                    + (body.length() > 0 ? " body=" + body : "");
+        }
         if (c.type == Command.WA_STATUS) return "post=" + (c.text == null || c.text.trim().length() == 0 ? "nothing" : c.text);
         // the label says STATUS and the parser has no text to post: the app posts an empty status. The detail says so
         // instead of saying nothing, because the row is counted right and the phone would post nothing (found 19
