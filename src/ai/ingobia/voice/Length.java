@@ -41,10 +41,15 @@ public final class Length {
             long n = countBefore(w, i);
             if (n <= 0) continue;
             long ms = n * UNIT_MS[root];
-            // «ساعة ونص»، «يوم ونص»: the half after the unit
+            // «ساعة ونص»، «يوم ونص»: the half after the unit; «ساعتين وربع»: the quarter after it
             if (i + 1 < w.length && (w[i + 1].equals("ونص") || w[i + 1].equals("ونصف"))) ms += UNIT_MS[root] / 2;
-            // «ساعتين وربع»: the quarter after the unit
             if (i + 1 < w.length && (w[i + 1].equals("وربع") || w[i + 1].equals("وربع ساعه"))) ms += UNIT_MS[root] / 4;
+            // «ساعة إلا ربع»: the quarter taken away, and it is the same shape as «ونص» read the other way
+            if (i + 2 < w.length && (w[i + 1].equals("الا") || w[i + 1].equals("إلا"))) {
+                if (w[i + 2].equals("ربع")) ms -= UNIT_MS[root] / 4;
+                else if (w[i + 2].equals("تلت")) ms -= UNIT_MS[root] / 3;
+                else if (w[i + 2].equals("نص")) ms -= UNIT_MS[root] / 2;
+            }
             return ms;
         }
         return -1;

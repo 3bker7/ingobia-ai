@@ -217,6 +217,16 @@ public final class AppWordTest {
             ok("«" + row[0] + "» is a length of " + row[1] + " ms",
                     String.valueOf(ai.ingobia.voice.Length.of(row[0])).equals(row[1]));
         }
+        // the half, the quarter and the minus are read by the same root (main, 24 December), and they are why the
+        // duration reader is not wired to this class yet: it still answers those three with its own numbers
+        String[][] parts = {
+            {"بعد ساعة إلا ربع", "2700000"}, {"بعد ساعتين إلا ربع", "6300000"}, {"بعد نص ساعة", "1800000"},
+            {"بعد ساعة ونص", "5400000"}, {"بعد ساعتين وربع", "8100000"},
+        };
+        for (String[] row : parts) {
+            ok("«" + row[0] + "» is " + row[1] + " ms",
+                    String.valueOf(ai.ingobia.voice.Length.of(row[0])).equals(row[1]));
+        }
         ok("and a clock reading is not a length", ai.ingobia.voice.Length.of("الساعة ٩ الصبح") < 0);
         // the duration reader is not wired to the root reader yet (24 December): it lost «ساعة ونص»، «ساعتين إلا ربع»
         // and «نص ساعة» when it was, so those three shapes are pinned in WhenEventTest and TimeMomentTest until the
