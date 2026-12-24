@@ -197,6 +197,14 @@ public final class AppWordTest {
         // one reminder and the repeat was lost without a word (found 20 December, sweeping the repeat forms)
         ok("«كل جمعة» is every Friday", "W:1".equals(ai.ingobia.voice.Every.parse("فكرني كل جمعة ٥ العصر")));
         ok("«كل يوم الاتنين» is every Monday", "W:1".equals(ai.ingobia.voice.Every.parse("فكرني كل يوم الاتنين ٦ الصبح")));
+        // 24 December: «بعد ٣ ايام» is three days, not three o'clock tomorrow morning. The count with the days word
+        // after it was never a length, so the sentence fell through to the clock and rang at 3 AM.
+        ok("«بعد ٣ ايام» is a length of three days",
+                ai.ingobia.voice.Clock.duration("فكرني بعد ٣ ايام") == 3L * 24 * 60 * 60 * 1000);
+        ok("and it asks for the hour in that day",
+                ai.ingobia.voice.Clock.dayOffsetWords("فكرني بعد ٣ ايام").length() > 0);
+        ok("«بعد ٣ أيام» too", ai.ingobia.voice.Clock.dayOffsetWords("فكرني بعد ٣ أيام").length() > 0);
+        ok("«بعد يومين» still an offset", ai.ingobia.voice.Clock.dayOffsetWords("فكرني بعد يومين").length() > 0);
         ok("«كل ٣ ساعات» is every three hours", "H:3".equals(ai.ingobia.voice.Every.parse("فكرني كل ٣ ساعات")));
         // 24 December: a length is not a repeat. «فكرني بعد ٣ ساعات» set a reminder that rang every three hours,
         // because the count was read without the word that makes it a rule.

@@ -297,7 +297,7 @@ public final class Clock {
      */
     public static String dayOffsetWords(String said) {
         String n = " " + NameSlot.norm(said) + " ";
-        if (When.clockHour(n) >= 0 || hasDayPart(n) || nearDayPart(n)) return "";
+        if (hasDayPart(n) || nearDayPart(n)) return "";
         if (duration(said) < 24L * 60 * 60 * 1000) return "";
         java.util.regex.Matcher m = java.util.regex.Pattern
                 .compile(" بعد\\s+(\\S+)(?:\\s+(\\S+))?").matcher(n);
@@ -305,10 +305,27 @@ public final class Clock {
         String one = m.group(1) == null ? "" : m.group(1);
         String two = m.group(2) == null ? "" : m.group(2);
         // the unit is what makes it a day: «بعد يومين»، «بعد أسبوع»، «بعد تلات ايام»
+        String offset = "";
         if (one.startsWith("يوم") || one.startsWith("أسبوع") || one.startsWith("اسبوع") || one.startsWith("يومين"))
-            return ("بعد " + one).trim();
-        if (two.startsWith("يوم") || two.startsWith("أسبوع") || two.startsWith("اسبوع"))
-            return ("بعد " + one + " " + two).trim();
+            offset = ("بعد " + one).trim();
+        // the plural with a count in front: «بعد ٣ ايام»، «بعد ٥ أسابيع» (found 24 December)
+        else if (two.startsWith("يوم") || two.startsWith("أيام") || two.startsWith("ايام")
+                || two.startsWith("أسبوع") || two.startsWith("اسبوع")
+                || two.startsWith("أسابيع") || two.startsWith("اسابيع"))
+            offset = ("بعد " + one + " " + two).trim();
+        if (offset.length() == 0) return "";
+        // «بعد ٣ ايام» is a count of days, not three o'clock: the same number was read as the hour, and a reminder for
+        // three days' time rang at three in the morning the next day (found 24 December). The hour only cancels the
+        // offset when it is an hour of its own - «بعد ٣ ايام الساعة ٨» keeps its eight.
+        int hour = When.clockHour(n);
+        if (hour < 0) return offset;
+        String[] w = offset.split("\\s+");
+        int count = 0;
+        if (w.length >= 2) {
+            String d = Numbers.digits(w[1]);
+            try { count = Integer.parseInt(d); } catch (Exception ignored) { count = 0; }
+        }
+        if (count > 0 && hour == count) return offset;
         return "";
     }
 
@@ -390,6 +407,18 @@ public final class Clock {
         if (s.contains(" بعد دقيقه") || s.contains(" بعد دقيقة")) return 60L * 1000;
         if (s.contains(" بعد ثانيه") || s.contains(" بعد ثانية")) return 1000L;
         if (s.contains(" ثانيتين ")) return 2L * 1000;
+        // «بعد ٣ ايام» is three days, and it was read as three o'clock the next morning: the count with the days word
+        // after it was never a length here, so the sentence fell through to the clock (found 24 December)
+        java.util.regex.Matcher dm = java.util.regex.Pattern
+                .compile("(\\d+)\\s*(?:ايام|أيام|يوم|اسابيع|أسابيع|اسبوع|أسبوع)").matcher(s);
+        if (dm.find()) {
+            try {
+                int n = Integer.parseInt(dm.group(1));
+                String unit = dm.group(0);
+                boolean weeks = unit.contains("اسبوع") || unit.contains("أسبوع");
+                if (n >= 1 && n <= 60) return (weeks ? 7L : 1L) * n * 24L * 60 * 60 * 1000;
+            } catch (Exception ignored) { }
+        }
         if (s.contains(" يومين ")) return 2 * 24L * 60 * 60 * 1000;
         if (s.contains(" بعد يوم ") || s.endsWith(" بعد يوم")) return 24L * 60 * 60 * 1000;
         if (s.contains(" بعد اسبوع ") || s.contains(" بعد أسبوع ")) return 7 * 24L * 60 * 60 * 1000;
