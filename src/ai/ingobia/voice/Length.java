@@ -56,6 +56,60 @@ public final class Length {
         return -1;
     }
 
+
+    /**
+     * The instant the sentence points at, counting months and years on the calendar (main, 24 December).
+     *
+     * <p>A month is a calendar month on the same day, and a day the next month does not have is clamped to that month's
+     * last day: 31 January plus a month is 28 February, not 3 March. A year is a calendar year, so 29 February 2028
+     * plus a year is 28 February 2029. The clock hour is kept as an hour, not as a difference in minutes, so a length
+     * that crosses the twice-yearly time change still rings at the hour he said. Minutes and hours are a fixed
+     * difference, a day and a week are calendar days.
+     */
+    public static long at(long now, String said) {
+        if (said == null) return -1;
+        boolean minus = said.contains("إلا") || said.contains("الا") || said.contains("-0");
+        String s = NameSlot.norm(Normalize.of(said)).replace("أ", "ا").replace("إ", "ا").replace("آ", "ا")
+                .replace("ى", "ي").replace("ة", "ه").trim();
+        String[] w = s.split("\\s+");
+        for (int i = 0; i < w.length; i++) {
+            int root = rootOf(w[i]);
+            if (root < 0) continue;
+            double count = countBefore(w, i);
+            double frac = 0;
+            if (i + 1 < w.length) frac = fraction(w[i + 1]);
+            if (minus) frac = -Math.abs(frac);
+            if (i + 2 < w.length && (w[i + 1].equals("الا") || w[i + 1].equals("إلا"))) {
+                String q = w[i + 2];
+                frac -= q.equals("ربع") ? 0.25 : q.equals("نص") ? 0.5 : q.equals("تلت") ? 1.0 / 3.0 : 0;
+            }
+            if (count + frac <= 0) continue;
+            return add(now, root, (int) Math.floor(count), frac);
+        }
+        return -1;
+    }
+
+    /** The length added to an instant, with the calendar units counted on the calendar. */
+    static long add(long now, int root, int whole, double frac) {
+        // minutes and hours are a fixed difference, and so is the fraction of them
+        if (root == 0) return now + Math.round((whole + frac) * UNIT_MS[0]);
+        if (root == 1) return now + Math.round((whole + frac) * UNIT_MS[1]);
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(now);
+        if (root == 2) c.add(java.util.Calendar.DAY_OF_MONTH, whole);
+        else if (root == 3) c.add(java.util.Calendar.DAY_OF_MONTH, whole * 7);
+        else if (root == 4) c.add(java.util.Calendar.MONTH, whole);
+        else c.add(java.util.Calendar.YEAR, whole);
+        // the fraction is counted in the same calendar it came from: a quarter of a year is three months, so
+        // «سنة إلا ربع» is nine months on the same day and not 274 days; half a month is fifteen days
+        if (frac != 0) {
+            if (root == 5) c.add(java.util.Calendar.MONTH, (int) Math.round(frac * 12));
+            else c.add(java.util.Calendar.DAY_OF_MONTH,
+                    (int) Math.round(frac * (root == 2 ? 1 : root == 3 ? 7 : 30)));
+        }
+        return c.getTimeInMillis();
+    }
+
     /** A fraction a word carries: «0.5»، «-0.25»، «ونص»، «وربع»، «إلا ربع»، or 0. */
     static double fraction(String word) {
         if (word == null) return 0;

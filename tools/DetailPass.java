@@ -17,6 +17,19 @@ import java.util.*;
  */
 public class DetailPass {
 
+
+    /** «2026-01-31T10:00» as an instant, in the phone's own time zone. */
+    static long instant(String s) {
+        try {
+            return new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm").parse(s).getTime();
+        } catch (Exception e) { return 0; }
+    }
+
+    /** An instant as «2026-02-28 10:00», the way a calendar row writes what it wants. */
+    static String stamp(long at) {
+        return new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(at));
+    }
+
     /** The instant the length rows are measured from, so their numbers do not move with the clock. */
     static final long LENGTH_NOW = 1766000000000L;
 
@@ -39,6 +52,23 @@ public class DetailPass {
             n++;
             int[] c = byAxis.get(axis);
             if (c == null) { c = new int[3]; byAxis.put(axis, c); }
+            // THE CALENDAR AXIS (main, 24 December): a month is a calendar month, so the row carries the instant it starts
+            // from and the date it must land on - «start>want». Measured on When with that instant, in Africa/Cairo, so
+            // the twice-yearly time change is part of the measurement rather than something the clock hides.
+            if ("calendar".equals(axis)) {
+                int gt = want.indexOf('>');
+                String startText = gt < 0 ? "" : want.substring(0, gt);
+                String expect = gt < 0 ? want : want.substring(gt + 1).trim();
+                When.Out o = startText.length() == 0 ? null : When.resolve(said, instant(startText));
+                String gotDate = o == null || o.at <= 0 ? "" : stamp(o.at);
+                if (gotDate.equals(expect)) c[0]++;
+                else {
+                    c[1]++;
+                    wrongs.add(axis + " | «" + said + "» from " + startText + " wanted «" + expect + "» got «"
+                            + (gotDate.length() == 0 ? (o == null ? "no start" : o.why) : gotDate) + "»");
+                }
+                continue;
+            }
             String d = ShippedPath.detail(said);
             // a length is measured on a fixed instant, in minutes from now: the clock hour is the wrong thing to grade
             // here (a length is not an hour of the day), and a number that moves with the machine's clock is not a

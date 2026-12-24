@@ -282,11 +282,11 @@ public final class When {
         // «بعد ٨ ساعات» is eight hours from now, not eight o'clock: when «بعد» is followed by a number and a unit the
         // number is a count of that unit, and reading it as an hour put the alarm at eight in the morning
         if (afterUnit(s)) {
-            long d = Clock.duration(said);
-            if (d > 0) {
-                long at = now + d;
-                return new Out(at, "", readBack(at, said));
-            }
+            // THE CALENDAR UNITS ARE COUNTED ON THE CALENDAR (main, 24 December): «بعد ٣ شهور» from 31 January is
+            // 30 April, not ninety days, a day the next month does not have is clamped to its last day, and the clock
+            // hour is kept as an hour so a length across the twice-yearly time change still rings when he said
+            long lengthAt = Length.at(now, said);
+            if (lengthAt > now) return new Out(lengthAt, "", readBack(lengthAt, said));
         }
         // «نص الليل» is midnight, not half past the evening: it was read as half of the night's own hour (21:30) and
         // the reminder rang two and a half hours early (measured 20 December, sweeping every reminder shape against
@@ -436,11 +436,14 @@ public final class When {
             // a relative time is a time: «بعد تلات ساعات» is three hours from now, and asking for the hour is a delay,
             // not a safety (Ahmed, 16 December: «الوقت موجود في الجملة، والسؤال هنا مش أمان، ده تعطيل»). The exact
             // clock time is read back, so a wrong moment is one word away from being fixed
-            long dur = Clock.duration(said);
-            if (dur > 0) {
-                long at = now + dur;
-                return new Out(at, "", readBack(at, said));
+            // a length only where the sentence opens one: «فكرني كل يوم بالدوا» carries a unit and is still a repeat,
+            // not a day from now, and reading it as a length would drop the one word that makes it daily
+            long lengthAt = afterUnit(s) ? Length.at(now, said) : -1;
+            if (lengthAt <= now) {
+                long dur = Clock.duration(said);
+                if (dur > 0) lengthAt = now + dur;
             }
+            if (lengthAt > now) return new Out(lengthAt, "", readBack(lengthAt, said));
             // his words, and the one thing the sentence did not say
             // the repeat he said is kept in the question: «فكرني كل يوم بالدوا» must hear «كل يوم» back, or the app has
             // quietly dropped the one thing that makes it a daily reminder (Muse's fifth set, S45, 19 December)

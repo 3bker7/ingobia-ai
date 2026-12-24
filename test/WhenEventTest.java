@@ -133,11 +133,32 @@ public class WhenEventTest {
         long weeks = When.resolve("بعد ٣ اسابيع", t0).at - t0;
         t(Math.abs(weeks - 21L * 24L * 3600000L) < 3600000L, "«بعد ٣ اسابيع» is three weeks: " + (weeks / 3600000L) + "h");
         long years = When.resolve("بعد ٥ سنين", t0).at - t0;
-        t(Math.abs(years - 5L * 365L * 24L * 3600000L) < 86400000L, "«بعد ٥ سنين» is five years, not two: " + (years / 86400000L) + "d");
+        // a year is a calendar year now (main, 24 December), so five years carries the leap day: 1826 days from a
+        // moment that crosses one, not 5x365
+        t(Math.abs(years - 5L * 365L * 24L * 3600000L) < 2L * 86400000L, "«بعد ٥ سنين» is five years, not two: " + (years / 86400000L) + "d");
         long yearLess = When.resolve("بعد سنة إلا ربع", t0).at - t0;
-        t(Math.abs(yearLess - 394200L * 60000L) < 3600000L, "«بعد سنة إلا ربع» is a year less a quarter: " + (yearLess / 86400000L) + "d");
+        // a calendar year less a quarter of one: three quarters of 365 days, so 273 or 274 depending on the clock change
+        long yearLessDays = yearLess / 86400000L;
+        t(yearLessDays >= 272L && yearLessDays <= 275L, "«بعد سنة إلا ربع» is a year less a quarter: " + yearLessDays + "d");
         long tenDays = When.resolve("بعد ١٠ ايام", t0).at - t0;
         t(Math.abs(tenDays - 10L * 24L * 3600000L) < 3600000L, "«بعد ١٠ ايام» is ten days: " + (tenDays / 3600000L) + "h");
+        // THE CALENDAR UNITS ARE COUNTED ON THE CALENDAR (main, 24 December): a month is a month on the same day, a day
+        // the next month does not have is clamped to its last day, a year is a calendar year, and the clock hour is
+        // kept as an hour so a length across the twice-yearly time change still rings when he said
+        t("2026-02-28".equals(day(When.resolve("بعد شهر", at(2026, 1, 31, 10, 0)).at)),
+                "31 January plus a month is 28 February: " + day(When.resolve("بعد شهر", at(2026, 1, 31, 10, 0)).at));
+        t("2028-02-29".equals(day(When.resolve("بعد شهر", at(2028, 1, 31, 10, 0)).at)),
+                "and 29 February in a leap year: " + day(When.resolve("بعد شهر", at(2028, 1, 31, 10, 0)).at));
+        t("2026-04-30".equals(day(When.resolve("بعد ٣ شهور", at(2026, 1, 31, 10, 0)).at)),
+                "31 January plus three months is 30 April: " + day(When.resolve("بعد ٣ شهور", at(2026, 1, 31, 10, 0)).at));
+        t("2029-02-28".equals(day(When.resolve("بعد سنة", at(2028, 2, 29, 9, 0)).at)),
+                "29 February 2028 plus a year is 28 February 2029: " + day(When.resolve("بعد سنة", at(2028, 2, 29, 9, 0)).at));
+        t("2026-01-31".equals(day(When.resolve("بعد ٣٠ يوم", at(2026, 1, 1, 0, 0)).at)),
+                "thirty days is thirty days: " + day(When.resolve("بعد ٣٠ يوم", at(2026, 1, 1, 0, 0)).at));
+        // Egypt moves its clock twice a year; a length that crosses the change keeps the hour he said
+        long acrossDst = When.resolve("فكرني بعد ٣ شهور الساعة ٧ الصبح", at(2026, 1, 31, 7, 0)).at;
+        t("2026-04-30 07:00".equals(stamp(acrossDst)),
+                "three months across the time change still rings at seven: " + stamp(acrossDst));
         // and a clock hour after «بعد» is still a clock hour: «بعد بكرة الصبح» is the morning
         When.Out tm = When.resolve("بكرة الصبح", t0);
         java.util.Calendar ct = java.util.Calendar.getInstance();
@@ -158,5 +179,21 @@ public class WhenEventTest {
                 "«صحيني ١٢ الظهر» is noon: " + (noon == null ? "" : String.valueOf(cn.get(java.util.Calendar.HOUR_OF_DAY))));
         System.out.println(bad == 0 ? "PASS WhenEventTest" : "FAIL WhenEventTest: " + bad);
         if (bad != 0) System.exit(1);
+    }
+
+    /** An instant in the phone's own time zone, built from fields so the test does not depend on the clock. */
+    static long at(int y, int m, int d, int h, int min) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.clear();
+        c.set(y, m - 1, d, h, min, 0);
+        return c.getTimeInMillis();
+    }
+
+    static String day(long at) {
+        return new java.text.SimpleDateFormat("yyyy-MM-dd").format(new java.util.Date(at));
+    }
+
+    static String stamp(long at) {
+        return new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(at));
     }
 }
