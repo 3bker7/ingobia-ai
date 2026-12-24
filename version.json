@@ -1,9 +1,10 @@
 {
- "versionCode": 441,
- "versionName": "8.109",
+ "versionCode": 464,
+ "versionName": "8.132",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "25aa29b6c7668abac11d82944846aad5516b1dac386fbe494ca6b393d05867ad",
+ "sha256": "7a3aabe3bfb32db83f5faf11192733ba861f7c5c0e7c8953db270abe7cea3bdb",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.109.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.108.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.107.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.106.apk",
@@ -22,35 +23,34 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.91.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.90.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.89.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.88.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk"
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.88.apk"
  ],
- "notes": "المصاريف والفواتير والأقساط: «صرفت ٥٠» بيسألك صرفت الـ٥٠ جنيه في إيه؟، و«دفعت الكهربا» بيسأل بكام، و«مش مواصلات، أكل» و«لأ، ١٥ مش ٥٠» بيصلحوا نفس الحركة مش بيسجلوا حركة جديدة، و«شيل اللي سجلته» بيشيلها. و«دفعتها» بعد الفاتورة بتحولها مصروف في نفس السطر، و«فاضل عليّ كام؟» بيقول اللي عليك لوحده واللي صرفته لوحده. والقسط اللي ليه يوم بيتكرر كل شهر لوحده، وبيفكرك مرة واحدة قبل المعاد بيوم أو في يومه. **والمسجّل مقفول في النسخة دي** لحد ما تجرب الخريطة اللي في ٨.١٠٨.",
+ "notes": "الشكل زي ٤٤١ بالحرف، والمنطق اللي جوه اتصلح: التذكير مابيتكررش، «بعد ٣ شهور» بيتحسب شهر تقويمي مش ٩٠ يوم (والساعة بتفضل هي هي عبر تغيير التوقيت)، والمصروف مابيتكتبش مرتين لو نفس الجملة في دقيقتين، وعدّاد جوه التليفون بيقول فهم كام من كلامك لوحده.",
  "patch": {
   "fromCode": 106,
   "fromName": "5.74",
-  "url": "https://3bker7.github.io/ingobia-ai/patches/106-441.bin",
-  "sha256": "7cc099971def977e65b9c80a9bb174d91d8704cf53b1de4b1646dd57a9ab46be",
-  "size": 1042203,
-  "resultSha256": "25aa29b6c7668abac11d82944846aad5516b1dac386fbe494ca6b393d05867ad"
+  "url": "https://3bker7.github.io/ingobia-ai/patches/106-464.bin",
+  "sha256": "fde5f6bb565fdf2340dc0fb582f25ddfb26f81abee4055a2bea1a66a15449b6f",
+  "size": 1052511,
+  "resultSha256": "7a3aabe3bfb32db83f5faf11192733ba861f7c5c0e7c8953db270abe7cea3bdb"
  },
- "apkSize": 15165001,
+ "apkSize": 15173193,
  "patches": [
   {
    "fromCode": 106,
    "fromName": "5.74",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/106-441.bin",
-   "sha256": "7cc099971def977e65b9c80a9bb174d91d8704cf53b1de4b1646dd57a9ab46be",
-   "size": 1042203,
-   "resultSha256": "25aa29b6c7668abac11d82944846aad5516b1dac386fbe494ca6b393d05867ad"
+   "url": "https://3bker7.github.io/ingobia-ai/patches/106-464.bin",
+   "sha256": "fde5f6bb565fdf2340dc0fb582f25ddfb26f81abee4055a2bea1a66a15449b6f",
+   "size": 1052511,
+   "resultSha256": "7a3aabe3bfb32db83f5faf11192733ba861f7c5c0e7c8953db270abe7cea3bdb"
   },
   {
-   "fromCode": 440,
-   "fromName": "8.108",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/440-441.bin",
-   "sha256": "7130661db6f311586ac367e578fb453fa431fdf48308cf412e5e2ae6a21f45a7",
-   "size": 744809,
-   "resultSha256": "25aa29b6c7668abac11d82944846aad5516b1dac386fbe494ca6b393d05867ad"
+   "fromCode": 441,
+   "fromName": "8.109",
+   "url": "https://3bker7.github.io/ingobia-ai/patches/441-464.bin",
+   "sha256": "74914c9ad903018fce7b75efa37361139750f1a1d362518330ecbdbee81d4f3b",
+   "size": 752147,
+   "resultSha256": "7a3aabe3bfb32db83f5faf11192733ba861f7c5c0e7c8953db270abe7cea3bdb"
   }
  ]
 }
