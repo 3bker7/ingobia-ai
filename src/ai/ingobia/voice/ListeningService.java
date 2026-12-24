@@ -146,6 +146,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
      * The second of two requests runs when the first has finished, not on a timer of its own. If the first is still
      * running after twenty seconds, the second does not start and he is told which one held it up.
      */
+    /** Whether the last action finished: null until one does, and the second half of a sentence waits on it. */
+    private volatile Boolean lastActionOk = null;
+
     private void runSecondAfterFirst(final String[] two) {
         final long start = System.currentTimeMillis();
         Thread t = new Thread(new Runnable() {
@@ -156,6 +159,15 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 if (busy) {
                     setNote("وقفت عند «" + two[0] + "» — التاني مستني لما يخلص");
                     SafeLog.add("SPLIT", "SECOND_WAITED");
+                    return;
+                }
+                // THE FIRST ONE STOPS THE SECOND IF IT FAILED (main, 24 December). Waiting on «busy» alone ran the
+                // second half whether the first worked or not: a failure clears the flag exactly like a success, so
+                // «افتح الفيسبوك وابعت لمحمود» opened nothing and sent the message anyway. The verdict is the one the
+                // app already writes for every action (Stages DONE/FAILED in done()).
+                if (Boolean.FALSE.equals(lastActionOk)) {
+                    setNote("وقفت عند «" + two[0] + "» — التاني ماحصلش");
+                    SafeLog.add("SPLIT", "SECOND_STOPPED");
                     return;
                 }
                 saidLater(two[1], 300);
@@ -3502,6 +3514,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 scheduleRetry(2000);
             }
             public void done(boolean ok, String message) {
+                lastActionOk = ok;
                 // the check is its own stage: «خلصت» is said after the result was looked at, never before
                 Stages.open(Stages.CHECKING, System.currentTimeMillis());
                 Stages.open(ok ? Stages.DONE : Stages.FAILED, System.currentTimeMillis());
