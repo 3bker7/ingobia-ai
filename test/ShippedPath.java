@@ -558,7 +558,13 @@ public final class ShippedPath {
             if (TakeAway.asksWhich(s)) return "phone=which alarm";
             return "phone";
         }
-        if ("ASK".equals(act(s, true, true, new String[1]))) {
+        String[] askOut = new String[1];
+        if ("ASK".equals(act(s, true, true, askOut))) {
+            // THE APP'S OWN QUESTION FIRST (main, 25 December: «السؤال يذكر اللي فهمه»). The detail used to rebuild the
+            // question from Needs.ask, so a sentence the app answers «أكلم محمود دلوقتي؟» was recorded as «أكلم مين؟» -
+            // asking who, when he had said who. What the app said is out[0]; a question there is the app's line.
+            if (askOut[0] != null && askOut[0].indexOf('؟') >= 0 && askOut[0].trim().length() > 0)
+                return "ask=" + askOut[0].trim();
             if (TakeAway.asks(s)) {
                 String ambiguity = Reminders.removalQuestion(Reminders.findAll(TakeAway.name(s)));
                 if (!ambiguity.isEmpty()) return "ask=" + ambiguity;
@@ -1043,6 +1049,30 @@ public final class ShippedPath {
         // call and phone gates that follow it; this file asked the vague rule only to block a path into an app, and let
         // the phone gate run first. So «كلم حد» and «كلم ده» went to the address book here while the app asks «أكلم
         // مين؟» - the mirror's order was the lie, not the app's answer. Same question, same place in the order.
+        // THE QUESTION NAMES WHAT IT UNDERSTOOD (main, 25 December): «كلم محمود بعد نص ساعة» was answered «أكلم مين؟» -
+        // asking who, when he had said who. A call that carries a time asks about the time and says the name back:
+        // «أكلم محمود دلوقتي ولا أفكرك بعد نص ساعة؟». This is the app's own line (ListeningService, the TimeInName call
+        // gate), which the mirror never had - the mirror went to the address book instead.
+        Command callT = CommandParser.parse(said);
+        if (callT != null && (callT.type == Command.CALL || callT.type == Command.DIAL) && TimeInName.has(said)) {
+            String nm = callName(said, callT);
+            // the time phrase is the words the time took: what is left of the sentence without them
+            java.util.List<String> rest = new java.util.ArrayList<String>(
+                    java.util.Arrays.asList(TimeInName.without(said).trim().split("\\s+")));
+            StringBuilder whenB = new StringBuilder();
+            String[] all = said.trim().split("\\s+");
+            for (int i = 0; i < all.length; i++) {
+                if (rest.remove(all[i])) continue;
+                if (whenB.length() > 0) whenB.append(' ');
+                whenB.append(all[i]);
+            }
+            String when = whenB.toString().trim();
+            String line;
+            if (nm.length() == 0) line = "أكلم مين؟";
+            else line = "أكلم " + nm + " دلوقتي" + (when.length() > 0 ? " ولا أفكرك " + when : "") + "؟";
+            out[0] = line;
+            return ask(19);
+        }
         // A CALL WHOSE TARGET NAMES NOTHING ASKS BEFORE THE PHONE GATE (main, 25 December). «كلم حد» went to the
         // address book here while the app asks «أكلم مين؟»: the app asks its vague rule at ListeningService line 1006
         // and its call gates follow at 1040. Narrow on purpose - calls only. A blanket rule for every command asked
