@@ -191,3 +191,6 @@ app	تشغل تيك توك	تيك توك	25 December: the whole sentence was loo
 app	تشغل كاب كات	كاب كات	25 December: a two-word name after a verb the parser does not read
 app	تشغل فودافون كاش	فودافون كاش	25 December: the same, and the name is three words
 app	تفتح علي اكسبريس	علي اكسبريس	25 December: the same verb form, so the answer is the same
+calendar	فكرني كل شهر يوم ٣١ الساعة ٩ الصبح	2027-01-31T09:00>2027-02-28 09:00	25 December: February has no 31st, and the app set 3 March
+calendar	فكرني كل شهر يوم ٣٠ الساعة ٩ الصبح	2027-01-31T09:00>2027-02-28 09:00	25 December: the same overflow with day 30
+calendar	فكرني كل شهر يوم ٣١ الساعة ٩ الصبح	2027-03-31T09:00>2027-04-30 09:00	25 December: April has no 31st either, and the last day is 30

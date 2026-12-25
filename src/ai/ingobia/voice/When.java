@@ -535,7 +535,13 @@ public final class When {
                 c.set(Calendar.DAY_OF_MONTH, 1);
                 c.add(Calendar.MONTH, 1);
                 if (want == LAST) c.set(Calendar.DAY_OF_MONTH, c.getActualMaximum(Calendar.DAY_OF_MONTH));
-                else c.set(Calendar.DAY_OF_MONTH, want);
+                // A DAY THE MONTH DOES NOT HAVE IS ITS LAST DAY, NOT THE NEXT MONTH'S THIRD (found 25 December
+                // sweeping the repeat axis): «فكرني كل شهر يوم ٣١ الساعة ٩ الصبح» said on 31 January was set for
+                // 3 March - February has no 31st and the calendar rolled the overflow forward, a date he never said.
+                // The calendar rule main wrote on 22 December is the answer: the day is clamped to the month's last
+                // day. (The month he is IN still asks, the 24 December rule: a date he named that this month does not
+                // have is a question, and that check runs above.)
+                else c.set(Calendar.DAY_OF_MONTH, Math.min(want, c.getActualMaximum(Calendar.DAY_OF_MONTH)));
                 c.set(Calendar.HOUR_OF_DAY, hour);
                 c.set(Calendar.MINUTE, minute);
                 c.set(Calendar.SECOND, 0);

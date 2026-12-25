@@ -22,6 +22,11 @@ public class DayOfMonthTest {
         System.out.println((c ? "OK   " : "BAD  ") + label);
     }
 
+    /** «2027-01-31T09:00» in the phone's own zone, for the month-length rows. */
+    static long instant(String iso) throws Exception {
+        return new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm").parse(iso).getTime();
+    }
+
     public static void main(String[] a) throws Exception {
         ShippedPath.load();
         long now = java.time.ZonedDateTime.of(2026, 12, 23, 23, 0, 0, 0,
@@ -71,6 +76,24 @@ public class DayOfMonthTest {
         // a number said as an hour stays an hour: «الساعة ٥» is five o'clock even next to the word «يوم»
         String clockFirst = ShippedPath.detail("فكرني يوم ٥ في الشهر الساعة ١٠");
         t(!clockFirst.contains("الساعة ١٠ الساعة كام"), "the number after «الساعة» is the hour: " + clockFirst);
+
+        // A DAY THE MONTH DOES NOT HAVE IS ITS LAST DAY, NOT THE NEXT MONTH'S THIRD (found 25 December, sweeping the
+        // repeat axis): «فكرني كل شهر يوم ٣١» said on 31 January was set for 3 March - February has no 31st and the
+        // calendar rolled the overflow into March. Main's calendar rule (22 December): the day is clamped to the
+        // month's last day. The month he is IN still asks, which is the 24 December rule and is checked above.
+        long jan31 = instant("2027-01-31T09:00");
+        long feb28 = instant("2027-02-28T09:00");
+        ai.ingobia.voice.When.Out r31 = ai.ingobia.voice.When.resolve("فكرني كل شهر يوم ٣١ الساعة ٩ الصبح", jan31);
+        t(r31.at == feb28, "«كل شهر يوم ٣١» from 31 January is 28 February, not 3 March: "
+                + (r31.at > 0 ? f.format(new java.util.Date(r31.at)) : r31.why));
+        ai.ingobia.voice.When.Out r30 = ai.ingobia.voice.When.resolve("فكرني كل شهر يوم ٣٠ الساعة ٩ الصبح", jan31);
+        t(r30.at == feb28, "«كل شهر يوم ٣٠» from 31 January is 28 February too: "
+                + (r30.at > 0 ? f.format(new java.util.Date(r30.at)) : r30.why));
+        ai.ingobia.voice.When.Out rApr = ai.ingobia.voice.When.resolve("فكرني كل شهر يوم ٣١ الساعة ٩ الصبح", instant("2027-03-31T09:00"));
+        t(rApr.at == instant("2027-04-30T09:00"), "and from 31 March it is 30 April: "
+                + (rApr.at > 0 ? f.format(new java.util.Date(rApr.at)) : rApr.why));
+        ai.ingobia.voice.When.Out feb29 = ai.ingobia.voice.When.resolve("فكرني يوم ٢٩ الساعة ٩ الصبح", instant("2027-02-01T09:00"));
+        t(!feb29.ok(), "a day this month does not have still asks: " + feb29.why);
 
         System.out.println(bad == 0 ? "DayOfMonthTest: PASS" : "DayOfMonthTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
