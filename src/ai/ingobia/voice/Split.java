@@ -334,8 +334,18 @@ public final class Split {
      * refusal says them back in his own words (owner, 19 December: «اطبع الطلبين نفسهم»). When it cannot name
      * them, it falls back to the plain refusal - a wrong name is worse than no name.
      */
-    public static String oneAtATime(String said) {
-        java.util.List<String> p = parts(said);
+    public static String oneAtATime(String said) { return oneAtATime(parts(said)); }
+
+    /**
+     * The same refusal, over the halves that were already read.
+     *
+     * <p>The condition that decides «this is two requests» reads the sentence with the app's reader (parser, then the
+     * model), and the message read it again with the parser alone. The two disagree on exactly the sentences the model
+     * was needed for: «اطفي وضع عدم الازعاج» was decided as two requests and then answered «مقدرتش أفصلها» - the app
+     * said it found two and that it found none, in one breath (found 25 December, measuring the compound fallback).
+     * One read, one message.
+     */
+    public static String oneAtATime(java.util.List<String> p) {
         if (p == null || p.size() < 2 || p.size() > 3) return ONE_AT_A_TIME;
         StringBuilder b = new StringBuilder(p.size() == 2 ? "ده طلبين: " : "ده تلات طلبات: ");
         for (int i = 0; i < p.size(); i++) {

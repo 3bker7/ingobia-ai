@@ -565,8 +565,9 @@ public final class ShippedPath {
             }
             // TWO REQUESTS IN ONE BREATH IS THE FIRST QUESTION (main, 25 December): the split is asked before any
             // detail question, or a question about one half is answered while he thinks the app is doing one request.
-            if (Split.compound(s) || Split.parts(s, splitRead()).size() > 1 || Split.secondClause(s))
-                return "ask=" + Split.oneAtATime(s);
+            java.util.List<String> splitHalves = Split.parts(s, splitRead());
+            if (Split.compound(s) || splitHalves.size() > 1 || Split.secondClause(s))
+                return "ask=" + Split.oneAtATime(splitHalves);
             if (Clock.namesOnlyHour(s)) return "ask=" + Clock.offer(s);
             if (Clock.namesNight(s)) return "ask=" + Clock.NIGHT_QUESTION;
             Command cr = CommandParser.parse(s);
