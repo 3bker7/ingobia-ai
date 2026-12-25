@@ -42,8 +42,14 @@ public class ConsentPass {
                         && !"NOTHING".equals(second) && !"ASK".equals(second) && second.length() > 0;
                 if (both) runsNow++;
             }
-            Command c = CommandParser.parse(said);
-            if (c != null && c.type == Command.WA_MESSAGE && c.target != null && c.target.trim().length() > 0) sends++;
+            // HOW MANY ROWS ARE SENDS, ASKED OF THE APP (main, 25 December: a pass that imitates part of the path is a
+            // pass that lies). This counted them with CommandParser.parse alone: 78. The shipped path sends 58 - 27 of
+            // those 78 are not sends at all in the app («عايز ابعت واتس لـهدير» asks, it does not send) and 7 rows the
+            // app does send are not counted by the parser («ممكن تبعت لـطارق رسالة»). Every number below is divided by
+            // this one, so the denominator was 20 too high and the consent coverage read better than it was.
+            ShippedPath.lastConfirm = false;
+            String got = ShippedPath.act(said, true, true, new String[1]);
+            if ("SEND".equals(got)) sends++;
         }
         long now = 1000000L;
         int stalePlan = 0, staleSend = 0, changedSend = 0;
