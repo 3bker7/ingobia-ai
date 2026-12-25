@@ -1,58 +1,66 @@
 {
- "versionCode": 465,
- "versionName": "8.133",
- "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "14b367797e2d63d4dfbeafabd78dc070223ac035bb57f50f6c5bc1441ca80484",
- "previous": [
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.132.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.109.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.108.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.107.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.106.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.105.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.103.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.102.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.101.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.100.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.99.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.98.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.97.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.96.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.95.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.93.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.92.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.91.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.90.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.89.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.88.apk",
-  "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk"
- ],
- "notes": "الشكل زي ٤٦٤ بالحرف، والمنطق اللي جوه اتصلح: ساعة من غير صبح ولا ليل بقت سؤال واحد في المنبه والتذكير والموعد، والموعد المتكرر بقى تذكير متكرر والسطر بيقول، ويوم الشهر اللي الشهر مالوش بقى آخر يوم فيه، والتكرار الشهري بيرجع ليومه اللي قاله بعد الشهر القصير، واسم البرنامج بيتقرا لحد تلات كلمات بعد أي فعل، والجملة اللي فيها طلبين بتتقسم قبل أي سؤال تفصيلة.",
- "patch": {
-  "fromCode": 106,
-  "fromName": "5.74",
-  "url": "https://3bker7.github.io/ingobia-ai/patches/106-465.bin",
-  "sha256": "ccabf5601c1a6f7be601d5409426418f71a985cb232f76843fa3f8923129792c",
-  "size": 1054223,
-  "resultSha256": "14b367797e2d63d4dfbeafabd78dc070223ac035bb57f50f6c5bc1441ca80484"
- },
- "apkSize": 15177289,
- "patches": [
-  {
-   "fromCode": 464,
-   "fromName": "8.132",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/464-465.bin",
-   "sha256": "69f4c760254063d4ac55c58d0cf2cb93f794831b3bc8ca0a3db31b8462098040",
-   "size": 758369,
-   "resultSha256": "14b367797e2d63d4dfbeafabd78dc070223ac035bb57f50f6c5bc1441ca80484"
+  "versionCode": 465,
+  "versionName": "8.133",
+  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
+  "sha256": "14b367797e2d63d4dfbeafabd78dc070223ac035bb57f50f6c5bc1441ca80484",
+  "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.132.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.109.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.108.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.107.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.106.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.105.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.103.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.102.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.101.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.100.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.99.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.98.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.97.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.96.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.95.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.93.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.92.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.91.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.90.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.89.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.88.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk"
+  ],
+  "notes": "الشكل زي ٤٦٤ بالحرف، والمنطق اللي جوه اتصلح: ساعة من غير صبح ولا ليل بقت سؤال واحد في المنبه والتذكير والموعد، والموعد المتكرر بقى تذكير متكرر والسطر بيقول، ويوم الشهر اللي الشهر مالوش بقى آخر يوم فيه، والتكرار الشهري بيرجع ليومه اللي قاله بعد الشهر القصير، واسم البرنامج بيتقرا لحد تلات كلمات بعد أي فعل، والجملة اللي فيها طلبين بتتقسم قبل أي سؤال تفصيلة.",
+  "patch": {
+    "fromCode": 106,
+    "fromName": "5.74",
+    "url": "https://3bker7.github.io/ingobia-ai/patches/106-465.bin",
+    "sha256": "ccabf5601c1a6f7be601d5409426418f71a985cb232f76843fa3f8923129792c",
+    "size": 1054223,
+    "resultSha256": "14b367797e2d63d4dfbeafabd78dc070223ac035bb57f50f6c5bc1441ca80484"
   },
-  {
-   "fromCode": 106,
-   "fromName": "5.74",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/106-465.bin",
-   "sha256": "ccabf5601c1a6f7be601d5409426418f71a985cb232f76843fa3f8923129792c",
-   "size": 1054223,
-   "resultSha256": "14b367797e2d63d4dfbeafabd78dc070223ac035bb57f50f6c5bc1441ca80484"
-  }
- ]
+  "apkSize": 15177289,
+  "patches": [
+    {
+      "fromCode": 464,
+      "fromName": "8.132",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/464-465.bin",
+      "sha256": "69f4c760254063d4ac55c58d0cf2cb93f794831b3bc8ca0a3db31b8462098040",
+      "size": 758369,
+      "resultSha256": "14b367797e2d63d4dfbeafabd78dc070223ac035bb57f50f6c5bc1441ca80484"
+    },
+    {
+      "fromCode": 441,
+      "fromName": "8.109",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/441-465.bin",
+      "sha256": "ecc1a2c6d078827a952c8e48d4deb1089998bdfade822f82ff1945bc23463fb4",
+      "size": 754205,
+      "resultSha256": "14b367797e2d63d4dfbeafabd78dc070223ac035bb57f50f6c5bc1441ca80484"
+    },
+    {
+      "fromCode": 106,
+      "fromName": "5.74",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/106-465.bin",
+      "sha256": "ccabf5601c1a6f7be601d5409426418f71a985cb232f76843fa3f8923129792c",
+      "size": 1054223,
+      "resultSha256": "14b367797e2d63d4dfbeafabd78dc070223ac035bb57f50f6c5bc1441ca80484"
+    }
+  ]
 }
