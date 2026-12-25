@@ -42,11 +42,14 @@ public class EndToEnd {
             String[] out = new String[1];
             String acted = ShippedPath.act(said, true, true, out);
             String heard = out[0] == null ? said : out[0];
-            // what the app would do, in one word
+            // What the app did, in one word - the app's own verdict, not a second reading of what it said.
+            // main, 25 December: «أي مِرور بيقلّد نص المسار هو مِرور بيكذب». This used to re-parse the echo with
+            // CommandParser.parse and grade that: a grader that reads the sentence again is not grading the app, it
+            // is grading its own parser, and the two part company exactly where the corrector, the model or the split
+            // did the work. «acted» is what the shipped path returned.
             String did;
-            Command c = CommandParser.parse(heard);
-            if (c != null && (c.type == Command.CALL || c.type == Command.DIAL)) did = "call";
-            else if (c != null && c.type == Command.WA_MESSAGE) did = "send";
+            if ("CALL".equals(acted)) did = "call";
+            else if ("SEND".equals(acted)) did = "send";
             else if ("TORCH".equals(acted)) did = "torch";
             else if ("OPEN".equals(acted) && Utilities.capability(heard).startsWith("TORCH")) did = "torch";
             else if ("OPEN".equals(acted)) did = "open";

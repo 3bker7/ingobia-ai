@@ -66,11 +66,25 @@ public class PathHeld {
         return w.length == 0 ? "" : w[0].trim();
     }
 
+    /**
+     * Whether the app's call carries a name for the phone to ring.
+     *
+     * <p>main, 25 December: «أي مِرور بيقلّد نص المسار هو مِرور بيكذب». This used to parse the sentence again with
+     * {@link CommandParser#parse} and read the target off that: the parser is one step of the read, not the read, and
+     * the corrector and the model are the other two - «اتل بيه» is a call to the app and not to the parser. The name
+     * the app resolved is the one it wrote in its own detail, so that is what this asks.
+     */
     static boolean callToAName(String said) {
-        Command c = CommandParser.parse(said);
-        if (c == null || c.type != Command.CALL) return false;
-        String t = c.target == null ? "" : c.target.trim();
-        return t.length() > 0 && ShippedPath.isPerson(t);
+        String d = ShippedPath.detail(said);
+        String name = d == null ? "" : d;
+        String[] heads = {"to=", "call=", "name="};
+        for (int i = 0; i < heads.length; i++) {
+            if (name.startsWith(heads[i])) { name = name.substring(heads[i].length()); break; }
+        }
+        int k = name.indexOf(" say=");
+        if (k >= 0) name = name.substring(0, k);
+        name = name.trim();
+        return name.length() > 0 && ShippedPath.isPerson(name);
     }
 
     /** Which corpus this number belongs to, read from the frozen record: a number without it is ambiguous. */
