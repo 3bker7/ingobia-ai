@@ -201,6 +201,7 @@ public final class Split {
         String[] w = s.split("\\s+");
         for (int i = 0; i < w.length; i++) {
             if (w[i].length() < 2 || w[i].charAt(0) != 'و') continue;
+            if (appWord(w[i])) continue;   // «وضع»: a word the app uses, not a «و» + a verb
             String rest = w[i].substring(1);
             for (int k = 0; k < VERBS.length; k++) if (rest.startsWith(VERBS[k])) return true;
         }
@@ -261,6 +262,11 @@ public final class Split {
         for (int i = 1; i < s.length(); i++) {
             if (s.charAt(i) != 'و') continue;
             if (!Character.isWhitespace(s.charAt(i - 1))) continue;
+            // A WORD THE APP ITSELF USES IS NOT A JOINER (main, 25 December): «وضع» is in «وضع الطيران», so «اطفي وضع
+            // عدم الازعاج» is one request, and «وضع وقت للنوم» is one too («وقت» is a word the app knows). The split
+            // asks the word, not the letter, so no list of «words that contain a و» is needed - it falls out.
+            String here = s.substring(i).split("\\s+")[0];
+            if (appWord(here)) continue;
             // a «و» stuck to the next word is a joiner only when a request stands complete in front of it: a
             // preposition cannot end a request, so «ابحث عن ورشة قريبة» is one search and not two requests (measured
             // 16 December: reading the «و» in «ورشة» as a joiner refused the sentence and 18 rows said nothing)
@@ -289,6 +295,12 @@ public final class Split {
             if (words >= 2) return true;
         }
         return false;
+    }
+
+    /** Whether this word is one the app itself uses: a placeholder («وقت»، «حاجة») or a word from its own phrases
+     *  («وضع» from «وضع الطيران»). Such a word is never a joining «و». */
+    static boolean appWord(String w) {
+        return Vague.isPlaceholder(w) || Utilities.names(w);
     }
 
     /** The words a request cannot end on: what comes after them belongs to the same request. */

@@ -80,6 +80,28 @@ public final class Utilities {
      * <p>Owner order, 17 December: a test walks this list and fails when an id has nobody to run it, because
      * «شغل الكشاف» shipped for days ending at «مش لاقي تطبيق اسمه TORCH_ON» and no test noticed.
      */
+    /**
+     * Whether the app itself uses this word in one of its own phrases.
+     *
+     * <p>main, 25 December, on the split: «لو الكلمة كاملة (زي «وضع») موجودة عندك كاسم في التطبيق — «وضع الطيران»، «وضع
+     * عدم الازعاج» — يبقى مش وصلة خالص». «وضع» begins with «و» and «ضع» looks like a verb, so the character scan read
+     * the «و» of «وضع» as the joining «و» and «اطفي وضع عدم الازعاج» was refused as two requests. Asking the word
+     * instead of the letter settles it: the app's own table holds «وضع الطيران», so «وضع» is a word.
+     */
+    public static boolean names(String word) {
+        if (word == null) return false;
+        String w = NameSlot.norm(Normalize.of(word)).trim();
+        if (w.length() == 0) return false;
+        for (int i = 0; i < TABLE.length; i++) {
+            String[] phrases = TABLE[i][1].split("\\|");
+            for (int j = 0; j < phrases.length; j++) {
+                String[] tok = NameSlot.norm(Normalize.of(phrases[j])).trim().split("\\s+");
+                for (int k = 0; k < tok.length; k++) if (tok[k].equals(w)) return true;
+            }
+        }
+        return false;
+    }
+
     public static String[] ids() {
         String[] out = new String[TABLE.length];
         for (int i = 0; i < TABLE.length; i++) out[i] = TABLE[i][0];
