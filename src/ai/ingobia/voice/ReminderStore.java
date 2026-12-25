@@ -155,7 +155,7 @@ public final class ReminderStore {
         if (every != null && !every.isEmpty()) {
             long next = due, now = System.currentTimeMillis();
             for (int guard = 0; guard < 5000 && next <= Math.max(now, due); guard++) {
-                long advanced = Every.next(next, every);
+                long advanced = Every.next(next, every, Reminders.dayOf(next));
                 if (advanced <= next) break;
                 next = advanced;
             }

@@ -95,6 +95,44 @@ public class DayOfMonthTest {
         ai.ingobia.voice.When.Out feb29 = ai.ingobia.voice.When.resolve("فكرني يوم ٢٩ الساعة ٩ الصبح", instant("2027-02-01T09:00"));
         t(!feb29.ok(), "a day this month does not have still asks: " + feb29.why);
 
+        // THE DAY HE NAMED IS KEPT ACROSS THE SERIES (main, 25 December): each fire is counted from the anchor, so a
+        // short month cannot move the day for ever. 31 January, 28 February, 31 March, 30 April, 31 May.
+        long chain = instant("2027-01-31T09:00");
+        String[] wantChain = {"2027-02-28 09:00", "2027-03-31 09:00", "2027-04-30 09:00", "2027-05-31 09:00",
+                "2027-06-30 09:00"};
+        long step = chain;
+        for (int i = 0; i < wantChain.length; i++) {
+            step = ai.ingobia.voice.Every.next(step, "M:1", 31);
+            String got = f.format(new java.util.Date(step));
+            t(wantChain[i].equals(got), "a monthly 31st, fire " + (i + 1) + ": " + got + " (wanted " + wantChain[i] + ")");
+        }
+        // a leap year has its own February
+        long leap = instant("2028-01-31T09:00");
+        long feb = ai.ingobia.voice.Every.next(leap, "M:1", 31);
+        long mar = ai.ingobia.voice.Every.next(feb, "M:1", 31);
+        t("2028-02-29 09:00".equals(f.format(new java.util.Date(feb))), "31 January 2028 is 29 February: "
+                + f.format(new java.util.Date(feb)));
+        t("2028-03-31 09:00".equals(f.format(new java.util.Date(mar))), "and then back to the 31st: "
+                + f.format(new java.util.Date(mar)));
+        // short, then long, then short, on the 30th
+        long s1 = ai.ingobia.voice.Every.next(instant("2027-02-28T09:00"), "M:1", 30);
+        long s2 = ai.ingobia.voice.Every.next(s1, "M:1", 30);
+        t("2027-03-30 09:00".equals(f.format(new java.util.Date(s1))), "a 30th comes back in March: "
+                + f.format(new java.util.Date(s1)));
+        t("2027-04-30 09:00".equals(f.format(new java.util.Date(s2))), "and April has a 30th too: "
+                + f.format(new java.util.Date(s2)));
+
+        // the saved reminder carries the anchor, and an old saved line gets the day of its next fire - nothing already
+        // saved is broken and nothing is moved to a day he never said
+        ai.ingobia.voice.Reminders.decode("1798261200000\tالكهربا\tM:1\told-id\n");
+        ai.ingobia.voice.Reminders.Item oldItem = ai.ingobia.voice.Reminders.list().get(0);
+        t(oldItem.anchor == 26, "an old saved reminder takes the day of its next fire: " + oldItem.anchor);
+        ai.ingobia.voice.Reminders.decode("1798261200000\tالكهربا\tM:1\tnew-id\t31\n");
+        ai.ingobia.voice.Reminders.Item kept = ai.ingobia.voice.Reminders.list().get(0);
+        t(kept.anchor == 31, "and the saved anchor is read back: " + kept.anchor);
+        t(ai.ingobia.voice.Reminders.encode().indexOf("\t31") > 0, "and written back: " + ai.ingobia.voice.Reminders.encode());
+        ai.ingobia.voice.Reminders.decode("");
+
         System.out.println(bad == 0 ? "DayOfMonthTest: PASS" : "DayOfMonthTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
     }

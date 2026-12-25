@@ -1,4 +1,5 @@
 import ai.ingobia.voice.When;
+import ai.ingobia.voice.Every;
 import ai.ingobia.voice.KnownApps;
 import ai.ingobia.voice.ShippedPath;
 import java.nio.charset.StandardCharsets;
@@ -52,6 +53,40 @@ public class DetailPass {
             n++;
             int[] c = byAxis.get(axis);
             if (c == null) { c = new int[3]; byAxis.put(axis, c); }
+            // THE CHAIN AXIS (main, 25 December): a repeating reminder is a series, and the day he named has to survive
+            // every short month. The row is «start>anchor|d1,d2,d3,...»: the first date is what the sentence resolves
+            // to, and the rest are the next fires counted from the anchor, not from the fire before them.
+            if ("chain".equals(axis)) {
+                int gt = want.indexOf('>');
+                String startText = gt < 0 ? "" : want.substring(0, gt);
+                String rest = gt < 0 ? "" : want.substring(gt + 1).trim();
+                int bar = rest.indexOf('|');
+                String anchorText = bar < 0 ? "" : rest.substring(0, bar).trim();
+                String[] dates = (bar < 0 ? "" : rest.substring(bar + 1)).split(",");
+                When.Out o = startText.length() == 0 ? null : When.resolve(said, instant(startText));
+                if (o == null || o.at <= 0) {
+                    c[1]++;
+                    wrongs.add(axis + " | «" + said + "» from " + startText + " resolved to no moment: "
+                            + (o == null ? "no start" : o.why));
+                    continue;
+                }
+                int anchor = Integer.parseInt(anchorText);
+                long step = o.at;
+                String first = stamp(step);
+                boolean all = dates.length > 0 && first.equals(dates[0].trim());
+                StringBuilder got = new StringBuilder(first);
+                for (int i = 1; i < dates.length; i++) {
+                    step = Every.next(step, Every.parse(said), anchor);
+                    got.append(" , ").append(stamp(step));
+                    if (!stamp(step).equals(dates[i].trim())) all = false;
+                }
+                if (all) c[0]++;
+                else {
+                    c[1]++;
+                    wrongs.add(axis + " | «" + said + "» from " + startText + " wanted «" + want + "» got «" + got + "»");
+                }
+                continue;
+            }
             // THE CALENDAR AXIS (main, 24 December): a month is a calendar month, so the row carries the instant it starts
             // from and the date it must land on - «start>want». Measured on When with that instant, in Africa/Cairo, so
             // the twice-yearly time change is part of the measurement rather than something the clock hides.

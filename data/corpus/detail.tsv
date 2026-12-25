@@ -194,3 +194,6 @@ app	تفتح علي اكسبريس	علي اكسبريس	25 December: the same v
 calendar	فكرني كل شهر يوم ٣١ الساعة ٩ الصبح	2027-01-31T09:00>2027-02-28 09:00	25 December: February has no 31st, and the app set 3 March
 calendar	فكرني كل شهر يوم ٣٠ الساعة ٩ الصبح	2027-01-31T09:00>2027-02-28 09:00	25 December: the same overflow with day 30
 calendar	فكرني كل شهر يوم ٣١ الساعة ٩ الصبح	2027-03-31T09:00>2027-04-30 09:00	25 December: April has no 31st either, and the last day is 30
+chain	فكرني كل شهر يوم ٣١ الساعة ٩ الصبح	2027-01-31T09:00>31|2027-02-28 09:00,2027-03-31 09:00,2027-04-30 09:00,2027-05-31 09:00,2027-06-30 09:00	main, 25 December: the day he named comes back as soon as the month allows
+chain	فكرني كل شهر يوم ٣١ الساعة ٩ الصبح	2028-01-31T09:00>31|2028-02-29 09:00,2028-03-31 09:00,2028-04-30 09:00	main, 25 December: a leap year has its own February
+chain	فكرني كل شهر يوم ٣٠ الساعة ٩ الصبح	2027-01-30T09:00>30|2027-02-28 09:00,2027-03-30 09:00,2027-04-30 09:00,2027-05-30 09:00	main, 25 December: short, then long, then short

@@ -15,11 +15,31 @@ public final class Reminders {
         public final long at;
         public final String what, every, id;
         public final boolean legacy;
+        /**
+         * The day of the month he named, kept across the series (main, 25 December).
+         *
+         * <p>Found sweeping the repeat axis: a monthly reminder on the 31st drifted for ever after the first short
+         * month - 31 January, 28 February, 28 March, 28 April - because each fire was counted from the one before it.
+         * The anchor is the day he said, and every fire is counted from it, clamped to the month's last day when the
+         * month is short. 0 means no anchor was recorded (an old saved reminder): the day of its next fire is used.
+         */
+        public final int anchor;
         Item(long at, String what, String every, String id, boolean legacy) {
+            this(at, what, every, id, legacy, 0);
+        }
+        Item(long at, String what, String every, String id, boolean legacy, int anchor) {
             this.at = at; this.what = what; this.every = every; this.id = id; this.legacy = legacy;
+            this.anchor = anchor > 0 ? anchor : dayOf(at);
         }
         public String alarmData() { return "ingobia-reminder://alarm/" + id; }
-        Item at(long next) { return new Item(next, what, every, id, false); }
+        Item at(long next) { return new Item(next, what, every, id, false, anchor); }
+    }
+
+    /** The day of the month of an instant, in the phone's own zone. */
+    static int dayOf(long at) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(at);
+        return c.get(java.util.Calendar.DAY_OF_MONTH);
     }
 
     private static final java.util.List<Item> items = new java.util.ArrayList<Item>();
@@ -69,7 +89,7 @@ public final class Reminders {
                     if (item.every.isEmpty()) { missed++; continue; }
                     int guard = 0;
                     while (next <= now && guard++ < 5000) {
-                        long advanced = Every.next(next, item.every);
+                        long advanced = Every.next(next, item.every, item.anchor);
                         if (advanced <= next) break;
                         next = advanced;
                     }
@@ -118,7 +138,7 @@ public final class Reminders {
         long next = due;
         int guard = 0;
         if (!item.every.isEmpty()) while (next <= Math.max(now, due) && guard++ < 5000) {
-            long after = Every.next(next, item.every);
+            long after = Every.next(next, item.every, item.anchor);
             if (after <= next) break;
             next = after;
         }
@@ -248,7 +268,8 @@ public final class Reminders {
         for (int i = 0; i < items.size(); i++) {
             Item it = items.get(i);
             b.append(it.at).append('\t').append(it.what.replace('\t', ' ').replace('\n', ' '))
-             .append('\t').append(it.every).append('\t').append(it.legacy ? "" : it.id).append('\n');
+             .append('\t').append(it.every).append('\t').append(it.legacy ? "" : it.id)
+             .append('\t').append(it.anchor).append('\n');
         }
         return b.toString();
     }
@@ -265,7 +286,11 @@ public final class Reminders {
                 long at = Long.parseLong(p[0].trim());
                 boolean legacy = p.length < 4 || p[3].isEmpty();
                 String id = legacy ? "old-" + at + "-" + legacyRow++ : p[3];
-                items.add(new Item(at, p[1], p.length > 2 ? p[2] : "", id, legacy));
+                // an old line has no anchor column: the day of its next fire is the anchor, which is the only day
+                // the record still holds, so nothing already saved is broken and nothing is moved to a day he never said
+                int anchor = 0;
+                if (p.length > 4) { try { anchor = Integer.parseInt(p[4].trim()); } catch (NumberFormatException ignored) { } }
+                items.add(new Item(at, p[1], p.length > 2 ? p[2] : "", id, legacy, anchor));
             } catch (NumberFormatException ignored) { }
         }
     }

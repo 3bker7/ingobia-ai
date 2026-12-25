@@ -186,6 +186,23 @@ public final class Every {
      * days. An hour is an hour.
      */
     public static long next(long dueAt, String rule) {
+        java.util.Calendar c0 = java.util.Calendar.getInstance();
+        c0.setTimeInMillis(dueAt);
+        return next(dueAt, rule, c0.get(java.util.Calendar.DAY_OF_MONTH));
+    }
+
+    /**
+     * The same, with the day he named kept: the anchor.
+     *
+     * <p>FOUND 25 December, sweeping the repeat axis: a monthly reminder on the 31st drifted for ever after the first
+     * short month - 31 January, 28 February, then 28 March, 28 April - because each fire was counted from the last one,
+     * and the day the short month clamped to became the new day. A monthly instalment on the 31st then arrives three
+     * days early every month, and nothing says so. The anchor is the day he said, and every fire is counted from it:
+     * 31 January, 28 February, 31 March, 30 April, 31 May - back to his day as soon as the month allows.
+     *
+     * <p>The day is clamped to the month's last day when the month is short, which is the calendar rule of 22 December.
+     */
+    public static long next(long dueAt, String rule, int anchorDay) {
         if (rule == null || rule.length() < 3) return dueAt;
         char unit = rule.charAt(0);
         int count;
@@ -197,8 +214,12 @@ public final class Every {
         c.setTimeInMillis(dueAt);
         if (unit == 'D') c.add(java.util.Calendar.DAY_OF_MONTH, count);
         else if (unit == 'W') c.add(java.util.Calendar.WEEK_OF_YEAR, count);
-        else if (unit == 'M') c.add(java.util.Calendar.MONTH, count);
-        else if (unit == 'Y') c.add(java.util.Calendar.YEAR, count);
+        else if (unit == 'M' || unit == 'Y') {
+            int day = anchorDay > 0 ? anchorDay : c.get(java.util.Calendar.DAY_OF_MONTH);
+            c.set(java.util.Calendar.DAY_OF_MONTH, 1);
+            c.add(unit == 'M' ? java.util.Calendar.MONTH : java.util.Calendar.YEAR, count);
+            c.set(java.util.Calendar.DAY_OF_MONTH, Math.min(day, c.getActualMaximum(java.util.Calendar.DAY_OF_MONTH)));
+        }
         else return dueAt;
         return c.getTimeInMillis();
     }
@@ -216,6 +237,13 @@ public final class Every {
      */
     public static String spoken(String rule, String said) {
         String base = spoken(rule);
+        // a monthly reminder says the day he named, and the date it will actually ring, so a short month cannot move it
+        // without a word: «كل شهر يوم ٣١ — الجاي ٢٨ فبراير» (main, 25 December)
+        if (base.length() > 0 && said != null && rule != null && rule.startsWith("M:")) {
+            int day = When.dayOfMonthNumber(NameSlot.norm(said).trim().split("\\s+"), When.dayOfMonthIndex(NameSlot.norm(said).trim().split("\\s+")));
+            if (day > 0 && day != When.LAST) return base + " يوم " + arabic(String.valueOf(day));
+            if (day == When.LAST) return base + " آخر الشهر";
+        }
         if (base.length() == 0 || said == null || rule == null || !rule.startsWith("W:")) return base;
         int day = weekdayIn(said);
         if (day < 0 || day >= DAY_SAID.length) return base;
