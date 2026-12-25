@@ -27,27 +27,13 @@ public class BreakTest {
 
     static int pass = 0, fail = 0;
 
-    /** The same comparison the app makes (NameSlot.norm): ة as ه, ى as ي, no harakat, no tatweel. */
-    static String norm(String s) {
-        if (s == null) return "";
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < s.length(); i++) {
-            char ch = s.charAt(i);
-            if (ch >= 0x064B && ch <= 0x0652) continue;
-            if (ch == 0x0640) continue;
-            if (ch == 'أ' || ch == 'إ' || ch == 'آ') ch = 'ا';
-            if (ch == 'ة') ch = 'ه';
-            if (ch == 'ى') ch = 'ي';
-            if (ch == 'ؤ') ch = 'و';
-            if (ch == 'ئ') ch = 'ي';
-            if (Character.isWhitespace(ch)) {
-                if (sb.length() > 0 && sb.charAt(sb.length() - 1) != ' ') sb.append(' ');
-                continue;
-            }
-            sb.append(ch);
-        }
-        return sb.toString().trim();
-    }
+    /**
+     * The comparison the app makes, asked from the app.
+     *
+     * <p>This was a hand-written copy of {@code NameSlot.norm} (main, 25 December: a pass that imitates part of the
+     * path is a pass that lies). A copy is a second fold that drifts; the test now asks the shipped one.
+     */
+    static String norm(String s) { return ai.ingobia.voice.NameSlot.fold(s); }
 
     static void holds(String what, boolean blocked) {
         if (blocked) { pass++; return; }

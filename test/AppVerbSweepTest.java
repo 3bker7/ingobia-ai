@@ -1,3 +1,4 @@
+import ai.ingobia.voice.ArabicText;
 import ai.ingobia.voice.KnownApps;
 import ai.ingobia.voice.ShippedPath;
 
@@ -16,6 +17,29 @@ public class AppVerbSweepTest {
     static void t(boolean c, String label) {
         if (!c) bad++;
         System.out.println((c ? "OK   " : "BAD  ") + label);
+    }
+
+    /**
+     * The name the app says it acted on, and whether that name is the one he said.
+     *
+     * <p>main, 25 December: «أي مِرور بيقلّد نص المسار هو مِرور بيكذب». This test used to ask whether the detail
+     * <em>contained</em> the wanted name, folded with ة→ه only. Two ways that lies: a substring is not a name
+     * («يوتيوب» is inside «يوتيوب ميوزك», so closing the music app would pass as closing YouTube), and a fold written
+     * by hand is not the reader's fold. The name is now read out of the detail and compared with the app's own fold,
+     * as a whole name.
+     */
+    static String named(String d) {
+        String s = d == null ? "" : d;
+        if (s.startsWith("home=")) s = s.substring(5);
+        else if (s.startsWith("app=")) s = s.substring(4);
+        int k = s.indexOf(" say=");
+        if (k >= 0) s = s.substring(0, k);
+        return s.trim();
+    }
+
+    /** Whether the detail names this program - the whole name, folded the way the app folds. */
+    static boolean names(String d, String app) {
+        return ArabicText.normText(named(d)).equals(ArabicText.normText(app));
     }
 
     static final String[] VERBS = {"افتح ", "شغل ", "اقفل ", "نزل ", "شيل "};
@@ -38,14 +62,18 @@ public class AppVerbSweepTest {
                 if (!"HOME".equals(got)) continue;
                 String d = ShippedPath.detail(said);
                 // a close names the program he said, not the first word of its name
-                if (d.indexOf(APPS[i]) < 0 && d.indexOf(APPS[i].replace('ة', 'ه')) < 0) { cut++; System.out.println("BAD  names another program: «" + said + "» " + d); }
+                if (!names(d, APPS[i])) { cut++; System.out.println("BAD  names another program: «" + said + "» " + d); }
             }
         }
         t(silent == 0, "none of the " + n + " ends in silence (" + silent + " did)");
         t(cut == 0, "a close names the program he said (" + cut + " named something else)");
 
         String d1 = ShippedPath.detail("اقفل الالة الحاسبة");
-        t(d1.indexOf("الاله الحاسبه") >= 0 || d1.indexOf("الالة الحاسبة") >= 0, "«اقفل الالة الحاسبة» names both words: " + d1);
+        t(names(d1, "الالة الحاسبة"), "«اقفل الالة الحاسبة» names both words: " + d1);
+        // the trap the old comparison could not see: a name inside a longer name is not that name
+        String yt = ShippedPath.detail("اقفل يوتيوب ميوزك");
+        t(names(yt, "يوتيوب ميوزك"), "«اقفل يوتيوب ميوزك» names the program he said: " + yt);
+        t(!names(yt, "يوتيوب"), "closing «يوتيوب ميوزك» is not closing «يوتيوب»: " + yt);
         t("HOME".equals(ShippedPath.act("اقفل تيك توك", true, true, new String[1])), "«اقفل تيك توك» is a close, not a question");
 
         // an install is refused out loud, never asked about and never silent

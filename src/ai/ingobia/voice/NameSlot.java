@@ -20,19 +20,23 @@ public final class NameSlot {
             "قران", "القران", "اغنيه", "اغاني", "فيديو", "صور", "الصور"
     };
 
-    /** The letters as the parser compares them: no diacritics, ة as ه, ى as ي, no tatweel. */
+    /**
+     * The letters as the parser compares them: no diacritics, ة as ه, ى as ي, no tatweel.
+     *
+     * <p>main, 25 December: «أي مِرور بيقلّد نص المسار هو مِرور بيكذب». This was the third hand-written copy of the
+     * letter fold, and the widest-reaching one - every name comparison asks it. The copy was weaker than the reader:
+     * the Arabic-Indic digits and ٲ ٳ پ چ ڤ ڨ گ were folded there and left alone here (the same 17 characters found in
+     * {@code Cover.norm}). The fold is {@link ArabicText#foldLetters}; what stays local is what is not the fold: the
+     * harakat and the tatweel go, and a run of whitespace becomes one space.
+     */
     static String norm(String s) {
         if (s == null) return "";
+        String folded = ArabicText.foldLetters(s);
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < s.length(); i++) {
-            char ch = s.charAt(i);
+        for (int i = 0; i < folded.length(); i++) {
+            char ch = folded.charAt(i);
             if (ch >= 0x064B && ch <= 0x0652) continue;      // harakat
             if (ch == 0x0640) continue;                       // tatweel
-            if (ch == 'أ' || ch == 'إ' || ch == 'آ') ch = 'ا';
-            if (ch == 'ة') ch = 'ه';
-            if (ch == 'ى') ch = 'ي';
-            if (ch == 'ؤ') ch = 'و';
-            if (ch == 'ئ') ch = 'ي';
             if (Character.isWhitespace(ch)) {
                 if (sb.length() > 0 && sb.charAt(sb.length() - 1) != ' ') sb.append(' ');
                 continue;
@@ -41,6 +45,9 @@ public final class NameSlot {
         }
         return sb.toString().trim();
     }
+
+    /** The same fold, public: a test that grades a name must compare it the way the app compares it. */
+    public static String fold(String s) { return norm(s); }
 
     /** True when the phrase is part of the command language, so it can never be a person's name. */
     public static boolean isVocabulary(String phrase) {

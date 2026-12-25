@@ -1,5 +1,6 @@
 import ai.ingobia.voice.ArabicText;
 import ai.ingobia.voice.Cover;
+import ai.ingobia.voice.NameSlot;
 
 /**
  * One fold, not two.
@@ -10,8 +11,9 @@ import ai.ingobia.voice.Cover;
  * copy - the Arabic-Indic digits ٠ to ٩, ٲ, ٳ, and پ چ ڤ ڨ گ.
  *
  * <p>This pins the fact that there is no gap left: every letter and digit of the Arabic block folds the same way in
- * both, and the words people actually say with those letters fold to the same word. It does not pin the copy - the
- * copy is gone; {@code Cover.norm} asks {@code ArabicText.foldLetters}.
+ * the coverage rule, in the name comparison and in the reader, and the words people actually say with those letters
+ * fold to the same word. It does not pin a copy - the copies are gone; {@code Cover.norm} and {@code NameSlot.norm}
+ * both ask {@code ArabicText.foldLetters}.
  */
 public final class CoverFoldTest {
 
@@ -45,6 +47,22 @@ public final class CoverFoldTest {
         ok(Cover.norm("گ").equals(Cover.norm("ك")), "گ and ك are not the same letter for the coverage rule");
         ok(Cover.norm("چات").equals(Cover.norm("جات")), "«چات» and «جات» are not the same word");
         ok(Cover.norm("الڤيديو").equals(Cover.norm("الفيديو")), "«الڤيديو» and «الفيديو» are not the same word");
+
+        // ---- the name comparison asks the same fold, and it is the one with the widest reach ----
+        int names = 0;
+        for (int cp = 0x0600; cp <= 0x06FF; cp++) {
+            char ch = (char) cp;
+            if (!Character.isLetterOrDigit(ch)) continue;
+            names++;
+            String w = "ال" + ch + "ب";
+            ok(ArabicText.normText(w).equals(NameSlot.fold(w)), "name fold of «ال" + ch + "ب» is not the reader's: "
+                    + ArabicText.normText(w) + " vs " + NameSlot.fold(w));
+        }
+        ok(names > 100, "the name sweep did not reach the Arabic block: " + names + " letters");
+        ok(NameSlot.fold("محمد ٢").equals(NameSlot.fold("محمد 2")), "«محمد ٢» and «محمد 2» are not the same name");
+        ok(NameSlot.fold("چات").equals(NameSlot.fold("جات")), "«چات» and «جات» are not the same name");
+        ok(NameSlot.fold("الڤيديو").equals(NameSlot.fold("الفيديو")), "«الڤيديو» and «الفيديو» are not the same name");
+        ok(NameSlot.fold("  محمد   طارق ").equals("محمد طارق"), "the name fold stopped collapsing spaces");
 
         // ---- what the coverage rule keeps as its own: punctuation and case ----
         ok(Cover.norm("07:00").equals("07:00"), "the coverage rule lost the colon a label is split on");
