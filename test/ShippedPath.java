@@ -1075,6 +1075,14 @@ public final class ShippedPath {
         boolean roleThenName = callTo.indexOf(' ') > 0
                 && (Addressed.person(callTo.substring(0, callTo.indexOf(' '))).length() > 0
                     || Addressed.kinship(callTo.substring(0, callTo.indexOf(' '))));
+        // A CALL IS THE ONE ACT THAT CANNOT BE TAKEN BACK (main, 25 December): «كلم محمود وكلام ملوش معنى» rang محمود
+        // while the sentence held a clause the app could not read, because the call gate never asked the split guard
+        // the other paths ask. The wider clause test is the one that refuses rather than splits, and it belongs here,
+        // before the address book: a call placed on half a sentence is worse than a question.
+        if (callQ != null && (callQ.type == Command.CALL || callQ.type == Command.DIAL) && Split.secondClause(said)) {
+            out[0] = Split.oneAtATime(Split.parts(said, splitRead()));
+            return ask(18);
+        }
         if (callQ != null && callQ.type == Command.CALL
                 && ("PHONE".equals(recipientState(callQ)) || roleWithName || roleThenName)
                 && (!TwoPeople.asks(said) || roleThenName) && !TimeInName.has(said) && !IntentRoute.framed(said)

@@ -300,7 +300,12 @@ public final class Split {
     /** Whether this word is one the app itself uses: a placeholder («وقت»، «حاجة») or a word from its own phrases
      *  («وضع» from «وضع الطيران»). Such a word is never a joining «و». */
     static boolean appWord(String w) {
-        return Vague.isPlaceholder(w) || Utilities.names(w);
+        if (Vague.isPlaceholder(w) || Utilities.names(w)) return true;
+        // the people words too: «كلم ولدي كريم» holds «ولدي» («و» + «لدي»), «كلم محمود وانا في الشغل» holds «وانا»,
+        // and «ابعت لمريم كل سنة وانتَ طيبة» holds «وانتَ» - three sentences that must stay one request. The app
+        // knows those words as people, so it asks its own tables instead of a new list (main, 25 December: the split
+        // asks the word, not the letter).
+        return Addressed.kinship(w) || Addressed.person(w).length() > 0 || Roles.of(w).length() > 0;
     }
 
     /** The words a request cannot end on: what comes after them belongs to the same request. */

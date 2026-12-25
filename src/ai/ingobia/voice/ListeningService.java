@@ -3342,7 +3342,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // two requests in one breath: running the first and saying nothing about the second looks like success and
         // leaves half the sentence undone (owner's blind set, 18 December). Nothing runs until he says which one
         String saidForSplit = c == null || c.raw == null ? "" : c.raw;
-        if (Split.secondRequest(saidForSplit)) {
+        // a call is the one act that cannot be taken back (main, 25 December): «كلم محمود وكلام ملوش معنى» rang محمود
+        // while the sentence held a clause the app could not read. A call passes the wider clause test as well as the
+        // request test the other paths pass, so a half-understood sentence is a question, never a ring.
+        boolean callHere = c != null && (c.type == Command.CALL || c.type == Command.DIAL);
+        if (Split.secondRequest(saidForSplit) || (callHere && Split.secondClause(saidForSplit))) {
             String line = Split.oneAtATime(saidForSplit);
             setNote(line);
             Notice.result(line);
