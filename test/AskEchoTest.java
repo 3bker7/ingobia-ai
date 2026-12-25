@@ -40,6 +40,12 @@ public class AskEchoTest {
         "كلم محمود وكلام ملوش معنى", "الوضع الليلي", "هو ده", "كلم حد", "ابعت لحد", "صحح", "دفعت",
     };
 
+    /** The sentences that reach the path inside an app: the branch that asks before it moves. */
+    static final String[] PATH_SENTENCES = {
+        "افتح ستوري عمر على الانستجرام", "شوف بوست عمر على الفيسبوك", "افتح الحالة مريم على الواتساب",
+        "وريني بروفايل سارة على الانستجرام",
+    };
+
     static final String[][] FILES = {
         {"data/corpus/heldout.tsv", "2"}, {"data/corpus/detail.tsv", "1"},
         {"data/corpus/understanding.tsv", "2"}, {"data/corpus/compose_held.tsv", "2"},
@@ -68,6 +74,9 @@ public class AskEchoTest {
             }
         }
         for (int i = 0; i < ASK_SENTENCES.length; i++) check(ASK_SENTENCES[i], "site", sites, false);
+        // THE PATH INSIDE AN APP ASKS TOO, AND IT WAS THE ONE BRANCH THIS GUARD COULD NOT SEE (found 26 December):
+        // it is labelled INSIDE rather than ASK, so a line that was the sentence itself passed here unread.
+        for (int i = 0; i < PATH_SENTENCES.length; i++) check(PATH_SENTENCES[i], "inside", sites, false);
         System.out.println("rows=" + rows + " asked=" + asked + " ask sites reached=" + sites.size());
         System.out.println("sites: " + sites);
         t(sites.size() >= 12, "the sets and the site sentences reach at least twelve ask sites (got " + sites.size() + ")");
@@ -78,8 +87,10 @@ public class AskEchoTest {
     static void check(String said, String where, Set<String> sites, boolean count) {
         String[] out = new String[1];
         String got = ShippedPath.act(said, true, true, out);
-        if (!"ASK".equals(got)) return;
-        if (count) sites.add(ShippedPath.lastAskSite);
+        // a branch that asks a question is guarded whatever it is labelled: the path inside an app asks
+        // «هفتح …، أفتح؟», and the label was the reason a line that was the sentence passed this guard
+        if (!"ASK".equals(got) && !"INSIDE".equals(got)) return;
+        if (count && "ASK".equals(got)) sites.add(ShippedPath.lastAskSite);
         String q = out[0] == null ? "" : out[0].trim();
         String fs = flat(said), fq = flat(q);
         t(q.length() > 0, where + ": «" + said + "» -> no question at all (site " + ShippedPath.lastAskSite + ")");

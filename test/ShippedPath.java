@@ -1265,7 +1265,16 @@ public final class ShippedPath {
         Command vagueCmd = CommandParser.parse(said);
         boolean vagueHere = vagueCmd != null && Vague.noObject(vagueCmd);
         Inside.Place place = Inside.of(said, Sections.shipped());
-        if (!frameNote && !cannotHere && !vagueHere && place.needsPath(said)) { out[0] = said; return "INSIDE"; }
+        if (!frameNote && !cannotHere && !vagueHere && place.needsPath(said)) {
+            // THE APP SAYS THE PATH IN HIS WORDS AND ASKS BEFORE IT MOVES (main, 23 December; the app's line is
+            // SectionPath.ask and the mirror said the sentence itself until 26 December). A mirror that says the
+            // sentence back where the app says a question is a mirror that lies about the words, and the words are
+            // the product here. The place is named in the shipped table's word - the same one the stop line checks
+            // on the screen - so the question and the stop cannot disagree.
+            AppSections.Row pathRow = AppSections.shipped().row(AppTable.pkgFor(place.app), place.section);
+            out[0] = SectionPath.ask(place.app, SectionPath.placeWord(pathRow, place.section), place.person);
+            return "INSIDE";
+        }
         // the app's own rule, in the app's own place: a request this phone cannot carry out is answered, not acted on
         // the undo is read before the refusals, at the same place the app reads it
         if (Undo.limit(said).length() > 0) { out[0] = said; return "CANNOT"; }

@@ -1382,6 +1382,26 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             }
             AppAsk.clear();
         }
+        // THE ANSWER TO «هفتح …، وأدور على …. أفتح؟» (main, 23 December; wired 26 December). The question was asked
+        // and nothing took the answer, so the sentence was lost and the program was opened without the path ever
+        // being said. A yes runs the same sentence again through the same path, so there is one way in and not two,
+        // and the confirmation is good for one run (PathAsk.take). A soft yes counts here and only here: opening a
+        // program is not a send and not a payment, and a yes with a no inside it is read by Yes as a no. Anything
+        // else spends the question, so a yes given to another moment never opens this one.
+        if (PathAsk.waiting(System.currentTimeMillis()) && said.length() > 0) {
+            if (Yes.of(said)) {
+                String pathSaid = PathAsk.sentence();
+                PathAsk.confirm(pathSaid, System.currentTimeMillis());
+                Trail.add(this, "أيوه على الطريق: " + pathSaid);
+                SafeLog.add("CONSENT", "PATH_YES");
+                saidLater(pathSaid, 0);
+                setNote("ماشي، بفتح");
+                busy = false;
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return;
+            }
+            PathAsk.clear();
+        }
         if (said.length() == 0) {
             awaiting = true;
             setNote("قول أمرك...");
@@ -1793,7 +1813,28 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         boolean vagueHere = local != null && Vague.noObject(local);
         Inside.Place inside = Inside.of(said, Sections.shipped());
         if (!frameNote && !cannotHere && !vagueHere && inside.needsPath(said)) {
-            String path = Inside.readBack(inside);
+            // THE PLACE IS NAMED IN THE SHIPPED TABLE'S WORD, AND THE QUESTION COMES BEFORE ANYTHING MOVES (main,
+            // 23 December; found 26 December). The app opened the program and never said the path it had composed:
+            // the read-back was assigned to a variable nothing read, and SectionPath.ask was called by its own test
+            // and by nothing else. A sentence that names a place inside a program and a person in it moved his
+            // phone in silence. The row is read here, before the question, so the word he hears asked is the word
+            // the stop line checks on the screen - one word for the place, from one table.
+            String pathPkg = AppTable.pkgFor(inside.app);
+            AppSections.Row pathRow = pathPkg.length() > 0
+                    ? AppSections.shipped().row(pathPkg, inside.section) : null;
+            String placeWord = SectionPath.placeWord(pathRow, inside.section);
+            if (!PathAsk.take(said, System.currentTimeMillis())) {
+                String question = SectionPath.ask(inside.app, placeWord, inside.person);
+                PathAsk.offer(said, System.currentTimeMillis());
+                Trail.add(this, "هسأل قبل ما أتحرك: " + question);
+                SafeLog.add("INSIDE", "ASK");
+                setNote(question);
+                Notice.result(question);
+                Speak.say(this, question);
+                busy = false;
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return;
+            }
             // the app has no map of this app's screens yet, so it says the path and then offers to be taught,
             // rather than promising a walk it cannot make
             // the first source is the screen in front of him: if the word he asked for is a button on it, the app
@@ -1871,7 +1912,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 AppMap learned = new AppMap();
                 java.util.List<AppMap.Screen> screens = Maps.screens(this);
                 for (int i = 0; i < screens.size(); i++) learned.add(screens.get(i));
-                String pkg = AppTable.pkgFor(inside.app);
+                String pkg = pathPkg;
                 if (pkg.length() > 0) {
                     planned = InsideMap.plan(learned, pkg, inside.section, inside.person, Sections.shipped());
                 }
@@ -1884,9 +1925,8 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             // reads the screen it is standing on, asks SectionPath.stop what it sees, and says that - not a second
             // sentence composed here. A test that calls one function while the path builds its own line is not a
             // guard, it is reassurance.
-            AppSections.Row mapRow = null;
-            String mapPkg = AppTable.pkgFor(inside.app);
-            if (mapPkg.length() > 0) mapRow = AppSections.shipped().row(mapPkg, inside.section);
+            AppSections.Row mapRow = pathRow;
+            String mapPkg = pathPkg;
             SectionPath.Stop stop = SectionPath.stop(inside.app, mapRow, inside.person, seenLabels, true);
             if (mapRow != null && !stop.arrived) SectionPath.failed(mapPkg, mapRow.words[0]);
             String said2 = stop.said;

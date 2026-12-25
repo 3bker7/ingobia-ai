@@ -48,10 +48,13 @@ public class InsideTest {
         t(p("الستوري").section.equals("status"), "the section word alone is read");
         t(p("افتح الكاميرا").person.length() == 0, "no section, no person");
 
-        String say = Inside.readBack(one);
-        t(say.indexOf("أدخل") > 0 && say.indexOf("عمر") > 0 && say.indexOf("أكمّل") > 0,
-                "the path is said back in his words: " + say);
-        t(Inside.readBack(p("افتح الستوري")).indexOf("أدور على") < 0, "a person he did not name is not said");
+        // the path is said back to him in one place, SectionPath.ask, and these are the two properties the removed
+        // second copy used to hold: every part he said is in the line, and a person he did not name is not
+        String say = ai.ingobia.voice.SectionPath.ask(one.app, ai.ingobia.voice.SectionPath.placeWord(null, one.section), one.person);
+        t(say.indexOf(one.person) > 0 && say.indexOf("أفتح؟") > 0,
+                "the path is said back in his words and asks: " + say);
+        t(ai.ingobia.voice.SectionPath.ask("انستجرام", "ستوري", "").equals("هفتح انستجرام، وأدور على ستوري. أفتح؟"),
+                "a person he did not name is not said, and nothing is left hanging where he would have been");
 
         // the article is not part of the word: the table listed «جروبات» and he says «الجروبات», so the place was
         // invisible to Inside and the place-inside-app path never ran for it (decision 164, 19 December)

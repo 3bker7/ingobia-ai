@@ -36,6 +36,18 @@ public final class SectionPath {
         return "هفتح " + app + "، وأدور على " + look + ". أفتح؟";
     }
 
+    /**
+     * The place named the way the shipped table names it, so the question and the stop cannot disagree: the row's
+     * first word is the one he uses for the place and the one the stop line says («ستوري» for Instagram, «الحالة»
+     * for WhatsApp), and the sections table's own first word is only the fallback when the app has no row at all.
+     */
+    public static String placeWord(AppSections.Row row, String sectionKey) {
+        if (row != null && row.words != null && row.words.length > 0 && row.words[0].trim().length() > 0) {
+            return row.words[0].trim();
+        }
+        return Inside.sectionWord(sectionKey);
+    }
+
     /** True when the line can be said in one breath and ends in a question one word can answer. */
     public static boolean oneBreath(String line) {
         if (line == null) return false;

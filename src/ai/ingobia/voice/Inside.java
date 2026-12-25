@@ -139,26 +139,12 @@ public final class Inside {
     }
 
     /**
-     * The path in his words, before anything moves: «هفتح انستجرام، وأدخل الستوري، وأدور على عمر — أكمّل؟».
-     * A part he did not say is left out rather than filled in.
+     * The section in the word he uses for it, not the table's key.
+     *
+     * <p>The path back to him is composed in one place only, {@link SectionPath#ask}: there was a second copy here
+     * («هفتح …، وأدخل …، وأدور على … — أكمّل؟») that nothing in the app called, and two sentences for one moment is
+     * how the app ends up saying the one nobody guarded (removed 26 December, when the path was walked end to end).
      */
-    public static String readBack(Place place) {
-        if (place == null || !place.any()) return "";
-        StringBuilder b = new StringBuilder();
-        if (place.app.length() > 0) b.append("هفتح ").append(place.app);
-        if (place.section.length() > 0) {
-            if (b.length() > 0) b.append("، و");
-            b.append("أدخل ").append(sectionWord(place.section));
-        }
-        if (place.person.length() > 0) {
-            if (b.length() > 0) b.append("، و");
-            b.append("أدور على ").append(place.person);
-        }
-        if (b.length() == 0) return "";
-        return b.append(" — أكمّل؟").toString();
-    }
-
-    /** The section in the word he uses for it, not the table's key. */
     public static String sectionWord(String key) {
         Sections s = Sections.shipped();
         Sections.Section sec = s == null ? null : s.of(key);
