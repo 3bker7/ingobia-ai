@@ -20,6 +20,9 @@ public final class PersonRun {
     /** The screen needs a moment after the name is typed before the results are there. */
     static final int RESULTS_MS = 1400;
 
+    /** How long the results are waited for: a cap on patience, not a claim that they are there (rule 34). */
+    static final long RESULTS_CAP_MS = 5000L;
+
     private PersonRun() { }
 
     /** "" when the chat is open, otherwise the sentence to say. Blocks; call it off the main thread. */
@@ -43,8 +46,11 @@ public final class PersonRun {
         } catch (Throwable t) {
             return PersonAsk.stopped(who, name, "مش قادر أفتح «" + name + "»");
         }
-        try { Thread.sleep(SETTLE_MS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-        if (!Launcher.opened(WhatsAppStatusService.lastFrontPkg(), pkg)) {
+        // A CONDITION, NOT A SLEEP (rule 34, main 25 December): the program comes to the front when it comes, and the
+        // wait ends at a written cap instead of deciding that 1600 ms was enough
+        if (!Wait.until(new Wait.Cond() {
+            public boolean holds() { return Launcher.opened(WhatsAppStatusService.lastFrontPkg(), pkg); }
+        }, Wait.STEP_MS, Wait.CAP_MS)) {
             return PersonAsk.stopped(who, name, "البرنامج ماجاش في المقدمة");
         }
         if (svc == null) return ProfileTap.needService();
@@ -56,7 +62,11 @@ public final class PersonRun {
         // 2) the name goes into the field that is in front, and only after the app was proved in front
         String typed = svc.typeIntoField(pkg, who);
         if (typed.length() > 0) return PersonAsk.stopped(who, name, typed);
-        try { Thread.sleep(RESULTS_MS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        // THE RESULTS ARE A STATE TOO (rule 34): the rows appear when they appear, so the wait is for rows on the
+        // screen, not for a number of milliseconds after typing
+        Wait.until(new Wait.Cond() {
+            public boolean holds() { return svc.cands() != null && !svc.cands().isEmpty(); }
+        }, Wait.STEP_MS, RESULTS_CAP_MS);
 
         // 3) his row, chosen by the name on the screen - a tie is asked about, never guessed
         Dest.Pick pick = Dest.findNamed(svc.cands(), who);

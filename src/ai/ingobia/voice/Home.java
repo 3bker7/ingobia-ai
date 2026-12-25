@@ -100,7 +100,11 @@ public class Home extends Activity implements VoiceEngine.Listener {
             final StripView sv = strip;
             new Thread(new Runnable() {
                 public void run() {
-                    try { Thread.sleep(2500); } catch (InterruptedException ignored) { }
+                    // THE STRIP IS LAID OUT WHEN IT IS LAID OUT (rule 34): a fixed 2500 ms was a guess about the
+                    // framework's first layout pass, and the drag below reads the view's own position
+                    Wait.until(new Wait.Cond() {
+                        public boolean holds() { return sv.getHeight() > 0; }
+                    }, Wait.STEP_MS, 4000);
                     sv.post(new Runnable() {
                         public void run() {
                             int before = (int) sv.getY();

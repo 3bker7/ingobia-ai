@@ -47,7 +47,11 @@ public final class ProfileRun {
             return "مش قادر أفتح «" + name + "»";
         }
         // the proof first: nothing is pressed in an app that is not the one in front
-        try { Thread.sleep(SETTLE_MS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        // A CONDITION, NOT A SLEEP (rule 34): nothing is pressed in an app that is not in front, and the app waits
+        // for it to be in front rather than assuming 1600 ms was enough
+        Wait.until(new Wait.Cond() {
+            public boolean holds() { return Launcher.opened(WhatsAppStatusService.lastFrontPkg(), pkg); }
+        }, Wait.STEP_MS, Wait.CAP_MS);
         String front = WhatsAppStatusService.lastFrontPkg();
         if (!Launcher.opened(front, pkg)) {
             Trail.add(c, "البروفايل: البرنامج ماجاش في المقدمة (" + front + ")");

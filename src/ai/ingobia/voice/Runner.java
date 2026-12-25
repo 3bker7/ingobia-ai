@@ -738,9 +738,12 @@ public final class Runner {
             return;
         }
         sink.say("فاتح أدور على «" + goal.trim() + "»");
-        try { Thread.sleep(Browser.SETTLE_MS * 2); } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
+        // THE PAGE IS A CONDITION (rule 34): the browser has drawn something to read when it has drawn it, so the
+        // wait is for a screen with nodes, not for two settle-times added together
+        final WhatsAppStatusService waitSvc = WhatsAppStatusService.instance();
+        Wait.until(new Wait.Cond() {
+            public boolean holds() { return waitSvc != null && waitSvc.cands() != null && !waitSvc.cands().isEmpty(); }
+        }, Wait.STEP_MS, Wait.CAP_MS);
         WhatsAppStatusService svc = WhatsAppStatusService.instance();
         if (svc == null) {
             String m = "خدمة القراءة مش شغالة — افتح إنجوبيا وشغّلها";
