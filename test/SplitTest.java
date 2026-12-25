@@ -47,6 +47,17 @@ public class SplitTest {
         t(Split.parts("كلم محمود وبعدين كلم طارق").size() == 2, "both verbs said: still two");
         t(!"كلم كلم طارق".equals(Split.parts("كلم محمود وبعدين كلم طارق").get(1)), "and the verb is not doubled");
         t(Split.parts("اتصل بمحمود وبعدين بنور").size() == 2, "«اتصل بمحمود وبعدين بنور» is two calls");
+        // THE APP'S OWN VERBS START A REQUEST, NOT A SECOND HAND LIST (found 25 December, sweeping the compound axis):
+        // «حط» and «ذكرني» are verbs the app answers to and were not in this list, so «حط منبه ٧ الصبح وذكرني ادفع
+        // الكهربا الساعة ٩» was read as one alarm and answered «المنبه الساعة كام؟» - a question about a time the
+        // sentence had just said - while the same sentence with «نبهني» split into two.
+        t(Split.parts("حط منبه ٧ الصبح وذكرني ادفع الكهربا الساعة ٩").size() == 2,
+                "«حط منبه … وذكرني …» is two requests: " + Split.parts("حط منبه ٧ الصبح وذكرني ادفع الكهربا الساعة ٩"));
+        t(Split.parts("حط منبه ٧ الصبح وافتح يوتيوب").size() == 2,
+                "and an alarm and an app are two: " + Split.parts("حط منبه ٧ الصبح وافتح يوتيوب"));
+        t(Split.parts("حط منبه ٧ الصبح واكتب في الملاحظات اشتري لبن").size() == 2,
+                "and an alarm and a note are two: " + Split.parts("حط منبه ٧ الصبح واكتب في الملاحظات اشتري لبن"));
+        t(Split.parts("حط منبه ٧ الصبح").size() == 1, "one request stays one");
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         if (bad != 0) System.exit(1);
     }

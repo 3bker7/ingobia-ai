@@ -53,6 +53,14 @@ public class DetailPass {
             n++;
             int[] c = byAxis.get(axis);
             if (c == null) { c = new int[3]; byAxis.put(axis, c); }
+            // THE COMPOUND AXIS (found 25 December): two requests in one sentence, and the app answers them one at a
+            // time instead of running half of what he asked. The row wants «SPLIT».
+            if ("compound".equals(axis)) {
+                String d0 = ShippedPath.detail(said);
+                if (d0.startsWith("ask=ده طلبين")) c[0]++;
+                else { c[1]++; wrongs.add(axis + " | «" + said + "» must be answered as two requests, got «" + d0 + "»"); }
+                continue;
+            }
             // THE CHAIN AXIS (main, 25 December): a repeating reminder is a series, and the day he named has to survive
             // every short month. The row is «start>anchor|d1,d2,d3,...»: the first date is what the sentence resolves
             // to, and the rest are the next fires counted from the anchor, not from the fire before them.

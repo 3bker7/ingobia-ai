@@ -92,6 +92,26 @@ public final class ShippedPath {
      * app said "say the rest", which is the right answer for a request with nothing in it.
      */
     /** The people in the mirror's contact book: the corpus' name pools, and the words for his own family. */
+    /**
+     * The app's own reader for half a sentence (ListeningService.reader): the parser first, then the model when it is
+     * sure. The mirror used the parser alone, so a half the app reads through the model counted as no half at all and
+     * a compound the app answers «ده طلبين» was measured as one request (found 25 December, sweeping the compound
+     * axis).
+     */
+    static Split.Read splitRead() {
+        return new Split.Read() {
+            public Command of(String part) {
+                Command c = CommandParser.parse(part);
+                if (c != null && c.type != Command.UNKNOWN) return c;
+                if (part == null || part.trim().length() == 0) return null;
+                if (rules == null) return null;
+                IntentModel.Guess g = rules.classify(part);
+                if (!g.sure()) return null;
+                return IntentRoute.from(g.intent, part);
+            }
+        };
+    }
+
     static final String[] PEOPLE = {"محمود", "سارة", "بابا", "ماما", "خالد", "أحمد", "منى", "عمي", "صاحبي",
         "محمد", "يوسف", "أخويا", "أختي", "البواب", "الدكتور", "حسن", "فاطمة", "كريم", "نادية", "عمر",
         "هدير", "نور", "طارق", "سلمى", "جدو", "جدي", "زوجتي", "مراتي", "ابني", "بنتي", "المدير", "زميلي",
@@ -539,7 +559,7 @@ public final class ShippedPath {
             // the alarm's own question is more specific than the general one («الساعة ٧ الصبح ولا بالليل؟» before
             // «المنبه الساعة كام؟»), so it is asked first
             // two requests in one breath: the app asks for them one at a time, and that is the question to print
-            if (Split.compound(s)) return "ask=" + Split.oneAtATime(s);
+            if (Split.compound(s) || Split.parts(s, splitRead()).size() > 1) return "ask=" + Split.oneAtATime(s);
             if (Clock.namesNight(s)) return "ask=" + Clock.NIGHT_QUESTION;
             Command cr = CommandParser.parse(s);
             if (Roles.of(cr.target).length() > 0) return "ask=" + Roles.question(Roles.of(cr.target));
@@ -1232,7 +1252,7 @@ public final class ShippedPath {
             // the shipped order for a sentence the parser read completely: try to run it as parts first
             // (PlanRun.fromParts, ListeningService.java:745), then refuse it whole if it is two requests
             // (ListeningService.java:751), and only then run it as one command
-            if (Split.parts(said).size() > 1) return "SPLIT";
+            if (Split.parts(said, splitRead()).size() > 1) return "SPLIT";
             // the app answers a compound with a question, never silence: «ده طلبين: الأول … والتاني … — أعملهم
             // واحد واحد؟» (ListeningService.java:878). The mirror counted that as doing nothing (17 December)
             if (Split.compound(said)) return ask(33);

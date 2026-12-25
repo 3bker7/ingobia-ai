@@ -386,7 +386,13 @@ public final class Split {
         if (text == null) return false;
         String t = text.trim();
         for (int i = 0; i < REQUEST_VERBS.length; i++) if (t.startsWith(REQUEST_VERBS[i])) return true;
-        return false;
+        // THE APP'S OWN VOCABULARY, NOT A SECOND HAND LIST (found 25 December sweeping the compound axis): «حط» and
+        // «ذكرني» are verbs the app answers to and were not in the list above, so «حط منبه ٧ الصبح وذكرني ادفع
+        // الكهربا الساعة ٩» was read as one alarm and answered «المنبه الساعة كام؟» - a question about a time the
+        // sentence had just said - while the same sentence with «نبهني» split properly into two requests.
+        // the app's own order vocabulary, not every verb shape it can conjugate: «ادخل على صفحتي الشخصية» is a
+        // place inside an app and a half the app cannot do alone, and SplitTest holds that sentence whole
+        return CommandWords.is(firstWord(t));
     }
 
     private static boolean known(String text, Read read) {
