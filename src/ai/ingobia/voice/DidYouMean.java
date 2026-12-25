@@ -72,10 +72,18 @@ public final class DidYouMean {
         if (sec != null && sec.resolve(word).length() > 0) return "";
         // two faults from an app the phone ships
         String near = KnownApps.nearWithin(word, 2);
-        if (near.length() > 0) return "تقصد " + near + "؟";
+        if (near.length() > 0) {
+            // the question keeps the name it asked about: an explicit «أيوه» opens it (main, 25 December - a question
+            // with no path is the same defect as a claim with no proof)
+            AppAsk.offer(near, System.currentTimeMillis());
+            return "تقصد " + near + "؟";
+        }
         // or from a place inside an app
         String nearSection = sec == null ? "" : sec.near(word);
-        if (nearSection.length() > 0) return "تقصد " + nearSection + "؟";
+        if (nearSection.length() > 0) {
+            AppAsk.offer(nearSection, System.currentTimeMillis());
+            return "تقصد " + nearSection + "؟";
+        }
         return "";
     }
 }

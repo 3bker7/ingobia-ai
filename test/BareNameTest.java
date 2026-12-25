@@ -21,12 +21,14 @@ public class BareNameTest {
 
     public static void main(String[] a) {
         String cp = Needs.ask("سي أي بي");
-        ok(cp.contains("مش لاقي برنامج اسمه") && cp.contains("سي أي بي"), "«سي أي بي» names the program it could not find: " + cp);
+        // A QUESTION, NOT A CLAIM (main, 25 December): the phrase is name-shaped, so the app asks about it and keeps
+        // the name for the yes - «مش لاقي برنامج اسمه …» said before he answered tells him the app already searched.
+        ok(cp.contains("تقصد برنامج اسمه") && cp.contains("سي أي بي"), "«سي أي بي» is asked about by name: " + cp);
         String cod = Needs.ask("كول اوف ديوتي");
-        ok(cod.contains("مش لاقي برنامج اسمه") && cod.contains("كول اوف ديوتي"), "and «كول اوف ديوتي»: " + cod);
-        ok(!Needs.ask("ابعت رسالة").contains("مش لاقي برنامج"), "a sentence with a verb keeps its own question: " + Needs.ask("ابعت رسالة"));
-        ok(!Needs.ask("البرنامج").contains("مش لاقي برنامج"), "a word that stands in for a name is not a program: " + Needs.ask("البرنامج"));
-        ok(!Needs.ask("حاجة").contains("مش لاقي برنامج"), "and «حاجة» neither: " + Needs.ask("حاجة"));
+        ok(cod.contains("تقصد برنامج اسمه") && cod.contains("كول اوف ديوتي"), "and «كول اوف ديوتي»: " + cod);
+        ok(!Needs.ask("ابعت رسالة").contains("تقصد برنامج"), "a sentence with a verb keeps its own question: " + Needs.ask("ابعت رسالة"));
+        ok(!Needs.ask("البرنامج").contains("تقصد برنامج"), "a word that stands in for a name is not a program: " + Needs.ask("البرنامج"));
+        ok(!Needs.ask("حاجة").contains("تقصد برنامج"), "and «حاجة» neither: " + Needs.ask("حاجة"));
         ok(Needs.GENERIC.equals(Needs.ask("الجو حر النهاردة")), "a sentence that is not a name still gets the plain question: " + Needs.ask("الجو حر النهاردة"));
         ok("".equals(Needs.bareName("افتح يوتيوب")), "a name inside a verb is not a bare name");
         ok("سي أي بي".equals(Needs.bareName("سي أي بي")), "and the name on its own is");

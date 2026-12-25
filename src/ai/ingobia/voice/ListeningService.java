@@ -1356,6 +1356,32 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             }
             AssistAsk.clear();
         }
+        // THE ANSWER TO «تقصد برنامج اسمه «X»؟» (main, 25 December: a question with no path is the same defect as a
+        // claim with no proof). An explicit yes runs the open through the same path a spoken sentence takes - «افتح
+        // X» - so nothing here is a second way of opening anything, and a name the phone does not have ends at the
+        // app's own «مش لاقي» line. A soft yes asks again; anything else spends the question.
+        if (AppAsk.waiting(System.currentTimeMillis()) && said.length() > 0) {
+            if (Yes.commit(said)) {
+                String app = AppAsk.name();
+                AppAsk.clear();
+                Trail.add(this, "أيوه على اسم برنامج: " + app);
+                SafeLog.add("CONSENT", "APP_NAME_YES");
+                saidLater("افتح " + app, 0);
+                setNote("بفتح " + app);
+                busy = false;
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return;
+            }
+            if (Yes.of(said)) {
+                setNote(Yes.ASK_AGAIN);
+                Notice.waiting();
+                Speak.say(this, Yes.ASK_AGAIN);
+                busy = false;
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return;
+            }
+            AppAsk.clear();
+        }
         if (said.length() == 0) {
             awaiting = true;
             setNote("قول أمرك...");

@@ -132,7 +132,14 @@ public final class Needs {
         // him to repeat a sentence the app heard perfectly. The line names what it looked for, in the same words the
         // open path already uses (PlanRun), so he knows whether to say the name differently or stop asking for it.
         String bare = bareName(s);
-        if (bare.length() > 0) return "مش لاقي برنامج اسمه «" + bare + "» — قولي اسمه زي ما هو على الشاشة";
+        if (bare.length() > 0) {
+            // A QUESTION, NOT A CLAIM (main, 25 December): «مش لاقي برنامج اسمه «كلام ملوش معنى»» tells him the app
+            // understood him to be naming a program. The phrase passed the shape test, so the app asks about it and
+            // keeps the name: an explicit «أيوه» opens it through the same path a spoken sentence takes, and the
+            // line that says it cannot find the name comes then, as an answer to his yes.
+            AppAsk.offer(bare, System.currentTimeMillis());
+            return "تقصد برنامج اسمه «" + bare + "»؟";
+        }
         return GENERIC;
     }
 
