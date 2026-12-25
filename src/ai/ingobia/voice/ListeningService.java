@@ -1812,8 +1812,16 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 if (hit != null && hit.intent != null) {
                     hit.intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(hit.intent);
-                    try { Thread.sleep(1200L); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-                    openHere = Launcher.opened(WhatsAppStatusService.lastFrontPkg(), Runner.pkgOf(hit.intent));
+                    // A CONDITION, NOT A SLEEP (main, 25 December: «أي نومة ثابتة قبل قراءة حالة = عيب، مش تقدير»).
+                    // It slept 1200 ms and then decided the program had opened, so a cold start answered «مش قادر
+                    // أفتح» while it was still coming up. Now it asks whether the program is in front until it is,
+                    // and gives up at the cap instead of deciding for it.
+                    final String wantPkg = Runner.pkgOf(hit.intent);
+                    openHere = Wait.until(new Wait.Cond() {
+                        public boolean holds() {
+                            return Launcher.opened(WhatsAppStatusService.lastFrontPkg(), wantPkg);
+                        }
+                    }, Wait.STEP_MS, Wait.CAP_MS);
                 }
             } catch (Throwable ignored) { }
             if (!openHere) {

@@ -115,6 +115,20 @@ public final class SectionPathTest {
                 "and it says the app is open and leaves the searching to him: «" + fresh.said + "»");
         ok(fresh.said.indexOf("أفتح الانستجرام نفسه") < 0, "it does not offer to open what it just opened");
 
+        // A CONDITION, NOT A SLEEP (main, 25 December): the open path asked a number of milliseconds and then decided
+        // the program had opened. It asks the state now, and this pins the shape so the sleep cannot come back.
+        int openAt = runner.indexOf("startActivity(hit.intent)");
+        String openBlock = openAt < 0 ? "" : runner.substring(openAt, Math.min(runner.length(), openAt + 1200));
+        ok(openBlock.indexOf("Thread.sleep") < 0, "opening the app waits on a condition, not a fixed sleep");
+        ok(openBlock.indexOf("Wait.until(") >= 0, "and the condition is Wait.until");
+
+        // A BLANK SCREEN IS NOT A MISSING SECTION: the program opened and nothing was drawn yet
+        ai.ingobia.voice.SectionPath.Stop blank = ai.ingobia.voice.SectionPath.stop("الانستجرام", ig, "عمر",
+                labels(), true);
+        ok(!blank.arrived && !blank.mayAct, "a screen that has not drawn means no press");
+        ok(blank.said.indexOf("الشاشة لسه مابانتش") >= 0, "and it says the screen is not there yet: «" + blank.said + "»");
+        ok(blank.said.indexOf("مش لاقي") < 0, "it does not claim the section is missing");
+
         System.out.println("SectionPathTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

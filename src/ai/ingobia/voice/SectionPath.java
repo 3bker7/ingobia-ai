@@ -149,6 +149,12 @@ public final class SectionPath {
     public static Stop stop(String appName, AppSections.Row row, String person, List<String> screenLabels,
                             boolean justOpened) {
         String app = appName == null || appName.trim().length() == 0 ? "البرنامج" : appName.trim();
+        // A SCREEN THAT HAS NOT DRAWN YET IS NOT A MISSING SECTION (main, 25 December). The app opened the program a
+        // moment ago and read nothing: saying «مش لاقي «ستوري» على الشاشة» there is a statement about a screen that
+        // does not exist yet. It says what is true - the program is open and its screen is not there yet.
+        if (justOpened && (screenLabels == null || screenLabels.isEmpty())) {
+            return new Stop(false, false, false, "فتحت " + app + "، والشاشة لسه مابانتش. استنى لحظة وأقولك.");
+        }
         AppSections.Arrival a = AppSections.arrival(row, screenLabels, app);
         if (!a.arrived) {
             if (justOpened && row != null) {
