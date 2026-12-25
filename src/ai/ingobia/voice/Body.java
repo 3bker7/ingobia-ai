@@ -19,6 +19,12 @@ public final class Body {
     /** The question, in his words, when there is nothing to send but the name of a thing. */
     public static final String ASK = "أبعت إيه بالظبط؟";
 
+    /** The question when there is nothing at all to send (ListeningService's send gate, and Runner's status path). */
+    public static final String ASK_EMPTY = "أبعت إيه؟";
+
+    /** The question when a status has nothing to post. */
+    public static final String ASK_STATUS = "أنشر إيه؟";
+
     /** Words that point at something said or sent before, so the body is a reference and not the words. */
     static final String[][] OLD = {{"نفس"}, {"اللي", "بعت"}, {"اللي", "بعتت"}, {"اللي", "قلت"}, {"اللي", "قلتلك"},
         {"زي", "اللي"}, {"الرسالة", "اللي"}, {"الرساله", "اللي"}, {"نفسها"}, {"نفسه"}};

@@ -3470,7 +3470,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // person, and a message that has left cannot be taken back (owner's blind set, 18 December)
         // «انشر حالة» with nothing to post is a question, not a trip to the model (blind set six, T47, 19 December)
         if (c != null && c.type == Command.WA_STATUS && (c.text == null || c.text.trim().length() == 0)) {
-            String line = "أنشر إيه؟";
+            String line = Body.ASK_STATUS;
             setNote(line);
             Notice.result(line);
             Speak.say(this, line);
@@ -3485,7 +3485,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         // the send path never runs unless every part of it is there - a name it found and words to send. A sentence
         // that only looks like a send is a question, and the send is the one act that cannot be taken back.
         if (bodyAsk.length() == 0 && c != null && c.type == Command.WA_MESSAGE
-                && (c.text == null || c.text.trim().length() == 0)) bodyAsk = "أبعت إيه؟";
+                && (c.text == null || c.text.trim().length() == 0)) bodyAsk = Body.ASK_EMPTY;
         // and money, a parcel or a purchase is never a message: the guard already knew «بعت طرد» was not a send and
         // the message left anyway (row 52 of the phone's corpus, 22 December)
         if (c != null && c.type == Command.WA_MESSAGE && c.raw != null && MoneyGuard.is(c.raw)) {

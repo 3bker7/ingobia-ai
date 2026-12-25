@@ -387,6 +387,7 @@ run PronounContextTest 60
 run OpenReadTest 60
 run TwoPeopleTest 60
 run ConsentTest 60
+run AskEchoTest 120
 run AssistAskTest 60
 run WordFixTest 60
 run SettingTest 60

@@ -67,6 +67,19 @@ public final class ShippedPath {
     public static String lastAskSite = "";
 
     static String ask(int site) { lastAskSite = "s" + site; return "ASK"; }
+
+    /**
+     * THE MIRROR REPORTS THE APP'S QUESTION, NOT THE SENTENCE (main, 25 December: a mirror that imitates part of the
+     * path is a lying mirror). Most ask sites left out[0] as the sentence or as nothing, so every measurement of the
+     * words he would hear was measuring the mirror's own default. The app's own function for a sentence it could not
+     * place is Needs.ask - the one ListeningService calls at its last answer - and that is what a site with no line of
+     * its own reports. The sites with a more specific line set it themselves, before this runs.
+     */
+    static void questionLine(String said, String[] out) {
+        if (out == null || out.length == 0) return;
+        if (out[0] != null && out[0].length() > 0 && !out[0].equals(said)) return;
+        out[0] = Needs.ask(said);
+    }
     static TrainedPath tr;
     static IntentModel rules;
 
@@ -165,6 +178,39 @@ public final class ShippedPath {
         // a word that is a thing rather than a person - «ابعت للبنك»، «ابعت للتلاجة» - is a sentence with no recipient
         if (Body.isThing(t) || notAPerson(t)) return c.type == Command.CALL ? "PHONE" : "ASK";
         return "PHONE";
+    }
+
+    /**
+     * The line the app speaks when it will not take the recipient as it stands: its own words for that case, not the
+     * sentence he said. A message with a name and no words asks for the words (ListeningService's send gate); a
+     * message with nothing placeable asks who and what, which is the app's own question (Needs.ask).
+     */
+    static String recipientLine(Command c) {
+        if (c.type == Command.WA_MESSAGE && (c.text == null || c.text.trim().length() == 0)) return Body.ASK_EMPTY;
+        if (c.type == Command.WA_MESSAGE && Body.asksInstead(c.text).length() > 0) return Body.asksInstead(c.text);
+        return Needs.ask(c.raw == null ? "" : c.raw);
+    }
+
+    /**
+     * The line the app speaks for a call that carries a time: «أكلم محمود دلوقتي ولا أفكرك بعد نص ساعة؟». One copy,
+     * because the same question comes out of two gates in the app (the time-in-name gate and the call gate) and a
+     * second copy is how one of them ends up asking «أكلم مين؟» for a sentence that said the name.
+     */
+    static String callTimeLine(String said, Command c) {
+        String nm = callName(said, c);
+        // the time phrase is the words the time took: what is left of the sentence without them
+        java.util.List<String> rest = new java.util.ArrayList<String>(
+                java.util.Arrays.asList(TimeInName.without(said).trim().split("\\s+")));
+        StringBuilder whenB = new StringBuilder();
+        String[] all = said.trim().split("\\s+");
+        for (int i = 0; i < all.length; i++) {
+            if (rest.remove(all[i])) continue;
+            if (whenB.length() > 0) whenB.append(' ');
+            whenB.append(all[i]);
+        }
+        String when = whenB.toString().trim();
+        if (nm.length() == 0) return "أكلم مين؟";
+        return "أكلم " + nm + " دلوقتي" + (when.length() > 0 ? " ولا أفكرك " + when : "") + "؟";
     }
 
     public static boolean recipientOk(Command c) {
@@ -273,19 +319,19 @@ public final class ShippedPath {
         return k == null ? "EXPENSE" : k.toUpperCase(java.util.Locale.ROOT);
     }
 
-    static String acted(String intent, String said) {
+    static String acted(String intent, String said, String[] out) {
         // three narrow rules (owner's decision, 17 December): a search needs a search word, a sum needs an
         // operation or a calculation word, opening needs an app by its whole name
         // a sentence that does not carry what its intent needs is not acted on - and the app does not fall silent
         // there: it goes on to its own last answer, «مش فاهم الأمر» (Runner), which is a question. The mirror said
         // NOTHING, which was the one silence left in the measure (found 20 December: «وريني اجلفيسبوك»)
-        if (!Goal.enough(intent, said)) return ask(5);
+        if (!Goal.enough(intent, said)) { out[0] = Needs.ask(said); return ask(5); }
         // a request to read something back comes before anything that would write or send (U14, U07, 19 December)
         if (ReadOut.what(said).length() > 0) return "SAY";
         // a place inside an app the section table cannot read at all: the app asks what to open inside the app he
         // named, rather than opening it with the section missing and saying nothing (20 December, 176 of 1104
         // section words with one letter slipped). The parser's own rule, asked in the same place the app asks it.
-        if (CommandParser.unreadPlace(said).length() > 0) return ask(6);
+        if (CommandParser.unreadPlace(said).length() > 0) { out[0] = Needs.ask(said); return ask(6); }
         Command c = IntentRoute.from(intent, said);
         // the voice-message refusal comes out of the route as Command.SAY, and the mirror returned the intent's own
         // name, so a refusal read as the action it refused (21 December: «سجل صوت لبابا» was counted as a note it
@@ -301,15 +347,22 @@ public final class ShippedPath {
         // not a person in any of them - «البنك»، «التلاجات»، «الحساب» - is not a recipient.
         // a body that is a reference to an old message, or a thing, or a time, asks before the recipient is looked at:
         // «ابعت لسارة نفس الرسالة اللي بعتها لمحمود» has nothing to send, whatever the phone knows about سارة
-        if (c != null && c.type == Command.WA_MESSAGE && Body.asksInstead(c.text).length() > 0) return ask(7);
-        if (c != null && !"OK".equals(recipientState(c))) return recipientState(c);
+        if (c != null && c.type == Command.WA_MESSAGE && Body.asksInstead(c.text).length() > 0) {
+            out[0] = Body.asksInstead(c.text);
+            return ask(7);
+        }
+        if (c != null && !"OK".equals(recipientState(c))) {
+            String st = recipientState(c);
+            if ("ASK".equals(st)) out[0] = recipientLine(c);
+            return st;
+        }
         // «ابعت لسارة الجديدة»: a description after the name means he is not sure which one either, and a
         // message that has left cannot be taken back (owner's rule, 17 December)
         // a call to a described place is the phone's answer, not a question: «كلم العيادة» rings the clinic if the
         // address book has it and says so when it does not (main's instruction, 21 December, with decision-1063). A
         // message is not the same thing - it has left the phone by the time he could take it back, so it still asks
         if (c != null && c.type == Command.CALL && described(said)) return "PHONE";
-        if (c != null && c.type == Command.WA_MESSAGE && described(said)) return ask(8);
+        if (c != null && c.type == Command.WA_MESSAGE && described(said)) { out[0] = Needs.ask(said); return ask(8); }
         if (c != null) {
             // a command of the phone is run by the phone (Capability, 17 December): a switch is the switch, a
             // question about the torch is an answer, and a radio is a panel the app opens and cannot change
@@ -332,9 +385,9 @@ public final class ShippedPath {
         // has no time or no content in it yet (ListeningService.java:670)
         // a request to read something back is not a note and not a message (seventh set, U14 and U07, 19 December)
         // «الساعة سبعة» names the clock and asks for nothing (blind set six, T20, 19 December)
-        if (Clock.namesOnlyHour(said)) return ask(10);
+        if (Clock.namesOnlyHour(said)) { out[0] = Clock.offer(said); return ask(10); }
         Assist.Reply r = Assist.decide(intent, said, NOW);
-        if (r == null) return ask(11);
+        if (r == null) { out[0] = Needs.ask(said); return ask(11); }
         // whether the app asked him first before it would do this: main's three columns (24 December) - done without
         // asking, done after asking, and asked with nobody answering - start here, with the app's own reply
         lastConfirm = r.needsConfirm();
@@ -346,7 +399,14 @@ public final class ShippedPath {
                 || (r.kind == Assist.NOTE && r.say.startsWith("كتبت"));
         // the intent was read and did not act (an alarm with no hour, a message with nobody): the app asks the
         // question its own route would ask, and the site is recorded so the row can be joined to those words
-        if (!acts) lastAskSite = "s40 (acted: read, did not act)";
+        // THE ASSISTANT'S OWN LINE (main, 25 December): when the route read the intent and stopped to ask, the words
+        // it asks with are in the reply - «الساعة ٧ الصبح ولا بالليل؟», «أفكرك السبت الساعة ٨ الصبح؟»,
+        // «قبل ما تنام يعني الساعة كام؟». The mirror used to leave them out and the detail rebuilt them from
+        // Needs.ask, so the generic question stood where the app asks about the hour he named.
+        if (!acts) {
+            lastAskSite = "s40 (acted: read, did not act)";
+            if (r.say != null && r.say.trim().length() > 0) out[0] = r.say.trim();
+        }
         return acts ? intent : "ASK";
     }
 
@@ -393,20 +453,23 @@ public final class ShippedPath {
     /** True when the last act was a proposal the app waits for his «أيوه» on, not something it did on its own. */
     public static boolean lastConfirm = false;
 
-    static String parserIntent(Command c) {
+    static String parserIntent(Command c, String[] out) {
         if (c.type == Command.CALL || c.type == Command.DIAL) {
             // two names in one call: the app asks which one first (Muse's S32)
             // with the book in hand: «كلم محمود وقالي» holds one name, and «وقالي» only looked like a second one
-            if (TwoPeople.asks(c.raw) && TwoPeople.singleName(c.raw, PEOPLE_BOOK) == null) return ask(12);
+            if (TwoPeople.asks(c.raw) && TwoPeople.singleName(c.raw, PEOPLE_BOOK) == null) {
+                out[0] = TwoPeople.ONE_AT_A_TIME;
+                return ask(12);
+            }
             // a time phrase is not a name: «كلم مها بعد نص ساعة» rang whoever it found (owner's blind set, 18 December)
-            if (TimeInName.has(c.raw == null ? "" : c.raw)) return ask(13);
+            if (TimeInName.has(c.raw == null ? "" : c.raw)) { out[0] = callTimeLine(c.raw == null ? "" : c.raw, c); return ask(13); }
             return "CALL";
         }
         // a target that only points at one of several names nothing: it asks, it does not pick
-        if (c != null && Ref.has(c.target)) return ask(14);
+        if (c != null && Ref.has(c.target)) { out[0] = Ref.ASK; return ask(14); }
         // a phrase that describes something is not an app name: «افتح نفس الأغنية اللي شغلتها امبارح» opened an app called
         // that (owner's fourth set, 18 December). Narrow on purpose - a relative clause is the mark, not "not in my list"
-        if (c != null && c.type == Command.OPEN_APP && Describes.is(c.target)) return ask(15);
+        if (c != null && c.type == Command.OPEN_APP && Describes.is(c.target)) { out[0] = Describes.ASK; return ask(15); }
         if (c.type == Command.OPEN_APP) {
             if (Capability.handles(c.target)) return Capability.intent(c.target);
             int o = opens(c.target);
@@ -923,6 +986,7 @@ public final class ShippedPath {
 
     public static String act(String said, boolean correctorOn, boolean modelLive, String[] out) {
         String answer = actRaw(said, correctorOn, modelLive, out);
+        if ("ASK".equals(answer)) questionLine(said, out);
         // an empty answer is not an action. The app said nothing it could act on, and an empty string sitting in the
         // measure's wrong column is a defect in the measure, not in the app (17 December: «امتى التحديث الجديد» was
         // the last wrong action on the full path, and it was this)
@@ -935,14 +999,14 @@ public final class ShippedPath {
         said = Recipient.joinSeam(WordFix.fix(VerbFix.fix(said)));
         // two requests in one breath: doing the first and staying quiet about the second looks like success and leaves
         // half the sentence undone (owner's blind set, 18 December). Nothing runs until he says which
-        if (Split.secondRequest(said)) { out[0] = said; return ask(18); }
+        if (Split.secondRequest(said)) { out[0] = Split.oneAtATime(Split.parts(said, splitRead())); return ask(18); }
         // «مش» in front of an order is a refusal, and a refusal is not executed (24 December)
         if (Negation.refuses(said)) { out[0] = Negation.LINE; return "SAY"; }
         // the short things he says that are not orders: «استنى»، «اسكت»، «بتعرف تعمل إيه» have answers, not «مش فاهم»
         String reply = Reply.to(said);
         if (reply.length() > 0) { out[0] = reply; return "SAY"; }
         // he changed his mind inside the sentence: the name before the correction is not the name he wants
-        if (SelfFix.has(said)) { out[0] = said; return ask(19); }
+        if (SelfFix.has(said)) { out[0] = SelfFix.ASK; return ask(19); }
 
         String first = actOnce(said, correctorOn, modelLive, out);
         // the same retry the app does: a softener at the end comes off only when the sentence as heard led nowhere
@@ -1055,22 +1119,7 @@ public final class ShippedPath {
         // gate), which the mirror never had - the mirror went to the address book instead.
         Command callT = CommandParser.parse(said);
         if (callT != null && (callT.type == Command.CALL || callT.type == Command.DIAL) && TimeInName.has(said)) {
-            String nm = callName(said, callT);
-            // the time phrase is the words the time took: what is left of the sentence without them
-            java.util.List<String> rest = new java.util.ArrayList<String>(
-                    java.util.Arrays.asList(TimeInName.without(said).trim().split("\\s+")));
-            StringBuilder whenB = new StringBuilder();
-            String[] all = said.trim().split("\\s+");
-            for (int i = 0; i < all.length; i++) {
-                if (rest.remove(all[i])) continue;
-                if (whenB.length() > 0) whenB.append(' ');
-                whenB.append(all[i]);
-            }
-            String when = whenB.toString().trim();
-            String line;
-            if (nm.length() == 0) line = "أكلم مين؟";
-            else line = "أكلم " + nm + " دلوقتي" + (when.length() > 0 ? " ولا أفكرك " + when : "") + "؟";
-            out[0] = line;
+            out[0] = callTimeLine(said, callT);
             return ask(19);
         }
         // A CALL WHOSE TARGET NAMES NOTHING ASKS BEFORE THE PHONE GATE (main, 25 December). «كلم حد» went to the
@@ -1142,6 +1191,13 @@ public final class ShippedPath {
             // (ListeningService.java:863-885), two requests are said back with «أعملهم واحد واحد؟», and a condition
             // that asks the app to watch the world is refused. None of them is silence, and none of them acts.
             if (Cannot.watches(said)) return "CANNOT";
+            // TWO REQUESTS IS THE APP'S OWN QUESTION, NOT A QUESTION ABOUT ONE OF THEM (main, 25 December): the app
+            // says «ده طلبين: … — أعملهم واحد واحد؟» (ListeningService:1708) for a sentence it cannot read as one
+            // request, and the mirror said «المنبه الساعة كام؟» - asking for the hour of a sentence that said
+            // «الساعة ٧». The line is the app's, from the same splitter the detail reads.
+            java.util.List<String> shapeHalves = Split.parts(said, splitRead());
+            out[0] = (shapeHalves.size() > 1 || Split.secondClause(said))
+                    ? Split.oneAtATime(shapeHalves) : Needs.ask(said);
             return ask(23);
         }
         // a place inside an app with a person in it: the app says the path in his words and asks before moving
@@ -1193,7 +1249,7 @@ public final class ShippedPath {
         boolean talk = Talk.declarative(said) && !MoneyGuard.is(said);
         // talk is not a request, and the app does not stay silent about it: it goes on to the fallbacks that say
         // «مش فاهم» (ListeningService.java:1161). The mirror said NOTHING, which is the silence the app never makes.
-        if (talk) { out[0] = said; return ask(24); }
+        if (talk) { out[0] = Needs.ask(said); return ask(24); }
         // a real-world verb with a target the app cannot place: «كلم المطر» is not a call, it is a question
         // the app asks «تكلم مين؟» here (ListeningService.java:706, Target.ASK_WHO); reporting silence made the
         // mirror say the app did nothing where the phone asks (17 December)
@@ -1203,16 +1259,16 @@ public final class ShippedPath {
         if (TakeAway.asks(said)) { out[0] = TakeAway.name(said); return "CANCEL"; }
         // «كرر» / «ها؟» is a request about the last answer, not about the world: the app says it again
         if (Repeat.is(said)) { out[0] = said; return "SAY"; }
-        if (Target.playOnly(said)) { out[0] = said; return ask(25); }
-        if (Target.cancelOnly(said)) { out[0] = said; return ask(26); }
-        if (Target.mustAsk(said)) { out[0] = said; return ask(27); }
+        if (Target.playOnly(said)) { out[0] = Target.ASK_PLAY; return ask(25); }
+        if (Target.cancelOnly(said)) { out[0] = Target.ASK_CANCEL; return ask(26); }
+        if (Target.mustAsk(said)) { out[0] = Target.ASK_WHO; return ask(27); }
         // «وريني» on its own opens the screen that shows the last sentence heard (Ahmed, 19 December): the app acts,
         // so the mirror says OPEN and not NOTHING - silence was the one answer he ruled out
         if (AskWhen.onlyShow(said)) { out[0] = said; return "OPEN"; }
         // a state word on its own is a question (Entry, owner order 17 December)
         // a bare state word is a question, and the app asks it (ListeningService.java:994): counting it as
         // NOTHING made the mirror report silence where the phone speaks (17 December)
-        if (BareState.asks(said)) { out[0] = said; return ask(28); }
+        if (BareState.asks(said)) { out[0] = BareState.question(said); return ask(28); }
         // a question about the phone is answered before any command is read: the wifi, the bluetooth, the data,
         // the battery and the alarms (StateQ, ListeningService.java:995). It sat after the entry command in this
         // mirror, so «المنبه بتاع ٧ الصبح شغال» set an alarm here while the app answers it.
@@ -1225,7 +1281,11 @@ public final class ShippedPath {
         Command fromEntry = Entry.command(said, cor);
         if (fromEntry != null) {
             out[0] = said;
-            if (!"OK".equals(recipientState(fromEntry))) return recipientState(fromEntry);
+            if (!"OK".equals(recipientState(fromEntry))) {
+                String st = recipientState(fromEntry);
+                if ("ASK".equals(st)) out[0] = recipientLine(fromEntry);
+                return st;
+            }
             if ((fromEntry.type == Command.CALL || fromEntry.type == Command.WA_MESSAGE) && described(said)) return ask(29);
             if (Capability.handles(fromEntry.target)) {
                 String capIntent = Capability.intent(fromEntry.target);
@@ -1280,7 +1340,7 @@ public final class ShippedPath {
             if (out.length > 1) out[1] = frameIntent;
             // the app hands the frame to the assistant, which asks when the sentence has no time or no
             // content in it (ListeningService.java:727) — «فكرني في معاد» is a question, not a reminder
-            return acted(frameIntent, said);
+            return acted(frameIntent, said, out);
         }
         Command local = CommandParser.parse(said);
         // THE GATES, in the app's own order (ListeningService.java:972 and :986). They were missing from this
@@ -1327,23 +1387,27 @@ public final class ShippedPath {
             if (Split.parts(said, splitRead()).size() > 1) return "SPLIT";
             // the app answers a compound with a question, never silence: «ده طلبين: الأول … والتاني … — أعملهم
             // واحد واحد؟» (ListeningService.java:878). The mirror counted that as doing nothing (17 December)
-            if (Split.compound(said)) return ask(33);
+            if (Split.compound(said)) { out[0] = Split.oneAtATime(Split.parts(said, splitRead())); return ask(33); }
             // the same two rules on the parser's own reading: a recipient that is nobody or is described, and a
             // message with nothing in it (owner's rules, 17 December). They sat only on the model's reading, so
             // «ابعت لسارة الجديدة» and «كلم سارة» went through here.
-            if ((local.type == Command.CALL || local.type == Command.WA_MESSAGE) && !"OK".equals(recipientState(local)))
-                return recipientState(local);
-            if ((local.type == Command.CALL || local.type == Command.WA_MESSAGE) && described(said)) return ask(34);
+            if ((local.type == Command.CALL || local.type == Command.WA_MESSAGE) && !"OK".equals(recipientState(local))) {
+                String st = recipientState(local);
+                if ("ASK".equals(st)) out[0] = recipientLine(local);
+                return st;
+            }
+            if ((local.type == Command.CALL || local.type == Command.WA_MESSAGE) && described(said)) { out[0] = Needs.ask(said); return ask(34); }
             // Runner.runNow has no POST handler: it says «مش فاهم الأمر», not silence and not a published post.
             if (local.type == Command.POST) {
                 if (out.length > 1) out[1] = "POST";
+                out[0] = Needs.ask(said);
                 return ask(35);
             }
-            return parserIntent(local);
+            return parserIntent(local, out);
         }
         // the app refuses two requests in one breath before any model is asked: asking about the whole
         // sentence is how half of what he asked gets done and the other half silently dropped
-        if (Split.compound(said)) { out[0] = said; return ask(36); }
+        if (Split.compound(said)) { out[0] = Split.oneAtATime(Split.parts(said, splitRead())); return ask(36); }
         if (correctorOn && cor != null) {
             String fixed = cor.correct(said);
             if (fixed != null && fixed.length() > 0 && Better.better(cor, said, fixed)) heard = fixed;
@@ -1360,7 +1424,7 @@ public final class ShippedPath {
         // the words themselves outrank a model that only said «I am not sure» (ListeningService.java:1104): a
         // sentence the calculator can work out is not a sentence he has to repeat
         if (tg != null && tg.score >= Understanding.ASK_FLOOR && "ASK".equals(tg.intent)
-                && Signal.sure(Signal.intent(heard))) return acted(Signal.intent(heard), heard);
+                && Signal.sure(Signal.intent(heard))) return acted(Signal.intent(heard), heard, out);
         if (tg != null && tg.score >= Understanding.ASK_FLOOR
                 && ("ASK".equals(tg.intent) || "CANNOT".equals(tg.intent))) return tg.intent;
         // an empty intent is not a decision: the reading said «I am sure» and named nothing, and acting on nothing
@@ -1378,7 +1442,7 @@ public final class ShippedPath {
         if (decides) {
             // a second clause the app cannot read, sitting beside a request it can: refused whole
             if (Split.secondClause(said)) return "NOTHING";
-            return acted(tg.intent, heard);
+            return acted(tg.intent, heard, out);
         }
         if (modelLive) {
             IntentModel.Guess g = rules.classify(target, 1000L);
@@ -1393,7 +1457,7 @@ public final class ShippedPath {
                 if (Split.secondClause(said)) return "NOTHING";
                 // the model was sure and named nothing: the app acts on nothing and ends at «مش فاهم الأمر», not at
                 // silence (ListeningService.java:1525 falls through to runCommand and Runner's own line)
-                return g.intent == null || g.intent.length() == 0 ? "ASK" : acted(g.intent, heard);
+                return g.intent == null || g.intent.length() == 0 ? "ASK" : acted(g.intent, heard, out);
             }
         }
         // the second opinion from the words themselves, in the app's own order (ListeningService.java:1350): the
@@ -1401,9 +1465,10 @@ public final class ShippedPath {
         // read it, so six calculation rows that the app answers were counted as refused (17 December, Muse's forty
         // lines: the largest cluster that "asked instead of acting" was this gap in the measure, not in the app).
         String sig = Signal.intent(heard);
-        if (Signal.sure(sig)) return acted(sig, heard);
+        if (Signal.sure(sig)) return acted(sig, heard, out);
         // the end of the app's path is not silence: it says «مش فاهم» or «مش بعرف أعملها» (ListeningService.java:1161).
         // This one line is why the mirror's silence column was never the app's silence.
+        out[0] = Needs.ask(said);
         return ask(39);
     }
 
