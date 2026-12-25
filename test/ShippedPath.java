@@ -289,6 +289,55 @@ public final class ShippedPath {
     static final String[] PRONOUN = {"عليه", "عليها", "عليهم", "له", "لها", "لهم", "بيه", "بيها", "بيهم",
         "ابعتلي", "كلمهم", "كلمه", "كلمها", "قوله", "قولها", "قولهم", "رن عليه", "رن عليها"};
 
+    /**
+     * THE FROZEN ADDRESS BOOK (main, 25 December). The app resolves a name against the phone's contacts; the harness
+     * had no book, so it asked «تقصد مين؟» where the phone answers and answered where the phone asks. This is the book
+     * every measurement runs against - data/contacts.tsv, written by hand and frozen like the held-out set - and the
+     * same one feeds Target's own rule, so the rule and what it reads are measured together.
+     */
+    static final java.util.Set<String> BOOK = new java.util.HashSet<String>();
+
+    static void loadBook() throws Exception {
+        StringBuilder b = new StringBuilder();
+        java.util.List<String> lines = java.nio.file.Files.readAllLines(
+                java.nio.file.Paths.get("data/contacts.tsv"), java.nio.charset.StandardCharsets.UTF_8);
+        for (String line : lines) {
+            if (line.startsWith("#") || line.trim().length() == 0) continue;
+            String[] c = line.split("\t");
+            if (c.length < 2) continue;
+            BOOK.add(NameSlot.norm(Normalize.of(c[0])).trim());
+            b.append(c[0].trim()).append('\n');
+        }
+        Target.load(b.toString());
+    }
+
+    /** Whether the frozen book holds this name, whole or as its last word: «العم محمد» and «محمد» both count. */
+    static boolean inBook(String name) {
+        if (name == null) return false;
+        String n = NameSlot.norm(Normalize.of(name)).trim();
+        if (n.length() == 0) return false;
+        if (BOOK.contains(n)) return true;
+        String[] w = n.split("\\s+");
+        for (int i = 0; i < w.length; i++) if (BOOK.contains(w[i])) return true;
+        return false;
+    }
+
+    /** Whether a word is one or two letters from a name the book holds: the recogniser's own kind of near miss. */
+    static boolean nearBook(String word) {
+        String w = NameSlot.norm(Normalize.of(word)).trim();
+        if (w.length() < 3) return false;
+        java.util.Iterator<String> it = BOOK.iterator();
+        while (it.hasNext()) {
+            String n = it.next();
+            if (n.indexOf(' ') >= 0) continue;
+            // one letter for a short name, two for a long one: «طاررق» is one from «طارق», while «المطر» is two from
+            // «المدير» and is not a name at all - a thing near a name stays the question the app asks
+            int max = n.length() >= 6 ? 2 : 1;
+            if (w.length() >= 3 && Names.dist(w, n) <= max) return true;
+        }
+        return false;
+    }
+
     public static boolean isPerson(String target) {
         if (NameBook.isNumber(target)) return true;
         String pn = " " + NameSlot.norm(Normalize.of(target)).trim() + " ";
@@ -300,6 +349,7 @@ public final class ShippedPath {
             if (tn.equals(NameSlot.norm(Normalize.of(TWICE[i])))) return false;
         }
         String t = NameSlot.norm(Normalize.of(target)).trim();
+        if (BOOK.contains(t)) return true;
         for (int i = 0; i < PEOPLE.length; i++) {
             String p = NameSlot.norm(Normalize.of(PEOPLE[i]));
             if (t.equals(p) || t.startsWith(p + " ") || t.endsWith(" " + p) || t.indexOf(" " + p + " ") >= 0) return true;
@@ -1261,7 +1311,29 @@ public final class ShippedPath {
         if (Repeat.is(said)) { out[0] = said; return "SAY"; }
         if (Target.playOnly(said)) { out[0] = Target.ASK_PLAY; return ask(25); }
         if (Target.cancelOnly(said)) { out[0] = Target.ASK_CANCEL; return ask(26); }
-        if (Target.mustAsk(said)) { out[0] = Target.ASK_WHO; return ask(27); }
+        if (Target.mustAsk(said)) {
+            // A NAME THE FROZEN BOOK DOES NOT HOLD IS THE PHONE'S TO DECIDE (main, 25 December). The app resolves
+            // against his real contacts; a name this book does not hold - a mangled «طاررق»، a name he really has -
+            // may well be one the phone places. Those rows are phone rows, never «asked»: the book cannot prove the
+            // app would ask. What stays a question is a word that is not a person at all («كلم المطر»).
+            Command tm = CommandParser.parse(said);
+            String tt = tm == null || tm.target == null ? "" : tm.target.trim();
+            String[] tw = tt.length() == 0 ? new String[0] : tt.split("\\s+");
+            String last = tw.length == 0 ? "" : tw[tw.length - 1];
+            // a word the book holds, or one the recogniser is one or two letters away from, is a name the phone may
+            // place: «طاررق» is «طارق» and «هير» is «هدير». «المطر» is not near any name, and it stays the question
+            // the app asks - a word that is nobody is not a name the phone can find.
+            if (last.length() >= 3 && (inBook(tt) || inBook(last) || nearBook(last))) {
+                // a call goes to the address book, and the phone settles the name
+                if (tm.type == Command.CALL || tm.type == Command.DIAL) return "PHONE";
+                // a message's missing part is the words, not the name: «ابعت لكابتن حسين» asks what to send, and a
+                // question about who would be asking again for something the sentence said
+                if (tm.type == Command.WA_MESSAGE) { out[0] = Body.ASK_EMPTY; return ask(3); }
+                return "PHONE";
+            }
+            out[0] = Target.ASK_WHO;
+            return ask(27);
+        }
         // «وريني» on its own opens the screen that shows the last sentence heard (Ahmed, 19 December): the app acts,
         // so the mirror says OPEN and not NOTHING - silence was the one answer he ruled out
         if (AskWhen.onlyShow(said)) { out[0] = said; return "OPEN"; }
@@ -1532,6 +1604,7 @@ public final class ShippedPath {
         tr = new TrainedPath(IngobiaModel.load("assets/model.bin"));
         rules = new IntentModel(); rules.seed(1000L);
         KnownApps.load("assets/apps.tsv");
+        loadBook();
         // the operation path asks the contact book whether a word is a person before it reads it as an operator, and
         // the mirror's book is its own name pool - so «ابعت ٢ رسايل لزايد ٣ مرات» is decided the same way here and
         // on the phone (the release gate, 21 December)

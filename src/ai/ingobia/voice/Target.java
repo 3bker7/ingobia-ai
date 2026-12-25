@@ -140,6 +140,10 @@ public final class Target {
         String target = firstAfter(w, verb + 1);
         if (target.length() == 0) return false;
         if (danger(target)) return true;
+        // A THING IS NOT A PERSON, so the question is not «who?» (main, 25 December). With the contacts list loaded,
+        // «ابعتلي رسالة» asked «تقصد مين؟ قوللي الاسم وأنا أعمله» - the word after the verb is «رسالة», and the rule
+        // read it as a name the book does not hold. The app's own reading of a thing belongs here, before the book.
+        if (Body.isThing(target)) return false;
         // «بالدستور» is «الدستور» with the preposition glued on: the preposition is not part of the name
         target = stripPrep(target);
         // a name he says without «ال» is a person as far as the app can tell: «كلم محمود» - unless there is a list

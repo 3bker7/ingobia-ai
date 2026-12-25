@@ -1,0 +1,58 @@
+# The address book the harness measures against (main, 25 December).
+#
+# The app resolves a name against the phone's contacts. The harness had no book at all, so it asked «تقصد مين؟» in
+# cases the phone answers, and answered in cases the phone would ask - it was measuring a different app, in both
+# directions. This file is that book: written by hand, frozen like the held-out set, and loaded by every measurement
+# so numbers compare across days.
+#
+# Rules for changing it: nobody adds a name to make a row pass. A row that needs Ahmed's own contacts (a name that is
+# not here) is not wrong and not asked - it belongs in the phone column, because only his phone knows.
+#
+# Columns: name <tab> number. Two rows with the same name are two people with that name; one name with two numbers is
+# one person with two lines. Both shapes are here on purpose: the first is the ambiguity the app must ask about, the
+# second is a person it must not.
+محمود	01001234567
+محمود	01112345678
+محمد	01098765432
+محمد	01187654321
+العم محمد	01234567890
+البقال	01055556666
+هدير	01011112222
+سارة	01022223333
+ماما	01033334444
+بابا	01044445555
+أحمد	01066667777
+منى	01077778888
+خالد	01088889999
+طارق	01099990000
+نور	01111112222
+كريم	01122223333
+حسن	01133334444
+فاطمة	01144445555
+نادية	01155556666
+عمر	01166667777
+يوسف	01177778888
+سلمى	01188889999
+شريف	01222223333
+رانيا	01233334444
+إسلام	01244445555
+سعاد	01255556666
+عبد الرحمن	01266667777
+عمي	01277778888
+خالتي هدى	01288889999
+ولدي كريم	01012345678
+ابني	01023456789
+بنتي	01034567890
+جدو	01045678901
+المدير	01056789012
+البواب	01067890123
+صاحبي	01078901234
+مراتي	01089012345
+أبويا	01299990000
+أبويه	01299990001
+أمي	01299990002
+أمى	01299990003
+أخويا	01299990004
+أختي	01299990005
+جوزي	01299990006
+جدتي	01299990007
