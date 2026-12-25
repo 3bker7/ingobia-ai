@@ -406,6 +406,7 @@ run RecipientStateTest 60
 run SendTimeTest 60
 run RemindAskTest 60
 run BareHourTest 60
+run AppTableTest 60
 run ClockQTest 60
 run CallsTest 60
 run AppWordTest 60

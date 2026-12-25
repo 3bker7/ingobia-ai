@@ -1,0 +1,9 @@
+# ANOTHER NAME PEOPLE SAY FOR AN APP ALREADY IN THE SEED (main, 25 December).
+# «يوتيوب ميت» is how YouTube Music is said out loud, and «مسنجر» is Messenger. They are not new apps - the same
+# package - so they are aliases, not seed rows: the corpus check counts seed rows as apps that need training
+# phrasings, and an alias rides on the app it names, which the corpus already teaches.
+# Columns: package | the name as it is said | english name
+com.google.android.apps.youtube.music	يوتيوب ميت	YouTube Music
+com.facebook.orca	فيسبوك ماسنجر	Messenger
+com.facebook.orca	مسنجر	Messenger
+com.instagram.lite	انستا	Instagram

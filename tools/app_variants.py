@@ -15,6 +15,7 @@ from collections import defaultdict
 
 SEED = 'data/apps-seed.tsv'
 TRANSFORMS = 'data/app-transforms.tsv'
+ALIASES = 'data/app-aliases.tsv'
 OUT = 'assets/apps.tsv'
 MIN_NAME = 3
 
@@ -32,6 +33,25 @@ def read_seed():
             pkg, ar, en, tier, verified = parts[0].strip(), parts[1].strip(), parts[2].strip(), parts[3].strip(), parts[4].strip()
             apps.append({'pkg': pkg, 'ar': ar, 'en': en, 'tier': tier, 'verified': verified == '1'})
     return apps
+
+
+def read_aliases():
+    """Another name people say for an app already in the seed: the same package, said differently."""
+    out = []
+    try:
+        with open(ALIASES, encoding='utf-8') as f:
+            for line in f:
+                line = line.rstrip('\n')
+                if not line or line.startswith('#'):
+                    continue
+                parts = line.split('\t')
+                if len(parts) < 2 or not parts[1].strip():
+                    continue
+                out.append({'pkg': parts[0].strip(), 'ar': parts[1].strip(),
+                            'en': parts[2].strip() if len(parts) > 2 else ''})
+    except IOError:
+        pass
+    return out
 
 
 def read_transforms():
@@ -122,6 +142,24 @@ def main():
                 owners[v].add(key)
                 by_transform[t] += 1
                 total += 1
+
+    # AN ALIAS IS ANOTHER NAME FOR THE SAME APP (main, 25 December): written as a row of its own, with the package
+    # that already owns it, so the app reads the word people say without the seed growing an app the corpus never taught
+    seed_by_pkg = {}
+    for a in apps:
+        if a['pkg']:
+            seed_by_pkg.setdefault(a['pkg'], a)
+    for al in read_aliases():
+        owner = seed_by_pkg.get(al['pkg'])
+        if owner is None:
+            print('alias «%s» names a package that is not in the seed: %s' % (al['ar'], al['pkg']))
+            continue
+        a = {'pkg': owner['pkg'], 'ar': al['ar'], 'en': al['en'] or owner['en'],
+             'tier': owner['tier'], 'verified': owner['verified']}
+        rows.append((a, al['ar'], 'alias'))
+        owners[al['ar']].add(owner['pkg'])
+        by_transform['alias'] += 1
+        total += 1
 
     ambiguous = {v: ks for v, ks in owners.items() if len(ks) > 1}
 
