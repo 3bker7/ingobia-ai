@@ -237,6 +237,9 @@ public final class ShippedPath {
     static final String[] TWICE = {"سارة"};
 
     /** A pronoun is a person he already named: «رن عليهم»، «ابعتله»، «قولها». */
+    /** The verbs a call opens with: the sentence asks to ring someone, rather than asking about a call. */
+    static final String[] CALL_OPENERS = {"كلم", "اتصل", "رن", "كلمي", "اتصلي", "رني"};
+
     static final String[] PRONOUN = {"عليه", "عليها", "عليهم", "له", "لها", "لهم", "بيه", "بيها", "بيهم",
         "ابعتلي", "كلمهم", "كلمه", "كلمها", "قوله", "قولها", "قولهم", "رن عليه", "رن عليها"};
 
@@ -1039,11 +1042,27 @@ public final class ShippedPath {
         // call and phone gates that follow it; this file asked the vague rule only to block a path into an app, and let
         // the phone gate run first. So «كلم حد» and «كلم ده» went to the address book here while the app asks «أكلم
         // مين؟» - the mirror's order was the lie, not the app's answer. Same question, same place in the order.
-        Command vagueEarly = CommandParser.parse(said);
-        if (vagueEarly != null && Vague.noObject(vagueEarly)) {
-            out[0] = vagueEarly.type == Command.CALL || vagueEarly.type == Command.DIAL ? "أكلم مين؟" : "أفتح إيه؟";
+        // A CALL WHOSE TARGET NAMES NOTHING ASKS BEFORE THE PHONE GATE (main, 25 December). «كلم حد» went to the
+        // address book here while the app asks «أكلم مين؟»: the app asks its vague rule at ListeningService line 1006
+        // and its call gates follow at 1040. Narrow on purpose - calls only. A blanket rule for every command asked
+        // «أنهي واحد؟» for «شغل النور ده» and turned a torch into a question (EndToEndTest caught it), and it turned
+        // the voice-message refusal «بعته فيديو لبابا» into a question, which is worse than either: a refusal the app
+        // can say must not be replaced by a question it does not need to ask.
+        Command callEarly = CommandParser.parse(said);
+        // the sentence has to open with the call itself: «اعرفني مين رن» asks ABOUT a call and is answered from the
+        // call log, and reading it as a call with a missing name turned a question the phone can answer into a
+        // question it asks (measured: it was the one foreign row that moved)
+        String firstWord = said.trim().split("\\s+")[0];
+        boolean opensWithCall = false;
+        for (int i = 0; i < CALL_OPENERS.length; i++) {
+            if (NameSlot.norm(Normalize.of(CALL_OPENERS[i])).equals(NameSlot.norm(Normalize.of(firstWord)))) opensWithCall = true;
+        }
+        if (opensWithCall && callEarly != null && (callEarly.type == Command.CALL || callEarly.type == Command.DIAL)
+                && Vague.noObject(callEarly)) {
+            out[0] = "أكلم مين؟";
             return ask(16);
         }
+
         Command callQ = CommandParser.parse(said);
         String callTo = callQ == null || callQ.target == null ? "" : callQ.target.trim();
         boolean roleWithName = callQ != null && callQ.type == Command.CALL && callTo.indexOf(' ') > 0

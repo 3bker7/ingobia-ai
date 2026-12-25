@@ -203,3 +203,4 @@ compound	حط منبه ٧ الصبح واكتب في الملاحظات اشتر
 compound	اكتب في الملاحظات اشتري لبن واضبط منبه الساعة ٧	SPLIT	main, 25 December: the split is the first question, not the hour of one half
 name	اتصل بيه	ASK
 name	رن عليه	ASK
+name	كلم ده	ASK
