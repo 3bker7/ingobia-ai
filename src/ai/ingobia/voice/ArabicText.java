@@ -100,6 +100,25 @@ public final class ArabicText {
 
     public static String normText(String s) { return norm(s).text; }
 
+    /**
+     * The letter fold on its own: every letter and digit written the way the reader writes it, and nothing else
+     * touched - no diacritics, no punctuation, no spaces.
+     *
+     * <p>main, 25 December: «أي مِرور بيقلّد نص المسار هو مِرور بيكذب». {@link Cover#norm} kept a second copy of this
+     * fold, and the copy was weaker: 17 characters of the Arabic block were folded by the reader and left alone by
+     * that copy (the Arabic-Indic digits, ٲ ٳ, and پ چ ڤ ڨ گ). A fold written twice is a fold that drifts, so the
+     * fold now lives here only and every rule that needs it asks for it. Measured before the change: 11 sentence
+     * pairs through the shipped path, 0 answers different - the copy was fragile, not yet biting. The number is in
+     * the report, because a fix that changes nothing is only worth shipping if it is also the last copy.
+     */
+    public static String foldLetters(String s) {
+        if (s == null) return "";
+        StringBuilder b = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) b.append(fold(s.charAt(i)));
+        return b.toString();
+    }
+
+
     public static int lev(String a, String b) {
         int[] prev = new int[b.length() + 1];
         int[] cur = new int[b.length() + 1];

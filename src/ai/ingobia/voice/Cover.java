@@ -28,17 +28,22 @@ public final class Cover {
 
     private Cover() { }
 
-    /** Unify the letters he types and the letters on the button, and drop what is only decoration. */
-    static String norm(String s) {
+    /**
+     * Unify the letters he types and the letters on the button, and drop what is only decoration.
+     *
+     * <p>The fold itself is {@link ArabicText#foldLetters} - one fold in the codebase, not two. This used to carry its
+     * own copy, and the copy was weaker than the reader's: the Arabic-Indic digits and پ چ ڤ ڨ گ ٲ ٳ were folded by
+     * the reader and left alone here (main, 25 December). What stays local is what is not the fold: the diacritics
+     * and the tatweel go, the punctuation is kept so a label splits into its words, and the case is lowered.
+     *
+     * <p>Public because the suite asks it: the fold is one fold, and the test that says so has to see both sides.
+     */
+    public static String norm(String s) {
         if (s == null) return "";
         StringBuilder b = new StringBuilder(s.length());
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            if (c == 'أ' || c == 'إ' || c == 'آ' || c == 'ٱ') c = 'ا';
-            else if (c == 'ى') c = 'ي';
-            else if (c == 'ة') c = 'ه';
-            else if (c == 'ؤ') c = 'و';
-            else if (c == 'ئ') c = 'ي';
+        String folded = ArabicText.foldLetters(s);
+        for (int i = 0; i < folded.length(); i++) {
+            char c = folded.charAt(i);
             if (c == 'ـ') continue;
             if (c >= 0x064B && c <= 0x0652) continue;
             if (c == '\u0651') continue;

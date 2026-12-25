@@ -1,0 +1,56 @@
+import ai.ingobia.voice.ArabicText;
+import ai.ingobia.voice.Cover;
+
+/**
+ * One fold, not two.
+ *
+ * <p>main, 25 December: «أي مِرور بيقلّد نص المسار هو مِرور بيكذب. دوّر على أي مكان تاني فيه نسخة مخففة من القراية زي
+ * دي وصلّحه». The read folds the letters once, in {@code ArabicText}. The coverage rule kept its own copy of that
+ * fold, and the copy was weaker: 17 characters of the Arabic block were folded by the reader and left alone by the
+ * copy - the Arabic-Indic digits ٠ to ٩, ٲ, ٳ, and پ چ ڤ ڨ گ.
+ *
+ * <p>This pins the fact that there is no gap left: every letter and digit of the Arabic block folds the same way in
+ * both, and the words people actually say with those letters fold to the same word. It does not pin the copy - the
+ * copy is gone; {@code Cover.norm} asks {@code ArabicText.foldLetters}.
+ */
+public final class CoverFoldTest {
+
+    static int pass = 0, fail = 0;
+
+    static void ok(boolean cond, String what) {
+        if (cond) { pass++; return; }
+        fail++;
+        System.out.println("FAIL " + what);
+    }
+
+    public static void main(String[] a) {
+        // ---- every letter and digit of the Arabic block, inside a word, folds the same in both ----
+        int letters = 0;
+        for (int cp = 0x0600; cp <= 0x06FF; cp++) {
+            char ch = (char) cp;
+            if (!Character.isLetterOrDigit(ch)) continue;
+            letters++;
+            String w = "ال" + ch + "ب";
+            ok(ArabicText.normText(w).equals(Cover.norm(w)), "fold of «ال" + ch + "ب» is not the reader's: "
+                    + ArabicText.normText(w) + " vs " + Cover.norm(w));
+        }
+        ok(letters > 100, "the sweep did not reach the Arabic block: " + letters + " letters");
+
+        // ---- the 17 characters the copy used to miss ----
+        String[] missed = {"٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "ٲ", "ٳ", "پ", "چ", "ڤ", "ڨ", "گ"};
+        for (String m : missed) {
+            ok(!Cover.norm(m).equals(m), "«" + m + "» is left unfolded by the coverage rule");
+        }
+        ok(Cover.norm("٢").equals("2"), "٢ is not 2 for the coverage rule");
+        ok(Cover.norm("گ").equals(Cover.norm("ك")), "گ and ك are not the same letter for the coverage rule");
+        ok(Cover.norm("چات").equals(Cover.norm("جات")), "«چات» and «جات» are not the same word");
+        ok(Cover.norm("الڤيديو").equals(Cover.norm("الفيديو")), "«الڤيديو» and «الفيديو» are not the same word");
+
+        // ---- what the coverage rule keeps as its own: punctuation and case ----
+        ok(Cover.norm("07:00").equals("07:00"), "the coverage rule lost the colon a label is split on");
+        ok(Cover.norm("YouTube").equals("youtube"), "the coverage rule stopped lowering the case");
+
+        System.out.println("CoverFoldTest: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}
