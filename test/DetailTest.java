@@ -45,7 +45,11 @@ public final class DetailTest {
         has("افتح البرنامج", "ask=أفتح إيه؟");   // a placeholder is not an app's name     // the app's own question for a sentence that leaves something out
         has("احسب لي", "ask=أحسب إيه؟");
         has("ابحثلي في يوتيوب عن جيم قريب", "query=جيم قريب");
-        has("ضيف موعد بكرة الساعة ٥ اجتماع", "at=");
+        // AMENDED 25 December (BUILD DECISION, written in the same PLAN row): this row wanted at=, and the sentence
+        // names a day and an hour but not the half of it - «بكرة الساعة ٥» is five in the morning or five in the
+        // afternoon, and the app now asks the question the alarm and the reminder already asked for the same words.
+        // The old expectation pinned the guess (RULES 28).
+        has("ضيف موعد بكرة الساعة ٥ اجتماع", "الصبح ولا بالليل");
         has("وريني يوتيوب", "app=");   // an app the mirror's own table holds
         has("سجلها عندك اشتري لبس", "note=");
 

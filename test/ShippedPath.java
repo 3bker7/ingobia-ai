@@ -565,6 +565,11 @@ public final class ShippedPath {
             if (ns.contains("موعد") || ns.contains("ميعاد") || ns.contains("معاد")) {
                 // the app's own question for it, which now names the hour in the day he said (19 December)
                 ai.ingobia.voice.When.Out wc = ai.ingobia.voice.When.resolve(s, NOW);
+                // AN HOUR WITH NO HALF OF THE DAY IS THE APP'S OWN QUESTION (25 December): the appointment used to be
+                // measured as «موعد إيه وامتى؟» - a question about a time the sentence named - while the app asked which
+                // half of the day. The detail reads the app's rule, from the app's own place.
+                if (ai.ingobia.voice.Clock.hourWithoutPart(s))
+                    return "ask=" + ai.ingobia.voice.Clock.hourQuestion(s);
                 if (!wc.ok() && wc.why.length() > 0) {
                     if (ai.ingobia.voice.When.clockHour(IngobiaModel.norm(s)) < 0
                             && ai.ingobia.voice.When.namesDay(s)) return "ask=أحطه " + wc.why;
@@ -737,6 +742,10 @@ public final class ShippedPath {
         Clock.Alarm al = Clock.alarm(s, NOW);
         if (asking) {
             if (Clock.namesOnlyHour(s)) return "ask=" + Clock.offer(s);
+            // AN HOUR WITH NO HALF OF THE DAY IS THE QUESTION THE APP ASKS (25 December): «ضيف موعد بكرة الساعة ٥ اجتماع»
+            // was measured as «ask=موعد إيه وامتى؟» - a question about a time the sentence named - while the app asked
+            // which half of the day. The detail reads the app's own rule, from the app's own place.
+            if (Clock.hourWithoutPart(s)) return "ask=" + Clock.hourQuestion(s);
             // the app's own question, from the same decision the app makes
             String intent = rules == null ? "" : rules.classify(s).intent;
             Assist.Reply ar = intent == null || intent.length() == 0 ? null : Assist.decide(intent, s, NOW);

@@ -50,8 +50,14 @@ public final class RemindAskTest {
         ok(later.ms == 2L * 3600 * 1000, "«فكرني بعد ساعتين» is two hours, not a question: " + later.ms);
         ok(later.what.contains("دكتور"), "«فكرني بعد ساعتين أروح للدكتور» keeps what he said: " + later.what);
 
+        // AMENDED 25 December, with a decision written down (kb/decisions.jsonl, decision-1061's successor): this line
+        // used to say «names its day, so the hour is settled» - and that is not true. «بكرة ٧» is seven in the morning
+        // or seven at night; the day says nothing about the half of it, and the alarm family asked the same question
+        // for the same words all along. What a day word did was switch the question off, which is a guess written as a
+        // test (RULES 28). Found by sweeping the three families against each other.
         Clock.Timer tomorrow = Clock.reminder("فكرني بكرة ٧", NOW);
-        ok(tomorrow.ms > 0, "«فكرني بكرة ٧» names its day, so the hour is settled and it is set");
+        ok(tomorrow.ms == 0 && tomorrow.say.contains("الصبح ولا بالليل"),
+                "«فكرني بكرة ٧» asks which half of the day, as the alarm does: " + tomorrow.say);
 
         // a day and a part of the day is a time, and the alarm family reads it that way: «نبهني السبت الصبح» is set
         // at eight with no question. The reminder asked about the same words whenever the day was named rather than

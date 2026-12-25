@@ -91,14 +91,13 @@ public final class Clock {
             return new Alarm(0, part + " يعني الساعة كام؟");
         }
         // an hour with no part of the day is two different hours: «٤ ونص» is four in the morning or four in the
-        // afternoon, and the app asks instead of picking one (the same family)
+        // afternoon, and the app asks instead of picking one (the same family). The rule lives in hourWithoutPart,
+        // because the reminder and the appointment have to ask the same question about the same words (BUILD
+        // DECISION, 25 December).
         // «حط تنبيه ٣ ساعات» stays a question: skipping the am/pm question for a length made the app set an alarm at
         // three in the morning for a sentence that said how long (measured 21 December). A question is the safe
         // answer here, and a length said without «بعد» is the next thing to teach, not this one.
-        if (When.clockHour(n) >= 0 && !hasDayPart(n) && !nearDayPart(n) && !n.contains(" بعد ")
-                && !n.contains(" بكره") && !n.contains(" بكرة") && !n.contains(" النهارده") && !n.contains(" النهاردة")) {
-            return new Alarm(0, "الساعة " + hourWords(n) + " الصبح ولا بالليل؟");
-        }
+        if (hourWithoutPart(said)) return new Alarm(0, hourQuestion(said));
         // two alarms in one breath is two requests: «حط منبه ٨ الصبح وواحد تاني ٩» set only the second one and said
         // nothing about the first (Muse's alarm family, 16 December)
         if ((n.contains("تاني") || n.contains("تانى") || n.contains("واحد كمان")) && countHours(n) >= 2) {
@@ -159,6 +158,37 @@ public final class Clock {
      * (owner's seventh set, U04, 19 December). The question has to carry back what he said, or it is asking about a time he
      * never named.
      */
+    /**
+     * An hour with no half of the day, which is two different hours: «الساعة ١٠» is ten in the morning or ten at night.
+     *
+     * <p>Found 25 December, sweeping the three families against each other: «حطلي موعد الساعة ١٠» was written into the
+     * calendar as ten in the morning while «حط منبه الساعة ١٠» asked «الصبح ولا بالليل؟» - the same words, two answers -
+     * and the question switched itself off when the sentence named the day: «حط منبه بكرة الساعة ١٠» set ten in the
+     * morning with no question at all, twelve hours wrong if he meant the night. BUILD DECISION, 25 December: the
+     * appointment, the alarm and the reminder are one rule (the 19 December row in PLAN.md says so for the three), so
+     * the question is decided once, here, and the three families ask it in their own voice.
+     *
+     * <p>What is NOT this question: a part of the day he said («١٠ الصبح»، and «١١ العظهر» with a letter wrong is still
+     * the afternoon), a length («بعد ٣ ساعات» is a count, not three o'clock), a repeat («فكرني كل يوم الساعة ٩» is nine
+     * every day - his answer, 19 December), the dawn (its hour moves through the year, so it asks its own question) and
+     * a bedtime («قبل ما أنام»).
+     */
+    public static boolean hourWithoutPart(String said) {
+        String n = NameSlot.norm(said);
+        if (When.clockHour(n) < 0) return false;
+        if (hasDayPart(n) || nearDayPart(n)) return false;
+        if (n.contains(" بعد ")) return false;
+        if (Every.parse(n).length() > 0) return false;
+        if (n.contains(" الفجر") || n.contains(" فجر")) return false;
+        if (namesNight(n)) return false;
+        return true;
+    }
+
+    /** The question an hour with no half of the day is asked, in the hour he said: «الساعة ٥ ونص الصبح ولا بالليل؟». */
+    public static String hourQuestion(String said) {
+        return "الساعة " + hourWords(NameSlot.norm(said)) + " الصبح ولا بالليل؟";
+    }
+
     static String hourWords(String n) {
         int h = When.clockHour(n);
         String base = h < 0 ? "" : String.valueOf(h);
@@ -223,11 +253,9 @@ public final class Clock {
             }
             // the day-part repair the alarm has had since decision 165 belongs to the reminder too: «ذكرني ٦ المرب»
             // asked «الساعة ٦ الصبح ولا بالليل؟» for a sentence that said sunset (found 20 December, decision 177)
-            if (When.clockHour(rn) >= 0 && !hasDayPart(rn) && !nearDayPart(rn) && !rn.contains(" بعد ") && !rn.contains(" بكره")
-                    && !rn.contains(" بكرة") && !rn.contains(" النهارده") && !rn.contains(" النهاردة")
-                    && !rn.contains(" الفجر") && !rn.contains(" قبل النوم") && !rn.contains(" قبل ما انام")) {
-                return new Timer(0, 0, "", "الساعة " + When.clockHour(rn) + " الصبح ولا بالليل؟");
-            }
+            // the same rule the alarm uses, from the same place: the reminder asked about the hour for a day word
+            // («فكرني الأحد الساعة ١٠») and stayed silent for «بكرة» (25 December, the verb sweep)
+            if (hourWithoutPart(said)) return new Timer(0, 0, "", hourQuestion(said));
             // a reminder at a clock time or at an event, not only after a stretch of time: «نبهني ٧ الصبح»
             // and «فكرني لما أرجع البيت» were answered with a question because only a duration was read
             // (measured on the held-out slice, 15 December)

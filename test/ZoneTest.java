@@ -44,8 +44,12 @@ public final class ZoneTest {
                 Clock.Alarm sat = Clock.alarm("نبهني السبت الصبح", NOW);
                 ok("on a " + zones[i] + " phone «نبهني السبت الصبح» is eight in the morning there",
                         sat.at > 0 && hour(sat.at) == 8 && minute(sat.at) == 0);
-                Clock.Timer nine = Clock.reminder("فكرني بكرة ٩", NOW);
-                ok("and «فكرني بكرة ٩» is nine there", nine.ms > 0 && hour(nine.firesAt) == 9);
+                // AMENDED 25 December (BUILD DECISION, in the same PLAN row as BareHourTest): «بكرة ٩» names a day and
+                // an hour but not the half of it, and the app now asks which half - nine in the morning or nine at
+                // night - as the alarm already did for the same words. The part of the day keeps this test measuring
+                // what it was written for: the hour in the phone's own zone.
+                Clock.Timer nine = Clock.reminder("فكرني بكرة ٩ الصبح", NOW);
+                ok("and «فكرني بكرة ٩ الصبح» is nine there", nine.ms > 0 && hour(nine.firesAt) == 9);
                 Clock.Alarm midnight = Clock.alarm("نبهني نص الليل", NOW);
                 ok("and «نبهني نص الليل» is midnight there",
                         midnight.at > 0 && hour(midnight.at) == 0 && minute(midnight.at) == 0);

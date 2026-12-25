@@ -103,6 +103,11 @@ public final class Assist {
             // (main, 23 December): «حطلي موعد بعد يومين» wrote an appointment two days out at a time nobody said
             String offC = Clock.dayOffsetWords(said);
             if (offC.length() > 0) return new Reply(CALENDAR, "أحطه " + offC + " الساعة ٨ الصبح؟", "", 0);
+            // an hour with no half of the day is the same question in the appointment as in the alarm and the reminder
+            // (found 25 December, the verb sweep: «حطلي موعد الساعة ١٠» went into the calendar as ten in the morning while
+            // «حط منبه الساعة ١٠» asked). BUILD DECISION, 25 December: one rule for the three families, asked from
+            // Clock.hourWithoutPart so it cannot drift family by family again.
+            if (Clock.hourWithoutPart(said)) return new Reply(CALENDAR, Clock.hourQuestion(said), "", 0);
             When.Out w = When.resolve(said, now);
             // the day said and the hour not: «أحطه الأحد الساعة ٨ الصبح؟», the same short shape as the alarm and the
             // reminder (owner, 19 December: one rule for all three)
