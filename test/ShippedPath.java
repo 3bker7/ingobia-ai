@@ -1035,6 +1035,15 @@ public final class ShippedPath {
         // still asks, two names still ask which one first, a time in the name still asks, a note or a reminder that
         // mentions calling is not a call, and a choice («يا كلم الصيدلية يا كلم المستشفى») still asks which one - that
         // last one is the row the suite caught when this gate was first written (21 December).
+        // THE ORDER THE APP USES (main, 25 December). ListeningService asks the vague rule at its line 1006, before the
+        // call and phone gates that follow it; this file asked the vague rule only to block a path into an app, and let
+        // the phone gate run first. So «كلم حد» and «كلم ده» went to the address book here while the app asks «أكلم
+        // مين؟» - the mirror's order was the lie, not the app's answer. Same question, same place in the order.
+        Command vagueEarly = CommandParser.parse(said);
+        if (vagueEarly != null && Vague.noObject(vagueEarly)) {
+            out[0] = vagueEarly.type == Command.CALL || vagueEarly.type == Command.DIAL ? "أكلم مين؟" : "أفتح إيه؟";
+            return ask(16);
+        }
         Command callQ = CommandParser.parse(said);
         String callTo = callQ == null || callQ.target == null ? "" : callQ.target.trim();
         boolean roleWithName = callQ != null && callQ.type == Command.CALL && callTo.indexOf(' ') > 0
