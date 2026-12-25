@@ -23,7 +23,10 @@ public final class Needs {
             "رسالة", "رساله", "افتح", "افتحه", "افتحها", "افتحلي", "شغل", "شغله", "شغلها", "وريني", "ورينى",
             "دور", "ابحث", "بحث", "نبهني", "نبهنى", "فكرني", "فكرنى", "ذكرني", "افتكرني", "اكتب", "سجل", "سجلها",
             "احسب", "احسبلي", "كام", "اضرب", "اقسم", "اطرح", "اجمع", "حط", "حطلي", "ضيف", "ضيفلي", "زود", "نزل",
-            "علي", "وطي", "اقفل", "طفي", "قول", "قوله", "روح", "هات", "جيب", "اعمل", "الغي", "الغى"));
+            "علي", "وطي", "اقفل", "طفي", "قول", "قوله", "روح", "هات", "جيب", "اعمل", "الغي", "الغى",
+            // the past forms: he says «بعت» and «بعتت» for the same request, and without them «عايز ابعت واتس لـهدير»
+            // was read as a program called «بعت واتساب لهدير» (main, 25 December, found by the question sweep)
+            "بعت", "بعتت", "بعتله", "بعتلها", "بعتلهم", "بعته", "بعتتله"));
 
     /**
      * The words that make a short sentence a sentence rather than a name: times, pronouns, the softeners he opens with,
@@ -58,7 +61,9 @@ public final class Needs {
         if (s.length() == 0) return "ماسمعتش حاجة — قولها تاني";
         String[] t = words(s);
         boolean call = has(t, "كلم", "كلمه", "كلمها", "كلمهم", "اتصل", "رن", "كلمني");
-        boolean send = has(t, "ابعت", "ابعث", "ابعتله", "ابعتلها", "ارسل", "رسالة");
+        // the past forms are the same request: «عايز ابعت واتس لـهدير» and «بعت واتس لهدير» are one send, and without
+        // them the sentence fell to «مفهمتش» while a name and a verb were both in it (25 December)
+        boolean send = has(t, "ابعت", "ابعث", "ابعتله", "ابعتلها", "ارسل", "رسالة", "بعت", "بعتت", "بعتله", "بعتلها");
         boolean open = has(t, "افتح", "افتحه", "افتحها", "افتحلي", "شغل", "شغله", "شغلها", "وريني");
         boolean search = has(t, "دور", "ابحث", "بحث");
         boolean alarm = has(t, "منبه", "نبهني", "صحيني", "صحيلي", "اصحى", "أصحى", "نبه");
@@ -71,7 +76,7 @@ public final class Needs {
         boolean put = has(t, "حط") || starts(t, "حطلي", "حطلي");
         boolean told = starts(t, "قول", "قلو");
         call = call || starts(t, "كلم", "اتصل", "رن");
-        send = send || starts(t, "ابعت", "ابعث", "ارسل", "رسال");
+        send = send || starts(t, "ابعت", "ابعث", "ارسل", "رسال", "بعت");
         open = open || starts(t, "افتح", "شغل", "ورين");
         search = search || starts(t, "دور", "ابحث");
         alarm = alarm || starts(t, "نبه", "منبه", "صح", "تصح", "اصح", "أصح");
@@ -147,6 +152,11 @@ public final class Needs {
             if (VERB_WORDS.contains(w[i])) return "";
             // a word that makes the phrase a sentence rather than a name: «الجو حر النهاردة» is not a program
             if (SENTENCE_WORDS.contains(w[i])) return "";
+            // A FUNCTION WORD IS THE MARK OF A SENTENCE (main, 25 December): «كلام ملوش معنى» is three words, none of
+            // them a verb, and answering it with «مش لاقي برنامج اسمه كلام ملوش معنى» tells him the app thought he was
+            // naming a program. A phrase carrying a preposition, a pronoun or a word like «ملوش» is what he said, not
+            // a name, and it goes to «مفهمتش» with nothing named.
+            for (int k = 0; k < NOT_A_NAME.length; k++) if (NOT_A_NAME[k].equals(w[i])) return "";
         }
         return said.trim();
     }
@@ -165,9 +175,20 @@ public final class Needs {
     }
 
     /** Words that follow «إن» and are nobody's name: the pronoun, the day, what he is saying. */
+    /**
+     * THE WORDS THAT ARE NEVER A NAME (main, 25 December). One list, used by both rules that have to tell a name from
+     * a sentence: the pronoun rule after «إن» (toldWho) and the bare-name rule (bareName). It is pronouns, the
+     * prepositions, and the words that carry a sentence's grammar - a phrase made of these is a sentence he said, and
+     * a phrase with none of them can be a name.
+     */
     private static final String[] NOT_A_NAME = {"انا", "انت", "انتي", "هو", "هي", "احنا", "هم", "انه", "انها",
         "انهم", "لي", "ليه", "لها", "لهم", "ده", "دي", "كوه", "كده", "بكره", "النهارده", "وصلت", "جاي", "هيتاخر",
-        "معلش", "يعني", "كنت", "عايز", "عايزه", "اقولك", "بقولك", "الموضوع", "الكلام"};
+        "معلش", "يعني", "كنت", "عايز", "عايزه", "اقولك", "بقولك", "الموضوع", "الكلام",
+        // the prepositions: «من»، «على»، «في» carry a relation, never a name
+        "من", "على", "علي", "في", "عن", "مع", "الى", "إلى", "لحد", "عند", "بعد", "قبل", "زي", "ولا", "او", "أو",
+        // and the words that make a phrase a sentence rather than a name
+        "مش", "ملوش", "مالهاش", "ماله", "بتاع", "بتاعة", "حاجة", "كلام", "معنى", "فيه", "فيها", "كان", "كانت",
+        "بقى", "بقت", "لسه", "خلاص", "تاني", "تانى", "جدا", "قوي", "شوية", "معلش"};
 
     /** The person after «إن» in a sentence that asks him to tell somebody: «إن محمود قال لي … قوله». */
     private static String toldWho(String[] t) {

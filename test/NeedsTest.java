@@ -59,6 +59,18 @@ public class NeedsTest {
         String noName = Needs.ask("قوله");
         ok("with no name it still asks who: «" + noName + "»", noName.indexOf("لمين") >= 0);
 
+        // THE NAME SHAPE (main, 25 December): a phrase carrying a function word is a sentence he said, not a program
+        // name, and the app answers «مفهمتش» without naming anything. A phrase with none of them can be a name, and
+        // then the app says which name it could not find.
+        String notName = Needs.ask("كلام ملوش معنى");
+        ok("«كلام ملوش معنى» is not a program name: «" + notName + "»", notName.equals(Needs.GENERIC));
+        ok("and it names nothing", notName.indexOf("برنامج") < 0);
+        String bare = Needs.ask("سي أي بي");
+        ok("«سي أي بي» is name-shaped and the line names it: «" + bare + "»", bare.indexOf("سي أي بي") >= 0);
+        // «بعت» is the same request as «ابعت»: the name and the verb are both in the sentence
+        String past = Needs.ask("عايز ابعت واتس لـهدير");
+        ok("a send with a past-form verb still asks about the send: «" + past + "»", past.indexOf("أبعت") >= 0);
+
         System.out.println("NeedsTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
