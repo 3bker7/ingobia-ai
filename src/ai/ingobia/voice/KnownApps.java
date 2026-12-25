@@ -153,6 +153,25 @@ public final class KnownApps {
     }
 
     /**
+     * The app name that starts at this word and runs up to three words, in the words he said, or "".
+     *
+     * <p>FOUND 25 December, sweeping the app axis: the app was looked for one word at a time in one place (Signal) and
+     * three words at a time in another (Needs), so «تشغل يوتيوب» opened YouTube and «تشغل تيك توك» answered «مش لاقي
+     * برنامج اسمه «تشغل تيك توك»» - the same verb, and the length of the name decided the answer. The window rule is
+     * one rule, so it lives here and every place that looks for a name in a sentence uses it.
+     */
+    public static String namedFrom(String[] words, int from) {
+        if (words == null || from < 0 || from >= words.length) return "";
+        StringBuilder b = new StringBuilder();
+        for (int k = 0; k < 3 && from + k < words.length; k++) {
+            if (k > 0) b.append(' ');
+            b.append(words[from + k]);
+            if (names(b.toString())) return b.toString();
+        }
+        return "";
+    }
+
+    /**
      * The name of the shipped app this word is one or two letters away from, or "" when nothing is that close, when
      * two apps are equally close, or when the word is too short to be a mangled name.
      *

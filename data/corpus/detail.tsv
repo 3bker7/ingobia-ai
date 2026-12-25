@@ -187,3 +187,7 @@ hour	حطلي موعد بكرة الساعة ١٠	ASK	main, 25 December: the app
 hour	حط منبه بكرة الساعة ١٠	ASK	main, 25 December: a day word used to switch the question off
 hour	فكرني بكرة ٧	ASK	main, 25 December: the same words as the alarm, one answer
 repeat	حطلي موعد كل يوم ٧ الصبح	daily	main, 25 December: a repeating appointment is a repeating reminder and the line says the repeat
+app	تشغل تيك توك	تيك توك	25 December: the whole sentence was looked up as the program's name
+app	تشغل كاب كات	كاب كات	25 December: a two-word name after a verb the parser does not read
+app	تشغل فودافون كاش	فودافون كاش	25 December: the same, and the name is three words
+app	تفتح علي اكسبريس	علي اكسبريس	25 December: the same verb form, so the answer is the same

@@ -155,14 +155,10 @@ public final class Needs {
     private static String namedApp(String[] t) {
         try {
             if (!KnownApps.loaded()) return "";
-            StringBuilder b = new StringBuilder();
+            // one window rule, in KnownApps: the same search Signal and the open route use (25 December)
             for (int i = 0; i < t.length; i++) {
-                b.setLength(0);
-                for (int k = 0; k < 3 && i + k < t.length; k++) {
-                    if (k > 0) b.append(' ');
-                    b.append(t[i + k]);
-                    if (KnownApps.names(b.toString())) return b.toString();
-                }
+                String found = KnownApps.namedFrom(t, i);
+                if (found.length() > 0) return found;
             }
         } catch (Throwable ignored) { }
         return "";

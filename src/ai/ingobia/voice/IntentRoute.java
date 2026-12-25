@@ -229,8 +229,18 @@ public final class IntentRoute {
                 c.target = spoken.length() > 0 ? spoken : view;
                 return c;
             }
+            // THE NAME, NOT THE SENTENCE (found 25 December, sweeping the app axis): a verb the parser does not read
+            // («تشغل»، «تفتح») left the whole sentence as the program's name, so the app looked for a program called
+            // «تشغل تيك توك» and told him it was not on the phone. The phone's own table decides the name, in windows
+            // of up to three words after the verb - the same rule Signal and Needs read it with.
             c.type = Command.OPEN_APP;
-            c.target = said.trim();
+            String[] words = NameSlot.norm(said).trim().split("\\s+");
+            int verbAt = -1;
+            for (int i = 0; i < words.length && i < 3; i++) {
+                if (Glue.family(words[i]).length() > 0) { verbAt = i; break; }
+            }
+            String named = verbAt >= 0 ? KnownApps.namedFrom(words, verbAt + 1) : "";
+            c.target = named.length() > 0 ? named : said.trim();
             return c;
         }
         if ("STATUS".equals(intent)) { c.type = Command.WA_STATUS; c.text = said.trim(); return c; }

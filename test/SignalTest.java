@@ -64,6 +64,20 @@ public class SignalTest {
         ok("and off is off", "TORCH_OFF".equals(Signal.intent("طفي الفلاش")));
 
         ai.ingobia.voice.ShippedPath.load();
+        // ---- a program's name is a name of up to three words, after whatever verb he said ----
+        // found 25 December sweeping the app axis: «تشغل يوتيوب» opened YouTube and «تشغل تيك توك» answered «مش لاقي
+        // برنامج اسمه «تشغل تيك توك»» - the whole sentence was looked up as the program's name, so the length of the
+        // name decided the answer for the same verb.
+        ok("a two-word program name is found after a verb the parser does not read",
+                "OPEN".equals(Signal.intent("تشغل تيك توك")));
+        ok("and the route carries the name, not the sentence",
+                "تيك توك".equals(ai.ingobia.voice.IntentRoute.from("OPEN", "تشغل تيك توك").target));
+        ok("a three-word name too",
+                "فودافون كاش".equals(ai.ingobia.voice.IntentRoute.from("OPEN", "تشغل فودافون كاش").target));
+        ok("and a one-word name still works the way it did",
+                "يوتيوب".equals(ai.ingobia.voice.IntentRoute.from("OPEN", "تشغل يوتيوب").target));
+        ok("a sentence that names no program still asks",
+                ai.ingobia.voice.IntentRoute.from("OPEN", "افتح برنامج") == null);
         String missing = "ما تنساني أروح للدكتور";
         ok("a reminder with no time asks when, instead of saving a note",
                 "ASK".equals(ai.ingobia.voice.ShippedPath.act(missing, true, true, new String[1]))

@@ -62,7 +62,9 @@ public final class Signal {
         // an app the phone knows, behind a verb that is not the one the entry was taught: «معلش ادخل الواتساب بسرعة»
         // asked although the app was named. The list decides - a word that is not an app stays a question.
         if ("OPEN".equals(family) && verbAt >= 0 && t.length > verbAt + 1 && KnownApps.loaded()
-                && (KnownApps.exact(t[verbAt + 1]) || KnownApps.names(t[verbAt + 1]))
+                // a name of up to three words, not only one: «تشغل تيك توك» asked «مش لاقي برنامج اسمه «تشغل تيك
+                // توك»» while «تشغل يوتيوب» opened YouTube (found 25 December, sweeping the app axis)
+                && (KnownApps.exact(t[verbAt + 1]) || KnownApps.namedFrom(t, verbAt + 1).length() > 0)
                 // and only where nothing else already reads it: «افتح يوتيوب» is the parser's, and this must stay
                 // quiet about it (SignalTest holds that), while «ادخل الواتساب» is the one the parser does not read
                 && CommandParser.parse(plain).type == Command.UNKNOWN) return "OPEN";
