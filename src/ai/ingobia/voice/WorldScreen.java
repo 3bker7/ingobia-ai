@@ -108,22 +108,6 @@ public class WorldScreen extends Activity {
         }
         col.addView(grid);
 
-        // THE ONE NUMBER ABOUT HIM (main, 24 December): how much of his own speech the app read on its own, counted on
-        // the phone from his own sentences. The line does not exist until there is something of his to count, and no
-        // other number stands in for it.
-        TallyStore.load(this);
-        String tally = Tally.line();
-        if (tally.length() > 0) {
-            TextView t = new TextView(this);
-            t.setText(tally);
-            t.setTextColor(INK);
-            t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-            t.setGravity(Gravity.CENTER);
-            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2);
-            tl.topMargin = dp(18);
-            col.addView(t, tl);
-        }
-
         // under the money squares, the way to say what he spent: the chat that understands and records it
         TextView chat = new TextView(this);
         chat.setText("اكتب لي اللي دفعته");

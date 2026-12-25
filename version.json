@@ -1,9 +1,10 @@
 {
- "versionCode": 464,
- "versionName": "8.132",
+ "versionCode": 465,
+ "versionName": "8.133",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "7a3aabe3bfb32db83f5faf11192733ba861f7c5c0e7c8953db270abe7cea3bdb",
+ "sha256": "14b367797e2d63d4dfbeafabd78dc070223ac035bb57f50f6c5bc1441ca80484",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.132.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.109.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.108.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.107.apk",
@@ -26,32 +27,32 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.88.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk"
  ],
- "notes": "الشكل زي ٤٤١ بالحرف، والمنطق اللي جوه اتصلح: التذكير مابيتكررش، «بعد ٣ شهور» بيتحسب شهر تقويمي مش ٩٠ يوم (والساعة بتفضل هي هي عبر تغيير التوقيت)، والمصروف مابيتكتبش مرتين لو نفس الجملة في دقيقتين، وعدّاد جوه التليفون بيقول فهم كام من كلامك لوحده.",
+ "notes": "الشكل زي ٤٦٤ بالحرف، والمنطق اللي جوه اتصلح: ساعة من غير صبح ولا ليل بقت سؤال واحد في المنبه والتذكير والموعد، والموعد المتكرر بقى تذكير متكرر والسطر بيقول، ويوم الشهر اللي الشهر مالوش بقى آخر يوم فيه، والتكرار الشهري بيرجع ليومه اللي قاله بعد الشهر القصير، واسم البرنامج بيتقرا لحد تلات كلمات بعد أي فعل، والجملة اللي فيها طلبين بتتقسم قبل أي سؤال تفصيلة.",
  "patch": {
   "fromCode": 106,
   "fromName": "5.74",
-  "url": "https://3bker7.github.io/ingobia-ai/patches/106-464.bin",
-  "sha256": "fde5f6bb565fdf2340dc0fb582f25ddfb26f81abee4055a2bea1a66a15449b6f",
-  "size": 1052511,
-  "resultSha256": "7a3aabe3bfb32db83f5faf11192733ba861f7c5c0e7c8953db270abe7cea3bdb"
+  "url": "https://3bker7.github.io/ingobia-ai/patches/106-465.bin",
+  "sha256": "ccabf5601c1a6f7be601d5409426418f71a985cb232f76843fa3f8923129792c",
+  "size": 1054223,
+  "resultSha256": "14b367797e2d63d4dfbeafabd78dc070223ac035bb57f50f6c5bc1441ca80484"
  },
- "apkSize": 15173193,
+ "apkSize": 15177289,
  "patches": [
+  {
+   "fromCode": 464,
+   "fromName": "8.132",
+   "url": "https://3bker7.github.io/ingobia-ai/patches/464-465.bin",
+   "sha256": "69f4c760254063d4ac55c58d0cf2cb93f794831b3bc8ca0a3db31b8462098040",
+   "size": 758369,
+   "resultSha256": "14b367797e2d63d4dfbeafabd78dc070223ac035bb57f50f6c5bc1441ca80484"
+  },
   {
    "fromCode": 106,
    "fromName": "5.74",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/106-464.bin",
-   "sha256": "fde5f6bb565fdf2340dc0fb582f25ddfb26f81abee4055a2bea1a66a15449b6f",
-   "size": 1052511,
-   "resultSha256": "7a3aabe3bfb32db83f5faf11192733ba861f7c5c0e7c8953db270abe7cea3bdb"
-  },
-  {
-   "fromCode": 441,
-   "fromName": "8.109",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/441-464.bin",
-   "sha256": "74914c9ad903018fce7b75efa37361139750f1a1d362518330ecbdbee81d4f3b",
-   "size": 752147,
-   "resultSha256": "7a3aabe3bfb32db83f5faf11192733ba861f7c5c0e7c8953db270abe7cea3bdb"
+   "url": "https://3bker7.github.io/ingobia-ai/patches/106-465.bin",
+   "sha256": "ccabf5601c1a6f7be601d5409426418f71a985cb232f76843fa3f8923129792c",
+   "size": 1054223,
+   "resultSha256": "14b367797e2d63d4dfbeafabd78dc070223ac035bb57f50f6c5bc1441ca80484"
   }
  ]
 }
