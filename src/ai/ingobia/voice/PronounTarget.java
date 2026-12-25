@@ -55,6 +55,40 @@ public final class PronounTarget {
         return b.toString().trim().replaceAll("\\s+", " ");
     }
 
+    /**
+     * Whether the name handed back is the pronoun itself, not a person.
+     *
+     * <p>main, 25 December, found by measuring the call path: «اتصل بيه» was read as a call to a person called «بيه» -
+     * the pronoun went into the name and the app never asked who. A pronoun points at a person; it does not name one,
+     * and when no name was said earlier the answer is the question the app already gives «كلمني»: «أكلم مين؟».
+     *
+     * <p>The rule is not a new list: it asks whether the target sits inside the pronoun phrase that matched in the
+     * sentence, so it holds for every pronoun this class already knows and for any one added later.
+     */
+    public static boolean isThePronoun(String said, String target) {
+        String t = light(target == null ? "" : target);
+        if (t.length() == 0) return false;
+        String s = light(said == null ? "" : said);
+        if (s.length() == 0) return false;
+        String[][] groups = {THEM_WORDS, HER_WORDS, HIM_WORDS, ME_WORDS};
+        for (int g = 0; g < groups.length; g++) {
+            for (int i = 0; i < groups[g].length; i++) {
+                String phrase = light(groups[g][i]);
+                if (phrase.length() == 0) continue;
+                if ((" " + s + " ").indexOf(" " + phrase + " ") < 0) continue;
+                if ((" " + phrase + " ").indexOf(" " + t + " ") >= 0) return true;
+                // the parser hands the name back without the preposition it glued to it: «اتصل بيها» arrives as «يها»
+                // and «رن عليه» as «عليه». A target that is the tail of the matched pronoun phrase, with only a
+                // preposition in front of it, is still the pronoun and not a name.
+                if (phrase.endsWith(t) && phrase.length() > t.length()) {
+                    String head = phrase.substring(0, phrase.length() - t.length());
+                    if (head.endsWith("ب") || head.endsWith("ل") || head.endsWith("ف") || head.endsWith("علي")) return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** Which person the sentence points at, or {@link #NONE} when it names its own. */
     public static String of(String said) {
         if (said == null) return NONE;

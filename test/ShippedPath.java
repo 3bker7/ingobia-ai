@@ -134,6 +134,11 @@ public final class ShippedPath {
         if (c.type != Command.CALL && c.type != Command.WA_MESSAGE) return "OK";
         String t = c.target == null ? "" : c.target.trim();
         if (t.length() == 0) return ask(2);
+        // A PRONOUN WITH NO NAME BEHIND IT NAMES NOBODY (main, 25 December). «اتصل بيه» was read as a call to a person
+        // called «بيه», and «اتصل بيها» went to the address book as «يها»; both should ask who, the way «كلمني» does.
+        // The rule is PronounTarget.isThePronoun, and the app asks it at its own Vague.noObject gate before the act.
+        // It sits here because every gate in this file that decides about a recipient asks this one function.
+        if (PronounTarget.isThePronoun(c.raw, t)) return ask(2);
         // «ابعت لمحمود» with nothing to say is a chat opened for him to type, not a message sent
         if (c.type == Command.WA_MESSAGE && (c.text == null || c.text.trim().length() == 0)) return ask(3);
         // a call that carries a day is a call the phone has to settle: it asks «دلوقتي ولا أفكرك؟» before it rings

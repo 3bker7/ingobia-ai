@@ -54,6 +54,10 @@ public final class Vague {
         boolean needs = c.type == Command.CALL || c.type == Command.DIAL || c.type == Command.OPEN_APP
                 || c.type == Command.SEARCH_IN || c.type == Command.WA_MESSAGE;
         if (!needs) return false;
+        // a pronoun is not a name (main, 25 December): «اتصل بيه» points at a person the sentence never named, and
+        // reading «بيه» as the name rang whoever the phone had by that spelling. The app asks «أكلم مين؟» - the same
+        // answer it already gives «كلمني». The rule lives in PronounTarget, so it holds for every pronoun it knows.
+        if ((c.type == Command.CALL || c.type == Command.DIAL) && PronounTarget.isThePronoun(c.raw, c.target)) return true;
         return word(c.target);
     }
 

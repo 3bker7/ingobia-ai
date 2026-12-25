@@ -407,6 +407,7 @@ run SendTimeTest 60
 run RemindAskTest 60
 run BareHourTest 60
 run CoverFoldTest 60
+run PronounCallTest 60
 run AppTableTest 60
 run ClockQTest 60
 run CallsTest 60
