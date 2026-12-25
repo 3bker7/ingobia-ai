@@ -50,6 +50,10 @@ public final class DetailTest {
         // afternoon, and the app now asks the question the alarm and the reminder already asked for the same words.
         // The old expectation pinned the guess (RULES 28).
         has("ضيف موعد بكرة الساعة ٥ اجتماع", "الصبح ولا بالليل");
+        // THE SPLIT COMES BEFORE ANY DETAIL QUESTION (main, 25 December): two requests in one sentence is the first
+        // thing he hears, and the hour of one half is asked after it, never before
+        has("حط منبه ٧ الصبح وذكرني ادفع الكهربا الساعة ٩", "ده طلبين");
+        has("اكتب في الملاحظات اشتري لبن واضبط منبه الساعة ٧", "أكتر من طلب");
         has("وريني يوتيوب", "app=");   // an app the mirror's own table holds
         has("سجلها عندك اشتري لبس", "note=");
 

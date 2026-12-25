@@ -555,11 +555,11 @@ public final class ShippedPath {
                 String ambiguity = Reminders.removalQuestion(Reminders.findAll(TakeAway.name(s)));
                 if (!ambiguity.isEmpty()) return "ask=" + ambiguity;
             }
+            // TWO REQUESTS IN ONE BREATH IS THE FIRST QUESTION (main, 25 December): the split is asked before any
+            // detail question, or a question about one half is answered while he thinks the app is doing one request.
+            if (Split.compound(s) || Split.parts(s, splitRead()).size() > 1 || Split.secondClause(s))
+                return "ask=" + Split.oneAtATime(s);
             if (Clock.namesOnlyHour(s)) return "ask=" + Clock.offer(s);
-            // the alarm's own question is more specific than the general one («الساعة ٧ الصبح ولا بالليل؟» before
-            // «المنبه الساعة كام؟»), so it is asked first
-            // two requests in one breath: the app asks for them one at a time, and that is the question to print
-            if (Split.compound(s) || Split.parts(s, splitRead()).size() > 1) return "ask=" + Split.oneAtATime(s);
             if (Clock.namesNight(s)) return "ask=" + Clock.NIGHT_QUESTION;
             Command cr = CommandParser.parse(s);
             if (Roles.of(cr.target).length() > 0) return "ask=" + Roles.question(Roles.of(cr.target));

@@ -57,7 +57,9 @@ public class DetailPass {
             // time instead of running half of what he asked. The row wants «SPLIT».
             if ("compound".equals(axis)) {
                 String d0 = ShippedPath.detail(said);
-                if (d0.startsWith("ask=ده طلبين")) c[0]++;
+                // the app names the halves when it can and says plainly that it could not when it cannot; both are
+                // the split question, and both come before any detail question (main, 25 December)
+                if (d0.startsWith("ask=ده طلبين") || d0.startsWith("ask=الجملة دي فيها أكتر من طلب")) c[0]++;
                 else { c[1]++; wrongs.add(axis + " | «" + said + "» must be answered as two requests, got «" + d0 + "»"); }
                 continue;
             }

@@ -200,3 +200,4 @@ chain	فكرني كل شهر يوم ٣٠ الساعة ٩ الصبح	2027-01-30T0
 compound	حط منبه ٧ الصبح وذكرني ادفع الكهربا الساعة ٩	SPLIT	25 December: the alarm half was answered «المنبه الساعة كام؟» for an hour the sentence said
 compound	حط منبه ٧ الصبح وافتح يوتيوب	SPLIT	25 December: refused whole while the same words with «نبهني» split
 compound	حط منبه ٧ الصبح واكتب في الملاحظات اشتري لبن	SPLIT	25 December: an alarm and a note are two requests
+compound	اكتب في الملاحظات اشتري لبن واضبط منبه الساعة ٧	SPLIT	main, 25 December: the split is the first question, not the hour of one half

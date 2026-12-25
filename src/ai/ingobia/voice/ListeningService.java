@@ -2409,6 +2409,23 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 Trail.add(this, "الإطار: " + frameIntent + " — مش أمر");
                 SafeLog.add("ENTRY", frameIntent);
             }
+            // THE SPLIT COMES BEFORE ANY DETAIL QUESTION (main, 25 December): «ده طلبين» has to be the first thing he
+            // hears. A question about one half first («الصبح ولا بالليل؟») is answered while he still thinks the app is
+            // doing one request, and the «ده طلبين» that follows reads as walking back. Measured on the compound axis:
+            // «اكتب في الملاحظات اشتري لبن واضبط منبه الساعة ٧» asked the hour before it said there were two requests.
+            if (answer != null && (Split.parts(heardText, reader()).size() > 1 || Split.compound(heardText)
+                    || Split.secondClause(heardText))) {
+                Trail.add(this, "الجملة مركبة — السؤال الأول التقسيم");
+                SafeLog.add("SPLIT", "ASKED_FIRST");
+                String two = Split.oneAtATime(heardText);
+                setNote(two);
+                Notice.result(two);
+                Speak.say(this, two);
+                busy = false;
+                Attempts.ended(System.currentTimeMillis(), Speak.questionsAsked() > questionsAtStart);
+                scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+                return;
+            }
             if (fromModel != null) {
                 // the model read the sentence as one request, but a second clause is sitting there
                 // unread: running this would do half of what he asked, so the whole sentence is refused
