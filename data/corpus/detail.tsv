@@ -183,3 +183,7 @@ calendar	فكرني بعد ٣ شهور الساعة ٩ الصبح	2026-05-31T10:
 calendar	فكرني آخر الأسبوع الساعة ٩ الصبح	2026-01-28T10:00>2026-01-30 09:00
 calendar	فكرني آخر الأسبوع الساعة ٩ الصبح	2026-01-31T10:00>2026-02-06 09:00
 calendar	فكرني النهاردة الساعة ٩ بالليل	2026-01-31T10:00>2026-01-31 21:00
+hour	حطلي موعد بكرة الساعة ١٠	ASK	main, 25 December: the appointment family asked nothing about the half of the day while the alarm did
+hour	حط منبه بكرة الساعة ١٠	ASK	main, 25 December: a day word used to switch the question off
+hour	فكرني بكرة ٧	ASK	main, 25 December: the same words as the alarm, one answer
+repeat	حطلي موعد كل يوم ٧ الصبح	daily	main, 25 December: a repeating appointment is a repeating reminder and the line says the repeat

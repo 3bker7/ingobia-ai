@@ -698,6 +698,16 @@ public final class ShippedPath {
             return "query=" + q + in;
         }
         if ("CALENDAR".equals(label)) {
+            // A REPEATING APPOINTMENT IS A REPEATING REMINDER (main, 25 December, decision (ب)): the app cannot write a
+            // repeat into the calendar, so the sentence becomes a reminder that repeats and the line says so. The
+            // detail has to be able to carry that, or the row could never measure whether the repeat survived.
+            // a length is not a repeat: «بعد يومين» is not «كل يومين»
+            String ruleC = Clock.duration(s) > 0 ? "" : Every.parse(IngobiaModel.norm(s));
+            if (ruleC.length() > 0) {
+                When.Out wr = When.resolve(s, NOW);
+                if (!wr.ok()) return "ask=" + wr.why;
+                return "at=" + clock(wr.at) + " every=" + every(s);
+            }
             When.Out w = When.resolve(s, NOW);
             if (!w.ok()) return "ask=" + w.why;
             String what = Assist.stripVerb(s);

@@ -76,6 +76,15 @@ public final class BareHourTest {
         ok(w.ok() && c.get(java.util.Calendar.HOUR_OF_DAY) == 22,
                 "and «بالليل» makes it ten at night: " + w.said);
 
+        // ---- a repeating appointment is a repeating reminder, and it never happens in silence (main, 25 December) ----
+        Assist.Reply rep = Assist.decide("CALENDAR", "حطلي موعد كل يوم ٧ الصبح", NOW);
+        ok(rep != null && rep.kind == Assist.REMIND, "a repeating appointment is carried as a reminder the app can repeat");
+        ok(rep != null && rep.confirm.indexOf("موعد متكرر مش هقدر أكتبه في التقويم") >= 0,
+                "and the line says the calendar cannot hold it: " + (rep == null ? "" : rep.confirm));
+        ok(rep != null && rep.confirm.indexOf("كل يوم") >= 0,
+                "and names the repeat it will use: " + (rep == null ? "" : rep.confirm));
+        ok(rep != null && rep.at > 0, "and carries the moment, so one «تمام» sets it");
+
         // ---- the same defect one family over: the day word switched the question off ----
         Clock.Alarm t = Clock.alarm("حط منبه بكرة الساعة ١٠", NOW);
         ok(t.at == 0 && t.say.indexOf("الصبح ولا بالليل") >= 0,

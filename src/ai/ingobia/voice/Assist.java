@@ -99,6 +99,23 @@ public final class Assist {
             return new Reply(REMIND, "", t.say + " — أفكرك؟", t.firesAt);
         }
         if ("CALENDAR".equals(intent)) {
+            // A REPEATING APPOINTMENT BECOMES A REPEATING REMINDER, AND THE LINE SAYS WHAT HAPPENED (main, 25 December,
+            // decision (ب) and «السطر لازم يقول اللي حصل بالحرف»). The calendar has no repeat at all - CalendarWrite
+            // writes one event - so «حطلي موعد كل يوم ٧ الصبح» wrote a single appointment and never mentioned the «كل
+            // يوم» it had just heard, while the reminder said it back. Writing an RRULE into his phone's calendar is
+            // the other way, and it is untested on a phone: that is a DEVICE-CHECKS item, not a fix. The reminder does
+            // repeat and is measured, so the sentence becomes one - and it never happens in silence.
+            // a length is not a repeat: «حطلي موعد بعد يومين» carries «يومين», which the repeat reader takes for a
+            // two-day rule, and reading it as one turned a row that must ask the hour into an appointment (the
+            // held-out set caught it the same hour: 3 wrong).
+            String repeatRule = Clock.duration(said) > 0 ? "" : Every.parse(NameSlot.norm(said));
+            if (repeatRule.length() > 0) {
+                When.Out wr = When.resolve(said, now);
+                if (!wr.ok()) return new Reply(CALENDAR, wr.why, "", 0);
+                return new Reply(REMIND, "", "موعد متكرر مش هقدر أكتبه في التقويم. هفكرك "
+                        + Every.spoken(repeatRule, NameSlot.norm(said)) + " " + When.readBack(wr.at, "")
+                        + " — تمام؟", wr.at);
+            }
             // a day to come with no hour asks the hour as an offer, the same shape the alarm and the reminder use
             // (main, 23 December): «حطلي موعد بعد يومين» wrote an appointment two days out at a time nobody said
             String offC = Clock.dayOffsetWords(said);
