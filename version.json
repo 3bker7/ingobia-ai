@@ -37,46 +37,6 @@
  "apkSize": 15189577,
  "patches": [
   {
-   "fromCode": 471,
-   "fromName": "8.138",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/471-472.bin",
-   "sha256": "40f6113df3b59f920396a20e756472deb7c6f2c331a13b6e6fb976a3b70bae9a",
-   "size": 771720,
-   "resultSha256": "abfa1df1c8f4fd0ed08ba9f34abcb3809be99989bac8bf8e8d5f2876d45d0ce8"
-  },
-  {
-   "fromCode": 470,
-   "fromName": "8.137",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/470-472.bin",
-   "sha256": "af7af33803e9818aa874ee7267bb9eb0d505616342dafe4cf42ae48da61f37bb",
-   "size": 771280,
-   "resultSha256": "abfa1df1c8f4fd0ed08ba9f34abcb3809be99989bac8bf8e8d5f2876d45d0ce8"
-  },
-  {
-   "fromCode": 469,
-   "fromName": "8.136",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/469-472.bin",
-   "sha256": "0602970ec02705a11bfbe1fc7671655c8019e18a85a81d69aceb0a9c0adc78a9",
-   "size": 769684,
-   "resultSha256": "abfa1df1c8f4fd0ed08ba9f34abcb3809be99989bac8bf8e8d5f2876d45d0ce8"
-  },
-  {
-   "fromCode": 468,
-   "fromName": "8.135",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/468-472.bin",
-   "sha256": "1f6f47b8b4e2b4bfc4f028595bef9c00a919ad09676c4af35cd770be4509effa",
-   "size": 768152,
-   "resultSha256": "abfa1df1c8f4fd0ed08ba9f34abcb3809be99989bac8bf8e8d5f2876d45d0ce8"
-  },
-  {
-   "fromCode": 467,
-   "fromName": "8.134",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/467-472.bin",
-   "sha256": "9d9795f90439221633380f84d0c58942ebed8371e78070eece235cd2e1f0caec",
-   "size": 773583,
-   "resultSha256": "abfa1df1c8f4fd0ed08ba9f34abcb3809be99989bac8bf8e8d5f2876d45d0ce8"
-  },
-  {
    "fromCode": 441,
    "fromName": "8.109",
    "url": "https://3bker7.github.io/ingobia-ai/patches/441-472.bin",
