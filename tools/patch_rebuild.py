@@ -63,17 +63,23 @@ def main():
         try:
             base = get(SITE + 'ingobia-ai-%s.apk?x=%d-%d' % (name, stamp, p['fromCode']))
         except Exception as first:
-            # the version being replaced is the one the site publishes at the plain address until the new release
-            # lands: its archive name appears only after that. The check still decides by the result, so a base that
-            # is not the right version cannot pass it.
-            try:
-                base = get(SITE + 'ingobia-ai.apk?x=%d-%d' % (stamp, p['fromCode']))
-                print('note %s: taken from the plain address, its archive name is not published yet' % name)
-            except Exception as e:
-                print('FAIL %s: the base APK could not be downloaded (%s, then %s)'
-                      % (name, first.__class__.__name__, e.__class__.__name__))
-                bad += 1
-                continue
+            # a base the site has pruned: the local archive holds the same bytes, and the check still decides by the
+            # result, so a base that is not the right version cannot pass it
+            local = os.path.join('/tmp/prev', '%s.apk' % name)
+            if os.path.exists(local):
+                base = open(local, 'rb').read()
+                print('note %s: taken from the local archive, the site no longer publishes it' % name)
+            else:
+                # the version being replaced is the one the site publishes at the plain address until the new
+                # release lands: its archive name appears only after that
+                try:
+                    base = get(SITE + 'ingobia-ai.apk?x=%d-%d' % (stamp, p['fromCode']))
+                    print('note %s: taken from the plain address, its archive name is not published yet' % name)
+                except Exception as e:
+                    print('FAIL %s: the base APK could not be downloaded (%s, then %s)'
+                          % (name, first.__class__.__name__, e.__class__.__name__))
+                    bad += 1
+                    continue
         try:
             out = apply_delta(base, blob)
         except Exception as e:

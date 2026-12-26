@@ -32,6 +32,24 @@ python3 tools/apk_proof.py "$SRC" || {
   echo "STOP: this binary does not carry the Arabic text this tree carries. It was not built from these files." >&2
   exit 1
 }
+# THE NUMBER INSIDE THE BINARY IS THE NUMBER IN THE MANIFEST (main, 27 December). 473 was published as a file
+# whose manifest said 8.141 and whose insides said 8.140: every hash check passed, because the hash was taken
+# from the file itself. A phone on 472 then could not update, and a phone on 471 was told 8.141 and given 8.140.
+AAPT2="${ANDROID_HOME:-$HOME/android-sdk}/build-tools/34.0.0/aapt2"
+if [ -x "$AAPT2" ]; then
+  BADGE="$("$AAPT2" dump badging "$SRC" 2>/dev/null | head -1)"
+  APK_CODE="$(echo "$BADGE" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")"
+  APK_NAME="$(echo "$BADGE" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")"
+  VJ_CODE="$(python3 -c "import json;print(json.load(open('version.json')).get('versionCode',''))")"
+  VJ_NAME="$(python3 -c "import json;print(json.load(open('version.json')).get('versionName',''))")"
+  if [ "$APK_CODE" != "$VJ_CODE" ] || [ "$APK_NAME" != "$VJ_NAME" ]; then
+    echo "STOP: the binary says $APK_CODE ($APK_NAME) and version.json says $VJ_CODE ($VJ_NAME)." >&2
+    echo "A manifest that names a version the file does not carry is a phone that cannot update: it is told" >&2
+    echo "there is nothing newer, or given the version it already has. Rebuild after the manifest is written." >&2
+    exit 1
+  fi
+  echo "the binary itself says $APK_CODE ($APK_NAME), and version.json agrees"
+fi
 cp "$SRC" ingobia-ai.apk
 VN="$(python3 -c "import json;print(json.load(open('version.json')).get('versionName',''))")"
 [ -n "$VN" ] && cp "$SRC" "ingobia-ai-$VN.apk"
