@@ -1219,6 +1219,26 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                 // he corrected it: that is the one signal that says the app heard him wrong
                 Heard.wrong();
                 HeardStore.save(this, turnId, turnBeganAt);
+                // what he got wrong, in the three cases main named (27 December): a program name is learned, a
+                // person name is learned, and a verb is NOT learned - a wrong sentence saved as a right one teaches
+                // the app to mishear. The verb goes to a file of counted pairs instead, read later, on this phone only.
+                try {
+                    String pair = FixPair.changedWord(last, corr.rest);
+                    if (pair.length() > 0) {
+                        String[] w = pair.split("\t");
+                        String wrongW = w.length > 0 ? w[0] : "";
+                        String rightW = w.length > 1 ? w[1] : "";
+                        String kind = FixPair.kind(wrongW, rightW, false);
+                        FixStore.add(this, kind, last, corr.rest);
+                        if (FixPair.APP.equals(kind)) {
+                            String pkg = AppPkg.of(rightW);
+                            if (pkg.length() > 0) AppIndex.remember(this, wrongW, pkg, rightW);
+                        }
+                        SafeLog.add("FIX", kind.toUpperCase(), "1");
+                    }
+                } catch (Throwable t) {
+                    Diagnostics.add("fix", "التصحيح ماتسجلش", "", 0, "failed", t.getClass().getSimpleName());
+                }
                 Trail.add(this, "تصحيح: «" + last + "» اتعلمت غلط"
                         + (corr.rest.length() > 0 ? " — والبديل: " + corr.rest : ""));
                 Notice.result(Correction.learnedLine());
