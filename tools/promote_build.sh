@@ -25,6 +25,13 @@ if [ -n "$DECLARED" ] && [ "$REAL" != "$DECLARED" ]; then
   echo "manifest already names. Promoting a binary the manifest does not name is how a site serves the wrong file." >&2
   exit 1
 fi
+# THE BINARY MUST BE THIS TREE'S BINARY (26 December): a manifest that names the sha of a build made from a
+# different tree is how 466 shipped 465's Home.java with every gate green. The source's own Arabic strings are
+# the proof: a literal the source carries and the binary does not is a binary that is not this tree's.
+python3 tools/apk_proof.py "$SRC" || {
+  echo "STOP: this binary does not carry the Arabic text this tree carries. It was not built from these files." >&2
+  exit 1
+}
 cp "$SRC" ingobia-ai.apk
 VN="$(python3 -c "import json;print(json.load(open('version.json')).get('versionName',''))")"
 [ -n "$VN" ] && cp "$SRC" "ingobia-ai-$VN.apk"

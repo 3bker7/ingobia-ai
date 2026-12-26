@@ -27,6 +27,10 @@ python3 tools/app_files.py || exit 1
 # the harness and the APK must compile the same code: a number measured on a computer is worth nothing if the
 # computer compiled different files from the ones that ship (his rule, 15 December)
 python3 tools/pure_check.py || { echo 'the harness and the APK are not compiling the same code'; exit 1; }
+# THE BINARY MUST BE THIS TREE'S BINARY (26 December): 466 shipped a build made from a tree where Home.java was
+# still release-465's, and every gate was green, because nothing compared the binary to the source it claims to
+# be built from. The checker's own logic is checked here, so a check that cannot separate is not a check.
+python3 tools/apk_proof.py --self-check || { echo 'the APK proof cannot tell a literal from a comment'; exit 1; }
 python3 tools/corpus_check.py
 # WHICH CORPUS THIS RUN IS MEASURING (main, 23 December): frozen as v1, checked against its own sha, printed so a
 # number can never be read as belonging to a different held-out set than the one it came from.
@@ -34,9 +38,6 @@ python3 tools/corpus_version.py || exit 1
 # DOES THE GENERATOR STILL MAKE THE FROZEN CORPUS (main, 23 December): regenerate into a temp directory and
 # compare rows. His corrections live in the generator now, so a regeneration cannot quietly undo one.
 python3 tools/corpus_drift.py || exit 1
-# THE REPO AND THE SITE MUST AGREE (main, 23 December): what a phone installs is decided by the manifest, and a
-# repo that says something else is a repo nobody could have shipped. Fourth time this shape has bitten us.
-python3 tools/manifest_sync.py || exit 1
 # THE RECORDER'S CONDITIONS (main, 23 December): open only while recording, the status path untouched, failure
 # closed, a step cap. A condition in a comment is not a condition.
 python3 tools/recorder_gate.py || exit 1
@@ -740,3 +741,16 @@ else
   echo "SUITE: FAIL ($FAILS test programs failed)"
   exit 1
 fi
+
+# THE REPO AND THE SITE MUST AGREE (main, 23 December): what a phone installs is decided by the manifest, and a
+# repo that says something else is a repo nobody could have shipped.
+# IT RUNS AFTER THE VERDICT, ON PURPOSE (main, 26 December: "التحقق بعد النشر تحقق مش إذن"). A new version's
+# version.json cannot match the site until it is published, so while this check sat above the tests every segment of
+# a prepared release was red before a single test ran - and a gate that is always red is a gate nobody reads, which is
+# how 466 was published with one. The tests above are the gate before publishing; this line is the check after it,
+# and it still fails the run.
+python3 tools/manifest_sync.py || {
+  echo 'POST-PUBLISH: the repo and the site disagree about what a phone would install. This is the check after'
+  echo 'publishing, not a permission to publish: the tests above are the gate, this line is the delivery proof.'
+  exit 1
+}
