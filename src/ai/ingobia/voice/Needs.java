@@ -91,7 +91,9 @@ public final class Needs {
             Command c = CommandParser.parse(s);
             boolean noOne = c == null || Actions.askForMissing(Action.SEND, c.target).length() > 0;
             boolean noWords = c == null || c.text == null || c.text.trim().length() == 0;
-            if (!noOne && noWords) return "أبعت إيه؟";
+            // AND IT SAYS WHO IT UNDERSTOOD (main, 26 December): «أبعت إيه؟» alone leaves him guessing whether the
+            // name landed, so the question says it back - «أبعت إيه لطارق؟».
+            if (!noOne && noWords) return "أبعت إيه ل" + c.target.trim() + "؟";
             if (noOne && !noWords) return "أبعت لمين؟";
             return "أبعت لمين، وأقول إيه؟";
         }

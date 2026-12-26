@@ -53,7 +53,9 @@ public final class SendChannelTest {
             String[] said = new String[2];
             ShippedPath.act(tForms[i], true, true, said);
             String line = said[0] == null ? "" : said[0].trim();
-            ok("and asks only for the words it is missing (said «" + line + "»)", line.equals("أبعت إيه؟"));
+            String name = c == null || c.target == null ? "" : c.target.trim();
+            ok("and asks only for the words it is missing, and names the person it understood (said «" + line + "»)",
+                    line.equals("أبعت إيه ل" + name + "؟"));
         }
 
         Command plain = CommandParser.parse("ابعت رسالة لمحمد فيها اني جاي");
