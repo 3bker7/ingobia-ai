@@ -88,6 +88,10 @@ if bad:
     sys.exit(1)
 print('publish check: %s (%s), %d patch key(s), all pointing at the file being published' % (name, code, len(keys)))
 PYCHECK
+# EVERY PATCH MUST REBUILD THE FILE BEING PUBLISHED (27 December: five broken patches went live because a
+# base APK from the site was not the version it claimed). The check downloads each base with a cache-buster,
+# applies the local patch, and refuses the release if the result is not the APK about to be published.
+python3 tools/patch_rebuild.py ingobia-ai.apk || { echo 'STOP: a patch does not rebuild the file being published'; exit 1; }
 # ONE STEP CLEANS BOTH (main, 23 December): the publish decided which patches reached the site but nothing pruned
 # the repo, so the files grew with every release until PatchSizeTest went red on 14 files against a window of 12. The
 # prune runs here, where a release is already being made, so the repo and the site cannot drift apart on this again.
