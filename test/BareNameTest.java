@@ -42,6 +42,33 @@ public class BareNameTest {
         }
         ok("سي أي بي".equals(Needs.bareName("سي أي بي")), "a name that is only a name still is");
 
+        // A WORD THE APP ALREADY READS IS NOT A NAME (main, 26 December). The readers are asked, and every word in
+        // the tables is tried, so a pronoun or a day added later is covered without a new line here.
+        String[] pronouns = {"اكلمه", "اكلمها", "اكلمهم", "اقوله", "اقولها", "اقولهم", "تكلمه", "تكلمها", "تكلميني"};
+        for (int i = 0; i < pronouns.length; i++) {
+            ok("".equals(Needs.bareName(pronouns[i])), "a pronoun is not a program name: " + pronouns[i]);
+            ok(!Needs.ask(pronouns[i]).contains("تقصد برنامج"), "and it is not asked about as one: " + Needs.ask(pronouns[i]));
+        }
+        String[] times = {"نص ساعة", "ساعتين", "ربع ساعة", "يوم الحد", "الخميس الجاي", "الأحد الجاي", "بكرة"};
+        for (int i = 0; i < times.length; i++) {
+            ok("".equals(Needs.bareName(times[i])), "a time is not a program name: " + times[i]);
+        }
+        String[] english = {"open", "search", "send", "call"};
+        for (int i = 0; i < english.length; i++) {
+            ok("".equals(Needs.bareName(english[i])), "an English command is not a program name: " + english[i]);
+        }
+        String[][] table = {ai.ingobia.voice.PronounTarget.ME_WORDS, ai.ingobia.voice.PronounTarget.HIM_WORDS,
+                ai.ingobia.voice.PronounTarget.HER_WORDS, ai.ingobia.voice.PronounTarget.THEM_WORDS};
+        int seen = 0;
+        for (int i = 0; i < table.length; i++) {
+            for (int k = 0; k < table[i].length; k++) {
+                seen++;
+                ok(ai.ingobia.voice.PronounTarget.isPronounWord(table[i][k]), "the table's own pronoun is read as one: " + table[i][k]);
+            }
+        }
+        ok(seen > 15, "the pronoun rule ran over the app's own tables (" + seen + ")");
+        ok(!ai.ingobia.voice.PronounTarget.isPronounWord("سي أي بي"), "and a name is not a pronoun");
+
         System.out.println("BareNameTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

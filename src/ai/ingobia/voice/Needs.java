@@ -169,6 +169,13 @@ public final class Needs {
         for (int i = 0; i < Utilities.OFF_VERB.length; i++) {
             if (w[0].equals(NameSlot.norm(Normalize.of(Utilities.OFF_VERB[i])).trim())) return "";
         }
+        // A WORD THE APP ALREADY READS IS NOT A NAME (main, 26 December): a time («نص ساعة»، «يوم الحد»)، a pronoun
+        // («اكلمه»، «اقولهم») and an English command («open»، «search») each have a reader in the app, and none of
+        // them is a program to ask about. The readers are asked, not a list of the bad words.
+        if (Clock.duration(s) > 0 || NextTime.has(s)) return "";
+        if (When.dayWord(s).length() > 0) return "";
+        if (PronounTarget.isPronounWord(s)) return "";
+        if (Say.looksLikeCommand(s)) return "";
         for (int i = 0; i < w.length; i++) {
             if (VERB_WORDS.contains(w[i])) return "";
             // a word that makes the phrase a sentence rather than a name: «الجو حر النهاردة» is not a program

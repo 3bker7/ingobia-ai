@@ -26,10 +26,53 @@ public final class PronounTarget {
 
     // whole words only: the normaliser splits the «ل» off a name («لمحمود» -> «ل محمود»), and matching inside the
     // words turned «ابعت لمحمود» into a pronoun pointing at him (17 December)
-    static final String[] ME_WORDS = {"ابعتلي", "ابعت لي", "كلمني", "كلمنى", "قوليلي", "قولي"};
-    static final String[] HIM_WORDS = {"قوله", "كلمه", "ابعتله", "رن عليه", "اتصل بيه"};
-    static final String[] HER_WORDS = {"قولها", "كلمها", "ابعتلها", "رن عليها", "اتصل بيها", "قوليلها"};
-    static final String[] THEM_WORDS = {"قولهم", "كلمهم", "ابعتلهم", "رن عليهم", "اتصل بيهم", "قوللهم"};
+    public static final String[] ME_WORDS = {"ابعتلي", "ابعت لي", "كلمني", "كلمنى", "قوليلي", "قولي"};
+    public static final String[] HIM_WORDS = {"قوله", "كلمه", "ابعتله", "رن عليه", "اتصل بيه"};
+    public static final String[] HER_WORDS = {"قولها", "كلمها", "ابعتلها", "رن عليها", "اتصل بيها", "قوليلها"};
+    public static final String[] THEM_WORDS = {"قولهم", "كلمهم", "ابعتلهم", "رن عليهم", "اتصل بيهم", "قوللهم"};
+
+    /**
+     * Whether the whole phrase is one of the pronouns: «اكلمه»، «اقولهم»، «تكلمها».
+     *
+     * <p>Main, 26 December: the app question is for a command with an app, and a pronoun is not a program. The
+     * phrase was reaching «تقصد برنامج اسمه «اكلمه»؟» because the four tables above are read only when there is a
+     * sentence around the word. Read here, by the same tables, so a pronoun added later is covered.
+     */
+    public static boolean isPronounWord(String said) {
+        String s = light(said == null ? "" : said).trim().replaceAll("\\s+", " ");
+        if (s.length() == 0) return false;
+        String[][] all = {ME_WORDS, HIM_WORDS, HER_WORDS, THEM_WORDS};
+        for (int i = 0; i < all.length; i++) {
+            for (int k = 0; k < all[i].length; k++) {
+                if (s.equals(light(all[i][k]).trim().replaceAll("\\s+", " "))) return true;
+            }
+        }
+        // THE VERB CARRIES ITS OWN PRONOUN: «اكلمه» is «كلمه» with the alef he starts a verb with, and «تكلميني» is
+        // «كلمني» with a ت in front and a ي on the end. Stripping the opening letter and the ending one is the shape
+        // of the language, not a list: the tables above stay the only place a pronoun is named (26 December).
+        String[] open = {"ا", "أ", "ت", "ي", "ن"};
+        String[] tail = {"ي", "ك"};
+        for (int i = 0; i < open.length; i++) {
+            if (!s.startsWith(open[i])) continue;
+            String stem = s.substring(open[i].length());
+            // «تكلميني» is «كلمني» with a ت in front and a doubled ي: the forms the verb takes are a small, closed
+            // set - the letter he starts with, and a ي or ك on the end - so the candidates are built, not listed.
+            String[] forms = {stem, stem.replace("يني", "ني"), stem.replace("يني", "ني") + "ي",
+                    stem.length() > 1 ? stem.substring(0, stem.length() - 1) : stem};
+            for (int k = 0; k < all.length; k++) {
+                for (int q = 0; q < all[k].length; q++) {
+                    String word = light(all[k][q]).trim().replaceAll("\\s+", " ");
+                    for (int f = 0; f < forms.length; f++) {
+                        if (forms[f].equals(word)) return true;
+                        for (int t = 0; t < tail.length; t++) {
+                            if (forms[f].equals(word + tail[t]) || (forms[f] + tail[t]).equals(word)) return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
 
     /** The sentence as this class reads it, for the test that has to see why a name looked like a pronoun. */
     public static String debugTokens(String said) {
