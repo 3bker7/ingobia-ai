@@ -12,7 +12,7 @@ public final class Reply {
     private Reply() { }
 
     /** What he says, and what the app answers. Whole sentences only: a word inside a longer sentence is not this. */
-    static final String[][] PAIRS = {
+    public static final String[][] PAIRS = {
         {"استنى", "ماشي، مستني"},
         {"استني", "ماشي، مستني"},
         {"استنى شوية", "ماشي، مستني"},
@@ -102,7 +102,33 @@ public final class Reply {
                 if (trimmed.equals(clean(PAIRS[i][0]))) return PAIRS[i][1];
             }
         }
-        return "";
+        return close(t);
+    }
+
+    /**
+     * The sentence one or two letters away from one the app answers.
+     *
+     * <p>Main, 26 December: a sentence that is not a command gets a reply or «مش فاهم»، ومش سؤال برنامج. The
+     * recogniser mangles a sentence it has never heard the way it mangles a name - «صباح الخر» is «صباح الخير» in
+     * his own examples, and the app answered it «تقصد برنامج اسمه «صباح الخر»؟». The distance is measured against
+     * the app's own reply sentences, one letter for a short phrase and two for a longer one, and only when one
+     * sentence is the closest: a tie is not a guess.
+     */
+    static String close(String t) {
+        String best = "";
+        int bestDist = 99;
+        boolean split = false;
+        for (int i = 0; i < PAIRS.length; i++) {
+            String p = clean(PAIRS[i][0]);
+            int d = dist(t, p);
+            int allow = t.length() <= 8 ? 1 : 2;
+            if (d == 0 || d > allow) continue;
+            if (d < bestDist) { bestDist = d; best = PAIRS[i][1]; split = false; }
+            // two sentences the same distance away are not a guess when they get the same answer: the table holds
+            // «استنى» and «استني» side by side, and they are one answer, not two
+            else if (d == bestDist && !PAIRS[i][1].equals(best)) split = true;
+        }
+        return split ? "" : best;
     }
 
     static String withoutFiller(String t) {
@@ -117,6 +143,30 @@ public final class Reply {
             b.append(w[i]);
         }
         return b.toString();
+    }
+
+    /**
+     * How many letters apart two phrases are: one insertion, removal or swap is one.
+     *
+     * <p>It lives here rather than borrowing the app-name distance: that one reads a table, and a reply must not
+     * depend on whether the app table happens to be loaded (found 26 December: the rule answered nothing in the
+     * greeting test, where no table is loaded).
+     */
+    static int dist(String a, String b) {
+        if (a == null) a = "";
+        if (b == null) b = "";
+        int[] prev = new int[b.length() + 1];
+        int[] cur = new int[b.length() + 1];
+        for (int j = 0; j <= b.length(); j++) prev[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            cur[0] = i;
+            for (int j = 1; j <= b.length(); j++) {
+                int cost = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+                cur[j] = Math.min(Math.min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + cost);
+            }
+            int[] swap = prev; prev = cur; cur = swap;
+        }
+        return prev[b.length()];
     }
 
     static String clean(String s) {

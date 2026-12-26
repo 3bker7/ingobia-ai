@@ -42,6 +42,28 @@ public final class GreetingTest {
         says("خلاص مفيش داعي", "تمام");
         replies("خلاص مفيش داعي، أنا عملته بنفسي");
 
+        // A GREETING THE RECOGNISER MANGLED IS STILL A GREETING (main, 26 December: a sentence that is not a command
+        // gets a reply, never the program question). «صباح الخر» is his own example, and the guard is the rule: every
+        // sentence the app answers, with one letter dropped, must still be answered. Built from the reply table
+        // itself, so a greeting added later is covered.
+        int mangled = 0;
+        String[][] pairs = ai.ingobia.voice.Reply.PAIRS;
+        for (int i = 0; i < pairs.length; i++) {
+            String said = pairs[i][0];
+            if (said.length() < 5) continue;
+            String dropped = said.substring(0, said.length() - 1);
+            mangled++;
+            if (ai.ingobia.voice.Reply.to(dropped).length() == 0) {
+                fail++;
+                System.out.println("FAIL a sentence one letter away is still answered: «" + dropped + "»");
+            }
+        }
+        if (mangled > 20) pass++;
+        else { fail++; System.out.println("FAIL the mangled-sentence guard ran over the table (" + mangled + ")"); }
+        says("صباح الخر", "صباح النور");
+        if ("SAY".equals(ShippedPath.act("صباح الخر", true, true, new String[1]))) pass++;
+        else { fail++; System.out.println("FAIL «صباح الخر» is answered, not asked about as a program"); }
+
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
