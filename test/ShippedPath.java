@@ -69,6 +69,31 @@ public final class ShippedPath {
     static String ask(int site) { lastAskSite = "s" + site; return "ASK"; }
 
     /**
+     * WHICH BRANCHES SPEAK AND WHICH ONES ANSWER (main, 26 December: a guard that picks its rows by label covers one
+     * label, and a guard whose list can rot needs a self-check). The mirror uses out[0] for two different things:
+     * what the app says to him, and the sentence it is about to act on (or the phone's own answer, which the mirror
+     * does not have). Those are two contracts, not one, so the mirror declares them instead of leaving a guard to
+     * guess from the shape of the line: the shape rule was tried on 26 December and produced 40+ false failures on
+     * the answering branches, because there the line IS the sentence or the cleaned sentence by design.
+     *
+     * <p>The two sets are checked against the data by SaidCleanTest, so they cannot rot: every branch that appears
+     * in the sets must be in exactly one of them, a SPEAKS branch must never repeat the sentence, and an ANSWERS
+     * branch must repeat it at least once (if it stops, it started speaking and the sets say so).
+     */
+    public static final java.util.Set<String> SPEAKS = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "ASK", "BILL", "EXPENSE", "FIX", "HOME", "INSIDE", "INSTALLMENT", "OWED", "PAID", "READ"));
+
+    public static final java.util.Set<String> ANSWERS = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "ALARM", "CALC", "CALENDAR", "CALL", "CANNOT", "LOCK", "NOTE", "NOTHING", "OPEN", "PHONE", "REMIND",
+            "SAY", "SEARCH", "SEND", "SHOT", "SPLIT", "STATE", "STATUS", "TIMER", "TORCH", "VOLUME"));
+
+    /** True when this branch's line is what he hears, so it must never be the sentence itself. */
+    public static boolean speaks(String branch) { return branch != null && SPEAKS.contains(branch); }
+
+    /** True when this branch's line is the sentence it will act on, or the phone's answer the mirror does not have. */
+    public static boolean answers(String branch) { return branch != null && ANSWERS.contains(branch); }
+
+    /**
      * THE MIRROR REPORTS THE APP'S QUESTION, NOT THE SENTENCE (main, 25 December: a mirror that imitates part of the
      * path is a lying mirror). Most ask sites left out[0] as the sentence or as nothing, so every measurement of the
      * words he would hear was measuring the mirror's own default. The app's own function for a sentence it could not

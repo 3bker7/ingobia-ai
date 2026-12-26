@@ -83,6 +83,9 @@ public final class SaidCleanTest {
         int rows = 0, said = 0, statements = 0;
         Set<String> branchRows = new LinkedHashSet<String>();
         Set<String> bad = new LinkedHashSet<String>();
+        // per branch: how many statement rows it got, and how many of them came back as the sentence itself
+        java.util.Map<String, int[]> perBranch = new java.util.TreeMap<String, int[]>();
+        Set<String> echoedOnSpeaking = new LinkedHashSet<String>();
         for (int f = 0; f < SETS.length; f++) {
             List<String> lines;
             try { lines = Files.readAllLines(Paths.get(SETS[f][0]), StandardCharsets.UTF_8); } catch (Exception e) { continue; }
@@ -104,6 +107,13 @@ public final class SaidCleanTest {
                 boolean question = said0.endsWith("؟") || said0.endsWith("?");
                 if (question) continue;
                 statements++;
+                int[] st = perBranch.get(branch);
+                if (st == null) { st = new int[2]; perBranch.put(branch, st); }
+                st[0]++;
+                if (flat(got).equals(flat(said0))) {
+                    st[1]++;
+                    if (ShippedPath.speaks(branch)) echoedOnSpeaking.add(branch + " | «" + said0 + "»");
+                }
             }
         }
         for (String b : bad) System.out.println("  BAD " + b);
@@ -111,6 +121,33 @@ public final class SaidCleanTest {
         ok(said > 1000, "and the app said something on most of them (" + said + ")");
         ok(bad.isEmpty(), "no line has an empty slot, a doubled space, or «مش لاقي» with nothing named (" + bad.size() + " bad)");
         ok(statements > 1000, "and most rows are statements (" + statements + ")");
+
+        // THE GUARD MAIN ASKED FOR, ON THE BRANCH'S OWN DECLARATION (main, 26 December). A branch that speaks must
+        // never answer with the sentence; a branch that answers is allowed to, because the line is the sentence it
+        // will act on or the phone's answer the mirror does not have. Three self-checks keep the declaration from
+        // rotting: every branch that appears is classified, no speaking branch echoes, and every answering branch
+        // does echo at least once (if it stops, it started speaking).
+        for (String e : echoedOnSpeaking) System.out.println("  ECHO " + e);
+        ok(echoedOnSpeaking.isEmpty(), "no branch that speaks answers with the sentence itself ("
+                + echoedOnSpeaking.size() + " echoes)");
+        Set<String> unclassified = new LinkedHashSet<String>();
+        Set<String> answersNeverEcho = new LinkedHashSet<String>();
+        for (java.util.Map.Entry<String, int[]> e : perBranch.entrySet()) {
+            String b = e.getKey();
+            int[] st = e.getValue();
+            if (!ShippedPath.speaks(b) && !ShippedPath.answers(b)) unclassified.add(b);
+            if (ShippedPath.speaks(b) && ShippedPath.answers(b)) unclassified.add(b + " (both)");
+            if (ShippedPath.answers(b) && st[1] == 0) answersNeverEcho.add(b);
+        }
+        for (String b : unclassified) System.out.println("  UNCLASSIFIED " + b);
+        for (String b : answersNeverEcho) System.out.println("  ANSWERS BUT NEVER ECHOES " + b);
+        int echoTotal = 0;
+        for (int[] st : perBranch.values()) echoTotal += st[1];
+        ok(echoTotal > 0, "the rule is exercised: the answering branches do echo on the sets (" + echoTotal + " rows)");
+        ok(unclassified.isEmpty(), "every branch the sets reach is declared speaking or answering ("
+                + perBranch.size() + " branches, " + unclassified.size() + " unclassified)");
+        ok(answersNeverEcho.isEmpty(), "and every branch declared as answering does answer with the sentence ("
+                + answersNeverEcho.size() + " stopped)");
 
         // 2. THE COMPOSERS, CALLED WITH THE WORST INPUT THEY CAN GET. A guard that only reads the sets misses the
         // line nobody reaches today and everybody reaches tomorrow.
