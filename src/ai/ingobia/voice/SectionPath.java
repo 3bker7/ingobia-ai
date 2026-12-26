@@ -81,6 +81,12 @@ public final class SectionPath {
             seen.append("«").append(labels.get(i).trim()).append("»");
         }
         String found = seen.length() == 0 ? "مفيش حاجة مقروءة على الشاشة" : seen.toString();
+        // A SENTENCE WITH AN EMPTY SLOT IS A DEFECT (main, 26 December): «مش لاقي «» في انستجرام» reached the phone
+        // because a row the app could not find was still asked for a word. When there is no word to name, the line
+        // names the thing he asked for instead of quoting nothing.
+        if (look.length() == 0) {
+            return "مش لاقي اللي إنت عايزه في " + app + "، اللي لاقيته " + found + ". أفتح " + app + " نفسه؟";
+        }
         return "مش لاقي «" + look + "» في " + app + "، اللي لاقيته " + found + ". أفتح " + app + " نفسه؟";
     }
 
@@ -170,7 +176,8 @@ public final class SectionPath {
         AppSections.Arrival a = AppSections.arrival(row, screenLabels, app);
         if (!a.arrived) {
             if (justOpened && row != null) {
-                String look = row.anchor.length() > 0 ? row.anchor : row.words[0];
+                String look = row.anchor.length() > 0 ? row.anchor : (row.words.length > 0 ? row.words[0].trim() : "");
+                if (look.length() == 0) look = "اللي إنت عايزه";
                 return new Stop(false, false, false, "فتحت " + app + "، مش لاقي «" + look
                         + "» على الشاشة. دوّر عليها بإيدك.");
             }

@@ -119,11 +119,45 @@ public final class AppSections {
 
     /** The row for one app and one section, or null when this app has no row for it. */
     public Row row(String pkg, String section) {
+        Row exact = rowExact(pkg, section);
+        if (exact != null) return exact;
+        // ONE APP, MANY PACKAGE NAMES (main, 26 December). The phone's Instagram is com.instagram.android, the table's
+        // row is com.instagram, and the registry calls it com.instagram.lite - so a lookup that only knows the exact
+        // string is a lookup two of the three callers cannot use: row("com.instagram.android","status") was null and
+        // the phone heard «مش لاقي «» في انستجرام». The walk goes up the package to the shortest name the table
+        // actually has, which is a rule on any package (basic, lite, pro, business) and not a list of variants.
+        String p = pkg == null ? "" : pkg.trim();
+        while (p.lastIndexOf('.') > 0) {
+            p = p.substring(0, p.lastIndexOf('.'));
+            Row hit = rowExact(p, section);
+            if (hit != null) return hit;
+        }
+        return null;
+    }
+
+    /** The row for this exact package string, with no family walk. */
+    public Row rowExact(String pkg, String section) {
         for (int i = 0; i < rows.size(); i++) {
             Row r = rows.get(i);
             if (r.pkg.equals(pkg) && r.section.equals(section)) return r;
         }
         return null;
+    }
+
+    /** The package the table holds for this app's family: com.instagram.android -> com.instagram. Empty when none. */
+    public String familyOf(String pkg) {
+        String p = pkg == null ? "" : pkg.trim();
+        if (hasPkg(p)) return p;
+        while (p.lastIndexOf('.') > 0) {
+            p = p.substring(0, p.lastIndexOf('.'));
+            if (hasPkg(p)) return p;
+        }
+        return "";
+    }
+
+    private boolean hasPkg(String pkg) {
+        for (int i = 0; i < rows.size(); i++) if (rows.get(i).pkg.equals(pkg)) return true;
+        return false;
     }
 
     /** The words this app uses for the section, or empty when it has no row: the vocabulary's own words then. */

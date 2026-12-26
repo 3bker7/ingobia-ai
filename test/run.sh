@@ -389,6 +389,7 @@ run TwoPeopleTest 60
 run ConsentTest 60
 run AppAskTest 60
 run InsideAskTest 60
+run SaidCleanTest 120
 run WaitTest 60
 run NoSleepTest 60
 run AskEchoTest 120
