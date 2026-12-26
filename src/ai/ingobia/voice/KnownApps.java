@@ -48,7 +48,9 @@ public final class KnownApps {
             if (line.length() == 0 || line.charAt(0) == '#') continue;
             String[] cells = line.split("\t");
             if (cells.length < 5) continue;
-            String pkg = cells[0].trim();
+            // the seed's package, corrected where the hand tables say it is wrong (AppPkg.SEED_FIX): the corpus is
+            // frozen and the generator picks names by package, so the correction lives in the resolver, not the file
+            String pkg = AppPkg.corrected(ScreenNames.trimSpace(cells[1]), cells[0].trim());
             for (int i = 1; i < cells.length; i++) {
                 String w = key(cells[i]);
                 if (w.length() > 0) { set.add(w); if (!pkgOf.containsKey(w)) pkgOf.put(w, pkg); }

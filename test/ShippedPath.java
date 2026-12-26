@@ -503,6 +503,10 @@ public final class ShippedPath {
         if (target == null || target.trim().length() == 0) return NO;
         if (Capability.handles(target)) return KNOWN;
         if (KnownApps.exact(target) || KnownApps.names(target)) return KNOWN;
+        // AND THE APP'S OWN RESOLVER (main, 26 December): «افتح تويتر» is a program the phone opens - it is in the
+        // launcher's list - and the mirror said PHONE because the shipped registry does not have the name. The mirror
+        // asks the same resolver the phone uses, so the two cannot disagree about a name one of them knows.
+        if (AppPkg.of(target).length() > 0) return KNOWN;
         if (KnownApps.lookalike(target)) return NO;
         return UNKNOWN;
     }

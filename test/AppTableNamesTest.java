@@ -136,6 +136,55 @@ public final class AppTableNamesTest {
             ok(pkg.length() > 0, "and the phone has a package for it (" + pkg + ")");
         }
 
+        // 5. THE SEED'S WRONG PACKAGE IS CORRECTED IN THE RESOLVER, AND THE LIST OF CORRECTIONS IS COMPLETE
+        // (main, 26 December: «طبقة تصحيح في الحلّال… سجّلهم كلهم في مكان واحد»). The check recomputes every
+        // disagreement between the seed and the hand tables, so a correction can neither go missing nor go stale.
+        ok(AppPkg.corrected("تليجرام", "com.telegram.messenger").equals("org.telegram.messenger"),
+                "the seed's Telegram package is corrected in the resolver");
+        ok(AppPkg.of("تليجرام").equals("org.telegram.messenger"), "and the resolver answers with the real one");
+        ok(KnownApps.pkg("تليجرام").equals("org.telegram.messenger"),
+                "and every reader of the registry gets the real one, not only this resolver");
+        ok(AppPkg.corrected("واتساب", "com.whatsapp").equals("com.whatsapp"), "a correct row is left alone");
+        // one row per name, not one per variant: the table repeats a name once per variant it generated
+        Map<String, String> disagreements = new LinkedHashMap<String, String>();
+        for (int i = 0; i < rows.size(); i++) {
+            String pkg = rows.get(i)[0], name = rows.get(i)[1];
+            if (pkg.length() == 0 || disagreements.containsKey(name)) continue;
+            String hand = AppPkg.of(name);
+            if (hand.length() == 0 || hand.startsWith("__") || sameApp(hand, pkg)) continue;
+            disagreements.put(name, pkg + " vs " + hand);
+        }
+        for (Map.Entry<String, String> e : disagreements.entrySet()) {
+            boolean listed = false;
+            for (int k = 0; k < AppPkg.SEED_FIX.length; k++) {
+                if (AppPkg.SEED_FIX[k][0].equals(e.getKey())) listed = true;
+            }
+            ok(listed, "the disagreement on «" + e.getKey() + "» (" + e.getValue() + ") is in AppPkg.SEED_FIX");
+        }
+        ok(disagreements.size() == AppPkg.SEED_FIX.length,
+                "every disagreement between the seed and the hand tables is listed, and nothing else is ("
+                + disagreements.size() + " found, " + AppPkg.SEED_FIX.length + " listed)");
+
+        // 6. THE NINE NAMES THAT STAYED OUT OF THE TABLE (main, 26 December): «اتأكد إن التليفون بيفتحهم من قايمة
+        // اللانشر — يعني «افتح تويتر» مايقولش «مش لاقيها»، يقول إما يفتحها أو يقول إنه مش عارفها بصراحة». A name the
+        // launcher knows opens; a name no table knows is left to the phone's own label check, which is the phone's
+        // answer and not a claim.
+        String[] outside = {"تويتر", "بلاي ستور", "وي", "اتصالات", "فودافون", "طلبات", "شاهد", "انغامي", "كلوب هاوس"};
+        int opened = 0;
+        for (int i = 0; i < outside.length; i++) {
+            String[] out = new String[1];
+            String got = ShippedPath.act("افتح " + outside[i], true, true, out);
+            boolean known = AppPkg.of(outside[i]).length() > 0;
+            if (known) {
+                ok("OPEN".equals(got), "«افتح " + outside[i] + "» opens in the mirror, as the phone opens it (" + got + ")");
+                opened++;
+            } else {
+                ok("PHONE".equals(got), "«افتح " + outside[i] + "» is left to the phone's own label check (" + got + ")");
+            }
+        }
+        ok(opened == 2, "two of the nine are names the launcher opens and the rest are the phone's answer ("
+                + opened + " opened)");
+
         System.out.println("AppTableNamesTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

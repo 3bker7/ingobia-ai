@@ -50,6 +50,32 @@ public final class AppPkg {
         {"الموسيقي", "__MUSIC__"}, {"الاغاني", "__MUSIC__"}, {"music", "__MUSIC__"}
     };
 
+    /**
+     * WHERE THE SHIPPED SEED HAS THE WRONG PACKAGE (main, 26 December: «البذرة بتقول com.telegram.messenger وده غلط…
+     * ده مش خلاف نِظَري، ده أمر من أوامر أحمد بيقع»). The seed is generated data and one of its rows carries a
+     * package no phone answers; the hand tables carry the one that does. Correcting it here rather than in the seed
+     * keeps the frozen corpus frozen - the generator picks names by package, so editing the seed moves heldout.tsv -
+     * and every reader of the registry gets the right answer, not only this resolver.
+     *
+     * <p>Every disagreement between the seed and the hand tables is listed here; AppTableNamesTest recomputes the
+     * list from the two tables and fails if one is missing, so this cannot quietly go stale.
+     *
+     * <p>Columns: the name | the package the seed has | the package a phone answers | why.
+     */
+    public static final String[][] SEED_FIX = {
+        {"تليجرام", "com.telegram.messenger", "org.telegram.messenger",
+            "Telegram's own package is org.telegram.messenger; com.telegram.messenger is a guess no phone answers"},
+    };
+
+    /** The package the seed should have given this name: the correction when it has one, otherwise the seed's own. */
+    public static String corrected(String name, String seedPkg) {
+        String n = name == null ? "" : name.trim();
+        for (int i = 0; i < SEED_FIX.length; i++) {
+            if (n.equals(SEED_FIX[i][0]) && seedPkg != null && seedPkg.equals(SEED_FIX[i][1])) return SEED_FIX[i][2];
+        }
+        return seedPkg == null ? "" : seedPkg;
+    }
+
     private AppPkg() { }
 
     /** The package this name opens, or "" when no table knows it. */
