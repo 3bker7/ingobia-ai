@@ -155,6 +155,20 @@ public final class Needs {
         for (int i = 0; i < Actions.GENERIC_TARGETS.length; i++) {
             if (s.equals(NameSlot.norm(Normalize.of(Actions.GENERIC_TARGETS[i])).trim())) return "";
         }
+        // A VERB IN FRONT IS A COMMAND, NOT A NAME (main, 26 December): «اطفي الوضع الصامت» is a device command and
+        // the app asked «تقصد برنامج اسمه «اطفي الوضع الصامت»؟» - 120 of the 163 name questions the sweep found
+        // were a command verb in front of a thing in the phone. One rule over the app's own verb tables, not a list
+        // of the bad words: a phrase that opens with a command verb, or that names something the phone's own table
+        // names, is never a program's name.
+        for (int i = 0; i < Utilities.LEAD.length; i++) {
+            if (w[0].equals(NameSlot.norm(Normalize.of(Utilities.LEAD[i])).trim())) return "";
+        }
+        for (int i = 0; i < Utilities.ON_VERB.length; i++) {
+            if (w[0].equals(NameSlot.norm(Normalize.of(Utilities.ON_VERB[i])).trim())) return "";
+        }
+        for (int i = 0; i < Utilities.OFF_VERB.length; i++) {
+            if (w[0].equals(NameSlot.norm(Normalize.of(Utilities.OFF_VERB[i])).trim())) return "";
+        }
         for (int i = 0; i < w.length; i++) {
             if (VERB_WORDS.contains(w[i])) return "";
             // a word that makes the phrase a sentence rather than a name: «الجو حر النهاردة» is not a program
@@ -164,6 +178,8 @@ public final class Needs {
             // naming a program. A phrase carrying a preposition, a pronoun or a word like «ملوش» is what he said, not
             // a name, and it goes to «مفهمتش» with nothing named.
             for (int k = 0; k < NOT_A_NAME.length; k++) if (NOT_A_NAME[k].equals(w[i])) return "";
+            // a word the phone's own table names is a thing in the phone, not a program: «البيانات»، «الصوت»
+            if (Utilities.names(w[i])) return "";
         }
         return said.trim();
     }

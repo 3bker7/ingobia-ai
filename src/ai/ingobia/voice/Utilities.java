@@ -137,6 +137,72 @@ public final class Utilities {
      * «شغل الكشاف لما أخرج» is the torch plus a condition the app cannot keep. Exact matching said no and the
      * sentence became an app called «الكشاف لما أخرج», which is a press that opens nothing.
      */
+    /** The verbs that turn a thing on. */
+    public static final String[] ON_VERB = {"شغل", "ولع", "فعل", "فعّل", "حط", "خلي", "رجع", "افتح", "خليه"};
+
+    /** The verbs that take a thing away. */
+    public static final String[] OFF_VERB = {"طفي", "اطفي", "أطفي", "اقفل", "قفل", "اسكت", "اكتم"};
+
+    /** The verbs that silence the phone: «اطفي الصوت» takes the sound, «اطفي الوضع الصامت» turns the silence on. */
+    public static final String[] SILENCE_VERB = {"طفي", "اطفي", "أطفي", "اسكت", "اكتم"};
+
+    /** The verbs that close the mode itself: «اقفل الصامت» is the mode off, not the sound. */
+    public static final String[] CLOSE_VERB = {"اقفل", "قفل"};
+
+    /** The verbs that take the thing away rather than its sound: «شيل الصامت» is the mode off. */
+    public static final String[] REMOVE_VERB = {"شيل", "بطل", "الغي", "فك"};
+
+    /**
+     * The things he names that have two sides, and which side a verb in front of them takes.
+     *
+     * <p>Main, 26 December: «اطفي الوضع الصامت» and «شغل الصامت» are both the silent mode on - «ده اللي بيتقال
+     * بالليل» - and the app answered the first with «تقصد برنامج اسمه «اطفي الوضع الصامت»؟». The table names the
+     * whole phrases; this reads the verb in front of the name, so the shape works for any verb and any of these
+     * objects instead of one more line in the table per phrase (measured 26 December: 120 of the 163 name questions
+     * the sweep found were «اطفي <حاجة في التليفون>»).
+     *
+     * <p>The two objects take the verb the opposite way round, and that is Arabic, not a special case: «اطفي الصوت»
+     * takes the sound away, and «اطفي الوضع الصامت» turns the silence on - the verb is about the sound in the first
+     * and about the mode in the second. So each row says which id each side of the verb takes.
+     */
+    public static final String[][] SIDES = {
+            // what he names     turns it on  silences    closes the mode  takes it away
+            {"الصوت", MUTE_OFF, MUTE, MUTE, MUTE},
+            {"صوت الموبايل", MUTE_OFF, MUTE, MUTE, MUTE},
+            {"الصامت", MUTE, MUTE, MUTE_OFF, MUTE_OFF},
+            {"الوضع الصامت", MUTE, MUTE, MUTE_OFF, MUTE_OFF}
+    };
+
+    /**
+     * A verb in front of one of the two-sided names: the silent mode on or off, in his words.
+     *
+     * <p>Empty when the sentence is not that shape, so the exact table stays the first word and nothing here
+     * overrides a phrase the app already answers («اقفل الصامت» is the mode off and says so in the table).
+     */
+    public static String stateWithVerb(String said) {
+        if (said == null) return "";
+        String n = NameSlot.norm(Normalize.of(said)).replaceAll("[\\p{Punct}؟،]", "").trim();
+        if (n.length() == 0) return "";
+        String[] w = n.split("\\s+");
+        if (w.length < 2) return "";
+        int cls = -1;
+        for (int i = 0; i < ON_VERB.length && cls < 0; i++) if (NameSlot.norm(Normalize.of(ON_VERB[i])).equals(w[0])) cls = 1;
+        for (int i = 0; i < SILENCE_VERB.length && cls < 0; i++) if (NameSlot.norm(Normalize.of(SILENCE_VERB[i])).equals(w[0])) cls = 2;
+        for (int i = 0; i < CLOSE_VERB.length && cls < 0; i++) if (NameSlot.norm(Normalize.of(CLOSE_VERB[i])).equals(w[0])) cls = 3;
+        for (int i = 0; i < REMOVE_VERB.length && cls < 0; i++) if (NameSlot.norm(Normalize.of(REMOVE_VERB[i])).equals(w[0])) cls = 4;
+        if (cls < 0) return "";
+        StringBuilder b = new StringBuilder();
+        for (int i = 1; i < w.length; i++) {
+            if (i > 1) b.append(' ');
+            b.append(w[i]);
+        }
+        String rest = b.toString().trim();
+        for (int i = 0; i < SIDES.length; i++) {
+            if (rest.equals(NameSlot.norm(Normalize.of(SIDES[i][0])).trim())) return SIDES[i][cls];
+        }
+        return "";
+    }
+
     /** The verbs that make the sentence a command, so a phrase after them can be a capability. */
     static final String[] LEAD = {"شغل", "ولع", "طفي", "اقفل", "اطفي", "قفل", "علي", "وطي", "زود", "قلل",
             "ارفع", "نزل", "افتح"};
@@ -178,6 +244,10 @@ public final class Utilities {
                 if (name.equals(w)) return TABLE[i][0];
             }
         }
+        // A VERB IN FRONT OF A NAME THAT HAS TWO SIDES (main, 26 December): «اطفي الوضع الصامت» and «شغل الصامت»
+        // are the silent mode, and neither is a program to look for.
+        String side = stateWithVerb(said);
+        if (side.length() > 0) return side;
         // the volume in his own words, which are not one fixed phrase: «ارفع الصوت»، «الصوت واطي» (a complaint,
         // so it raises), «عايز الصوت عالي»، «خلي الصوت واطي». One rule, in Volume (owner order, 17 December)
         String volume = Volume.id(said);

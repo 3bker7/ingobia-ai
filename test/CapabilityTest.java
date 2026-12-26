@@ -130,6 +130,46 @@ public class CapabilityTest {
         String call = ShippedPath.act("ارن على طارق بكرة الصبح", true, true, out);
         t(!"CALL".equals(call), "«ارن على طارق بكرة الصبح» calls nobody: " + call);
 
+        // THE VERB IN FRONT OF A NAME WITH TWO SIDES (main, 26 December: «اطفي الوضع الصامت» و«شغل الصامت» — «ده اللي
+        // بيتقال بالليل»). The guard is the rule over the app's own verb tables, not the sentences: every verb in
+        // each class, in front of every name in the side table, must give the id that row says.
+        int sideChecks = 0;
+        for (int row = 0; row < Utilities.SIDES.length; row++) {
+            String object = Utilities.SIDES[row][0];
+            for (int i = 0; i < Utilities.ON_VERB.length; i++) {
+                String line = Utilities.ON_VERB[i] + " " + object;
+                sideChecks++;
+                t(Utilities.SIDES[row][1].equals(Utilities.capability(line)),
+                        "«" + line + "» is " + Utilities.SIDES[row][1] + " (was " + Utilities.capability(line) + ")");
+            }
+            for (int i = 0; i < Utilities.SILENCE_VERB.length; i++) {
+                String line = Utilities.SILENCE_VERB[i] + " " + object;
+                sideChecks++;
+                t(Utilities.SIDES[row][2].equals(Utilities.capability(line)),
+                        "«" + line + "» is " + Utilities.SIDES[row][2] + " (was " + Utilities.capability(line) + ")");
+            }
+            for (int i = 0; i < Utilities.CLOSE_VERB.length; i++) {
+                String line = Utilities.CLOSE_VERB[i] + " " + object;
+                sideChecks++;
+                t(Utilities.SIDES[row][3].equals(Utilities.capability(line)),
+                        "«" + line + "» is " + Utilities.SIDES[row][3] + " (was " + Utilities.capability(line) + ")");
+            }
+            for (int i = 0; i < Utilities.REMOVE_VERB.length; i++) {
+                String line = Utilities.REMOVE_VERB[i] + " " + object;
+                sideChecks++;
+                t(Utilities.SIDES[row][4].equals(Utilities.capability(line)),
+                        "«" + line + "» is " + Utilities.SIDES[row][4] + " (was " + Utilities.capability(line) + ")");
+            }
+        }
+        t(sideChecks > 40, "the rule ran over the verb classes (" + sideChecks + " checks)");
+        // the two main named, and the app's own answers, which the rule must not have moved
+        t(Utilities.MUTE.equals(Utilities.capability("اطفي الوضع الصامت")), "«اطفي الوضع الصامت» is the silent mode on");
+        t(Utilities.MUTE.equals(Utilities.capability("شغل الوضع الصامت")), "and so is «شغل الوضع الصامت»");
+        t(Utilities.MUTE.equals(Utilities.capability("شغل الصامت")), "and «شغل الصامت»");
+        t(Utilities.MUTE_OFF.equals(Utilities.capability("اقفل الصامت")), "«اقفل الصامت» stays the mode off, from the table");
+        t(Utilities.VOLUME_DOWN.equals(Utilities.capability("خفت الصوت")), "«خفت الصوت» stays a volume step, not the mute");
+        t(Utilities.VOLUME_UP.equals(Utilities.capability("زود الصوت")), "and «زود الصوت» stays a volume step");
+
         System.out.println("CapabilityTest: " + pass + " pass, " + fail + " fail");
         if (fail > 0) System.exit(1);
     }

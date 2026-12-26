@@ -32,6 +32,16 @@ public class BareNameTest {
         ok(Needs.GENERIC.equals(Needs.ask("الجو حر النهاردة")), "a sentence that is not a name still gets the plain question: " + Needs.ask("الجو حر النهاردة"));
         ok("".equals(Needs.bareName("افتح يوتيوب")), "a name inside a verb is not a bare name");
         ok("سي أي بي".equals(Needs.bareName("سي أي بي")), "and the name on its own is");
+        // A COMMAND VERB IS NOT A NAME (main, 26 December): «اطفي الوضع الصامت» was answered «تقصد برنامج اسمه «اطفي
+        // الوضع الصامت»؟» - 120 of the 163 name questions the sweep found. The rule is the app's own verb tables.
+        String[] commands = {"اطفي الوضع الصامت", "شغل الوضع الصامت", "قفل البيانات", "طفي البلوتوث",
+                "شغل الواي فاي", "اقفل الصوت", "زود الصوت", "شغل الصوت"};
+        for (int i = 0; i < commands.length; i++) {
+            ok("".equals(Needs.bareName(commands[i])), "a command is not a program name: " + commands[i]);
+            ok(!Needs.ask(commands[i]).contains("تقصد برنامج"), "and it is not asked about as a program: " + Needs.ask(commands[i]));
+        }
+        ok("سي أي بي".equals(Needs.bareName("سي أي بي")), "a name that is only a name still is");
+
         System.out.println("BareNameTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
