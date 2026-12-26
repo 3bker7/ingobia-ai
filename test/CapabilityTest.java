@@ -170,6 +170,36 @@ public class CapabilityTest {
         t(Utilities.VOLUME_DOWN.equals(Utilities.capability("خفت الصوت")), "«خفت الصوت» stays a volume step, not the mute");
         t(Utilities.VOLUME_UP.equals(Utilities.capability("زود الصوت")), "and «زود الصوت» stays a volume step");
 
+        // AND THE SAME RULE OVER THE PHONE'S OWN THINGS: a verb in front of the data, the wifi, the torch. «اقفل
+        // البيانات» worked and «قفل البيانات» did not, one letter apart (measured 26 December).
+        int thingChecks = 0;
+        for (int row = 0; row < Utilities.THINGS.length; row++) {
+            String thing = Utilities.THINGS[row][0];
+            for (int i = 0; i < Utilities.ON_VERB.length; i++) {
+                String line = Utilities.ON_VERB[i] + " " + thing;
+                thingChecks++;
+                t(Utilities.THINGS[row][1].equals(Utilities.capability(line)),
+                        "«" + line + "» is " + Utilities.THINGS[row][1] + " (was " + Utilities.capability(line) + ")");
+            }
+            String[] offClasses = {"طفي", "اقفل", "قفل", "شيل", "بطل", "الغي", "فك"};
+            for (int i = 0; i < offClasses.length; i++) {
+                String line = offClasses[i] + " " + thing;
+                thingChecks++;
+                t(Utilities.THINGS[row][2].equals(Utilities.capability(line)),
+                        "«" + line + "» is " + Utilities.THINGS[row][2] + " (was " + Utilities.capability(line) + ")");
+            }
+        }
+        t(thingChecks > 100, "the rule ran over the phone's things (" + thingChecks + " checks)");
+        t(Utilities.DATA_OFF.equals(Utilities.capability("قفل البيانات")), "«قفل البيانات» is the data off");
+        t(Utilities.DATA_ON.equals(Utilities.capability("شغل البيانات")), "and «شغل البيانات» is the data on");
+        t(Utilities.TORCH_OFF.equals(Utilities.capability("طفي النور")), "«طفي النور» is still the torch off");
+        // the line he hears for a thing Android will not let an app toggle: it names the thing, carries a verb, and
+        // says the side he asked for, not always «أشغل»
+        String dataOff = ai.ingobia.voice.Capability.said(Utilities.DATA_OFF);
+        String dataOn = ai.ingobia.voice.Capability.said(Utilities.DATA_ON);
+        t(dataOff.contains("أقفل البيانات") && dataOff.contains("اللوحة"), "the data-off line names the thing and the panel: " + dataOff);
+        t(dataOn.contains("أشغل البيانات") && !dataOn.contains("أقفل"), "and the data-on line asks for the other side: " + dataOn);
+
         System.out.println("CapabilityTest: " + pass + " pass, " + fail + " fail");
         if (fail > 0) System.exit(1);
     }

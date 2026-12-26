@@ -174,6 +174,62 @@ public final class Utilities {
     };
 
     /**
+     * The things in the phone that have an on and an off, and the id each side takes.
+     *
+     * <p>Main, 26 December: a verb plus a thing in the phone must not reach the program question, and the answer
+     * must be the command. The table names whole phrases and every phrase carries its own verb, so «اقفل البيانات»
+     * worked and «قفل البيانات» - one letter, the same command - did not, and went on to ask «تقصد برنامج اسمه
+     * «قفل البيانات»؟». The verb is read once, in one place, and the thing's own two sides pick the id.
+     */
+    public static final String[][] THINGS = {
+            // what he names             turns it on      turns it off
+            {"البيانات", DATA_ON, DATA_OFF},
+            {"النت", DATA_ON, DATA_OFF},
+            {"الداتا", DATA_ON, DATA_OFF},
+            {"الشبكة", DATA_ON, DATA_OFF},
+            {"الشبكه", DATA_ON, DATA_OFF},
+            {"الواي فاي", WIFI_ON, WIFI_OFF},
+            {"الوايفاي", WIFI_ON, WIFI_OFF},
+            {"البلوتوث", BLUETOOTH_ON, BLUETOOTH_OFF},
+            {"وضع الطيران", AIRPLANE_ON, AIRPLANE_OFF},
+            {"الطيران", AIRPLANE_ON, AIRPLANE_OFF},
+            {"الكشاف", TORCH_ON, TORCH_OFF},
+            {"النور", TORCH_ON, TORCH_OFF},
+            {"الفلاش", TORCH_ON, TORCH_OFF},
+            {"الفلاشة", TORCH_ON, TORCH_OFF}
+    };
+
+    /**
+     * A verb in front of one of the phone's own things: the command, with the side the verb asks for.
+     *
+     * <p>Empty when the sentence is not that shape. The exact table is read first, so a phrase the app already
+     * answers keeps its answer, and nothing here overrides it.
+     */
+    public static String thingWithVerb(String said) {
+        if (said == null) return "";
+        String n = NameSlot.norm(Normalize.of(said)).replaceAll("[\\p{Punct}؟،]", "").trim();
+        if (n.length() == 0) return "";
+        String[] w = n.split("\\s+");
+        if (w.length < 2) return "";
+        boolean on = false, off = false;
+        for (int i = 0; i < ON_VERB.length; i++) if (NameSlot.norm(Normalize.of(ON_VERB[i])).equals(w[0])) on = true;
+        for (int i = 0; i < SILENCE_VERB.length; i++) if (NameSlot.norm(Normalize.of(SILENCE_VERB[i])).equals(w[0])) off = true;
+        for (int i = 0; i < CLOSE_VERB.length; i++) if (NameSlot.norm(Normalize.of(CLOSE_VERB[i])).equals(w[0])) off = true;
+        for (int i = 0; i < REMOVE_VERB.length; i++) if (NameSlot.norm(Normalize.of(REMOVE_VERB[i])).equals(w[0])) off = true;
+        if (!on && !off) return "";
+        StringBuilder b = new StringBuilder();
+        for (int i = 1; i < w.length; i++) {
+            if (i > 1) b.append(' ');
+            b.append(w[i]);
+        }
+        String rest = b.toString().trim();
+        for (int i = 0; i < THINGS.length; i++) {
+            if (rest.equals(NameSlot.norm(Normalize.of(THINGS[i][0])).trim())) return on ? THINGS[i][1] : THINGS[i][2];
+        }
+        return "";
+    }
+
+    /**
      * A verb in front of one of the two-sided names: the silent mode on or off, in his words.
      *
      * <p>Empty when the sentence is not that shape, so the exact table stays the first word and nothing here
@@ -248,6 +304,9 @@ public final class Utilities {
         // are the silent mode, and neither is a program to look for.
         String side = stateWithVerb(said);
         if (side.length() > 0) return side;
+        // and the same rule over the phone's own things: «قفل البيانات» is the data off, like «اقفل البيانات»
+        String thing = thingWithVerb(said);
+        if (thing.length() > 0) return thing;
         // the volume in his own words, which are not one fixed phrase: «ارفع الصوت»، «الصوت واطي» (a complaint,
         // so it raises), «عايز الصوت عالي»، «خلي الصوت واطي». One rule, in Volume (owner order, 17 December)
         String volume = Volume.id(said);
@@ -275,13 +334,28 @@ public final class Utilities {
         return new Resolved("", "", true);
     }
 
-    /** The honest sentence for a radio Android will not let an app toggle silently. */
+    /**
+     * The honest sentence for a radio Android will not let an app toggle silently: what the app cannot do, in one
+     * line, and what it did do instead.
+     *
+     * <p>Main, 26 December: the line names the thing and carries a verb, and it does not say «أشغل» when he asked
+     * to close it - the side is in the id, so the sentence is read from the side he asked for.
+     */
     public static String panelInstead(String capability) {
         if (capability == null) return "";
-        if (capability.startsWith("WIFI")) return "أندرويد مش بيسمحلي أشغل الواي فاي لوحدي — فتحتلك اللوحة، دوس عليها";
-        if (capability.startsWith("BT")) return "أندرويد مش بيسمحلي أشغل البلوتوث لوحدي — فتحتلك اللوحة، دوس عليه";
-        if (capability.startsWith("AIRPLANE")) return "وضع الطيران بيتقفل من اللوحة — فتحتهالك";
-        if (capability.startsWith("DATA")) return "البيانات بتتقفل من اللوحة — فتحتهالك";
+        boolean off = capability.endsWith("_OFF");
+        if (capability.startsWith("WIFI")) return off
+                ? "مش بعرف أقفل الواي فاي من هنا — فتحتلك اللوحة، دوس عليه"
+                : "مش بعرف أشغل الواي فاي من هنا — فتحتلك اللوحة، دوس عليه";
+        if (capability.startsWith("BT")) return off
+                ? "مش بعرف أقفل البلوتوث من هنا — فتحتلك اللوحة، دوس عليه"
+                : "مش بعرف أشغل البلوتوث من هنا — فتحتلك اللوحة، دوس عليه";
+        if (capability.startsWith("AIRPLANE")) return off
+                ? "وضع الطيران بيتقفل من اللوحة — فتحتهالك، دوس عليه"
+                : "وضع الطيران بيتفتح من اللوحة — فتحتهالك، دوس عليه";
+        if (capability.startsWith("DATA")) return off
+                ? "مش بعرف أقفل البيانات من هنا — فتحتلك اللوحة، دوس عليها"
+                : "مش بعرف أشغل البيانات من هنا — فتحتلك اللوحة، دوس عليها";
         return "";
     }
 }
