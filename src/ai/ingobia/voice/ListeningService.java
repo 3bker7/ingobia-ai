@@ -1679,7 +1679,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         }
         String display = DisplaySay.kind(said);
         if (display.length() > 0) {
-            String saidLine = DisplaySay.arm(display, System.currentTimeMillis());
+            String saidLine = DisplaySay.arm(display, said, System.currentTimeMillis());
             Trail.add(this, "شاشة: " + said);
             SafeLog.add("DISPLAY", "OFFER", display);
             setNote(saidLine);

@@ -16,7 +16,10 @@ public final class DisplaySay {
     public static final String BRIGHT = "BRIGHT", NIGHT = "NIGHT", FONT = "FONT";
 
     static final String[] BRIGHTW = {"الاضاءة", "الاضاءه", "اضاءة", "إضاءة", "السطوع", "brightness"};
-    static final String[] NIGHTW = {"الوضع الليلي", "الوضع الليلى", "الدارك مود", "dark mode"};
+    // «الوضع الداكن» is the same thing in his other words: the two were answered differently - one with the line,
+    // the other with a question about a program (measured 26 December)
+    static final String[] NIGHTW = {"الوضع الليلي", "الوضع الليلى", "الوضع الداكن", "الوضع الداكنه", "الدارك مود",
+            "dark mode"};
     static final String[] FONTW = {"حجم الخط", "حجم الكتابة", "حجم خط", "font size"};
 
     /** A request to change it, or the complaint that makes it one. */
@@ -50,11 +53,38 @@ public final class DisplaySay {
         return "";
     }
 
+    /** The verbs that take it away, and the ones that take it down. */
+    public static final String[] OFF = {"اطفي", "أطفي", "طفي", "اقفل", "أقفل", "قفل", "شيل", "بطل"};
+    public static final String[] DOWN = {"خفت", "قلل", "صغر", "وطي", "نزل"};
+
+    /**
+     * Which side of the change he asked for: what the line has to name back.
+     *
+     * <p>Main, 26 December: a line that says «مش بعرف أشغل الوضع الليلي» to a man asking to switch it OFF is the app
+     * reading his sentence and then answering a different one. The side is in his own verb, and the app already
+     * carries the verb lists; the line reads them instead of assuming the switch on.
+     */
+    public static String side(String said) {
+        if (said == null) return "";
+        String n = norm(said);
+        if (n.length() == 0) return "";
+        if (has(n, OFF)) return "OFF";
+        if (has(n, DOWN)) return "DOWN";
+        return "ON";
+    }
+
     /** The sentence he hears: what the app cannot do, and the one thing it offers. */
     public static String line(String kind) {
-        if (FONT.equals(kind)) return "مش بعرف أكبّر الخط من هنا. أفتحلك إعدادات الشاشة؟";
-        if (NIGHT.equals(kind)) return "مش بعرف أشغل الوضع الليلي من هنا. أفتحلك إعدادات الشاشة؟";
-        if (BRIGHT.equals(kind)) return "مش بعرف أغير إضاءة الشاشة من هنا. أفتحلك إعدادات الشاشة؟";
+        return line(kind, "");
+    }
+
+    /** The same line, with the side he asked for named in it. */
+    public static String line(String kind, String said) {
+        String s = side(said);
+        boolean off = "OFF".equals(s), down = "DOWN".equals(s);
+        if (FONT.equals(kind)) return "مش بعرف " + (down ? "أصغّر" : "أكبّر") + " الخط من هنا. أفتحلك إعدادات الشاشة؟";
+        if (NIGHT.equals(kind)) return "مش بعرف " + (off ? "أقفل" : "أشغل") + " الوضع الليلي من هنا. أفتحلك إعدادات الشاشة؟";
+        if (BRIGHT.equals(kind)) return "مش بعرف " + (down ? "أوطّي" : "أزوّد") + " إضاءة الشاشة من هنا. أفتحلك إعدادات الشاشة؟";
         return "";
     }
 
@@ -63,9 +93,14 @@ public final class DisplaySay {
 
     /** Keeps the offer waiting for his answer, and returns the sentence he hears. */
     public static synchronized String arm(String kind, long now) {
+        return arm(kind, "", now);
+    }
+
+    /** Keeps the offer waiting, and answers with the side he asked for. */
+    public static synchronized String arm(String kind, String said, long now) {
         waiting = kind;
         at = now;
-        return line(kind);
+        return line(kind, said);
     }
 
     /** The offer waiting for an answer, or null when nothing is waiting or the time is up. */

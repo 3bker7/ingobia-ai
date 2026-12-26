@@ -33,6 +33,36 @@ public class DisplaySayTest {
         DisplaySay.arm(DisplaySay.BRIGHT, 1000L);
         check("after the window it is gone", DisplaySay.pending(1000L + DisplaySay.LIFE_MS + 1) == null);
         check("the waiting line says it is waiting", DisplaySay.waitingLine().contains("مستني"));
+        // THE LINE NAMES THE SIDE HE ASKED FOR (main, 26 December): «اطفي الوضع الليلي» was answered «مش بعرف أشغل
+        // الوضع الليلي» - the app read the sentence and answered a different one. The guard runs over the app's own
+        // verb lists, so a verb added later is covered.
+        check("the night line he asked to switch off says off",
+                DisplaySay.line(DisplaySay.NIGHT, "اطفي الوضع الليلي").contains("أقفل"));
+        check("and switching it on says on",
+                DisplaySay.line(DisplaySay.NIGHT, "شغل الوضع الليلي").contains("أشغل"));
+        check("the font line he asked to shrink says shrink",
+                DisplaySay.line(DisplaySay.FONT, "صغر الخط").contains("أصغّر"));
+        check("and growing it says grow", DisplaySay.line(DisplaySay.FONT, "كبر الخط").contains("أكبّر"));
+        check("the brightness line he asked to lower says lower",
+                DisplaySay.line(DisplaySay.BRIGHT, "خفت الاضاءة").contains("أوطّي"));
+        check("and raising it says raise", DisplaySay.line(DisplaySay.BRIGHT, "زود الاضاءة").contains("أزوّد"));
+        check("«الوضع الداكن» is the same thing as the night mode",
+                DisplaySay.NIGHT.equals(DisplaySay.kind("شغل الوضع الداكن")));
+        int sides = 0;
+        for (int i = 0; i < DisplaySay.OFF.length; i++) {
+            sides++;
+            if (!"OFF".equals(DisplaySay.side(DisplaySay.OFF[i] + " الوضع الليلي"))) {
+                failed++; System.out.println("FAIL «" + DisplaySay.OFF[i] + "» is the off side");
+            }
+        }
+        for (int i = 0; i < DisplaySay.DOWN.length; i++) {
+            sides++;
+            if (!"DOWN".equals(DisplaySay.side(DisplaySay.DOWN[i] + " الخط"))) {
+                failed++; System.out.println("FAIL «" + DisplaySay.DOWN[i] + "» is the down side");
+            }
+        }
+        if (sides > 10) passed++; else { failed++; System.out.println("FAIL the side rule ran over the verb lists"); }
+
         System.out.println("DisplaySayTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

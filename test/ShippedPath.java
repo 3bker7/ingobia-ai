@@ -1112,7 +1112,9 @@ public final class ShippedPath {
         // the app has no brightness, night-mode or font-size switch: it says so and offers the display settings, and
         // that is an answer, not silence (main's rule: never invent a capability, never leave him without words)
         String display = DisplaySay.kind(said);
-        if (display.length() > 0) { out[0] = DisplaySay.line(display); return "SAY"; }
+        // the mirror says the same line the app says, side included: the app passes the sentence so the line can name
+        // what he asked for (26 December), and a mirror that reads half the path reports a line nobody hears
+        if (display.length() > 0) { out[0] = DisplaySay.line(display, said); return "SAY"; }
         String emergency = EmergencySay.number(said);
         Command emergencyCommand = CommandParser.parse(said);
         if (emergency.length() > 0 && (emergencyCommand == null || emergencyCommand.type == Command.UNKNOWN)) {
