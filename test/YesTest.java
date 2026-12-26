@@ -51,6 +51,13 @@ public class YesTest {
         t(Yes.ASK_AGAIN.indexOf("آه") > 0, "and the question it asks again says what to say");
         t(svc.indexOf("commitsSomething(") > 0 && svc.indexOf("Yes.commit(said)") > 0,
                 "the service asks for the explicit yes when a half sends or calls");
+        // «أكد» و«أكيد» و«مؤكد» و«صح» تصديق، وكانت بتروح سؤال برنامج (main, 26 December). الحارس على الأصناف
+        // كلها: كل كلمة تصديق لازم تكون «أيوه» في السؤال العادي، ومش تصديق صريح لإرسال (زي «تمام»).
+        String[] agree = {"أكد", "اكد", "أكيد", "اكيد", "مؤكد", "مأكد", "أكده", "اكده", "صح"};
+        for (int i = 0; i < agree.length; i++) {
+            t(Yes.of(agree[i]), "«" + agree[i] + "» is a yes to a question");
+            t(!Yes.commit(agree[i]), "«" + agree[i] + "» does not send on its own");
+        }
         System.out.println(bad == 0 ? "YES: PASS" : "YES: FAIL " + bad);
         if (bad > 0) System.exit(1);
     }
