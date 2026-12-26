@@ -72,13 +72,22 @@ public final class Kin {
         return false;
     }
 
-    /** Whether the sentence opens a person by a kinship word, and which one. */
+    /**
+     * Whether the sentence opens a person by a kinship word, and which one.
+     *
+     * <p>The «ل» of «لخالتي» is attached to the word in his sentence and split off by the normaliser as its own
+     * word sometimes and kept sometimes, so it is tried both ways: «ابعت لخالة رسالة» is his aunt.
+     */
     public static String rootIn(String said) {
         if (said == null) return "";
         String[] w = norm(said).split(" ");
         for (int i = 0; i < w.length; i++) {
             String r = root(w[i]);
             if (r.length() > 0) return r;
+            if (w[i].length() > 2 && w[i].charAt(0) == '\u0644') {
+                r = root(w[i].substring(1));
+                if (r.length() > 0) return r;
+            }
         }
         return "";
     }
@@ -120,6 +129,9 @@ public final class Kin {
         String[] w = norm(said).split(" ");
         for (int i = 0; i < w.length; i++) {
             if (root(w[i]).length() > 0) return w[i];
+            if (w[i].length() > 2 && w[i].charAt(0) == '\u0644' && root(w[i].substring(1)).length() > 0) {
+                return w[i].substring(1);
+            }
         }
         return "";
     }
