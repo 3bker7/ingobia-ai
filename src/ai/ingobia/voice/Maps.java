@@ -20,6 +20,38 @@ public final class Maps {
 
     private Maps() { }
 
+    /**
+     * The kinship answers he taught, in the app's own directory: «خالتي = هدى».
+     *
+     * <p>Its own file, and the same rules as the screens above: nothing in the cloud, nothing in a backup
+     * (allowBackup is false), and the rules live in {@link KinStore} so the phone's file and a test run the same code.
+     */
+    static final String KIN_FILE = "kin.tsv";
+
+    public static KinStore.Store kinStore(final Context c) {
+        return new KinStore.Store() {
+            public String get(String name) {
+                try {
+                    File f = new File(c.getFilesDir(), KIN_FILE);
+                    if (!f.exists()) return "";
+                    return Io.readText(f);
+                } catch (Throwable t) {
+                    return "";
+                }
+            }
+            public void put(String name, String value) {
+                try {
+                    File f = new File(c.getFilesDir(), KIN_FILE);
+                    FileOutputStream out = new FileOutputStream(f, false);
+                    try { out.write((value == null ? "" : value).getBytes("UTF-8")); }
+                    finally { out.close(); }
+                } catch (Throwable t) {
+                    Trail.add(c, "أسماء القرابة ماتحفظتش: " + t.getClass().getSimpleName());
+                }
+            }
+        };
+    }
+
     public static Learned.Store store(final Context c) {
         return new Learned.Store() {
             public String get(String name) {

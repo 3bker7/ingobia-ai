@@ -3631,7 +3631,28 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     // like any other; only a name that is nobody stays a refusal, and two people is a question.
                     Contacts.Match own = null;
                     try { own = Contacts.find2(this, c.target); } catch (Throwable ignored) { own = null; }
-                    if (own != null && own.ambiguous) {
+                    // WHAT HE TAUGHT ONCE IS NOT A QUESTION (main, 26 December): he answered «مين خالتك؟» before and
+                    // the person he named is still one of the matches, so the app uses his answer. If that person is
+                    // no longer on the phone the answer goes and the question comes back, once, and it learns again.
+                    // The answer lives in the app's own file and never leaves the phone.
+                    Contacts.P taught = null;
+                    String taughtNumber = KinStore.numberFor(Maps.kinStore(this), c.target);
+                    if (taughtNumber.length() > 0) {
+                        for (int i = 0; own != null && i < own.options.size(); i++) {
+                            if (KinStore.sameNumber(own.options.get(i).p.number, taughtNumber)) {
+                                taught = own.options.get(i).p;
+                                break;
+                            }
+                        }
+                        if (taught == null) KinStore.forget(Maps.kinStore(this), c.target);
+                    }
+                    if (taught != null && taught.name != null && taught.name.trim().length() > 0) {
+                        Trail.add(this, "المرسل إليه: «" + taught.name + "» من اللي اتعلمه قبل كده");
+                        SafeLog.add("RECIPIENT", "TAUGHT");
+                        if (!late()) NameBook.add(taught.name);
+                        c.target = taught.name;
+                        own = null;
+                    } else if (own != null && own.ambiguous) {
                         Trail.add(this, "المرسل إليه: أكتر من واحد اسمه «" + c.target + "»");
                         SafeLog.add("RECIPIENT", "AMBIGUOUS");
                         // A KINSHIP WORD NAMES THE PEOPLE IT FOUND (main, 26 December): «كلم خالتي» with three aunts
@@ -3655,7 +3676,9 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                         return;
                     }
-                    if (own == null || own.p == null || own.p.number == null) {
+                    if (own == null) {
+                        // resolved from what he taught: nothing left to ask or refuse
+                    } else if (own.p == null || own.p.number == null) {
                         // the name is nobody in his contacts: «ابعت للبنك» is not a message to send. Sending to the
                         // parser's first word is how a message goes to the wrong person, so it asks instead
                         // (BUILD DECISION, 17 December: the recipient must be a name that exists).
@@ -3669,10 +3692,12 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
                         return;
                     }
-                    if (!late()) NameBook.add(own.p.name);
-                    Trail.add(this, "المرسل إليه من البارسر: «" + own.p.name + "»");
-                    SafeLog.add("RECIPIENT", "FROM_TARGET");
-                    c.target = own.p.name;
+                    if (own != null) {
+                        if (!late()) NameBook.add(own.p.name);
+                        Trail.add(this, "المرسل إليه من البارسر: «" + own.p.name + "»");
+                        SafeLog.add("RECIPIENT", "FROM_TARGET");
+                        c.target = own.p.name;
+                    }
                 }
             } catch (Throwable t) {
                 // the name could not be checked against his contacts at all. Carrying on with the parser's

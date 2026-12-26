@@ -159,6 +159,17 @@ public class ChooseContact extends Activity {
 
     private void pick(String name, String number, String mode, String text) {
         handler.removeCallbacksAndMessages(null);
+        // HIS ANSWER TO «مين خالتك؟» IS KEPT ON THIS PHONE (main, 26 December): he picked a person for a kinship
+        // word, so the word means that person from now on and the app does not ask again. It stays until he changes
+        // it, and it goes when the contact goes - KinStore holds both rules.
+        try {
+            String asked = getIntent().getStringExtra(EXTRA_ASKED);
+            if (asked != null && Kin.root(asked).length() > 0) {
+                KinStore.remember(Maps.kinStore(this), asked, name, number);
+            }
+        } catch (Throwable t) {
+            Trail.add(this, "اسم القرابة ماتحفظش: " + t.getClass().getSimpleName());
+        }
         if (MODE_MESSAGE.equals(mode)) {
             // the choice ends where a single match ends: the confirmation screen, naming this person and these
             // words. It used to open the chat itself, so the path with a choice was the path without the screen.
