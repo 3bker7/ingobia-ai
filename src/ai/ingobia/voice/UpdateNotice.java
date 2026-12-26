@@ -98,6 +98,42 @@ public final class UpdateNotice {
         return "التحديث ماحصلش: " + w;
     }
 
+    /**
+     * A download that arrived damaged, in his words, and the one retry before the browser.
+     *
+     * <p>main, 27 December: «إعادة محاولة واحدة على الأقل قبل الرسالة النهائية» - «الملف اللي نزل مش سليم، هجرّب تاني»
+     * and then, if the second attempt also fails, «مش قادر أنزّل التحديث دلوقتي — جرّب من المتصفح». The button stays
+     * «جرّب تاني» in both, because a man on a metered Egyptian connection should not be told to download fifteen
+     * megabytes by hand after the first failure.
+     */
+    public static final String RETRY_AGAIN = "الملف اللي نزل مش سليم، هجرّب تاني";
+    public static final String RETRY_GIVE_UP = "مش قادر أنزّل التحديث دلوقتي — جرّب من المتصفح";
+    public static final String RETRY_BUTTON = "جرّب تاني";
+
+    /**
+     * The same address with the time in it, so a cache cannot answer with yesterday's copy.
+     *
+     * <p>main, 27 December: «كاش-باستر على المانيفست ورابط الـAPK — وقت التحميل نفسه في الرابط». Measured today: four
+     * different releases downloaded from the site in one burst came back as the same bytes, so the CDN can serve a
+     * stale file to a request that already asked for no caching. The stamp is what the CDN cannot argue with.
+     */
+    public static String stamped(String url, long nowMs) {
+        if (url == null) return "";
+        String u = url.trim();
+        if (u.length() == 0) return "";
+        return u + (u.indexOf('?') >= 0 ? "&" : "?") + "x=" + nowMs;
+    }
+
+    /** One automatic retry: the first failure retries, the second one stops and says where else to go. */
+    public static boolean retryAfter(int failures) {
+        return failures <= 1;
+    }
+
+    /** What he reads after this many failed attempts. */
+    public static String attempt(int failures) {
+        return retryAfter(failures) ? RETRY_AGAIN : RETRY_GIVE_UP;
+    }
+
     /** True when a check is due, so a running app asks again without asking every second. */
     public static boolean due(long lastCheckMs, long nowMs) {
         if (lastCheckMs <= 0) return true;

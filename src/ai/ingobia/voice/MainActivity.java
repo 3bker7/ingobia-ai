@@ -1532,6 +1532,16 @@ public class MainActivity extends Activity {
     }
 
     private void checkUpdate(final TextView btn, final TextView info) {
+        checkUpdate(btn, info, 0);
+    }
+
+    /**
+     * The same check, with one retry: a site answer that is not newer is asked again once with a fresh cache-buster
+     * before he is told there is nothing to install (main, 27 December). A cached manifest can say the old version
+     * while a newer one is published, and telling him «مفيش تحديث» on a stale answer is the same lie as installing
+     * a stale file.
+     */
+    private void checkUpdate(final TextView btn, final TextView info, final int attempt) {
         if (!Net.online(this)) {
             info.setText(UpdateNotice.noNet());
             return;
@@ -1544,6 +1554,7 @@ public class MainActivity extends Activity {
                     public void run() {
                         int mine = Updater.versionCode(MainActivity.this);
                         if (code <= mine) {
+                            if (attempt == 0) { checkUpdate(btn, info, 1); return; }
                             info.setText(UpdateNotice.upToDate(Updater.versionName(MainActivity.this)));
                             btn.setEnabled(true);
                             return;
@@ -1577,6 +1588,9 @@ public class MainActivity extends Activity {
     /** True when the last update attempt ended in the browser being the next step: the button then opens it. */
     private boolean browserReady;
 
+    /** How many times this update attempt has come back damaged, so the retry is once and then the browser. */
+    private int updateFailures;
+
     /** True when the card has announced a download and is waiting for his press to start it. */
     private boolean downloadReady;
     private String dlUrl = "";
@@ -1609,7 +1623,7 @@ public class MainActivity extends Activity {
             info.setText("بيجيب التحديث الصغير...");
             new Thread(new Runnable() {
                 public void run() {
-                    Updater.download(MainActivity.this, pt.url, new Updater.Progress() {
+                    Updater.download(MainActivity.this, UpdateNotice.stamped(pt.url, System.currentTimeMillis()), new Updater.Progress() {
                         public void onProgress(final long done, final long total) {
                             runOnUiThread(new Runnable() {
                                 public void run() {
@@ -1659,7 +1673,7 @@ public class MainActivity extends Activity {
     private void downloadFull(final TextView btn, final TextView info, final String url, final String sha) {
         new Thread(new Runnable() {
             public void run() {
-                Updater.download(MainActivity.this, url, new Updater.Progress() {
+                Updater.download(MainActivity.this, UpdateNotice.stamped(url, System.currentTimeMillis()), new Updater.Progress() {
                     public void onProgress(final long done, final long total) {
                         runOnUiThread(new Runnable() {
                             public void run() {
@@ -1672,9 +1686,18 @@ public class MainActivity extends Activity {
                         runOnUiThread(new Runnable() {
                             public void run() {
                                 if (!ok) {
-                                    info.setText("التنزيل مكملش — " + message);
-                                    btn.setText("حاول تاني");
+                                    updateFailures++;
+                                    if (UpdateNotice.retryAfter(updateFailures)) {
+                                        info.setText(UpdateNotice.attempt(updateFailures));
+                                        btn.setText(UpdateNotice.RETRY_BUTTON);
+                                        btn.setEnabled(true);
+                                        downloadFull(btn, info, url, sha);
+                                        return;
+                                    }
+                                    info.setText(UpdateNotice.attempt(updateFailures) + " (" + message + ")");
+                                    btn.setText(UpdateNotice.RETRY_BUTTON);
                                     btn.setEnabled(true);
+                                    browserReady = true;
                                     return;
                                 }
                                 afterDownload(btn, info, sha);
@@ -1696,11 +1719,18 @@ public class MainActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     public void run() {
                         if (bad != null) {
-                            // the reason stays on the card, and the browser is a button he presses: jumping him to the
-                            // browser by itself is how an update looks like the app dumping him on a web page, with
-                            // nothing said about what went wrong (Ahmed's screenshot of 5.74, 20 December)
-                            info.setText(UpdateNotice.failed(bad) + " — تقدر تنزّل الملف من المتصفح لو تحب");
-                            btn.setText("نزّل من المتصفح");
+                            // main, 27 December: one retry by itself before the browser, because a man on a metered
+                            // connection should not be told to download fifteen megabytes by hand after one failure
+                            updateFailures++;
+                            if (UpdateNotice.retryAfter(updateFailures)) {
+                                info.setText(UpdateNotice.attempt(updateFailures));
+                                btn.setText(UpdateNotice.RETRY_BUTTON);
+                                btn.setEnabled(true);
+                                downloadFull(btn, info, dlUrl, dlSha);
+                                return;
+                            }
+                            info.setText(UpdateNotice.attempt(updateFailures));
+                            btn.setText(UpdateNotice.RETRY_BUTTON);
                             btn.setEnabled(true);
                             browserReady = true;
                             return;

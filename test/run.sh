@@ -621,6 +621,7 @@ run WishTest 60
 run BetterTest 60
 run CorrectorPathTest 60
 run LineTest 6
+run UpdateRetryTest 6
 run InsideTest 60
 run InsideMapTest 60
 run YesTest 60

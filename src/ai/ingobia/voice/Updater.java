@@ -129,12 +129,21 @@ public final class Updater {
     public static long lastApkSize() { return lastApkSize; }
 
     public static void check(final Check cb) {
+        check(cb, 0);
+    }
+
+    /**
+     * The same check, with one retry that is asked for by the caller: when the site answers with a version that is
+     * not newer, the caller asks again with a fresh stamp before telling him there is nothing to install (main,
+     * 27 December: «ولو النسخة اللي رجعت مش أحدث، جرّب مرة تانية بالكاش-باستر»).
+     */
+    public static void check(final Check cb, final int attempt) {
         new Thread(new Runnable() {
             public void run() {
                 HttpURLConnection conn = null;
                 try {
                     TurnMark.beginLong("download");   // a download can outlast the short cap: work, not a hang
-                    conn = (HttpURLConnection) new URL(VERSION_URL).openConnection();
+                    conn = (HttpURLConnection) new URL(UpdateNotice.stamped(VERSION_URL, System.currentTimeMillis())).openConnection();
                     conn.setConnectTimeout(15000);
                     conn.setReadTimeout(15000);
                     conn.setRequestProperty("Cache-Control", "no-cache");
