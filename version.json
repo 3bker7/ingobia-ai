@@ -1,9 +1,10 @@
 {
-  "versionCode": 466,
-  "versionName": "8.134",
+  "versionCode": 467,
+  "versionName": "8.135",
   "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
-  "sha256": "824b4819b4f78d99b47b6da9cf13092e425e40bd0e8f1bbcb74fcc6c73cb518b",
+  "sha256": "5aa158a9b8a89dcf152df76251bf02650e597e4fb002c934bf6a9e291e318131",
   "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.134.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.132.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.109.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.108.apk",
@@ -27,48 +28,48 @@
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.88.apk",
     "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk"
   ],
-  "notes": "الشكل زي ٤٦٥ بالحرف، والمنطق اللي جوه اتصلح: سؤال البرنامج بقى له مسار — «أيوه» بتفتح الاسم، والاسم لوحده بيفرّق بين اسم برنامج وجملة بقارئات التطبيق نفسه (وقت، ضمير، أمر إنجليزي، كلام عن نفسه)، والطريق جوه البرنامج بيتقال ويتسأل قبل ما يتحرك، وصف الأقسام بيتلاقى بالعيلة ومفيش جملة بخانة فاضية، والوضع الصامت بقى أمر حقيقي («اطفي الوضع الصامت»، «شغل الصامت») وقفل البيانات والواي فاي والبلوتوث بقوا أوامر أو سطر لوحة بيقول الناحية اللي اتطلبت، والتذكير بيقول اسم البرنامج اللي فهمه مش اللي سمعه، والجملة اللي على بعد حرف من رد معروف بتاخد ردها («صباح الخر» → «صباح النور»)، و«أكد» بقى تصديق، والنومة الثابتة اتشالت من كل مكان بقى فيه شرط، والاسم اللي مش لاقيه بيقول اسمه ومكانه.",
-  "apkSize": 15181385,
+  "notes": "الشكل الجديد للبيت زي ما هو (الفحص، والشكل البسيط جوه «ادخل»، والخط ٢٠)، والنومة الثابتة اتشالت من البيت وبقت شرط (قاعدة ٣٤)، وسؤال البرنامج بقى له مسار — «أيوه» بتفتح الاسم، والاسم لوحده بيفرّق بين اسم برنامج وجملة بقارئات التطبيق نفسه (وقت، ضمير، أمر إنجليزي، كلام عن نفسه)، والطريق جوه البرنامج بيتقال ويتسأل قبل ما يتحرك، وصف الأقسام بيتلاقى بالعيلة ومفيش جملة بخانة فاضية، والوضع الصامت بقى أمر حقيقي وقفل البيانات والواي فاي والبلوتوث بقوا أوامر أو سطر لوحة بيقول الناحية اللي اتطلبت، والتذكير بيقول اسم البرنامج اللي فهمه مش اللي سمعه، والجملة اللي على بعد حرف من رد معروف بتاخد ردها، و«أكد» بقى تصديق، والاسم اللي مش لاقيه بيقول اسمه ومكانه.",
+  "apkSize": 15185481,
   "patches": [
     {
-      "fromCode": 464,
-      "fromName": "8.132",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/464-466.bin",
-      "sha256": "b0a082c0b50817904f5925ccdb40f3b55dab66bbe6be8efae95211c435175179",
-      "size": 786210,
-      "resultSha256": "824b4819b4f78d99b47b6da9cf13092e425e40bd0e8f1bbcb74fcc6c73cb518b"
+      "fromCode": 466,
+      "fromName": "8.134",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/466-467.bin",
+      "sha256": "42b0a2139fe40635000aabacd05fd9c1fc3c17146622f77f8befdcade4b55a41",
+      "size": 766999,
+      "resultSha256": "5aa158a9b8a89dcf152df76251bf02650e597e4fb002c934bf6a9e291e318131"
     },
     {
       "fromCode": 465,
       "fromName": "8.133",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/465-466.bin",
-      "sha256": "7539bef963c85b3ba664d929ad1d7c9f6d6202c2248bf325b24b5afd772b22ee",
-      "size": 784349,
-      "resultSha256": "824b4819b4f78d99b47b6da9cf13092e425e40bd0e8f1bbcb74fcc6c73cb518b"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/465-467.bin",
+      "sha256": "edbf4500856f22ffcdca1b7ac4ab8ac2780c386e6d720379c1c0dfba1d8e0fd4",
+      "size": 786222,
+      "resultSha256": "5aa158a9b8a89dcf152df76251bf02650e597e4fb002c934bf6a9e291e318131"
     },
     {
       "fromCode": 441,
       "fromName": "8.109",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/441-466.bin",
-      "sha256": "4235b3529741d64157d728dd35d09bae007c538e4f92035ef97ee6572b259325",
-      "size": 784084,
-      "resultSha256": "824b4819b4f78d99b47b6da9cf13092e425e40bd0e8f1bbcb74fcc6c73cb518b"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/441-467.bin",
+      "sha256": "065da54e443ace58067a4720d9dbe3198b37762184c77cd9806dd6e0dfad050f",
+      "size": 786213,
+      "resultSha256": "5aa158a9b8a89dcf152df76251bf02650e597e4fb002c934bf6a9e291e318131"
     },
     {
       "fromCode": 106,
       "fromName": "5.74",
-      "url": "https://3bker7.github.io/ingobia-ai/patches/106-466.bin",
-      "sha256": "b07db59ff12964c77f80571e02a5b0c012d9e10175e6aae357f5e846798953f8",
-      "size": 1060704,
-      "resultSha256": "824b4819b4f78d99b47b6da9cf13092e425e40bd0e8f1bbcb74fcc6c73cb518b"
+      "url": "https://3bker7.github.io/ingobia-ai/patches/106-467.bin",
+      "sha256": "ae303a370ffd475048c78f32b60df251b1d6fceeec59cf0e4208e134f24ee9ef",
+      "size": 1061481,
+      "resultSha256": "5aa158a9b8a89dcf152df76251bf02650e597e4fb002c934bf6a9e291e318131"
     }
   ],
   "patch": {
     "fromCode": 106,
     "fromName": "5.74",
-    "url": "https://3bker7.github.io/ingobia-ai/patches/106-466.bin",
-    "sha256": "b07db59ff12964c77f80571e02a5b0c012d9e10175e6aae357f5e846798953f8",
-    "size": 1060704,
-    "resultSha256": "824b4819b4f78d99b47b6da9cf13092e425e40bd0e8f1bbcb74fcc6c73cb518b"
+    "url": "https://3bker7.github.io/ingobia-ai/patches/106-467.bin",
+    "sha256": "ae303a370ffd475048c78f32b60df251b1d6fceeec59cf0e4208e134f24ee9ef",
+    "size": 1061481,
+    "resultSha256": "5aa158a9b8a89dcf152df76251bf02650e597e4fb002c934bf6a9e291e318131"
   }
 }
