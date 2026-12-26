@@ -18,35 +18,7 @@ public final class AppIndex {
         public Hit(String l, Intent i) { label = l; intent = i; }
     }
 
-    private static final String[][] KNOWN = {
-        {"واتس", "com.whatsapp"}, {"واتساب", "com.whatsapp"}, {"وتساب", "com.whatsapp"},
-        {"واتس اب", "com.whatsapp"}, {"whatsapp", "com.whatsapp"}, {"whats", "com.whatsapp"}, {"wa", "com.whatsapp"},
-        {"فيسبوك", "com.facebook.katana"}, {"فيس", "com.facebook.katana"}, {"facebook", "com.facebook.katana"},
-        {"فيسبوك لايت", "com.facebook.lite"}, {"فيس لايت", "com.facebook.lite"},
-        {"facebook lite", "com.facebook.lite"},
-        {"ماسنجر", "com.facebook.orca"}, {"مسنجر", "com.facebook.orca"}, {"messenger", "com.facebook.orca"},
-        {"يوتيوب", "com.google.android.youtube"}, {"youtube", "com.google.android.youtube"},
-        {"تليجرام", "org.telegram.messenger"}, {"تلجرام", "org.telegram.messenger"}, {"telegram", "org.telegram.messenger"},
-        {"انستجرام", "com.instagram.android"}, {"انستقرام", "com.instagram.android"}, {"instagram", "com.instagram.android"},
-        {"تيك توك", "com.zhiliaoapp.musically"}, {"تيكتوك", "com.zhiliaoapp.musically"}, {"tiktok", "com.zhiliaoapp.musically"},
-        {"كروم", "com.android.chrome"}, {"chrome", "com.android.chrome"},
-        {"جيميل", "com.google.android.gm"}, {"gmail", "com.google.android.gm"},
-        {"خريطه", "com.google.android.apps.maps"}, {"خرايط", "com.google.android.apps.maps"}, {"maps", "com.google.android.apps.maps"},
-        {"بلاي ستور", "com.android.vending"}, {"play store", "com.android.vending"},
-        {"تويتر", "com.twitter.android"}, {"twitter", "com.twitter.android"}, {"x", "com.twitter.android"},
-        {"سناب", "com.snapchat.android"}, {"snapchat", "com.snapchat.android"},
-        {"نتفليكس", "com.netflix.mediaclient"}, {"netflix", "com.netflix.mediaclient"},
-        {"زوم", "us.zoom.videomeetings"}, {"zoom", "us.zoom.videomeetings"},
-        {"سبوتيفاي", "com.spotify.music"}, {"spotify", "com.spotify.music"},
-        {"كاميرا", "__CAMERA__"}, {"كاميره", "__CAMERA__"}, {"camera", "__CAMERA__"},
-        {"الاعدادات", "__SETTINGS__"}, {"اعدادات", "__SETTINGS__"}, {"settings", "__SETTINGS__"},
-        {"المعرض", "__GALLERY__"}, {"جاليري", "__GALLERY__"}, {"الصور", "__GALLERY__"}, {"gallery", "__GALLERY__"}, {"photos", "__GALLERY__"},
-        {"الرسايل", "__SMS__"}, {"رسايل", "__SMS__"}, {"messages", "__SMS__"}, {"sms", "__SMS__"},
-        {"التليفون", "__DIALER__"}, {"الهاتف", "__DIALER__"}, {"phone", "__DIALER__"}, {"dialer", "__DIALER__"},
-        {"المنبه", "__ALARM__"}, {"alarm", "__ALARM__"}, {"clock", "__ALARM__"},
-        {"الحاسبه", "__CALC__"}, {"calculator", "__CALC__"},
-        {"الموسيقي", "__MUSIC__"}, {"الاغاني", "__MUSIC__"}, {"music", "__MUSIC__"}
-    };
+    private static final String[][] KNOWN = AppPkg.LAUNCHER;
 
     private static java.util.List<ApplicationInfo> appCache;
     private static long appCacheAt;
@@ -82,9 +54,28 @@ public final class AppIndex {
      * Short names are not guessed at: two letters apart on a four-letter name is a different app.
      * A long name may be a prefix of what is installed, or one or two letters off.
      */
-    /** The package the table gives this name, or "". The table itself lives in AppTable, which is pure. */
+    /**
+     * The package this name opens, or "".
+     *
+     * <p>THE SHIPPED LIST FIRST (main, 26 December). The phone answered «مش لاقيها» for «افتح يوتيوب ميت» while the
+     * mirror answered OPEN, because the open path only knew AppTable's fifteen hand-written names and the shipped
+     * list has eighty-four - a name he says, known to the app, that the app could not open. The registry is the
+     * table now, and AppTable is the fallback for the handful the registry has no id for.
+     */
+    /** The program this name opens: one resolver for the app and for the measurement ({@link AppPkg#of}). */
     public static String knownPkg(String name) {
-        return AppTable.pkgFor(name);
+        return AppPkg.of(name);
+    }
+
+    /** This class's own list, which is the one the launcher reads: «تويتر» and «بلاي ستور» live here and nowhere else. */
+    private static String KNOWN_PKG(String name) {
+        if (name == null) return "";
+        String n = NameSlot.norm(Normalize.of(name)).trim();
+        if (n.length() == 0) return "";
+        for (int i = 0; i < KNOWN.length; i++) {
+            if (n.equals(NameSlot.norm(Normalize.of(KNOWN[i][0])).trim())) return KNOWN[i][1];
+        }
+        return "";
     }
 
     public static boolean matches(String name, String said) {

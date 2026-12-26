@@ -26,6 +26,8 @@ public final class KnownApps {
     private static java.util.Map<String, String> firstWordMap;
     /** One name per app, the name the list itself gives it: what a mangled name is corrected to. */
     private static java.util.List<String> canon;
+    /** Every name and variant -> the package the list gives it. Empty for a name the list has no id for. */
+    private static java.util.Map<String, String> pkgOfName;
 
     private KnownApps() { }
 
@@ -57,6 +59,7 @@ public final class KnownApps {
         }
         r.close();
         names = set;
+        pkgOfName = pkgOf;
         canon = new java.util.ArrayList<String>(one);
         // he says «بينتريست» and the table writes «بينترست»: the long vowels are the same name, kept only when one
         // name owns the shape so a fold can never choose between two apps (19 December)
@@ -135,6 +138,33 @@ public final class KnownApps {
         }
         if (firstWordMap != null && firstWordMap.containsKey(w)) return true;
         return false;
+    }
+
+    /**
+     * The package the shipped list gives this name, or "" when the list has no id for it (a name it keeps until a
+     * device confirms one) and when the list is not loaded.
+     *
+     * <p>One table for names (main, 26 December: the app names table must reach the program or the sections row).
+     * The phone resolved «افتح يوتيوب ميت» through AppTable's fifteen hand-written names while the shipped list had
+     * eighty-four, so a name the list knew and the hand list did not answered «مش لاقيها» on the phone and OPEN in
+     * the mirror - a mirror that lies, and a name he says that the app does not know. The registry is the table now;
+     * AppTable stays as the fallback for the handful the registry has no id for.
+     */
+    public static synchronized String pkg(String said) {
+        if (pkgOfName == null) return "";
+        String w = key(said);
+        if (w.length() == 0) return "";
+        String p = pkgOfName.get(w);
+        if (p != null && p.length() > 0) return p;
+        // the folded shape, the same rule exact() uses: «بينتريست» and «بينترست» are one name
+        if (foldedMap != null) {
+            String hit = foldedMap.get(folded(w));
+            if (hit != null) {
+                String fp = pkgOfName.get(hit);
+                if (fp != null && fp.length() > 0) return fp;
+            }
+        }
+        return "";
     }
 
     /** Whether this word or phrase is one of the app names he says. False until the list is loaded: no guessing. */
