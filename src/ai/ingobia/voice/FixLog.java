@@ -18,7 +18,7 @@ import java.util.Map;
 public final class FixLog {
 
     /** The most pairs the file keeps: it is read by a person later, not by a machine. */
-    static final int MAX = 200;
+    public static final int MAX = 200;
 
     private FixLog() { }
 
