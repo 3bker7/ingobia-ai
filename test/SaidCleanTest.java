@@ -42,6 +42,11 @@ public final class SaidCleanTest {
         {"data/corpus/train.tsv", "2"}, {"data/corpus/understanding.tsv", "2"},
     };
 
+    /** The line as a comparison reads it: folded, punctuation off, spaces collapsed. */
+    static String flat(String s) {
+        return ai.ingobia.voice.NameSlot.fold(s == null ? "" : s).replaceAll("[\\p{Punct}؟،«»]", " ").replaceAll("\\s+", " ").trim();
+    }
+
     /** What is wrong with a line, or "" when nothing is. */
     static String wrong(String line) {
         if (line == null) return "";
@@ -68,8 +73,15 @@ public final class SaidCleanTest {
         ShippedPath.load();
         KnownApps.load("assets/apps.tsv");
 
-        // 1. EVERY LINE THE APP SAYS ON THE MEASURED SETS
-        int rows = 0, said = 0;
+        // 1. EVERY LINE THE APP SAYS ON THE MEASURED SETS (main, 26 December: «حارس على كل الجمل اللي بتتقال»).
+        // The echo rule was tried here as a shape rule and is NOT shipped: a statement answered with itself is a
+        // real echo only on a branch where the app composes the line, and on 26 December the same shape covered
+        // twelve branches whose line is the phone's answer the mirror does not have (CALC, SEARCH, CALL, ALARM,
+        // NOTE, SEND, PHONE, STATE, SPLIT, CANNOT, SAY, SHOT) - 40+ false failures. Separating them needs the
+        // branch to say whether it speaks or answers, which is a decision, not a measurement; it is recorded in
+        // PLAN.md as the next step for the echo guard.
+        int rows = 0, said = 0, statements = 0;
+        Set<String> branchRows = new LinkedHashSet<String>();
         Set<String> bad = new LinkedHashSet<String>();
         for (int f = 0; f < SETS.length; f++) {
             List<String> lines;
@@ -80,19 +92,25 @@ public final class SaidCleanTest {
                 String[] c = line.split("\t");
                 if (c.length <= col) continue;
                 rows++;
+                String said0 = c[col].trim();
                 String[] out = new String[1];
-                ShippedPath.act(c[col].trim(), true, true, out);
+                String branch = ShippedPath.act(said0, true, true, out);
                 String got = out[0] == null ? "" : out[0].trim();
+                if (branch != null && branch.length() > 0) branchRows.add(branch);
                 if (got.length() == 0) continue;
                 said++;
                 String why = wrong(got);
-                if (why.length() > 0) bad.add(why + " | «" + c[col].trim() + "» -> «" + got + "»");
+                if (why.length() > 0) bad.add(why + " | «" + said0 + "» -> «" + got + "»");
+                boolean question = said0.endsWith("؟") || said0.endsWith("?");
+                if (question) continue;
+                statements++;
             }
         }
         for (String b : bad) System.out.println("  BAD " + b);
         ok(rows > 1000, "the sets were read (" + rows + " rows)");
         ok(said > 1000, "and the app said something on most of them (" + said + ")");
         ok(bad.isEmpty(), "no line has an empty slot, a doubled space, or «مش لاقي» with nothing named (" + bad.size() + " bad)");
+        ok(statements > 1000, "and most rows are statements (" + statements + ")");
 
         // 2. THE COMPOSERS, CALLED WITH THE WORST INPUT THEY CAN GET. A guard that only reads the sets misses the
         // line nobody reaches today and everybody reaches tomorrow.
@@ -142,6 +160,34 @@ public final class SaidCleanTest {
             ok(pkg.length() > 0, "the name table knows «" + appNames[i] + "» (" + pkg + ")");
             ok(m.row(pkg, "status") != null, "and «" + appNames[i] + "» (" + pkg + ") reaches its status row");
         }
+
+        // 5. HIS OWN COMMANDS EACH HAVE A BRANCH, AND EVERY BRANCH THEY REACH HAS A ROW IN THE SETS (main, 26
+        // December: «أي حاجة أحمد طلبها بالاسم لازم يكون ليها صف واحد على الأقل في مجموعات القياس»). The count is
+        // printed, and the ratchet is the number: an uncovered branch is a thing he asked for that nothing measures.
+        String[][] his = {{"data/his-correct.tsv", "0"}, {"data/his-touched.tsv", "0"},
+            {"data/his-examples.tsv", "0"}, {"data/his-examples.tsv", "1"}, {"data/taught.tsv", "1"}};
+        Set<String> branches = new LinkedHashSet<String>();
+        int hisN = 0;
+        for (int f = 0; f < his.length; f++) {
+            List<String> lines;
+            try { lines = Files.readAllLines(Paths.get(his[f][0]), StandardCharsets.UTF_8); } catch (Exception e) { continue; }
+            int col = Integer.parseInt(his[f][1]);
+            for (String line : lines) {
+                if (line.startsWith("#") || line.trim().length() == 0) continue;
+                String[] c = line.split("\t");
+                if (c.length <= col) continue;
+                hisN++;
+                String got = ShippedPath.act(c[col].trim(), true, true, new String[1]);
+                if (got != null && got.length() > 0) branches.add(got);
+            }
+        }
+        ok(hisN > 200, "his own sentences were read (" + hisN + ")");
+        int uncovered = 0;
+        for (String b : branches) {
+            if (!branchRows.contains(b)) { uncovered++; System.out.println("  NO ROW: " + b); }
+        }
+        ok(uncovered == 0, "every branch his own sentences reach has a row in the sets (" + branches.size()
+                + " branches, " + uncovered + " uncovered)");
 
         System.out.println("SaidCleanTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
