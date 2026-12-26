@@ -768,12 +768,12 @@ public class Home extends Activity implements VoiceEngine.Listener {
         Notice.running(c);
         Runner.execute(this, c, new Runner.Sink() {
             public void say(String message) {
-                setStatus(Line.display(lastHeard, lastResolved, message));
+                setStatus(Line.display(lastHeard, lastResolved, Line.kind(message, false), message));
                 Notice.result(message);
             }
             public void log(String line) { }
             public void done(boolean ok, String message) {
-                setStatus(Line.display(lastHeard, lastResolved, message));
+                setStatus(Line.display(lastHeard, lastResolved, Line.kind(message, ok), message));
                 if (ok) Notice.result(message);
                 else Notice.failed(message);
             }

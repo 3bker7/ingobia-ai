@@ -19,6 +19,34 @@ public final class Line {
     public static final String HEARD = "سمعت";
     public static final String UNDERSTOOD = "فهمت";
     public static final String DID = "عملت";
+    public static final String ASKED = "سألت";
+
+    /** What the third part is: a thing done, a question asked, or nothing to report. */
+    public static final int ACTED = 0, ASKING = 1, PLAIN = 2;
+
+    /**
+     * The third part's verb comes from what really happened (main, 27 December: «الجزء التالت فعله من اللي حصل فعلًا:
+     * «عملت» لو اتنفذ حاجة، «سألت» لو بيسأل، ومفيش فعل لو مش عارف»). «عملت فيه تلاتة باسم هدير… مين؟» said a question
+     * was a thing done, and «عملت مش عارف أعمل ده» said nothing at all.
+     *
+     * <p>The rule reads the sentence the app is about to say, not a list of sentences: a question mark makes it a
+     * question, a sentence that starts with the app saying it does not know takes no verb, and anything else is a
+     * thing done when the command went through.
+     */
+    public static int kind(String message, boolean acted) {
+        String m = short1(message);
+        if (m.length() == 0) return PLAIN;
+        if (m.endsWith("؟") || m.endsWith("?")) return ASKING;
+        if (doesNotKnow(m)) return PLAIN;
+        return acted ? ACTED : PLAIN;
+    }
+
+    /** The app saying it does not know: «مش عارف…»، «مفهمتش…»، «مش لاقي…»، «مش قادر…». No verb in front of these. */
+    static boolean doesNotKnow(String m) {
+        String[] heads = {"مش عارف", "مش عارفه", "مفهمتش", "مش لاقي", "مش لاقيه", "مش قادر", "مش متأكد", "لسه ماعرفش"};
+        for (int i = 0; i < heads.length; i++) if (m.startsWith(heads[i])) return true;
+        return false;
+    }
 
     /** The whole line, in characters: about one breath read aloud at his font size. */
     static final int MAX = 92;
@@ -35,10 +63,17 @@ public final class Line {
      * be a slot with nothing in it, which is the defect the sentence guard already forbids.
      */
     public static String one(String heard, String understood, String did) {
+        return one(heard, understood, ACTED, did);
+    }
+
+    /** The line, with the third part's verb chosen from what happened. */
+    public static String one(String heard, String understood, int kind, String message) {
         StringBuilder b = new StringBuilder();
         add(b, HEARD, quoted(heard));
         add(b, UNDERSTOOD, short1(understood));
-        add(b, DID, short1(did));
+        if (kind == ASKING) add(b, ASKED + ":", short1(message));
+        else if (kind == ACTED) add(b, DID, short1(message));
+        else add(b, "", short1(message));
         return b.toString();
     }
 
@@ -54,7 +89,12 @@ public final class Line {
      * is worse than dropping the two labels in front of it: he still hears what was done, and the question stays whole.
      */
     public static String display(String heard, String understood, String did) {
-        String full = one(heard, understood, did);
+        return display(heard, understood, ACTED, did);
+    }
+
+    /** What the screen shows, with the third part's verb chosen from what happened. */
+    public static String display(String heard, String understood, int kind, String did) {
+        String full = one(heard, understood, kind, did);
         if (fits(full)) return full;
         String d = short1(did);
         return d.length() > 0 ? d : full;
@@ -70,7 +110,8 @@ public final class Line {
         String p = part.trim();
         if (p.length() == 0) return;
         if (b.length() > 0) b.append(" · ");
-        b.append(label).append(' ').append(p);
+        if (label.length() > 0) b.append(label).append(' ');
+        b.append(p);
     }
 
     /** What he said, in the app's quotation marks, so the heard part can never be mistaken for the app's words. */
