@@ -744,6 +744,27 @@ public final class CommandParser {
         return false;
     }
 
+    /**
+     * The words that name the channel or the kind of thing being sent. They are never the person and never the words.
+     *
+     * <p>main, 26 December: «ابعت رسالة لماما على واتساب» sent the word «واتساب» as the message, «ابعت واتساب لعمي
+     * سامي» sent «سامي»، «ابعت رابط لمحمد» looked for a contact called «رابط» and «ابعت صوت لأحمد» for one called
+     * «صوت». The channel word is the app's own vocabulary, so it is read once here and the guard in SendChannelTest
+     * walks this table instead of a list of the four bad sentences.
+     */
+    public static final String[] CHANNEL = {"واتس", "واتساب", "وتساب", "الواتس", "الواتساب", "whatsapp", "whats", "wa",
+            "رساله", "رسالة", "مسج", "مسدج", "message", "text", "sms", "صوت", "فويس", "voice", "رابط", "لينك",
+            "link", "فون", "تليفون", "call", "ايميل", "email", "mail"};
+
+    /** Whether this word names a channel or a kind of message rather than a person or words. */
+    static boolean isChannel(String w) {
+        String n = NameSlot.norm(Normalize.of(w)).trim();
+        for (int i = 0; i < CHANNEL.length; i++) {
+            if (n.equals(NameSlot.norm(Normalize.of(CHANNEL[i])).trim())) return true;
+        }
+        return false;
+    }
+
     /** «كابتن» and «دكتور» are titles: a title on its own is not the person, and the name after it belongs to it. */
     static boolean isTitle(String w) {
         for (int i = 0; i < Target.ROLE.length; i++) {
@@ -765,7 +786,7 @@ public final class CommandParser {
         int nameStart = -1;
         for (int i = trig + 1; i < ts.size(); i++) {
             String w = ts.get(i).w;
-            if (isWa(w) || eq(w, "رساله", "مسج", "message", "text", "علي", "في", "ب", "ل", "الي", "to", "the", "a", "an", "on", "please")) continue;
+            if (isWa(w) || isChannel(w) || eq(w, "رساله", "مسج", "message", "text", "علي", "في", "ب", "ل", "الي", "to", "the", "a", "an", "on", "please")) continue;
             nameStart = i;
             break;
         }
@@ -797,8 +818,13 @@ public final class CommandParser {
         // with a person). The title and the name after it are one name, and only when a word follows it.
         String firstW = ts.get(nameStart).w;
         if (firstW.length() > 2 && firstW.startsWith("ل")) firstW = firstW.substring(1);
-        if (!stopsAtTime && markerIdx < 0 && nameEnd == nameStart + 1 && isTitle(firstW)
+        // A FAMILY WORD IS A ROLE TOO: «عمي سامي» and «خالتي منى» are one person, and the second word is the name -
+        // read one word at a time it sent «سامي» as the message to a contact called «عمي» (main, 26 December)
+        if (!stopsAtTime && markerIdx < 0 && nameEnd == nameStart + 1
+                && (isTitle(firstW) || Addressed.family(firstW))
                 && nameStart + 1 < ts.size() && !isDayWord(ts.get(nameStart + 1).w)
+                && !isChannel(ts.get(nameStart + 1).w)
+                && !eq(ts.get(nameStart + 1).w, "علي", "على", "في", "مع", "من", "عند", "بعد", "قبل")
                 && !eq(ts.get(nameStart + 1).w, BODY_MARKERS)) {
             nameEnd = nameStart + 2;
         }
@@ -814,15 +840,30 @@ public final class CommandParser {
                     ? (eq(ts.get(markerIdx).w, "اني", "إني", "انى", "إنّي") ? ts.get(markerIdx).s : ts.get(markerIdx).e)
                     : ts.get(nameEnd - 1).e;
         c.text = n.rawSlice(c.raw, bodyStart, n.text.length()).trim();
-        String bodyNorm = ArabicText.normText(c.text);
-        String[] lead = {"علي الواتس", "علي الواتساب", "الواتس", "الواتساب", "واتس", "واتساب", "علي"};
-        for (String pre : lead) {
-            if (bodyNorm.startsWith(pre + " ")) {
-                bodyNorm = bodyNorm.substring(pre.length() + 1).trim();
-                int cut = ArabicText.norm(c.text).map[0] + (c.text.length() - bodyNorm.length());
-                c.text = c.text.substring(Math.min(cut, c.text.length())).trim();
-                break;
+        // THE CHANNEL IS NOT THE WORDS (main, 26 December): whatever he says about the channel or the kind of thing
+        // stays out of the body, however many of those words he puts in front of it - «على واتساب»، «رسالة واتساب».
+        for (int round = 0; round < 4; round++) {
+            String bodyNorm = ArabicText.normText(c.text);
+            String[] lead = {"علي الواتس", "علي الواتساب", "الواتس", "الواتساب", "واتس", "واتساب", "علي", "في"};
+            boolean cut = false;
+            for (int i = 0; i < lead.length && !cut; i++) {
+                if (bodyNorm.startsWith(lead[i] + " ")) {
+                    int at = ArabicText.norm(c.text).map[0] + (c.text.length() - bodyNorm.length()) + lead[i].length();
+                    c.text = c.text.substring(Math.min(at, c.text.length())).trim();
+                    cut = true;
+                }
             }
+            if (!cut) {
+                String first = bodyNorm.split(" ")[0];
+                if (isChannel(first) && bodyNorm.indexOf(' ') > 0) {
+                    int at = ArabicText.norm(c.text).map[0] + (c.text.length() - bodyNorm.length()) + first.length();
+                    c.text = c.text.substring(Math.min(at, c.text.length())).trim();
+                    cut = true;
+                }
+            }
+            if (!cut) break;
         }
+        // and a body that is only the channel's own word is no words at all: «على واتساب» alone leaves nothing to say
+        if (isChannel(ArabicText.normText(c.text).trim())) c.text = "";
     }
 }

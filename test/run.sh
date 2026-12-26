@@ -708,6 +708,7 @@ run TimerSweepTest 60
 run AddressedTest 60
 run SendAskTest 60
 run LaterOpenTest 60
+run SendChannelTest 60
 run ContactsSayTest 60
 run EmergencySayTest 60
 run DisplaySayTest 60
