@@ -714,6 +714,9 @@ public class Home extends Activity implements VoiceEngine.Listener {
             String said0 = candidates.get(0);
             String fixed = said0;
             try { fixed = VerbFix.fix(said0); } catch (Throwable ignored) { }
+            // what he said and what the app made of it, kept for the one line after the command runs
+            lastHeard = said0 == null ? "" : said0;
+            lastResolved = fixed == null ? "" : fixed;
             listenView.heard(said0, fixed);
         }
         if (candidates == null || candidates.isEmpty()) {
@@ -757,16 +760,20 @@ public class Home extends Activity implements VoiceEngine.Listener {
         execute(chosen);
     }
 
+    /** What he said and what the app made of it, so the line after the command can show both (26 December). */
+    private String lastHeard = "";
+    private String lastResolved = "";
+
     private void execute(Command c) {
         Notice.running(c);
         Runner.execute(this, c, new Runner.Sink() {
             public void say(String message) {
-                setStatus(message);
+                setStatus(Line.display(lastHeard, lastResolved, message));
                 Notice.result(message);
             }
             public void log(String line) { }
             public void done(boolean ok, String message) {
-                setStatus(message);
+                setStatus(Line.display(lastHeard, lastResolved, message));
                 if (ok) Notice.result(message);
                 else Notice.failed(message);
             }
