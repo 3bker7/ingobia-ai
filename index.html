@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إنجوبيا AI</title>
+<style>
+  body{margin:0;background:#F6F0E4;color:#141414;font-family:"Noto Sans Arabic",system-ui,sans-serif;
+       display:flex;min-height:100vh;align-items:flex-start;justify-content:center;padding:7vh 24px 24px}
+  .card{max-width:420px;width:100%;text-align:center}
+  h1{font-size:32px;margin:0 0 10px;letter-spacing:-.5px}
+  .lead{color:#4A463C;font-size:16px;line-height:1.8;margin:0 0 22px}
+  a.btn{display:block;background:#141414;color:#fff;text-decoration:none;border-radius:16px;
+        padding:18px;font-size:17px;font-weight:700}
+  .new{color:#4A463C;font-size:14px;line-height:1.8;margin:14px 0 0}
+  .new b{color:#141414}
+  .small{font-size:12.5px;color:#8A8271;margin-top:10px;line-height:1.9}
+  .small a{color:#8A8271}
+</style></head><body><div class="card">
+  <h1>إنجوبيا AI</h1>
+  <p class="lead">تحكم في تليفونك بصوتك: كلم، ابعت رسالة، افتح برنامج، واسأل عن حاجة.<br>عربي وإنجليزي، والشغل كله على التليفون.</p>
+
+  <a class="btn" href="ingobia-ai.apk" download>نزّل البرنامج</a>
+
+  <p class="new"><b>الجديد في <span id="v-name">…</span>:</b> <span id="v-notes">…</span></p>
+
+  <div class="small">
+    أندرويد 7 وأحدث · <span id="v-size">…</span> · الإصدار <span id="v-name-2">…</span><br>
+    بعد التنزيل: افتح الملف واسمح بالتثبيت من المصدر ده مرة واحدة.<br>
+    لسه مش شغال: التأكيد على تليفون حقيقي، والبقاء في الخلفية بعد الإغلاق.<br>
+    لو النسخة الكبيرة ما اشتغلتش على تليفونك، فيه <a href="ingobia-ai-nonative.apk" download>نسخة أصغر من غير السماع الأوفلاين</a>.
+  </div>
+</div><script>
+// كل رقم على الصفحة بيتقري من version.json وقت الفتح: مفيش نسختين من الحقيقة (owner order, 17 December)
+(function () {
+  function setText(id, value) {
+    var el = document.getElementById(id);
+    if (el && value) el.textContent = value;
+  }
+  function mb(bytes) {
+    if (!bytes) return '';
+    return (Math.round(bytes / 104857.6) / 10).toFixed(1) + ' ميجا';
+  }
+  fetch('version.json?t=' + Date.now(), {cache: 'no-store'})
+    .then(function (r) { return r.json(); })
+    .then(function (v) {
+      var name = v.versionName || '';
+      setText('v-name', name);
+      setText('v-name-2', name);
+      setText('v-notes', v.notes || '');
+      setText('v-size', mb(v.apkSize));
+      document.title = 'إنجوبيا AI — الإصدار ' + name;
+    })
+    .catch(function () {
+      setText('v-name', 'النسخة الحالية');
+      setText('v-notes', 'مش قادر أقرا رقم الإصدار دلوقتي — نزّل من الزرار اللي فوق، والرقم جواه.');
+    });
+})();
+</script>
+</body></html>

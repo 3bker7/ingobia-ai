@@ -1,0 +1,103 @@
+{
+  "versionCode": 471,
+  "versionName": "8.139",
+  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
+  "sha256": "c685d885896bb443743e243c8401ab15585161dc99f55f9b65cdd97e3ffbb839",
+  "previous": [
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.138.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.137.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.136.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.135.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.134.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.132.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.109.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.108.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.107.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.106.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.105.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.103.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.102.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.101.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.100.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.99.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.98.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.97.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.96.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.95.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.93.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.92.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.91.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.90.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.89.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.88.apk",
+    "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk"
+  ],
+  "notes": "الجواب اللي بيديه مرة واحدة بيتحفظ على التليفون: لما يسأل «مين خالتك؟» ويختار، الكلمة بقت تعني الشخص ده ومابيسألش تاني. ويفضل لحد ما يغيّره، ويتمسح لو الجهة اتشالت من التليفون فيرجع يسأل مرة واحدة ويتعلم من جديد. مفيش مدة صلاحية، ومفيش حاجة بتطلع من التليفون. وقبل كده في نفس الإصدار: كلمة القرابة بتطابق الجهة اللي شايلاها، والسؤال بيسمّي اللي لقاه.",
+  "apkSize": 15185481,
+  "patches": [
+    {
+      "fromCode": 470,
+      "fromName": "8.138",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/470-471.bin",
+      "sha256": "0aef99eaba4fc6679ae381cec8257ef51946fffc932927a0d11210e139a33404",
+      "size": 764552,
+      "resultSha256": "c685d885896bb443743e243c8401ab15585161dc99f55f9b65cdd97e3ffbb839"
+    },
+    {
+      "fromCode": 469,
+      "fromName": "8.137",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/469-471.bin",
+      "sha256": "590e30f4171644fbbda63c884553f59f24f3262a3d655219cc3d1ae019dee9e7",
+      "size": 766407,
+      "resultSha256": "c685d885896bb443743e243c8401ab15585161dc99f55f9b65cdd97e3ffbb839"
+    },
+    {
+      "fromCode": 468,
+      "fromName": "8.136",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/468-471.bin",
+      "sha256": "7fef89f6a3103bbe688e2e4b3466241b987c8ff7af03c317bc30ef8be2c50929",
+      "size": 765067,
+      "resultSha256": "c685d885896bb443743e243c8401ab15585161dc99f55f9b65cdd97e3ffbb839"
+    },
+    {
+      "fromCode": 467,
+      "fromName": "8.135",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/467-471.bin",
+      "sha256": "4965e0da0f34f6af33a9a34bcbe187e76c56e095c658969e4b52eafbbcdc990f",
+      "size": 764955,
+      "resultSha256": "c685d885896bb443743e243c8401ab15585161dc99f55f9b65cdd97e3ffbb839"
+    },
+    {
+      "fromCode": 466,
+      "fromName": "8.134",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/466-471.bin",
+      "sha256": "8f633837d7556bc976fc9d68e96c509b881825bb73838e8f6d8505a75392b7d3",
+      "size": 766415,
+      "resultSha256": "c685d885896bb443743e243c8401ab15585161dc99f55f9b65cdd97e3ffbb839"
+    },
+    {
+      "fromCode": 441,
+      "fromName": "8.109",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/441-471.bin",
+      "sha256": "b1fd4e4b5bd1691164318fc9c6d04573908d17f8c2693164f5c1ff34fb86c6a3",
+      "size": 788180,
+      "resultSha256": "c685d885896bb443743e243c8401ab15585161dc99f55f9b65cdd97e3ffbb839"
+    },
+    {
+      "fromCode": 106,
+      "fromName": "5.74",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/106-471.bin",
+      "sha256": "03a9c62548df3c3ea3fbe2e81a4231d6bb4ec1873afe3a61b20b233f6a9f8e20",
+      "size": 1064800,
+      "resultSha256": "c685d885896bb443743e243c8401ab15585161dc99f55f9b65cdd97e3ffbb839"
+    }
+  ],
+  "patch": {
+    "fromCode": 106,
+    "fromName": "5.74",
+    "url": "https://3bker7.github.io/ingobia-ai/patches/106-471.bin",
+    "sha256": "03a9c62548df3c3ea3fbe2e81a4231d6bb4ec1873afe3a61b20b233f6a9f8e20",
+    "size": 1064800,
+    "resultSha256": "c685d885896bb443743e243c8401ab15585161dc99f55f9b65cdd97e3ffbb839"
+  }
+}
