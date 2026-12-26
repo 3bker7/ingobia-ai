@@ -52,6 +52,23 @@ public class PathHeld {
      * answer the mirror gave, the bucket this tool put it in, and the sentence itself. The bucket is written by the
      * same code that prints the totals above, so the table and the number can never disagree about a row.
      */
+    /**
+     * A sentence that points at a person by a pronoun needs the turn before it, and this measure reads one sentence.
+     *
+     * <p>main, 26 December: «a mirror that reads one turn cannot judge a sentence that needs a turn before it». The
+     * app resolves «اتصل بيه» from the last person named in the same conversation inside a short window
+     * (TaskState.recipientFor, PronounTarget, and ListeningService.fromTask builds the call from that state), and
+     * PronounContextTest pins the four cases that must ask - a stale name, another channel, a plural, a cleared
+     * context. A plural is never one person, so «رن عليهم» stays in the asked column: the app asks by design.
+     *
+     * <p>The row moves here only when the code proves the two-turn answer, and the column says why. It is not a
+     * softer «asked»: a sentence in this column is one this measure cannot judge at all.
+     */
+    static boolean needsTurn(String said) {
+        String who = PronounTarget.of(said);
+        return PronounTarget.HIM.equals(who) || PronounTarget.HER.equals(who);
+    }
+
     static void dumpRow(StringBuilder dump, Row r, String got, String bucket) {
         dump.append(r.at).append('\t').append(r.kind).append('\t').append(r.intent).append('\t')
                 .append(got).append('\t').append(bucket).append('\t').append(r.sentence).append('\n');
@@ -132,7 +149,7 @@ public class PathHeld {
         // first set stays as the "before" number
         List<Row> held = load(a.length > 0 ? a[0] : "data/corpus/heldout.tsv");
         Map<String, int[]> byKind = new LinkedHashMap<String, int[]>();
-        int right = 0, asked = 0, wrong = 0, n = 0, phone = 0, detailed = 0;
+        int right = 0, asked = 0, wrong = 0, n = 0, phone = 0, detailed = 0, turn = 0;
         // the right column split the way main asked: done on its own, and done after he said «أيوه»
         int withoutAsking = 0, afterAsking = 0;
         // The names the phone actually has. The corpus's undamaged rows are the ones that say a name the way a person
@@ -167,7 +184,7 @@ public class PathHeld {
             // five slots, because the phone's column and the wrong column are two different answers: the old
             // four-slot table printed the phone's rows under "wrong" and made a clean day look like 69 mistakes
             // (found 19 December while reading this very table)
-            if (t == null) { t = new int[5]; byKind.put(r.kind, t); }
+            if (t == null) { t = new int[6]; byKind.put(r.kind, t); }
             n++;
             t[0]++;
             // a state question is answered with what the phone is on, not acted on and not refused: «الصوت كام»
@@ -206,6 +223,12 @@ public class PathHeld {
                 if (confirm) afterAsking++; else withoutAsking++;
                 dumpRow(dump, r, got, confirm ? "right-after-asking" : "right");
             }
+            // THE ROW THAT NEEDS THE TURN BEFORE IT (main, 26 December): counted on its own, never folded into «asked»
+            else if ("ASK".equals(got) && needsTurn(r.sentence)) {
+                turn++; t[5]++; dumpRow(dump, r, got, "needs-turn");
+                if (verbose) System.out.println("TURN\t" + r.kind + "\t«" + r.sentence + "»\t-> " + got
+                        + "\twanted " + r.intent + "\tsaid: " + out[0]);
+            }
             else if ("NOTHING".equals(got) || "ASK".equals(got) || "CANNOT".equals(got) || "STATE".equals(got)
                     || got.length() == 0) {
                 asked++; t[2]++; dumpRow(dump, r, got, "asked");
@@ -233,12 +256,13 @@ public class PathHeld {
             Files.write(Paths.get(rowsOut), dump.toString().getBytes(StandardCharsets.UTF_8));
             System.out.println("  every row, keyed by its line, written to " + rowsOut);
         }
-        System.out.println("kind             rows   right  asked  phone  wrong");
+        System.out.println("kind             rows   right  asked   turn  phone  wrong");
         for (Map.Entry<String, int[]> e : byKind.entrySet()) {
             int[] t = e.getValue();
-            System.out.println(String.format("%-16s %5d %7d %6d %6d %6d", e.getKey(), t[0], t[1], t[2], t[3], t[4]));
+            System.out.println(String.format("%-16s %5d %7d %6d %6d %6d %6d", e.getKey(), t[0], t[1], t[2], t[5], t[3], t[4]));
         }
-        System.out.println("THE FULL PATH, " + n + " held-out rows: " + right + " right, " + asked + " asked, " + wrong + " wrong");
+        System.out.println("THE FULL PATH, " + n + " held-out rows: " + right + " right, " + asked + " asked, "
+                + turn + " needs the turn before it, " + wrong + " wrong");
         // the three columns, always told together (main, 24 December)
         System.out.println("  of the right: " + withoutAsking + " done without asking, " + afterAsking
                 + " proposed and done on his «أيوه»; of the asked: " + asked + " still waiting for an answer");

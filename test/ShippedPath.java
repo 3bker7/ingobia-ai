@@ -1368,7 +1368,15 @@ public final class ShippedPath {
                 if (tm.type == Command.CALL || tm.type == Command.DIAL) return "PHONE";
                 // a message's missing part is the words, not the name: «ابعت لكابتن حسين» asks what to send, and a
                 // question about who would be asking again for something the sentence said
-                if (tm.type == Command.WA_MESSAGE) { out[0] = Body.ASK_EMPTY; return ask(3); }
+                // BUT ONLY WHEN THE WORDS ARE MISSING (26 December): «قول لـههدير ان الموعد اتأجل» carries its body
+                // and a name this book cannot place, and the mirror asked «أبعت إيه؟» - asking for words the sentence
+                // said. The app reads both parts; the phone settles the name. Twenty held-out rows sat in «asked»
+                // for this, and the comment above this branch already said those rows are the phone's.
+                if (tm.type == Command.WA_MESSAGE) {
+                    boolean words = tm.text != null && tm.text.trim().length() > 0;
+                    if (!words) { out[0] = Body.ASK_EMPTY; return ask(3); }
+                    return "PHONE";
+                }
                 return "PHONE";
             }
             out[0] = Target.ASK_WHO;
