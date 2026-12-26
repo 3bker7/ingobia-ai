@@ -37,6 +37,25 @@ public final class SendChannelTest {
             ok("and the words are «" + four[i][2] + "» (was «" + (c == null ? "" : c.text) + "»)",
                     c != null && four[i][2].equals(c.text == null ? "" : c.text.trim()));
         }
+        // THE REQUEST FORM OF THE SAME VERB (26 December): «ممكن تبعت لطارق رسالة» named its recipient and the app
+        // asked «أبعت لمين، وأقول إيه؟» - the trigger table held the bare verb only, so the noun «رسالة» at the end
+        // became the trigger and the name search started after it. The recipient and the question are both checked,
+        // because finding the name and then asking who it is was the shape of the defect.
+        String[] tForms = {
+            "ممكن تبعت لطارق رسالة", "عايز تبعت لطارق رسالة", "لو سمحت تبعت لطارق رسالة",
+            "ممكن تبعت رسالة لطارق", "ممكن تبعت لـنور رسالة", "ممكن تبعت لـمراتي رسالة",
+        };
+        for (int i = 0; i < tForms.length; i++) {
+            Command c = CommandParser.parse(tForms[i]);
+            String to = c == null || c.target == null ? "" : c.target.trim();
+            ok("«" + tForms[i] + "» keeps its recipient (was «" + to + "»)",
+                    to.length() > 0 && !to.equals("رسالة") && !to.equals("رساله"));
+            String[] said = new String[2];
+            ShippedPath.act(tForms[i], true, true, said);
+            String line = said[0] == null ? "" : said[0].trim();
+            ok("and asks only for the words it is missing (said «" + line + "»)", line.equals("أبعت إيه؟"));
+        }
+
         Command plain = CommandParser.parse("ابعت رسالة لمحمد فيها اني جاي");
         ok("a plain message keeps its recipient and its words",
                 plain != null && "محمد".equals(plain.target) && plain.text != null && plain.text.contains("اني جاي"));

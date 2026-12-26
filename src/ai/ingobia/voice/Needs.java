@@ -84,7 +84,17 @@ public final class Needs {
         note = note || starts(t, "اكتب", "سجل");
         calc = calc || starts(t, "احس", "احسب", "اضرب", "اقسم", "اطرح", "اجمع");
         if (call) return "أكلم مين؟";
-        if (send) return "أبعت لمين، وأقول إيه؟";
+        // THE QUESTION NAMES WHAT IS MISSING, NOT BOTH HALVES (26 December): «ممكن تبعت لطارق رسالة» names طارق, and the
+        // app asked «أبعت لمين، وأقول إيه؟» - a question about a person the sentence already gave. The reader's own
+        // answer decides which half is missing, so the two can never disagree.
+        if (send) {
+            Command c = CommandParser.parse(s);
+            boolean noOne = c == null || Actions.askForMissing(Action.SEND, c.target).length() > 0;
+            boolean noWords = c == null || c.text == null || c.text.trim().length() == 0;
+            if (!noOne && noWords) return "أبعت إيه؟";
+            if (noOne && !noWords) return "أبعت لمين؟";
+            return "أبعت لمين، وأقول إيه؟";
+        }
         // the day he named belongs in the question: «صحيني يوم الأربع الصبح» was answered «المنبه الساعة كام؟» while
         // «نبهني يوم الأربع الصبح» set Wednesday at eight, so the same words got two different answers by the verb
         // he opened them with (swept 20 December, every wake and alarm verb)

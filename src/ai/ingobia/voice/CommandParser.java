@@ -165,6 +165,38 @@ public final class CommandParser {
         return -1;
     }
 
+    /**
+     * The same three send verbs with the ت that makes them a request: «ممكن تبعت لطارق رسالة».
+     *
+     * <p>«تبعت» is not a fourth verb, it is «ابعت» said after «ممكن» or «عايز», and the table held only the bare
+     * forms - so the whole sentence fell past the message branch to the fallback question «أبعت لمين، وأقول إيه؟»
+     * while the recipient was in it (measured 26 December, the seven held-out rows of this shape). The match is a
+     * start, not a word, because the attached forms («تبعتها»، «تبعته») carry the thing being sent.
+     */
+    private static final String[] MSG_T_FORMS = {"تبعت", "تبعث", "ترسل"};
+
+    /**
+     * The trigger of a send is its verb, not the noun «رسالة» that follows it.
+     *
+     * <p>The table holds both, and `find` returns the first one in the sentence: «ممكن تبعت لطارق رسالة» matched the
+     * noun at the end, so the name search started after it and found nobody - the recipient was in the sentence and
+     * the app asked «أبعت لمين، وأقول إيه؟» (measured 26 December). A verb form found earlier than the noun wins.
+     */
+    private static int sendTrig(List<T> ts) {
+        int trig = find(ts, 0, MSG_TRIGGERS);
+        int tForm = findTForm(ts);
+        if (tForm >= 0 && (trig < 0 || trig > tForm)) trig = tForm;
+        return trig;
+    }
+
+    private static int findTForm(List<T> ts) {
+        for (int i = 0; i < ts.size(); i++) {
+            String w = ts.get(i).w;
+            for (int k = 0; k < MSG_T_FORMS.length; k++) if (w.startsWith(MSG_T_FORMS[k])) return i;
+        }
+        return -1;
+    }
+
     public static Command parse(String raw) {
         Command c = parseOnce(raw);
         // «الـ WhatsApp»: a bare «ال» in front of a name is the article, not the name - the app asked «تكلم مين؟» for
@@ -402,7 +434,11 @@ public final class CommandParser {
             parseStatus(c, n, ts, statusIdx);
             return c;
         }
-        int msgTrig = find(ts, 0, MSG_TRIGGERS);
+        int msgTrig = sendTrig(ts);
+        // «ممكن تبعت لطارق رسالة» is the same request as «ابعت لطارق رسالة», said with the ت that «ممكن» puts on the
+        // verb (26 December). The table holds the bare forms, so the request form is read here.
+        int tForm = findTForm(ts);
+        boolean sendTForm = tForm >= 0 && tForm == msgTrig;
         boolean msgWord = find(ts, 0, "رساله", "مسج") >= 0;
         // A SEND SAID WITH THE THING ATTACHED NEEDS SOMEBODY TO SEND IT TO (23 December). «بعته لسارة إنّي مش هاجي» is
         // the imperative with the object on the verb, and reading it as past tense made thirteen rows of the set
@@ -423,7 +459,7 @@ public final class CommandParser {
             return c;
         }
         if (attachedSend && !hasRecipientLam(ts)) msgTrig = -1;
-        boolean strongMsg = msgWord || eq(ts.get(msgTrig < 0 ? 0 : msgTrig).w, "قول", "بلغ", "send", "tell", "message", "text", "ابعت", "بعت",
+        boolean strongMsg = msgWord || sendTForm || eq(ts.get(msgTrig < 0 ? 0 : msgTrig).w, "قول", "بلغ", "send", "tell", "message", "text", "ابعت", "بعت",
                 "بعته", "بعتهم", "بعتلها",
                 "اقول", "أقول", "اقوله", "أقوله", "اقولها", "أقولها", "اقولهم", "أقولهم",
                 "تقول", "تقوله", "تقولها", "تقولهم", "تقولي");
@@ -782,7 +818,7 @@ public final class CommandParser {
     }
 
     private static void parseMessage(Command c, ArabicText.Norm n, List<T> ts) {
-        int trig = find(ts, 0, MSG_TRIGGERS);
+        int trig = sendTrig(ts);
         int nameStart = -1;
         for (int i = trig + 1; i < ts.size(); i++) {
             String w = ts.get(i).w;
