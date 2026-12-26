@@ -176,6 +176,11 @@ public final class Needs {
         if (When.dayWord(s).length() > 0) return "";
         if (PronounTarget.isPronounWord(s)) return "";
         if (Say.looksLikeCommand(s)) return "";
+        // AND A SENTENCE THE APP ALREADY READS AS TALK IS NOT A NAME (main, 26 December, the third of the three:
+        // «جملة مش أمر» gets a reply or «مش فاهم»، and never the program question). Talk.declarative is the app's
+        // own reader for «هو بيحكي عن نفسه» - «ماما قالتلي أكلمك»، «نسيت اكلم محمود» - and the ask path was not
+        // asking it.
+        if (Talk.declarative(s)) return "";
         for (int i = 0; i < w.length; i++) {
             if (VERB_WORDS.contains(w[i])) return "";
             // a word that makes the phrase a sentence rather than a name: «الجو حر النهاردة» is not a program

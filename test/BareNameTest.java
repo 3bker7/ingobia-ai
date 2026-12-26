@@ -69,6 +69,16 @@ public class BareNameTest {
         ok(seen > 15, "the pronoun rule ran over the app's own tables (" + seen + ")");
         ok(!ai.ingobia.voice.PronounTarget.isPronounWord("سي أي بي"), "and a name is not a pronoun");
 
+        // AND A SENTENCE THE APP READS AS TALK IS NOT A NAME (main, 26 December: «جملة مش أمر» gets a reply or «مش
+        // فاهم»، ومش سؤال برنامج). The reader is the app's own Talk, and the guard says so: every sentence here is
+        // declarative first, and only then not a name.
+        String[] talk = {"ماما قالتلي أكلمك", "نسيت اكلم محمود", "افتكرت أكلم المدير", "كنت بكلم ماما"};
+        for (int i = 0; i < talk.length; i++) {
+            ok(ai.ingobia.voice.Talk.declarative(talk[i]), "the talk reader knows it is a sentence: " + talk[i]);
+            ok("".equals(Needs.bareName(talk[i])), "so it is not a program name: " + talk[i]);
+            ok(!Needs.ask(talk[i]).contains("تقصد برنامج"), "and it is not asked about as a program: " + talk[i]);
+        }
+
         System.out.println("BareNameTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
