@@ -31,6 +31,14 @@
   "apkSize": 15181385,
   "patches": [
     {
+      "fromCode": 464,
+      "fromName": "8.132",
+      "url": "https://3bker7.github.io/ingobia-ai/patches/464-466.bin",
+      "sha256": "b0a082c0b50817904f5925ccdb40f3b55dab66bbe6be8efae95211c435175179",
+      "size": 786210,
+      "resultSha256": "824b4819b4f78d99b47b6da9cf13092e425e40bd0e8f1bbcb74fcc6c73cb518b"
+    },
+    {
       "fromCode": 465,
       "fromName": "8.133",
       "url": "https://3bker7.github.io/ingobia-ai/patches/465-466.bin",
