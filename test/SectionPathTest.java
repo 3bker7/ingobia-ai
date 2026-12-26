@@ -129,6 +129,27 @@ public final class SectionPathTest {
         ok(blank.said.indexOf("الشاشة لسه مابانتش") >= 0, "and it says the screen is not there yet: «" + blank.said + "»");
         ok(blank.said.indexOf("مش لاقي") < 0, "it does not claim the section is missing");
 
+        // 7. THE WAY THE MAP LEARNED IS SAID, NOT ONLY LOGGED (main, 26 December: the app says the tap he recorded
+        // instead of «دوّر بإيدك» when the screen matches the record). The recorder sleeps by decision, so the record
+        // that can exist today is the learned map; the plan is InsideMap's words, and the stop says them.
+        ai.ingobia.voice.SectionPath.Stop withWay = ai.ingobia.voice.SectionPath.stop("انستجرام", ig, "عمر",
+                labels("الرئيسية", "البحث"), true, "أدخل «القصص»");
+        ok(withWay.said.indexOf("أدخل «القصص»") >= 0, "the way in is in the line: «" + withWay.said + "»");
+        ok(withWay.said.indexOf("دوّر عليها بإيدك") < 0, "and it does not send him searching by hand");
+        ok(!withWay.arrived && !withWay.mayAct, "and it still presses nothing");
+        ai.ingobia.voice.SectionPath.Stop noWay = ai.ingobia.voice.SectionPath.stop("انستجرام", ig, "عمر",
+                labels("الرئيسية", "البحث"), true, "");
+        ok(noWay.said.indexOf("دوّر عليها بإيدك") >= 0, "with no map the old line stands: «" + noWay.said + "»");
+        ok(noWay.said.indexOf("الطريق اللي أعرفه") < 0, "and it does not claim a way it does not have");
+        ai.ingobia.voice.SectionPath.Stop wayWho = ai.ingobia.voice.SectionPath.stop("انستجرام", ig, "عمر",
+                labels("القصص", "سارة"), false, "أدخل «القصص»، وبعدين أدور على «عمر» بنفسي");
+        ok(wayWho.said.indexOf("أدور على «عمر»") >= 0, "the way in names the person too when the map knows it: «"
+                + wayWho.said + "»");
+        ok(wayWho.said.split("\\s+").length <= 22, "and it stays a short line");
+        // the runner passes the plan it composed into the stop, and the test reads the runner to prove it
+        ok(runner.indexOf("SectionPath.stop(inside.app, mapRow, inside.person, seenLabels, true, planned)") >= 0,
+                "the runner hands the map's plan to the stop, so the plan is said and not only logged");
+
         System.out.println("SectionPathTest: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

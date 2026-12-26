@@ -90,6 +90,17 @@ public final class SectionPath {
         return "مش لاقي «" + look + "» في " + app + "، اللي لاقيته " + found + ". أفتح " + app + " نفسه؟";
     }
 
+    /**
+     * The way in, said as one more thing he can do: the map's own words, which name the button he will see. It is the
+     * sentence {@link InsideMap#plan} already builds, not a second copy of it - the plan is composed there and said
+     * here, and a test reads this file to prove the path passes it in.
+     */
+    static String wayLine(String wayIn) {
+        String w = wayIn == null ? "" : wayIn.trim();
+        if (w.length() == 0) return "";
+        return "الطريق اللي أعرفه: " + w + ".";
+    }
+
     /** How often each app's word failed to arrive. Kept so a wrong row is repaired, never quietly removed. */
     private static final Map<String, Integer> FAILS = new LinkedHashMap<String, Integer>();
 
@@ -166,7 +177,21 @@ public final class SectionPath {
      */
     public static Stop stop(String appName, AppSections.Row row, String person, List<String> screenLabels,
                             boolean justOpened) {
+        return stop(appName, row, person, screenLabels, justOpened, "");
+    }
+
+    /**
+     * The same stop, told the way in the phone already learned (main, 26 December: the app says the tap he recorded
+     * instead of «دوّر بإيدك» when the screen matches the record). The record that can exist today is the learned
+     * screen map - the route recorder sleeps by decision (RecordGate.RECORDER_ENABLED) and nothing persists a route,
+     * so a line built from a recorded route would be a sentence nobody could ever hear. The map is live: every screen
+     * read teaches it (Capture.shot -> Maps.save), and {@link InsideMap#plan} turns it into the buttons he will see.
+     * Nothing is pressed here either: the way is named, and his own hand is what moves.
+     */
+    public static Stop stop(String appName, AppSections.Row row, String person, List<String> screenLabels,
+                            boolean justOpened, String wayIn) {
         String app = appName == null || appName.trim().length() == 0 ? "البرنامج" : appName.trim();
+        String way = wayIn == null ? "" : wayIn.trim();
         // A SCREEN THAT HAS NOT DRAWN YET IS NOT A MISSING SECTION (main, 25 December). The app opened the program a
         // moment ago and read nothing: saying «مش لاقي «ستوري» على الشاشة» there is a statement about a screen that
         // does not exist yet. It says what is true - the program is open and its screen is not there yet.
@@ -178,6 +203,12 @@ public final class SectionPath {
             if (justOpened && row != null) {
                 String look = row.anchor.length() > 0 ? row.anchor : (row.words.length > 0 ? row.words[0].trim() : "");
                 if (look.length() == 0) look = "اللي إنت عايزه";
+                // WITH A WAY IN, THE LINE DOES NOT ALSO SAY THE PLACE IS MISSING: «مش لاقي «القصص» … الطريق اللي
+                // أعرفه: أدخل «القصص»» contradicts itself in one breath, because the anchor and the button are the
+                // same word. It says where he is and what the map knows, and nothing he has to untangle.
+                if (way.length() > 0) {
+                    return new Stop(false, false, false, "فتحت " + app + ". " + wayLine(way));
+                }
                 return new Stop(false, false, false, "فتحت " + app + "، مش لاقي «" + look
                         + "» على الشاشة. دوّر عليها بإيدك.");
             }
@@ -198,8 +229,9 @@ public final class SectionPath {
         if (!seen) {
             // the offer is something the app can actually do: walking into the section is the learned route, which
             // is not built yet, so the honest offer is what his own hand can do on the screen in front of him
-            return new Stop(true, false, false, "وصلت " + toPlace(place) + " على " + app + "، مش لاقي " + who
-                    + " على الشاشة. دوّر عليه بإيدك.");
+            String missWho = "وصلت " + toPlace(place) + " على " + app + "، مش لاقي " + who + " على الشاشة. ";
+            return new Stop(true, false, false, way.length() > 0 ? missWho + wayLine(way)
+                    : missWho + "دوّر عليه بإيدك.");
         }
         // MAIN'S CORRECTION, 23 December: the first version of this line talked about the app's caution («مش هفتح حاجة
         // لوحدي») instead of telling him where he is and what to do. «هي قدامك، افتحها بإيدك» is a place and one

@@ -1927,7 +1927,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             // guard, it is reassurance.
             AppSections.Row mapRow = pathRow;
             String mapPkg = pathPkg;
-            SectionPath.Stop stop = SectionPath.stop(inside.app, mapRow, inside.person, seenLabels, true);
+            // AND THE WAY THE MAP LEARNED IS SAID, NOT ONLY LOGGED (main, 26 December: the app says the tap he
+            // recorded instead of «دوّر بإيدك» when the screen matches the record). The plan is composed above by
+            // InsideMap and passed here; the stop composes the sentence. The route recorder sleeps by decision, so
+            // the record that can exist today is the learned map - and nothing is pressed either way.
+            SectionPath.Stop stop = SectionPath.stop(inside.app, mapRow, inside.person, seenLabels, true, planned);
             if (mapRow != null && !stop.arrived) SectionPath.failed(mapPkg, mapRow.words[0]);
             String said2 = stop.said;
             if (!onScreen && online && Route.lookupAllowed(lookupOn())) {
