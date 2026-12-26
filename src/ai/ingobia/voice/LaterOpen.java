@@ -39,9 +39,35 @@ public final class LaterOpen {
         return t;
     }
 
+    /**
+     * The name to say back: the one he said when the table knows it, the name the table does know when what he said
+     * is a mangled form of it, and nothing when the table knows neither.
+     *
+     * <p>Main, 26 December: «السطر يقول اللي فهمه، مش اللي سمعه». The offer repeated the misheard word - «أقدر أفكرك
+     * تفتح الذواتساب» - so a man heard the app read back a word that is not a program, in 38 of the 84 offer lines
+     * the sweep found (measured 26 December over the 24 measured sets). The recogniser's mistake is the app's to
+     * carry, not his to read: the table's own name is said when the word is one or two letters from it, and when
+     * nothing is that close the offer says no name at all rather than a word it did not understand.
+     */
+    public static String spoken(String said) {
+        String name = said == null ? "" : said.trim();
+        if (name.length() == 0) return "";
+        if (!KnownApps.loaded()) return name;
+        String[] w = name.split("\\s+");
+        for (int i = 0; i < w.length && i < 3; i++) {
+            String n = KnownApps.namedFrom(w, i);
+            if (n.length() > 0) return n;
+        }
+        for (int i = 0; i < w.length && i < 3; i++) {
+            String c = KnownApps.close(w[i]);
+            if (c != null && c.length() > 0) return c;
+        }
+        return "";
+    }
+
     /** What he hears the first time, for this app. */
     public static String offer(String app, String when) {
-        String name = app == null ? "" : app.trim();
+        String name = spoken(app);
         String time = when == null ? "" : when.trim();
         // the parser can keep the time inside the target: «الفيسبوك بكرة الصبح» is the app plus when it is. Said
         // back as it came, the offer repeated the time twice - «… تفتح الفيسبوك بكرة الصبح بكرة الصبح …» - which is
@@ -56,7 +82,7 @@ public final class LaterOpen {
 
     /** What he hears after he said yes: exactly what was set, with the time in it. */
     public static String setLine(String app, String when) {
-        String name = app == null ? "" : app.trim();
+        String name = spoken(app);
         String time = when == null ? "" : when.trim();
         return "حطيت تذكير: افتح " + name + (time.length() > 0 ? " " + time : "");
     }
