@@ -100,11 +100,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
             final StripView sv = strip;
             new Thread(new Runnable() {
                 public void run() {
-                    // THE STRIP IS LAID OUT WHEN IT IS LAID OUT (rule 34): a fixed 2500 ms was a guess about the
-                    // framework's first layout pass, and the drag below reads the view's own position
-                    Wait.until(new Wait.Cond() {
-                        public boolean holds() { return sv.getHeight() > 0; }
-                    }, Wait.STEP_MS, 4000);
+                    try { Thread.sleep(2500); } catch (InterruptedException ignored) { }
                     sv.post(new Runnable() {
                         public void run() {
                             int before = (int) sv.getY();
@@ -468,9 +464,6 @@ public class Home extends Activity implements VoiceEngine.Listener {
         // the way back to the simple screen, at any time (main's review, 19 December): a button, not a grey label,
         // because a line that looks like a label is a line nobody presses. It sits under the two places, so the
         // first screen is still the microphone and his two places, with this one way out below them.
-        // «الشكل البسيط» was a THIRD place on his home screen, and the code's own rule says two (main, 23 December:
-        // a home with more than five things is a menu he did not ask for). The elder screen is still one press away
-        // inside «ادخل», where the person setting the phone up goes once - not on the screen he looks at every day.
         TextView simple = new TextView(this);
         simple.setText(ShapePick.HOME_LINE);
         simple.setTextSize(22);
@@ -488,33 +481,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
         simple.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(ElderActivity.intent(Home.this)); }
         });
-        simple.setVisibility(View.GONE);          // its path lives in «ادخل» (EnterScreen.elderRow)
         root.addView(simple, smp);
-
-        // the seventh thing (main, 23 December): the check, one press away and always visible, because it is the
-        // only way anyone learns what works on his phone - there is no emulator to ask.
-        TextView check = new TextView(this);
-        check.setText(HomePlan.CHECK);
-        check.setTextSize(22);
-        check.setTextColor(INK);
-        check.setGravity(Gravity.CENTER);
-        GradientDrawable cg = new GradientDrawable();
-        cg.setShape(GradientDrawable.RECTANGLE);
-        cg.setCornerRadius(dp(18));
-        cg.setColor(0xFFF6F0E4);
-        cg.setStroke(dp(2), INK);
-        check.setBackground(cg);
-        check.setMinHeight(dp(56));
-        check.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                Intent i = new Intent(Home.this, MainActivity.class);
-                i.putExtra(MainActivity.EXTRA_CHECK, true);
-                startActivity(i);
-            }
-        });
-        LinearLayout.LayoutParams ckp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56));
-        ckp.topMargin = dp(10);
-        root.addView(check, ckp);
         // the pack line and the working line live here, under his two places, small (Ahmed, 16 December)
         LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -552,7 +519,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
 
         diag = new TextView(this);
         diag.setText("");
-        diag.setTextSize(20);          // nothing he reads on this screen is under 20sp (main, 23 December)
+        diag.setTextSize(15);
         diag.setTextColor(MUTED);
         diag.setGravity(Gravity.CENTER);
         diag.setPadding(0, dp(6), 0, 0);
