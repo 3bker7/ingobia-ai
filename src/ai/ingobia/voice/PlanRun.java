@@ -84,8 +84,7 @@ public final class PlanRun {
                 AppDictionary.Answer an = Apps.resolve(c, a.target);
                 if (an == null || !an.opens()) {
                     // the name it looked for travels with the sentence: «قولي اسمه زي ما هو على الشاشة»
-                    return new Out(null, "مش لاقي برنامج اسمه «" + a.target
-                            + "» — قولي اسمه زي ما هو على الشاشة", null, a);
+                    return new Out(null, AppPkg.notFound(a.target), null, a);
                 }
                 resolved = an.key;
                 name = an.label;

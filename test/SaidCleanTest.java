@@ -54,6 +54,12 @@ public final class SaidCleanTest {
         if (line.indexOf("  ") >= 0) return "a doubled space";
         if (line.indexOf(" \u00a0") >= 0 || line.indexOf("\u00a0 ") >= 0) return "a stray no-break space";
         if (line.startsWith(" ") || line.endsWith(" ")) return "a line that starts or ends with a space";
+        if (line.indexOf("مش لاقي برنامج") >= 0) {
+            // main, 26 December: the failure line tells the truth - the name he said, the place, and that it is not
+            // there. «مش لاقيها» on its own leaves him standing in front of a program with no idea what happened.
+            if (line.indexOf("«»") >= 0) return "«مش لاقي برنامج» with an empty name";
+            if (line.indexOf("على التليفون") < 0) return "«مش لاقي برنامج» without saying where it is missing";
+        }
         if (line.indexOf("مش لاقي") >= 0) {
             // «مش لاقي» must name what it did not find, either in quotes or with a word right after it
             String after = line.substring(line.indexOf("مش لاقي") + "مش لاقي".length()).trim();
@@ -166,6 +172,14 @@ public final class SaidCleanTest {
             Needs.ask(""),
             Needs.ask(null),
         };
+        // and the not-found line, one composer, naming the program he said
+        String[] names = {"وي", "اتصالات", "فودافون", "طلبات", "شاهد", "انغامي", "كلوب هاوس", "تويتر"};
+        for (int i = 0; i < names.length; i++) {
+            String line = ai.ingobia.voice.AppPkg.notFound(names[i]);
+            ok(line.indexOf("«" + names[i] + "»") >= 0, "the not-found line names the program he said: «" + line + "»");
+            ok(line.indexOf("على التليفون") >= 0, "and says where it is missing: «" + line + "»");
+            ok(wrong(line).length() == 0, "and it is a clean line");
+        }
         int badWorst = 0;
         for (int i = 0; i < worst.length; i++) {
             String why = wrong(worst[i]);

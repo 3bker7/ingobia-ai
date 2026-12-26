@@ -37,7 +37,7 @@ public final class ProfileRun {
         if (known != null && known.opens()) h = AppIndex.hitFor(c, known.key, name);
         if (h == null) h = AppIndex.hitFor(c, name, name);
         if (h == null || h.intent == null) {
-            return "مش لاقي برنامج اسمه «" + name + "» — قولي اسمه زي ما هو على الشاشة";
+            return AppPkg.notFound(name);
         }
         String pkg = Runner.pkgOf(h.intent);
         final WhatsAppStatusService svc = WhatsAppStatusService.instance();

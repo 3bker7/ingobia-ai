@@ -76,6 +76,17 @@ public final class AppPkg {
         return seedPkg == null ? "" : seedPkg;
     }
 
+    /**
+     * What he hears when the program he named is not on the phone (main, 26 December): «مش لاقي برنامج اسمه «وي» على
+     * التليفون» - the name he said, the place it is missing from, and that it is missing. One line, one place, pure,
+     * so the two paths that can fail to open a program cannot say two different things and the guard can read it.
+     */
+    public static String notFound(String name) {
+        String n = name == null ? "" : name.trim();
+        if (n.length() == 0) return "مش لاقي البرنامج ده على التليفون";
+        return "مش لاقي برنامج اسمه «" + n + "» على التليفون";
+    }
+
     private AppPkg() { }
 
     /** The package this name opens, or "" when no table knows it. */
