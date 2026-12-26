@@ -3634,7 +3634,20 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                     if (own != null && own.ambiguous) {
                         Trail.add(this, "المرسل إليه: أكتر من واحد اسمه «" + c.target + "»");
                         SafeLog.add("RECIPIENT", "AMBIGUOUS");
-                        String which = "فيه أكتر من واحد اسمه «" + c.target + "» — مين فيهم؟";
+                        // A KINSHIP WORD NAMES THE PEOPLE IT FOUND (main, 26 December): «كلم خالتي» with three aunts
+                        // saved as «خالتي هدى» and «خالتي منى» asks «عندك تلاتة باسم خالتي: هدى، منى، سعاد. مين؟» -
+                        // he hears that the app understood, and answers with one word. More than three are not read
+                        // out as a list. Any other name keeps the question it had.
+                        String which = "";
+                        if (Kin.root(c.target).length() > 0) {
+                            java.util.List<String> found = new java.util.ArrayList<String>();
+                            for (int i = 0; i < own.options.size() && i <= Kin.SAY; i++) {
+                                String nm = own.options.get(i).p.name;
+                                if (nm != null && nm.trim().length() > 0) found.add(nm.trim());
+                            }
+                            which = Kin.ask(c.target, found);
+                        }
+                        if (which.length() == 0) which = "فيه أكتر من واحد اسمه «" + c.target + "» — مين فيهم؟";
                         setNote(which);
                         Notice.result(which);
                         Speak.say(this, which);

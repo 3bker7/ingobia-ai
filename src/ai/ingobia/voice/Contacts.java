@@ -115,10 +115,19 @@ public final class Contacts {
         return sb.toString();
     }
 
+    /** What a contact that carries the kinship word he said scores: a name he used, short of an exact match. */
+    public static final int KIN_SCORE = 90;
+
     /** How well one contact name fits what was said. Pure: no Android, so it can be tested off device. */
-    static int score(String contactName, String query, String rawQuery) {
+    public static int score(String contactName, String query, String rawQuery) {
         // the name rules live in Names: no folding that merges two people, weighted edits, article forms
         int s = Names.score(contactName, query);
+        // A KINSHIP WORD IS A NAME HE USES (main, 26 December): «كلم خالتي» and the contact saved as «خالتي هدى» are
+        // one person. The word folds to the person it names (Kin), and a contact carrying that same word is that
+        // person - the rest of the contact's name is the person inside it. Read before the name score is returned:
+        // the letters gave «خالة» against «خالتي هدى» a partial score of 73, which is a guess at a word, not the
+        // person he named.
+        if (Kin.matches(contactName, query)) return Math.max(s, KIN_SCORE);
         if (s > 0) return s;
         if (rawQuery != null && Translit.same(contactName, rawQuery)) return 55;
         if (rawQuery != null) {
