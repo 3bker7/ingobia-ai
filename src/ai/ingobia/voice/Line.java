@@ -100,6 +100,23 @@ public final class Line {
         return d.length() > 0 ? d : full;
     }
 
+
+    /**
+     * The short line: what he gets after an ordinary command.
+     *
+     * <p>main, 27 December: «سطر الحالة في الرئيسية طويل وبيلف سطرين. قصّره: «فهمت «افتح واتساب» وعملتها» كفاية.
+     * التفصيل التلاتي (سمعت/فهمت/عملت) يبان بس لما يحصل حاجة تستاهل — زي لما يسأل أو لما يفشل». So the three parts
+     * stay for a question or a miss, and an ordinary done command gets one short sentence.
+     */
+    public static String shortLine(String heard, int kind, String message) {
+        String h = short1(heard);
+        if (kind != ACTED) return display(heard, "", kind, message);
+        String d = short1(message);
+        if (h.length() > 0) return "فهمت «" + h + "» وعملتها";
+        if (d.length() > 0) return d;
+        return "عملتها";
+    }
+
     /** Whether the line fits one breath. The guard on the screen and the test both read this, not the length twice. */
     public static boolean fits(String line) {
         return line == null || line.length() <= MAX;

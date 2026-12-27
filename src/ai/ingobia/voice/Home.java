@@ -38,6 +38,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
     private TextView skip;
     private TextView stop;
     private TextView micLabel;
+    private TextView lastTurn;
     private TextView stopBtn;
     private MicView mic;
     private ListeningView listenView;
@@ -387,6 +388,15 @@ public class Home extends Activity implements VoiceEngine.Listener {
         status.setPadding(0, dp(6), 0, dp(10));
 
 
+        // main, 27 December: the last request, small, under the mic - it replaced a long line he had to read.
+        lastTurn = new TextView(this);
+        // nothing on this screen is smaller than the working line (item 17, 19 December: the smallest line is 20sp)
+        lastTurn.setTextSize(HomePlan.STATUS_SP);
+        lastTurn.setTextColor(0xFF6E655A);
+        lastTurn.setGravity(Gravity.CENTER);
+        lastTurn.setPadding(0, dp(2), 0, dp(8));
+        root.addView(lastTurn);
+
         action = new TextView(this);
         // the speech pack, and the only thing on this screen that needs the internet on an app that promises
         // it works without it: the button says what it downloads and what it needs
@@ -602,7 +612,10 @@ public class Home extends Activity implements VoiceEngine.Listener {
             return;
         }
         voice.setLanguage("ar-EG");
-        setStatus("بسمعك...");
+        // main, 27 December: the mode he is being heard with belongs right under the mic, in the same font as the
+        // instruction, not as a small line at the bottom.
+        setStatus(Ear.modeLine(Apps.chosenEngine(this), Apps.localEngineActive(this),
+                GoogleEar.available(this)));
         // and it says so while it listens, so the name is never a lie (item 11)
         if (mic != null) mic.setContentDescription(HomePlan.micDescription(true));
         // the local engine first, but only when its pack is really here and he chose it.
@@ -776,12 +789,12 @@ public class Home extends Activity implements VoiceEngine.Listener {
         Notice.running(c);
         Runner.execute(this, c, new Runner.Sink() {
             public void say(String message) {
-                setStatus(Line.display(lastHeard, lastResolved, Line.kind(message, false), message));
+                setStatus(Line.shortLine(lastHeard, Line.kind(message, false), message));
                 Notice.result(message);
             }
             public void log(String line) { }
             public void done(boolean ok, String message) {
-                setStatus(Line.display(lastHeard, lastResolved, Line.kind(message, ok), message));
+                setStatus(Line.shortLine(lastHeard, Line.kind(message, ok), message));
                 if (ok) Notice.result(message);
                 else Notice.failed(message);
             }
@@ -806,6 +819,7 @@ public class Home extends Activity implements VoiceEngine.Listener {
 
     public void setStatus(String s) {
         if (status != null) status.setText(s);
+        if (lastTurn != null) lastTurn.setText(GiveUpStore.last(this));
     }
 
     public void say(String text) {

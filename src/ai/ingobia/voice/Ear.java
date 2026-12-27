@@ -72,7 +72,7 @@ public final class Ear {
 
     /** The two ways he can be heard, in his words, not the code's. */
     public static final String MODE_PACK = "بحزمة نازلة — من غير نت";
-    public static final String MODE_PHONE = "من غير تحميل — بسماعة التليفون";
+    public static final String MODE_PHONE = "من غير تحميل — سماعة التليفون";
 
     /**
      * The line the screen shows for a mode, including what is missing and where to go.

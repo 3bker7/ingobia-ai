@@ -32,26 +32,35 @@ public final class AiSettingsPlanTest {
         s.permissionsAll = 12;
         List<AiSettingsPlan.Row> rows = AiSettingsPlan.rows(s);
 
-        ok("six rows, as the design: " + rows.size(), rows.size() == 6);
+        // main, 27 December: the two ways to be heard are two rows of their own, so the list is one longer and
+        // «آخر مرة» left it for a card of its own above the settings.
+        ok("seven rows: the two modes instead of one chip, and no last-turn row: " + rows.size(), rows.size() == 7);
         ok("the call name is first", AiSettingsPlan.R_NAME.equals(rows.get(0).id));
-        ok("then the way it listens", AiSettingsPlan.R_EAR.equals(rows.get(1).id));
-        ok("then learning from his words", AiSettingsPlan.R_LEARN.equals(rows.get(2).id));
-        ok("then asking before acting", AiSettingsPlan.R_ASK.equals(rows.get(3).id));
-        ok("then speaking aloud", AiSettingsPlan.R_SPEAK.equals(rows.get(4).id));
-        ok("then what it may do alone", AiSettingsPlan.R_ALONE.equals(rows.get(5).id));
+        ok("then the mode with the pack", AiSettingsPlan.R_MODE_PACK.equals(rows.get(1).id));
+        ok("then the mode with no download", AiSettingsPlan.R_MODE_PHONE.equals(rows.get(2).id));
+        ok("then learning from his words", AiSettingsPlan.R_LEARN.equals(rows.get(3).id));
+        ok("then asking before acting", AiSettingsPlan.R_ASK.equals(rows.get(4).id));
+        ok("then speaking aloud", AiSettingsPlan.R_SPEAK.equals(rows.get(5).id));
+        ok("then what it may do alone", AiSettingsPlan.R_ALONE.equals(rows.get(6).id));
 
         ok("the first label is «اسم النداء»", "اسم النداء".equals(rows.get(0).label));
-        ok("the second is «طريقة السماع»", "طريقة السماع".equals(rows.get(1).label));
-        ok("the third is «يتعلم من كلامي»", "يتعلم من كلامي".equals(rows.get(2).label));
-        ok("the fourth is «يسألني قبل ما ينفذ»", "يسألني قبل ما ينفذ".equals(rows.get(3).label));
-        ok("the fifth is «يتكلم بصوت»", "يتكلم بصوت".equals(rows.get(4).label));
-        ok("the sixth is «المسموح له لوحده»", "المسموح له لوحده".equals(rows.get(5).label));
+        ok("the second is the mode with the pack", "بحزمة — من غير نت".equals(rows.get(1).label));
+        ok("the third is the mode with no download", "من غير تحميل — سماعة التليفون".equals(rows.get(2).label));
+        ok("the fourth is «يتعلم من كلامي»", "يتعلم من كلامي".equals(rows.get(3).label));
+        ok("the fifth is «يسألني قبل ما ينفذ»", "يسألني قبل ما ينفذ".equals(rows.get(4).label));
+        ok("the sixth is «يتكلم بصوت»", "يتكلم بصوت".equals(rows.get(5).label));
+        ok("the seventh is «المسموح له لوحده»", "المسموح له لوحده".equals(rows.get(6).label));
 
         // --- the switches the app really obeys
         ok("learning is a real switch", row(rows, AiSettingsPlan.R_LEARN).kind == AiSettingsPlan.TOGGLE);
         ok("speaking aloud is a real switch", row(rows, AiSettingsPlan.R_SPEAK).kind == AiSettingsPlan.TOGGLE);
         ok("the name is a chip he can change", row(rows, AiSettingsPlan.R_NAME).kind == AiSettingsPlan.CHIP);
-        ok("the way it listens is a chip he can change", row(rows, AiSettingsPlan.R_EAR).kind == AiSettingsPlan.CHIP);
+        ok("both modes are chips he can press, side by side",
+                row(rows, AiSettingsPlan.R_MODE_PACK).kind == AiSettingsPlan.CHIP
+                        && row(rows, AiSettingsPlan.R_MODE_PHONE).kind == AiSettingsPlan.CHIP);
+        ok("the mode that is running is marked, and the other says how to switch",
+                row(rows, AiSettingsPlan.R_MODE_PACK).value.indexOf("شغال") >= 0
+                        && row(rows, AiSettingsPlan.R_MODE_PHONE).value.indexOf("دوس") >= 0);
 
         // --- and the two the app cannot change yet say what happens instead of offering a dead switch
         ok("asking before acting shows the truth, it is not a switch",

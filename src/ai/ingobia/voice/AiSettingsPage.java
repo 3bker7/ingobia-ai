@@ -79,7 +79,40 @@ public final class AiSettingsPage extends Activity {
         while (col.getChildCount() > 1) col.removeViewAt(col.getChildCount() - 1);
         AiSettingsPlan.State s = AiSettings.state(this);
         s.lastTurn = GiveUpStore.last(this);
+        col.addView(lastCard(s.lastTurn));
         for (AiSettingsPlan.Row r : AiSettingsPlan.rows(s)) col.addView(card(r));
+    }
+
+    /** «آخر مرة»: how the last request ended, as its own card and not as a row among the settings. */
+    private View lastCard(String line) {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setPadding(dp(20), dp(18), dp(20), dp(18));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.RECTANGLE);
+        bg.setCornerRadius(dp(26));
+        bg.setColor(CARD);
+        bg.setStroke(dp(1), BORDER);
+        c.setBackground(bg);
+        TextView t = new TextView(this);
+        t.setText("آخر مرة");
+        t.setTextSize(14);
+        t.setTextColor(MUTED);
+        c.addView(t);
+        TextView v = new TextView(this);
+        String body = line == null ? "" : line;
+        // the card's own title is «آخر مرة», so the line under it does not say it again
+        if (body.startsWith("آخر مرة: ")) body = body.substring("آخر مرة: ".length());
+        if (body.length() == 0) body = "لسه ماسمعتش منك حاجة";
+        v.setText(body);
+        v.setTextSize(17);
+        v.setTextColor(INK);
+        v.setPadding(0, dp(6), 0, 0);
+        c.addView(v);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(14);
+        c.setLayoutParams(lp);
+        return c;
     }
 
     private View card(final AiSettingsPlan.Row r) {
@@ -165,6 +198,18 @@ public final class AiSettingsPage extends Activity {
         chip.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (AiSettingsPlan.R_NAME.equals(r.id)) askName();
+                else if (AiSettingsPlan.R_MODE_PACK.equals(r.id) || AiSettingsPlan.R_MODE_PHONE.equals(r.id)) {
+                    String want = AiSettingsPlan.R_MODE_PACK.equals(r.id) ? EnginePick.VOSK : EnginePick.GOOGLE;
+                    boolean saved = AiSettings.setEngine(AiSettingsPage.this, want);
+                    rows();
+                    if (!saved) { Speak.say(AiSettingsPage.this, "ماعرفتش أحفظ الاختيار"); return; }
+                    String line = Ear.modeLine(want, VoskPack.ready(AiSettingsPage.this),
+                            GoogleEar.available(AiSettingsPage.this));
+                    Speak.say(AiSettingsPage.this, "بقيت بسمع " + line);
+                    if (line.indexOf("نزّل حزمة العربي") >= 0) {
+                        startActivity(new android.content.Intent(AiSettingsPage.this, MainActivity.class));
+                    }
+                }
                 else if (AiSettingsPlan.R_EAR.equals(r.id)) {
                     String next = AiSettingsPlan.nextEngine(AiSettings.engine(AiSettingsPage.this));
                     boolean saved = AiSettings.setEngine(AiSettingsPage.this, next);

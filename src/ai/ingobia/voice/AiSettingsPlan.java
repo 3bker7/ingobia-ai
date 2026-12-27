@@ -46,6 +46,8 @@ public final class AiSettingsPlan {
     public static final String R_SPEAK = "speak";
     public static final String R_ALONE = "alone";
     public static final String R_LAST = "last";
+    public static final String R_MODE_PACK = "mode_pack";
+    public static final String R_MODE_PHONE = "mode_phone";
 
     private AiSettingsPlan() {
     }
@@ -62,16 +64,19 @@ public final class AiSettingsPlan {
         if (s == null) s = new State();
         List<Row> r = new ArrayList<Row>();
         r.add(new Row(R_NAME, "اسم النداء", CHIP, "يا " + s.name));
-        r.add(new Row(R_EAR, "طريقة السماع", CHIP, engineWords(s.engine)));
+        // main, 27 December: the two ways to be heard are shown side by side, with the one running marked, because
+        // a person who does not know a second one exists will never press a chip to find out.
+        boolean pack = EnginePick.VOSK.equals(s.engine);
+        r.add(new Row(R_MODE_PACK, "بحزمة — من غير نت", CHIP, pack ? "شغال ✓" : "دوس عشان تحوّل"));
+        r.add(new Row(R_MODE_PHONE, Ear.MODE_PHONE, CHIP, pack ? "دوس عشان تحوّل" : "شغال ✓"));
         r.add(new Row(R_LEARN, "يتعلم من كلامي", TOGGLE, s.learn ? "شغال" : "مقفول"));
         // the app asks before anything that sends, publishes or calls, and there is no setting that turns that
         // off: he said so himself (16 December). So this row shows the truth instead of offering a switch.
         r.add(new Row(R_ASK, "يسألني قبل ما ينفذ", STATUS, "دايمًا"));
         r.add(new Row(R_SPEAK, "يتكلم بصوت", TOGGLE, s.speak ? "شغال" : "مقفول"));
         r.add(new Row(R_ALONE, "المسموح له لوحده", STATUS, s.permissionsGranted + " من " + s.permissionsAll + " إذن"));
-        // main, 27 December: one line about how the last request ended, so the giving-up can be counted without
-        // asking him anything.
-        if (s.lastTurn != null && s.lastTurn.length() > 0) r.add(new Row(R_LAST, "آخر طلب", STATUS, s.lastTurn));
+        // «آخر مرة» left this list (main, 27 December): it is not a setting and it read like one among seven rows.
+        // The screen draws it as its own card above the list, under the title «آخر مرة».
         return r;
     }
 
