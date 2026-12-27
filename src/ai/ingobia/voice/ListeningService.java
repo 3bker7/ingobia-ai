@@ -1136,6 +1136,23 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         String work = cleanFirst.trim();
         // «لأ» straight after a command: the last thing it learned from that command loses, and if he said
         // the right request in the same breath, that request is handled as an ordinary one below
+        // «ناديني كذا»: the name he calls the app, said out loud (main, 26 December). It is handled before anything
+        // reads the sentence as a request, and the name it saves is the same one the settings screen writes, so the
+        // voice and the screen cannot disagree. The app's own name stays a way in forever, so a rename never locks him out.
+        String rename = WakeRename.parse(work);
+        if (rename.length() > 0) {
+            boolean saved = AiSettings.setName(this, rename);
+            String line = saved ? WakeRename.said(rename) : WakeRename.failed();
+            setNote(line);
+            Notice.result(line);
+            Speak.say(this, line);
+            Trail.add(this, "الاسم: " + (saved ? rename : "ماتحفظش"));
+            SafeLog.add("WAKE", saved ? "RENAMED" : "RENAME_FAILED");
+            busy = false;
+            Attempts.ended(System.currentTimeMillis(), false);
+            scheduleRetry(Pace.retryGap(System.currentTimeMillis(), Speak.lastSaidAt()));
+            return;
+        }
         Correction.Said corr = Correction.parse(work);
         // a correction about a record is about the record (main, 23 December): «لأ، ١٥ مش ٥٠» fixes the newest
         // stored row and is spoken back with the row named, instead of unlearning a phrase or becoming an expense
