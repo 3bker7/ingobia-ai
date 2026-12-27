@@ -1229,6 +1229,19 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
                         String wrongW = w.length > 0 ? w[0] : "";
                         String rightW = w.length > 1 ? w[1] : "";
                         String kind = FixPair.kind(wrongW, rightW, false);
+                        if (FixPair.VERB.equals(kind) && rightW.length() > 0) {
+                            // a person he corrected: the name he meant is one of his contacts, and only when the
+                            // phone is sure which one - a wrong name is never resolved to the nearest similar one
+                            try {
+                                Contacts.Match m = Contacts.find2(this, rightW);
+                                if (m != null && m.p != null && !m.ambiguous
+                                        && m.p.number != null && m.p.number.length() > 0) {
+                                    if (KinStore.remember(Maps.kinStore(this), wrongW, m.p.name, m.p.number)) {
+                                        kind = FixPair.PERSON;
+                                    }
+                                }
+                            } catch (Throwable ignored) { }
+                        }
                         FixStore.add(this, kind, last, corr.rest);
                         if (FixPair.APP.equals(kind)) {
                             String pkg = AppPkg.of(rightW);
