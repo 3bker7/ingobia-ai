@@ -33,6 +33,8 @@ javac --release 11 -encoding UTF-8 -nowarn -classpath "$APPC:$OUT/app" -d "$OUT/
 CP="$OUT/probes:$OUT/app:$APPC"
 
 fast() {
+  echo "== the corpus this round is measured on"
+  python3 tools/corpus_freeze.py | sed 's/^/   /'
   echo "== the four sentences (heard / what the app said)"
   $JAVA -cp "$CP" ai.ingobia.voice.CorrProbe tools/probes/data/pronoun.txt | sed 's/^/   /'
   echo "== the nine program names"
@@ -42,6 +44,8 @@ fast() {
 }
 
 held() {
+  echo "== the corpus this round is measured on"
+  python3 tools/corpus_freeze.py | sed 's/^/   /'
   echo "== the held-out set through the real path"
   $JAVA -cp "$CP" ai.ingobia.voice.PathHeld | grep -E "THE FULL PATH|the phone decides|of the asked" | sed 's/^/   /'
 }

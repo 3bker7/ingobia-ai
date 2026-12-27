@@ -24,6 +24,10 @@ if ! javac --release 11 -encoding UTF-8 -nowarn -classpath "$APPC" -d /tmp/app-b
 fi
 echo 'build: every file the app ships compiles with the app own classpath'
 python3 tools/app_files.py || exit 1
+# THE CORPUS IS FROZEN BY ITS BYTES (main, 27 December): a number is only comparable with the corpus it was measured
+# on, and a row count that stayed the same says nothing about the rows. Any change here has to be logged in PLAN.md
+# with the numbers before and after, then written with `python3 tools/corpus_freeze.py --write`.
+python3 tools/corpus_freeze.py || { echo 'the corpus does not match its frozen fingerprint'; exit 1; }
 # the harness and the APK must compile the same code: a number measured on a computer is worth nothing if the
 # computer compiled different files from the ones that ship (his rule, 15 December)
 python3 tools/pure_check.py || { echo 'the harness and the APK are not compiling the same code'; exit 1; }
