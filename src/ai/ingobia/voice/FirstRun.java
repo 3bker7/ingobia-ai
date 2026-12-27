@@ -42,7 +42,7 @@ public final class FirstRun {
                         : "مش شغالة دلوقتي — من غيرها مفيش نشر حالة ومفيش قراية شاشة"));
         out.add(new Item("mic", "المايك",
                 micGranted ? DONE : NOT_DONE,
-                micGranted ? "مسموح — بسمعك" : "مقفول — من غير إذنه مش هسمع حاجة"));
+                MicSay.line(micGranted)));
         out.add(new Item("battery", "إعفاء البطارية",
                 batteryExempt ? DONE : NOT_DONE,
                 batteryExempt ? "متعمل — النظام مش هيقفل الخدمة"

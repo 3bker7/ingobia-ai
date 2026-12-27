@@ -2322,7 +2322,20 @@ public class MainActivity extends Activity {
     private void openFirstRunItem(String key) {
         try {
             if ("a11y".equals(key)) Shortcuts.accessibility(this);
-            else if ("mic".equals(key)) askPermissions();
+            else if ("mic".equals(key)) {
+                // a refused-for-good microphone: the dialog never appears again, so the press opens the page that
+                // can actually change it (main, 26 December: «وزر يفتح الإعدادات»)
+                boolean on = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                        == android.content.pm.PackageManager.PERMISSION_GRANTED;
+                boolean willAsk = shouldShowRequestPermissionRationale(android.Manifest.permission.RECORD_AUDIO);
+                if (MicSay.settingsOnly(on, willAsk)) {
+                    Shortcuts.appDetails(this);
+                    setStatus(MicSay.settingsLine());
+                    refreshSettings();
+                    return;
+                }
+                askPermissions();
+            }
             else if ("battery".equals(key)) Shortcuts.battery(this);
             setStatus("افتحت الشاشة — رجّع لي وأنا هشوف الحالة لوحدي");
         } catch (Throwable t) {
