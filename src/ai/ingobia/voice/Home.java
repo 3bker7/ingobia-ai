@@ -611,6 +611,14 @@ public class Home extends Activity implements VoiceEngine.Listener {
             listenLocally();
             return;
         }
+        // no pack on this phone and he did not choose Google: the screen says the pack is missing and where to get
+        // it, and nothing opens the microphone (main, 27 December).
+        String plan = Ear.plan(Apps.chosenEngine(this), false, Pack.ready(this),
+                EnginePick.GOOGLE.equals(Apps.chosenEngine(this)));
+        if (Ear.MISSING.equals(plan) || Ear.GOOGLE_OFF.equals(plan)) {
+            setStatus(Ear.screen(plan));
+            return;
+        }
         voice.start();
         activeSession = voice.session();
     }

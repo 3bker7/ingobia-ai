@@ -168,9 +168,15 @@ public final class AiSettingsPage extends Activity {
                     String next = AiSettingsPlan.nextEngine(AiSettings.engine(AiSettingsPage.this));
                     boolean saved = AiSettings.setEngine(AiSettingsPage.this, next);
                     rows();
-                    Speak.say(AiSettingsPage.this, saved
-                            ? "السماع بقى " + AiSettingsPlan.engineWords(next)
-                            : "ماعرفتش أحفظ الاختيار");
+                    if (!saved) { Speak.say(AiSettingsPage.this, "ماعرفتش أحفظ الاختيار"); return; }
+                    // the switch is never silent: the status line says which mode is running now, and if the pack
+                    // is not on the phone it says so and opens the screen where it is downloaded (main, 27 December)
+                    String line = Ear.modeLine(next, VoskPack.ready(AiSettingsPage.this),
+                            GoogleEar.available(AiSettingsPage.this));
+                    Speak.say(AiSettingsPage.this, "بقيت بسمع " + line);
+                    if (line.indexOf("نزّل حزمة العربي") >= 0) {
+                        startActivity(new android.content.Intent(AiSettingsPage.this, MainActivity.class));
+                    }
                 }
             }
         });

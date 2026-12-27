@@ -30,7 +30,11 @@ public final class VoskPack {
     public static final String ZIP_SHA = "8696c91f39ec67a08c513845cfac26dbd4e81937be4fba25233e6c5435c18ca9";
     /** What the files weigh once unpacked; measured, not guessed. */
     public static final long UNPACKED_BYTES = PackRules.UNPACKED_BYTES;
-    public static final String BASE = "https://3bker7.github.io/ingobia-ai/models/vosk/";
+    // WHERE THE PARTS REALLY ARE (main, 27 December). The site is rebuilt from scratch on every publish and never
+    // carried models/, so this URL answered 404 for the whole life of the feature: the in-app Arabic pack could not
+    // download at all, and Ahmed's only way to get a working ear was Google's. The parts are committed in the repo,
+    // and the raw host serves them with range requests, so the download resumes the same way it always did.
+    public static final String BASE = "https://raw.githubusercontent.com/3bker7/ingobia-ai/main/models/vosk/";
     public static final String[] PARTS = {"part0", "part1", "part2"};
     private static final String PREFS = "ingobia";
     private static final String KEY_DIR = "vosk_model_dir";

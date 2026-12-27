@@ -48,9 +48,11 @@ public final class AiSettingsPlan {
     }
 
     public static String engineWords(String engine) {
-        if (EnginePick.GOOGLE.equals(engine)) return "جوجل";
-        if (EnginePick.WHISPER.equals(engine)) return "السماع التاني";
-        return "حزمة إنجوبيا";
+        // his words, not the code's (main, 27 December): one mode with a download that works without internet, and
+        // one with no download that uses the phone's own recogniser and needs internet.
+        if (EnginePick.GOOGLE.equals(engine)) return Ear.MODE_PHONE;
+        if (EnginePick.WHISPER.equals(engine)) return "السماع التاني — من غير نت";
+        return Ear.MODE_PACK;
     }
 
     public static List<Row> rows(State s) {

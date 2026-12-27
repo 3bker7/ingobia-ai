@@ -504,10 +504,11 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             return START_STICKY;
         }
         setKeep(this, true);
-        if (!VoiceEngine.whisperUsable(this) && !Apps.localEngineActive(this)) {
-            // the line names the ear that will actually hear him instead of only saying the pack is missing
-            lastLine = GoogleEar.available(this) ? Ear.name(Ear.PHONE) : "محتاج الحزمة";
-        }
+        // the line names the ear that will really hear him, worked out in one place (main, 27 December): a missing
+        // pack is said as a missing pack, not as somebody else's recogniser.
+        String firstPlan = Ear.plan(Apps.chosenEngine(this), Apps.localEngineActive(this),
+                VoiceEngine.whisperUsable(this), EnginePick.GOOGLE.equals(Apps.chosenEngine(this)));
+        if (!Ear.LOCAL.equals(firstPlan) && !Ear.WHISPER.equals(firstPlan)) lastLine = Ear.screen(firstPlan);
         startForeground(NOTE_ID, notification(lastLine));
         running = true;
         runningFlag = true;
@@ -582,9 +583,18 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         if (!Mic.mayOpen(continuousOn(this), running)) return;
         if (SpeechGate.muted()) { scheduleRetry(SpeechGate.remainingMs() + 200L); return; }
         if (Apps.localEngineActive(this)) { listenLocally(); return; }
-        // the pack is the ear; when it is not on this phone, the phone's own recogniser hears him, and the screen
-        // says which one it is before it does (Ahmed, 16 December: «سماعة جوجل كاحتياطي»)
-        if (!VoiceEngine.whisperUsable(this) && GoogleEar.available(this)) { listenWithPhone(); return; }
+        // NO QUIET SWITCH TO GOOGLE (main, 27 December): a phone with no pack used to open the phone's recogniser
+        // here, and Google answered by asking Ahmed to download its own Arabic pack from a screen that was supposed
+        // to be this app. The phone's ear is reached only when he chose it in the settings; a missing pack is said
+        // on the screen with the way to fetch it.
+        String plan = Ear.plan(Apps.chosenEngine(this), Apps.localEngineActive(this),
+                VoiceEngine.whisperUsable(this), EnginePick.GOOGLE.equals(Apps.chosenEngine(this)));
+        if (Ear.GOOGLE.equals(plan)) { listenWithPhone(); return; }
+        if (Ear.MISSING.equals(plan) || Ear.GOOGLE_OFF.equals(plan)) {
+            setNote(Ear.screen(plan));
+            scheduleRetry(1500);
+            return;
+        }
         try {
             engine.start();
             sessionAtStart = engine.session();

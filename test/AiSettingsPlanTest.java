@@ -76,14 +76,15 @@ public final class AiSettingsPlanTest {
         ok("and the same for the voice", "مقفول".equals(row(off, AiSettingsPlan.R_SPEAK).value));
 
         // --- the way it listens, in his words
-        ok("the local pack is «حزمة إنجوبيا»", "حزمة إنجوبيا".equals(AiSettingsPlan.engineWords(EnginePick.VOSK)));
-        ok("google is «جوجل»", "جوجل".equals(AiSettingsPlan.engineWords(EnginePick.GOOGLE)));
+        // main, 27 December: the row says the mode in his words, not the engine's name.
+        ok("the local pack reads as the offline mode", ai.ingobia.voice.Ear.MODE_PACK.equals(AiSettingsPlan.engineWords(EnginePick.VOSK)));
+        ok("google reads as the no-download mode", ai.ingobia.voice.Ear.MODE_PHONE.equals(AiSettingsPlan.engineWords(EnginePick.GOOGLE)));
         // the second engine is named in his language, not by its brand (main, 23 December: no English or jargon on
         // the screen). It was «ويسبر» - a transliteration he has no reason to know.
-        ok("the second engine is «السماع التاني»",
-                "السماع التاني".equals(AiSettingsPlan.engineWords(EnginePick.WHISPER)));
+        ok("the second engine says it needs no internet too",
+                AiSettingsPlan.engineWords(EnginePick.WHISPER).indexOf("من غير نت") >= 0);
         ok("an unknown engine is still shown as the pack, which is what really listens",
-                "حزمة إنجوبيا".equals(AiSettingsPlan.engineWords("whatever")));
+                ai.ingobia.voice.Ear.MODE_PACK.equals(AiSettingsPlan.engineWords("whatever")));
 
         // --- the chip cycles, and it never lands on an engine that is not one of the two
         ok("the pack goes to google", EnginePick.GOOGLE.equals(AiSettingsPlan.nextEngine(EnginePick.VOSK)));
