@@ -28,6 +28,9 @@ python3 tools/app_files.py || exit 1
 # on, and a row count that stayed the same says nothing about the rows. Any change here has to be logged in PLAN.md
 # with the numbers before and after, then written with `python3 tools/corpus_freeze.py --write`.
 python3 tools/corpus_freeze.py || { echo 'the corpus does not match its frozen fingerprint'; exit 1; }
+# THE ARCHIVE STEP IS REHEARSED ON A THROWAWAY SITE (main, 27 December): three publishes in one day left the release
+# before them without a file. A step that is only described in a comment is not a step.
+python3 tools/archive_release.py --rehearse || { echo 'the release does not archive itself'; exit 1; }
 # the harness and the APK must compile the same code: a number measured on a computer is worth nothing if the
 # computer compiled different files from the ones that ship (his rule, 15 December)
 python3 tools/pure_check.py || { echo 'the harness and the APK are not compiling the same code'; exit 1; }
@@ -350,6 +353,7 @@ run SpeechTest 6
 run TimingTest 6
 run FirstRunTest 6
 run AbiTest 6
+run PrevArchiveTest 6
 run GiveUpTest 6
 run EarTest 6
 run EarWireTest 6
