@@ -78,6 +78,7 @@ public final class AiSettingsPage extends Activity {
     private void rows() {
         while (col.getChildCount() > 1) col.removeViewAt(col.getChildCount() - 1);
         AiSettingsPlan.State s = AiSettings.state(this);
+        s.lastTurn = GiveUpStore.last(this);
         for (AiSettingsPlan.Row r : AiSettingsPlan.rows(s)) col.addView(card(r));
     }
 

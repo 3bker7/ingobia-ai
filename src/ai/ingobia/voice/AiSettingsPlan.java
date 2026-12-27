@@ -35,6 +35,8 @@ public final class AiSettingsPlan {
         public boolean speak = true;
         public int permissionsGranted = 0;
         public int permissionsAll = 0;
+        /** The last request in one sentence, from GiveUpStore; the screen shows it as it is. */
+        public String lastTurn = "";
     }
 
     public static final String R_NAME = "name";
@@ -43,6 +45,7 @@ public final class AiSettingsPlan {
     public static final String R_ASK = "ask";
     public static final String R_SPEAK = "speak";
     public static final String R_ALONE = "alone";
+    public static final String R_LAST = "last";
 
     private AiSettingsPlan() {
     }
@@ -66,6 +69,9 @@ public final class AiSettingsPlan {
         r.add(new Row(R_ASK, "يسألني قبل ما ينفذ", STATUS, "دايمًا"));
         r.add(new Row(R_SPEAK, "يتكلم بصوت", TOGGLE, s.speak ? "شغال" : "مقفول"));
         r.add(new Row(R_ALONE, "المسموح له لوحده", STATUS, s.permissionsGranted + " من " + s.permissionsAll + " إذن"));
+        // main, 27 December: one line about how the last request ended, so the giving-up can be counted without
+        // asking him anything.
+        if (s.lastTurn != null && s.lastTurn.length() > 0) r.add(new Row(R_LAST, "آخر طلب", STATUS, s.lastTurn));
         return r;
     }
 

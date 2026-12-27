@@ -110,3 +110,4 @@ src/ai/ingobia/voice/EmergencyDial.java Android only: needs TelephonyManager and
 src/ai/ingobia/voice/SelfCheckPage.java Android only: needs Activity, the permissions and the app list
 src/ai/ingobia/voice/Listen.java Android only: needs Context, an Intent and startForegroundService, and it exists so two callers share one call
 src/ai/ingobia/voice/TallyStore.java Android only: the four integers live in the app preferences, and Tally itself is pure and measured
+src/ai/ingobia/voice/GiveUpStore.java Android only: the three numbers live in the app preferences, and GiveUp itself is pure and measured

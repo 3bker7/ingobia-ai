@@ -806,9 +806,14 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         long nowAtEnd = System.currentTimeMillis();
         boolean confirmWaiting = Ask.waiting() || AssistAsk.waiting(nowAtEnd) || SendAsk.pending(nowAtEnd) != null;
         TallyStore.load(this);
-        Tally.add(Tally.kind(Speak.questionsAsked() > askedAtTurnStart,
-                Tally.askedPermissionThisTurn(confirmWaitingAtTurnStart, confirmWaiting), Tally.didNotGetNow()));
+        int asksThisTurn = Speak.questionsAsked() - askedAtTurnStart;
+        int kind = Tally.kind(asksThisTurn > 0,
+                Tally.askedPermissionThisTurn(confirmWaitingAtTurnStart, confirmWaiting), Tally.didNotGetNow());
+        Tally.add(kind);
         TallyStore.save(this);
+        // and the same turn in one sentence he can read later (main, 27 December): did it ask, and did anything get
+        // done. Only a turn that really ran something counts as done - a question left waiting is a turn that stopped.
+        GiveUpStore.note(this, asksThisTurn, kind == Tally.DONE);
     }
 
     /**
