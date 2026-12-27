@@ -71,7 +71,8 @@ public final class Ear {
 
 
     /** The two ways he can be heard, in his words, not the code's. */
-    public static final String MODE_PACK = "بحزمة نازلة — من غير نت";
+    // ONE NAME (main, 27 December): what he hears while it listens must be the same words he reads in the settings.
+    public static final String MODE_PACK = "بحزمة — من غير نت";
     public static final String MODE_PHONE = "من غير تحميل — سماعة التليفون";
 
     /**

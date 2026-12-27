@@ -67,7 +67,7 @@ public final class AiSettingsPlan {
         // main, 27 December: the two ways to be heard are shown side by side, with the one running marked, because
         // a person who does not know a second one exists will never press a chip to find out.
         boolean pack = EnginePick.VOSK.equals(s.engine);
-        r.add(new Row(R_MODE_PACK, "بحزمة — من غير نت", CHIP, pack ? "شغال ✓" : "دوس عشان تحوّل"));
+        r.add(new Row(R_MODE_PACK, Ear.MODE_PACK, CHIP, pack ? "شغال ✓" : "دوس عشان تحوّل"));
         r.add(new Row(R_MODE_PHONE, Ear.MODE_PHONE, CHIP, pack ? "دوس عشان تحوّل" : "شغال ✓"));
         r.add(new Row(R_LEARN, "يتعلم من كلامي", TOGGLE, s.learn ? "شغال" : "مقفول"));
         // the app asks before anything that sends, publishes or calls, and there is no setting that turns that

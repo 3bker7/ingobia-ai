@@ -64,6 +64,8 @@ public class EarTest {
                 ai.ingobia.voice.Ear.modeLine("vosk", false, false).indexOf("نزّل حزمة العربي") >= 0);
         ok("no pack but a phone recogniser offers both ways instead of choosing for him",
                 ai.ingobia.voice.Ear.modeLine("vosk", false, true).indexOf("من غير تحميل") >= 0);
+        ok("the pack mode has ONE name: the settings row is the constant itself",
+                ai.ingobia.voice.AiSettingsPlan.engineWords("vosk").equals(ai.ingobia.voice.Ear.MODE_PACK));
         ok("the settings row reads the same words the modes use",
                 ai.ingobia.voice.AiSettingsPlan.engineWords("vosk").equals(ai.ingobia.voice.Ear.MODE_PACK)
                         && ai.ingobia.voice.AiSettingsPlan.engineWords("google").equals(ai.ingobia.voice.Ear.MODE_PHONE));
