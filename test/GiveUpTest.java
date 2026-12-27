@@ -27,6 +27,16 @@ public class GiveUpTest {
                 ai.ingobia.voice.GiveUp.line(9, false).length() <= 60);
         ok("a count of zero says nothing at all",
                 ai.ingobia.voice.GiveUp.times(0).length() == 0);
+        // main, 27 December: a question still on the screen is «مستني ردك», not a request the app lost.
+        ok("a question still waiting says so instead of counting as a stop",
+                ai.ingobia.voice.GiveUp.line(1, false, true).indexOf("مستني ردك") > 0
+                        && ai.ingobia.voice.GiveUp.line(1, false, true).indexOf("وقفت") < 0);
+        ok("waiting with no question counted is still said in words",
+                ai.ingobia.voice.GiveUp.line(0, false, true).equals(ai.ingobia.voice.GiveUp.WAITING));
+        ok("a turn that ended with nothing waiting is still «وقفت»",
+                ai.ingobia.voice.GiveUp.line(1, false, false).indexOf("وقفت قبل ما تتنفذ") > 0);
+        ok("executed wins over waiting, because something really ran",
+                ai.ingobia.voice.GiveUp.line(1, true, true).indexOf("نفّذت") > 0);
         System.out.println("GiveUpTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

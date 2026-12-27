@@ -40,11 +40,30 @@ public final class GiveUp {
      * @param executed whether anything actually ran in that turn
      */
     public static String line(int asks, boolean executed) {
-        if (!executed) {
-            if (asks <= 0) return STOPPED;
-            return "آخر مرة: سألتك " + times(asks) + " ووقفت قبل ما تتنفذ";
-        }
-        if (asks <= 0) return "آخر مرة: من غير سؤال ونفّذت";
-        return "آخر مرة: سألتك " + times(asks) + " ونفّذت";
+        return line(asks, executed, false);
     }
+
+    /**
+     * The line, with a turn that is still waiting for his answer told apart from one he walked away from.
+     *
+     * <p>main, 27 December: «الدور اللي سأل ولسه مستني رد اتحسب «وقف» — ده تعريفك… بس خلّي بالك إنه هيكبّر رقم الوقوف
+     * لو أحمد سأل وماردّش بسرعة. لو تقدر تفرّق بين «مستني رد» و«ساب»… افصلهم». So a question still on the screen is
+     * «مستني ردك» and only a turn that ended with nothing waiting is «وقفت». The two totals stay separate too: a
+     * question he has not answered yet is not a request the app lost.
+     */
+    public static String line(int asks, boolean executed, boolean waiting) {
+        if (executed) {
+            if (asks <= 0) return "آخر مرة: من غير سؤال ونفّذت";
+            return "آخر مرة: سألتك " + times(asks) + " ونفّذت";
+        }
+        if (waiting) {
+            if (asks <= 0) return WAITING;
+            return "آخر مرة: سألتك " + times(asks) + " ومستني ردك";
+        }
+        if (asks <= 0) return STOPPED;
+        return "آخر مرة: سألتك " + times(asks) + " ووقفت قبل ما تتنفذ";
+    }
+
+    /** A question is on the screen and he has not answered it yet: not a loss, and not a success either. */
+    public static final String WAITING = "آخر مرة: مستني ردك";
 }

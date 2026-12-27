@@ -60,12 +60,26 @@ def main():
             print('FAIL %s: %s is not the file version.json names' % (name, path))
             bad += 1
             continue
+        # A 404 PAGE IS NOT A BASE (27 December): GitHub Pages answers a missing file with an HTML page and a 200,
+        # so a download of a version the site no longer carries used to arrive as 9 KB of HTML and the delta was
+        # applied to it. The result was a file that looked built and was not the published one. A base must be a zip
+        # the size of an APK before it is used.
+        def real_apk(b):
+            return len(b) > 1000000 and b[:2] == b'PK'
         try:
             base = get(SITE + 'ingobia-ai-%s.apk?x=%d-%d' % (name, stamp, p['fromCode']))
+            if not real_apk(base):
+                raise IOError('the site answered %d bytes that are not an APK' % len(base))
         except Exception as first:
             # a base the site has pruned: the local archive holds the same bytes, and the check still decides by the
             # result, so a base that is not the right version cannot pass it
-            local = os.path.join('/tmp/prev', '%s.apk' % name)
+            # THE REPO'S OWN ARCHIVE FIRST (27 December): the plain address is whatever the site publishes today, so
+            # using it for an older version applies a delta to the wrong file. The archive of that exact version is
+            # in the repo, and the result is what decides, so a wrong archive still cannot pass.
+            local = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                 'ingobia-ai-%s.apk' % name)
+            if not os.path.exists(local):
+                local = os.path.join('/tmp/prev', '%s.apk' % name)
             if os.path.exists(local):
                 base = open(local, 'rb').read()
                 print('note %s: taken from the local archive, the site no longer publishes it' % name)
@@ -74,6 +88,8 @@ def main():
                 # release lands: its archive name appears only after that
                 try:
                     base = get(SITE + 'ingobia-ai.apk?x=%d-%d' % (stamp, p['fromCode']))
+                    if not real_apk(base):
+                        raise IOError('the plain address answered %d bytes that are not an APK' % len(base))
                     print('note %s: taken from the plain address, its archive name is not published yet' % name)
                 except Exception as e:
                     print('FAIL %s: the base APK could not be downloaded (%s, then %s)'

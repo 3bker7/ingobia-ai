@@ -813,7 +813,7 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
         TallyStore.save(this);
         // and the same turn in one sentence he can read later (main, 27 December): did it ask, and did anything get
         // done. Only a turn that really ran something counts as done - a question left waiting is a turn that stopped.
-        GiveUpStore.note(this, asksThisTurn, kind == Tally.DONE);
+        GiveUpStore.note(this, asksThisTurn, kind == Tally.DONE, confirmWaiting);
     }
 
     /**
