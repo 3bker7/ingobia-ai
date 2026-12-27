@@ -27,6 +27,7 @@ src/ai/ingobia/voice/Dicts.java Android only: needs android.content.Context
 src/ai/ingobia/voice/ElderActivity.java Android only: needs android.app.Activity
 src/ai/ingobia/voice/ElderDoor.java Android only: needs android.app.Activity
 src/ai/ingobia/voice/ExportProvider.java Android only: needs android.content.ContentProvider
+src/ai/ingobia/voice/FixStore.java Android only: reads and writes the corrections file in the app own directory
 src/ai/ingobia/voice/Flavour.java Android only: needs android.content.Context
 src/ai/ingobia/voice/HeardStore.java Android only: needs android.content.Context
 src/ai/ingobia/voice/Home.java Android only: needs android.Manifest
