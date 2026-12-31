@@ -1,9 +1,10 @@
 {
- "versionCode": 486,
- "versionName": "8.154",
+ "versionCode": 487,
+ "versionName": "8.155",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "68e331038cbb7a8c045661610e203c6c2c17e7120c5e649e2704efcbd37ee40d",
+ "sha256": "86e69f1821de1c20647bb834232061463fec296a97def8006a2adc4e050ecef1",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.154.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.153.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.152.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.151.apk",
@@ -47,48 +48,48 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.88.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk"
  ],
- "notes": "جدول ساعات الأسباب بقى يفهم الصيغة اللي بتتقال: «للنوم» و«بالنوم» زي «نوم» و«النوم». نوم ١٠ بالليل، غدا ٢ الضهر، عشا ٩ بالليل، تمرين ٦ بالليل، والباقي ٨ الصبح.",
- "apkSize": 15193673,
+ "notes": "حاجات التليفون اللي مفتاحها على شاشة: التطبيق يفتح الشاشة ويقول اسمها بدل «مفهمتش» (قارئ الشاشة، التكبير، الإضاءة، اللغة، عدم الإزعاج، المزامنة…). + «نبهني عالغدا» بقت ٢ الضهر، وصيغة المؤنث («فكريني»، «نبهيني») بقت زي المذكر.",
+ "apkSize": 15197769,
  "patches": [
+  {
+   "fromCode": 486,
+   "fromName": "8.154",
+   "url": "https://3bker7.github.io/ingobia-ai/patches/486-487.bin",
+   "sha256": "43235fbfd5935902c8e7d800ea72e81e4e8aa9b5b21fa32c19b181d0b0e268f0",
+   "size": 778789,
+   "resultSha256": "86e69f1821de1c20647bb834232061463fec296a97def8006a2adc4e050ecef1"
+  },
   {
    "fromCode": 485,
    "fromName": "8.153",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/485-486.bin",
-   "sha256": "c1e6b862c8edce8bfe073af0eaa48dd061f5ce1391416ba5269a3f84dffd4e12",
-   "size": 775439,
-   "resultSha256": "68e331038cbb7a8c045661610e203c6c2c17e7120c5e649e2704efcbd37ee40d"
+   "url": "https://3bker7.github.io/ingobia-ai/patches/485-487.bin",
+   "sha256": "ae8a7c0906f89dc3ec2af6677ab426e98e824ef66a36b97c062c63ded2bfb282",
+   "size": 779535,
+   "resultSha256": "86e69f1821de1c20647bb834232061463fec296a97def8006a2adc4e050ecef1"
   },
   {
    "fromCode": 484,
    "fromName": "8.152",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/484-486.bin",
-   "sha256": "6a38d042986d9331832b0f827281cc9ec61da501d4afb7587fba28bf08f6ea6a",
-   "size": 774573,
-   "resultSha256": "68e331038cbb7a8c045661610e203c6c2c17e7120c5e649e2704efcbd37ee40d"
-  },
-  {
-   "fromCode": 483,
-   "fromName": "8.151",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/483-486.bin",
-   "sha256": "9a23f3c48ddf217c9f0ee23c5352a78bc19f910b2d8abc2dd94dcd049a29c457",
-   "size": 774772,
-   "resultSha256": "68e331038cbb7a8c045661610e203c6c2c17e7120c5e649e2704efcbd37ee40d"
+   "url": "https://3bker7.github.io/ingobia-ai/patches/484-487.bin",
+   "sha256": "8bcca852996684c9248c24e566d27532ab0c8d301f9660f28631af3fa8b088b8",
+   "size": 778669,
+   "resultSha256": "86e69f1821de1c20647bb834232061463fec296a97def8006a2adc4e050ecef1"
   },
   {
    "fromCode": 106,
    "fromName": "5.74",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/106-486.bin",
-   "sha256": "48ef7d7e4cf8ce7889ac0307f8e314c9e1a7ce75f819cae710353076c7a7a06e",
-   "size": 1072992,
-   "resultSha256": "68e331038cbb7a8c045661610e203c6c2c17e7120c5e649e2704efcbd37ee40d"
+   "url": "https://3bker7.github.io/ingobia-ai/patches/106-487.bin",
+   "sha256": "10fa2fbbfabaa87dd32eedbc9ba25c58ce6b0d80ab7c040e3fffea838e756166",
+   "size": 1073769,
+   "resultSha256": "86e69f1821de1c20647bb834232061463fec296a97def8006a2adc4e050ecef1"
   }
  ],
  "patch": {
   "fromCode": 106,
   "fromName": "5.74",
-  "url": "https://3bker7.github.io/ingobia-ai/patches/106-486.bin",
-  "sha256": "48ef7d7e4cf8ce7889ac0307f8e314c9e1a7ce75f819cae710353076c7a7a06e",
-  "size": 1072992,
-  "resultSha256": "68e331038cbb7a8c045661610e203c6c2c17e7120c5e649e2704efcbd37ee40d"
+  "url": "https://3bker7.github.io/ingobia-ai/patches/106-487.bin",
+  "sha256": "10fa2fbbfabaa87dd32eedbc9ba25c58ce6b0d80ab7c040e3fffea838e756166",
+  "size": 1073769,
+  "resultSha256": "86e69f1821de1c20647bb834232061463fec296a97def8006a2adc4e050ecef1"
  }
 }
