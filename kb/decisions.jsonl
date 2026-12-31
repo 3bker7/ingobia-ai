@@ -574,5 +574,6 @@
 {"id": "build-483", "outcome": "note", "reason": "build", "version": "8.151", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-484", "outcome": "note", "reason": "build", "version": "8.152", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-485", "outcome": "note", "reason": "build", "version": "8.153", "note": "gates: kb selftest, kb audit, test suite"}
-{"id": "build-486", "outcome": "note", "reason": "build", "version": "8.154", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "natural-set", "outcome": "note", "reason": "gate", "version": "8.154", "note": "the third set: data/corpus/natural-eg.tsv, 50 sentences written here in the forms people speak (لل/بال/عال, feminine, misspellings), scored and printed on its own; baseline 13 right / 37 asked / 0 wrong"}
+{"id": "build-486", "outcome": "note", "reason": "build", "version": "8.154", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "settings-screens", "outcome": "note", "reason": "build", "version": "8.154", "note": "the 107 device_control rows: switch verbs and the screens the phone publishes, opening the screen and naming it; gate 816 600/216/0 -> 635/181/0, natural-eg 13/37/0 -> 17/33/0; suite 411/0"}

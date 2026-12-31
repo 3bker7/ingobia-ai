@@ -85,7 +85,10 @@ public final class ShippedPath {
 
     public static final java.util.Set<String> ANSWERS = new java.util.HashSet<String>(java.util.Arrays.asList(
             "ALARM", "CALC", "CALENDAR", "CALL", "CANNOT", "LOCK", "NOTE", "NOTHING", "OPEN", "PHONE", "REMIND",
-            "SAY", "SEARCH", "SEND", "SHOT", "SPLIT", "STATE", "STATUS", "TIMER", "TORCH", "VOLUME"));
+            "SAY", "SEARCH", "SEND", "SHOT", "SPLIT", "STATE", "STATUS", "TIMER", "TORCH", "VOLUME",
+            // a settings screen: the line is the phone's answer, not the sentence (31 December: the app opens the
+            // screen that holds the switch and says which one)
+            "SETTING"));
 
     /** True when this branch's line is what he hears, so it must never be the sentence itself. */
     public static boolean speaks(String branch) { return branch != null && SPEAKS.contains(branch); }

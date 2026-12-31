@@ -28,6 +28,38 @@ public final class SettingTest {
         ok("«الاشعارات» alone is not a request", Setting.of("الاشعارات").length() == 0);
         // the honest answer when the phone has no such screen
         ok("a missing setting is said out loud", Setting.NOT_FOUND.length() > 0);
+        // THE THINGS A VOICE CANNOT SWITCH, AND THE SCREEN THAT HOLDS THEM (31 December): 107 «اطفي X» rows in the
+        // foreign set were answered «مفهمتش» - a dead end - for switches one screen away. The app opens the screen and
+        // says which one; it never says the switch happened.
+        String[][] screens = {
+                {"اطفي قارئ الشاشة", Setting.ACCESSIBILITY},
+                {"شغل التكبير", Setting.ACCESSIBILITY},
+                {"اطفي التحدث بالتحديد", Setting.ACCESSIBILITY},
+                {"اطفي الاضاءة", Setting.DISPLAY},
+                {"اطفي الخط", Setting.DISPLAY},
+                {"اطفي الاهتزاز", Setting.SOUND},
+                {"اطفي اللغة", Setting.LOCALE},
+                {"شغل الوقت", Setting.DATE},
+                {"اطفي الموقع", Setting.LOCATION},
+                {"اطفي وضع عدم الازعاج", Setting.ZEN},
+                {"اقفل وضع الازعاج", Setting.ZEN},
+                {"اطفي المزامنة", Setting.ACCOUNTS},
+                {"اطفي البطارية", Setting.BATTERY},
+                {"اطفي التخزين", Setting.STORAGE},
+        };
+        for (int i = 0; i < screens.length; i++) {
+            ok("«" + screens[i][0] + "» opens the " + screens[i][1] + " screen",
+                    screens[i][1].equals(Setting.of(screens[i][0])));
+        }
+        // and the two the gate called wrong: a program he wants opened is not a settings screen
+        ok("«افتح التطبيقات» is not a setting (it is the app drawer)", Setting.of("افتح التطبيقات").length() == 0);
+        ok("«شغل الاعدادات» is not a setting screen of ours", Setting.of("شغل الاعدادات").length() == 0);
+        ok("«افتح الألعاب» is a program, not a mode", Setting.of("افتح الألعاب").length() == 0);
+        ok("«افتح الساعة» is the clock app, not the date screen", Setting.of("افتح الساعة").length() == 0);
+        // the radios keep their own panel: the capability path already opens it
+        ok("«اطفي الواي فاي» stays with the radio path", Setting.of("اطفي الواي فاي").length() == 0);
+        ok("«اقفل البلوتوث» stays with the radio path", Setting.of("اقفل البلوتوث").length() == 0);
+
         System.out.println("SettingTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
