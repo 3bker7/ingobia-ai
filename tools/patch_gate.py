@@ -290,6 +290,22 @@ def main():
                 old = os.path.join(tmp, 'from-%s.apk' % name_from)
                 open(old, 'wb').write(open(archive, 'rb').read())
                 print('base %s from the local archive (the site no longer publishes it)' % name_from)
+            # THE BASE IS CHECKED BY THE CODE, BECAUSE THE PHONE PICKS BY THE CODE (31 December): a phone takes the
+            # patch whose fromCode equals the version it has, so the base this gate applies it to must be that
+            # version. 8.148 shipped three patches whose fromName was one version behind their fromCode, and this gate
+            # passed them for the same reason patch_rebuild did - it took the base by name, and the name was wrong the
+            # same way. The version inside the file is the only statement here that cannot be wrong the same way.
+            got_code = aapt(old).get('versionCode')
+            if got_code is None:
+                print('FAIL the version inside the base for %s cannot be read, so the patch from it is not checked'
+                      % code_from)
+                ok = False
+                continue
+            if got_code != code_from:
+                print('FAIL the base for %s is %d inside, and the patch says it starts from %s'
+                      % (code_from, got_code, code_from))
+                ok = False
+                continue
             blob = fetch(pt['url'], os.path.join(tmp, 'p-%s.bin' % name_from))
             if sha(blob) != pt['sha256']:
                 print('FAIL the patch from %s is not the one version.json names' % name_from)
