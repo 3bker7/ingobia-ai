@@ -14,6 +14,10 @@ uncommitted changes: classes built from a dirty tree belong to no commit, and no
     python3 tools/build_stamp.py --write build/classes
     python3 tools/build_stamp.py --check build/classes
 
+The stamp's second line says whether the commit was already on origin when the classes were built. An unpushed commit
+still passes - the code is the code - but the gate says «الكود ده مش مدفوع» out loud (main, 31 December): a green number
+from a commit that is not on origin is lost if the tree is, and then there is nothing to go back to.
+
 --check exits non-zero, and prints both hashes, when the stamp is missing, carries «-dirty», or names a commit that is
 not HEAD. A gate that runs it prints no number at all in that case.
 """
@@ -38,15 +42,21 @@ def dirty():
     return bool(git("status", "--porcelain", "--", "src", "test", "tools", "data"))
 
 
+def pushed():
+    """Whether this commit is already on a remote branch: «is the code I just measured on origin»."""
+    return bool(git("branch", "-r", "--contains", "HEAD").strip())
+
+
 def write(d):
     h = head()
     if not h:
         print("NO GIT: %s cannot be stamped outside a git tree" % d)
         return 2
     stamp = h + ("-dirty" if dirty() else "")
+    on_origin = pushed()
     with open(os.path.join(d, STAMP), "w", encoding="utf-8") as f:
-        f.write(stamp + "\n")
-    print("%s built from %s" % (d, stamp[:12]))
+        f.write(stamp + "\n" + ("pushed" if on_origin else "unpushed") + "\n")
+    print("%s built from %s%s" % (d, stamp[:12], "" if on_origin else " (not pushed to origin)"))
     return 0
 
 
@@ -56,7 +66,8 @@ def check(d):
     if not os.path.isfile(p):
         print("NO STAMP %s: no commit on record for these classes - build them, then measure" % d)
         return 1
-    stamp = open(p, encoding="utf-8").read().strip()
+    lines = open(p, encoding="utf-8").read().split()
+    stamp = lines[0] if lines else ""
     if stamp.endswith("-dirty"):
         print("DIRTY %s: built from %s with uncommitted changes - those classes belong to no commit"
               % (d, stamp[:12]))
@@ -64,6 +75,10 @@ def check(d):
     if stamp != h:
         print("STALE %s: built from %s, HEAD is %s - a number here would belong to neither" % (d, stamp[:12], h[:12]))
         return 1
+    # A WARNING, NOT A FAILURE (main, 31 December): the code is the code, and a number from it is true; but a green
+    # number from a commit that is not on origin disappears with the tree, and then there is nothing to go back to.
+    if len(lines) > 1 and lines[1] == "unpushed":
+        print("WARNING %s: this code is not pushed to origin — الكود ده مش مدفوع (commit %s)" % (d, stamp[:12]))
     print("OK %s @ %s" % (d, h[:12]))
     return 0
 

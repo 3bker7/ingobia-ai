@@ -39,6 +39,9 @@ def main():
         ("the commit it was built from is accepted", h, 0),
         ("a stamp from another commit is refused", "0" * 40, 1),
         ("a stamp written over a dirty tree is refused", h + "-dirty", 1),
+        # the push state is a warning, not a refusal: the code is the code, and the gate says it out loud
+        ("an unpushed commit is accepted, and says so", h + "\nunpushed", 0),
+        ("a pushed commit is accepted", h + "\npushed", 0),
     ]
     try:
         for name, stamp, want in cases:
@@ -53,6 +56,10 @@ def main():
             if code != want:
                 bad += 1
                 print("FAIL %s: exit %d, wanted %d (%s)" % (name, code, want, out))
+            # the warning has to be visible, not just tolerated
+            if stamp is not None and stamp.endswith("unpushed") and "مش مدفوع" not in out:
+                bad += 1
+                print("FAIL %s: accepted but did not say the code is unpushed (%s)" % (name, out))
     finally:
         shutil.rmtree(d, ignore_errors=True)
     print("test_build_stamp: %d of %d" % (len(cases) - bad, len(cases)))
