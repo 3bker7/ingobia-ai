@@ -276,6 +276,9 @@ mkdir -p out-test
 # they need things the suite does not have (a live endpoint, a model bundle, the compiled app)
 SUITE_TESTS=$(grep -L '^// not a suite test: ' test/*.java)
 javac --release 11 -encoding UTF-8 -d out-test $PURE $(find test/stub -name '*.java') test/ShippedPath.java $SUITE_TESTS
+# THE COMMIT out-test IS (main, 31 December): the same stamp build/classes carries, because the suite and the gate both
+# read classes and a number must name the commit it came from. Dirty tree = no commit, and the gate says so.
+python3 tools/build_stamp.py --write out-test
 # The probes are left out of the suite, but a probe a script drives must still compile: picture-e2e.sh runs
 # PictureE2E from the image, and while this line was missing the script died on a missing class and the suite
 # said PASS anyway.

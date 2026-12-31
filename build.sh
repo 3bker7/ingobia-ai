@@ -83,6 +83,9 @@ else
   APP_SOURCES="$(find src -name '*.java' ! -path 'src/debug/*') $(find build/gen -name '*.java')"
 fi
 javac --release 11 -encoding UTF-8 -classpath "$JAR:app-libs/vosk-classes.jar:app-libs/jna-classes.jar:app-libs/tess-classes.jar" -d build/classes $APP_SOURCES
+# THE COMMIT THESE CLASSES ARE (main, 31 December): «الرقم بلا هاش مش رقم». The stamp is written here, by the build,
+# because a file's date cannot tell a checkout from a rebuild. The gate refuses to print a number when it is not HEAD.
+python3 tools/build_stamp.py --write build/classes
 "$BT/d8" --release --min-api 24 --lib "$JAR" --output build/dex $(find build/classes -name '*.class') app-libs/vosk-classes.jar app-libs/jna-classes.jar app-libs/tess-classes.jar
 cp build/base.apk build/app-unsigned.apk
 ( cd build/dex && zip -q ../app-unsigned.apk classes.dex )
