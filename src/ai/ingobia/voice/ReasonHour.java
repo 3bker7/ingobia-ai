@@ -60,7 +60,9 @@ public final class ReasonHour {
      */
     static String bare(String w) {
         String s = w == null ? "" : w;
-        String[] fronts = {"لل", "بال", "كال", "فال", "ال", "ل", "ب"};
+        // «عال» is the same preposition said the Egyptian way (main, 31 December: «نبهني عالغدا» offered eight in the
+        // morning while «بالغدا» offered two in the afternoon)
+        String[] fronts = {"لل", "بال", "كال", "فال", "عال", "ال", "ل", "ب"};
         boolean cut = true;
         while (cut) {
             cut = false;

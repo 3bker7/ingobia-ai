@@ -25,6 +25,13 @@ public final class VerbFix {
             // while it could read the hour (found 19 December in the asked column)
             {"تفكري", "فكرني"}, {"تفكرني", "فكرني"}, {"تفكإرني", "فكرني"}, {"تفكنري", "فكرني"},
             {"تفكرنى", "فكرني"}, {"تفكريني", "فكرني"},
+            // THE FEMININE ADDRESS IS THE SAME REQUEST (main, 31 December: «فكريني بالغدا» was answered «أفكرك بإيه،
+            // وإمتى؟» and «نبهيني للدوا» went to the alarm - two readings of one sentence said to a woman). Same verb
+            // with a suffix, rewritten to the form the rest of the path already reads.
+            {"فكريني", "فكرني"}, {"فكرينى", "فكرني"},
+            {"نبهيني", "نبهني"}, {"نبهينى", "نبهني"},
+            {"ذكريني", "ذكرني"}, {"ذكرينى", "ذكرني"},
+            {"صحينى", "صحيني"},
             {"المشنبه", "المنبه"}, {"المنهب", "المنبه"}, {"المشنبة", "المنبه"},
             {"تحصيني", "صحيني"}, {"تحصينى", "صحيني"}, {"تصحيني", "صحيني"},
             // the recogniser hears the verb as a noun: «حسبة ثمانية عشر في ثلاثة» is «احسب ١٨ في ٣»، و«عداد عشرين

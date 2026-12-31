@@ -28,6 +28,9 @@ fi
 OUTDIR="build/external-gate"
 mkdir -p "$OUTDIR"
 javac --release 11 -encoding UTF-8 -nowarn -cp "build/classes:$LIBS" -d "$OUTDIR" test/ShippedPath.java tools/ForeignOut.java
+# THE COUNTER'S OWN TESTS RUN BEFORE IT COUNTS (main, 31 December): the tool that measures the hour read the clock
+# shape «٩:٠٠ م» as nine, so a wrong line counted as a hit. A counter nobody measures is a number nobody can trust.
+python3 tools/test_hour_in.py || { echo "STOP: the hour counter reads a shape wrong; nothing is measured with it" >&2; exit 1; }
 fail=0
 # THE THIRD SET, WRITTEN HERE (main, 31 December): the two sets nobody here wrote do not carry the forms people
 # actually speak - «للنوم»، «بالغدا»، «عالتمرين»، the common misspellings, the feminine address - so a fix that only

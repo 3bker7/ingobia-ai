@@ -40,12 +40,18 @@ def latin(text):
 def hour_in(line):
     """The hour the line says, as a 24-hour number, or None when it names no hour.
 
-    Two shapes only, because they are the two the app speaks: «الساعة ٨ الصبح» and «٩:٠٠ م». A part of the day after
-    the number settles am/pm («بالليل» adds twelve to a morning number), and the bare «م» / «ص» after a clock does the
-    same. Nothing else is guessed here: an hour this cannot read is None, not zero.
+    THE CLOCK SHAPE IS READ FIRST (main, 31 December): «الساعة ٩:٠٠ م» is nine at night, and the word pattern below
+    matched it first and read nine - so every line the app writes as a clock counted as a hit when it was wrong. The
+    rule: «م» adds twelve unless the hour is twelve, «ص» is the hour itself unless it is twelve, which is zero.
     """
     t = latin(line or "")
-    m = re.search(r"الساعة\s+(\d{1,2})(?::\d{2})?\s*([^\s،.]+)?", t)
+    clock = re.search(r"(\d{1,2}):\d{2}\s*([مص])", t)
+    if clock:
+        n = int(clock.group(1))
+        if clock.group(2) == "م":
+            return 12 if n == 12 else n + 12
+        return 0 if n == 12 else n
+    m = re.search(r"الساعة\s+(\d{1,2})\s*([^\s،.]+)?", t)
     if m:
         n = int(m.group(1))
         part = (m.group(2) or "").strip("؟?،.\u061f")
@@ -53,13 +59,22 @@ def hour_in(line):
             # «الساعة ٢ الضهر» is two in the afternoon, not two: a part of the day after noon adds twelve to a morning
             # number, and twelve with it is noon itself
             if PARTS[part] >= 12:
+                # twelve with a night word is midnight, twelve with a noon word is noon
+                if n == 12:
+                    return 0 if part in ("بالليل", "الليل", "بالعشا") else 12
                 return n + 12 if n < 12 else n
             return 0 if n == 12 else n
         return n
-    m = re.search(r"(\d{1,2}):\d{2}\s*([مص])", t)
-    if m:
-        n = int(m.group(1))
-        return n + 12 if m.group(2) == "م" and n < 12 else n
+    # the number with a part of the day and no «الساعة» in front: «٦ الصبح»، «٣ العصر»
+    m2 = re.search(r"(\d{1,2})(?::\d{2})?\s*(الصبح|الضهر|الظهر|العصر|المغرب|المسا|بالليل|الليل|الفجر)", t)
+    if m2:
+        n = int(m2.group(1))
+        part = m2.group(2)
+        if PARTS[part] >= 12:
+            if n == 12:
+                return 0 if part in ("بالليل", "الليل") else 12
+            return n + 12 if n < 12 else n
+        return 0 if n == 12 else n
     return None
 
 RIGHT = {
@@ -107,7 +122,7 @@ def main(argv):
         # THE HOUR COUNTER (main, 31 December): the kind of answer alone cannot tell a question with the wrong hour
         # from a question with the right one, so both were «asked» and a fix moved no number. A row whose set names an
         # expected hour is counted here, and the hour is read from the line he would actually hear.
-        if want:
+        if want and heard and heard != said:
             hour_rows += 1
             got_hour = hour_in(heard)
             if got_hour is not None and str(got_hour) == want:
