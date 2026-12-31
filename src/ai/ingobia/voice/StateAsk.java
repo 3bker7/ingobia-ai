@@ -48,8 +48,13 @@ public final class StateAsk {
 
     /** What to say when the volume is read: «الصوت على ٧ من ١٥». */
     public static String volumeLine(int level, int max) {
-        if (max <= 0 || level < 0) return "مش بعرف أقولك الصوت كام";
-        return "الصوت على " + level + " من " + max;
+        return line(level, max, "الصوت");
+    }
+
+    /** The same line about the sound he named: «الرنة على ٣ من ٧» when he said «الرنة» and not «الصوت». */
+    public static String line(int level, int max, String what) {
+        if (max <= 0 || level < 0) return "مش بعرف أقولك " + what + " كام";
+        return what + " على " + level + " من " + max;
     }
 
     /** What to say when the torch state cannot be read. */

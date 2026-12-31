@@ -96,6 +96,9 @@ public class CapabilityTest {
         t(lookup > 0 && gate < lookup, "and it reads it before the program table is consulted: gate at "
                 + gate + ", lookup at " + lookup);
         t(runner.indexOf("CapabilityRun.run(") > 0, "and the id is run, not just recognised");
+        // the sentence goes with the id: «زود الرنة» and «زود الصوت» are one id and two streams in the phone
+        t(runner.indexOf("CapabilityRun.run(ctx, name, cmd.raw)") > 0,
+                "and the sentence he said is handed over with it, so the ringer is not the music");
         t(runner.indexOf("Capability.missing(") < 0 && runner.indexOf("Capability.appWord(") > 0,
                 "a program id is handed over by its Arabic word, and the refusal comes from the capability itself");
         // what it says, not what its comment says: the sentence an id with no handler returns

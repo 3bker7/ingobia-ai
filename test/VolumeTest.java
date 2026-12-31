@@ -82,6 +82,23 @@ public class VolumeTest {
         String asked = ShippedPath.act("الصوت كام", true, true, out);
         t(!"VOLUME".equals(asked), "and «الصوت كام» is still answered, not acted on: " + asked);
 
+        // ---- «الرنة» is the ringer, and it is a different stream in the phone from the music
+        // (measured 31 December on the 816 foreign sentences: «زود الرنة» and «خفت الرنة» asked a question)
+        id("زود الرنة", Utilities.VOLUME_UP);
+        id("خفت الرنة", Utilities.VOLUME_DOWN);
+        id("وطي الرنة", Utilities.VOLUME_DOWN);
+        id("علي النغمة", Utilities.VOLUME_UP);
+        id("نزل النغمة", Utilities.VOLUME_DOWN);
+        t(Volume.ring("زود الرنة"), "«زود الرنة» names the ringer");
+        t(Volume.ring("خفت الرنة"), "«خفت الرنة» names the ringer");
+        t(!Volume.ring("زود الصوت"), "«زود الصوت» names the music, not the ringer");
+        t(!Volume.ring("الصوت والرنة"), "naming both is read as the music, which is what «الصوت» means alone");
+        t(Volume.id("الرنة كام").length() == 0, "and a question about the ringer is still a question");
+        for (String said : new String[]{"زود الرنة", "خفت الرنة"}) {
+            String got = ShippedPath.act(said, true, true, out);
+            t("VOLUME".equals(got), "«" + said + "» acts on the shipped path: " + got);
+        }
+
         System.out.println("VolumeTest: " + pass + " pass, " + fail + " fail");
         if (fail > 0) System.exit(1);
     }

@@ -31,12 +31,20 @@ public final class CapabilityRun {
 
     /** Run it, and return the sentence he hears. */
     public static String run(Context ctx, String id) {
+        return run(ctx, id, "");
+    }
+
+    /**
+     * Run it with the sentence he said, for the commands whose target is a word inside the sentence and not the id:
+     * «زود الرنة» and «زود الصوت» are the same id, and two different streams in the phone.
+     */
+    public static String run(Context ctx, String id, String said) {
         String kind = Capability.kind(id);
         if (Capability.APP.equals(kind)) return "";     // the caller opens the phone's own program by its word
         try {
             if (Capability.TORCH.equals(kind)) return torch(ctx, Utilities.TORCH_ON.equals(id));
             if (Capability.TORCH_STATE.equals(kind)) return torchState(ctx);
-            if (Capability.VOLUME.equals(kind)) return volume(ctx, id);
+            if (Capability.VOLUME.equals(kind)) return volume(ctx, id, said);
             if (Capability.MUTE.equals(kind)) return mute(ctx, id);
             if (Capability.MUTE_STATE.equals(kind)) return muteState(ctx);
             if (Capability.CAMERA.equals(kind)) return camera(ctx);
@@ -128,24 +136,30 @@ public final class CapabilityRun {
 
     // ---- the volume -----------------------------------------------------------------------------------------
 
-    private static String volume(Context ctx, String id) {
+    private static String volume(Context ctx, String id, String said) {
         AudioManager am = (AudioManager) ctx.getApplicationContext().getSystemService(Context.AUDIO_SERVICE);
         if (am == null) return "مش لاقي الصوت في التليفون";
         if (Utilities.MUTE.equals(id)) {
             am.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0);
             return Capability.said(id);
         }
-        int level = am.getStreamVolume(AudioManager.STREAM_MUSIC);
-        int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+        // «الرنة» is the ring stream, not the music: measured 31 December on the 816 foreign sentences, where
+        // «زود الرنة» and «خفت الرنة» asked a question. The word decides the stream, the id only the direction.
+        boolean ring = Volume.ring(said);
+        int stream = ring ? AudioManager.STREAM_RING : AudioManager.STREAM_MUSIC;
+        String what = ring ? "الرنة" : "الصوت";
+        int level = am.getStreamVolume(stream);
+        int max = am.getStreamMaxVolume(stream);
         boolean up = Utilities.VOLUME_UP.equals(id);
         // already where he wants it: say the truth instead of stepping and reporting a change that did not happen
         // (owner order, 17 December). One step per request, and at the end of the range the end is the answer.
-        if (up && max > 0 && level >= max) return "الصوت على الآخر خلاص — " + StateAsk.volumeLine(level, max);
-        if (!up && level <= 0) return "الصوت واقف على الصفر خلاص — " + StateAsk.volumeLine(level, max);
-        am.adjustStreamVolume(AudioManager.STREAM_MUSIC, up ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER,
+        if (up && max > 0 && level >= max) return what + " على الآخر خلاص — " + StateAsk.line(level, max, what);
+        if (!up && level <= 0) return what + " واقف على الصفر خلاص — " + StateAsk.line(level, max, what);
+        am.adjustStreamVolume(stream, up ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER,
                 AudioManager.FLAG_SHOW_UI);
         // the change is what he asked for; the number after it is where the phone landed, not a claim it moved
-        return Capability.said(id) + " — " + StateAsk.volumeLine(am.getStreamVolume(AudioManager.STREAM_MUSIC), max);
+        String done = ring ? (up ? "عليت الرنة" : "وطيت الرنة") : Capability.said(id);
+        return done + " — " + StateAsk.line(am.getStreamVolume(stream), max, what);
     }
 
     // ---- the silent mode: the phone's own ringer mode ------------------------------------------------------

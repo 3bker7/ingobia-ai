@@ -24,6 +24,11 @@ public final class Volume {
     private Volume() { }
 
     static final String[] THING = {"الصوت", "صوت", "الصوته"};
+    // «الرنة» is the sound he hears when someone calls, and it is a different stream in the phone from the
+    // music. Measured on the 816 foreign sentences (31 December): «زود الرنة» and «خفت الرنة» asked a question
+    // instead of acting, because the only thing-word here was «الصوت».
+    static final String[] RING = {"الرنة", "رنة", "الرنه", "رنه", "النغمة", "نغمة", "النغمه", "نغمه",
+            "الرنين", "رنين", "نغمة الرنين", "رنة الموبايل"};
     static final String[] UP_VERB = {"علي", "علّي", "ارفع", "أرفع", "زود", "كبر", "أعلي", "اعلي", "هات"};
     static final String[] DOWN_VERB = {"وطي", "وطّي", "نزل", "قلل", "خفض", "أوطي", "اوطي", "خفت", "أخفت", "اخفت",
             "خفضت", "قللت", "وطيت", "نزلت"};
@@ -40,7 +45,7 @@ public final class Volume {
         // واتساب» read the preposition «على» as the state word «عالي» and turned the volume down (found 21 December on
         // a set of 816 commands written by someone else)
         if (Addressed.writes(said) && Addressed.person(said).length() > 0) return "";
-        if (!has(w, THING)) return "";
+        if (!has(w, THING) && !has(w, RING)) return "";
         // a question about the volume is answered, never acted on
         if (has(w, ASK)) return "";
         boolean target = has(w, TARGET);
@@ -63,7 +68,7 @@ public final class Volume {
     public static boolean stateOnly(String said) {
         String[] w = words(said);
         if (w.length == 0) return false;
-        if (!has(w, THING)) return false;
+        if (!has(w, THING) && !has(w, RING)) return false;
         if (has(w, ASK)) return false;
         if (has(w, TARGET)) return false;
         if (has(w, UP_VERB) || has(w, DOWN_VERB)) return false;
@@ -81,6 +86,17 @@ public final class Volume {
     /** True when the sentence is a request about the volume at all, which the route reads before asking. */
     public static boolean is(String said) {
         return id(said).length() > 0;
+    }
+
+    /**
+     * True when the sound he named is the ringer and not the music: «زود الرنة» moves the ring stream, and
+     * «زود الصوت» moves the music. Naming both («الصوت والرنة») is read as the music, because that is the sound the
+     * phone plays when he asks about «الصوت» with no other word.
+     */
+    public static boolean ring(String said) {
+        String[] w = words(said);
+        if (w.length == 0) return false;
+        return has(w, RING) && !has(w, THING);
     }
 
     static String[] words(String said) {

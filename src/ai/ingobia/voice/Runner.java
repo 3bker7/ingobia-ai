@@ -300,7 +300,7 @@ public final class Runner {
             String app = Capability.appWord(name);
             // the phone's own program behind the id: the alarm, the calculator. Opened by its Arabic word.
             if (app.length() > 0) { open(ctx, cmd, app, sink); return; }
-            String line = CapabilityRun.run(ctx, name);
+            String line = CapabilityRun.run(ctx, name, cmd.raw);
             sink.log("من التليفون: " + Capability.kind(name) + " «" + name + "»");
             sink.say(line);
             Speak.say(ctx, line);
