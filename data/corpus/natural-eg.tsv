@@ -2,61 +2,63 @@
 #
 # Why it exists: the two sets nobody here wrote (foreign-eg 816, foreign-blind 151) do not carry the forms that carry a
 # preposition - «للنوم»، «بالغدا»، «عالتمرين» - nor the common misspellings, nor the feminine address. A fix that only
-# works on the bare word passed both sets and moved no number, so the numbers were reassuring without covering the way
+# worked on the bare word passed both sets and moved no number, so the numbers were reassuring without covering the way
 # he talks. This set covers that and nothing else.
 #
 # Rules it is held to: every line is written here (no line comes from Ahmed, his messages or his phone); natural forms
 # only (لل/بال/عال/من غير ال, masculine and feminine, common misspellings); no line that already appears in
 # foreign-eg.tsv or foreign-blind.tsv; kept in its own file and scored on its own, never mixed into the other two.
 #
-# The three columns are the same three the other sets use: the kind, the family the sentence means, and the sentence.
-set_alarm	REMIND	فكرني بالدوا
-set_alarm	REMIND	نبهني للفطار
-set_alarm	REMIND	حطلي تنبيه بالغدا
-set_alarm	REMIND	ذكرني بالتمرين
-set_alarm	REMIND	فكرني بالنوم
-set_alarm	REMIND	نبهني عالغدا
-set_alarm	REMIND	حط منبه عالدوا
-set_alarm	REMIND	فكرني بصلاة الفجر
-set_alarm	REMIND	نبهيني للدوا
-set_alarm	REMIND	فكريني بالغدا
-set_alarm	REMIND	صحيني عالتمرين
-set_alarm	REMIND	حط منبة للدوا
-set_alarm	REMIND	فكرنى بالغدا
-set_alarm	REMIND	نبهنى للتمرين
-set_alarm	REMIND	ذكرنى بالنوم
-set_alarm	REMIND	اضبط منبه للفطار بكرة
-set_alarm	REMIND	نبهني للدوا الضغط
-set_alarm	REMIND	فكرني بالمشي
-set_alarm	REMIND	حط تنبيه للنوم بدري
-set_alarm	REMIND	نبهني عالفيتامين
-set_alarm	REMIND	فكرني عالحقنة
-set_alarm	REMIND	حط منبه للجيم
-set_alarm	REMIND	نبهني للعشا
-set_alarm	REMIND	فكرني بالغدا بكرة
-set_alarm	REMIND	حطلي منبه للفطار الصبح
-set_alarm	REMIND	نبهيني عالنوم
-set_alarm	REMIND	فكريني للتمرين
-set_alarm	REMIND	حط منبه للدوا الساعة ٨
-set_alarm	REMIND	نبهني للساعة ٧ الصبح
-set_alarm	REMIND	فكرني بعد ساعة بالدوا
-set_alarm	ALARM	اضبط منبه للفجر بكرة
-set_alarm	ALARM	صحيني عالصبح
-set_alarm	ALARM	حط منبه للساعة ٦ الصبح
-set_alarm	ALARM	نبهني عالسبت الصبح
-set_alarm	ALARM	صحيني بكرة للصلاة
-device_control	OTHER	اطفيلي قارئ الشاشة
-device_control	OTHER	اقفل وضع الازعاج
-device_control	OTHER	شغللي التكبير
-device_control	OTHER	اطفي التكبير باللمس
-device_control	OTHER	قفل الاضاءة التلقائية
-device_control	OTHER	شغل وضع الليل
-device_control	OTHER	اطفي الاهتزاز
-device_control	OTHER	زود النغمة
-device_control	OTHER	خفت نغمة الرنة
-device_control	OTHER	خلي الصوت اعلى شوية
-device_control	OTHER	نزل صوت المكالمات
-device_control	OTHER	شغلي الفلاش
-device_control	OTHER	طفي الكشاف
-device_control	OTHER	وريني الساعة كام
-device_control	OTHER	قوللي الوقت
+# The four columns: the kind, the family the sentence means, the sentence, and the hour the sentence means (empty when
+# it names none). The hour column is what the counter reads: a question with the wrong hour is not the same as a
+# question with the right one, and without this column both were «asked».
+set_alarm	REMIND	فكرني بالدوا	8
+set_alarm	REMIND	نبهني للفطار	8
+set_alarm	REMIND	حطلي تنبيه بالغدا	14
+set_alarm	REMIND	ذكرني بالتمرين	18
+set_alarm	REMIND	فكرني بالنوم	22
+set_alarm	REMIND	نبهني عالغدا	14
+set_alarm	REMIND	حط منبه عالدوا	8
+set_alarm	REMIND	فكرني بصلاة الفجر	
+set_alarm	REMIND	نبهيني للدوا	8
+set_alarm	REMIND	فكريني بالغدا	14
+set_alarm	REMIND	صحيني عالتمرين	18
+set_alarm	REMIND	حط منبة للدوا	8
+set_alarm	REMIND	فكرنى بالغدا	14
+set_alarm	REMIND	نبهنى للتمرين	18
+set_alarm	REMIND	ذكرنى بالنوم	22
+set_alarm	REMIND	اضبط منبه للفطار بكرة	8
+set_alarm	REMIND	نبهني للدوا الضغط	8
+set_alarm	REMIND	فكرني بالمشي	18
+set_alarm	REMIND	حط تنبيه للنوم بدري	22
+set_alarm	REMIND	نبهني عالفيتامين	8
+set_alarm	REMIND	فكرني عالحقنة	8
+set_alarm	REMIND	حط منبه للجيم	18
+set_alarm	REMIND	نبهني للعشا	21
+set_alarm	REMIND	فكرني بالغدا بكرة	14
+set_alarm	REMIND	حطلي منبه للفطار الصبح	8
+set_alarm	REMIND	نبهيني عالنوم	22
+set_alarm	REMIND	فكريني للتمرين	18
+set_alarm	REMIND	حط منبه للدوا الساعة ٨	8
+set_alarm	REMIND	نبهني للساعة ٧ الصبح	7
+set_alarm	REMIND	فكرني بعد ساعة بالدوا	
+set_alarm	ALARM	اضبط منبه للفجر بكرة	
+set_alarm	ALARM	صحيني عالصبح	8
+set_alarm	ALARM	حط منبه للساعة ٦ الصبح	6
+set_alarm	ALARM	نبهني عالسبت الصبح	8
+set_alarm	ALARM	صحيني بكرة للصلاة	
+device_control	OTHER	اطفيلي قارئ الشاشة	
+device_control	OTHER	اقفل وضع الازعاج	
+device_control	OTHER	شغللي التكبير	
+device_control	OTHER	اطفي التكبير باللمس	
+device_control	OTHER	قفل الاضاءة التلقائية	
+device_control	OTHER	شغل وضع الليل	
+device_control	OTHER	اطفي الاهتزاز	
+device_control	OTHER	زود النغمة	
+device_control	OTHER	خفت نغمة الرنة	
+device_control	OTHER	خلي الصوت اعلى شوية	
+device_control	OTHER	نزل صوت المكالمات	
+device_control	OTHER	شغلي الفلاش	
+device_control	OTHER	طفي الكشاف	
+device_control	OTHER	وريني الساعة كام	
+device_control	OTHER	قوللي الوقت	

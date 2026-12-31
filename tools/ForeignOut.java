@@ -17,8 +17,14 @@ public class ForeignOut {
             String got = ShippedPath.act(f[2].trim(), true, true, out);
             // the fifth column says whether the app asked him first: a line that reaches a confirmation is not a line
             // that ran (main, 24 December)
+            // THE HOUR THE SET EXPECTS AND THE LINE HE WOULD HEAR (main, 31 December): the counter used to record the
+            // kind of answer only, so a question with the wrong hour and a question with the right one were both
+            // «asked» and the number never moved. The fourth column of the set is the hour it expects (empty when the
+            // sentence names none), and the last field is the line itself, so the hour in it can be read.
+            String want = f.length > 3 ? f[3].trim() : "";
+            String said = out[0] == null ? "" : out[0].replace("\t", " ").replace("\n", " ");
             System.out.println(f[0].trim() + "\t" + f[1].trim() + "\t" + got + "\t" + f[2].trim()
-                    + "\t" + (ShippedPath.lastConfirm ? "CONFIRM" : "DIRECT"));
+                    + "\t" + (ShippedPath.lastConfirm ? "CONFIRM" : "DIRECT") + "\t" + want + "\t" + said);
         }
     }
 }

@@ -227,6 +227,11 @@ public final class Clock {
 
     /** «فكرني بعد ساعة بـ«كلم الدكتور»» — the duration and what he wants to be reminded of. */
     public static Timer reminder(String said, long now) {
+        // «بدري» IS NOT A TIME, IN EITHER FAMILY (main, 31 December): the alarm answers «بدري يعني الساعة كام؟», and
+        // the reminder offered ten at night for the same word - two answers to one sentence, and one of them a guess.
+        // It is checked before anything is resolved, so «فكرني بكرة الصبح بدري» asks the same question in both paths.
+        String rnBadri = NameSlot.norm(said);
+        if (rnBadri.contains("بدري") || rnBadri.contains("بدرى")) return new Timer(0, 0, "", "بدري يعني الساعة كام؟");
         // the damaged length word is put back before the sentence is read for its content as well as its time, or the
         // reminder reads its own fault back to him: «ذكرني بعد يوممين» said «هفكرك ٢١/١٢ الساعة ٣:٠٠ م بـ«يوممين»»
         // and the thing to remember was the misheard word (found 21 December, the same third seed)

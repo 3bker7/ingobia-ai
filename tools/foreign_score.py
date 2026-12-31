@@ -22,7 +22,45 @@ written down here on purpose, because a number that hides them is a number that 
     really wrong, and they are the next defect.
 """
 import collections
+import re
 import sys
+
+
+AR = {"٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9"}
+
+# the part of the day, as the app says it, and the hour it points at
+PARTS = {"الصبح": 0, "صباح": 0, "الضهر": 12, "الظهر": 12, "العصر": 15, "المغرب": 18, "المسا": 19,
+         "بالليل": 12, "الليل": 12, "بالعشا": 12, "الفجر": 0}
+
+
+def latin(text):
+    return "".join(AR.get(c, c) for c in text)
+
+
+def hour_in(line):
+    """The hour the line says, as a 24-hour number, or None when it names no hour.
+
+    Two shapes only, because they are the two the app speaks: «الساعة ٨ الصبح» and «٩:٠٠ م». A part of the day after
+    the number settles am/pm («بالليل» adds twelve to a morning number), and the bare «م» / «ص» after a clock does the
+    same. Nothing else is guessed here: an hour this cannot read is None, not zero.
+    """
+    t = latin(line or "")
+    m = re.search(r"الساعة\s+(\d{1,2})(?::\d{2})?\s*([^\s،.]+)?", t)
+    if m:
+        n = int(m.group(1))
+        part = (m.group(2) or "").strip("؟?،.\u061f")
+        if part in PARTS:
+            # «الساعة ٢ الضهر» is two in the afternoon, not two: a part of the day after noon adds twelve to a morning
+            # number, and twelve with it is noon itself
+            if PARTS[part] >= 12:
+                return n + 12 if n < 12 else n
+            return 0 if n == 12 else n
+        return n
+    m = re.search(r"(\d{1,2}):\d{2}\s*([مص])", t)
+    if m:
+        n = int(m.group(1))
+        return n + 12 if m.group(2) == "م" and n < 12 else n
+    return None
 
 RIGHT = {
     "call_contact": {"CALL", "PHONE"},
@@ -57,11 +95,25 @@ def main(argv):
         if len(f) < 4:
             continue
         # the fifth column, when the tool prints it: CONFIRM means the app asked him first (main, 24 December)
-        rows.append((f[0], f[1], f[2], f[3], f[4] if len(f) > 4 else "DIRECT"))
+        rows.append((f[0], f[1], f[2], f[3], f[4] if len(f) > 4 else "DIRECT",
+                     f[5].strip() if len(f) > 5 else "", f[6] if len(f) > 6 else ""))
     table = collections.defaultdict(collections.Counter)
     seen = collections.Counter()
     wrong = []
-    for kind, intent, got, said, how in rows:
+    hour_rows = 0
+    hour_hits = 0
+    hour_missed = []
+    for kind, intent, got, said, how, want, heard in rows:
+        # THE HOUR COUNTER (main, 31 December): the kind of answer alone cannot tell a question with the wrong hour
+        # from a question with the right one, so both were «asked» and a fix moved no number. A row whose set names an
+        # expected hour is counted here, and the hour is read from the line he would actually hear.
+        if want:
+            hour_rows += 1
+            got_hour = hour_in(heard)
+            if got_hour is not None and str(got_hour) == want:
+                hour_hits += 1
+            else:
+                hour_missed.append((said, want, got_hour, heard))
         seen[kind] += 1
         if kind in RIGHT and got in RIGHT[kind]:
             table[kind]["right"] += 1
@@ -87,6 +139,11 @@ def main(argv):
     print("the three columns, told together (main, 24 December):")
     print("  done without asking: %d   |   proposed, and done on his «أيوه»: %d   |   asked and nobody answered: %d   |   wrong: %d"
           % (direct, after, asked, bad))
+    if hour_rows:
+        print("  hour_hits: %d of %d rows whose set names an expected hour, and the hour said is that one"
+              % (hour_hits, hour_rows))
+        for said, want, got_hour, heard in hour_missed[:5]:
+            print("    hour missed: «%s» wanted %s, said %s — «%s»" % (said, want, got_hour, heard))
     print("%-20s %5s %6s %6s %6s" % ("kind", "rows", "right", "asked", "wrong"))
     for kind in sorted(table):
         c = table[kind]

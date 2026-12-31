@@ -164,6 +164,18 @@ public class DayPartTest {
         t(Clock.alarm("حط منبه اقرا قران", prayNow).say.contains("٨ الصبح"),
                 "a reason that is not in the table gets eight in the morning: " + Clock.alarm("حط منبه اقرا قران", prayNow).say);
 
+        // «بدري» SAYS THE SAME THING IN BOTH FAMILIES (main, 31 December): it is his word for an hour he has in mind
+        // and has not said, so neither path may guess one, and the two may not answer differently.
+        String[] badri = {"نبهني بدري", "حط منبه بدري", "فكرني بكرة الصبح بدري", "اضبط منبه بدري"};
+        for (int i = 0; i < badri.length; i++) {
+            String alSay = Clock.alarm(badri[i], prayNow).say;
+            String remSay = Clock.reminder(badri[i], prayNow).say;
+            t(alSay.equals(remSay) && alSay.contains("بدري"),
+                    "«" + badri[i] + "» gets one answer from both paths: alarm «" + alSay + "», reminder «" + remSay + "»");
+            t(Clock.alarm(badri[i], prayNow).at == 0 && Clock.reminder(badri[i], prayNow).ms == 0,
+                    "and neither sets a time from it: «" + badri[i] + "»");
+        }
+
         System.out.println(bad == 0 ? "DayPartTest: PASS" : "DayPartTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
     }
