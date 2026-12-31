@@ -7,12 +7,12 @@ e5b71d106c37e7ba7d116dad92537e77e3e3bffb1878821d374fdc7468b57e75  data/corpus/co
 b97f6c68ff8df2a3833275825d78c2c022275feee20409ad117d04666c6201fa  data/corpus/detail.tsv  202 rows
 ddd345537da18fb9e10ba0a9636d0480077b4bac863f5f90ad92df53330a0889  data/corpus/expenses.tsv  24 rows
 7d90633bee0dc37ec1c15fa8925f86458e37dcbf243680eee659a89335e8656e  data/corpus/foreign-blind.tsv  151 rows
-68f6546392ad3978a14880feb3db68738fa3aaa9e8a3627194a1b393e63c2f3d  data/corpus/foreign-eg.tsv  816 rows
+2f38f1ad9e11eca9e6de35d7ccd147896820921bcd1c388c619241465b3ae299  data/corpus/foreign-eg.tsv  816 rows
 9ee87ddd61897add5057ebf923fae7db6c5e2215a99716cb1df9fd1b5930a3cf  data/corpus/heldout.tsv  1178 rows
 fbb6733490da57988cea3fada0597aec30d041b8dc644b6288344a739391f4dd  data/corpus/heldout2.tsv  344 rows
 d967f09409968026bcc0ddbbe78bcc7cee9249849e4f61974933935634a3a1c6  data/corpus/heldout_seed2.tsv  516 rows
 12f3c40eea90a6304bea8bacefca1a2add164df6b33c021035441bb987360c3d  data/corpus/misheard.tsv  37 rows
-fd824a4e43ef7cd22a145fd8cbc883f9042f372412632423af881088395d1a3d  data/corpus/natural-eg.tsv  58 rows
+38596929b9613a8b3c946579681edfff344aa277405383f904bebdbbd79d896c  data/corpus/natural-eg.tsv  61 rows
 f3b9fa8211ffc48f4f781593592530b29c9db40e720087b4e82451c5e0e236ac  data/corpus/real-eg.tsv  1 rows
 5883bdfd1870aa6308635b559648bfe9b2a4167198232ebd29699f24403192d7  data/corpus/records-pass.tsv  12 rows
 c77dcbfc3a985f1c2b92d3c9b19ff3eaa9610047e4c6e40cc4d6c9b2084f7d78  data/corpus/refuse-words.tsv  64 rows

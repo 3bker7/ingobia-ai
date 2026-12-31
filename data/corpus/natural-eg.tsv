@@ -80,3 +80,9 @@ send_voice_message	VOICE	سجلي صوت لمراتي
 # asked «أبعت لمين، وأقول إيه؟» / «مفهمتش».
 send_whatsapp	WA_MESSAGE	ابعت صورة لسلمى		صورة
 send_whatsapp	WA_MESSAGE	شاركي مكاني مع سلمى		لوكيشن
+# THE NAME IN THE SENTENCE IS THE ANSWER, AND A PAST-TENSE SEND IS THE SAME SEND (main, 31 December): the question
+# «تقصد مين؟» was asked with the pharmacy and the person written in the sentence, and «بعتت ملف» asked «أبعت لمين»
+# because the past-tense verb was not in the table. All three failed on 467f13e (asked there) and are answered here.
+send_whatsapp	WA_MESSAGE	ابعت رسالة للصيدلية انى هاجى
+send_whatsapp	WA_MESSAGE	قول للعيادة انى جاهز
+send_whatsapp	WA_MESSAGE	بعتت ملف لمحمود		ملف

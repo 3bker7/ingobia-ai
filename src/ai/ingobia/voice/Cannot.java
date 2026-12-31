@@ -208,7 +208,11 @@ public final class Cannot {
     static final String[] RUN = {"شغل", "افتح", "اقفل", "قفل", "طفي", "اطفي", "ولع", "شغلي"};
 
     /** The verbs that would move money, and the words that say it is money. */
-    static final String[] SEND = {"ابعت", "ابعث", "حول", "تحول", "ارسل", "أرسل", "شارك", "شاركي", "شاركلي"};
+    static final String[] SEND = {"ابعت", "ابعث", "حول", "تحول", "ارسل", "أرسل", "شارك", "شاركي", "شاركلي",
+            // A PAST-TENSE SEND IS THE SAME SEND (main, 31 December): «بعته ملف لبابا» asked «أبعت لمين، وأقول إيه؟»
+            // because «بعته» was not in the table, so the file rule never fired. He says the verb in the past and the
+            // app has to read the same request.
+            "بعته", "بعتت", "بعت", "بعتلها", "بعتله", "أرسلت", "ارسلت", "حولت"};
 
     static final String[] MONEY = {"فلوس", "مبلغ", "جنيه", "دولار", "قرش", "يورو"};
 

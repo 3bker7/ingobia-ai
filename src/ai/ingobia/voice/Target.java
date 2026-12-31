@@ -17,6 +17,30 @@ public final class Target {
         "أختي", "مراتي", "جوزي", "ابني", "بنتي", "عمي", "عمتي", "خالي", "خالتي", "جدي", "جدتي", "صاحبي",
         "صحبي", "ابن", "بنت", "ولادي", "اهلي", "أهلي"};
 
+    /** The places and businesses he sends to by name: not an unknown person, so never a «who?» question. */
+    static final String[] PLACE = {"الصيدلية", "صيدلية", "العيادة", "عيادة", "المستشفى", "مستشفى", "البنك", "بنك",
+        "المدرسة", "مدرسه", "مدرسة", "الجامعة", "جامعه", "جامعة", "المحامي", "محامي", "الشركة", "شركه", "شركة",
+        "المطعم", "مطعم", "المحل", "محل", "المركز", "مركز", "المكتب", "مكتب", "المغسلة", "مغسله", "مغسلة",
+        "الجيم", "جيم", "النادي", "نادي", "المعرض", "معرض", "الوكالة", "وكاله", "وكالة"};
+
+    /** A person named by their place in his life, with the forms the sets carry («حفيدتي»، «حفيدي»). */
+    static final String[] KIN_EXTRA = {"حفيدتي", "حفيدى", "حفيدي", "حفيده", "ستي", "سيدى", "سيدي"};
+
+    /** Whether this word names the target outright: a place, a business, or one of his people. */
+    static boolean named(String word) {
+        String x = NameSlot.norm(Normalize.of(word));
+        // the preposition is glued on in the sets: «للصيدلية»، «لحفيدتي»، «بالعيادة» - the name is the same name
+        String[] prep = {"لل", "بال", "كال", "فال", "ل", "ب", "ال"};
+        for (int p = 0; p < prep.length; p++) {
+            if (x.startsWith(prep[p]) && x.length() > prep[p].length() + 2) { x = x.substring(prep[p].length()); break; }
+        }
+        for (int i = 0; i < KIN.length; i++) if (x.equals(NameSlot.norm(Normalize.of(KIN[i])))) return true;
+        for (int i = 0; i < KIN_EXTRA.length; i++) if (x.equals(NameSlot.norm(Normalize.of(KIN_EXTRA[i])))) return true;
+        for (int i = 0; i < PLACE.length; i++) if (x.equals(NameSlot.norm(Normalize.of(PLACE[i])))) return true;
+        for (int i = 0; i < ROLE.length; i++) if (x.equals(NameSlot.norm(Normalize.of(ROLE[i])))) return true;
+        return false;
+    }
+
     /** True when the word is one of the people he names by their place in his life: «بابا»، «بنتي»، «مراتي». */
     public static boolean kin(String word) {
         if (word == null) return false;
@@ -128,6 +152,14 @@ public final class Target {
             for (int j = 0; j < frames.length; j++) {
                 if (w[i].equals(NameSlot.norm(Normalize.of(frames[j])))) return false;
             }
+        }
+        // THE NAME IN THE SENTENCE IS THE ANSWER (main, 31 December): «ابعت واتساب لحفيدتي مريم»، «ابعت للصيدلية انى
+        // هاجى»، «قول للعيادة انى مؤكد» all asked «تقصد مين؟» while the person, the pharmacy and the clinic were
+        // written in the sentence - a question whose answer cannot change anything. A place, a business or a person
+        // named by their place in his life is a target the app can act on (the phone settles the contact), so the
+        // question is not asked at all.
+        for (int i = 0; i < w.length; i++) {
+            if (named(w[i])) return false;
         }
         int verb = -1;
         for (int i = 0; i < w.length; i++) {
