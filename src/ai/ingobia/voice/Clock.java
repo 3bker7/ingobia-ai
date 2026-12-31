@@ -140,7 +140,9 @@ public final class Clock {
         // THE DEFAULT BELONGS TO A REASON THE TABLE KNOWS, OR TO A DAY HE NAMED (main, 31 December): «حط منبه للدوا»
         // is eight in the morning, but «فكرني أبعت للمدير الرسالة» has no reason and no day, so it asks - the rule is
         // «if the code has a default, use it», not «every reminder is set».
-        boolean hasDefault = When.namesDay(n) || ReasonHour.known(said);
+        boolean hasDefault = When.namesDay(n) || n.contains("بكرة") || n.contains("بكره")
+                || n.contains("النهاردة") || n.contains("النهارده") || dayOffsetWords(said).length() > 0
+                || ReasonHour.known(said);
         if (w.at <= 0 && !offAlarm && alarmWord && hasDefault && When.clockHour(n) < 0 && !namesOtherThing(n)) {
             int def = When.namesDay(n) ? 8 : ReasonHour.hour(said);
             Alarm a = withDefaultHourAlarm(said, def, now);
@@ -498,9 +500,25 @@ public final class Clock {
     static String prayerQuestion(String said) {
         String n = NameSlot.norm(said);
         String prayer = prayerWord(said);
-        if (prayer.length() == 0) return "";
+        // «صحيني بكرة للصلاة» names the prayer and not which one: the app cannot guess which of the five, so it asks
+        // the hour of the prayer he said (main, 31 December - it was set at eight in the morning).
+        if (prayer.length() == 0) {
+            if (!saysPrayer(n)) return "";
+            String d0 = When.dayWord(said);
+            if (d0.length() == 0) {
+                if (n.contains("بكرة")) d0 = "بكرة";
+                else if (n.contains("بكره")) d0 = "بكره";
+            }
+            return "الصلاة عندك كام" + (d0.length() > 0 ? " " + d0 : "") + "؟";
+        }
         String bare = prayer.startsWith("ال") && prayer.length() > 3 ? prayer.substring(2) : prayer;
-        boolean asksAlone = bare.equals(NameSlot.norm("عصر")) || bare.equals(NameSlot.norm("مغرب"));
+        // every prayer asks, with or without the word «صلاة» (main, 31 December: «اضبط منبه للفجر بكرة» and «صحيني
+        // بكرة للصلاة» were set at eight in the morning on the day's default - a prayer's hour is never guessed, and
+        // the day does not make it a known hour)
+        boolean asksAlone = bare.equals(NameSlot.norm("عصر")) || bare.equals(NameSlot.norm("مغرب"))
+                || bare.equals(NameSlot.norm("فجر")) || bare.equals(NameSlot.norm("ظهر"))
+                || bare.equals(NameSlot.norm("ضهر")) || bare.equals(NameSlot.norm("عشاء"))
+                || bare.equals(NameSlot.norm("عشا"));
         if (!saysPrayer(n) && !asksAlone) return "";
         String day = When.dayWord(said);
         if (day.length() == 0) {
@@ -517,9 +535,24 @@ public final class Clock {
         String[] w = n.split("\\s+");
         for (int i = 0; i < w.length; i++) {
             String b = w[i].startsWith("ال") && w[i].length() > 3 ? w[i].substring(2) : w[i];
-            if (w[i].equals(NameSlot.norm("صلاة")) || b.equals(NameSlot.norm("صلاه")) || b.equals(NameSlot.norm("صلاة"))) return true;
+            String wi = glued(w[i]);
+            String bi = wi.startsWith("ال") && wi.length() > 3 ? wi.substring(2) : wi;
+            if (wi.equals(NameSlot.norm("صلاة")) || bi.equals(NameSlot.norm("صلاه")) || bi.equals(NameSlot.norm("صلاة"))) return true;
         }
         return false;
+    }
+
+    /** A word with the preposition the sets glue to its front taken off: «للفجر» -> «الفجر»، «بالعصر» -> «العصر». */
+    static String glued(String w) {
+        String[] prep = {"لل", "بال", "كال", "فال", "ل", "ب"};
+        for (int i = 0; i < prep.length; i++) {
+            if (w.startsWith(prep[i]) && w.length() > prep[i].length() + 2) {
+                String rest = w.substring(prep[i].length());
+                return prep[i].equals("لل") || prep[i].equals("بال") || prep[i].equals("كال") || prep[i].equals("فال")
+                        ? rest : "ال" + rest;
+            }
+        }
+        return w;
     }
 
     static String prayerWord(String said) {
@@ -529,8 +562,11 @@ public final class Clock {
             String p = NameSlot.norm(prayers[i]);
             String[] w = n.split("\\s+");
             for (int j = 0; j < w.length; j++) {
-                String b = w[j].startsWith("ال") && w[j].length() > 3 ? w[j].substring(2) : w[j];
-                if (w[j].equals(p) || b.equals(p)) {
+                // the preposition is glued on in the sets: «للفجر»، «للصلاة»، «بالعصر» (main, 31 December: the prayer
+                // question never fired for «اضبط منبه للفجر بكرة» and the app offered eight in the morning instead)
+                String wj = glued(w[j]);
+                String b = wj.startsWith("ال") && wj.length() > 3 ? wj.substring(2) : wj;
+                if (wj.equals(p) || b.equals(p)) {
                     return prayers[i].startsWith("ال") ? prayers[i] : "ال" + prayers[i];
                 }
             }
