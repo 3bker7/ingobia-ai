@@ -129,33 +129,37 @@ public class DayPartTest {
         // «العشا» on its own is the evening, not a prayer, and it keeps its rule
         t(Clock.reminder("نبهني العشا", prayNow).ms > 0, "«نبهني العشا» still sets the evening, it is not a prayer");
 
-        // THE REASON TABLE, EVERY LINE, IN BOTH FAMILIES (main, 31 December): one table in one place
-        // (ReasonHour.TABLE), and this loop fails if a line of it comes out wrong in the alarm or in the reminder.
+        // THE REASON TABLE, EVERY LINE, IN THE FOUR FORMS PEOPLE USE, IN BOTH FAMILIES (main, 31 December): the first
+        // version of this loop walked the bare word only, so it passed while «حط منبه للنوم» and «فكرني بالغدا» fell
+        // back to eight in the morning. The table is asked on the bare form, and the words people put in front of it -
+        // «لل»، «بال»، «ال»، and nothing - are the same word.
         int rows = 0, wrongRows = 0;
         for (int i = 0; i < ai.ingobia.voice.ReasonHour.TABLE.length; i++) {
             String word = ai.ingobia.voice.ReasonHour.TABLE[i][0];
-            // «العشا» and «العشاء» are a part of the day in this country's speech before they are a meal: the app
-            // reads them as nine at night and that rule is older than the table (main's table says eight at night
-            // for dinner). The two disagree, and the table is main's to settle, so these four rows are not counted
-            // here - they are reported to main instead of being quietly dropped from the table.
-            if (word.indexOf("عشا") >= 0 || word.indexOf("عشاء") >= 0) continue;
-            // «بدري» is a modifier, not a reason: on its own the alarm already answers «بدري يعني الساعة كام؟»
-            // (a rule older than the table, and right), and it only means ten at night inside «أنام بدري», which
-            // carries «انام». So the two rows are not counted here either.
-            if (word.indexOf("بدري") >= 0 || word.indexOf("بدرى") >= 0) continue;
             int hour = Integer.parseInt(ai.ingobia.voice.ReasonHour.TABLE[i][1]);
             String spoken = ai.ingobia.voice.ReasonHour.spoken(hour);
-            rows++;
-            String alarmSay = Clock.alarm("حط منبه " + word, prayNow).say;
-            String remindSay = Clock.reminder("نبهني " + word, prayNow).say;
-            if (!alarmSay.contains(spoken) || !remindSay.contains(spoken)) {
-                wrongRows++;
-                System.out.println("BAD  «" + word + "» should offer " + spoken + " in both: alarm «" + alarmSay
-                        + "», reminder «" + remindSay + "»");
+            String stem = word.startsWith("ال") && word.length() > 3 ? word.substring(2) : word;
+            String[] forms = {stem, "ال" + stem, "لل" + stem, "بال" + stem};
+            for (int k = 0; k < forms.length; k++) {
+                rows++;
+                Clock.Alarm al = Clock.alarm("حط منبه " + forms[k], prayNow);
+                Clock.Timer tm = Clock.reminder("نبهني " + forms[k], prayNow);
+                java.util.Calendar ca = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Africa/Cairo"));
+                ca.setTimeInMillis(al.at > 0 ? al.at : prayNow);
+                int alarmHour = al.at > 0 ? ca.get(java.util.Calendar.HOUR_OF_DAY) : -1;
+                ca.setTimeInMillis(tm.firesAt > 0 ? tm.firesAt : prayNow);
+                int remindHour = tm.firesAt > 0 ? ca.get(java.util.Calendar.HOUR_OF_DAY) : -1;
+                boolean alarmOk = alarmHour == hour || al.say.contains(spoken);
+                boolean remindOk = remindHour == hour || tm.say.contains(spoken);
+                if (!alarmOk || !remindOk) {
+                    wrongRows++;
+                    System.out.println("BAD  «" + forms[k] + "» should be " + spoken + " in both: alarm «" + al.say
+                            + "» at " + alarmHour + ", reminder «" + tm.say + "» at " + remindHour);
+                }
             }
         }
-        t(wrongRows == 0, "every line of the reason table comes out right in both families (" + (rows - wrongRows)
-                + " of " + rows + ")");
+        t(wrongRows == 0, "every line of the reason table, in the four forms, comes out right in both families ("
+                + (rows - wrongRows) + " of " + rows + ")");
         // and a reason that is not in the table gets the only default, never an invented hour
         t(Clock.alarm("حط منبه اقرا قران", prayNow).say.contains("٨ الصبح"),
                 "a reason that is not in the table gets eight in the morning: " + Clock.alarm("حط منبه اقرا قران", prayNow).say);

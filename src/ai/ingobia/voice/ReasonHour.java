@@ -18,12 +18,20 @@ public final class ReasonHour {
 
     /** The words and the hour they mean, in main's order. One table, and nothing else in this tree carries an hour. */
     public static final String[][] TABLE = {
-            {"نوم", "22"}, {"النوم", "22"}, {"انام", "22"}, {"أنام", "22"}, {"بدري", "22"}, {"بدرى", "22"},
+            // «بدري» is not a line of this table: on its own it is not a reason, it is his word for an hour he has in
+            // mind and has not said, and the alarm already answers it with «بدري يعني الساعة كام؟» - a rule older than
+            // this table and tested. «أنام بدري» still lands on ten at night through «انام». (main, 31 December: a
+            // table line that disagrees with an older tested rule is corrected, not the rule.)
+            {"نوم", "22"}, {"النوم", "22"}, {"انام", "22"}, {"أنام", "22"},
             {"دوا", "8"}, {"الدوا", "8"}, {"حبوب", "8"}, {"الحبوب", "8"}, {"فيتامين", "8"}, {"فيتامينات", "8"},
             {"حقنة", "8"}, {"حقنه", "8"},
             {"فطار", "8"}, {"الفطار", "8"}, {"فطور", "8"}, {"الفطور", "8"},
             {"غدا", "14"}, {"الغدا", "14"}, {"غداء", "14"}, {"الغداء", "14"},
-            {"عشا", "20"}, {"العشا", "20"}, {"عشاء", "20"}, {"العشاء", "20"},
+            // main, 31 December: «العشا» is nine at night in Egypt, and the app's own reading of the word wins over the
+            // table's first draft - the same word must not give two times depending on the sentence («نبهني العشا» and
+            // «حط تنبيه العشا» are the same time). A table line that disagrees with an older tested rule is corrected,
+            // not the rule.
+            {"عشا", "21"}, {"العشا", "21"}, {"عشاء", "21"}, {"العشاء", "21"},
             {"تمرين", "18"}, {"التمرين", "18"}, {"جيم", "18"}, {"الجيم", "18"}, {"مشي", "18"}, {"المشي", "18"},
     };
 
@@ -35,13 +43,38 @@ public final class ReasonHour {
         String[] w = Volume.words(said);
         if (w.length == 0) return DEFAULT;
         for (int i = 0; i < w.length; i++) {
-            String bare = w[i].startsWith("ال") && w[i].length() > 3 ? w[i].substring(2) : w[i];
+            String bare = bare(w[i]);
             for (int j = 0; j < TABLE.length; j++) {
                 String t = NameSlot.norm(Normalize.of(TABLE[j][0]));
-                if (w[i].equals(t) || bare.equals(t)) return Integer.parseInt(TABLE[j][1]);
+                if (w[i].equals(t) || bare.equals(bare(t))) return Integer.parseInt(TABLE[j][1]);
             }
         }
         return DEFAULT;
+    }
+
+    /**
+     * The word without the preposition and article people actually put in front of it (main, 31 December: the table
+     * worked on the bare form and not on the way people talk - «حط منبه للنوم» and «فكرني بالغدا» fell back to eight in
+     * the morning while «نبهني على النوم» worked). «للنوم» و«بالنوم» و«كالتمرين» و«فالغدا» و«النوم» و«نوم» are the same
+     * word, and the table is asked once, on the bare form.
+     */
+    static String bare(String w) {
+        String s = w == null ? "" : w;
+        String[] fronts = {"لل", "بال", "كال", "فال", "ال", "ل", "ب"};
+        boolean cut = true;
+        while (cut) {
+            cut = false;
+            for (int i = 0; i < fronts.length; i++) {
+                String f = NameSlot.norm(Normalize.of(fronts[i]));
+                if (s.length() > f.length() + 1 && s.startsWith(f)) {
+                    s = s.substring(f.length());
+                    cut = true;
+                    break;
+                }
+            }
+        }
+        if (s.length() > 2 && (s.endsWith("ه") || s.endsWith("ة"))) s = s.substring(0, s.length() - 1);
+        return s;
     }
 
     /** The hour in the words he says it with: «٨ الصبح»، «٢ الضهر»، «٦ بالليل»، «١٠ بالليل». */
