@@ -558,7 +558,14 @@ public final class ShippedPath {
         // that (owner's fourth set, 18 December). Narrow on purpose - a relative clause is the mark, not "not in my list"
         if (c != null && c.type == Command.OPEN_APP && Describes.is(c.target)) { out[0] = Describes.ASK; return ask(15); }
         if (c.type == Command.OPEN_APP) {
-            if (Capability.handles(c.target)) return Capability.intent(c.target);
+            // THE LINE THE PANEL IS OPENED WITH IS THE APP'S OWN (main, 31 December): a radio behind a screen is answered
+            // with «مش بعرف أشغل الواي فاي من هنا — فتحتلك اللوحة، دوس عليه», and the mirror reported no line at all, so
+            // a spoken answer was measured as silence.
+            if (Capability.handles(c.target)) {
+                String capLine = Capability.said(c.target);
+                if (capLine.length() > 0) out[0] = capLine;
+                return Capability.intent(c.target);
+            }
             int o = opens(c.target);
             if (o == KNOWN) return "OPEN";
             // «افتح البحث في التليجرام»: the app it opens is the one after «في», and that one the table knows
@@ -1434,6 +1441,10 @@ public final class ShippedPath {
             }
             if ((fromEntry.type == Command.CALL || fromEntry.type == Command.WA_MESSAGE) && described(said)) return ask(29);
             if (Capability.handles(fromEntry.target)) {
+                // the line the capability answers with, so a panel that is opened and described is not measured as
+                // silence (main, 31 December: «مفيش سكوت أبدًا»)
+                String capLine = Capability.said(fromEntry.target);
+                if (capLine.length() > 0) out[0] = capLine;
                 String capIntent = Capability.intent(fromEntry.target);
                 return capIntent == null || capIntent.length() == 0 ? "NOTHING" : capIntent;
             }
