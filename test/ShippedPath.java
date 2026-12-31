@@ -1096,10 +1096,16 @@ public final class ShippedPath {
     public static String act(String said, boolean correctorOn, boolean modelLive, String[] out) {
         String answer = actRaw(said, correctorOn, modelLive, out);
         if ("ASK".equals(answer)) questionLine(said, out);
-        // an empty answer is not an action. The app said nothing it could act on, and an empty string sitting in the
-        // measure's wrong column is a defect in the measure, not in the app (17 December: «امتى التحديث الجديد» was
-        // the last wrong action on the full path, and it was this)
-        return answer == null || answer.length() == 0 ? "NOTHING" : answer;
+        // ACTING ON NOTHING IS NOT THE SAME AS SAYING NOTHING (main, 31 December: «مفيش سكوت أبدًا»). The app's last
+        // resort in ListeningService is Needs.ask - it asks, it does not go quiet - so a sentence the mirror could not
+        // place is the app asking its own question, and reporting it as a silent NOTHING hid the only thing he hears.
+        // an empty answer is the same thing: the app placed nothing, and its own last resort is a question
+        // (17 December: «امتى التحديث الجديد» was the last wrong action on the full path, and it was this)
+        if (answer == null || answer.length() == 0 || "NOTHING".equals(answer)) {
+            if (out != null && out.length > 0 && (out[0] == null || out[0].length() == 0)) out[0] = Needs.ask(said);
+            return "ASK";
+        }
+        return answer;
     }
 
     static String actRaw(String said, boolean correctorOn, boolean modelLive, String[] out) {
