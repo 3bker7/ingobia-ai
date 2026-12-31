@@ -485,6 +485,11 @@ public final class ShippedPath {
             lastAskSite = "s40 (acted: read, did not act)";
             if (r.say != null && r.say.trim().length() > 0) out[0] = r.say.trim();
         }
+        // A SPOKEN REFUSAL IS NOT A QUESTION (31 December): «سجل الصوت» is answered «مش بعرف أسجل صوت — التطبيق بيكتب
+        // كلام بس», and the mirror reported ASK, so a row that expects a refusal with the thing named could only ever
+        // be counted as a question. The assistant's own line that is not a question is a statement: SAY.
+        if (!acts && r.kind == Assist.NOTE_READ && r.say != null && r.say.trim().length() > 0
+                && !r.say.trim().endsWith("؟")) return "SAY";
         return acts ? intent : "ASK";
     }
 
