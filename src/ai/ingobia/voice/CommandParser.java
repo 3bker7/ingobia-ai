@@ -256,6 +256,15 @@ public final class CommandParser {
         // 31 December). Read before the app table, because «اطفي الكاميرا» is not a camera to open - it is a program
         // that cannot be switched off - and read after Setting, because a thing with a screen the phone publishes
         // opens that screen instead.
+        // A SWITCH VERB IN FRONT OF A WORD WITH NO SWITCH IS A QUESTION (main, 31 December): «شغل التحديث» and «اطفي
+        // حول» were answered with nothing at all. Read before the refusal table, because a refusal names a thing that
+        // is not there, and these words name nothing switchable at all.
+        String ambiguous = NoSwitch.ambiguous(raw);
+        if (ambiguous.length() > 0) {
+            c.type = Command.SAY;
+            c.text = ambiguous;
+            return c;
+        }
         String noSwitch = NoSwitch.answer(raw);
         if (noSwitch.length() > 0) {
             c.type = Command.SAY;

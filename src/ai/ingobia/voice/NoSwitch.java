@@ -26,6 +26,31 @@ public final class NoSwitch {
     /** The verbs that ask for a switch to be turned off. «شغل» is not one of them: it opens. */
     static final String[] OFF = {"اطفي", "أطفي", "طفي", "اقفل", "أقفل", "قفل", "قفلي", "اطفيلي"};
 
+    /** The verbs that ask for a switch to be turned on, for the words below that have no switch either side. */
+    static final String[] ON = {"شغل", "أشغل", "اشغل", "ولع", "ولّع", "افتح"};
+
+    /**
+     * THE WORDS THAT NAME NOTHING SWITCHABLE (main, 31 December): «شغل التحديث» and «اطفي حول» are a switch verb in
+     * front of a word with no switch behind it - an update of what, a transfer or an «about» - and the app said nothing
+     * at all. The answer is a question about the word he used, not a refusal (a refusal would name a thing that is not
+     * there) and not silence.
+     */
+    static final String[] AMBIGUOUS = {"التحديث", "تحديث", "حول"};
+
+    /** The question a switch verb in front of one of those words asks, or "" when the sentence is not that shape. */
+    public static String ambiguous(String said) {
+        String t = spaced(said);
+        if (t.length() == 0) return "";
+        boolean verb = false;
+        for (int i = 0; i < OFF.length; i++) if (has(t, OFF[i])) verb = true;
+        for (int i = 0; i < ON.length; i++) if (has(t, ON[i])) verb = true;
+        if (!verb) return "";
+        for (int i = 0; i < AMBIGUOUS.length; i++) {
+            if (has(t, AMBIGUOUS[i])) return "تقصد إيه بـ«" + AMBIGUOUS[i] + "»؟";
+        }
+        return "";
+    }
+
     /** word, and the name to say back. Latin words are matched as whole words, so «ip» is not inside «ship». */
     public static final String[][] HARD = {
             {"vpn", "VPN"}, {"proxy", "البروكسي"}, {"dns", "DNS"}, {"ip", "IP"}, {"mac", "MAC"},
