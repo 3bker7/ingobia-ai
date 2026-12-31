@@ -191,6 +191,16 @@ public final class IntentRoute {
         }
         Command c = new Command();
         c.raw = said;
+        // A RADIO THE PHONE KEEPS BEHIND A SCREEN IS OPENED, NOT PROMISED AND NOT SILENT (main, 31 December): «شغل الواي
+        // فاي» and «قفل البلوتوث» came out as a sentence to say with nothing in it, and the app said nothing at all.
+        // Android does not let an app flip these, and the phone publishes a panel for them, so the command is the
+        // capability and the runner opens the panel and says which one - the same place «شغل الكشاف» already goes.
+        String panelId = Utilities.capability(said);
+        if (panelId.length() > 0 && Capability.PANEL.equals(Capability.kind(panelId))) {
+            c.type = Command.OPEN_APP;
+            c.target = panelId;
+            return c;
+        }
         if ("TORCH".equals(intent)) {
             String cap = Utilities.capability(said);
             if (cap.length() == 0) return null;
