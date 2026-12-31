@@ -24,6 +24,8 @@ public final class NearDay {
     static final String[] DAYPART = {"الصبح", "بليل", "بالليل", "العصر"};
 
     /** Words that are time, not a day he failed to say: «بعد ساعة»، «الأسبوع الجاي»، «الجاي» itself. */
+    static final String[] PRAYER = {"صلاة", "الصلاه", "صلاه", "صلاتين"};
+
     static final String[] TIMEISH = {"ساعه", "ساعة", "دقيقه", "دقيقة", "سنه", "سنة", "الجاي", "الجاية", "بعد",
             "الاسبوع", "الشهر"};
 
@@ -132,6 +134,10 @@ public final class NearDay {
             // question (the gate's finding on 389, 21 December).
             if (When.timeWord(before)) continue;
             if (in(TIMEISH, before)) continue;
+            // «صلاة» is a prayer, not a day the app failed to read (main, 31 December): «نبهني صلاة العصر» asked
+            // «تحب أحطه أنهي يوم؟» because «صلاة» sat where the day goes, and the part missing from that sentence is
+            // the hour. The hour question is asked by the reminder path, which knows a prayer from a part of the day.
+            if (in(PRAYER, before)) continue;
             // the word has to sit right after the alarm word: «حط منبه القمر الصبح» is a day he failed to say, while
             // «نبهني أكلم المدير الصبح» is a reminder whose content is the sentence, not a day (the suite caught the
             // second one the moment the first was fixed, 21 December)

@@ -82,6 +82,25 @@ public class DayPartTest {
         t("أفكرك إمتى؟".equals(Clock.reminder("حط منبه للدوا", prayNow).say),
                 "a reminder with no prayer in it still asks when: " + Clock.reminder("حط منبه للدوا", prayNow).say);
 
+        // «صلاة العصر» NAMES A PRAYER AND «العصر» ALONE NAMES A PART OF THE DAY (main's decision, 31 December): the
+        // word «صلاة» turns the question to the hour, because a prayer's hour is never guessed; «العصر» on its own
+        // keeps the rule it had. The two cases are told apart by «صلاة» and by nothing else.
+        t("العصر عندك كام؟".equals(Clock.reminder("نبهني صلاة العصر", prayNow).say),
+                "a prayer with «صلاة» asks the hour: " + Clock.reminder("نبهني صلاة العصر", prayNow).say);
+        t("المغرب عندك كام؟".equals(Clock.reminder("اضبط تنبيه صلاة المغرب", prayNow).say),
+                "and so does «صلاة المغرب», instead of ringing at six on a guess: "
+                        + Clock.reminder("اضبط تنبيه صلاة المغرب", prayNow).say);
+        t("أفكرك إمتى؟".equals(Clock.reminder("نبهني كل يوم اشرب مية", prayNow).say),
+                "a daily reminder with no hour still asks, it is not «in an hour»: "
+                        + Clock.reminder("نبهني كل يوم اشرب مية", prayNow).say);
+
+        // «كل ساعة» IS A TIME HE SAID (main's decision, 31 December): the first ring is one hour from now, and the
+        // line says so. The repeat itself comes from the sentence where the reminder is created.
+        Clock.Timer hourly = Clock.reminder("نبهني اشرب مية كل ساعة", prayNow);
+        t(hourly.ms == 3600000L, "«كل ساعة» rings in an hour: " + hourly.ms);
+        t(hourly.say.contains("كل ساعة") && hourly.say.contains("أول مرة بعد ساعة من دلوقتي"),
+                "and says when the first one is: " + hourly.say);
+
         System.out.println(bad == 0 ? "DayPartTest: PASS" : "DayPartTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
     }

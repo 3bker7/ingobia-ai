@@ -275,6 +275,15 @@ public final class Clock {
                     && !hasDayPart(rnDay) && !nearDayPart(rnDay)) {
                 return new Timer(0, 0, "", "أفكرك " + When.dayWord(said) + " الساعة ٨ الصبح؟");
             }
+            // «صلاة العصر» NAMES A PRAYER, AND «العصر» ALONE NAMES A PART OF THE DAY (main's decision, 31 December):
+            // with the word «صلاة» in it the sentence asks the prayer's hour, because a prayer's hour is never guessed;
+            // «العصر» and «الفجر» on their own keep the rule they already had (three in the afternoon; the dawn asks,
+            // because its hour moves). The two cases are told apart by «صلاة» and by nothing else.
+            String rnPrayer = NameSlot.norm(said);
+            if (When.clockHour(rnPrayer) < 0 && Clock.duration(said) <= 0 && saysPrayer(rnPrayer)) {
+                String prayerName = prayerWord(said);
+                if (prayerName.length() > 0) return new Timer(0, 0, "", prayerName + " عندك كام؟");
+            }
             When.Out w = When.resolve(said, now);
             if (w.ok() && w.at > now) {
                 String what = text(said);
@@ -307,6 +316,19 @@ public final class Clock {
                     return new Timer(0, 0, "", head + "يوم "
                             + Every.arabic(String.valueOf(When.dayOfMonthNumber(wt, dom))) + " الساعة كام؟");
                 }
+                // «كل ساعة» IS A TIME HE SAID (main's decision, 31 December): the first ring is one hour from now,
+                // and the line says so, so a wrong start is one word away. The repeat itself is taken from the
+                // sentence by Every where the reminder is created, and the reminder is confirmed before it exists.
+                // Only the hourly rule: «كل يوم» with no hour is not "in an hour" and keeps its question.
+                String hourly = Every.parse(NameSlot.norm(said));
+                if (hourly.startsWith("H:")) {
+                    long first = now + 3600000L;
+                    String whatH = text(said);
+                    if (whatH.length() == 0) whatH = rest(said);
+                    String sayH = "هفكرك " + Every.spoken(hourly, said) + "، أول مرة بعد ساعة من دلوقتي";
+                    if (whatH.length() > 0) sayH = sayH + " بـ«" + whatH + "»";
+                    return new Timer(3600000L, first, whatH, sayH);
+                }
                 return new Timer(0, 0, "", "أفكرك إمتى؟");
             }
             return new Timer(0, 0, "", "قوللي بعد قد إيه — مثلاً «فكرني بعد ساعة»");
@@ -323,6 +345,17 @@ public final class Clock {
      * The prayer he named, in his own word («الفجر»، «العصر»): the hour of a prayer is never guessed, so a reminder
      * about one asks it. Empty when the sentence names no prayer.
      */
+    /** True when the sentence carries the word «صلاة»: the word that makes a prayer a prayer and not a part of the day. */
+    static boolean saysPrayer(String said) {
+        String n = NameSlot.norm(said);
+        String[] w = n.split("\\s+");
+        for (int i = 0; i < w.length; i++) {
+            String b = w[i].startsWith("ال") && w[i].length() > 3 ? w[i].substring(2) : w[i];
+            if (w[i].equals(NameSlot.norm("صلاة")) || b.equals(NameSlot.norm("صلاه")) || b.equals(NameSlot.norm("صلاة"))) return true;
+        }
+        return false;
+    }
+
     static String prayerWord(String said) {
         String n = NameSlot.norm(said);
         String[] prayers = {"الفجر", "فجر", "الظهر", "الضهر", "العصر", "المغرب", "العشا", "العشاء"};
