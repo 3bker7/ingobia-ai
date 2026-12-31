@@ -288,6 +288,13 @@ public final class Clock {
             if (When.clockHour(NameSlot.norm(said)) < 0) {
                 // the day is heard and the hour is the missing part: the question names the hour, not the whole time
                 // (owner, 19 December: «خلاص ذكرني السبت الصبح» asked «أفكرك إمتى؟» though «السبت الصبح» was said)
+                // A PRAYER IS A TIME HE NAMED (31 December): «حط تنبيه صلاة الفجر» asked «أفكرك إمتى؟» and «نبهني
+                // صلاة العصر» asked «تحب أحطه أنهي يوم؟» - the day, when the part that is missing is the hour. The
+                // alarm path asks the one question that fits a prayer, because the prayer's hour is never guessed
+                // (it moves through the year and differs by where he prays); the reminder asks the same one, so the
+                // same request does not get three different questions.
+                String prayer = prayerWord(said);
+                if (prayer.length() > 0) return new Timer(0, 0, "", prayer + " عندك كام؟");
                 String day = When.dayWord(said);
                 if (day.length() > 0) return new Timer(0, 0, "", "أفكرك " + day + " الساعة ٨ الصبح؟");
                 // a day of the month is a day too: «فكرني كل شهر يوم ٥» asked «أفكرك إمتى؟» with the day and the repeat
@@ -310,6 +317,26 @@ public final class Clock {
         String say = "هفكرك " + When.readBack(at, said);
         if (what.length() > 0) say = say + " بـ«" + what + "»";
         return new Timer(ms, at, what, say);
+    }
+
+    /**
+     * The prayer he named, in his own word («الفجر»، «العصر»): the hour of a prayer is never guessed, so a reminder
+     * about one asks it. Empty when the sentence names no prayer.
+     */
+    static String prayerWord(String said) {
+        String n = NameSlot.norm(said);
+        String[] prayers = {"الفجر", "فجر", "الظهر", "الضهر", "العصر", "المغرب", "العشا", "العشاء"};
+        for (int i = 0; i < prayers.length; i++) {
+            String p = NameSlot.norm(prayers[i]);
+            String[] w = n.split("\\s+");
+            for (int j = 0; j < w.length; j++) {
+                String b = w[j].startsWith("ال") && w[j].length() > 3 ? w[j].substring(2) : w[j];
+                if (w[j].equals(p) || b.equals(p)) {
+                    return prayers[i].startsWith("ال") ? prayers[i] : "ال" + prayers[i];
+                }
+            }
+        }
+        return "";
     }
 
     /** The duration in a sentence: «١٠ دقايق»، «ساعتين»، «نص ساعة»، «بعد ٣ ساعات». */

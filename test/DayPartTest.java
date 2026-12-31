@@ -71,6 +71,17 @@ public class DayPartTest {
             t(d.startsWith("ask=") && d.contains("الصبح ولا بالليل"), "«" + unclear[i] + "» asks which half of the day: " + d);
         }
 
+        // A PRAYER IN A REMINDER ASKS THE PRAYER'S HOUR (31 December): «حط تنبيه صلاة الفجر» was answered «أفكرك
+        // إمتى؟» while «اضبط منبه صلاة الفجر» was answered «الفجر عندك كام؟» - one request, two different questions.
+        // The hour of a prayer is never guessed, so the question is the one that fits it, whichever verb he used.
+        long prayNow = System.currentTimeMillis();
+        t("الفجر عندك كام؟".equals(Clock.reminder("حط تنبيه صلاة الفجر", prayNow).say),
+                "a reminder about the dawn asks the dawn's hour: " + Clock.reminder("حط تنبيه صلاة الفجر", now).say);
+        t("الفجر عندك كام؟".equals(Clock.reminder("اضبط منبه صلاة الفجر", prayNow).say),
+                "and the alarm asks the same question: " + Clock.reminder("اضبط منبه صلاة الفجر", prayNow).say);
+        t("أفكرك إمتى؟".equals(Clock.reminder("حط منبه للدوا", prayNow).say),
+                "a reminder with no prayer in it still asks when: " + Clock.reminder("حط منبه للدوا", prayNow).say);
+
         System.out.println(bad == 0 ? "DayPartTest: PASS" : "DayPartTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
     }
