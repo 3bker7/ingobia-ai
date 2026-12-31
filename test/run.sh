@@ -308,6 +308,10 @@ run() {
     FAILS=$((FAILS + 1))
   fi
 }
+# A CLASS OLDER THAN ITS SOURCE FAILS THE RUN (main, 31 December): a stale Clock.class in out-test made a test report a
+# defect that was not in the code, and the same hole can hide a green that is not there. It runs before the first test.
+python3 tools/stale_classes.py || { echo 'SUITE: FAIL (a class in out-test is older than its source: the run would measure old code)'; exit 1; }
+
 run PipelineTest 3
 run Check 2
 run WavTest 8

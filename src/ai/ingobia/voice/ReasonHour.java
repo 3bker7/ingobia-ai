@@ -38,6 +38,24 @@ public final class ReasonHour {
     /** The only default: eight in the morning, for a reason that is not in the table. */
     public static final int DEFAULT = 8;
 
+    /**
+     * Whether a reason in the table is actually in the sentence (main, 31 December): the default hour belongs to a
+     * reason the table knows, or to a day he named - not to every reminder. «فكرني أبعت للمدير الرسالة» has no reason
+     * in the table, so it asks; «حط منبه للدوا» has one, so it is set at eight.
+     */
+    public static boolean known(String said) {
+        String[] w = said == null ? new String[0] : NameSlot.norm(Normalize.of(said)).trim().split("\\s+");
+        for (int i = 0; i < w.length; i++) {
+            if (w[i].length() == 0) continue;
+            String bare = bare(w[i]);
+            for (int j = 0; j < TABLE.length; j++) {
+                String t = NameSlot.norm(Normalize.of(TABLE[j][0]));
+                if (w[i].equals(t) || bare.equals(bare(t))) return true;
+            }
+        }
+        return false;
+    }
+
     /** The hour the reason implies, or {@link #DEFAULT} when it is not in the table. */
     public static int hour(String said) {
         String[] w = Volume.words(said);

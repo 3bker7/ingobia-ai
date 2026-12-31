@@ -85,9 +85,10 @@ public class WakeVerbTest {
                     "the prayer asks, and the day is in the question: «" + prayer[i][0] + "» → " + say + " (at " + at + ")");
         }
 
-        // a day on its own still asks the hour (the ruling NeedsTest holds)
-        t("ASK".equals(ShippedPath.act("صحيني الأحد الجاي", true, true, new String[1])),
-                "«صحيني الأحد الجاي» still asks the hour: " + ShippedPath.detail("صحيني الأحد الجاي"));
+        // main, 31 December: a day he named with no hour is set at eight in the morning and the line says which hour
+        // it used - the question was a turn spent on a word the app already has, and one word changes the alarm.
+        t(ShippedPath.detail("صحيني الأحد الجاي").startsWith("at="),
+                "«صحيني الأحد الجاي» is set at the app's hour: " + ShippedPath.detail("صحيني الأحد الجاي"));
 
         System.out.println("WakeVerbTest: " + n + " sentences, " + set + " set, " + asked + " asked, " + silent + " silent");
         System.out.println(bad == 0 ? "WakeVerbTest: PASS" : "WakeVerbTest: " + bad + " failed");

@@ -137,7 +137,11 @@ public final class Clock {
         boolean alarmWord = timeRequest(n);
         // and a sentence that names nothing to remind him about («نبهني» alone) keeps the open question: there is no
         // reason to hang an hour on (main, 31 December: the default is for a reason, not for a bare verb)
-        if (w.at <= 0 && !offAlarm && alarmWord && hasReason(said) && When.clockHour(n) < 0 && !namesOtherThing(n)) {
+        // THE DEFAULT BELONGS TO A REASON THE TABLE KNOWS, OR TO A DAY HE NAMED (main, 31 December): «حط منبه للدوا»
+        // is eight in the morning, but «فكرني أبعت للمدير الرسالة» has no reason and no day, so it asks - the rule is
+        // «if the code has a default, use it», not «every reminder is set».
+        boolean hasDefault = When.namesDay(n) || ReasonHour.known(said);
+        if (w.at <= 0 && !offAlarm && alarmWord && hasDefault && When.clockHour(n) < 0 && !namesOtherThing(n)) {
             int def = When.namesDay(n) ? 8 : ReasonHour.hour(said);
             Alarm a = withDefaultHourAlarm(said, def, now);
             if (a != null) return a;
@@ -458,7 +462,12 @@ public final class Clock {
                 // word accepts it, one word corrects it, and nothing is set until he answers. A sentence with no
                 // reason in it at all («نبهني» alone) still asks the open question, because there is nothing to hang
                 // an offer on.
-                if (timeRequest(NameSlot.norm(said)) && hasReason(said)) {
+                // a day he named counts as a default even when it is «بكرة» rather than a weekday, and so does a
+                // length («بعد يومين»): the app has eight in the morning for those, and one word changes it
+                String rnDef = NameSlot.norm(said);
+                boolean dayDefault = When.namesDay(rnDef) || rnDef.contains("بكرة") || rnDef.contains("بكره")
+                        || rnDef.contains("النهاردة") || rnDef.contains("النهارده") || dayOffsetWords(said).length() > 0;
+                if (timeRequest(rnDef) && (dayDefault || ReasonHour.known(said))) {
                     Timer tr = withDefaultHour(said, ReasonHour.hour(said), now);
                     if (tr != null) return tr;
                 }

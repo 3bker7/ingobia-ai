@@ -94,9 +94,9 @@ public class DayPartTest {
         t("المغرب عندك كام؟".equals(Clock.reminder("اضبط تنبيه صلاة المغرب", prayNow).say),
                 "and so does «صلاة المغرب», instead of ringing at six on a guess: "
                         + Clock.reminder("اضبط تنبيه صلاة المغرب", prayNow).say);
-        t(Clock.reminder("نبهني كل يوم اشرب مية", prayNow).firesAt > 0
-                        && Clock.reminder("نبهني كل يوم اشرب مية", prayNow).say.indexOf("٨:٠٠ ص") > 0,
-                "a daily reminder with no hour is set at the app's hour, not «in an hour»: "
+        // a reason the table does not know and no hour: the open question, not a guessed eight (main, 31 December)
+        t(Clock.reminder("نبهني كل يوم اشرب مية", prayNow).firesAt == 0,
+                "a daily reminder with no hour and no known reason asks: "
                         + Clock.reminder("نبهني كل يوم اشرب مية", prayNow).say);
 
         // «كل ساعة» IS A TIME HE SAID (main's decision, 31 December): the first ring is one hour from now, and the
@@ -166,8 +166,8 @@ public class DayPartTest {
         t(wrongRows == 0, "every line of the reason table, in the four forms, comes out right in both families ("
                 + (rows - wrongRows) + " of " + rows + ")");
         // and a reason that is not in the table gets the only default, never an invented hour
-        t(Clock.alarm("حط منبه اقرا قران", prayNow).at > 0 && Clock.alarm("حط منبه اقرا قران", prayNow).say.contains("٨:٠٠ ص"),
-                "a reason that is not in the table gets eight in the morning: " + Clock.alarm("حط منبه اقرا قران", prayNow).say);
+        t(Clock.alarm("حط منبه اقرا قران", prayNow).at == 0,
+                "a reason that is not in the table asks instead of taking a guessed hour: " + Clock.alarm("حط منبه اقرا قران", prayNow).say);
 
         // «بدري» SAYS THE SAME THING IN BOTH FAMILIES (main, 31 December): it is his word for an hour he has in mind
         // and has not said, so neither path may guess one, and the two may not answer differently.

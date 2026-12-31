@@ -360,7 +360,10 @@ public final class AppWordTest {
         ok("«هوصل بعد ساعة» is a message", !ai.ingobia.voice.Body.thingOnly("هوصل بعد ساعة"));
         ok("«صورة جميلة» is a message", !ai.ingobia.voice.Body.thingOnly("صورة جميلة"));
         String[] sb = new String[1];
-        ok("on the path it asks", "ASK".equals(ShippedPath.act("ابعت صورة لمحمود", true, true, sb)));
+        // main, 31 December: the app sends words, so a picture is refused with the thing named instead of asking
+        // what to send - a question whose answer could never make the picture sendable.
+        ok("on the path it is refused with the name",
+                "CANNOT".equals(ShippedPath.act("ابعت صورة لمحمود", true, true, sb)) && sb[0].indexOf("صورة") >= 0);
         ok("a real message still sends", "SEND".equals(ShippedPath.act("ابعت لمحمود إني وصلت", true, true, sb)));
         // a time phrase is not a name
         ok("«كلم مها بعد نص ساعة» carries a time", ai.ingobia.voice.TimeInName.has("كلم مها بعد نص ساعة"));

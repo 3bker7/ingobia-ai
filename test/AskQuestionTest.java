@@ -30,7 +30,9 @@ public final class AskQuestionTest {
         asks("فكرني كل يوم الساعة ٩ بالدوا", "at=2026-12-20 09:00");
         asks("فكرني كل يوم الساعة ٩ بالدوا", "every=daily");
         // 31 December: a reason with no hour gets the app's own hour offered back, so the answer is one word
-        asks("فكرني أدفع فاتورة الميه", "at=2026-12-20 08:00");
+        // and a sentence with no reason in the table and no day keeps the open question (main, 31 December: the default
+        // belongs to a reason the table knows, not to every reminder)
+        asks("فكرني أدفع فاتورة الميه", "أفكرك إمتى؟");
         // BUILD DECISION, 21 December (decision-1061): a day he named AND a part of the day is a time, not a question. «السبت
         // الصبح» is Saturday at eight in the reminder and in the alarm; asking about a time he already said is the
         // defect 7.92 fixed («بالليل يعني كام؟»). This amends the example in the 19 December decision, not its rule.
