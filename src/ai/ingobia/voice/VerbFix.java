@@ -32,6 +32,10 @@ public final class VerbFix {
             {"نبهيني", "نبهني"}, {"نبهينى", "نبهني"},
             {"ذكريني", "ذكرني"}, {"ذكرينى", "ذكرني"},
             {"صحينى", "صحيني"},
+            // «سجلي صوت لمراتي» is the same request said to a woman, and the app wrote a NOTE instead of refusing the
+            // voice message it cannot send (found 31 December, a wrong action in the third set: the feminine form was
+            // not in the table, so «سجل صوت» never matched and the sentence fell to the note reading)
+            {"سجلي", "سجل"}, {"سجلى", "سجل"},
             {"المشنبه", "المنبه"}, {"المنهب", "المنبه"}, {"المشنبة", "المنبه"},
             {"تحصيني", "صحيني"}, {"تحصينى", "صحيني"}, {"تصحيني", "صحيني"},
             // the recogniser hears the verb as a noun: «حسبة ثمانية عشر في ثلاثة» is «احسب ١٨ في ٣»، و«عداد عشرين

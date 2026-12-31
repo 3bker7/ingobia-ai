@@ -1079,6 +1079,16 @@ public class ListeningService extends Service implements VoiceEngine.Listener {
             saidAndDone(Target.ASK_CANCEL);
             return;
         }
+        // AN UNSUPPORTED VERB IS REFUSED BEFORE THE NAME IS ASKED (main, 31 December): «ابعت رسالة صوتية لمحمد» asked
+        // «تقصد مين؟» and then would have refused anyway - a question whose answer changes nothing, and work taken
+        // from him for nothing. The order is: is the verb supported? no -> refuse and name the reason; yes -> is the
+        // name clear? no -> ask; yes -> do it.
+        if (Addressed.voiceMessage(cleanFirst.trim())) {
+            Trail.add(this, "رفض قبل السؤال: " + cleanFirst.trim());
+            SafeLog.add("TARGET", "CANNOT_VOICE");
+            saidAndDone(Addressed.CANNOT_VOICE);
+            return;
+        }
         if (Target.mustAsk(cleanFirst.trim())) {
             Trail.add(this, "هدف مش معروف: " + cleanFirst.trim());
             SafeLog.add("TARGET", "ASK_WHO");

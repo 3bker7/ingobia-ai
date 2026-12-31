@@ -1394,6 +1394,9 @@ public final class ShippedPath {
                 }
                 return "PHONE";
             }
+            // the app refuses an unsupported verb before it asks who (ListeningService, main 31 December): the
+            // question would not change the answer, so it is not asked
+            if (Addressed.voiceMessage(said)) { out[0] = Addressed.CANNOT_VOICE; return "SAY"; }
             out[0] = Target.ASK_WHO;
             return ask(27);
         }

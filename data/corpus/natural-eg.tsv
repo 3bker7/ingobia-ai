@@ -69,3 +69,9 @@ device_control	OTHER	قوللي الوقت
 device_control	OTHER	اقفل التسجيل الصوتي		التسجيل الصوتي
 device_control	OTHER	اطفي التسجيل الصوتي		التسجيل الصوتي
 device_control	OTHER	قفلي التسجيل الصوتي		التسجيل الصوتي
+# AN UNSUPPORTED VERB WITH A CLEAR NAME (main, 31 December): the app cannot send a voice message at all, so the
+# refusal comes before the question «تقصد مين؟» - the question's answer changes nothing. Every row here was run on the
+# old code (675a714) and failed there: it asked «تقصد مين؟» instead of refusing.
+send_voice_message	VOICE	ابعت رسالة صوتية لمحمود
+send_voice_message	VOICE	ابعت فويس لسلمى
+send_voice_message	VOICE	سجلي صوت لمراتي
