@@ -752,6 +752,17 @@ run RecordGateTest 60
 # below it - WiringTest among them - ran after the suite had already printed PASS: a failing test that the verdict
 # never counted, which is the same "green that means nothing" the top of this file warns about. WiringTest was red
 # on 8.92 while the suite said PASS, and that is how it was found.
+# THE COUNT IS PART OF THE VERDICT (main, 31 December): the suite was 411/411 for a day while run.sh declared 413,
+# because the list of programs was read from a copy that had been taken before two tests were added - a green that was
+# two tests short, and the worst kind, because a failing test shows itself and a missing one does not. Two different
+# numbers is a failure, not a warning. TEST_ONLY and TEST_SKIP deliberately run fewer, so the count is checked only
+# when neither is set.
+DECLARED=$(grep -c '^run ' "$0")
+if [ "${TEST_ONLY:-0}" = "0" ] && [ "${TEST_SKIP:-0}" = "0" ] && [ "$RAN" -ne "$DECLARED" ]; then
+  echo "SUITE: FAIL ($RAN test programs ran, $DECLARED are declared in run.sh - a test that never ran is a green that means nothing)"
+  exit 1
+fi
+echo "count: $RAN test programs ran, $DECLARED declared in run.sh"
 if [ "$FAILS" -eq 0 ]; then
   echo "SUITE: PASS"
 else
