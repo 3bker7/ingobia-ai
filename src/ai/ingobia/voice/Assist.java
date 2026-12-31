@@ -78,9 +78,26 @@ public final class Assist {
                 return null;
             }
             if (ReadOut.readLead(said)) return null;
+            // A VOICE REQUEST IS NOT A NOTE (main, 31 December): «سجل الصوت» was written down as a note called
+            // «الصوت». The app does not record sound at all, so the request is refused with the thing named, before
+            // anything is written - the same shape the send path already uses for a voice message.
+            if (asksToRecordSound(said)) {
+                return new Reply(NOTE_READ, "مش بعرف أسجل صوت — التطبيق بيكتب كلام بس", "", 0);
+            }
             String body = Clock.text(said);
             if (body.length() == 0) body = stripVerb(said);
             if (body.length() == 0) return new Reply(NOTE, "قوللي الملاحظة نفسها", "", 0);
+            // NO EMPTY NOTE (main, 31 December): a note he did not ask for, or one with nothing in it, looks to him
+            // like the data was lost. A note verb with a single word behind it that is not a target («للمحاسبة»،
+            // «للجزار» are targets and stay notes) is a request with the content missing: «سجل الفاتورة» asks what
+            // about the invoice, and «سجل بسرعة» asks what to record at all.
+            String[] bw = body.trim().split("\\s+");
+            if (bw.length == 1 && bw[0].length() > 0 && !bw[0].startsWith("ل")) {
+                for (int i = 0; i < FILLER.length; i++) {
+                    if (bw[0].equals(FILLER[i])) return new Reply(NOTE, "أسجل إيه؟", "", 0);
+                }
+                return new Reply(NOTE, "أسجل إيه عن " + bw[0] + "؟", "", 0);
+            }
             return new Reply(NOTE, "كتبت ملاحظة: " + body, "", 0);
         }
         if ("ALARM".equals(intent)) {
@@ -138,6 +155,38 @@ public final class Assist {
     }
 
     /** «اكتب ملاحظة اشتري فاكهة» → «اشتري فاكهة»: the words after the verb. */
+    /** The words for sound, so a request to record it is answered instead of written down as a note. */
+    static final String[] SOUND = {"صوت", "صوتية", "صوتيه", "فويس", "voice", "تسجيل", "ميكروفون"};
+
+    /** The verbs that ask for a recording, in the forms he uses. */
+    static final String[] RECORD_VERBS = {"سجل", "سجّل", "سجلي", "سجلى", "سجلوا", "سجلولي"};
+
+    /** A word behind the verb that carries no content: «سجل بسرعة» has nothing to write down. */
+    static final String[] FILLER = {"بسرعة", "بسرعه", "حالا", "حالاً", "دلوقتي", "دلوقتى", "كده", "كدا",
+            "شوية", "شويه", "ببطء"};
+
+    /** Whether the sentence asks for a recording: a record verb and a word for sound. Word identity, not a substring. */
+    static boolean asksToRecordSound(String said) {
+        String[] t = NameSlot.norm(said).trim().split("\\s+");
+        boolean verb = false;
+        boolean sound = false;
+        for (int i = 0; i < t.length; i++) {
+            // «الصوت» and «صوت» are the same word here: the definite article is on it in «سجل الصوت» and off it in
+            // «سجل صوت لبابا», and the request is the same request
+            String w = t[i];
+            String b = w.startsWith("ال") && w.length() > 3 ? w.substring(2) : w;
+            for (int k = 0; k < RECORD_VERBS.length; k++) {
+                if (w.equals(NameSlot.norm(RECORD_VERBS[k]))) verb = true;
+            }
+            for (int k = 0; k < SOUND.length; k++) {
+                String s = NameSlot.norm(SOUND[k]);
+                String bs = s.startsWith("ال") && s.length() > 3 ? s.substring(2) : s;
+                if (w.equals(s) || b.equals(bs)) sound = true;
+            }
+        }
+        return verb && sound;
+    }
+
     static String stripVerb(String said) {
         String s = said.trim();
         // the noun is stripped in both spellings, and a sentence that is only a verb and a noun («اكتب ملحظه»)
