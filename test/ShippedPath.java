@@ -81,11 +81,17 @@ public final class ShippedPath {
      * branch must repeat it at least once (if it stops, it started speaking and the sets say so).
      */
     public static final java.util.Set<String> SPEAKS = new java.util.HashSet<String>(java.util.Arrays.asList(
-            "ASK", "BILL", "EXPENSE", "FIX", "HOME", "INSIDE", "INSTALLMENT", "OWED", "PAID", "READ"));
+            "ASK", "BILL", "EXPENSE", "FIX", "HOME", "INSIDE", "INSTALLMENT", "OWED", "PAID", "READ",
+            // THE PHONE'S OWN ANSWER IS SPOKEN, NOT ECHOED (31 December): «شغل الكشاف» is answered «ولّعت الكشاف», and
+            // the mirror reported the sentence back, so a line the app really says was measured as the app saying
+            // nothing. TORCH moved here from ANSWERS, where it was only because the mirror had no line for it.
+            // VOLUME stays in ANSWERS: its capability is not reached by an id on this path, so the mirror still has no
+            // line for it - and a branch is declared by what the data shows, not by what the app should do.
+            "TORCH"));
 
     public static final java.util.Set<String> ANSWERS = new java.util.HashSet<String>(java.util.Arrays.asList(
             "ALARM", "CALC", "CALENDAR", "CALL", "CANNOT", "LOCK", "NOTE", "NOTHING", "OPEN", "PHONE", "REMIND",
-            "SAY", "SEARCH", "SEND", "SHOT", "SPLIT", "STATE", "STATUS", "TIMER", "TORCH", "VOLUME",
+            "SAY", "SEARCH", "SEND", "SHOT", "SPLIT", "STATE", "STATUS", "TIMER", "VOLUME",
             // a settings screen: the line is the phone's answer, not the sentence (31 December: the app opens the
             // screen that holds the switch and says which one)
             "SETTING"));
