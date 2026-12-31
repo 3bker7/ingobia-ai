@@ -575,3 +575,4 @@
 {"id": "build-484", "outcome": "note", "reason": "build", "version": "8.152", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-485", "outcome": "note", "reason": "build", "version": "8.153", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-486", "outcome": "note", "reason": "build", "version": "8.154", "note": "gates: kb selftest, kb audit, test suite"}
+{"id": "natural-set", "outcome": "note", "reason": "gate", "version": "8.154", "note": "the third set: data/corpus/natural-eg.tsv, 50 sentences written here in the forms people speak (لل/بال/عال, feminine, misspellings), scored and printed on its own; baseline 13 right / 37 asked / 0 wrong"}

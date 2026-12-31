@@ -29,7 +29,11 @@ OUTDIR="build/external-gate"
 mkdir -p "$OUTDIR"
 javac --release 11 -encoding UTF-8 -nowarn -cp "build/classes:$LIBS" -d "$OUTDIR" test/ShippedPath.java tools/ForeignOut.java
 fail=0
-for set in foreign-eg foreign-blind; do
+# THE THIRD SET, WRITTEN HERE (main, 31 December): the two sets nobody here wrote do not carry the forms people
+# actually speak - «للنوم»، «بالغدا»، «عالتمرين»، the common misspellings, the feminine address - so a fix that only
+# worked on the bare word passed both of them and moved no number. This set covers those forms, lives in its own file,
+# and is scored and printed on its own: never mixed into the other two, and its numbers are reported separately.
+for set in foreign-eg foreign-blind natural-eg; do
   java -Dfile.encoding=UTF-8 -cp "$OUTDIR:build/classes:$LIBS" ForeignOut "data/corpus/$set.tsv" > "$OUTDIR/$set.out"
   echo "== $set"
   python3 tools/foreign_score.py "$OUTDIR/$set.out" > "$OUTDIR/$set.txt"
