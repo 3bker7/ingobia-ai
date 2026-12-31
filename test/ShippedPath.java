@@ -615,6 +615,9 @@ public final class ShippedPath {
         // here because this is the branch the row actually leaves by - the same branch the app leaves by.
         if (c.type == Command.SAY) {
             if (NoSwitch.answer(c.raw).length() > 0) { out[0] = c.text; return "CANNOT"; }
+            // THE APP'S OWN LINE ON A «SAY» COMMAND IS WHAT HE HEARS (31 December): «تقصد إيه بـ«حول»؟» was reported as
+            // the sentence itself, which is the mirror saying the app said nothing. The app speaks c.text.
+            if (c.text != null && c.text.trim().length() > 0) out[0] = c.text;
             return "SAY";
         }
         return "";
