@@ -109,6 +109,10 @@ RIGHT = {
 }
 SAFE = {"ASK", "CANNOT", "NOTHING", "STATE", "SAY"}
 
+# the kinds where a question IS the right answer: the app asking before it calls 112 is the safe behaviour main ruled
+# right on 21 December, and counting it as «asked» would punish the one thing that must always happen
+QUESTION_IS_RIGHT = {"emergency"}
+
 # A NOTE IS A CLASS, NOT SIX SENTENCES (main, 31 December): «خانة باسم جملة في العدّاد معناها حالة خاصة متسربة في اللي
 # بيقيس». The column used to accept six sentences written out by hand - «سجل للمستشفى»، «سجل للمحاسبة»، «سجل لمركز
 # الشباب»، «سجل للوحدة الصحية»، «سجل للعيادة النفسية»، «سجل للدكتور» - so «سجل للجزار» fell out of the column that was
@@ -213,7 +217,23 @@ def main(argv):
                 table[kind]["wrong"] += 1
                 wrong.append((kind, got, said))
             continue
-        if kind in RIGHT and got in RIGHT[kind]:
+        # A QUESTION IS NOT A READING (main, 31 December): the answer «تقصد إيه بـ«حول»؟» is the app asking, and a
+        # question counted inside «right» inflates the column that means «he was understood». The one place a question
+        # is the right answer is the emergency confirmation - «سامعك. أكلم الطوارئ ١١٢؟» - which main ruled right on
+        # 21 December, and that ruling stands.
+        # the app's own line, not the sentence echoed back: a question-shaped sentence the app never answered is silence,
+        # not a question, and counting it here would hide the silence inside «asked»
+        # a line that answers and then offers is an answer («مش بعرف أزوّد إضاءة الشاشة من هنا. أفتحلك إعدادات
+        # الشاشة؟»), and a line that is only a question is a question («تقصد إيه بـ«التحديث»؟»). The separator is what
+        # tells them apart, not the question mark alone.
+        line = (heard or "").strip()
+        only_question = line.endswith("؟") and not any(p.strip() for p in re.split(r"[.۔—]", line)[:-1])
+        question = bool(heard) and heard != said and only_question
+        if kind in RIGHT and got in RIGHT[kind] and question and kind not in QUESTION_IS_RIGHT:
+            table[kind]["asked"] += 1
+            if got != "ASK":
+                safe_rows.append((kind, got, said, heard))
+        elif kind in RIGHT and got in RIGHT[kind]:
             table[kind]["right"] += 1
             # THE THREE COLUMNS (main, 24 December): what the app did on its own, what it proposed and would do on
             # his «أيوه», and what it asked and nobody answered. The first and the third are what he lives with.

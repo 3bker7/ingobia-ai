@@ -107,7 +107,19 @@ CASE_SILENT_SAFE = [
     ("device_control", "التكييف", "CANNOT", "شغل التكييف", "DIRECT", "", "مابقدرش أشغل التكييف — ده مش مفتاح", "التكييف"),
 ]
 
+# A QUESTION IS NOT A READING, AND AN ANSWER THAT OFFERS IS AN ANSWER (main, 31 December): «تقصد إيه بـ«التحديث»؟» is
+# the app asking, and it was counted inside «right»; «مش بعرف أزوّد إضاءة الشاشة من هنا. أفتحلك إعدادات الشاشة؟» is an
+# answer with an offer, and counting it as a question would throw away a refusal that named the thing.
+CASE_QUESTION_LINES = [
+    ("device_control", "OTHER", "SAY", "شغل التحديث", "DIRECT", "", "تقصد إيه بـ«التحديث»؟", ""),
+    ("device_control", "OTHER", "SAY", "زود الاضاءة", "DIRECT", "",
+     "مش بعرف أزوّد إضاءة الشاشة من هنا. أفتحلك إعدادات الشاشة؟", ""),
+]
+
 CASES = [
+    ("a question line is asked, an answer that offers is right", CASE_QUESTION_LINES,
+     {"rows": 2, "right": 1, "asked": 1, "wrong": 0, "split": (1, 0, 1), "safe_listed": 1,
+      "silent": (1, 0), "silent_listed": 0}),
     ("a row with an expected hour and no line stays in the columns", CASE_ROWS_LOST,
      {"rows": 4, "right": 2, "asked": 2, "wrong": 0, "hits": (1, 1), "unmeasured": (2, 3),
       "split": (2, 2, 0), "safe_listed": 0, "silent": (0, 0), "silent_listed": 0}),
