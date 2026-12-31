@@ -101,3 +101,7 @@ device_control	OTHER	طفي الفلاش
 device_control	OTHER	شغل الفلاش
 device_control	OTHER	اقفل الواي فاي
 device_control	OTHER	شغل البلوتوث
+send_voice_message	SEND	سجل الصوت		صوت
+send_voice_message	SEND	سجل بسرعة
+send_voice_message	SEND	سجل الفاتورة
+send_voice_message	SEND	سجل
