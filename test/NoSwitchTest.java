@@ -50,11 +50,10 @@ public class NoSwitchTest {
                 NoSwitch.answer("قفل التسجيل الصوتي").indexOf("التسجيل الصوتي") >= 0);
         check("«اطفي الكاميرا» keeps the switching verb",
                 NoSwitch.answer("اطفي الكاميرا").indexOf("أطفي") > 0);
-        // the app's verb fixing shaves the last letter of the last word: «التسجيل الصوتي» reaches the parser as
-        // «التسجيل الصوت», and the row the set expects refused must still be refused, with the name
-        check("«قفل التسجيل الصوت» is still refused", NoSwitch.answer("قفل التسجيل الصوت").length() > 0);
-        check("«قفل التسجيل الصوت» names the thing",
-                NoSwitch.answer("قفل التسجيل الصوت").indexOf("التسجيل الصوتي") >= 0);
+        // the root fix is in the corrector, not here (main, 31 December): WordFix no longer shaves a name, so the
+        // sentence arrives whole. This table holds the words it was written for and nothing else - a word without its
+        // last letter is a different word, and it is not this table's job to guess it.
+        check("a shaved name is not this table's word", NoSwitch.answer("قفل التسجيل الصوت").length() == 0);
         // a sentence with no turn-off verb is not one of these at all
         check("«ال vpn ايه» is not a refusal", NoSwitch.answer("ال vpn ايه").length() == 0);
         System.out.println("NoSwitchTest: " + pass + " passed, " + fail + " failed");

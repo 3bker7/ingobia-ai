@@ -52,6 +52,15 @@ public final class NoSwitch {
 
     private NoSwitch() { }
 
+    /** Whether this word is one of the names in the table - asked by the corrector, so a repair never shaves one. */
+    public static boolean knows(String word) {
+        String w = spaced(word);
+        if (w.length() == 0) return false;
+        for (int i = 0; i < HARD.length; i++) if (matches(w, HARD[i][0])) return true;
+        for (int i = 0; i < PROGRAM.length; i++) if (matches(w, PROGRAM[i][0])) return true;
+        return false;
+    }
+
     /** Whether he asked for a switch to be turned off at all. */
     public static boolean asksOff(String said) {
         String t = spaced(said);
@@ -104,25 +113,7 @@ public final class NoSwitch {
         String t = NameSlot.norm(Normalize.of(said));
         t = t.replaceAll("[^\\p{L}\\p{N}]+", " ").trim();
         t = t.replaceAll("\\s+", " ").toLowerCase();
-        // THE LAST LETTER OF AN ARABIC WORD IS NOT WHAT NAMES IT (31 December): the app's own verb fixing turns
-        // «التسجيل الصوتي» into «التسجيل الصوت» before the parser reads it, so «قفل التسجيل الصوتي» reached this table
-        // as a word it did not know and asked «مفهمتش» - the app's own reading, and a row the set expects refused.
-        // Both sides lose the same last letter, so the name is still the name.
-        String[] w = t.split(" ");
-        StringBuilder b = new StringBuilder();
-        for (int i = 0; i < w.length; i++) {
-            if (i > 0) b.append(' ');
-            b.append(stem(w[i]));
-        }
-        return b.toString();
-    }
-
-    /** An Arabic word without the letter the verb fixing shaved off; a Latin word is left exactly as it is. */
-    static String stem(String w) {
-        if (w.length() < 4) return w;
-        for (int i = 0; i < w.length(); i++) if (w.charAt(i) >= 'a' && w.charAt(i) <= 'z') return w;
-        char last = w.charAt(w.length() - 1);
-        return last == 'ي' || last == 'ة' || last == 'ه' ? w.substring(0, w.length() - 1) : w;
+        return t;
     }
 
     static boolean has(String spaced, String word) {

@@ -25,6 +25,16 @@ public final class WordFixTest {
         ok("«اكلم» is not «اكتم»", WordFix.fix("محتاج اكلم هدير حالا").contains("اكلم"));
         // a swallowed letter, on the words the corpus actually lost it on (19 December): «الوت» is «الصوت»
         ok("«الوت» is «الصوت»", WordFix.fix("الوت واطي").contains("الصوت"));
+        // A NAME IS NOT A MISHEARD WORD (main, 31 December): the repair took the ي of «الصوتي» for a lost letter, so
+        // «قفل التسجيل الصوتي» reached the parser as «التسجيل الصوت» - a name nobody has - and the row the set
+        // expects refused asked «مفهمتش». Four shapes are held here: a technical word, an app name, a person's name
+        // and a screen name at the end of the sentence.
+        ok("a technical word at the end is not shaved", WordFix.fix("اطفي ال sensor").contains("sensor"));
+        ok("«التسجيل الصوتي» keeps its ي", WordFix.fix("قفل التسجيل الصوتي").contains("الصوتي"));
+        ok("an app name at the end is untouched", WordFix.fix("افتح يوتيوب").contains("يوتيوب"));
+        ok("a person's name at the end is untouched", WordFix.fix("اتصل على محمود").contains("محمود"));
+        ok("a screen name at the end is untouched", WordFix.fix("افتح الاضاءة").contains("الاضاءة"));
+        ok("«الصوتي» is not «الصوت»", !WordFix.fix("قفل التسجيل الصوتي").endsWith("الصوت"));
         ok("«ارلصوت» is «الصوت»", WordFix.fix("ارلصوت واطي").contains("الصوت"));
         ok("«افلاش» is «الفلاش»", WordFix.fix("طفي افلاش").contains("الفلاش"));
         ok("«دققة» is «دقيقة»", WordFix.fix("عايز مؤقت ١١ دققة").contains("دقيقة"));

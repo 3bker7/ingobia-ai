@@ -35,6 +35,11 @@ public final class WordFix {
             String n = NameSlot.norm(Normalize.of(w[i]));
             if (n.length() < 4) continue;
             if (known(n)) continue;
+            // A NAME IS NOT A MISHEARD WORD (main, 31 December): «التسجيل الصوتي» was repaired to «التسجيل الصوت» - the
+            // swallowed-letter rule took the ي of «الصوتي» for a letter the recogniser lost - and the sentence reached
+            // the parser with a name nobody has. An app name, a screen name and a name in the refuse table are left
+            // exactly as he said them, whatever they are one letter away from.
+            if (isName(w[i])) continue;
             String best = "";
             for (int k = 0; k < WORDS.length; k++) {
                 String cand = NameSlot.norm(Normalize.of(WORDS[k]));
@@ -42,7 +47,11 @@ public final class WordFix {
                 if (sameButDoubledOrSwapped(n, cand)) { best = WORDS[k]; break; }
                 // a swallowed letter is repaired only for the few everyday words the corpus actually lost it on:
                 // applied to the whole table it cost 9 rows on the held-out slice (19 December), so it is not a rule
-                if (swallowable(cand) && sameButSwallowedALetter(n, cand)) { best = WORDS[k]; break; }
+                // a heard word that is longer by a trailing ي or ة carries a suffix, not a lost letter: «الصوتي» is
+                // «the audio», and «الصوت» is «the sound» - two words, and the first one was being eaten
+                boolean suffix = n.length() == cand.length() + 1
+                        && (n.endsWith("ي") || n.endsWith("ة")) && !cand.endsWith("ي") && !cand.endsWith("ة");
+                if (swallowable(cand) && !suffix && sameButSwallowedALetter(n, cand)) { best = WORDS[k]; break; }
             }
             if (best.length() > 0) { w[i] = best; changed = true; }
         }
@@ -106,6 +115,17 @@ public final class WordFix {
         }
         return diff == 2 && second == first + 1
                 && a.charAt(first) == b.charAt(second) && a.charAt(second) == b.charAt(first);
+    }
+
+    /** A name the app knows: an app, a screen, or a thing in the refuse table. Never repaired. */
+    static boolean isName(String word) {
+        if (word == null || word.length() == 0) return false;
+        String n = NameSlot.norm(Normalize.of(word));
+        if (KnownApps.exact(word) || KnownApps.exact(n)) return true;
+        if (NoSwitch.knows(word)) return true;
+        // a screen the phone publishes: the same words Setting reads, so «الاضاءة» is never repaired into something else
+        if (Setting.of(word).length() > 0) return true;
+        return false;
     }
 
     static boolean known(String n) {

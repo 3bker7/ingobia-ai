@@ -62,3 +62,9 @@ device_control	OTHER	شغلي الفلاش
 device_control	OTHER	طفي الكشاف
 device_control	OTHER	وريني الساعة كام
 device_control	OTHER	قوللي الوقت
+call_contact	CALL	اتصل على محمود
+call_contact	CALL	رن على ماما
+open_app	OPEN	افتح يوتيوب
+device_control	OTHER	افتح الاضاءة
+device_control	OTHER	اطفي ال sensor		السنسور
+device_control	OTHER	اطفي ال cpu		المعالج
