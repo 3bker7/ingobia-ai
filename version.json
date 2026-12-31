@@ -1,9 +1,10 @@
 {
- "versionCode": 484,
- "versionName": "8.152",
+ "versionCode": 485,
+ "versionName": "8.153",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "12017ea03a9ea16e62da79a67f82cd79f2bd421f246500794a8e5f50e48c78b6",
+ "sha256": "1593e69230fdda239c615f3f0d4657d478cb9325e90918c7785fd0dd1a57ee6f",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.152.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.151.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.150.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.149.apk",
@@ -45,48 +46,48 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.88.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk"
  ],
- "notes": "سبب بدون وقت بقى ياخد عرض بالساعة اللي التطبيق بيستخدمها («أفكرك الساعة ٨ الصبح؟») بدل سؤال فاضي — في المنبه والتذكير.",
+ "notes": "جدول ساعات الأسباب: نوم ١٠ بالليل، غدا ٢ الضهر، تمرين ٦ بالليل، والباقي ٨ الصبح — عرض في المنبه والتذكير.",
  "apkSize": 15193673,
  "patches": [
   {
+   "fromCode": 484,
+   "fromName": "8.152",
+   "url": "https://3bker7.github.io/ingobia-ai/patches/484-485.bin",
+   "sha256": "589c33aaf3b5bd3f9f1332e5b7a010e3fe0a28f308c2780f1586965f76692e99",
+   "size": 775157,
+   "resultSha256": "1593e69230fdda239c615f3f0d4657d478cb9325e90918c7785fd0dd1a57ee6f"
+  },
+  {
    "fromCode": 483,
    "fromName": "8.151",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/483-484.bin",
-   "sha256": "8dd967871381b5c28b5b0e45df6b03e38184c0324c3778da88e112be5d648b94",
-   "size": 774772,
-   "resultSha256": "12017ea03a9ea16e62da79a67f82cd79f2bd421f246500794a8e5f50e48c78b6"
+   "url": "https://3bker7.github.io/ingobia-ai/patches/483-485.bin",
+   "sha256": "3cfb3ec67b8972f1623831fd8b9d997e402d68b5a2ac061cc746551db05f051c",
+   "size": 775356,
+   "resultSha256": "1593e69230fdda239c615f3f0d4657d478cb9325e90918c7785fd0dd1a57ee6f"
   },
   {
    "fromCode": 482,
    "fromName": "8.150",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/482-484.bin",
-   "sha256": "997d546d3312501a5e14f3ef80473fb124ed6ed16dbf96407a176cbb7d1f6038",
-   "size": 774683,
-   "resultSha256": "12017ea03a9ea16e62da79a67f82cd79f2bd421f246500794a8e5f50e48c78b6"
-  },
-  {
-   "fromCode": 481,
-   "fromName": "8.149",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/481-484.bin",
-   "sha256": "00df3f4d909a098e8628d20c7f87639c7db55e675a09f2c5ca66f66c056bff0a",
-   "size": 764153,
-   "resultSha256": "12017ea03a9ea16e62da79a67f82cd79f2bd421f246500794a8e5f50e48c78b6"
+   "url": "https://3bker7.github.io/ingobia-ai/patches/482-485.bin",
+   "sha256": "3669eabc0052e75af14fe0783a35c3ec4db83cfbb16fa5eb1454911d0db3cd56",
+   "size": 775267,
+   "resultSha256": "1593e69230fdda239c615f3f0d4657d478cb9325e90918c7785fd0dd1a57ee6f"
   },
   {
    "fromCode": 106,
    "fromName": "5.74",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/106-484.bin",
-   "sha256": "497909fa3723cd1a83153b8cd0c83df9f9c50f978a2ce79071a62413abf8d97c",
+   "url": "https://3bker7.github.io/ingobia-ai/patches/106-485.bin",
+   "sha256": "5f3ae406566daeb47887deb5638e0d1fc3ba6606fbe8f592e2a76652924aabcf",
    "size": 1072992,
-   "resultSha256": "12017ea03a9ea16e62da79a67f82cd79f2bd421f246500794a8e5f50e48c78b6"
+   "resultSha256": "1593e69230fdda239c615f3f0d4657d478cb9325e90918c7785fd0dd1a57ee6f"
   }
  ],
  "patch": {
   "fromCode": 106,
   "fromName": "5.74",
-  "url": "https://3bker7.github.io/ingobia-ai/patches/106-484.bin",
-  "sha256": "497909fa3723cd1a83153b8cd0c83df9f9c50f978a2ce79071a62413abf8d97c",
+  "url": "https://3bker7.github.io/ingobia-ai/patches/106-485.bin",
+  "sha256": "5f3ae406566daeb47887deb5638e0d1fc3ba6606fbe8f592e2a76652924aabcf",
   "size": 1072992,
-  "resultSha256": "12017ea03a9ea16e62da79a67f82cd79f2bd421f246500794a8e5f50e48c78b6"
+  "resultSha256": "1593e69230fdda239c615f3f0d4657d478cb9325e90918c7785fd0dd1a57ee6f"
  }
 }
