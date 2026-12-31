@@ -21,7 +21,11 @@ public final class CallAsk {
         t = t.replaceAll("\\s+", " ");
         boolean calls = has(t, "مكالمات") || has(t, "مكالمه") || has(t, "مكالمة") || has(t, "مكالم") || has(t, "اتصلت")
                 // «رنات» is the same question in his words: «في رنات من ولادي؟»
-                || has(t, "رنات") || has(t, "رنه") || has(t, "رنة");
+                || has(t, "رنات") || has(t, "رنه") || has(t, "رنة")
+                // «حد كلمني من العيادة؟» is the same question with a place in it (1 January): the sentence names who
+                // called and where from, and without «كلمني» here the whole question was unread - the app asked
+                // «مفهمتش» about a call log it can read.
+                || has(t, "كلمني") || has(t, "كلمنى") || has(t, "كلموني");
         // the calls from one person: «فيه مكالمات من محمود»
         if (calls && has(t, "من") && person(said).length() > 0) return FROM;
         // the last call he made: «مين آخر حد كلمته» - the pronoun at the end of the verb is the mark

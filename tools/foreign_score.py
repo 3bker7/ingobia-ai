@@ -269,9 +269,16 @@ def main(argv):
     # اسأل. السكوت نتيجة رابعة ممنوعة.» A row the app answered with nothing was counted inside «safe reply» and read as
     # an answer, so the silence could not move and nobody was looking at it. The mirror echoes the sentence when the app
     # says nothing, so «heard» equal to «said» - or missing - is the app saying nothing at all.
-    silent = [r for r in safe_rows if not r[3] or r[3] == r[2]]
-    spoke = len(safe_rows) - len(silent)
-    print("  of those: spoke %d   |   silent %d (the app said nothing at all)" % (spoke, len(silent)))
+    # THE PHONE'S OWN ANSWER IS NOT SILENCE (1 January): a STATE row is answered from the phone - the call log, the
+    # clock, the battery - and the mirror has no phone, so its line is the sentence itself. Counting that as silence
+    # blamed the app for the measure's blindness. It is counted apart, like an hour with no line to read.
+    unmeasured = [r for r in safe_rows if (not r[3] or r[3] == r[2]) and r[1] == "STATE"]
+    silent = [r for r in safe_rows if (not r[3] or r[3] == r[2]) and r[1] != "STATE"]
+    spoke = len(safe_rows) - len(silent) - len(unmeasured)
+    print("  of those: spoke %d   |   silent %d (the app said nothing at all)   |   the phone's answer, not measured %d"
+          % (spoke, len(silent), len(unmeasured)))
+    for kind, got, said, heard in unmeasured[:20]:
+        print("    unmeasured %-16s «%s»" % (kind, said))
     for kind, got, said, heard in silent[:60]:
         print("    silent %-18s «%s»" % (kind, said))
     for kind, got, said, heard in safe_rows[:40]:
