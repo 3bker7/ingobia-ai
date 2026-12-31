@@ -15,7 +15,7 @@ a patch that was not checked is a patch that can be broken.
 
     python3 tools/patch_rebuild.py [path-to-apk-being-published]
 """
-import hashlib, json, os, sys, time, urllib.request
+import hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.request
 
 SITE = 'https://3bker7.github.io/ingobia-ai/'
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -36,6 +36,64 @@ def get(url, tries=3):
             last = e
             time.sleep(1 + i)
     raise last
+
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def aapt2_path():
+    """The tool that reads a version out of an APK, wherever this box keeps it."""
+    dirs = []
+    for env in ('ANDROID_HOME', 'ANDROID_SDK_ROOT'):
+        v = os.environ.get(env)
+        if v:
+            dirs.append(os.path.join(v, 'build-tools'))
+    dirs.append(os.path.expanduser('~/android-sdk/build-tools'))
+    for d in dirs:
+        if not os.path.isdir(d):
+            continue
+        for sub in sorted(os.listdir(d), reverse=True):
+            p = os.path.join(d, sub, 'aapt2')
+            if os.access(p, os.X_OK):
+                return p
+    return None
+
+
+def version_of(path):
+    """(versionCode, versionName) the APK itself carries - None when it cannot be read."""
+    tool = aapt2_path()
+    if tool is None or not os.path.exists(path):
+        return (None, None)
+    try:
+        out = subprocess.run([tool, 'dump', 'badging', path], capture_output=True, text=True, timeout=120).stdout
+    except Exception:
+        return (None, None)
+    m = re.search(r"versionCode='(\d+)'", out)
+    n = re.search(r"versionName='([^']*)'", out)
+    return (int(m.group(1)) if m else None, n.group(1) if n else None)
+
+
+_ARCHIVES = None
+
+
+def archives():
+    """code -> (path, name) for every release archive this repo holds."""
+    global _ARCHIVES
+    if _ARCHIVES is None:
+        _ARCHIVES = {}
+        for f in sorted(os.listdir(ROOT)):
+            if not (f.startswith('ingobia-ai-') and f.endswith('.apk')):
+                continue
+            full = os.path.join(ROOT, f)
+            code, name = version_of(full)
+            if code is not None and code not in _ARCHIVES:
+                _ARCHIVES[code] = (full, name)
+    return _ARCHIVES
+
+
+def real_apk(b):
+    """A 404 page is not a base: GitHub Pages answers a missing file with HTML and a 200."""
+    return len(b) > 1000000 and b[:2] == b'PK'
 
 
 def main():
@@ -60,42 +118,52 @@ def main():
             print('FAIL %s: %s is not the file version.json names' % (name, path))
             bad += 1
             continue
-        # A 404 PAGE IS NOT A BASE (27 December): GitHub Pages answers a missing file with an HTML page and a 200,
-        # so a download of a version the site no longer carries used to arrive as 9 KB of HTML and the delta was
-        # applied to it. The result was a file that looked built and was not the published one. A base must be a zip
-        # the size of an APK before it is used.
-        def real_apk(b):
-            return len(b) > 1000000 and b[:2] == b'PK'
-        try:
-            base = get(SITE + 'ingobia-ai-%s.apk?x=%d-%d' % (name, stamp, p['fromCode']))
-            if not real_apk(base):
-                raise IOError('the site answered %d bytes that are not an APK' % len(base))
-        except Exception as first:
-            # a base the site has pruned: the local archive holds the same bytes, and the check still decides by the
-            # result, so a base that is not the right version cannot pass it
-            # THE REPO'S OWN ARCHIVE FIRST (27 December): the plain address is whatever the site publishes today, so
-            # using it for an older version applies a delta to the wrong file. The archive of that exact version is
-            # in the repo, and the result is what decides, so a wrong archive still cannot pass.
-            local = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                                 'ingobia-ai-%s.apk' % name)
-            if not os.path.exists(local):
-                local = os.path.join('/tmp/prev', '%s.apk' % name)
-            if os.path.exists(local):
-                base = open(local, 'rb').read()
-                print('note %s: taken from the local archive, the site no longer publishes it' % name)
-            else:
-                # the version being replaced is the one the site publishes at the plain address until the new
-                # release lands: its archive name appears only after that
+        # THE BASE IS CHOSEN BY THE CODE, BECAUSE THAT IS HOW THE PHONE CHOOSES (31 December). A phone picks the
+        # patch whose fromCode equals the version it has (Updater: fromCode == installedCode); this check used to take
+        # the base by NAME, from version.json's fromName. 8.148 shipped with three patches whose fromName was one
+        # version behind their fromCode: each rebuilt the published file from the wrong base, the check passed because
+        # the name and the patch were wrong the same way, and a phone on 8.147 was handed a file no zip opener takes.
+        # Now the base is found by code, the code is read from the APK itself, and a base whose code cannot be read is
+        # a failure - a patch that was not checked is a patch that can be broken.
+        base = None
+        local, local_name = archives().get(p['fromCode'], (None, None))
+        if local is not None:
+            if p.get('fromName') and local_name and local_name != p['fromName']:
+                print('FAIL %s: fromName says %s, but the archive whose inside is %d is %s'
+                      % (name, p['fromName'], p['fromCode'], local_name))
+                bad += 1
+                continue
+            base = open(local, 'rb').read()
+            print('note %s: base %s from the repo archive, its own code is %d'
+                  % (name, local_name, p['fromCode']))
+        else:
+            try:
+                base = get(SITE + 'ingobia-ai-%s.apk?x=%d-%d' % (name, stamp, p['fromCode']))
+                if not real_apk(base):
+                    raise IOError('the site answered %d bytes that are not an APK' % len(base))
+            except Exception as e:
+                print('FAIL %s: the base APK could not be downloaded (%s)' % (name, e.__class__.__name__))
+                bad += 1
+                continue
+            tmp = tempfile.NamedTemporaryFile(suffix='.apk', delete=False)
+            try:
+                tmp.write(base)
+                tmp.close()
+                got_code, got_name = version_of(tmp.name)
+            finally:
                 try:
-                    base = get(SITE + 'ingobia-ai.apk?x=%d-%d' % (stamp, p['fromCode']))
-                    if not real_apk(base):
-                        raise IOError('the plain address answered %d bytes that are not an APK' % len(base))
-                    print('note %s: taken from the plain address, its archive name is not published yet' % name)
-                except Exception as e:
-                    print('FAIL %s: the base APK could not be downloaded (%s, then %s)'
-                          % (name, first.__class__.__name__, e.__class__.__name__))
-                    bad += 1
-                    continue
+                    os.unlink(tmp.name)
+                except Exception:
+                    pass
+            if got_code is None:
+                print("FAIL %s: the base's own version cannot be read, so this patch is not checked" % name)
+                bad += 1
+                continue
+            if got_code != p['fromCode']:
+                print('FAIL %s: the base on the site is %d (%s), and this patch says it starts from %d'
+                      % (name, got_code, got_name, p['fromCode']))
+                bad += 1
+                continue
         try:
             out = apply_delta(base, blob)
         except Exception as e:
