@@ -73,7 +73,10 @@ public class WhenEventTest {
         t(after.ms == 60L * 60 * 1000, "«فكرني بعد ساعة» is a timer of one hour, not a question: " + after.say);
 
         When.Out quiet = When.resolve("فكرني لما أرجع البيت", now());
-        t(quiet.why.contains("الساعة كام"), "and it asks for the hour in his words: «" + quiet.why + "»");
+        // 31 December: the hour is offered back with the app's own default instead of asking him to compose one, so
+        // what must hold is that the line is about the hour - not the exact old wording.
+        t(quiet.why.contains("الساعة") && quiet.why.contains("الصبح"),
+                "and it names the hour it would use: «" + quiet.why + "»");
 
         // the hour as he says it, with the minutes in it (Muse's five families, 16 December: «ستة ونص» and
         // «عشرة إلا ربع» and «التالتة العصر» all had a time and none of them became an hour)

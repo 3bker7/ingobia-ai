@@ -336,7 +336,13 @@ public final class Clock {
                     if (whatH.length() > 0) sayH = sayH + " بـ«" + whatH + "»";
                     return new Timer(3600000L, first, whatH, sayH);
                 }
-                return new Timer(0, 0, "", "أفكرك إمتى؟");
+                // A REASON WITH NO HOUR GETS THE APP'S OWN HOUR, NOT AN EMPTY QUESTION (31 December): «حط منبه للدوا»
+                // asked «أفكرك إمتى؟», which makes him compose a time from nothing. The app already has one hour it
+                // offers when a day is named («أصحيك الاتنين الساعة ٨ الصبح؟»), and it offers the same one here: one
+                // word accepts it, one word corrects it, and nothing is set until he answers. A sentence with no
+                // reason in it at all («نبهني» alone) still asks the open question, because there is nothing to hang
+                // an offer on.
+                return new Timer(0, 0, "", "أفكرك الساعة ٨ الصبح؟");
             }
             return new Timer(0, 0, "", "قوللي بعد قد إيه — مثلاً «فكرني بعد ساعة»");
         }

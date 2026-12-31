@@ -34,7 +34,10 @@ public class RelativeTimeTest {
         // what has no time in it still asks: the rule did not become a guess
         When.Out none = When.resolve("حطلي موعد", now);
         t(!none.ok(), "with no time at all it still asks");
-        t(none.why.indexOf("الساعة كام") > 0, "and asks the same question: «" + none.why + "»");
+        // 31 December: the hour is offered back with the app's own default instead of an empty question, so what
+        // must hold is that the line names the hour it would use.
+        t(none.why.contains("الساعة") && none.why.contains("الصبح"),
+                "and names the hour it would use: «" + none.why + "»");
 
         // an absolute time is untouched by the new rule
         When.Out abs = When.resolve("حطلي موعد بكرة ٥ العصر", now);

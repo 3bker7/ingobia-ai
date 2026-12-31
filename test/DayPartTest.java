@@ -79,8 +79,8 @@ public class DayPartTest {
                 "a reminder about the dawn asks the dawn's hour: " + Clock.reminder("حط تنبيه صلاة الفجر", now).say);
         t("الفجر عندك كام؟".equals(Clock.reminder("اضبط منبه صلاة الفجر", prayNow).say),
                 "and the alarm asks the same question: " + Clock.reminder("اضبط منبه صلاة الفجر", prayNow).say);
-        t("أفكرك إمتى؟".equals(Clock.reminder("حط منبه للدوا", prayNow).say),
-                "a reminder with no prayer in it still asks when: " + Clock.reminder("حط منبه للدوا", prayNow).say);
+        t("أفكرك الساعة ٨ الصبح؟".equals(Clock.reminder("حط منبه للدوا", prayNow).say),
+                "a reminder with no prayer in it offers the app's hour back: " + Clock.reminder("حط منبه للدوا", prayNow).say);
 
         // «صلاة العصر» NAMES A PRAYER AND «العصر» ALONE NAMES A PART OF THE DAY (main's decision, 31 December): the
         // word «صلاة» turns the question to the hour, because a prayer's hour is never guessed; «العصر» on its own
@@ -90,8 +90,8 @@ public class DayPartTest {
         t("المغرب عندك كام؟".equals(Clock.reminder("اضبط تنبيه صلاة المغرب", prayNow).say),
                 "and so does «صلاة المغرب», instead of ringing at six on a guess: "
                         + Clock.reminder("اضبط تنبيه صلاة المغرب", prayNow).say);
-        t("أفكرك إمتى؟".equals(Clock.reminder("نبهني كل يوم اشرب مية", prayNow).say),
-                "a daily reminder with no hour still asks, it is not «in an hour»: "
+        t("أفكرك الساعة ٨ الصبح؟".equals(Clock.reminder("نبهني كل يوم اشرب مية", prayNow).say),
+                "a daily reminder with no hour offers the hour, it is not «in an hour»: "
                         + Clock.reminder("نبهني كل يوم اشرب مية", prayNow).say);
 
         // «كل ساعة» IS A TIME HE SAID (main's decision, 31 December): the first ring is one hour from now, and the

@@ -486,7 +486,9 @@ public final class When {
                 String head = repeat.length() > 0 ? repeat + " " : "";
                 return new Out(0, head + "يوم " + Every.arabic(String.valueOf(day)) + " الساعة كام؟", "");
             }
-            return new Out(0, repeat.length() > 0 ? repeat + " الساعة كام تقريبًا؟" : "يعني الساعة كام تقريبًا؟", "");
+            // THE ALARM OFFERS THE HOUR IT ALREADY USES INSTEAD OF ASKING HIM TO COMPOSE ONE (31 December): the same
+            // one default the named-day question uses, in both families, and nothing is set until he answers.
+            return new Out(0, repeat.length() > 0 ? repeat + " الساعة ٨ الصبح؟" : "الساعة ٨ الصبح؟", "");
         }
         if (weekEnd) weekday = Calendar.FRIDAY;
         if (weekday >= 0) {

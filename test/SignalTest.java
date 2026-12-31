@@ -81,7 +81,7 @@ public class SignalTest {
         String missing = "ما تنساني أروح للدكتور";
         ok("a reminder with no time asks when, instead of saving a note",
                 "ASK".equals(ai.ingobia.voice.ShippedPath.act(missing, true, true, new String[1]))
-                && ai.ingobia.voice.ShippedPath.detail(missing).equals("ask=أفكرك إمتى؟"));
+                && ai.ingobia.voice.ShippedPath.detail(missing).equals("ask=أفكرك الساعة ٨ الصبح؟"));
         ok("a time he said still yields a reminder", "REMIND".equals(ai.ingobia.voice.ShippedPath.act(
                 "ماتنساني بكرة الساعة ٩ الصبح أفحص العربية", true, true, new String[1])));
         ok("the phrase in a note is not an opening verb", "NOTE".equals(ai.ingobia.voice.ShippedPath.act(
