@@ -142,6 +142,7 @@ def main(argv):
     refuse_rows = 0
     refused = 0
     refuse_unnamed = []
+    safe_rows = []   # asked, but with a line that answers rather than asks: named one by one (31 December)
     for kind, intent, got, said, how, want, heard, refuse in rows:
         # THE HOUR COUNTER (main, 31 December): the kind of answer alone cannot tell a question with the wrong hour
         # from a question with the right one, so both were «asked» and a fix moved no number. A row whose set names an
@@ -174,6 +175,8 @@ def main(argv):
                 # spoken, but the line did not name the thing: not right, and said out loud rather than hidden
                 table[kind]["asked"] += 1
                 refuse_unnamed.append((said, refuse, heard))
+                if got != "ASK":
+                    safe_rows.append((kind, got, said, heard))
             else:
                 table[kind]["wrong"] += 1
                 wrong.append((kind, got, said))
@@ -191,6 +194,8 @@ def main(argv):
             table[kind]["right-as-note"] += 1
         elif got in SAFE:
             table[kind]["asked"] += 1
+            if got != "ASK":
+                safe_rows.append((kind, got, said, heard))
         else:
             table[kind]["wrong"] += 1
             wrong.append((kind, got, said))
@@ -199,6 +204,17 @@ def main(argv):
     bad = sum(c["wrong"] for c in table.values())
     direct = sum(c["without-asking"] for c in table.values())
     after = sum(c["after-asking"] for c in table.values())
+    # THE SAFE COLUMN IS NOT THE ASKED COLUMN (main, 31 December): the tool counted a refusal, a spoken line and a
+    # state answer inside «asked», so a safe reply that should have been an action looked like a question and hid the
+    # defect. Three counters, and the safe ones are named so each can be read one by one.
+    # AND THE NAME LIST IS THE SAME COUNT, NOT A SECOND GUESS AT IT (31 December): the first version printed every
+    # row whose kind of answer was in SAFE, including rows that landed RIGHT, so the number said 0 safe replies and
+    # the list under it named one. A row is listed here only where it was counted, in the asked column with an
+    # answer that is not a question.
+    asked_only = asked - len(safe_rows)
+    print("  done: %d   |   asked: %d   |   safe reply, not a question: %d" % (direct + after, asked_only, len(safe_rows)))
+    for kind, got, said, heard in safe_rows[:40]:
+        print("    safe %-10s %-18s «%s» -> «%s»" % (got, kind, said, heard[:60]))
     print("the three columns, told together (main, 24 December):")
     print("  done without asking: %d   |   proposed, and done on his «أيوه»: %d   |   asked and nobody answered: %d   |   wrong: %d"
           % (direct, after, asked, bad))
