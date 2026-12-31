@@ -63,6 +63,7 @@ def score(rows):
     hits = re.search(r"^  hour_hits: (\d+) of (\d+)", out, re.M)
     unm = re.search(r"^  hour_unmeasured: (\d+) of (\d+)", out, re.M)
     split = re.search(r"^  done: (\d+)\s+\|\s+asked: (\d+)\s+\|\s+safe reply, not a question: (\d+)$", out, re.M)
+    sil = re.search(r"^  of those: spoke (\d+)\s+\|\s+silent (\d+) ", out, re.M)
     return {
         "rows": int(total.group(1)), "right": int(total.group(2)),
         "asked": int(total.group(3)), "wrong": int(total.group(4)),
@@ -71,6 +72,8 @@ def score(rows):
         "split": tuple(int(x) for x in split.groups()) if split else None,
         # the list under the number must be the number: a row named there is a row counted there
         "safe_listed": len(re.findall(r"^    safe ", out, re.M)),
+        "silent": (int(sil.group(1)), int(sil.group(2))) if sil else None,
+        "silent_listed": len(re.findall(r"^    silent ", out, re.M)),
         "text": out,
     }
 
@@ -92,15 +95,34 @@ NOTE_CASES = [
     ("سجلات", False),          # a noun, not the verb
 ]
 
+# a device row the app cannot carry out, answered with nothing at all (the mirror echoes), next to one that speaks
+CASE_SILENT_SAFE = [
+    ("device_control", "الواي فاي", "CANNOT", "شغل الواي فاي", "DIRECT", "", "شغل الواي فاي", "الواي فاي"),
+    ("device_control", "التكييف", "CANNOT", "شغل التكييف", "DIRECT", "", "مابقدرش أشغل التكييف — ده مش مفتاح", "التكييف"),
+]
+
+# a device row the app cannot carry out, answered with nothing at all (the mirror echoes), next to one that speaks
+CASE_SILENT_SAFE = [
+    ("device_control", "الواي فاي", "CANNOT", "شغل الواي فاي", "DIRECT", "", "شغل الواي فاي", "الواي فاي"),
+    ("device_control", "التكييف", "CANNOT", "شغل التكييف", "DIRECT", "", "مابقدرش أشغل التكييف — ده مش مفتاح", "التكييف"),
+]
+
 CASES = [
     ("a row with an expected hour and no line stays in the columns", CASE_ROWS_LOST,
      {"rows": 4, "right": 2, "asked": 2, "wrong": 0, "hits": (1, 1), "unmeasured": (2, 3),
-      "split": (2, 2, 0), "safe_listed": 0}),
+      "split": (2, 2, 0), "safe_listed": 0, "silent": (0, 0), "silent_listed": 0}),
     ("a wrong action with no line is still counted wrong", CASE_UNMEASURED_WRONG,
      {"rows": 1, "right": 0, "asked": 0, "wrong": 1, "hits": None, "unmeasured": (1, 1),
-      "split": (0, 0, 0), "safe_listed": 0}),
+      "split": (0, 0, 0), "safe_listed": 0, "silent": (0, 0), "silent_listed": 0}),
     ("a safe reply is not a question, and the list is the count", CASE_SAFE_NOT_ASKED,
-     {"rows": 2, "right": 1, "asked": 1, "wrong": 0, "split": (1, 0, 1), "safe_listed": 1}),
+     {"rows": 2, "right": 1, "asked": 1, "wrong": 0, "split": (1, 0, 1), "safe_listed": 1,
+      "silent": (0, 1), "silent_listed": 1}),
+    # SILENCE IS ITS OWN RESULT (main, 31 December): a safe reply the app never said out loud is not an answer, and the
+    # counter has to name it, or the silence cannot move and nobody is looking at it. The mirror echoes the sentence
+    # when the app is silent, so a row whose line is the sentence itself is a silent one.
+    ("a safe reply with no line is counted silent, and named", CASE_SILENT_SAFE,
+     {"rows": 2, "right": 1, "asked": 1, "wrong": 0, "split": (1, 0, 1), "safe_listed": 1,
+      "silent": (0, 1), "silent_listed": 1}),
 ]
 
 

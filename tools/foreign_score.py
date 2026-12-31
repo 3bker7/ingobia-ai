@@ -245,6 +245,15 @@ def main(argv):
     # answer that is not a question.
     asked_only = asked - len(safe_rows)
     print("  done: %d   |   asked: %d   |   safe reply, not a question: %d" % (direct + after, asked_only, len(safe_rows)))
+    # SILENCE IS ITS OWN RESULT (main, 31 December): «مفيش سكوت أبدًا. تلات نتايج بس: نفّذ، أو افتح الشاشة وقول، أو
+    # اسأل. السكوت نتيجة رابعة ممنوعة.» A row the app answered with nothing was counted inside «safe reply» and read as
+    # an answer, so the silence could not move and nobody was looking at it. The mirror echoes the sentence when the app
+    # says nothing, so «heard» equal to «said» - or missing - is the app saying nothing at all.
+    silent = [r for r in safe_rows if not r[3] or r[3] == r[2]]
+    spoke = len(safe_rows) - len(silent)
+    print("  of those: spoke %d   |   silent %d (the app said nothing at all)" % (spoke, len(silent)))
+    for kind, got, said, heard in silent[:60]:
+        print("    silent %-18s «%s»" % (kind, said))
     for kind, got, said, heard in safe_rows[:40]:
         print("    safe %-10s %-18s «%s» -> «%s»" % (got, kind, said, heard[:60]))
     print("the three columns, told together (main, 24 December):")
