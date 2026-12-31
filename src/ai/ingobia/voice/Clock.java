@@ -515,10 +515,15 @@ public final class Clock {
         // every prayer asks, with or without the word «صلاة» (main, 31 December: «اضبط منبه للفجر بكرة» and «صحيني
         // بكرة للصلاة» were set at eight in the morning on the day's default - a prayer's hour is never guessed, and
         // the day does not make it a known hour)
+        // THE THREE THAT ASK ALONE, AND THE TWO THAT DO NOT (31 December): the list was widened to every prayer word
+        // and the tests that were already there said no. «الظهر» alone is twelve and «العشا»/«العشاء» alone are nine at
+        // night - the reason table, and «العشا» is dinner as much as it is a prayer, which the comment above already
+        // said. Four of the table's 120 forms came out as a question, and the foreign set lost a row that used to be
+        // set: «نبهني وقت العشا». A prayer's word only asks on its own when the day does not already fix it: «العصر»
+        // and «المغرب» are parts of the day that are prayers too, and «الفجر» asks because its hour moves through the
+        // year. With the word «صلاة» in the sentence every prayer asks, whatever its word.
         boolean asksAlone = bare.equals(NameSlot.norm("عصر")) || bare.equals(NameSlot.norm("مغرب"))
-                || bare.equals(NameSlot.norm("فجر")) || bare.equals(NameSlot.norm("ظهر"))
-                || bare.equals(NameSlot.norm("ضهر")) || bare.equals(NameSlot.norm("عشاء"))
-                || bare.equals(NameSlot.norm("عشا"));
+                || bare.equals(NameSlot.norm("فجر"));
         if (!saysPrayer(n) && !asksAlone) return "";
         String day = When.dayWord(said);
         if (day.length() == 0) {
