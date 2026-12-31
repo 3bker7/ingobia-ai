@@ -91,10 +91,10 @@ send_whatsapp	SEND	اكتب لعمي حسن انى جاى
 send_whatsapp	SEND	بعته لسارة انى مش هاجى
 send_whatsapp	SEND	ابعت رسالة صوتية لماما
 send_whatsapp	SEND	سجل صوت لبابا على واتساب
-send_whatsapp	SEND	ابعت صورة لماما
+send_whatsapp	SEND	ابعت صورة لماما		صورة
 send_whatsapp	SEND	بعته فيديو لبابا
 send_whatsapp	SEND	ابعت موقعي ل أحمد
-send_whatsapp	SEND	شارك مكاني مع مريم
+send_whatsapp	SEND	شارك مكاني مع مريم		لوكيشن
 send_whatsapp	SEND	ابعت جهات الاتصال لفاطمة
 send_whatsapp	SEND	بعته ملف لبابا
 send_whatsapp	SEND	ابعت رابط لمحمد

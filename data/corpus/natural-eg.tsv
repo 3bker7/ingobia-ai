@@ -75,3 +75,8 @@ device_control	OTHER	قفلي التسجيل الصوتي		التسجيل الص
 send_voice_message	VOICE	ابعت رسالة صوتية لمحمود
 send_voice_message	VOICE	ابعت فويس لسلمى
 send_voice_message	VOICE	سجلي صوت لمراتي
+# WHAT A MESSAGE CANNOT CARRY (main, 31 December): the app sends words, so a picture or a place is refused with the
+# thing named, before any question about who. Both rows were run on the old code (221a783) and failed there: they
+# asked «أبعت لمين، وأقول إيه؟» / «مفهمتش».
+send_whatsapp	WA_MESSAGE	ابعت صورة لسلمى		صورة
+send_whatsapp	WA_MESSAGE	شاركي مكاني مع سلمى		لوكيشن

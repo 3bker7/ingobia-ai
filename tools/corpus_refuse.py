@@ -38,10 +38,15 @@ def norm(s):
     return re.sub(r"[^\w\u0600-\u06FF]+", " ", s).strip().lower()
 
 
+SEND = ("ابعت", "ابعث", "ارسل", "أرسل", "حول", "شارك", "شاركي", "سجل", "اكتب", "قول")
+
+
 def refuse_for(sentence, table):
     t = norm(sentence)
     toks = t.split()
-    if not any(v in toks for v in OFF):
+    # a send word carries the same rule: an unsupported verb is refused before the name is asked (main, 31 December)
+    sends = any(v in toks for v in SEND)
+    if not any(v in toks for v in OFF) and not sends:
         return ""
     # «اطفي وضع الالعاب» is a mode, and the phone has a screen for it: the mode word makes it Setting's business
     mode = "وضع" in toks
@@ -53,6 +58,10 @@ def refuse_for(sentence, table):
                     continue
                 return name
         elif w in toks:
+            if kind == "send" and not sends:
+                continue
+            if kind != "send" and not any(v in toks for v in OFF):
+                continue
             return name
     return ""
 

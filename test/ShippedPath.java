@@ -1340,7 +1340,10 @@ public final class ShippedPath {
             out[0] = ambiguity.isEmpty() ? named : ambiguity;
             return ambiguity.isEmpty() ? "CANCEL" : "ASK";
         }
-        if (Cannot.is(said)) { out[0] = said; return "CANNOT"; }
+        // the app's own line, not the sentence echoed (main, 31 December): the mirror said the sentence, so a refusal
+        // that names the missing thing counted as a refusal with no name - «ابعت صورة لسلمى» was refused by the app
+        // and the measure heard his own words back
+        if (Cannot.is(said)) { out[0] = Cannot.sentence(said); return "CANNOT"; }
         // a question or a complaint about the phone's own settings: answered out loud, counted as «مش قادر»
         if (Cannot.installs(said) && !MoneyGuard.is(said)) { out[0] = Cannot.INSTALL_LINE; return "CANNOT"; }
         if (Cannot.phoneThing(said)) { out[0] = Cannot.PHONE_LINE; return "CANNOT"; }

@@ -208,7 +208,7 @@ public final class Cannot {
     static final String[] RUN = {"شغل", "افتح", "اقفل", "قفل", "طفي", "اطفي", "ولع", "شغلي"};
 
     /** The verbs that would move money, and the words that say it is money. */
-    static final String[] SEND = {"ابعت", "ابعث", "حول", "تحول", "ارسل", "أرسل"};
+    static final String[] SEND = {"ابعت", "ابعث", "حول", "تحول", "ارسل", "أرسل", "شارك", "شاركي", "شاركلي"};
 
     static final String[] MONEY = {"فلوس", "مبلغ", "جنيه", "دولار", "قرش", "يورو"};
 
@@ -259,6 +259,9 @@ public final class Cannot {
         "notification", "notifications", "نوتيفيكيشن"};
 
     /** Where he is: the app sends words, never a place. */
+    /** What a message can carry and this app cannot: a picture, a file. The app sends words, and saying so names it. */
+    static final String[] MEDIA = {"صورة", "صوره", "صور", "فوتو", "ملف", "فايل", "photo", "picture", "file"};
+
     static final String[] PLACE = {"لوكيشن", "اللوكيشن", "location", "موقع", "الموقع", "موقعي", "مكاني",
         "المكان", "مكان", "لوکیشن"};
 
@@ -349,6 +352,10 @@ public final class Cannot {
         // «ابعت اللوكيشن» sent a message whose text was «اللوكيشن بتاعي»: the app sends words, never a place, and a
         // message that does not mean what he asked must not leave the phone (BUILD DECISION, 18 December)
         if (sendsAPlace(t)) return true;
+        // a picture or a file asked to be sent: the app cannot, and the refusal names it (main, 31 December: an
+        // unsupported verb is refused before the name is asked - «ابعت صورة لماما» asked «أبعت لمين، وأقول إيه؟»
+        // while the who was in the sentence and the answer was never going to be yes)
+        if (mediaThing(t) != null) return true;
         // reading another app's notifications is not something the app does, and it must never become a note: «اقرا آخر
         // إشعار» was written into his notes file (owner's fourth set, 18 December)
         if (has(t, NOTIF) && (has(t, READ) || has(t, NOTE_VERBS)) && !has(t, IN_APP)) return true;
@@ -376,6 +383,21 @@ public final class Cannot {
      * whose words happen to contain «المكان», and refusing it was the rule reading the whole sentence instead of the
      * object (owner's review, 18 December).
      */
+    /** The picture or file he asked to send, or null. The object has to sit right after the verb, so a message that
+     * mentions a picture later («ابعت لماما انى هبعتلك صورة») is still an ordinary message. */
+    static String mediaThing(String[] t) {
+        for (int i = 0; i < t.length; i++) {
+            if (!has(new String[] {t[i]}, SEND)) continue;
+            for (int j = i + 1; j < t.length && j <= i + 2; j++) {
+                String w = bare(t[j]);
+                for (int k = 0; k < MEDIA.length; k++) {
+                    if (w.equals(NameSlot.norm(Normalize.of(MEDIA[k])))) return MEDIA[k];
+                }
+            }
+        }
+        return null;
+    }
+
     static boolean sendsAPlace(String[] t) {
         for (int i = 0; i < t.length; i++) {
             if (!has(new String[] {t[i]}, SEND)) continue;
@@ -452,6 +474,8 @@ public final class Cannot {
         }
         if (has(t, EXTEND) && has(t, SET_THINGS)) return "مش بعرف أزوّد مؤقت شغال — أقدر أبدأ واحد جديد";
         if (sendsAPlace(t)) return "مش بعرف أبعت لوكيشن — التطبيق بيبعت كلام بس، مش مكان";
+        String media = mediaThing(t);
+        if (media != null) return "مش بعرف أبعت " + media + " — التطبيق بيبعت كلام بس";
         if (has(t, NOTIF) && (has(t, READ) || has(t, NOTE_VERBS)) && !has(t, IN_APP)) {
             return "مش بعرف أقرا الإشعارات — ده مش من شغلي";
         }

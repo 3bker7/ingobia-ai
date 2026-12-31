@@ -65,3 +65,11 @@ disk	الهارد	hard
 سلة المهملات	سلة المهملات	program
 التذكيرات	التذكيرات	program
 التقويم	التقويم	program
+# what a message cannot carry (main, 31 December): the app sends words, and a picture, a file or a place is refused
+# with the thing named. word<TAB>name to say<TAB>send
+صورة	صورة	send
+صوره	صورة	send
+ملف	ملف	send
+فايل	ملف	send
+مكاني	لوكيشن	send
+لوكيشن	لوكيشن	send
