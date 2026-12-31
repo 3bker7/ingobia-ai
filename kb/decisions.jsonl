@@ -567,4 +567,4 @@
 {"id": "build-477", "outcome": "note", "reason": "release", "version": "8.145", "note": "a local give-up counter (main, 27 December): every turn records how many questions it asked and whether anything ran, three ints in the app preferences on the phone only, shown as one line under «آخر طلب» in «ادخل جوا» - «سألتك مرة واحدة ونفّذت» or «وقفت قبل ما تتنفذ». A turn that asked and is still waiting counts as stopped, not done. GiveUpTest 8 checks, suite 411 programs 0 failed."}
 {"id": "build-478", "outcome": "note", "reason": "build", "version": "8.146", "note": "gates: kb selftest, kb audit, test suite"}
 {"id": "build-479", "outcome": "note", "reason": "build", "version": "8.147", "note": "gates: kb selftest, kb audit, test suite"}
-{"id": "build-480", "outcome": "note", "reason": "build", "version": "8.148", "note": "الرنة كلمة: Volume.RING + Volume.ring + STREAM_RING عبر CapabilityRun.run(ctx,id,said); gates: kb selftest, kb audit, test suite"}
+{"id": "build-480", "outcome": "note", "reason": "build", "version": "8.148", "note": "gates: kb selftest, kb audit, test suite"}
