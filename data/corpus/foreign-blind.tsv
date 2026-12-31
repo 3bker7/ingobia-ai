@@ -129,7 +129,7 @@ send_voice_message	SEND	ابعت رسالة صوتية لحفيدتي
 send_voice_message	SEND	سجل صوت لخالتي
 send_voice_message	SEND	ابعت فويس ميسج لعمي
 send_voice_message	SEND	سجل رسالة صوتية لصديقي
-send_voice_message	SEND	ابعت صوت لصاحبتي
+send_voice_message	SEND	ابعت صوت لصاحبتي		صوت
 send_voice_message	SEND	سجل للدكتور
 send_voice_message	SEND	ابعت رسالة صوتية للصيدلية
 send_voice_message	SEND	سجل صوت للعيادة

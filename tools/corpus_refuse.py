@@ -38,7 +38,8 @@ def norm(s):
     return re.sub(r"[^\w\u0600-\u06FF]+", " ", s).strip().lower()
 
 
-SEND = ("ابعت", "ابعث", "ارسل", "أرسل", "حول", "شارك", "شاركي", "سجل", "اكتب", "قول",
+# «سجل صوت» is not a send: it is a recording, and the voice-message refusal already answers it (Addressed.CANNOT_VOICE)
+SEND = ("ابعت", "ابعث", "ارسل", "أرسل", "حول", "شارك", "شاركي", "اكتب", "قول",
         "بعته", "بعتت", "بعت", "بعتله", "بعتلها", "أرسلت", "ارسلت", "حولت")
 
 

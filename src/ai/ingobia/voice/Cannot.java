@@ -264,7 +264,11 @@ public final class Cannot {
 
     /** Where he is: the app sends words, never a place. */
     /** What a message can carry and this app cannot: a picture, a file. The app sends words, and saying so names it. */
-    static final String[] MEDIA = {"صورة", "صوره", "صور", "فوتو", "ملف", "فايل", "photo", "picture", "file"};
+    static final String[] MEDIA = {"صورة", "صوره", "صور", "فوتو", "ملف", "فايل", "photo", "picture", "file",
+            // «ابعت صوت لأحمد» was left ambiguous - it asked «أبعت إيه؟» while the thing he named is sound, and the
+            // app sends words only (main, 31 December: an ambiguous one is settled, either refused with the name or a
+            // real question, never left in between). It is refused with the name.
+            "صوت", "فيديو", "فديو", "video"};
 
     static final String[] PLACE = {"لوكيشن", "اللوكيشن", "location", "موقع", "الموقع", "موقعي", "مكاني",
         "المكان", "مكان", "لوکیشن"};

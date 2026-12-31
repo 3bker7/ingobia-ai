@@ -86,3 +86,6 @@ send_whatsapp	WA_MESSAGE	شاركي مكاني مع سلمى		لوكيشن
 send_whatsapp	WA_MESSAGE	ابعت رسالة للصيدلية انى هاجى
 send_whatsapp	WA_MESSAGE	قول للعيادة انى جاهز
 send_whatsapp	WA_MESSAGE	بعتت ملف لمحمود		ملف
+# AN AMBIGUOUS ONE IS SETTLED (main, 31 December): «ابعت صوت» named the thing he wants sent and the app cannot send
+# sound, so it is refused with the name instead of asking «أبعت إيه؟» - it asked on 467f13e.
+send_whatsapp	WA_MESSAGE	ابعت صوت لسلمى		صوت

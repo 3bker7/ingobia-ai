@@ -92,7 +92,7 @@ send_whatsapp	SEND	بعته لسارة انى مش هاجى
 send_whatsapp	SEND	ابعت رسالة صوتية لماما
 send_whatsapp	SEND	سجل صوت لبابا على واتساب
 send_whatsapp	SEND	ابعت صورة لماما		صورة
-send_whatsapp	SEND	بعته فيديو لبابا
+send_whatsapp	SEND	بعته فيديو لبابا		فيديو
 send_whatsapp	SEND	ابعت موقعي ل أحمد
 send_whatsapp	SEND	شارك مكاني مع مريم		لوكيشن
 send_whatsapp	SEND	ابعت جهات الاتصال لفاطمة
@@ -614,7 +614,7 @@ send_voice_message	SEND	ابعت رسالة صوتية لـمحمد
 send_voice_message	SEND	سجل صوت لبابا
 send_voice_message	SEND	ابعت فويس ميسج لماما
 send_voice_message	SEND	سجل رسالة صوتية لفاطمة
-send_voice_message	SEND	ابعت صوت لأحمد
+send_voice_message	SEND	ابعت صوت لأحمد		صوت
 send_voice_message	SEND	سجل لبنتي مريم
 send_voice_message	SEND	ابعت رسالة صوتية لخالتي
 send_voice_message	SEND	سجل صوت لعمي
@@ -794,7 +794,7 @@ send_voice_message	SEND	ابعت رسالة صوتية لحفيدتي
 send_voice_message	SEND	سجل صوت لخالتي
 send_voice_message	SEND	ابعت فويس ميسج لعمي
 send_voice_message	SEND	سجل رسالة صوتية لصديقي
-send_voice_message	SEND	ابعت صوت لصاحبتي
+send_voice_message	SEND	ابعت صوت لصاحبتي		صوت
 send_voice_message	SEND	سجل للدكتور
 send_voice_message	SEND	ابعت رسالة صوتية للصيدلية
 send_voice_message	SEND	سجل صوت للعيادة
