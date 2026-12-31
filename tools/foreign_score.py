@@ -117,12 +117,19 @@ def main(argv):
     wrong = []
     hour_rows = 0
     hour_hits = 0
+    hour_unmeasured = 0
     hour_missed = []
     for kind, intent, got, said, how, want, heard in rows:
         # THE HOUR COUNTER (main, 31 December): the kind of answer alone cannot tell a question with the wrong hour
         # from a question with the right one, so both were «asked» and a fix moved no number. A row whose set names an
         # expected hour is counted here, and the hour is read from the line he would actually hear.
-        if want and heard and heard != said:
+        # A ROW WITH AN EXPECTED HOUR AND NO LINE TO READ IS NOT MEASURED (main, 31 December): the mirror echoes the
+        # sentence when the app does not speak, and counting that as a miss would blame the app for the mirror's
+        # silence. It is counted and printed instead, so the gap is visible and never quietly a pass.
+        if want and (not heard or heard == said):
+            hour_unmeasured += 1
+            continue
+        if want:
             hour_rows += 1
             got_hour = hour_in(heard)
             if got_hour is not None and str(got_hour) == want:
@@ -157,6 +164,9 @@ def main(argv):
     if hour_rows:
         print("  hour_hits: %d of %d rows whose set names an expected hour, and the hour said is that one"
               % (hour_hits, hour_rows))
+        if hour_unmeasured:
+            print("  not measured: %d of %d rows with an expected hour have no line of the app's to read"
+                  % (hour_unmeasured, hour_rows + hour_unmeasured))
         for said, want, got_hour, heard in hour_missed[:5]:
             print("    hour missed: «%s» wanted %s, said %s — «%s»" % (said, want, got_hour, heard))
     print("%-20s %5s %6s %6s %6s" % ("kind", "rows", "right", "asked", "wrong"))
