@@ -126,16 +126,20 @@ def main(argv):
         # A ROW WITH AN EXPECTED HOUR AND NO LINE TO READ IS NOT MEASURED (main, 31 December): the mirror echoes the
         # sentence when the app does not speak, and counting that as a miss would blame the app for the mirror's
         # silence. It is counted and printed instead, so the gap is visible and never quietly a pass.
-        if want and (not heard or heard == said):
-            hour_unmeasured += 1
-            continue
+        # AND IT IS ONLY THE HOUR COUNTER IT LEAVES, NOT THE CLASSIFICATION (main, 31 December): the first version of
+        # this line said `continue`, which dropped the row from the three columns as well - 816 came out 627+181=808
+        # instead of 635+181, eight rows lost, and natural-eg 50 came out 46. A row the hour counter cannot read is
+        # still a row, and where it lands in right/asked/wrong is counted like every other one.
         if want:
-            hour_rows += 1
-            got_hour = hour_in(heard)
-            if got_hour is not None and str(got_hour) == want:
-                hour_hits += 1
+            if not heard or heard == said:
+                hour_unmeasured += 1
             else:
-                hour_missed.append((said, want, got_hour, heard))
+                hour_rows += 1
+                got_hour = hour_in(heard)
+                if got_hour is not None and str(got_hour) == want:
+                    hour_hits += 1
+                else:
+                    hour_missed.append((said, want, got_hour, heard))
         seen[kind] += 1
         if kind in RIGHT and got in RIGHT[kind]:
             table[kind]["right"] += 1
@@ -164,9 +168,11 @@ def main(argv):
     if hour_rows:
         print("  hour_hits: %d of %d rows whose set names an expected hour, and the hour said is that one"
               % (hour_hits, hour_rows))
-        if hour_unmeasured:
-            print("  not measured: %d of %d rows with an expected hour have no line of the app's to read"
-                  % (hour_unmeasured, hour_rows + hour_unmeasured))
+    if hour_unmeasured:
+        print("  hour_unmeasured: %d of %d rows with an expected hour have no line of the app's to read"
+              " (counted in the columns below all the same)"
+              % (hour_unmeasured, hour_rows + hour_unmeasured))
+    if hour_rows:
         for said, want, got_hour, heard in hour_missed[:5]:
             print("    hour missed: «%s» wanted %s, said %s — «%s»" % (said, want, got_hour, heard))
     print("%-20s %5s %6s %6s %6s" % ("kind", "rows", "right", "asked", "wrong"))

@@ -31,6 +31,10 @@ javac --release 11 -encoding UTF-8 -nowarn -cp "build/classes:$LIBS" -d "$OUTDIR
 # THE COUNTER'S OWN TESTS RUN BEFORE IT COUNTS (main, 31 December): the tool that measures the hour read the clock
 # shape «٩:٠٠ م» as nine, so a wrong line counted as a hit. A counter nobody measures is a number nobody can trust.
 python3 tools/test_hour_in.py || { echo "STOP: the hour counter reads a shape wrong; nothing is measured with it" >&2; exit 1; }
+# AND THE SCORER ITSELF (main, 31 December): the «not measured» line said `continue` and took the row out of the three
+# columns too - 816 read 808, natural-eg read 46. The test holds both halves: an unreadable row still counts, and a
+# wrong action with no line is still wrong, so «not measured» can never be a way to make this gate green.
+python3 tools/test_foreign_score.py || { echo "STOP: the scorer drops rows out of the columns; nothing is measured with it" >&2; exit 1; }
 fail=0
 # THE THIRD SET, WRITTEN HERE (main, 31 December): the two sets nobody here wrote do not carry the forms people
 # actually speak - «للنوم»، «بالغدا»، «عالتمرين»، the common misspellings, the feminine address - so a fix that only
