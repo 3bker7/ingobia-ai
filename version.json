@@ -1,9 +1,10 @@
 {
- "versionCode": 480,
- "versionName": "8.148",
+ "versionCode": 481,
+ "versionName": "8.149",
  "apk": "https://3bker7.github.io/ingobia-ai/ingobia-ai.apk",
- "sha256": "7d9821c903080d00ea1e6788495b4a8e85656e2bbf933c26d36cfdfa61917227",
+ "sha256": "787b87401fdfea9dd10f3f7a76e73aad08ec974e1b2452f16d1dbfd0f3a0554e",
  "previous": [
+  "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.148.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.147.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.146.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.145.apk",
@@ -41,48 +42,48 @@
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-8.88.apk",
   "https://3bker7.github.io/ingobia-ai/ingobia-ai-5.74.apk"
  ],
- "notes": "«الرنة» بقت كلمة: «زود الرنة» و«خفت الرنة» بينفّذوا على مسار رنة المكالمات مش مسار الموسيقى. + اسم وضع الحزمة بقى واحد زي ما هو مكتوب في الإعدادات.",
+ "notes": "سؤال الصلاة بقى واحد: «حط تنبيه صلاة الفجر» بيسأل «الفجر عندك كام؟» زي المنبه، بدل «أفكرك إمتى؟».",
  "apkSize": 15193673,
  "patches": [
   {
+   "fromCode": 480,
+   "fromName": "8.148",
+   "url": "https://3bker7.github.io/ingobia-ai/patches/480-481.bin",
+   "sha256": "d738108afe123b8d5f94c93563f358faebc7c0d37f644d010e63e8f6134a9aef",
+   "size": 776233,
+   "resultSha256": "787b87401fdfea9dd10f3f7a76e73aad08ec974e1b2452f16d1dbfd0f3a0554e"
+  },
+  {
    "fromCode": 479,
    "fromName": "8.147",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/479-480.bin",
-   "sha256": "0c39307a7394c657600c347fe1fb660c1910e8639f301a46f2f6eb78a50205c1",
-   "size": 772708,
-   "resultSha256": "7d9821c903080d00ea1e6788495b4a8e85656e2bbf933c26d36cfdfa61917227"
+   "url": "https://3bker7.github.io/ingobia-ai/patches/479-481.bin",
+   "sha256": "9280631a0fcb805112240df26f92274837286a8573b6c9cc1316a7482ac03179",
+   "size": 777945,
+   "resultSha256": "787b87401fdfea9dd10f3f7a76e73aad08ec974e1b2452f16d1dbfd0f3a0554e"
   },
   {
    "fromCode": 478,
    "fromName": "8.146",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/478-480.bin",
-   "sha256": "07c4b86c1764ed35e2aaf015a8826350417411f2bc813b46da92aec1fb60fc35",
-   "size": 774253,
-   "resultSha256": "7d9821c903080d00ea1e6788495b4a8e85656e2bbf933c26d36cfdfa61917227"
-  },
-  {
-   "fromCode": 477,
-   "fromName": "8.145",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/477-480.bin",
-   "sha256": "09d8d75b44d1c7e49bc2bd077adf06b594d6b8cc8b8daf5d2cbe27753b62bfbc",
-   "size": 772602,
-   "resultSha256": "7d9821c903080d00ea1e6788495b4a8e85656e2bbf933c26d36cfdfa61917227"
+   "url": "https://3bker7.github.io/ingobia-ai/patches/478-481.bin",
+   "sha256": "4998eb4fbc38494e18b4be1ffac8e50dea13601dadeec989851d2c70d5e34890",
+   "size": 773347,
+   "resultSha256": "787b87401fdfea9dd10f3f7a76e73aad08ec974e1b2452f16d1dbfd0f3a0554e"
   },
   {
    "fromCode": 106,
    "fromName": "5.74",
-   "url": "https://3bker7.github.io/ingobia-ai/patches/106-480.bin",
-   "sha256": "a6d7bb0bfa3bc0f6234e0fe4ab75c6354d51c6719d81488c172784d24f0a12d2",
-   "size": 1070826,
-   "resultSha256": "7d9821c903080d00ea1e6788495b4a8e85656e2bbf933c26d36cfdfa61917227"
+   "url": "https://3bker7.github.io/ingobia-ai/patches/106-481.bin",
+   "sha256": "5f2dd0abf920bda7985ffeb32a5fa5e1b72e0b82a1e73a259ecae6f868cb2341",
+   "size": 1072992,
+   "resultSha256": "787b87401fdfea9dd10f3f7a76e73aad08ec974e1b2452f16d1dbfd0f3a0554e"
   }
  ],
  "patch": {
   "fromCode": 106,
   "fromName": "5.74",
-  "url": "https://3bker7.github.io/ingobia-ai/patches/106-480.bin",
-  "sha256": "a6d7bb0bfa3bc0f6234e0fe4ab75c6354d51c6719d81488c172784d24f0a12d2",
-  "size": 1070826,
-  "resultSha256": "7d9821c903080d00ea1e6788495b4a8e85656e2bbf933c26d36cfdfa61917227"
+  "url": "https://3bker7.github.io/ingobia-ai/patches/106-481.bin",
+  "sha256": "5f2dd0abf920bda7985ffeb32a5fa5e1b72e0b82a1e73a259ecae6f868cb2341",
+  "size": 1072992,
+  "resultSha256": "787b87401fdfea9dd10f3f7a76e73aad08ec974e1b2452f16d1dbfd0f3a0554e"
  }
 }
