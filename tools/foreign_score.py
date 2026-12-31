@@ -109,10 +109,42 @@ RIGHT = {
 }
 SAFE = {"ASK", "CANNOT", "NOTHING", "STATE", "SAY"}
 
-# a row counted right although the app read it as a note, with the reason: main's ruling, 21 December - «سجل للمستشفى»
-# with no word for voice and nothing to say is a note, and calling it a wrong action inflated the wrong column by six
-NOTES_THAT_ARE_RIGHT = ("سجل للمستشفى", "سجل للمحاسبة", "سجل لمركز الشباب", "سجل للوحدة الصحية",
-                        "سجل للعيادة النفسية", "سجل للدكتور")
+# A NOTE IS A CLASS, NOT SIX SENTENCES (main, 31 December): «خانة باسم جملة في العدّاد معناها حالة خاصة متسربة في اللي
+# بيقيس». The column used to accept six sentences written out by hand - «سجل للمستشفى»، «سجل للمحاسبة»، «سجل لمركز
+# الشباب»، «سجل للوحدة الصحية»، «سجل للعيادة النفسية»، «سجل للدكتور» - so «سجل للجزار» fell out of the column that was
+# made for it, and the column was named after the exception instead of the class. The class is the shape: the verb «سجل»
+# and a target it is for («لـ» + a place or a person), with no word for voice in the sentence. main's ruling of 21
+# December stands unchanged - these rows are RIGHT, not wrong actions - only the way they are recognised changed.
+# The four sentences that must NOT pass the shape are in test_foreign_score.py: «سجل» alone has no target, «سجل بسرعة»
+# has an adverb, «سجل الصوت» carries a voice word, and «سجل الفاتورة» has no «لـ» at all.
+NOTE_VERBS = ("سجل", "سجّل", "سجلي", "سجلى", "سجلوا", "سجلولي")
+# a word for voice anywhere in the sentence makes it a voice message, not a note
+NOTE_VOICE = ("صوت", "صوتيه", "صوتية", "فويس", "voice", "فيديو", "video", "تسجيل", "مكالمة", "مكالمه")
+# a word after «لـ» that is a time, not a place or a person: «سجل لبكرة» is a note about tomorrow, not for tomorrow
+NOTE_TIME = ("بكره", "بكرة", "النهارده", "النهاردة", "دلوقتي", "دلوقتى", "بعدين", "الصبح", "الضهر", "الظهر",
+             "العصر", "المغرب", "بالليل", "الليل", "الفجر", "العشا", "المسا", "بدري", "بدرى", "الاسبوع")
+
+
+def note_by_shape(said):
+    """Whether the sentence is «سجل» for a place or a person: the class the note column counts.
+
+    Word identity, never a substring: «سجل» is the verb, «سجلات» is not, and «التسجيل» is a recording.
+    """
+    words = latin(said or "").strip().split()
+    if len(words) < 2:
+        return False
+    if words[0] not in NOTE_VERBS:
+        return False
+    for w in words:
+        if w in NOTE_VOICE:
+            return False
+    for w in words[1:]:
+        # the target: «للمستشفى»، «للجزار»، «لمحمد»، «لبابا» - and not a time
+        if (w.startswith("لل") and len(w) > 3) or (w.startswith("ل") and len(w) > 2):
+            rest = w[2:] if w.startswith("لل") else w[1:]
+            if rest not in NOTE_TIME and ("ال" + rest) not in NOTE_TIME:
+                return True
+    return False
 
 
 def main(argv):
@@ -189,7 +221,7 @@ def main(argv):
                 table[kind]["after-asking"] += 1
             else:
                 table[kind]["without-asking"] += 1
-        elif kind == "send_voice_message" and got == "NOTE" and said in NOTES_THAT_ARE_RIGHT:
+        elif kind == "send_voice_message" and got == "NOTE" and note_by_shape(said):
             table[kind]["right"] += 1
             table[kind]["right-as-note"] += 1
         elif got in SAFE:
@@ -250,8 +282,9 @@ def main(argv):
     _lat = [r for r in rows if _re.search(r'[A-Za-z]', r[3])]
     print("  of the %d rows: %d are a template (a switch verb, «ال», and one word), and %d carry a Latin word"
           % (len(rows), len(_t), len(_lat)))
-    print("  of the right: %d the phone decides; %d counted right as a note with the reason written in the code"
-          % (sum(1 for r in rows if r[2] == "PHONE"), sum(c["right-as-note"] for c in table.values())))
+    print("  of the right: %d the phone decides; %d counted right as a note (the verb «سجل» + «لـ» + a place or a"
+          " person, no voice word in the sentence)" % (sum(1 for r in rows if r[2] == "PHONE"),
+                                                       sum(c["right-as-note"] for c in table.values())))
     if wrong:
         print("  wrong:")
         for kind, got, said in wrong:

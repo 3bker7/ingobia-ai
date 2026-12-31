@@ -22,6 +22,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from foreign_score import note_by_shape   # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCORER = os.path.join(HERE, "foreign_score.py")
 
@@ -72,6 +75,23 @@ def score(rows):
     }
 
 
+# THE NOTE CLASS, IN BOTH DIRECTIONS (main, 31 December): the column used to be six sentences written out by hand, so
+# «سجل للجزار» - the same sentence shape as «سجل للمحاسبة» - fell out of the column made for it. The shape is the verb
+# «سجل» and a target it is for, and these are the four sentences main named that must NOT pass it, next to the two that
+# must: a shape that accepts one of the four is too wide and gets narrowed before it is allowed to pass.
+NOTE_CASES = [
+    ("سجل للمستشفى", True), ("سجل للمحاسبة", True), ("سجل لمركز الشباب", True),
+    ("سجل للوحدة الصحية", True), ("سجل للعيادة النفسية", True), ("سجل للدكتور", True),
+    ("سجل للجزار", True), ("سجل لمحمد", True),
+    ("سجل", False),            # the verb with nothing it is for
+    ("سجل بسرعة", False),      # an adverb, not a target
+    ("سجل الصوت", False),      # a word for voice
+    ("سجل الفاتورة", False),   # no «لـ» at all
+    ("سجل لبكرة", False),      # a time, not a place or a person
+    ("سجل صوت لبابا", False),  # a voice message to a person, which is not a note
+    ("سجلات", False),          # a noun, not the verb
+]
+
 CASES = [
     ("a row with an expected hour and no line stays in the columns", CASE_ROWS_LOST,
      {"rows": 4, "right": 2, "asked": 2, "wrong": 0, "hits": (1, 1), "unmeasured": (2, 3),
@@ -86,6 +106,11 @@ CASES = [
 
 def main():
     bad = 0
+    for said, want in NOTE_CASES:
+        got = note_by_shape(said)
+        if got != want:
+            bad += 1
+            print("FAIL note_by_shape «%s» = %s, wanted %s" % (said, got, want))
     for name, rows, want in CASES:
         got = score(rows)
         for k, v in want.items():
@@ -94,7 +119,8 @@ def main():
                 print("FAIL %s: %s = %s, wanted %s" % (name, k, got[k], v))
                 print(got["text"])
                 break
-    print("test_foreign_score: %d of %d" % (len(CASES) - bad, len(CASES)))
+    print("test_foreign_score: %d of %d columns, %d of %d note shapes"
+          % (len(CASES) - bad, len(CASES), len(NOTE_CASES) - bad, len(NOTE_CASES)))
     return 1 if bad else 0
 
 
