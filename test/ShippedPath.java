@@ -1225,8 +1225,11 @@ public final class ShippedPath {
         }
         // the time, the date and the day: answered from the phone's clock before the shape door, the same place the
         // app answers them (owner's fifth list, 18 December)
-        if (ClockQ.which(said).length() > 0) { out[0] = said; return "STATE"; }
-        if (ClockQ.dayPart(said).length() > 0) { out[0] = said; return "STATE"; }
+        // THE TIME QUESTION IS ANSWERED WITH THE TIME (31 December): the mirror put the sentence back as the line, so
+        // «وريني الساعة كام» and «قوللي الوقت» were measured as the app saying nothing. The app reads the clock; the
+        // mirror has the same fixed clock the rest of the measure uses, and answers with it.
+        if (ClockQ.which(said).length() > 0) { out[0] = ClockQ.answerFor(said, NOW); return "STATE"; }
+        if (ClockQ.dayPart(said).length() > 0) { out[0] = ClockQ.answerFor(said, NOW); return "STATE"; }
         // a call to a name or a place is the address book's answer, not a question: the phone rings the contact it has
         // and says so when it has nobody by that name (main's instruction, 21 December; decision-1063). A role alone
         // still asks, two names still ask which one first, a time in the name still asks, a note or a reminder that
