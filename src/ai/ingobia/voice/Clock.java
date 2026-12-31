@@ -342,7 +342,7 @@ public final class Clock {
                 // word accepts it, one word corrects it, and nothing is set until he answers. A sentence with no
                 // reason in it at all («نبهني» alone) still asks the open question, because there is nothing to hang
                 // an offer on.
-                return new Timer(0, 0, "", "أفكرك الساعة ٨ الصبح؟");
+                return new Timer(0, 0, "", "أفكرك الساعة " + ReasonHour.spoken(ReasonHour.hour(said)) + "؟");
             }
             return new Timer(0, 0, "", "قوللي بعد قد إيه — مثلاً «فكرني بعد ساعة»");
         }
