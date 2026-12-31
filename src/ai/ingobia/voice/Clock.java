@@ -44,6 +44,13 @@ public final class Clock {
         // «نص الليل» names its hour - midnight - so it is not the question «الليل يعني الساعة كام؟»: the reminder
         // already read it as 00:00 while the alarm asked, for the same words (found 21 December)
         boolean midnight = n.contains("نص الليل") || n.contains("نص اليل");
+        // A PRAYER IS NOT A PART OF THE DAY (main, 31 December): «اضبط منبه صلاة العصر» was set at three and «حط منبه
+        // صلاة المغرب» at six, while the comment below claimed a prayer's hour is never guessed. It was true for the
+        // dawn and false for the rest. The alarm asks the same question the reminder asks, on the same words.
+        if (When.clockHour(n) < 0 && Clock.duration(said) <= 0 && !midnight) {
+            String prayerQ = prayerQuestion(said);
+            if (prayerQ.length() > 0) return new Alarm(0, prayerQ);
+        }
         if (When.clockHour(n) < 0 && hasDayPart(n) && !daySaid && !midnight && !n.contains("الفجر")
                 && !n.contains("قبل النوم") && !n.contains("قبل ما انام") && !n.contains(" بعد ")) {
             // the question asks about the part of the day HE said: «نبهني بالليل» was answered «الصبح يعني الساعة
@@ -280,9 +287,9 @@ public final class Clock {
             // «العصر» and «الفجر» on their own keep the rule they already had (three in the afternoon; the dawn asks,
             // because its hour moves). The two cases are told apart by «صلاة» and by nothing else.
             String rnPrayer = NameSlot.norm(said);
-            if (When.clockHour(rnPrayer) < 0 && Clock.duration(said) <= 0 && saysPrayer(rnPrayer)) {
-                String prayerName = prayerWord(said);
-                if (prayerName.length() > 0) return new Timer(0, 0, "", prayerName + " عندك كام؟");
+            if (When.clockHour(rnPrayer) < 0 && Clock.duration(said) <= 0) {
+                String prayerQ = prayerQuestion(said);
+                if (prayerQ.length() > 0) return new Timer(0, 0, "", prayerQ);
             }
             When.Out w = When.resolve(said, now);
             if (w.ok() && w.at > now) {
@@ -345,6 +352,30 @@ public final class Clock {
      * The prayer he named, in his own word («الفجر»، «العصر»): the hour of a prayer is never guessed, so a reminder
      * about one asks it. Empty when the sentence names no prayer.
      */
+    /**
+     * The question a prayer asks when no hour was said. A prayer's hour moves through the year and differs by where he
+     * prays, so it is asked, never guessed - in the alarm and in the reminder alike (main, 31 December: the fix went
+     * into the reminder alone and the alarm kept guessing «الساعة ٣ العصر»). «العصر» and «المغرب» are parts of the day
+     * in this country's speech and they are prayers too, so they ask in both families, with or without the word
+     * «صلاة»; «العشا» alone stays the evening, because that word is dinner as much as it is a prayer. The day he named
+     * is in the question: «الفجر عندك كام بكرة؟».
+     */
+    static String prayerQuestion(String said) {
+        String n = NameSlot.norm(said);
+        String prayer = prayerWord(said);
+        if (prayer.length() == 0) return "";
+        String bare = prayer.startsWith("ال") && prayer.length() > 3 ? prayer.substring(2) : prayer;
+        boolean asksAlone = bare.equals(NameSlot.norm("عصر")) || bare.equals(NameSlot.norm("مغرب"));
+        if (!saysPrayer(n) && !asksAlone) return "";
+        String day = When.dayWord(said);
+        if (day.length() == 0) {
+            if (n.contains("بكرة")) day = "بكرة";
+            else if (n.contains("بكره")) day = "بكره";
+            else if (n.contains("النهاردة") || n.contains("النهارده")) day = "النهاردة";
+        }
+        return prayer + " عندك كام" + (day.length() > 0 ? " " + day : "") + "؟";
+    }
+
     /** True when the sentence carries the word «صلاة»: the word that makes a prayer a prayer and not a part of the day. */
     static boolean saysPrayer(String said) {
         String n = NameSlot.norm(said);

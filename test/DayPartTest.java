@@ -50,11 +50,11 @@ public class DayPartTest {
             t(inside[i][1].equals(got), "«" + inside[i][0] + "» rings at " + inside[i][1] + ": " + got);
         }
 
-        // the part on its own is its own hour, main's numbers
+        // the part on its own is its own hour, main's numbers - except «العصر» and «المغرب», which are prayers as
+        // well as parts of the day: they ask the hour in both families (main's decision, 31 December), and their two
+        // checks live in the prayer block below with the rest.
         String[][] alone = {
                 {"نبهني الضهر", "2026-12-24 12:00"},
-                {"نبهني العصر", "2026-12-24 15:00"},
-                {"نبهني المغرب", "2026-12-24 18:00"},
                 {"نبهني المسا", "2026-12-24 19:00"},
                 {"نبهني نص الليل", "2026-12-24 00:00"},
         };
@@ -100,6 +100,34 @@ public class DayPartTest {
         t(hourly.ms == 3600000L, "«كل ساعة» rings in an hour: " + hourly.ms);
         t(hourly.say.contains("كل ساعة") && hourly.say.contains("أول مرة بعد ساعة من دلوقتي"),
                 "and says when the first one is: " + hourly.say);
+
+        // A PRAYER'S HOUR IS ASKED IN BOTH FAMILIES (main, 31 December: the fix went into the reminder alone and the
+        // alarm kept guessing «الساعة ٣ العصر»). One helper answers both, and these checks fail if either path goes
+        // back to guessing. «العصر» and «المغرب» ask with or without the word «صلاة»; «العشا» alone stays the evening.
+        String[][] asks = {
+                {"اضبط منبه صلاة العصر", "العصر عندك كام؟"},
+                {"اضبط منبه صلاة المغرب", "المغرب عندك كام؟"},
+                {"حط منبه صلاة الظهر", "الظهر عندك كام؟"},
+                {"حط منبه صلاة العشاء", "العشاء عندك كام؟"},
+                {"اضبط منبه العصر", "العصر عندك كام؟"},
+                {"نبهني صلاة العصر", "العصر عندك كام؟"},
+                {"نبهني المغرب", "المغرب عندك كام؟"},
+        };
+        for (int i = 0; i < asks.length; i++) {
+            Clock.Alarm al = Clock.alarm(asks[i][0], prayNow);
+            t(al.at == 0 && asks[i][1].equals(al.say),
+                    "the alarm asks, it does not guess: «" + asks[i][0] + "» → " + al.say + " (at " + al.at + ")");
+            Clock.Timer tm = Clock.reminder(asks[i][0], prayNow);
+            t(tm.ms == 0 && asks[i][1].equals(tm.say),
+                    "and so does the reminder: «" + asks[i][0] + "» → " + tm.say + " (ms " + tm.ms + ")");
+        }
+        // the day he named is in the question, in both families
+        t("الفجر عندك كام بكره؟".equals(Clock.reminder("فكرني بكرة صلاة الفجر", prayNow).say),
+                "the day he said is in the question: " + Clock.reminder("فكرني بكرة صلاة الفجر", prayNow).say);
+        t("الفجر عندك كام بكره؟".equals(Clock.alarm("اضبط منبه بكرة صلاة الفجر", prayNow).say),
+                "and in the alarm's question too: " + Clock.alarm("اضبط منبه بكرة صلاة الفجر", prayNow).say);
+        // «العشا» on its own is the evening, not a prayer, and it keeps its rule
+        t(Clock.reminder("نبهني العشا", prayNow).ms > 0, "«نبهني العشا» still sets the evening, it is not a prayer");
 
         System.out.println(bad == 0 ? "DayPartTest: PASS" : "DayPartTest: " + bad + " failed");
         if (bad > 0) System.exit(1);

@@ -55,7 +55,9 @@ public class WakeVerbTest {
 
         // every part of the day keeps its own hour: the question was answering «بالليل» with «٨ الصبح»
         // (parent, 20 December), and a time put in his mouth is the defect this whole row is about
-        String[][] parts = {{"الصبح", "8"}, {"الظهر", "12"}, {"العصر", "15"}, {"المغرب", "18"}, {"بالليل", "21"}};
+        // «العصر» and «المغرب» are prayers as well as parts of the day: they ask the hour instead of keeping 15 and
+        // 18 (main's decision, 31 December), and the check for them is right below this loop.
+        String[][] parts = {{"الصبح", "8"}, {"الظهر", "12"}, {"بالليل", "21"}};
         int partRows = 0, partBad = 0;
         for (int i = 0; i < parts.length; i++) {
             String said = "صحيني يوم الأربع " + parts[i][0];
@@ -71,6 +73,17 @@ public class WakeVerbTest {
             }
         }
         t(partBad == 0, "every part of the day keeps its own hour (" + (partRows - partBad) + " of " + partRows + ")");
+
+        // A PRAYER'S HOUR IS ASKED, NOT KEPT (main, 31 December): with a weekday in the sentence too, and the day is
+        // in the question he hears.
+        String[][] prayer = {{"صحيني يوم الأربع العصر", "العصر عندك كام الاربع؟"},
+                {"صحيني يوم الأربع المغرب", "المغرب عندك كام الاربع؟"}};
+        for (int i = 0; i < prayer.length; i++) {
+            long at = Clock.alarm(prayer[i][0], now).at;
+            String say = Clock.alarm(prayer[i][0], now).say;
+            t(at == 0 && prayer[i][1].equals(say),
+                    "the prayer asks, and the day is in the question: «" + prayer[i][0] + "» → " + say + " (at " + at + ")");
+        }
 
         // a day on its own still asks the hour (the ruling NeedsTest holds)
         t("ASK".equals(ShippedPath.act("صحيني الأحد الجاي", true, true, new String[1])),

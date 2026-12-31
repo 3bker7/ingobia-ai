@@ -51,10 +51,10 @@ public class AlarmPartTest {
         // offers its own hour back and confirms - «أصحيك الساعة ٩ بالليل — أظبطه؟» - so the test pins the offer, not
         // the old «بالليل يعني الساعة كام؟». What must hold: his own word is in the line, the hour is the app's own,
         // and nothing is set until he answers.
+        // «المغرب» and «العصر» are prayers as well as parts of the day, and a prayer's hour is asked, not offered
+        // (main's decision, 31 December): their two checks are below, with the prayer questions.
         String[][] offers = {
             {"نبهني بالليل", "بالليل", "٩"},
-            {"صحيني المغرب", "المغرب", "٦"},
-            {"نبهني العصر", "العصر", "٣"},
             {"صحيني بكرة بالليل", "بالليل", "٩"},
             {"نبهني بكرة الصبح", "الصبح", "٨"},
         };
@@ -67,6 +67,20 @@ public class AlarmPartTest {
             t(("ALARM".equals(got) || "ASK".equals(got)) && names,
                     "«" + row[0] + "» is offered back in his own words and hour: " + got + " «" + say + "»");
         }
+        // A PRAYER'S HOUR IS ASKED IN THE ALARM TOO (main, 31 December): «صحيني المغرب» and «نبهني العصر» were
+        // offered at six and three; they ask now, and the check fails if the alarm goes back to guessing.
+        String[][] prayerAsks = {
+            {"صحيني المغرب", "المغرب عندك كام؟"},
+            {"نبهني العصر", "العصر عندك كام؟"},
+            {"اضبط منبه صلاة المغرب", "المغرب عندك كام؟"},
+            {"حط منبه صلاة العشاء", "العشاء عندك كام؟"},
+        };
+        for (String[] row : prayerAsks) {
+            ai.ingobia.voice.Clock.Alarm al = ai.ingobia.voice.Clock.alarm(row[0], now);
+            t(al.at == 0 && row[1].equals(al.say),
+                    "the alarm asks the prayer's hour: «" + row[0] + "» → " + al.say + " (at " + al.at + ")");
+        }
+
         // and the offer carries a time, so his «أيوه» has something to set
         t(ai.ingobia.voice.Clock.alarm("نبهني بكرة الصبح", now).at > 0, "the offer carries the time it offers");
 
