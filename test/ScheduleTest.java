@@ -39,7 +39,9 @@ public final class ScheduleTest {
                     && ShippedPath.detail(note).contains("عندي"), "a note that mentions his schedule stays a note: " + note);
         }
         String remind = "فكرني عندي ميعاد بكرة";
-        ok(Schedule.ask(remind).isEmpty() && ShippedPath.detail(remind).startsWith("ask=أفكرك"),
+        // main, 31 December: a day with no hour is set at the app's hour and the line says it, so this is a reminder
+        // with a time, not a question about the existing list.
+        ok(Schedule.ask(remind).isEmpty() && ShippedPath.detail(remind).startsWith("at="),
                 "a request to be reminded is not a question about the existing list");
         ok("STATE".equals(ShippedPath.act("قوللي عندي حاجة بكرة", true, true, new String[1])),
                 "a real list question still reads his own reminders");

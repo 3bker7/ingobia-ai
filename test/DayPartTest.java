@@ -79,8 +79,12 @@ public class DayPartTest {
                 "a reminder about the dawn asks the dawn's hour: " + Clock.reminder("حط تنبيه صلاة الفجر", now).say);
         t("الفجر عندك كام؟".equals(Clock.reminder("اضبط منبه صلاة الفجر", prayNow).say),
                 "and the alarm asks the same question: " + Clock.reminder("اضبط منبه صلاة الفجر", prayNow).say);
-        t("أفكرك الساعة ٨ الصبح؟".equals(Clock.reminder("حط منبه للدوا", prayNow).say),
-                "a reminder with no prayer in it offers the app's hour back: " + Clock.reminder("حط منبه للدوا", prayNow).say);
+        // A DEFAULT HOUR IS USED, NOT ASKED (main, 31 December): the app has eight in the morning for a reason, so it
+        // sets it and says which hour it used; the question was a turn spent on a word the app already knows.
+        t(Clock.reminder("حط منبه للدوا", prayNow).firesAt > 0
+                        && Clock.reminder("حط منبه للدوا", prayNow).say.indexOf("قولي لو عايز وقت تاني") > 0,
+                "a reminder with a reason and no hour sets the app's hour and says it: "
+                        + Clock.reminder("حط منبه للدوا", prayNow).say);
 
         // «صلاة العصر» NAMES A PRAYER AND «العصر» ALONE NAMES A PART OF THE DAY (main's decision, 31 December): the
         // word «صلاة» turns the question to the hour, because a prayer's hour is never guessed; «العصر» on its own
@@ -90,8 +94,9 @@ public class DayPartTest {
         t("المغرب عندك كام؟".equals(Clock.reminder("اضبط تنبيه صلاة المغرب", prayNow).say),
                 "and so does «صلاة المغرب», instead of ringing at six on a guess: "
                         + Clock.reminder("اضبط تنبيه صلاة المغرب", prayNow).say);
-        t("أفكرك الساعة ٨ الصبح؟".equals(Clock.reminder("نبهني كل يوم اشرب مية", prayNow).say),
-                "a daily reminder with no hour offers the hour, it is not «in an hour»: "
+        t(Clock.reminder("نبهني كل يوم اشرب مية", prayNow).firesAt > 0
+                        && Clock.reminder("نبهني كل يوم اشرب مية", prayNow).say.indexOf("٨:٠٠ ص") > 0,
+                "a daily reminder with no hour is set at the app's hour, not «in an hour»: "
                         + Clock.reminder("نبهني كل يوم اشرب مية", prayNow).say);
 
         // «كل ساعة» IS A TIME HE SAID (main's decision, 31 December): the first ring is one hour from now, and the
@@ -161,7 +166,7 @@ public class DayPartTest {
         t(wrongRows == 0, "every line of the reason table, in the four forms, comes out right in both families ("
                 + (rows - wrongRows) + " of " + rows + ")");
         // and a reason that is not in the table gets the only default, never an invented hour
-        t(Clock.alarm("حط منبه اقرا قران", prayNow).say.contains("٨ الصبح"),
+        t(Clock.alarm("حط منبه اقرا قران", prayNow).at > 0 && Clock.alarm("حط منبه اقرا قران", prayNow).say.contains("٨:٠٠ ص"),
                 "a reason that is not in the table gets eight in the morning: " + Clock.alarm("حط منبه اقرا قران", prayNow).say);
 
         // «بدري» SAYS THE SAME THING IN BOTH FAMILIES (main, 31 December): it is his word for an hour he has in mind
@@ -176,6 +181,40 @@ public class DayPartTest {
                     "and neither sets a time from it: «" + badri[i] + "»");
         }
 
+        // A DEFAULT HOUR IS USED, NOT ASKED (main, 31 December): where the app already has an hour - the reason table's,
+        // or eight in the morning for a day with no hour - it sets it and says which hour it used in the same line. The
+        // question is kept only where the code has no hour at all: an hour with no half of the day, «بدري», a prayer.
+        String[][] setNow = {
+                {"حط منبه للدوا", "08:00"},
+                {"اضبط منبه الفطار", "08:00"},
+                {"حط منبه مشي", "18:00"},
+                {"حط تنبيه نوم", "22:00"},
+                {"اضبط منبه يوم الاتنين", "08:00"},
+                {"فكرني بالدوا", "08:00"},
+        };
+        for (int i = 0; i < setNow.length; i++) {
+            ai.ingobia.voice.Clock.Alarm al = Clock.alarm(setNow[i][0], now);
+            ai.ingobia.voice.Clock.Timer tm = Clock.reminder(setNow[i][0], now);
+            boolean alarmSet = al.at > 0;
+            boolean reminderSet = tm.firesAt > 0;
+            t(alarmSet || reminderSet, "«" + setNow[i][0] + "» is set, not asked");
+            if (alarmSet) {
+                t(f.format(new java.util.Date(al.at)).endsWith(setNow[i][1]),
+                        "«" + setNow[i][0] + "» at the app's own hour " + setNow[i][1]);
+                t(al.say.indexOf("غيّره لو مش مناسب") >= 0, "and the alarm says the assumption out loud");
+            }
+            if (reminderSet) {
+                t(f.format(new java.util.Date(tm.firesAt)).endsWith(setNow[i][1]),
+                        "«" + setNow[i][0] + "» at the app's own hour " + setNow[i][1]);
+                t(tm.say.indexOf("قولي لو عايز وقت تاني") >= 0, "and the reminder says the assumption out loud");
+            }
+        }
+        // and the questions that must stay questions, because the code has no hour for them
+        String[] stillAsk = {"حط منبه الساعة ٧", "نبهني انام بدري", "حط منبه صلاة الفجر", "فكرني انام بدري"};
+        for (int i = 0; i < stillAsk.length; i++) {
+            boolean asksStill = Clock.alarm(stillAsk[i], now).at <= 0 || Clock.reminder(stillAsk[i], now).firesAt <= 0;
+            t(asksStill, "«" + stillAsk[i] + "» still asks: no hour in the code for it");
+        }
         System.out.println(bad == 0 ? "DayPartTest: PASS" : "DayPartTest: " + bad + " failed");
         if (bad > 0) System.exit(1);
     }

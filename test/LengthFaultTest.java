@@ -38,9 +38,12 @@ public class LengthFaultTest {
         // they are different things: the reader still reads two days, and the reminder no longer turns a day nobody
         // gave an hour for into a moment. Before this it rang two days out at three in the afternoon.
         ok("«بعد يومين» reads as two days", Clock.duration("ذكرني بعد يومين") == 2 * DAY);
-        ok("and the reminder asks the hour instead of picking one", Clock.reminder("ذكرني بعد يومين", NOW).firesAt == 0);
-        ok("the question names the day back", Clock.reminder("ذكرني بعد يومين", NOW).say.contains("بعد يومين"));
-        ok("with the default in it", Clock.reminder("ذكرني بعد يومين", NOW).say.contains("الساعة ٨ الصبح"));
+        // A DEFAULT HOUR IS USED, NOT ASKED (main, 31 December): the day nobody gave an hour for is set at eight in the
+        // morning, and the line names the day and the hour it used - the question was a turn spent on a word the app
+        // already has. What the reader reads (two days) is unchanged.
+        ok("and the reminder sets the day at the app's hour", Clock.reminder("ذكرني بعد يومين", NOW).firesAt > 0);
+        ok("the line names the hour it used", Clock.reminder("ذكرني بعد يومين", NOW).say.contains("٨:٠٠ ص"));
+        ok("and invites the correction", Clock.reminder("ذكرني بعد يومين", NOW).say.contains("قولي لو عايز وقت تاني"));
         ok("«بعد تلات ساعات» is three hours", at("فكرني بعد تلات ساعات") == NOW + 3 * HOUR);
 
         // ---- and with one letter damaged ----
@@ -50,7 +53,9 @@ public class LengthFaultTest {
         ok("«يوين» with a letter dropped is still two days", Clock.duration("ذكرني بعد يوين") == 2 * DAY);
         ok("«يومن» with a letter dropped is still two days", Clock.duration("فكرني بعد يومن") == 2 * DAY);
         ok("«يومني» with two letters swapped is still two days", Clock.duration("ذكرني بعد يومني") == 2 * DAY);
-        ok("and a damaged day still asks rather than setting a time", Clock.reminder("ذكرني بعد يوممين", NOW).firesAt == 0);
+        ok("and a damaged day is still a day: it is set at the app's hour, not guessed at a different one",
+                Clock.reminder("ذكرني بعد يوممين", NOW).firesAt > 0
+                        && Clock.reminder("ذكرني بعد يوممين", NOW).say.contains("٨:٠٠ ص"));
         ok("«ساات» with a letter dropped is still hours", at("فكرني بعد تلات ساات") == NOW + 3 * HOUR);
         ok("«سعات» with a letter dropped is still hours", at("فكرني بعد تلات سعات") == NOW + 3 * HOUR);
 

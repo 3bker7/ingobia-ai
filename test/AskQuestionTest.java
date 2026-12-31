@@ -30,22 +30,25 @@ public final class AskQuestionTest {
         asks("فكرني كل يوم الساعة ٩ بالدوا", "at=2026-12-20 09:00");
         asks("فكرني كل يوم الساعة ٩ بالدوا", "every=daily");
         // 31 December: a reason with no hour gets the app's own hour offered back, so the answer is one word
-        asks("فكرني أدفع فاتورة الميه", "أفكرك الساعة ٨ الصبح؟");
+        asks("فكرني أدفع فاتورة الميه", "at=2026-12-20 08:00");
         // BUILD DECISION, 21 December (decision-1061): a day he named AND a part of the day is a time, not a question. «السبت
         // الصبح» is Saturday at eight in the reminder and in the alarm; asking about a time he already said is the
         // defect 7.92 fixed («بالليل يعني كام؟»). This amends the example in the 19 December decision, not its rule.
         asks("خلاص ذكرني السبت الصبح", "at=2026-12-26 08:00");
         asks("معلش محتاج تفكرني السبت الصبح", "at=2026-12-26 08:00");
         // the rule itself stands: a day with no part of the day asks, and the question names the hour it would use
-        asks("ذكرني السبت", "أفكرك السبت الساعة ٨ الصبح؟");
+        // A DEFAULT HOUR IS USED, NOT ASKED (main, 31 December): a day with no hour is set at eight in the morning and
+        // the line says which hour it used, instead of asking about a word the app already has. The question is kept
+        // only where the code has no hour at all.
+        asks("ذكرني السبت", "at=2026-12-26 08:00");
         // an alarm with a day and no hour: the question asks for the hour in that day, not the whole sentence read
         // back with eight in the morning guessed onto it (owner, 19 December)
-        asks("أنا عايز تصحيني الأحد الجاي عشان مش هعرف أفتكر", "أصحيك الاحد الساعة ٨ الصبح؟");
+        asks("أنا عايز تصحيني الأحد الجاي عشان مش هعرف أفتكر", "at=2026-12-20 08:00");
         // the same sentence with a letter the recogniser stretched or dropped: the day is still heard, and the
         // question is still about the hour (measured 19 December)
         asks("أنا عايز تصحيي الأحد الجاي عشان مش هعرف أفتكر", "أصحيك الاحد الساعة ٨ الصبح؟");
         asks("عايز أصحى الحد الجاي", "أصحيك الحد الساعة ٨ الصبح؟");
-        asks("النبه الأحد الجاي", "أصحيك الاحد الساعة ٨ الصبح؟");
+        asks("النبه الأحد الجاي", "at=2026-12-20 08:00");
         // a calendar request with a day and no hour: the mirror prints the app's own words. The app offers the hour it
         // would use (owner, 16 December: «يقول الساعة اللي هيستخدمها ويرد بكلمة»), and the mirror said «موعد إيه
         // وامتى؟» instead - two different answers for one sentence (found 19 December)

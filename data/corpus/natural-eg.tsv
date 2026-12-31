@@ -89,3 +89,15 @@ send_whatsapp	WA_MESSAGE	بعتت ملف لمحمود		ملف
 # AN AMBIGUOUS ONE IS SETTLED (main, 31 December): «ابعت صوت» named the thing he wants sent and the app cannot send
 # sound, so it is refused with the name instead of asking «أبعت إيه؟» - it asked on 467f13e.
 send_whatsapp	WA_MESSAGE	ابعت صوت لسلمى		صوت
+# DEVICE CONTROL BELONGS IN THE SET (main, 31 December): the corpora said «zero wrong actions» while DetailTest had
+# «وطي الصوت» coming out as an alarm at eight in the morning - the device sentences were not in the set at all, so the
+# number was green and the app was wrong. These rows put the volume, the torch and the radios where the score can see
+# them. They pass on e378ebc too (the defect was introduced after it), so they are a regression guard for this class,
+# not rows that discriminate this fix - said plainly rather than claimed as measurement.
+device_control	OTHER	وطي الصوت
+device_control	OTHER	علي الصوت
+device_control	OTHER	خفت الصوت
+device_control	OTHER	طفي الفلاش
+device_control	OTHER	شغل الفلاش
+device_control	OTHER	اقفل الواي فاي
+device_control	OTHER	شغل البلوتوث

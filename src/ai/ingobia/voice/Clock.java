@@ -113,8 +113,35 @@ public final class Clock {
         // a day to come with no hour asks the hour as an offer with the default in it, the same shape the weekday
         // already uses (main, 23 December)
         String offA = dayOffsetWords(said);
-        if (offA.length() > 0) return new Alarm(0, "أصحيك " + offA + " الساعة ٨ الصبح؟");
+        if (offA.length() > 0) {
+            When.Out wa = When.resolve(Numbers.digits(said + " " + hourPhrase(8)), now);
+            if (wa.ok() && wa.at > 0) {
+                return new Alarm(wa.at, "المنبه اتظبط على " + When.readBack(wa.at, said) + " — غيّره لو مش مناسب");
+            }
+        }
         When.Out w = When.resolve(said, now);
+        // A DEFAULT HOUR IS USED, NOT ASKED (main, 31 December), the alarm's side of the same rule: a day with no hour
+        // gets eight in the morning and a reason with no hour gets the table's hour, set and said in one line. The
+        // questions that stay are the ones with no hour in the code at all: an hour with no half of the day, «بدري»,
+        // and a prayer.
+        // «اطفي المنبه» IS NOT A REQUEST TO SET ONE (found 31 December, the gate's own run: with the default hour
+        // used instead of asked, turning an alarm off became SETTING one - the worst direction to get wrong). A
+        // sentence with a switching-off verb on the alarm stays out of the default, and its own refusal is the answer.
+        boolean offAlarm = n.contains("اطفي") || n.contains("أطفي") || n.contains("طفي") || n.contains("اقفل")
+                || n.contains("أقفل") || n.contains("قفل");
+        // only when the sentence names no hour at all: an hour with two readings («٥ المسا» for the reminder, «الساعة ٧»
+        // for either family) keeps its own question, and appending a default hour to it would answer a different one
+        // AND ONLY FOR A SENTENCE THAT ASKS FOR AN ALARM OR A REMINDER (found 31 December, DetailTest: «وطي الصوت»
+        // reached this path and was set as an alarm at eight in the morning - a default hour belongs to a request for a
+        // time, not to every sentence that has none)
+        boolean alarmWord = timeRequest(n);
+        // and a sentence that names nothing to remind him about («نبهني» alone) keeps the open question: there is no
+        // reason to hang an hour on (main, 31 December: the default is for a reason, not for a bare verb)
+        if (w.at <= 0 && !offAlarm && alarmWord && hasReason(said) && When.clockHour(n) < 0 && !namesOtherThing(n)) {
+            int def = When.namesDay(n) ? 8 : ReasonHour.hour(said);
+            Alarm a = withDefaultHourAlarm(said, def, now);
+            if (a != null) return a;
+        }
         if (!w.ok()) {
             // the day is heard and the hour is what is missing: the question asks for the hour in that day, not for the
             // whole sentence read back with an hour guessed onto it (owner, 19 December: «أنا عايز تصحيني الأحد الجاي»
@@ -218,6 +245,83 @@ public final class Clock {
     }
 
     /** «مؤقت ١٠ دقايق» — minutes, or hours, read straight off the sentence. */
+    /**
+     * A DEFAULT HOUR IS USED, NOT ASKED (main, 31 December): when the app already has an hour for the sentence - the
+     * table's hour for a reason, eight in the morning for a day with no hour - it sets it and says which hour it used
+     * in the same sentence, so a wrong hour is one word away. Asking costs him a whole turn for a word the app already
+     * knows, and an alarm is changed with one word; the question is kept only where the app has no hour at all (an
+     * hour with no half of the day, «بدري», a prayer).
+     */
+    static Timer withDefaultHour(String said, int h, long now) {
+        // a default hour belongs to a request for a time, and to nothing else (found 31 December: «وطي الصوت» came out
+        // of the detail as an alarm at eight in the morning)
+        if (!timeRequest(NameSlot.norm(said))) return null;
+        String amended = Numbers.digits(said + " " + hourPhrase(h));
+        When.Out w = When.resolve(amended, now);
+        if (!w.ok() || w.at <= 0) return null;
+        String what = text(said);
+        if (what.length() == 0) what = rest(said);
+        String say = "هفكرك " + When.readBack(w.at, said);
+        if (what.length() > 0) say = say + " بـ«" + what + "»";
+        return new Timer(w.at - now, w.at, what, say + " — قولي لو عايز وقت تاني");
+    }
+
+    /** The same rule for the alarm: the hour the app already has is set, and the line says which hour it used. */
+    static Alarm withDefaultHourAlarm(String said, int h, long now) {
+        if (!timeRequest(NameSlot.norm(said))) return null;
+        When.Out w = When.resolve(Numbers.digits(said + " " + hourPhrase(h)), now);
+        if (!w.ok() || w.at <= 0) return null;
+        return new Alarm(w.at, "المنبه اتظبط على " + When.readBack(w.at, said) + " — غيّره لو مش مناسب");
+    }
+
+    /** A sentence about the volume, a torch or a screenshot is not a request for a time, whatever verb it carries. */
+    static boolean namesOtherThing(String n) {
+        return n.contains("الصوت") || n.contains("صوت") || n.contains("الرنة") || n.contains("رنة")
+                || n.contains("الفلاش") || n.contains("فلاش") || n.contains("الكشاف") || n.contains("كشاف")
+                || n.contains("لقطة") || n.contains("شاشة") || n.contains("واي") || n.contains("بلوتوث")
+                || n.contains("بيانات") || n.contains("طيران");
+    }
+
+    /** The words that say «make me a time» and name nothing: a sentence made of these has no reason to hang an hour on. */
+    static final String[] EMPTY_WORDS = {"نبهني", "فكرني", "ذكرني", "صحيني", "انبهني", "حط", "اضبط", "ضبط", "شغل",
+            "اعمل", "عايز", "عاوز", "محتاج", "ممكن", "لي", "ل", "منبه", "تنبيه", "تذكير", "كل", "يوم", "بكرة",
+            "بكره", "النهاردة", "النهارده", "الساعة", "واحد", "حاجة", "في", "على"};
+
+    /** Whether anything is left when the verbs and the time words are taken out: «نبهني» alone names nothing. */
+    static boolean hasReason(String said) {
+        String[] w = NameSlot.norm(said).trim().split("\\s+");
+        for (int i = 0; i < w.length; i++) {
+            String x = w[i];
+            if (x.length() < 3) continue;
+            boolean empty = false;
+            for (int j = 0; j < EMPTY_WORDS.length; j++) {
+                if (x.equals(NameSlot.norm(EMPTY_WORDS[j]))) { empty = true; break; }
+            }
+            if (!empty) return true;
+        }
+        return false;
+    }
+
+    /** Whether the sentence asks for a time at all: a default hour belongs to that, not to «وطي الصوت». */
+    static boolean timeRequest(String n) {
+        return n.contains("منبه") || n.contains("تنبيه") || n.contains("نبهني") || n.contains("فكرني")
+                || n.contains("ذكرني") || n.contains("صحيني") || n.contains("انبهني") || n.contains("ميعاد")
+                || n.contains("موعد") || n.contains("منبِّه") || n.contains("تذكير");
+    }
+
+    /** The hour as words the resolver reads back: «الساعة ٨ الصبح»، «الساعة ٢ الضهر»… no hour with two readings. */
+    static String hourPhrase(int h) {
+        // the app's own parts of the day, checked against its own resolver one hour at a time (31 December): «٢ بالليل»
+        // was read as two in the morning, so the afternoon and the evening need the words this country uses -
+        // «٢ الضهر»، «٥ المغرب»، «٩ بالليل»
+        if (h <= 0 || h >= 24) return "الساعة ١٢ بالليل";
+        if (h == 12) return "الساعة ١٢ الضهر";
+        if (h < 12) return "الساعة " + h + " الصبح";
+        if (h <= 16) return "الساعة " + (h - 12) + " الضهر";
+        if (h <= 18) return "الساعة " + (h - 12) + " المغرب";
+        return "الساعة " + (h - 12) + " بالليل";
+    }
+
     public static Timer timer(String said, long now) {
         long ms = duration(said);
         if (ms <= 0) return new Timer(0, 0, "", "قوللي المدة — مثلاً «مؤقت ١٠ دقايق»");
@@ -241,7 +345,10 @@ public final class Clock {
         // into a moment: «ذكرني بعد يومين» rang two days out at three in the afternoon, a time nobody said (main's
         // decision, 23 December - the same shape the weekday already asks in)
         String offR = dayOffsetWords(said);
-        if (offR.length() > 0) return new Timer(0, 0, "", "أفكرك " + offR + " الساعة ٨ الصبح؟");
+        if (offR.length() > 0) {
+            Timer t = withDefaultHour(said, 8, now);
+            if (t != null) return t;
+        }
         // «قبل ما أنام» is an hour he has in mind and has not said: the app asks it instead of picking eleven at night
         // (owner's seventh set, U49, 19 December)
         if (namesNight(said)) return new Timer(0, 0, "", NIGHT_QUESTION);
@@ -285,7 +392,8 @@ public final class Clock {
             String rnDay = NameSlot.norm(said);
             if (When.clockHour(rnDay) < 0 && When.dayWord(said).length() > 0 && Clock.duration(said) <= 0
                     && !hasDayPart(rnDay) && !nearDayPart(rnDay)) {
-                return new Timer(0, 0, "", "أفكرك " + When.dayWord(said) + " الساعة ٨ الصبح؟");
+                Timer td = withDefaultHour(said, 8, now);
+                if (td != null) return td;
             }
             // «صلاة العصر» NAMES A PRAYER, AND «العصر» ALONE NAMES A PART OF THE DAY (main's decision, 31 December):
             // with the word «صلاة» in it the sentence asks the prayer's hour, because a prayer's hour is never guessed;
@@ -317,7 +425,10 @@ public final class Clock {
                 String prayer = prayerWord(said);
                 if (prayer.length() > 0) return new Timer(0, 0, "", prayer + " عندك كام؟");
                 String day = When.dayWord(said);
-                if (day.length() > 0) return new Timer(0, 0, "", "أفكرك " + day + " الساعة ٨ الصبح؟");
+                if (day.length() > 0) {
+                    Timer tw = withDefaultHour(said, 8, now);
+                    if (tw != null) return tw;
+                }
                 // a day of the month is a day too: «فكرني كل شهر يوم ٥» asked «أفكرك إمتى؟» with the day and the repeat
                 // sitting in the sentence (found 20 December, sweeping the weekday × repeat forms)
                 String[] wt = NameSlot.norm(said).trim().split("\\s+");
@@ -347,7 +458,11 @@ public final class Clock {
                 // word accepts it, one word corrects it, and nothing is set until he answers. A sentence with no
                 // reason in it at all («نبهني» alone) still asks the open question, because there is nothing to hang
                 // an offer on.
-                return new Timer(0, 0, "", "أفكرك الساعة " + ReasonHour.spoken(ReasonHour.hour(said)) + "؟");
+                if (timeRequest(NameSlot.norm(said)) && hasReason(said)) {
+                    Timer tr = withDefaultHour(said, ReasonHour.hour(said), now);
+                    if (tr != null) return tr;
+                }
+                return new Timer(0, 0, "", "أفكرك إمتى؟");
             }
             return new Timer(0, 0, "", "قوللي بعد قد إيه — مثلاً «فكرني بعد ساعة»");
         }

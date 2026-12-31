@@ -25,9 +25,12 @@ public final class RemindAskTest {
         ok(noon.at > 0, "«عايز أصحى ١١ العظهر» is set at an hour, not asked about: " + noon.say);
         ok(Clock.alarm("عايز أصحى ١١ الكمبيوتر", NOW).at == 0,
                 "a word that is not a day part still asks which half of the day");
-        // the question names the day it read, even when he spelt it with a letter wrong (decision 179)
-        ok(Clock.alarm("حط منبه الأد الجاي", NOW).say.contains("الاحد"),
-                "the question names the day: " + Clock.alarm("حط منبه الأد الجاي", NOW).say);
+        // A DEFAULT HOUR IS USED, NOT ASKED (main, 31 December): the day he named is set at the app's hour and the line
+        // says both, so the day he spelt with a letter wrong is still the day, and the hour is said out loud.
+        ok(Clock.alarm("حط منبه الأد الجاي", NOW).at > 0,
+                "a misspelt day is set, not asked about: " + Clock.alarm("حط منبه الأد الجاي", NOW).say);
+        ok(Clock.alarm("حط منبه الأد الجاي", NOW).say.indexOf("٨:٠٠ ص") > 0,
+                "and the line says the hour it used: " + Clock.alarm("حط منبه الأد الجاي", NOW).say);
         // a day misspelt by one letter is still the day (decision 178): «السسبت الصبح» is Saturday morning at eight,
         // and the app asked which hour it was for a sentence that named its day
         ok(Clock.alarm("عايز أصحى السسبت الصبح", NOW).at > 0, "«السسبت الصبح» is a day, not a question");
@@ -72,9 +75,12 @@ public final class RemindAskTest {
         ok(nextSun.ms > 0, "«ذكرني الأحد الجاي الصبح» is set, not asked about: " + nextSun.say);
         ok(nextSun.firesAt == Clock.alarm("نبهني الأحد الجاي الصبح", NOW).at,
                 "and it is the same moment the alarm sets for the same words");
+        // main, 31 December: a day with no hour is SET at eight in the morning and the line says the hour and the
+        // assumption - the question cost him a whole turn for an hour the app already knows, and one word changes it.
         Clock.Timer bareDay = Clock.reminder("ذكرني السبت", NOW);
-        ok(bareDay.ms == 0, "«ذكرني السبت» still asks: a day with no part of the day is not an hour");
-        ok(bareDay.say.contains("الساعة ٨ الصبح"), "and the question names the hour it would use: " + bareDay.say);
+        ok(bareDay.ms > 0, "«ذكرني السبت» is set, not asked: " + bareDay.say);
+        ok(bareDay.say.contains("٨:٠٠ ص"), "and the line says the hour it used: " + bareDay.say);
+        ok(bareDay.say.indexOf("قولي لو عايز وقت تاني") > 0, "and invites the correction: " + bareDay.say);
         Clock.Timer satNight = Clock.reminder("ذكرني السبت بالليل", NOW);
         ok(satNight.ms > 0, "«ذكرني السبت بالليل» is set, not asked about: " + satNight.say);
 
