@@ -59,7 +59,10 @@ public final class Setting {
         if (has(t, "قارئ") || has(t, "التكبير") || has(t, "التحدث")
                 || has(t, "contrast") || has(t, "الوصول")) return ACCESSIBILITY;
         if (has(t, "الاضاءة") || has(t, "الإضاءة") || has(t, "اضاءة") || has(t, "الخط") || has(t, "الثيم")
-                || has(t, "العرض") || has(t, "الخلفية") || has(t, "السطوع")) return DISPLAY;
+                || has(t, "العرض") || has(t, "الخلفية") || has(t, "السطوع")
+                // the Latin words for the same screens, read from the 816 (31 December): «قفل ال_rotation» is the
+                // auto-rotate switch, and it lives on the display screen the phone publishes
+                || has(t, "rotation")) return DISPLAY;
         if (has(t, "النغمة") || has(t, "نغمة") || has(t, "الاهتزاز") || has(t, "اهتزاز") || has(t, "الرنة")) return SOUND;
         if (has(t, "اللغة") || has(t, "لغة")) return LOCALE;
         // «افتح الساعة» is the clock app he wants opened, not the date screen (the gate caught it: one row went to
@@ -75,8 +78,9 @@ public final class Setting {
         // «افتح التطبيقات» is the app drawer, not this screen (the gate's own set caught it: two rows went from OPEN to
         // SETTING and the gate called them wrong, 31 December). The apps word stays out of this key.
         if (has(t, "النظام") || has(t, "المعلومات") || has(t, "المشاركة") || has(t, "المسح")) return APPS;
-        if (has(t, "البطارية") || has(t, "بطارية")) return BATTERY;
-        if (has(t, "التخزين") || has(t, "تخزين") || has(t, "الذاكرة") || has(t, "ذاكرة") || has(t, "التنزيلات")) return STORAGE;
+        if (has(t, "البطارية") || has(t, "بطارية") || has(t, "battery")) return BATTERY;
+        if (has(t, "التخزين") || has(t, "تخزين") || has(t, "الذاكرة") || has(t, "ذاكرة") || has(t, "التنزيلات")
+                || has(t, "storage")) return STORAGE;
         return "";
     }
 

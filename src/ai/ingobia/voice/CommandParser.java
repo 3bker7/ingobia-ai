@@ -252,6 +252,16 @@ public final class CommandParser {
             c.target = settingKey;
             return c;
         }
+        // a switch he asked for on something that has no switch: refused, and the thing named in the refusal (main,
+        // 31 December). Read before the app table, because «اطفي الكاميرا» is not a camera to open - it is a program
+        // that cannot be switched off - and read after Setting, because a thing with a screen the phone publishes
+        // opens that screen instead.
+        String noSwitch = NoSwitch.answer(raw);
+        if (noSwitch.length() > 0) {
+            c.type = Command.SAY;
+            c.text = noSwitch;
+            return c;
+        }
         if (LockNow.asks(raw)) {
             c.type = Command.LOCK;
             // a lock setting is refused and named: the app locks the screen, it does not touch the fingerprint, the PIN

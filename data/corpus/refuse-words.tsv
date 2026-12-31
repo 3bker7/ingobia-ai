@@ -1,0 +1,67 @@
+# The things a voice cannot switch off, written down as an expectation (main, 31 December).
+#
+# Why: 74 rows of the 816 ask «مفهمتش» about nouns the phone has no switch for - a part of the phone («ال cpu»), a
+# technical word («ال dns»), or a program («الكاميرا»). main's rule: the right answer is a refusal that names the thing,
+# and a refusal with the name is RIGHT, not a question. This file is the expectation, written from reading the rows;
+# the app's own table (src/ai/ingobia/voice/NoSwitch.java) is the implementation, and tools/corpus_refuse.py writes the
+# name into the fifth column of the sets so the scoring can hold the app to it.
+#
+# word<TAB>name to say<TAB>hard|program
+vpn	VPN	hard
+proxy	البروكسي	hard
+dns	DNS	hard
+ip	IP	hard
+mac	MAC	hard
+router	الراوتر	hard
+modem	المودم	hard
+server	السيرفر	hard
+cloud	الكلاود	hard
+usb	USB	hard
+sd	كارت الميموري	hard
+ram	الرام	hard
+rom	الروم	hard
+cpu	المعالج	hard
+gpu	كارت الشاشة	hard
+power	الباور	hard
+charging	الشحن	hard
+adapter	الأدابتر	hard
+cable	الكابل	hard
+charger	الشاحن	hard
+infrared	الإنفراريد	hard
+sensor	السنسور	hard
+retina	الريتنا	hard
+wireless	الوايرلس	hard
+nfc	NFC	hard
+fingerprint	البصمة	hard
+iris	قزحية العين	hard
+voice	الصوت	hard
+speech	الكلام	hard
+recognition	التعرف	hard
+assistant	المساعد	hard
+google	جوجل	hard
+siri	سيري	hard
+alexa	أليكسا	hard
+cortana	كورتانا	hard
+bixby	بي كسبي	hard
+drive	الدرايف	hard
+disk	الهارد	hard
+الكاميرا	الكاميرا	program
+الالعاب	الألعاب	program
+المسجل	المسجل	program
+التسجيل الصوتي	التسجيل الصوتي	program
+الفاكس	الفاكس	program
+السكانر	السكانر	program
+الفيديو	الفيديو	program
+الصوتيات	الصوتيات	program
+البودكاست	البودكاست	program
+الكتب	الكتب	program
+الطقس	الطقس	program
+الملاحة	الملاحة	program
+الاتجاهات	الاتجاهات	program
+الويب	الويب	program
+التقييم	التقييم	program
+التعليقات	التعليقات	program
+الدعم	الدعم	program
+سلة المهملات	سلة المهملات	program
+التذكيرات	التذكيرات	program
+التقويم	التقويم	program

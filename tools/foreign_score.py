@@ -77,6 +77,21 @@ def hour_in(line):
         return 0 if n == 12 else n
     return None
 
+# a refusal he hears: «مابقدرش» and the reason, never a made-up action. The thing itself must be inside the line.
+REFUSAL_WORDS = ("مابقدرش", "مش بعرف", "مش لاقي", "مفيش مفتاح", "مفيش")
+
+
+def refused_by_name(line, name):
+    t = latin(line or "")
+    if not t or not name:
+        return False
+    if not any(w in t for w in REFUSAL_WORDS):
+        return False
+    if re.search(r"[A-Za-z]", name):
+        return re.search(r"(?<![A-Za-z])" + re.escape(name.lower()) + r"(?![A-Za-z])", t.lower()) is not None
+    return name in t
+
+
 RIGHT = {
     "call_contact": {"CALL", "PHONE"},
     "send_whatsapp": {"SEND", "PHONE"},
@@ -111,7 +126,8 @@ def main(argv):
             continue
         # the fifth column, when the tool prints it: CONFIRM means the app asked him first (main, 24 December)
         rows.append((f[0], f[1], f[2], f[3], f[4] if len(f) > 4 else "DIRECT",
-                     f[5].strip() if len(f) > 5 else "", f[6] if len(f) > 6 else ""))
+                     f[5].strip() if len(f) > 5 else "", f[6] if len(f) > 6 else "",
+                     f[7].strip() if len(f) > 7 else ""))
     table = collections.defaultdict(collections.Counter)
     seen = collections.Counter()
     wrong = []
@@ -119,7 +135,14 @@ def main(argv):
     hour_hits = 0
     hour_unmeasured = 0
     hour_missed = []
-    for kind, intent, got, said, how, want, heard in rows:
+    # THE REFUSE COLUMN (main, 31 December): a row that asks to switch off something the phone has no switch for is
+    # expected to be REFUSED, with the thing named. Refused-with-the-name is RIGHT; a question is still a question;
+    # a wrong action is still wrong. Without this column those rows could only ever be «asked», and no fix could move
+    # them - the fifth column of the set carries the name that must be in the line.
+    refuse_rows = 0
+    refused = 0
+    refuse_unnamed = []
+    for kind, intent, got, said, how, want, heard, refuse in rows:
         # THE HOUR COUNTER (main, 31 December): the kind of answer alone cannot tell a question with the wrong hour
         # from a question with the right one, so both were «asked» and a fix moved no number. A row whose set names an
         # expected hour is counted here, and the hour is read from the line he would actually hear.
@@ -141,6 +164,20 @@ def main(argv):
                 else:
                     hour_missed.append((said, want, got_hour, heard))
         seen[kind] += 1
+        if refuse:
+            refuse_rows += 1
+            if refused_by_name(heard, refuse) and got in ("CANNOT", "SAY", "NOTHING"):
+                table[kind]["right"] += 1
+                table[kind]["without-asking"] += 1
+                refused += 1
+            elif got in SAFE:
+                # spoken, but the line did not name the thing: not right, and said out loud rather than hidden
+                table[kind]["asked"] += 1
+                refuse_unnamed.append((said, refuse, heard))
+            else:
+                table[kind]["wrong"] += 1
+                wrong.append((kind, got, said))
+            continue
         if kind in RIGHT and got in RIGHT[kind]:
             table[kind]["right"] += 1
             # THE THREE COLUMNS (main, 24 December): what the app did on its own, what it proposed and would do on
@@ -175,6 +212,13 @@ def main(argv):
     if hour_rows:
         for said, want, got_hour, heard in hour_missed[:5]:
             print("    hour missed: «%s» wanted %s, said %s — «%s»" % (said, want, got_hour, heard))
+    if refuse_rows:
+        print("  refused: %d of %d rows that expect a refusal, and the app refused with the thing named"
+              % (refused, refuse_rows))
+        if refuse_unnamed:
+            print("    refused without the name: %d of %d (counted asked, not right)" % (len(refuse_unnamed), refuse_rows))
+            for said, want, heard in refuse_unnamed[:5]:
+                print("      «%s» expected the name %s — «%s»" % (said, want, heard))
     print("%-20s %5s %6s %6s %6s" % ("kind", "rows", "right", "asked", "wrong"))
     for kind in sorted(table):
         c = table[kind]

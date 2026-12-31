@@ -592,7 +592,13 @@ public final class ShippedPath {
         if (c.type == Command.SETTING) return "SETTING";
         // the two call-log questions are answered from the phone's own log, like the other two
         if (c.type == Command.LAST_OUT || c.type == Command.CALLS_FROM) return "STATE";
-        if (c.type == Command.SAY) return "SAY";
+        // a switch he asked for on something that has no switch is refused, and the mirror says the app's own line:
+        // without this the mirror echoed his sentence and the refusal counted as silence (main, 31 December). Placed
+        // here because this is the branch the row actually leaves by - the same branch the app leaves by.
+        if (c.type == Command.SAY) {
+            if (NoSwitch.answer(c.raw).length() > 0) { out[0] = c.text; return "CANNOT"; }
+            return "SAY";
+        }
         return "";
     }
 
@@ -1104,6 +1110,12 @@ public final class ShippedPath {
     }
 
     static String actOnce(String said, boolean correctorOn, boolean modelLive, String[] out) {
+        // A SWITCH ON SOMETHING WITH NO SWITCH IS ANSWERED FIRST (main, 31 December): «قفل التسجيل الصوتي» carries
+        // intent OTHER, and an intent-level branch asked «مفهمتش» before the parser was consulted - while the app
+        // refuses it, because CommandParser reads it before any intent decision. This is the app's own line, at the
+        // head of the same order.
+        String noSwitchLine = NoSwitch.answer(said);
+        if (noSwitchLine.length() > 0) { out[0] = noSwitchLine; return "CANNOT"; }
         // «عايز الصوت عالي» is a request to raise it, and the wish is what makes it one: the wish is stripped further
         // down, so the volume is read before that happens (found 19 December, tracing why the mirror said STATE for a
         // sentence the app acts on)

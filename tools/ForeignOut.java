@@ -22,9 +22,13 @@ public class ForeignOut {
             // «asked» and the number never moved. The fourth column of the set is the hour it expects (empty when the
             // sentence names none), and the last field is the line itself, so the hour in it can be read.
             String want = f.length > 3 ? f[3].trim() : "";
+            // THE REFUSE EXPECTATION (main, 31 December): the thing this row is about has no switch on the phone, so
+            // the right answer is a refusal that names it. The fifth column carries the name that must be in the line.
+            String refuse = f.length > 4 ? f[4].trim() : "";
             String said = out[0] == null ? "" : out[0].replace("\t", " ").replace("\n", " ");
             System.out.println(f[0].trim() + "\t" + f[1].trim() + "\t" + got + "\t" + f[2].trim()
-                    + "\t" + (ShippedPath.lastConfirm ? "CONFIRM" : "DIRECT") + "\t" + want + "\t" + said);
+                    + "\t" + (ShippedPath.lastConfirm ? "CONFIRM" : "DIRECT") + "\t" + want + "\t" + said
+                    + "\t" + refuse);
         }
     }
 }
