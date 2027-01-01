@@ -36,6 +36,30 @@ public class AlarmPartTest {
         ShippedPath.load();
         long now = ZonedDateTime.of(2026, 12, 19, 15, 0, 0, 0, CAIRO).toInstant().toEpochMilli();
         ShippedPath.fixNow(now);
+        // THE CLOCK HE IS STANDING IN (main, 2 January): four rules, the same on both paths, because the alarm and the
+        // reminder answered one sentence two ways. At this clock it is three in the afternoon.
+        // 1: a stated clock time that already went by today is tomorrow, and the line says «بكرة» in words.
+        Clock.Alarm past = Clock.alarm("نبهني ١ العصر", now);
+        Clock.Timer pastR = Clock.reminder("فكرني ١ العصر", now);
+        t(past.at > now && at(past.at).toLocalDate().equals(at(now).toLocalDate().plusDays(1))
+                        && at(past.at).getHour() == 13 && past.say.contains("بكرة"),
+                "an hour that went by today is tomorrow and the line says so: " + past.say);
+        t(pastR.firesAt == past.at && pastR.say.contains("بكرة"),
+                "and the reminder says the same day: " + pastR.say);
+        // 2: a stated clock time equal to the current minute is ambiguous, so it asks and sets nothing.
+        Clock.Alarm same = Clock.alarm("نبهني ٣ العصر", now);
+        Clock.Timer sameR = Clock.reminder("فكرني ٣ العصر", now);
+        t(same.at == 0 && same.say.contains("دلوقتي ولا بكرة"),
+                "the current minute asks instead of ringing now: " + same.say);
+        t(sameR.ms == 0 && sameR.firesAt == 0 && sameR.say.contains("دلوقتي ولا بكرة"),
+                "and the reminder asks the same question: " + sameR.say);
+        // 3: «دلوقتي» and «حالا» mean now, and ring now.
+        t(Clock.alarm("نبهني دلوقتي", now).at == now, "«نبهني دلوقتي» is now: " + Clock.alarm("نبهني دلوقتي", now).say);
+        t(Clock.reminder("فكرني حالا", now).firesAt == now,
+                "«فكرني حالا» is now too: " + Clock.reminder("فكرني حالا", now).say);
+        // 4: no path resolves to a moment already past.
+        t(Clock.alarm("نبهني ٤ العصر", now).at > now && Clock.reminder("فكرني ٤ العصر", now).firesAt > now,
+                "and an hour still to come today stays today, in the future on both paths");
         KnownApps.load("assets/apps.tsv");
 
         // midnight is midnight: «نص الليل» is the coming midnight, not half past nine in the evening

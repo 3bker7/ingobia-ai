@@ -25,7 +25,87 @@ public final class Clock {
     }
 
     /** «نبهني ٧ الصبح» — or a refusal when the hour was never said. */
+    /**
+     * THE CLOCK HE IS STANDING IN (main, 2 January): four rules, the same on both paths, because the alarm and the
+     * reminder answered one sentence two ways.
+     * <ul>
+     *   <li>a stated clock time that already went by today by more than the current minute is tomorrow, and the line
+     *       says «بكرة» in words, so a wrong day is one word away from being corrected;</li>
+     *   <li>a stated clock time equal to the current minute is genuinely ambiguous - it asks «دلوقتي ولا بكرة؟» and
+     *       sets nothing;</li>
+     *   <li>«دلوقتي» and «حالا» mean now, and ring now;</li>
+     *   <li>no path resolves to a time already in the past: an alarm that fires the moment it is set is worse than a
+     *       question.</li>
+     * </ul>
+     */
     public static Alarm alarm(String said, long now) {
+        String n = NameSlot.norm(said);
+        if (saysNow(n) && !n.contains("بعد")) {
+            return new Alarm(now, "تمام، المنبه على دلوقتي — هرنّ حالاً");
+        }
+        Alarm rule = clockRule(said, n, now, null);
+        if (rule != null) return rule;
+        return alarmRaw(said, now);
+    }
+
+    /**
+     * The four rules as one place both paths ask (main, 2 January). Returns null when the sentence names its own day -
+     * «بكرة» and «السبت» are the day he said, and the clock he is standing in does not get to overrule it.
+     */
+    static Alarm clockRule(String said, String n, long now, String[] whatOut) {
+        if (When.namesDay(n) || dayOffsetWords(said).length() > 0 || n.contains("بكره") || n.contains("بكرة")) return null;
+        // these rules are about a clock time he stated, and only that: a length («حط تنبيه ٣ ساعات») is not an hour,
+        // and a prayer with no number in it («نبهني العصر») has an hour the code does not know and must ask for
+        if (duration(said) > 0 || When.clockHour(n) < 0) return null;
+        When.Out w = When.resolve(said, now);
+        if (!w.ok() || w.at <= 0) return null;
+        if (sameMinute(w.at, now)) {
+            if (whatOut != null) { whatOut[0] = "ASK"; }
+            return new Alarm(0, "دلوقتي ولا بكرة؟");
+        }
+        if (w.at < now) {
+            long tomorrow = w.at + 24L * 60 * 60 * 1000;
+            if (whatOut != null) { whatOut[0] = "AT"; whatOut[1] = Long.toString(tomorrow); whatOut[2] = "بكرة"; }
+            return new Alarm(tomorrow, "المنبه اتظبط على بكرة الساعة " + timeWords(tomorrow));
+        }
+        // the moment it resolved to is not today, so the hour he said has gone by - and the line says the day in words,
+        // because a wrong day is one word away from being corrected (main, 2 January). The day is read off the moment
+        // itself, not off the hour number: «٤ العصر» resolves to four in the afternoon, and comparing the hour he said
+        // against the hour he is standing in read that as a morning four (found here, 2 January).
+        java.util.Calendar cn = java.util.Calendar.getInstance();
+        cn.setTimeInMillis(now);
+        java.util.Calendar cw = java.util.Calendar.getInstance();
+        cw.setTimeInMillis(w.at);
+        boolean anotherDay = cn.get(java.util.Calendar.DAY_OF_YEAR) != cw.get(java.util.Calendar.DAY_OF_YEAR)
+                || cn.get(java.util.Calendar.YEAR) != cw.get(java.util.Calendar.YEAR);
+        if (anotherDay) {
+            if (whatOut != null) { whatOut[0] = "AT"; whatOut[1] = Long.toString(w.at); whatOut[2] = "بكرة"; }
+            return new Alarm(w.at, "المنبه اتظبط على بكرة الساعة " + timeWords(w.at));
+        }
+        return null;
+    }
+
+    static boolean saysNow(String n) {
+        return n.contains("دلوقتي") || n.contains("دلوقت") || n.contains("حالا") || n.contains("حالاً");
+    }
+
+    /** Whether the resolved moment falls in the same minute he is standing in. */
+    static boolean sameMinute(long at, long now) {
+        return Math.abs(at - now) < 60000L;
+    }
+
+    /** The time of day in the words he reads back: «٣:٠٠ م». */
+    static String timeWords(long at) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(at);
+        int h = c.get(java.util.Calendar.HOUR_OF_DAY);
+        int m = c.get(java.util.Calendar.MINUTE);
+        int h12 = h % 12 == 0 ? 12 : h % 12;
+        return Calc.toArabicDigits(String.valueOf(h12)) + ":" + Calc.toArabicDigits(String.format("%02d", m))
+                + (h < 12 ? " ص" : " م");
+    }
+
+    static Alarm alarmRaw(String said, long now) {
         String n = NameSlot.norm(said);
         // «بدري» is not a time: it is his word for an hour he has in mind and has not said (Muse's alarm family,
         // 16 December: «نبهني بكرة الصبح بدري» was set at eight on a guess)
@@ -363,6 +443,26 @@ public final class Clock {
 
     /** «فكرني بعد ساعة بـ«كلم الدكتور»» — the duration and what he wants to be reminded of. */
     public static Timer reminder(String said, long now) {
+        String n = NameSlot.norm(said);
+        String what = text(said);
+        if (what.length() == 0) what = rest(said);
+        if (saysNow(n) && !n.contains("بعد")) {
+            return new Timer(0, now, what, "تمام، هفكرك دلوقتي" + (what.length() > 0 ? " بـ«" + what + "»" : ""));
+        }
+        String[] mark = new String[3];
+        Alarm rule = clockRule(said, n, now, mark);
+        if (rule != null) {
+            if ("ASK".equals(mark[0])) return new Timer(0, 0, "", "دلوقتي ولا بكرة؟");
+            long at = Long.parseLong(mark[1]);
+            String day = mark[2] == null || mark[2].length() == 0 ? "" : mark[2] + " ";
+            String say = "هفكرك " + day + "الساعة " + timeWords(at)
+                    + (what.length() > 0 ? " بـ«" + what + "»" : "");
+            return new Timer(at - now, at, what, say);
+        }
+        return reminderRaw(said, now);
+    }
+
+    static Timer reminderRaw(String said, long now) {
         // «بدري» IS NOT A TIME, IN EITHER FAMILY (main, 31 December): the alarm answers «بدري يعني الساعة كام؟», and
         // the reminder offered ten at night for the same word - two answers to one sentence, and one of them a guess.
         // It is checked before anything is resolved, so «فكرني بكرة الصبح بدري» asks the same question in both paths.
