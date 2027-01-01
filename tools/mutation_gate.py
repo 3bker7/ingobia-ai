@@ -192,9 +192,10 @@ MUTATIONS = [
     ("M20 name slot: harakat no longer dropped", "src/ai/ingobia/voice/NameSlot.java",
      'if (ch >= 0x064B && ch <= 0x0652) continue;',
      'if (false) continue;'),
-    ("M21 numbers: the first Arabic digit lost", "src/ai/ingobia/voice/Numbers.java",
-     "if (c >= 0x0660 && c <= 0x0669) b.append((char) ('0' + (c - 0x0660)));",
-     "if (c > 0x0660 && c <= 0x0669) b.append((char) ('0' + (c - 0x0660)));"),
+    # rewritten 1 January: westernDigits is a branch the sentence never reaches, because the fold has already written
+    # ٠ as 0 before Numbers sees the text. The zero is folded in ArabicText, and this is the line that does it.
+    ("M21 numbers: the Arabic-Indic zero not folded", "src/ai/ingobia/voice/ArabicText.java",
+     "case '٠': return '0';", "case '٠': return '٠';"),
     ("M22 numbers: the «و» prefix boundary", "src/ai/ingobia/voice/Numbers.java",
      "if (t.length() > 2 && t.charAt(0) == 'و' && word(t.substring(1)) > 0) t = t.substring(1);",
      "if (t.length() > 2 && t.charAt(0) == 'و' && word(t.substring(1)) >= 0) t = t.substring(1);"),

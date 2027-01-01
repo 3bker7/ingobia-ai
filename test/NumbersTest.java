@@ -38,6 +38,21 @@ public class NumbersTest {
         eq("16", Numbers.digits("ستاشر"), "«ستاشر» is sixteen");
         eq("19", Numbers.digits("تسعتاشر"), "«تسعتاشر» is nineteen");
         eq("25", Numbers.digits("خمسة وعشرون"), "twenty five");
+        // THE «و» COMES OFF A NUMBER AND STAYS ON A WORD (1 January, mutation M22): the guard asks whether what is
+        // left after the «و» is a number above zero, and turning that into "zero or above" took the «و» off every word
+        // that starts with one - «ابعت لمحمود اني وصلت» became «ابعت لمحمود اني صلت» in the form the app compares. The
+        // two sides are pinned together: «وعشرون» still folds into the number, and an ordinary word keeps its «و».
+        eq("ابعت لمحمود اني وصلت", Numbers.digits("ابعت لمحمود اني وصلت"), "a word starting with «و» keeps it");
+        eq("وصلت", Numbers.digits("وصلت"), "«وصلت» is not «صلت»");
+        eq("الوقت", Numbers.digits("الوقت"), "and «الوقت» is not «لوقت»");
+        eq("25", Numbers.digits("خمسة وعشرون"), "while «وعشرون» still folds into the number");
+        // THE ARABIC-INDIC ZERO (1 January, mutation M21 rewritten): the catalogue used to change westernDigits, a
+        // branch the sentence never reaches because the fold has already written ٠ as 0 - so the entry measured
+        // nothing. The zero is folded in one place, and this is it: a ten is a ten.
+        eq("10", Numbers.digits("١٠"), "«١٠» is ten");
+        eq("20", Numbers.digits("٢٠"), "«٢٠» is twenty");
+        eq("30", Numbers.digits("٣٠"), "«٣٠» is thirty");
+        eq("نبهني 10 الصبح", Numbers.digits("نبهني ١٠ الصبح"), "and a ten in a sentence is a ten");
         eq("11", Numbers.digits("حداشر"), "eleven the Egyptian way");
         eq("40", Numbers.digits("اربعين"), "forty");
         eq("1000", Numbers.digits("الف"), "a thousand");
