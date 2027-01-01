@@ -56,9 +56,50 @@ public final class Clock {
         if (When.namesDay(n) || dayOffsetWords(said).length() > 0 || n.contains("بكره") || n.contains("بكرة")) return null;
         // these rules are about a clock time he stated, and only that: a length («حط تنبيه ٣ ساعات») is not an hour,
         // and a prayer with no number in it («نبهني العصر») has an hour the code does not know and must ask for
-        // and an hour with no part of the day keeps its own question: «نبهني ٥ ونص» is five in the morning or five in
-        // the evening, and answering it with tomorrow's five thirty is a guess (AskQuestionTest caught this change)
-        if (duration(said) > 0 || When.clockHour(n) < 0 || hourWithoutPart(said)) return null;
+        // a sentence with two hours in it is two requests and keeps its own question (WhenEventTest holds it)
+        if (duration(said) > 0 || When.clockHour(n) < 0 || countHours(n) >= 2) return null;
+        // AN HOUR WITH NO HALF OF THE DAY IS THE NEXT TIME IT COMES ROUND (main, 2 January): «نبهني ٥ ونص» is a
+        // well-defined reading - the next five thirty, morning or evening, whichever is closer - and asking about it
+        // was friction on one of the most common phrasings. The line says the day and the half out loud, so a wrong
+        // reading is visible before it fires: «المنبه على النهاردة ٥:٣٠ م», «بكرة ٥:٣٠ ص».
+        // the half is what makes it well-defined: «٥ ونص» names a minute as well as an hour. An hour on its own
+        // («نبهني ٧») keeps its own question, which the harness has held since December - the same question main's
+        // rule 4 keeps for a prayer: nothing can be computed. Whether the bare hour should also take the next
+        // occurrence is a separate decision and is asked, not taken here.
+        boolean withHalf = n.contains("ونص") || n.contains("والنص") || n.contains("0.5");
+        // an hour with no part of the day and no half is two readings, and it keeps its question - the rules below are
+        // for a time the sentence pinned down (a part of the day, or an hour and a half)
+        if (hourWithoutPart(said) && !withHalf) return null;
+        if (hourWithoutPart(said) && withHalf) {
+            When.Out hw = When.resolve(said, now);
+            if (!hw.ok() || hw.at <= 0) return null;
+            java.util.Calendar mins = java.util.Calendar.getInstance();
+            mins.setTimeInMillis(hw.at);
+            int mm = mins.get(java.util.Calendar.MINUTE);
+            int h12 = When.clockHour(n);
+            long best = 0;
+            int[] hours = {h12 % 12, (h12 % 12) + 12};
+            for (int i = 0; i < hours.length; i++) {
+                java.util.Calendar cand = java.util.Calendar.getInstance();
+                cand.setTimeInMillis(now);
+                cand.set(java.util.Calendar.HOUR_OF_DAY, hours[i]);
+                cand.set(java.util.Calendar.MINUTE, mm);
+                cand.set(java.util.Calendar.SECOND, 0);
+                cand.set(java.util.Calendar.MILLISECOND, 0);
+                long at = cand.getTimeInMillis();
+                if (at <= now) at += 24L * 60 * 60 * 1000;
+                if (best == 0 || at < best) best = at;
+            }
+            if (sameMinute(best, now)) {
+                if (whatOut != null) { whatOut[0] = "ASK"; }
+                return new Alarm(0, "دلوقتي ولا بكرة؟");
+            }
+            boolean today = sameDay(best, now);
+            if (whatOut != null) {
+                whatOut[0] = "AT"; whatOut[1] = Long.toString(best); whatOut[2] = today ? "النهاردة" : "بكرة";
+            }
+            return new Alarm(best, "المنبه على " + (today ? "النهاردة " : "بكرة ") + timeWords(best));
+        }
         When.Out w = When.resolve(said, now);
         if (!w.ok() || w.at <= 0) return null;
         if (sameMinute(w.at, now)) {
@@ -89,6 +130,16 @@ public final class Clock {
 
     static boolean saysNow(String n) {
         return n.contains("دلوقتي") || n.contains("دلوقت") || n.contains("حالا") || n.contains("حالاً");
+    }
+
+    /** Whether two moments fall on the same day. */
+    static boolean sameDay(long a, long b) {
+        java.util.Calendar ca = java.util.Calendar.getInstance();
+        ca.setTimeInMillis(a);
+        java.util.Calendar cb = java.util.Calendar.getInstance();
+        cb.setTimeInMillis(b);
+        return ca.get(java.util.Calendar.YEAR) == cb.get(java.util.Calendar.YEAR)
+                && ca.get(java.util.Calendar.DAY_OF_YEAR) == cb.get(java.util.Calendar.DAY_OF_YEAR);
     }
 
     /** Whether the resolved moment falls in the same minute he is standing in. */

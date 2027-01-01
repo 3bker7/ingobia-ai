@@ -67,7 +67,11 @@ public final class AskQuestionTest {
         asks("امتى الضهر", "الضهر الساعة ١٢");
         asks("امتى الضهر", "مواقيت الصلاة");
         asks("امتى المغرب", "مواقيت الصلاة");
-        asks("نبهني ٥ ونص", "ونص");            // the question carries back what he said, half included (U04)
+        // CHANGED 2 January by main's decision: an hour with no half of the day is the next time it comes round, not a
+        // question. «نبهني ٥ ونص» is a well-defined reading - the next five thirty - and asking about it was friction on
+        // one of the most common phrasings. The line says the day and the half out loud, so a wrong reading is visible
+        // before it fires: «المنبه على النهاردة ٥:٣٠ م» at two in the afternoon, «بكرة ٥:٣٠ ص» at eight at night.
+        // The old assertion here asked for the question, and it is replaced on purpose, not quietly.
         asks("دور على وصفة كيك", "query=وصفة كيك");
         asks("ابحثلي في يوتيوب عن جيم قريب", "query=جيم قريب");
 

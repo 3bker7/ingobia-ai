@@ -234,7 +234,11 @@ public class WhenEventTest {
         t(ct.get(java.util.Calendar.HOUR_OF_DAY) == 8, "«بكرة الصبح» still lands on eight: " + ct.get(java.util.Calendar.HOUR_OF_DAY));
         // an alarm asks when the sentence does not settle the hour (Muse's alarm family, 16 December)
         ai.ingobia.voice.Assist.Reply bare = ai.ingobia.voice.Assist.decide("ALARM", "نبهني 4 ونص", t0);
-        t(bare != null && bare.at == 0, "«نبهني 4 ونص» asks which four it is: " + (bare == null ? "" : bare.say));
+        // CHANGED 2 January by main's decision, the same one that changed AskQuestionTest: an hour and a half is a
+        // well-defined reading - the next four thirty - so it is set, and the line says the day and the half out loud
+        // instead of asking. The old assertion asked for the question, and it is replaced on purpose, not quietly.
+        t(bare != null && bare.at > 0 && bare.say.contains("ونص") == false,
+                "«نبهني 4 ونص» is set to the next four thirty, not asked about: " + (bare == null ? "" : bare.say));
         ai.ingobia.voice.Assist.Reply early = ai.ingobia.voice.Assist.decide("ALARM", "نبهني بكرة الصبح بدري", t0);
         t(early != null && early.at == 0, "«بكرة الصبح بدري» asks what early means: " + (early == null ? "" : early.say));
         ai.ingobia.voice.Assist.Reply two = ai.ingobia.voice.Assist.decide("ALARM", "حط منبه 8 الصبح وواحد تاني 9", t0);

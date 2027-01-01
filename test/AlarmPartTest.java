@@ -60,6 +60,21 @@ public class AlarmPartTest {
         // 4: no path resolves to a moment already past.
         t(Clock.alarm("نبهني ٤ العصر", now).at > now && Clock.reminder("فكرني ٤ العصر", now).firesAt > now,
                 "and an hour still to come today stays today, in the future on both paths");
+        // AN HOUR WITH NO HALF OF THE DAY IS THE NEXT TIME IT COMES ROUND (main, 2 January): the nearest five thirty,
+        // morning or evening, with the day and the half said out loud. At three in the afternoon that is today at half
+        // past five in the evening; the same sentence at eight at night is half past five tomorrow morning.
+        Clock.Alarm half = Clock.alarm("نبهني ٥ ونص", now);
+        t(half.at > now && at(half.at).getHour() == 17 && at(half.at).getMinute() == 30
+                        && half.say.contains("النهاردة") && half.say.contains("م"),
+                "«نبهني ٥ ونص» at three in the afternoon is today at half past five in the evening: " + half.say);
+        long lateEvening = java.time.ZonedDateTime.of(2026, 12, 19, 20, 0, 0, 0, CAIRO).toInstant().toEpochMilli();
+        Clock.Alarm halfNight = Clock.alarm("نبهني ٥ ونص", lateEvening);
+        t(halfNight.at > lateEvening && at(halfNight.at).getHour() == 5 && at(halfNight.at).getMinute() == 30
+                        && halfNight.say.contains("بكرة") && halfNight.say.contains("ص"),
+                "and at eight at night it is half past five tomorrow morning: " + halfNight.say);
+        Clock.Timer halfR = Clock.reminder("فكرني ٥ ونص", now);
+        t(halfR.firesAt == half.at && halfR.say.contains("النهاردة"),
+                "and the reminder sets the same moment and says the day: " + halfR.say);
         KnownApps.load("assets/apps.tsv");
 
         // midnight is midnight: «نص الليل» is the coming midnight, not half past nine in the evening
