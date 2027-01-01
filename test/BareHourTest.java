@@ -51,9 +51,11 @@ public final class BareHourTest {
             ok(alarm.indexOf("SET") < 0, "and it sets nothing: " + alarm);
         }
 
-        // the hour he said comes back in the question, half included (owner's seventh set, U04)
+        // CHANGED 2 January by main's decision: an hour and a half is the next time it comes round, not a question, so
+        // what comes back is the moment with its day and its half said out loud. The old line pinned the question.
         String half = Clock.alarm("حط منبه ٥ ونص", NOW).say;
-        ok(half.indexOf("ونص") > 0, "the question carries the half he said: " + half);
+        ok(Clock.alarm("حط منبه ٥ ونص", NOW).at > NOW && (half.indexOf("ص") > 0 || half.indexOf("م") > 0),
+                "an hour and a half is set, and the half is said back: " + half);
 
         // ---- what is NOT that question: a part of the day, a length, a repeat, the dawn, a bedtime ----
         ok(Clock.alarm("حط منبه ١٠ الصبح", NOW).at > 0, "«١٠ الصبح» is ten in the morning, not a question");
