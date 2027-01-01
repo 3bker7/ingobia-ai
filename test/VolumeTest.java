@@ -94,6 +94,16 @@ public class VolumeTest {
         t(!Volume.ring("زود الصوت"), "«زود الصوت» names the music, not the ringer");
         t(!Volume.ring("الصوت والرنة"), "naming both is read as the music, which is what «الصوت» means alone");
         t(Volume.id("الرنة كام").length() == 0, "and a question about the ringer is still a question");
+        // A SENTENCE THAT IS NOT ABOUT THE SOUND IS NOT ABOUT THE RINGER (1 January, mutation M08). The ring test read
+        // `has(RING) && !has(THING)`, and flipping that to `||` made every sentence the ringer: «شغل الكشاف»,
+        // «ابعت رسالة لمريم», «النهاردة الجو حلو». No number moved, because every assertion above asks about a
+        // sentence that already names the sound. Measured: this list is 0 BAD on the code as it is, and under the
+        // flip the same sentences answer «the ringer».
+        String[] notTheSound = {"شغل الكشاف", "افتح الكاميرا", "ابعت رسالة لمريم", "النهاردة الجو حلو",
+                "نبهني ٧ الصبح", "اقفل الواي فاي"};
+        for (int i = 0; i < notTheSound.length; i++) {
+            t(!Volume.ring(notTheSound[i]), "«" + notTheSound[i] + "» is not the ringer");
+        }
         for (String said : new String[]{"زود الرنة", "خفت الرنة"}) {
             String got = ShippedPath.act(said, true, true, out);
             t("VOLUME".equals(got), "«" + said + "» acts on the shipped path: " + got);
