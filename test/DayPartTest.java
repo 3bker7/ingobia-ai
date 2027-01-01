@@ -165,6 +165,21 @@ public class DayPartTest {
         }
         t(wrongRows == 0, "every line of the reason table, in the four forms, comes out right in both families ("
                 + (rows - wrongRows) + " of " + rows + ")");
+        // THE ONLY DEFAULT IS EIGHT (1 January, mutation M09). The catalogue tested the empty sentence's guard, and
+        // nothing in the app ever asks an empty sentence for its hour - so the entry measured a branch nobody reaches
+        // and scored SURVIVED. The rule a person meets is the other end of the same method: a reason the table does not
+        // know gets eight in the morning, never noon. Measured directly, because the route asks instead of setting and
+        // would hide the hour behind the question.
+        String[] unknown = {"فكرني اقرا قران", "حط منبه اقرا قران", "نبهني ابعت للمدير", "فكرني اكلم بابا"};
+        for (int i = 0; i < unknown.length; i++) {
+            t(ai.ingobia.voice.ReasonHour.hour(unknown[i]) == 8,
+                    "a reason not in the table gets eight, not noon: «" + unknown[i] + "» → "
+                            + ai.ingobia.voice.ReasonHour.hour(unknown[i]));
+        }
+        t(ai.ingobia.voice.ReasonHour.hour("نبهني العشا") == 21,
+                "and a reason in the table still gets its own hour: «نبهني العشا» → "
+                        + ai.ingobia.voice.ReasonHour.hour("نبهني العشا"));
+
         // and a reason that is not in the table gets the only default, never an invented hour
         t(Clock.alarm("حط منبه اقرا قران", prayNow).at == 0,
                 "a reason that is not in the table asks instead of taking a guessed hour: " + Clock.alarm("حط منبه اقرا قران", prayNow).say);

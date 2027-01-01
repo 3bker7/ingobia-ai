@@ -154,9 +154,11 @@ MUTATIONS = [
     ("M08 volume: the ring test flipped to or", "src/ai/ingobia/voice/Volume.java",
      'return has(w, RING) && !has(w, THING);',
      'return has(w, RING) || !has(w, THING);'),
-    ("M09 reason hour: an empty sentence gets noon", "src/ai/ingobia/voice/ReasonHour.java",
-     'if (w.length == 0) return DEFAULT;',
-     'if (w.length == 0) return 12;'),
+    # rewritten 1 January: the empty sentence's guard is a branch nothing in the app reaches, so turning it to noon
+    # measured nothing. The rule a person meets is the fallthrough - a reason the table does not know gets eight.
+    ("M09 reason hour: a reason not in the table gets noon", "src/ai/ingobia/voice/ReasonHour.java",
+     '            }\n        }\n        return DEFAULT;\n    }',
+     '            }\n        }\n        return 12;\n    }'),
     ("M10 reason hour: the trailing letter is kept", "src/ai/ingobia/voice/ReasonHour.java",
      'if (s.length() > 2 && (s.endsWith("ه") || s.endsWith("ة"))) s = s.substring(0, s.length() - 1);',
      'if (false) s = s.substring(0, s.length() - 1);'),
