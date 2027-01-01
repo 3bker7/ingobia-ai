@@ -367,7 +367,10 @@ public final class Clock {
         boolean morningOnly = (rnBadri.contains("الصبح") || rnBadri.contains("صباح"))
                 && !When.namesDay(rnBadri) && !rnBadri.contains("بكرة") && !rnBadri.contains("بكره")
                 && !rnBadri.contains("النهاردة") && !rnBadri.contains("النهارده")
-                && When.clockHour(rnBadri) < 0 && duration(said) <= 0;
+                && When.clockHour(rnBadri) < 0 && duration(said) <= 0
+                // a repeat is not a one-off morning: «فكرني كل اتنين الصبح» names its weekday and its repeat, and this
+                // rule took the weekday away (WeekdaySweepTest caught it the same hour)
+                && !rnBadri.contains("كل");
         if (morningOnly) {
             if (hourOfDay(now) < 10) return new Timer(0, 0, "", "الصبح يعني النهاردة ولا بكرة؟");
             Timer tm = withDefaultHour(said, 8, now);
