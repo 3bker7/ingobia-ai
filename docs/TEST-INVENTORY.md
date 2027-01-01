@@ -49,24 +49,22 @@ on their bytes.
 
 ## The mutation baseline
 
-`python3 tools/mutation_gate.py --tree .` — 22 mutations, **95.2% killed (20 of 21 scored)**, 0 timeout,
-1 skipped, on tree 22ba8b2 (1 January). The same gate read 61.9% (13 of 21) at b3738f0 the same day: most
-of the movement is the measure, not the code. Ten entries were either measuring nothing (M04 turned
-`<=` into `<`, M09 an unreachable branch, M21 a line another line covered, M03 a text no longer in the
-file) or were killed by tests the battery never ran (M14, M15, M16, M20, M22 and M08's own assertions).
-The tool now refuses a dirty tree and stamps its number with the commit, because a run cut off by SIGTERM
-once left an injected mutation in `Volume.java`.
+`python3 tools/mutation_gate.py --tree .` — 22 mutations, **95.5% killed (21 of 22)**, 0 timeout, **0
+skipped**, on tree 434bacc (1 January). The same gate read 61.9% (13 of 21) at b3738f0 the same day: most
+of the movement is the measure, not the code. Ten entries were measuring nothing (M04 turned `<=` into
+`<`, M09 an unreachable branch, M21 a line another line covered, M03 a text no longer in the file) or were
+killed by tests the battery never ran (M14, M15, M16, M20, M22, and M08's own assertions). M03 has since
+been rewritten against the code as it is, so there is no skipped entry left. The tool now refuses a dirty
+tree and stamps its number with the commit, because a run cut off by SIGTERM once left an injected
+mutation in `Volume.java`.
 
-What is left, and neither is a pass:
+One entry survives, and it is a question, not a pass:
 
-1. **M10 — the reason-hour trailing letter.** `ReasonHour`'s comment says word identity, never a substring:
-   «نوم» is the reason and «نومة» is not. `bare()` strips a trailing ه/ة anyway, so «نبهني النومه» answers
-   ten at night; the mutation removes the strip and the same sentence becomes eight in the morning. No row
-   in the three corpora contains «نومه» or «نومة», and in Egyptian Arabic «نومة» is usually a nap. Left as
-   it is, and written down as a question for the real world rather than a decision taken here.
-2. **M03 — skipped, not survived.** The text it replaces is no longer in `Clock.java`, so the entry
-   measures nothing. A skipped mutation is a hole in the catalogue: it has to be rewritten against the code
-   as it is, and until then the number is 20 of 21, not 22.
+- **M10 — the reason-hour trailing letter.** `ReasonHour`'s comment says word identity, never a substring:
+  «نوم» is the reason and «نومة» is not. `bare()` strips a trailing ه/ة anyway, so «نبهني النومه» answers
+  ten at night; the mutation removes the strip and the same sentence becomes eight in the morning. No row
+  in the three corpora contains «نومه» or «نومة», and in Egyptian Arabic «نومة» is usually a nap. Left as
+  it is, and written down as a question for the real world rather than a decision taken here.
 
 The four defects the exercise found in the app itself, all fixed with a test that fails on the code before
 them: a fatha turned «نَبِّهني ٧ الصبح» into a reminder (M20's neighbourhood), a timer under a minute said
