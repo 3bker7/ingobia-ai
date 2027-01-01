@@ -50,6 +50,9 @@ python3 tools/test_hour_in.py || { echo "STOP: the hour counter reads a shape wr
 # columns too - 816 read 808, natural-eg read 46. The test holds both halves: an unreadable row still counts, and a
 # wrong action with no line is still wrong, so «not measured» can never be a way to make this gate green.
 python3 tools/test_foreign_score.py || { echo "STOP: the scorer drops rows out of the columns; nothing is measured with it" >&2; exit 1; }
+# the mutation gate leaves the tree the way it found it, refuses a dirty tree, and stamps its number with the
+# commit: a run cut off by SIGTERM once left an injected mutation in Volume.java, and the next run measured it
+python3 tools/test_mutation_gate.py || { echo "STOP: the mutation gate can leave a mutated tree behind; no mutation number from it counts" >&2; exit 1; }
 fail=0
 # THE THIRD SET, WRITTEN HERE (main, 31 December): the two sets nobody here wrote do not carry the forms people
 # actually speak - «للنوم»، «بالغدا»، «عالتمرين»، the common misspellings, the feminine address - so a fix that only

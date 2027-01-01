@@ -33,6 +33,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -48,6 +49,49 @@ CORPORA = ["foreign-eg", "foreign-blind", "natural-eg"]
 BATTERY = ["DayPartTest", "AlarmPartTest", "WhenEventTest", "RelativeTimeTest", "AskQuestionTest",
            "VolumeTest", "CapabilityTest", "SendGateTest", "AffixTest", "AddressedTest",
            "RemindAskTest", "ClockQTest", "AskWhenTest", "AppWordTest"]
+
+# THE TREE COMES OUT THE WAY IT WENT IN. Until 1 January that was not true: a run cut off by SIGTERM - which is
+# what `timeout` sends - died without restoring, and left Volume.java holding an injected mutation (the question
+# guard read `if (false) return "";`). The next run then measured a tree that was already lying, and a person
+# reading the diff would have seen a defect the gate invented. Every write to the tree goes through touch(), and
+# a signal puts everything back before the process ends.
+TOUCHED = {}
+
+
+def touch(path, text):
+    """Write the tree, remembering what the file said first."""
+    if path not in TOUCHED:
+        with open(path, encoding="utf-8") as f:
+            TOUCHED[path] = f.read()
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def restore_all():
+    """Put every file this run changed back the way it found it."""
+    for path, text in list(TOUCHED.items()):
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+        except OSError:
+            pass
+        TOUCHED.pop(path, None)
+
+
+def interrupted(signum, frame):
+    """A signal is not an excuse to leave a mutated tree behind."""
+    n = len(TOUCHED)
+    restore_all()
+    print("\nINTERRUPTED (signal %d): %d file(s) put back the way they were" % (signum, n))
+    sys.exit(128 + signum)
+
+
+def git(tree, *args):
+    try:
+        p = subprocess.run(["git", "-C", tree] + list(args), capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return p.stdout.strip() if p.returncode == 0 else ""
 
 COMPILER = r"""
 import javax.tools.*;
@@ -214,6 +258,26 @@ def main(argv=None):
         mutations = mutations[:args.only]
 
     tree = os.path.abspath(args.tree)
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        try:
+            signal.signal(sig, interrupted)
+        except (OSError, ValueError):
+            pass
+    head = git(tree, "rev-parse", "HEAD")
+    if not head:
+        print("STOP: %s is not a git repository, so a number from it has no commit behind it" % tree)
+        print("a number without a commit is not a number")
+        return 2
+    dirty = git(tree, "status", "--porcelain", "-uall", "--", "src", "tools", "test")
+    if dirty:
+        print("STOP: the tree has uncommitted changes under src, tools or test")
+        print("a mutation left behind by an interrupted run looks exactly like this, so nothing measured here")
+        print("would be the tree anybody reads:")
+        for line in dirty.splitlines()[:10]:
+            print("  " + line)
+        print("commit them or put them back, then run the gate again")
+        return 2
+    print("MUTATION GATE @ %s (git rev-parse HEAD)" % head[:7])
     work = os.path.join("/tmp", "mutation-gate-%d" % int(time.time()))
     os.makedirs(work, exist_ok=True)
     with open(os.path.join(work, "Compiler.java"), "w", encoding="utf-8") as f:
@@ -268,8 +332,7 @@ def main(argv=None):
             continue
         md = os.path.join(work, "m%02d" % i)
         try:
-            with open(full, "w", encoding="utf-8") as f:
-                f.write(original.replace(old, new, 1))
+            touch(full, original.replace(old, new, 1))
             r = compile_files([full], md, base, work)
             if "COMPILE OK" not in r.stdout:
                 verdict, detail = "SKIPPED", "the mutated file does not compile"
@@ -309,8 +372,7 @@ def main(argv=None):
                     else:
                         verdict, detail = "SURVIVED", "no corpus row and no battery test moved"
         finally:
-            with open(full, "w", encoding="utf-8") as f:
-                f.write(original)
+            restore_all()
         results.append((i, name, verdict, detail))
         print("%02d  %-52s %-9s %s" % (i, name, verdict, detail))
 
@@ -321,7 +383,7 @@ def main(argv=None):
     scored = killed + survived + timeout
     pct = (100.0 * killed / scored) if scored else 0.0
     print("\n%d mutations: %d killed, %d survived, %d timeout, %d skipped" % (len(results), killed, survived, timeout, skipped))
-    print("kill percentage: %.1f%%  (killed / scored)" % pct)
+    print("kill percentage: %.1f%%  (killed / scored) @ %s" % (pct, head[:7]))
     print("survivors:")
     for i, name, v, detail in results:
         if v == "SURVIVED":
