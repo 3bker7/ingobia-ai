@@ -56,7 +56,9 @@ public final class Clock {
         if (When.namesDay(n) || dayOffsetWords(said).length() > 0 || n.contains("بكره") || n.contains("بكرة")) return null;
         // these rules are about a clock time he stated, and only that: a length («حط تنبيه ٣ ساعات») is not an hour,
         // and a prayer with no number in it («نبهني العصر») has an hour the code does not know and must ask for
-        if (duration(said) > 0 || When.clockHour(n) < 0) return null;
+        // and an hour with no part of the day keeps its own question: «نبهني ٥ ونص» is five in the morning or five in
+        // the evening, and answering it with tomorrow's five thirty is a guess (AskQuestionTest caught this change)
+        if (duration(said) > 0 || When.clockHour(n) < 0 || hourWithoutPart(said)) return null;
         When.Out w = When.resolve(said, now);
         if (!w.ok() || w.at <= 0) return null;
         if (sameMinute(w.at, now)) {
