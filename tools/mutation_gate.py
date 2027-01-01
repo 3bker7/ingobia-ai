@@ -48,7 +48,7 @@ CORPORA = ["foreign-eg", "foreign-blind", "natural-eg"]
 # rule counts a defect the suite catches as one nobody catches.
 BATTERY = ["DayPartTest", "AlarmPartTest", "WhenEventTest", "RelativeTimeTest", "AskQuestionTest",
            "VolumeTest", "CapabilityTest", "SendGateTest", "AffixTest", "AddressedTest",
-           "RemindAskTest", "ClockQTest", "AskWhenTest", "AppWordTest", "PartsTest", "CoverFoldTest"]
+           "RemindAskTest", "ClockQTest", "AskWhenTest", "AppWordTest", "PartsTest", "CoverFoldTest", "NumbersTest"]
 
 # THE TREE COMES OUT THE WAY IT WENT IN. Until 1 January that was not true: a run cut off by SIGTERM - which is
 # what `timeout` sends - died without restoring, and left Volume.java holding an injected mutation (the question
