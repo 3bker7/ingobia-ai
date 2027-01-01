@@ -235,6 +235,19 @@ public class PartsTest {
         t(Clock.timer("مؤقت ١٠ دقايق", now).ms == 600000L, "clock: «مؤقت ١٠ دقايق» is ten minutes");
         t(Clock.timer("مؤقت نص ساعة", now).ms == 1800000L, "clock: «نص ساعة» is thirty minutes");
         t(Clock.timer("مؤقت ١٠ دقايق", now).say.contains("هيرن"), "clock: the timer says when it will ring");
+        // UNDER A MINUTE THE TIMER SAYS SECONDS (1 January): «مؤقت ١٠ ثواني» was announced «المؤقت على ٠ دقايق» - a
+        // timer that tells him it is zero minutes long. The one thing a timer has to say is how long it is, and it
+        // said the wrong one for every length under half a minute. The minutes are untouched: «مؤقت ١٠ دقايق» still
+        // says ten minutes.
+        String[][] shortTimers = {{"مؤقت ١٠ ثواني", "١٠ ثانية"}, {"مؤقت ثانية", "١ ثانية"},
+                {"مؤقت ٤٥ ثانية", "٤٥ ثانية"}, {"مؤقت ٣٠ ثانية", "٣٠ ثانية"}};
+        for (int i = 0; i < shortTimers.length; i++) {
+            String say = Clock.timer(shortTimers[i][0], now).say;
+            t(say.contains(shortTimers[i][1]) && !say.contains("٠ دقايق"),
+                    "clock: «" + shortTimers[i][0] + "» says " + shortTimers[i][1] + ": " + say);
+        }
+        t(Clock.timer("مؤقت ١٠ دقايق", now).say.contains("١٠ دقايق"),
+                "clock: and a long timer still says minutes: " + Clock.timer("مؤقت ١٠ دقايق", now).say);
         t(Clock.timer("مؤقت", now).ms == 0, "clock: a timer with no duration is refused");
         // A TIMER WITH NOTHING TO COUNT IS NOT A TIMER (1 January, mutation M04): the guard reads `ms <= 0`, and the
         // catalogue tested it by turning it into `ms < 0` - a change nothing can see, because duration() answers -1 for

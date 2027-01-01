@@ -1037,6 +1037,13 @@ public final class Clock {
 
     /** «١٠ دقايق»، «ساعتين»، «٣ ساعات» — how the duration is said back. */
     public static String human(long ms) {
+        // UNDER A MINUTE THE SENTENCE SAYS SECONDS (1 January): «مؤقت ١٠ ثواني» was announced «المؤقت على ٠ دقايق» -
+        // a timer that tells him it is zero minutes long, so the one thing he needs to hear is missing. The wording
+        // is Alive's, the one the app already uses for a number of seconds.
+        if (ms < 60000) {
+            long sec = Math.max(1, Math.round(ms / 1000.0));
+            return Calc.toArabicDigits(String.valueOf(sec)) + " ثانية";
+        }
         long min = Math.round(ms / 60000.0);
         if (min < 60) return Calc.toArabicDigits(String.valueOf(min)) + " دقايق";
         if (min == 60) return "ساعة";
