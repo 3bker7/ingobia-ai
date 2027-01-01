@@ -425,6 +425,20 @@ public final class AppWordTest {
                 "ALARM".equals(ShippedPath.act("حط منبه السبت الصبح", true, true, new String[1])));
         ok("«نبهني السبت الصبح» sets it",
                 "ALARM".equals(ShippedPath.act("نبهني السبت الصبح", true, true, new String[1])));
+        // A FATHA IS NOT A DIFFERENT WORD (1 January). The alarm verb is read on the sentence as it came, because the
+        // normaliser takes the «ني» off «نبهني» - and the sentence as it came carries its harakat, so «نَبِّهني» did
+        // not start with «نبهني» and the request went down the reminder path: he asks to be woken at seven and gets a
+        // notification. Found while measuring mutation M20, which removes the harakat strip from NameSlot.
+        String[] plainAlarm = {"نبهني ٧ الصبح", "نبهني ٧ الصبح", "نبهني ٧ الصبح"};
+        String[] markedAlarm = {"نَبِّهني ٧ الصبح", "نبّهني ٧ الصبح", "نَبهنَي ٧ الصبح"};
+        for (int i = 0; i < markedAlarm.length; i++) {
+            String plain = ShippedPath.act(plainAlarm[i], true, true, new String[1]);
+            String marked = ShippedPath.act(markedAlarm[i], true, true, new String[1]);
+            ok("«" + markedAlarm[i] + "» is what «" + plainAlarm[i] + "» is: " + marked + " against " + plain,
+                    plain.equals(marked) && "ALARM".equals(marked));
+        }
+        ok("and a reminder verb with harakat stays a reminder",
+                "REMIND".equals(ShippedPath.act("فَكِّرني بكرة الصبح", true, true, new String[1])));
         // 24 December (main): a part of the day with no day named is still one answer - the app resolves the coming
         // occurrence and says which day it is, so «نبهني الصبح» offers «أصحيك بكره الساعة ٨ الصبح» instead of asking
         // «الصبح يعني الساعة كام؟». The old line pinned the old decision (RULES 28).

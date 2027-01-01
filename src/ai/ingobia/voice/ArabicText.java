@@ -37,6 +37,25 @@ public final class ArabicText {
         }
     }
 
+    /**
+     * The sentence with its harakat and tatweel gone and nothing else touched - the fold's first half without the
+     * word aliasing that {@link Normalize} also does.
+     *
+     * <p>Needed where a rule has to read the sentence as it came (because the normaliser takes the «ني» off «نبهني»)
+     * and the harakat still must not count: «نَبِّهني ٧ الصبح» was a reminder while «نبهني ٧ الصبح» was an alarm, and
+     * the difference is one fatha (found 1 January, measuring mutation M20).
+     */
+    public static String withoutDiacritics(String s) {
+        if (s == null) return "";
+        StringBuilder b = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (isDiacritic(c)) continue;
+            b.append(c);
+        }
+        return b.toString();
+    }
+
     private static boolean isDiacritic(char c) {
         return (c >= 0x064B && c <= 0x0655) || c == 0x0670 || c == 0x0640;
     }

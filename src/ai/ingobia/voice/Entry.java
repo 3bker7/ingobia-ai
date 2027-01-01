@@ -235,7 +235,10 @@ public final class Entry {
         // came, because the engine's normaliser takes the «ني» off «نبهني». «نبهني بعد ساعة أدفع الكهربا» keeps its
         // reminder: what follows the time is something to be reminded of, so the time is not the whole request.
         // (Muse's five families, 16 December: eight rows in the alarm family came back as reminders)
-        String rawSaid = said.trim();
+        // the harakat come off first: the sentence is read as it came (the normaliser would take the «ني» off «نبهني»),
+        // but a fatha is not a different word - «نَبِّهني ٧ الصبح» was a reminder while «نبهني ٧ الصبح» was an alarm
+        // (found 1 January, measuring mutation M20)
+        String rawSaid = ArabicText.withoutDiacritics(said).trim();
         if (rawSaid.startsWith("نبهني ") || rawSaid.startsWith("نبهنى ")) {
             String rest = rawSaid.substring(6).trim();
             // the hour comes first: «الساعة ٧ الصبح» carries the word «ساعة», which the duration reader takes as an
