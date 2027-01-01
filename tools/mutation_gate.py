@@ -41,9 +41,13 @@ CORPORA = ["foreign-eg", "foreign-blind", "natural-eg"]
 
 # Every test that has to stay green on the untouched tree, and that a mutation has to break to count as
 # killed. All of them exercise the understanding pipeline the corpora measure.
+# AppWordTest joined on 1 January, by measurement: with the battery as it was, M14 («كل نص ساعة» becoming
+# hourly) and M15 («كل ربع ساعة» becoming half) scored SURVIVED - 0 of 2 killed - while AppWordTest held both
+# rules and failed on both injected versions (243 of 244 each). A battery that leaves out the test holding the
+# rule counts a defect the suite catches as one nobody catches.
 BATTERY = ["DayPartTest", "AlarmPartTest", "WhenEventTest", "RelativeTimeTest", "AskQuestionTest",
            "VolumeTest", "CapabilityTest", "SendGateTest", "AffixTest", "AddressedTest",
-           "RemindAskTest", "ClockQTest", "AskWhenTest"]
+           "RemindAskTest", "ClockQTest", "AskWhenTest", "AppWordTest"]
 
 COMPILER = r"""
 import javax.tools.*;
