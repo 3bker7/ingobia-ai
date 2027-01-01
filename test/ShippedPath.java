@@ -1122,6 +1122,10 @@ public final class ShippedPath {
         if (reply.length() > 0) { out[0] = reply; return "SAY"; }
         // he changed his mind inside the sentence: the name before the correction is not the name he wants
         if (SelfFix.has(said)) { out[0] = SelfFix.ASK; return ask(19); }
+        // A VOICE MESSAGE IS REFUSED WITH ITS NAME, HERE TOO (1 January): the app's parser reads «سجل صوت لماما» and
+        // «سجل صوت لبابا على واتساب» as a voice message before the message path, and the mirror reached a branch that
+        // answered with no line - the last silent row in the 816. The app says the refusal; the mirror says it too.
+        if (Addressed.voiceMessage(said)) { out[0] = Addressed.CANNOT_VOICE; return "SAY"; }
 
         String first = actOnce(said, correctorOn, modelLive, out);
         // the same retry the app does: a softener at the end comes off only when the sentence as heard led nowhere
