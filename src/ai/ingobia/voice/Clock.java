@@ -360,6 +360,19 @@ public final class Clock {
         // It is checked before anything is resolved, so «فكرني بكرة الصبح بدري» asks the same question in both paths.
         String rnBadri = NameSlot.norm(said);
         if (rnBadri.contains("بدري") || rnBadri.contains("بدرى")) return new Timer(0, 0, "", "بدري يعني الساعة كام؟");
+        // «الصبح» WITH NO DAY, IN THE REMINDER TOO (main, 1 January: «الصلاة تسبق اليوم… وأي إصلاح وقت لازم يتطبق على
+        // المسارين»): before ten in the morning the morning has not passed, so the app asks which day; after that it
+        // means tomorrow at the app's own hour, and the offer says «بكره» in its own words. The alarm carries the same
+        // rule with the same words, and a reminder for a moment that already went by rings at once or never.
+        boolean morningOnly = (rnBadri.contains("الصبح") || rnBadri.contains("صباح"))
+                && !When.namesDay(rnBadri) && !rnBadri.contains("بكرة") && !rnBadri.contains("بكره")
+                && !rnBadri.contains("النهاردة") && !rnBadri.contains("النهارده")
+                && When.clockHour(rnBadri) < 0 && duration(said) <= 0;
+        if (morningOnly) {
+            if (hourOfDay(now) < 10) return new Timer(0, 0, "", "الصبح يعني النهاردة ولا بكرة؟");
+            Timer tm = withDefaultHour(said, 8, now);
+            if (tm != null && tm.firesAt > now) return tm;
+        }
         // the damaged length word is put back before the sentence is read for its content as well as its time, or the
         // reminder reads its own fault back to him: «ذكرني بعد يوممين» said «هفكرك ٢١/١٢ الساعة ٣:٠٠ م بـ«يوممين»»
         // and the thing to remember was the misheard word (found 21 December, the same third seed)
