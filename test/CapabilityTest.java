@@ -70,6 +70,53 @@ public class CapabilityTest {
         t(named == appIds, "every program behind an id is opened by its Arabic word: " + named + " of " + appIds
                 + (wrongWord.length() == 0 ? "" : " - wrong:" + wrongWord));
 
+        // ---- 2b. the kind each id answers with, written by hand from the phone's own table
+        // The measure (intent()) puts a volume step and the silent mode in one class, VOLUME, so it cannot tell them
+        // apart - and nothing did: the mutation gate swapped the two volume ids' kind for MUTE and no number moved
+        // anywhere (M16, 1 January). «علي الصوت» changes a stream and «خلي الموبايل صامت» silences the phone. One row
+        // per id, and a row count that has to grow with the table, so an id that slips into its neighbour's kind
+        // fails here instead of shipping as a press that does the wrong thing.
+        String[][] kindOf = {
+                {Utilities.TORCH_ON, Capability.TORCH},
+                {Utilities.TORCH_OFF, Capability.TORCH},
+                {Utilities.TORCH_STATE, Capability.TORCH_STATE},
+                {Utilities.CAMERA, Capability.CAMERA},
+                {Utilities.WIFI_ON, Capability.PANEL},
+                {Utilities.WIFI_OFF, Capability.PANEL},
+                {Utilities.BLUETOOTH_ON, Capability.PANEL},
+                {Utilities.BLUETOOTH_OFF, Capability.PANEL},
+                {Utilities.AIRPLANE_ON, Capability.PANEL},
+                {Utilities.AIRPLANE_OFF, Capability.PANEL},
+                {Utilities.DATA_ON, Capability.PANEL},
+                {Utilities.DATA_OFF, Capability.PANEL},
+                {Utilities.ALARM, Capability.APP},
+                {Utilities.TIMER, Capability.APP},
+                {Utilities.VOLUME_UP, Capability.VOLUME},
+                {Utilities.VOLUME_DOWN, Capability.VOLUME},
+                {Utilities.MUTE, Capability.MUTE},
+                {Utilities.MUTE_OFF, Capability.MUTE},
+                {Utilities.MUTE_STATE, Capability.MUTE_STATE},
+                {Utilities.CALCULATOR, Capability.APP},
+                {Utilities.CALENDAR, Capability.APP},
+                {Utilities.SETTINGS, Capability.APP}
+        };
+        t(kindOf.length == ids.length, "the hand-written kind table has a row for every id: " + kindOf.length
+                + " of " + ids.length);
+        int rightKind = 0;
+        StringBuilder wrongKind = new StringBuilder();
+        for (int i = 0; i < kindOf.length; i++) {
+            String got = Capability.kind(kindOf[i][0]);
+            if (kindOf[i][1].equals(got)) rightKind++;
+            else wrongKind.append(' ').append(kindOf[i][0]).append("→«").append(got).append("» expected «")
+                    .append(kindOf[i][1]).append('»');
+        }
+        t(rightKind == kindOf.length, "and every id answers with its own kind: " + rightKind + " of "
+                + kindOf.length + (wrongKind.length() == 0 ? "" : " - wrong:" + wrongKind));
+        // the same distinction in his words, so the two can never collapse into one another quietly
+        t(!Capability.said(Utilities.VOLUME_UP).equals(Capability.said(Utilities.MUTE)),
+                "and a volume step never says the phone went silent: «" + Capability.said(Utilities.VOLUME_UP)
+                        + "» against «" + Capability.said(Utilities.MUTE) + "»");
+
         // ---- 3. the measurement has a class for every one of them, and only the phone's own programs count as
         //         opening a program: a switch is never counted as «فتح برنامج»
         int classed = 0;
