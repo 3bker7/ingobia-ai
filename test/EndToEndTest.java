@@ -21,6 +21,10 @@ public class EndToEndTest {
 
     public static void main(String[] a) throws Exception {
         ShippedPath.load();
+        // THE CLOCK IS FIXED, NOT WHATEVER HOUR THE SUITE RUNS AT (1 January): main's «الصبح» rule asks which day before
+        // ten in the morning and offers tomorrow after that, so the same row measured at 05:49 and at 15:00 gives two
+        // answers. A check that depends on when it runs is not a check.
+        ShippedPath.fixNow(1798731600000L);   // 1 January 2027, 15:00 in Cairo
         KnownApps.load("assets/apps.tsv");
 
         String[][] rows = {
