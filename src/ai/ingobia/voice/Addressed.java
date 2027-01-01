@@ -205,7 +205,11 @@ public final class Addressed {
         String t = " " + NameSlot.norm(Normalize.of(said)) + " ";
         boolean word = t.indexOf(" فويس ") >= 0 || t.indexOf("voice") >= 0
                 || t.indexOf(" رساله صوتيه ") >= 0 || t.indexOf(" رسالة صوتيه ") >= 0
-                || t.indexOf(" رساله صوتيه ") >= 0;
+                || t.indexOf(" رساله صوتيه ") >= 0
+                // «سجل صوت لماما» and «سجل صوت لبابا على واتساب» are the same request as «ابعت فويس لماما» (1
+                // January): the word «صوت» with a recording or sending verb and a person, and the app answered the
+                // first two with nothing at all. A person has to be named, so «وطي الصوت» is not this rule's business.
+                || t.indexOf(" صوت ") >= 0 || t.indexOf(" صوتيه ") >= 0;
         if (!word) return false;
         boolean sends = t.indexOf(" ابعت ") >= 0 || t.indexOf(" اكتب ") >= 0 || t.indexOf(" سجل ") >= 0
                 || t.indexOf(" ابعت ") >= 0 || t.indexOf(" ابعتل ") >= 0;
