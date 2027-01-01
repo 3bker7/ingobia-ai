@@ -429,6 +429,7 @@ run VolumeStateTest 60
 run RecipientStateTest 60
 run SendTimeTest 60
 run RemindAskTest 60
+run ReasonFormTest 60
 run BareHourTest 60
 run CoverFoldTest 60
 run PronounCallTest 60
