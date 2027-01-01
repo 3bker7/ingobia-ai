@@ -236,6 +236,19 @@ public class PartsTest {
         t(Clock.timer("مؤقت نص ساعة", now).ms == 1800000L, "clock: «نص ساعة» is thirty minutes");
         t(Clock.timer("مؤقت ١٠ دقايق", now).say.contains("هيرن"), "clock: the timer says when it will ring");
         t(Clock.timer("مؤقت", now).ms == 0, "clock: a timer with no duration is refused");
+        // A TIMER WITH NOTHING TO COUNT IS NOT A TIMER (1 January, mutation M04): the guard reads `ms <= 0`, and the
+        // catalogue tested it by turning it into `ms < 0` - a change nothing can see, because duration() answers -1 for
+        // "no duration" and never 0. So the entry measured nothing and scored SURVIVED. The rule the guard actually
+        // holds is the one written here: a sentence with no length in it asks for the length and sets nothing, instead
+        // of arming a timer at the moment he is standing in.
+        // «مؤقت صفر ثانية» is left out on purpose: it is not "no length", it is a number that came out as one second
+        // and a read-back that says «٠ دقايق» - a defect of its own, found while writing this and reported separately.
+        String[] noLength = {"مؤقت", "مؤقت ٠ دقايق", "مؤقت ٠", "حط مؤقت ٠ ثانية"};
+        for (int i = 0; i < noLength.length; i++) {
+            Clock.Timer tm = Clock.timer(noLength[i], now);
+            t(tm.ms == 0 && tm.firesAt == 0, "clock: «" + noLength[i] + "» sets no timer: ms=" + tm.ms + " at=" + tm.firesAt);
+            t(tm.say.contains("المدة"), "clock: and it asks for the length: " + tm.say);
+        }
         t(Clock.reminder("فكرني بعد ساعة بـ«كلم الدكتور»", now).what.contains("كلم الدكتور"),
                 "clock: the reminder keeps what he wants reminding of");
         t(Clock.reminder("فكرني بعد ساعة بـ«كلم الدكتور»", now).say.contains("هفكرك"),

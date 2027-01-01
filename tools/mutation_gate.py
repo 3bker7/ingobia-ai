@@ -48,7 +48,7 @@ CORPORA = ["foreign-eg", "foreign-blind", "natural-eg"]
 # rule counts a defect the suite catches as one nobody catches.
 BATTERY = ["DayPartTest", "AlarmPartTest", "WhenEventTest", "RelativeTimeTest", "AskQuestionTest",
            "VolumeTest", "CapabilityTest", "SendGateTest", "AffixTest", "AddressedTest",
-           "RemindAskTest", "ClockQTest", "AskWhenTest", "AppWordTest"]
+           "RemindAskTest", "ClockQTest", "AskWhenTest", "AppWordTest", "PartsTest"]
 
 # THE TREE COMES OUT THE WAY IT WENT IN. Until 1 January that was not true: a run cut off by SIGTERM - which is
 # what `timeout` sends - died without restoring, and left Volume.java holding an injected mutation (the question
@@ -136,9 +136,12 @@ MUTATIONS = [
     ("M03 reminder: the day-offset offer never fires", "src/ai/ingobia/voice/Clock.java",
      'if (offR.length() > 0) return new Timer(0, 0, "", "أفكرك " + offR + " الساعة ٨ الصبح؟");',
      'if (offR.length() < 0) return new Timer(0, 0, "", "أفكرك " + offR + " الساعة ٨ الصبح؟");'),
-    ("M04 timer: a zero duration is accepted", "src/ai/ingobia/voice/Clock.java",
+    # rewritten 1 January: `ms <= 0` turned into `ms < 0` is a change nothing can see - duration() answers -1 for
+    # "no duration" and never 0 - so the entry measured nothing. This removes the guard, which is the defect a person
+    # would feel: a timer with no length armed at the moment he is standing in.
+    ("M04 timer: the length guard removed", "src/ai/ingobia/voice/Clock.java",
      'if (ms <= 0) return new Timer(0, 0, "", "قوللي المدة — مثلاً «مؤقت ١٠ دقايق»");',
-     'if (ms < 0) return new Timer(0, 0, "", "قوللي المدة — مثلاً «مؤقت ١٠ دقايق»");'),
+     'if (false) return new Timer(0, 0, "", "قوللي المدة — مثلاً «مؤقت ١٠ دقايق»");'),
     ("M05 volume: ring words stop being a sound", "src/ai/ingobia/voice/Volume.java",
      'if (!has(w, THING) && !has(w, RING)) return "";',
      'if (!has(w, THING)) return "";'),
