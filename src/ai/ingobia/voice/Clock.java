@@ -75,7 +75,11 @@ public final class Clock {
                 // before ten in the morning the morning has not passed, so the answer is a question about the day -
                 // «الصبح يعني النهاردة ولا بكرة؟»; after that the app means tomorrow, and the offer says «بكره» in its
                 // own words rather than leaving him to work out which morning it picked.
-                if (day.length() == 0 && hourOfDay(now) < 10) {
+                // ONLY THE MORNING (main, 1 January: «الصبح»): «العشا» and «بالعشا» are nine at night from the reason
+                // table, a known hour that does not depend on when he says it, and asking about their day was wrong -
+                // DayPartTest caught it the same hour.
+                boolean morning = part.equals("الصبح") || part.equals("صباح");
+                if (morning && day.length() == 0 && hourOfDay(now) < 10) {
                     return new Alarm(0, part + " يعني النهاردة ولا بكرة؟");
                 }
                 String when = day.length() > 0 ? day + " " : "";
