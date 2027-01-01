@@ -29,8 +29,16 @@ public final class Clock {
         String n = NameSlot.norm(said);
         // «بدري» is not a time: it is his word for an hour he has in mind and has not said (Muse's alarm family,
         // 16 December: «نبهني بكرة الصبح بدري» was set at eight on a guess)
-        if (n.contains("بدري") || n.contains("بدرى") || n.contains("متأخر")) {
+        if (n.contains("بدري") || n.contains("بدرى")) {
             return new Alarm(0, "بدري يعني الساعة كام؟");
+        }
+        // «متأخر» is the other end of the same thing, and its arm was dead until 1 January: it tested «متأخر» with the
+        // hamza against a sentence NameSlot.norm had already stripped of it, so it never matched once - the alarm
+        // offered eight instead of asking, and the reminder took «متاخر» as the thing to remember. Found by measuring
+        // mutation M02, which scored SURVIVED because removing an arm that never fires changes nothing. The question
+        // names his word, which is the rule the day part already follows.
+        if (n.contains("متاخر")) {
+            return new Alarm(0, "متأخر يعني الساعة كام؟");
         }
         // «حط منبه الصبح» names no hour at all: eight is a guess, and the app asks instead of guessing. The parts
         // that mean one hour to people (الفجر، قبل النوم) keep their hour (the alarm family, 16 December)
@@ -360,6 +368,9 @@ public final class Clock {
         // It is checked before anything is resolved, so «فكرني بكرة الصبح بدري» asks the same question in both paths.
         String rnBadri = NameSlot.norm(said);
         if (rnBadri.contains("بدري") || rnBadri.contains("بدرى")) return new Timer(0, 0, "", "بدري يعني الساعة كام؟");
+        // and the other end, in the same place and for the same reason: a word that names no hour must not become the
+        // thing to remember («هفكرك ٢٠/١٢ الساعة ٨:٠٠ ص بـ«متاخر»»), and the two paths answer one sentence the same way
+        if (rnBadri.contains("متاخر")) return new Timer(0, 0, "", "متأخر يعني الساعة كام؟");
         // «الصبح» WITH NO DAY, IN THE REMINDER TOO (main, 1 January: «الصلاة تسبق اليوم… وأي إصلاح وقت لازم يتطبق على
         // المسارين»): before ten in the morning the morning has not passed, so the app asks which day; after that it
         // means tomorrow at the app's own hour, and the offer says «بكره» in its own words. The alarm carries the same

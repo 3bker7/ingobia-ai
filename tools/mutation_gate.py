@@ -128,9 +128,11 @@ MUTATIONS = [
     ("M01 reminder: the «بدري» refusal removed", "src/ai/ingobia/voice/Clock.java",
      'if (rnBadri.contains("بدري") || rnBadri.contains("بدرى")) return new Timer(0, 0, "", "بدري يعني الساعة كام؟");',
      'if (false) return new Timer(0, 0, "", "بدري يعني الساعة كام؟");'),
+    # rewritten 1 January: the old text compared «متأخر» with the hamza against a normalised sentence, so the arm
+    # could never fire and removing it changed nothing. The arm is live now and this removes it.
     ("M02 alarm: «متأخر» no longer asks", "src/ai/ingobia/voice/Clock.java",
-     'if (n.contains("بدري") || n.contains("بدرى") || n.contains("متأخر")) {',
-     'if (n.contains("بدري") || n.contains("بدرى")) {'),
+     'if (n.contains("متاخر")) {\n            return new Alarm(0, "متأخر يعني الساعة كام؟");',
+     'if (false) {\n            return new Alarm(0, "متأخر يعني الساعة كام؟");'),
     ("M03 reminder: the day-offset offer never fires", "src/ai/ingobia/voice/Clock.java",
      'if (offR.length() > 0) return new Timer(0, 0, "", "أفكرك " + offR + " الساعة ٨ الصبح؟");',
      'if (offR.length() < 0) return new Timer(0, 0, "", "أفكرك " + offR + " الساعة ٨ الصبح؟");'),

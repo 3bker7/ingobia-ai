@@ -181,6 +181,24 @@ public class DayPartTest {
                     "and neither sets a time from it: «" + badri[i] + "»");
         }
 
+        // «متأخر» IS THE OTHER END OF «بدري» (1 January): an hour he has in mind and has not said, so neither path may
+        // guess one, and the question names the word he said. The alarm had an arm for it - and that arm was dead: it
+        // compared «متأخر» with the hamza against a sentence NameSlot.norm has already stripped of it, so it never
+        // matched once. What the two paths did instead: the alarm offered eight, and the reminder took «متاخر» as the
+        // thing to remember - «هفكرك ٢٠/١٢ الساعة ٨:٠٠ ص بـ«متاخر»» - a reminder about a word that is not a subject.
+        // Found by measuring mutation M02, which scored SURVIVED because removing a dead arm changes nothing.
+        String[] late = {"نبهني متأخر", "حط منبه متأخر", "اضبط منبه متأخر", "فكرني متأخر",
+                "فكرني بكرة الصبح متأخر"};
+        for (int i = 0; i < late.length; i++) {
+            ai.ingobia.voice.Clock.Alarm al = Clock.alarm(late[i], prayNow);
+            ai.ingobia.voice.Clock.Timer tm = Clock.reminder(late[i], prayNow);
+            t(al.at == 0 && al.say.contains("متأخر"),
+                    "«" + late[i] + "» asks the hour and names his word: " + al.say);
+            t(tm.ms == 0 && tm.say.contains("متأخر"), "and the reminder asks it the same way: " + tm.say);
+            t(tm.what.length() == 0 || tm.what.indexOf("متاخر") < 0,
+                    "and «متأخر» is never the thing to remember: «" + tm.what + "»");
+        }
+
         // A DEFAULT HOUR IS USED, NOT ASKED (main, 31 December): where the app already has an hour - the reason table's,
         // or eight in the morning for a day with no hour - it sets it and says which hour it used in the same line. The
         // question is kept only where the code has no hour at all: an hour with no half of the day, «بدري», a prayer.
