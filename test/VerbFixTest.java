@@ -35,7 +35,7 @@ public class VerbFixTest {
     public static void main(String[] a) throws Exception {
         ShippedPath.load();
         // the clock is fixed, not whatever hour the suite runs at: main's «الصبح» rule depends on the time of day
-        ShippedPath.fixNow(1798731600000L);   // 1 January 2027, 15:00 in Cairo
+        ShippedPath.fixNow(1798808400000L);   // 1 January 2027, 15:00 in Cairo
 
         // item 22 (19 December): the reminder verb and the alarm noun with a letter swapped, dropped or added.
         // Six held-out rows said these and the app answered «مفهمتش» while it could read the hour.

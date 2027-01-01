@@ -27,7 +27,7 @@ public final class AppWordTest {
         // depends on the time of day - before ten it asks, after that it offers tomorrow - so a check that runs at
         // 04:52 measures a different rule than one that runs at 15:00. The suite fixes the moment it measures at, the
         // same way the gate does.
-        ShippedPath.fixNow(1798731600000L);   // 1 January 2027, 15:00 in Cairo
+        ShippedPath.fixNow(1798808400000L);   // 1 January 2027, 15:00 in Cairo
         KnownApps.load("assets/apps.tsv");
         ok("«التلاجات» is not «التلاجة»", KnownApps.pluralEnding("التلاجات", "التلاجة"));
         ok("«الحسابات» is not «الحساب»", KnownApps.pluralEnding("الحسابات", "الحساب"));
@@ -432,10 +432,21 @@ public final class AppWordTest {
                 "ALARM".equals(ShippedPath.act("نبهني الصبح", true, true, new String[1])));
         // AND BEFORE TEN IN THE MORNING THE SAME WORDS ASK (main, 1 January): the morning has not passed yet, so
         // which morning he means is two answers, and the app asks instead of picking one.
+        // AND THE REMINDER CARRIES THE SAME RULE (main, 1 January: any time fix applies to both paths): after noon
+        // «فكرني الصبح» is tomorrow at eight, and the line says which day, so a wrong day is one word away
+        ai.ingobia.voice.Clock.Timer rem = ai.ingobia.voice.Clock.reminder("فكرني الصبح", 1798808400000L);
+        java.util.Calendar rc = java.util.Calendar.getInstance();
+        rc.setTimeInMillis(rem.firesAt);
+        ok("the reminder's «الصبح» after noon is tomorrow at eight, and it says so",
+                rem.ms > 0 && rc.get(java.util.Calendar.HOUR_OF_DAY) == 8
+                        && rem.firesAt > 1798808400000L
+                        && rem.firesAt - 1798808400000L < 86400000L * 2);
         ShippedPath.fixNow(1798702800000L);   // the same day at 07:00
         ok("«الصبح» alone before ten asks which day, it does not pick one",
                 "ASK".equals(ShippedPath.act("نبهني الصبح", true, true, new String[1])));
-        ShippedPath.fixNow(1798731600000L);
+        ok("and the reminder asks the same question before ten",
+                ai.ingobia.voice.Clock.reminder("فكرني الصبح", 1798702800000L).ms == 0);
+        ShippedPath.fixNow(1798808400000L);
         // «على الموبايل» is where to call, not part of the name
         ok("«كلم الدكتور على الموبايل» keeps the name «الدكتور»",
                 "الدكتور".equals(ai.ingobia.voice.CommandParser.parse("كلم الدكتور على الموبايل").target));
