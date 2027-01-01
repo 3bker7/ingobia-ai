@@ -23,6 +23,11 @@ public final class AppWordTest {
     }
 
     public static void main(String[] a) throws Exception {
+        // THE CLOCK IS FIXED, NOT WHATEVER HOUR THE SUITE RUNS AT (1 January): main's rule for «الصبح» with no day
+        // depends on the time of day - before ten it asks, after that it offers tomorrow - so a check that runs at
+        // 04:52 measures a different rule than one that runs at 15:00. The suite fixes the moment it measures at, the
+        // same way the gate does.
+        ShippedPath.fixNow(1798731600000L);   // 1 January 2027, 15:00 in Cairo
         KnownApps.load("assets/apps.tsv");
         ok("«التلاجات» is not «التلاجة»", KnownApps.pluralEnding("التلاجات", "التلاجة"));
         ok("«الحسابات» is not «الحساب»", KnownApps.pluralEnding("الحسابات", "الحساب"));
@@ -425,6 +430,12 @@ public final class AppWordTest {
         // «الصبح يعني الساعة كام؟». The old line pinned the old decision (RULES 28).
         ok("«الصبح» alone is offered back with the day the app means",
                 "ALARM".equals(ShippedPath.act("نبهني الصبح", true, true, new String[1])));
+        // AND BEFORE TEN IN THE MORNING THE SAME WORDS ASK (main, 1 January): the morning has not passed yet, so
+        // which morning he means is two answers, and the app asks instead of picking one.
+        ShippedPath.fixNow(1798702800000L);   // the same day at 07:00
+        ok("«الصبح» alone before ten asks which day, it does not pick one",
+                "ASK".equals(ShippedPath.act("نبهني الصبح", true, true, new String[1])));
+        ShippedPath.fixNow(1798731600000L);
         // «على الموبايل» is where to call, not part of the name
         ok("«كلم الدكتور على الموبايل» keeps the name «الدكتور»",
                 "الدكتور".equals(ai.ingobia.voice.CommandParser.parse("كلم الدكتور على الموبايل").target));
