@@ -71,6 +71,13 @@ public final class Clock {
                     else if (n.contains("بكره")) day = "بكره";
                     else if (n.contains("النهاردة") || n.contains("النهارده")) day = "النهاردة";
                 }
+                // «الصبح» WITH NO DAY IS TODAY OR TOMORROW, AND THE APP DOES NOT PICK ONE QUIETLY (main, 1 January):
+                // before ten in the morning the morning has not passed, so the answer is a question about the day -
+                // «الصبح يعني النهاردة ولا بكرة؟»; after that the app means tomorrow, and the offer says «بكره» in its
+                // own words rather than leaving him to work out which morning it picked.
+                if (day.length() == 0 && hourOfDay(now) < 10) {
+                    return new Alarm(0, part + " يعني النهاردة ولا بكرة؟");
+                }
                 String when = day.length() > 0 ? day + " " : "";
                 // the hour as he says it: «الساعة ٩ بالليل», not «الساعة ٢١ بالليل»
                 int shown = partHour > 12 ? partHour - 12 : partHour;
@@ -273,6 +280,13 @@ public final class Clock {
     }
 
     /** The same rule for the alarm: the hour the app already has is set, and the line says which hour it used. */
+    /** The hour of the day at a moment, in the phone's own zone: the app's «الصبح» depends on when it is said. */
+    static int hourOfDay(long at) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(at);
+        return c.get(java.util.Calendar.HOUR_OF_DAY);
+    }
+
     static Alarm withDefaultHourAlarm(String said, int h, long now) {
         if (!timeRequest(NameSlot.norm(said))) return null;
         When.Out w = When.resolve(Numbers.digits(said + " " + hourPhrase(h)), now);
