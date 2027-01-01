@@ -49,24 +49,30 @@ on their bytes.
 
 ## The mutation baseline
 
-`python3 tools/mutation_gate.py --tree .` — 22 mutations, **61.9% killed (13 of 21 scored)**, 0 timeout,
-1 skipped, on tree b3738f0. Measured 1 January, after `AppWordTest` joined the battery and after M16's kind
-table landed; the previous number (45.5%, 10 of 22, on 70452c2c) was low because the battery left out the
-test that held two of the rules — M14 and M15 scored SURVIVED while `AppWordTest` failed on both.
+`python3 tools/mutation_gate.py --tree .` — 22 mutations, **95.2% killed (20 of 21 scored)**, 0 timeout,
+1 skipped, on tree 22ba8b2 (1 January). The same gate read 61.9% (13 of 21) at b3738f0 the same day: most
+of the movement is the measure, not the code. Ten entries were either measuring nothing (M04 turned
+`<=` into `<`, M09 an unreachable branch, M21 a line another line covered, M03 a text no longer in the
+file) or were killed by tests the battery never ran (M14, M15, M16, M20, M22 and M08's own assertions).
+The tool now refuses a dirty tree and stamps its number with the commit, because a run cut off by SIGTERM
+once left an injected mutation in `Volume.java`.
 
-The eight that survive are the next work, in the order they matter:
+What is left, and neither is a pass:
 
-1. **M02 — «متأخر» in the alarm** no longer asking. The worst survivor: an alarm in the past that rings now
-   instead of asking is a wrong action a person feels at the worst moment.
-2. **M04 — a zero-length timer** being accepted.
-3. **M08 — the ring test flipped to `or`**, so a volume word alone counts as a sound.
-4. **M09, M10 — the reason-hour table's default** (an empty sentence getting noon) and its trailing letter.
-5. **M20 — harakat no longer dropped** in `NameSlot`.
-6. **M21, M22 — the Arabic digit and the «و» prefix boundaries.**
+1. **M10 — the reason-hour trailing letter.** `ReasonHour`'s comment says word identity, never a substring:
+   «نوم» is the reason and «نومة» is not. `bare()` strips a trailing ه/ة anyway, so «نبهني النومه» answers
+   ten at night; the mutation removes the strip and the same sentence becomes eight in the morning. No row
+   in the three corpora contains «نومه» or «نومة», and in Egyptian Arabic «نومة» is usually a nap. Left as
+   it is, and written down as a question for the real world rather than a decision taken here.
+2. **M03 — skipped, not survived.** The text it replaces is no longer in `Clock.java`, so the entry
+   measures nothing. A skipped mutation is a hole in the catalogue: it has to be rewritten against the code
+   as it is, and until then the number is 20 of 21, not 22.
 
-**M03 is skipped, not survived:** the text it replaces is no longer in `Clock.java`, so the catalogue entry
-measures nothing. A skipped mutation is a hole in the catalogue, not a pass — it needs rewriting against the
-code as it is, and until then the number is 21 scored, not 22.
+The four defects the exercise found in the app itself, all fixed with a test that fails on the code before
+them: a fatha turned «نَبِّهني ٧ الصبح» into a reminder (M20's neighbourhood), a timer under a minute said
+«٠ دقايق», «مؤقت صفر ثانية» was a one-second timer while «مؤقت ٠ ثانية» was refused, and the alarm's
+«متأخر» arm had never fired once because it compared a word with its hamza against a sentence the fold had
+already stripped (M02).
 
 ## The rule set (so the next inventory uses the same rules)
 
