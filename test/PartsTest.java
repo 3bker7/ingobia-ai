@@ -273,6 +273,22 @@ public class PartsTest {
         }
         t(Clock.reminder("فكرني بعد ساعة بـ«كلم الدكتور»", now).what.contains("كلم الدكتور"),
                 "clock: the reminder keeps what he wants reminding of");
+        // A TIME WORD IS NEVER THE THING TO REMEMBER, AND THE «بـ» IS NOT PART OF IT (1 January): «نبهني ٧ بالليل» was
+        // set for seven in the evening and the app said it would remind him of «بالليل» - the part of the day said
+        // with the «ب» people put in front of it, which the time-word list did not carry. And the app's own way of
+        // writing a subject, «بـ«الدوا»», kept the tatweel, so the line said «بـ«ـ«الدوا»»: the «بـ» twice.
+        String[][] subjects = {{"نبهني ٧ بالليل", ""}, {"فكرني ٩ بالليل", ""}, {"فكرني ٧ بالعصر", ""},
+                {"فكرني بعد ساعة بـ«الدوا»", "الدوا"}, {"فكرني بكرة الصبح بـ«كلم الدكتور»", "كلم الدكتور"}};
+        for (int i = 0; i < subjects.length; i++) {
+            String what = Clock.reminder(subjects[i][0], now).what;
+            t(subjects[i][1].equals(what), "clock: «" + subjects[i][0] + "» remembers «" + subjects[i][1]
+                    + "»: «" + what + "»");
+        }
+        String subjSay = Clock.reminder("فكرني بعد ساعة بـ«الدوا»", now).say;
+        int openings = 0;
+        for (int i = 0; i + 2 < subjSay.length(); i++) if (subjSay.startsWith("بـ«", i)) openings++;
+        t(openings == 1 && subjSay.indexOf("ـ«ـ") < 0,
+                "clock: and the line carries the «بـ» once, not twice: " + subjSay);
         t(Clock.reminder("فكرني بعد ساعة بـ«كلم الدكتور»", now).say.contains("هفكرك"),
                 "clock: the reminder says the exact time it will fire");
 

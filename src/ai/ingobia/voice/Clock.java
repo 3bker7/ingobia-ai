@@ -1025,7 +1025,19 @@ public final class Clock {
         String[] words = {"ساعه", "ساعتين", "ساعات", "دقيقه", "دقايق", "دقيقتين", "نص", "ربع", "يوم", "يومين",
             "ايام", "اسبوع", "اسبوعين", "الصبح", "الظهر", "العصر", "المغرب", "العشا", "الفجر", "الليل", "بكره",
             "النهارده", "دلوقتي", "حالا", "بعد", "بعدين"};
-        for (int i = 0; i < words.length; i++) if (w.equals(NameSlot.norm(Normalize.of(words[i])))) return true;
+        String word = NameSlot.norm(Normalize.of(w == null ? "" : w));
+        for (int i = 0; i < words.length; i++) {
+            if (word.equals(NameSlot.norm(Normalize.of(words[i])))) return true;
+        }
+        // the same part of the day said with the «ب» people put in front of it (1 January): «نبهني ٧ بالليل» was set
+        // for seven in the evening and the app said it would remind him of «بالليل» - a time word left in the thing he
+        // is to be reminded of, which is the defect «نص الليل» had (21 December) on the form the list did not carry
+        if (word.length() > 2 && word.charAt(0) == 'ب') {
+            String bare = word.substring(1);
+            for (int i = 0; i < words.length; i++) {
+                if (bare.equals(NameSlot.norm(Normalize.of(words[i])))) return true;
+            }
+        }
         return false;
     }
 
@@ -1036,6 +1048,10 @@ public final class Clock {
         if (i < 0) i = s.lastIndexOf(" عن ");
         if (i < 0) return "";
         String t = s.substring(i + 2).trim();
+        // the tatweel that holds «بـ» on to the word is not part of what he wants reminded of (1 January): the app's
+        // own way of writing a subject left it in, so «فكرني بعد ساعة بـ«الدوا»» said it would remind him of «ـ«الدوا»»
+        // - and said the «بـ» again in front of it
+        t = t.replaceAll("^\u0640+", "").trim();
         t = t.replaceAll("^[\"«»]+|[\"«»]+$", "").trim();
         return t;
     }
