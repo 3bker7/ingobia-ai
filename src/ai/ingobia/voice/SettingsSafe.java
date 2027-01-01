@@ -26,14 +26,18 @@ public final class SettingsSafe {
 
     /** The changes that are allowed, with the sentence he is shown before each one. Closed: nothing else. */
     public static final String[][] ALLOWED = {
-            {Utilities.WIFI_ON, "هشغّل الواي فاي"},
-            {Utilities.WIFI_OFF, "هقفل الواي فاي"},
-            {Utilities.BLUETOOTH_ON, "هشغّل البلوتوث"},
-            {Utilities.BLUETOOTH_OFF, "هقفل البلوتوث"},
-            {Utilities.AIRPLANE_ON, "هشغّل وضع الطيران — مكالماتك هتقف"},
-            {Utilities.AIRPLANE_OFF, "هقفل وضع الطيران"},
-            {Utilities.DATA_ON, "هشغّل بيانات الموبايل"},
-            {Utilities.DATA_OFF, "هقفل بيانات الموبايل"},
+            // A RADIO IS OPENED, NOT FLIPPED (main, 31 December): «هشغّل الواي فاي» is a promise Android 10 and up
+            // does not let any app keep - the app opens the panel and the press is his. The sentence says what happens,
+            // not what would have been nicer to hear. The airplane warning stays: it is the one thing he must know
+            // before he presses.
+            {Utilities.WIFI_ON, "الواي فاي بيتشغّل من اللوحة — هفتحهالك، دوس عليه"},
+            {Utilities.WIFI_OFF, "الواي فاي بيتقفل من اللوحة — هفتحهالك، دوس عليه"},
+            {Utilities.BLUETOOTH_ON, "البلوتوث بيتشغّل من اللوحة — هفتحهالك، دوس عليه"},
+            {Utilities.BLUETOOTH_OFF, "البلوتوث بيتقفل من اللوحة — هفتحهالك، دوس عليه"},
+            {Utilities.AIRPLANE_ON, "وضع الطيران بيتفتح من اللوحة — هفتحهالك، دوس عليه. وخد بالك: مكالماتك هتقف"},
+            {Utilities.AIRPLANE_OFF, "وضع الطيران بيتقفل من اللوحة — هفتحهالك، دوس عليه"},
+            {Utilities.DATA_ON, "بيانات الموبايل بتتشغّل من اللوحة — هفتحهالك، دوس عليها"},
+            {Utilities.DATA_OFF, "بيانات الموبايل بتتقفل من اللوحة — هفتحهالك، دوس عليها"},
             {Utilities.VOLUME_UP, "هعلّي الصوت"},
             {Utilities.VOLUME_DOWN, "هوطّي الصوت"},
             {Utilities.MUTE, "هكتم الصوت"}
