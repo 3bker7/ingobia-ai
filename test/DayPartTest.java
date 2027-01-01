@@ -65,11 +65,29 @@ public class DayPartTest {
         }
 
         // what is not clear is asked, not guessed
-        String[] unclear = {"فكرني الساعة ٥ المسا", "فكرني الساعة ٢ المسا", "نبهني الساعة ٧"};
+        // «نبهني الساعة ٧» moved OUT of this list by main's decision (2 January): a stated clock time is its next
+        // coming round, and the line says the day and the half out loud. The change is declared, not quiet - it used
+        // to be graded here as "unclear is asked", and the two rows that stay are the ones that name a part of the day
+        // the clock reader cannot place («٥ المسا», «٢ المسا»).
+        String[] unclear = {"فكرني الساعة ٥ المسا", "فكرني الساعة ٢ المسا"};
         for (int i = 0; i < unclear.length; i++) {
             String d = ShippedPath.detail(unclear[i]);
             t(d.startsWith("ask=") && d.contains("الصبح ولا بالليل"), "«" + unclear[i] + "» asks which half of the day: " + d);
         }
+
+        // THE BARE HOUR TAKES THE NEXT OCCURRENCE (main, 2 January, the same decision as «٥ ونص»): «نبهني ٧» at 2pm
+        // is seven tonight, the same sentence at 6am is seven this morning, and either line says the day and the half
+        // so a wrong reading is visible before it rings. On the code before this change both sentences asked.
+        long at2pm = java.time.ZonedDateTime.of(2026, 12, 23, 14, 0, 0, 0,
+                java.time.ZoneId.of("Africa/Cairo")).toInstant().toEpochMilli();
+        long at6am = java.time.ZonedDateTime.of(2026, 12, 23, 6, 0, 0, 0,
+                java.time.ZoneId.of("Africa/Cairo")).toInstant().toEpochMilli();
+        Clock.Alarm eve = Clock.alarm("نبهني ٧", at2pm);
+        t(eve.at > at2pm && eve.say.contains("النهاردة") && eve.say.contains("٧:٠٠ م"),
+                "«نبهني ٧» at 2pm is seven tonight, and the line names the day and the half: " + eve.say);
+        Clock.Alarm morn = Clock.alarm("نبهني ٧", at6am);
+        t(morn.at > at6am && morn.say.contains("النهاردة") && morn.say.contains("٧:٠٠ ص"),
+                "«نبهني ٧» at 6am is seven this morning, and the line names the day and the half: " + morn.say);
 
         // A PRAYER IN A REMINDER ASKS THE PRAYER'S HOUR (31 December): «حط تنبيه صلاة الفجر» was answered «أفكرك
         // إمتى؟» while «اضبط منبه صلاة الفجر» was answered «الفجر عندك كام؟» - one request, two different questions.
@@ -261,7 +279,10 @@ public class DayPartTest {
             }
         }
         // and the questions that must stay questions, because the code has no hour for them
-        String[] stillAsk = {"حط منبه الساعة ٧", "نبهني انام بدري", "حط منبه صلاة الفجر", "فكرني انام بدري"};
+        // «حط منبه الساعة ٧» came out of this list with the bare-hour decision (2 January): a stated hour is its next
+        // coming round now. The rows that stay name no hour at all - a bedtime, a prayer - and the question is the only
+        // honest answer for them.
+        String[] stillAsk = {"نبهني انام بدري", "حط منبه صلاة الفجر", "فكرني انام بدري"};
         for (int i = 0; i < stillAsk.length; i++) {
             boolean asksStill = Clock.alarm(stillAsk[i], now).at <= 0 || Clock.reminder(stillAsk[i], now).firesAt <= 0;
             t(asksStill, "«" + stillAsk[i] + "» still asks: no hour in the code for it");

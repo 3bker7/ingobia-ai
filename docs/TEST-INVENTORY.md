@@ -88,3 +88,19 @@ Each test is classified by the first rule that matches its source, in this order
 
 The security bucket is the one rule that reads the name rather than the body, because "does this test
 assert a refusal" is not a thing a regular expression settles. Everything else is read from the code.
+
+## Before every measurement: wipe `out-test`
+
+`out-test` is a build output and it wins on the classpath, so a class left there from an earlier run is
+measured instead of the code in front of you. Two ways it happens, both seen on 2 January 2027:
+
+- `TEST_ONLY=1 bash test/run.sh` compiles the sources but does **not** recompile a test whose class is
+  already present. A test edited minutes earlier ran as its old self and reported a failure that did not
+  exist in the tree.
+- A gate that reads the tree while `out-test` is older than `HEAD` measures the previous commit and
+  prints a number with no hash behind it.
+
+So: `rm -rf out-test` before any measurement, then `bash build.sh` (it stamps `build/classes` with the
+commit it was built from) and only then the gate or the suite. `tools/external_gate.sh` refuses to print
+a number when `out-test` is not `HEAD`'s code, and `test/run.sh` refuses when a class is older than its
+source. Both refusals are load-bearing: do not remove the wipe to make a run faster.

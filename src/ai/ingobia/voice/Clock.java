@@ -58,24 +58,23 @@ public final class Clock {
         // and a prayer with no number in it («نبهني العصر») has an hour the code does not know and must ask for
         // a sentence with two hours in it is two requests and keeps its own question (WhenEventTest holds it)
         if (duration(said) > 0 || When.clockHour(n) < 0 || countHours(n) >= 2) return null;
-        // AN HOUR WITH NO HALF OF THE DAY IS THE NEXT TIME IT COMES ROUND (main, 2 January): «نبهني ٥ ونص» is a
-        // well-defined reading - the next five thirty, morning or evening, whichever is closer - and asking about it
-        // was friction on one of the most common phrasings. The line says the day and the half out loud, so a wrong
-        // reading is visible before it fires: «المنبه على النهاردة ٥:٣٠ م», «بكرة ٥:٣٠ ص».
-        // the half is what makes it well-defined: «٥ ونص» names a minute as well as an hour. An hour on its own
-        // («نبهني ٧») keeps its own question, which the harness has held since December - the same question main's
-        // rule 4 keeps for a prayer: nothing can be computed. Whether the bare hour should also take the next
-        // occurrence is a separate decision and is asked, not taken here.
+        // AN HOUR WITH NO HALF OF THE DAY IS THE NEXT TIME IT COMES ROUND (main, 2 January): «نبهني ٥ ونص» first,
+        // and then, by the same decision an hour later that night, a bare «نبهني ٧» too. The line says the day and
+        // the half out loud, so a wrong reading is visible before it fires: «المنبه على النهاردة ٥:٣٠ م»، «بكرة ٧:٠٠ ص».
+        // Asking about these was friction on the commonest phrasing, and two behaviours for one shape of statement
+        // cannot be explained to the person saying it. What still asks is a sentence with no clock hour in it at all
+        // («نبهني العصر»): nothing there can be computed, and the question is the only honest answer.
         boolean withHalf = n.contains("ونص") || n.contains("والنص") || n.contains("0.5");
-        // an hour with no part of the day and no half is two readings, and it keeps its question - the rules below are
-        // for a time the sentence pinned down (a part of the day, or an hour and a half)
-        if (hourWithoutPart(said) && !withHalf) return null;
-        if (hourWithoutPart(said) && withHalf) {
-            When.Out hw = When.resolve(said, now);
-            if (!hw.ok() || hw.at <= 0) return null;
-            java.util.Calendar mins = java.util.Calendar.getInstance();
-            mins.setTimeInMillis(hw.at);
-            int mm = mins.get(java.util.Calendar.MINUTE);
+        if (hourWithoutPart(said)) {
+            int mm = 0;
+            if (withHalf) {
+                // the half is what the sentence names: the minute comes off the moment When read, not off a guess
+                When.Out hw = When.resolve(said, now);
+                if (!hw.ok() || hw.at <= 0) return null;
+                java.util.Calendar mins = java.util.Calendar.getInstance();
+                mins.setTimeInMillis(hw.at);
+                mm = mins.get(java.util.Calendar.MINUTE);
+            }
             int h12 = When.clockHour(n);
             long best = 0;
             int[] hours = {h12 % 12, (h12 % 12) + 12};
