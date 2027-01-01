@@ -248,6 +248,15 @@ public class PartsTest {
         }
         t(Clock.timer("مؤقت ١٠ دقايق", now).say.contains("١٠ دقايق"),
                 "clock: and a long timer still says minutes: " + Clock.timer("مؤقت ١٠ دقايق", now).say);
+        // A ZERO IS A NUMBER (1 January): «مؤقت صفر ثانية» and «مؤقت ٠ ثانية» are one sentence and they answered
+        // differently - the word fell through to the bare-unit rule and became one second, while the digit gave no
+        // length at all and the timer asked. A length of zero is not a length, so all three writings ask.
+        String[] zeroLength = {"مؤقت صفر ثانية", "مؤقت ٠ ثانية", "مؤقت 0 ثانية", "مؤقت صفر دقيقة"};
+        for (int i = 0; i < zeroLength.length; i++) {
+            Clock.Timer zt = Clock.timer(zeroLength[i], now);
+            t(zt.ms == 0 && zt.firesAt == 0 && zt.say.contains("المدة"),
+                    "clock: «" + zeroLength[i] + "» is not a length: ms=" + zt.ms + " say=" + zt.say);
+        }
         t(Clock.timer("مؤقت", now).ms == 0, "clock: a timer with no duration is refused");
         // A TIMER WITH NOTHING TO COUNT IS NOT A TIMER (1 January, mutation M04): the guard reads `ms <= 0`, and the
         // catalogue tested it by turning it into `ms < 0` - a change nothing can see, because duration() answers -1 for

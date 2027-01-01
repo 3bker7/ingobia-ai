@@ -754,7 +754,12 @@ public final class Clock {
         boolean numbered = s.matches(".*\\d.*");
         if (!numbered) {
             String[] tt = s.trim().split("\\s+");
-            for (int i = 0; i < tt.length; i++) if (countOf(tt[i]) > 0) { numbered = true; break; }
+            // A ZERO IS A NUMBER (1 January): «مؤقت صفر ثانية» and «مؤقت ٠ ثانية» are one sentence, and they answered
+            // differently - the word fell through to the bare-unit rule and became one second, while the digit gave no
+            // duration at all. A length of zero is not a length, so the zero counts as said and the timer asks.
+            for (int i = 0; i < tt.length; i++) {
+                if (countOf(tt[i]) > 0 || Numbers.isZero(tt[i])) { numbered = true; break; }
+            }
         }
         if (timerSaid && !numbered && (s.contains(" دقيقه ") || s.contains(" دقيقة "))) return 60L * 1000;
         if (timerSaid && !numbered && (s.contains(" ثانيه ") || s.contains(" ثانية "))) return 1000L;
