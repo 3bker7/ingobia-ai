@@ -104,3 +104,16 @@ So: `rm -rf out-test` before any measurement, then `bash build.sh` (it stamps `b
 commit it was built from) and only then the gate or the suite. `tools/external_gate.sh` refuses to print
 a number when `out-test` is not `HEAD`'s code, and `test/run.sh` refuses when a class is older than its
 source. Both refusals are load-bearing: do not remove the wipe to make a run faster.
+
+## The mutation gate writes to real source files
+
+`tools/mutation_gate.py` edits `src/` in place, compiles the injected version, and puts the file back. A
+signal (SIGTERM, SIGINT, SIGHUP) restores everything before the process ends. A SIGKILL cannot be caught,
+and on 2 January 2027 the time box killed a full run that way and left a mutated `Clock.java` in the tree.
+The next measurement was only saved by the hash guard, which refused to print a number.
+
+So the gate now writes a journal, `ingobia-mutation-journal.json` at the tree root, before it touches any
+file, and `recover()` puts every journaled file back at the start of the next run, before anything is read.
+Do not delete the journal, do not gitignore it away as noise, and do not remove the dirty-tree refusal as
+redundant: the refusal is what catches a tree that a killed run lied into. `tools/test_mutation_gate.py`
+measures the recovery, including the case where the process died with no handler at all.

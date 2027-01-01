@@ -112,6 +112,29 @@ def main():
         code = e.code
     ok(code == 128 + signal.SIGTERM, "a SIGTERM ends the run with 128+15, not a silent death (code %r)" % (code,))
     ok(open(f).read() == "the guard is here\n", "and the file it had mutated is back on disk")
+
+    # SIGKILL CANNOT BE CAUGHT (2 January): a full run was killed by the time box and left a mutated Clock.java in
+    # the tree, and only the hash guard stopped a number being printed off it. What saves the next run is the
+    # journal on disk: touch() writes the original there BEFORE it writes the tree, and recover() puts it back at
+    # the start of the next run - without anybody noticing anything.
+    tmp2 = tempfile.mkdtemp()
+    src = os.path.join(tmp2, "Clock.java")
+    with open(src, "w", encoding="utf-8") as f:
+        f.write("the real source\n")
+    mod.TREE[:] = [tmp2]
+    mod.TOUCHED.clear()
+    mod.touch(src, "the injected mutation\n")
+    ok(os.path.exists(mod.journal_path(tmp2)), "touching a file writes the journal before the tree")
+    # now pretend the process died with no handler at all: nothing restored, journal still on disk
+    mod.TOUCHED.clear()
+    ok(open(src, encoding="utf-8").read() == "the injected mutation\n", "the tree is left holding the mutation")
+    done = mod.recover(tmp2)
+    ok(done == [src], "recover() puts back the file a killed run left mutated (%r)" % (done,))
+    ok(open(src, encoding="utf-8").read() == "the real source\n", "and the file holds the real source again")
+    ok(not os.path.exists(mod.journal_path(tmp2)), "and the journal is gone, so the next run starts clean")
+    ok(mod.recover(tmp2) == [], "a run with no journal recovers nothing and says nothing")
+    shutil.rmtree(tmp2, ignore_errors=True)
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print("\n%s: %d passed, %d failed" % (os.path.basename(__file__), passed, failed))

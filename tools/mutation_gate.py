@@ -57,12 +57,65 @@ BATTERY = ["DayPartTest", "AlarmPartTest", "WhenEventTest", "RelativeTimeTest", 
 # a signal puts everything back before the process ends.
 TOUCHED = {}
 
+# A SIGNAL CAN BE CAUGHT. SIGKILL CANNOT (main, 2 January): on 2 January a full run was cut off by the time box,
+# which kills with SIGKILL, and the handler below never ran - the tree was left holding a mutated Clock.java, and
+# only the hash guard stopped a number being printed off it. So the original text is written to a journal on disk
+# BEFORE the file is touched, and the next run puts it back before it reads anything. The restore is never left to
+# a person noticing.
+JOURNAL_NAME = "ingobia-mutation-journal.json"
+
+
+def journal_path(tree):
+    return os.path.join(tree, JOURNAL_NAME)
+
+
+def journal_write(tree):
+    """Record every original this run is holding, on disk, so a SIGKILL cannot lose it."""
+    try:
+        with open(journal_path(tree), "w", encoding="utf-8") as f:
+            json.dump(TOUCHED, f)
+    except OSError:
+        pass
+
+
+def journal_clear(tree):
+    try:
+        os.remove(journal_path(tree))
+    except OSError:
+        pass
+
+
+def recover(tree):
+    """Put back whatever a killed run left mutated. Returns the paths it restored."""
+    path = journal_path(tree)
+    if not os.path.exists(path):
+        return []
+    try:
+        with open(path, encoding="utf-8") as f:
+            saved = json.load(f)
+    except (OSError, ValueError):
+        print("RECOVER: a journal is here but cannot be read (%s); nothing was restored" % path)
+        return []
+    done = []
+    for name, text in saved.items():
+        try:
+            with open(name, "w", encoding="utf-8") as f:
+                f.write(text)
+            done.append(name)
+        except OSError:
+            pass
+    journal_clear(tree)
+    for name in done:
+        print("RECOVERED: %s put back the way the run before found it" % name)
+    return done
+
 
 def touch(path, text):
     """Write the tree, remembering what the file said first."""
     if path not in TOUCHED:
         with open(path, encoding="utf-8") as f:
             TOUCHED[path] = f.read()
+        journal_write(TREE[0] if TREE else os.path.dirname(os.path.dirname(os.path.dirname(path))))
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
 
@@ -76,6 +129,12 @@ def restore_all():
         except OSError:
             pass
         TOUCHED.pop(path, None)
+    if TREE:
+        journal_clear(TREE[0])
+
+
+# the tree this run is measuring, so touch() knows where the journal goes
+TREE = []
 
 
 def interrupted(signum, frame):
@@ -268,6 +327,10 @@ def main(argv=None):
         mutations = mutations[:args.only]
 
     tree = os.path.abspath(args.tree)
+    TREE.append(tree)
+    # BEFORE ANYTHING ELSE: a run killed with SIGKILL leaves its mutation in the tree, and the only record of the
+    # original is the journal on disk. Restore it first, then measure.
+    recover(tree)
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         try:
             signal.signal(sig, interrupted)
