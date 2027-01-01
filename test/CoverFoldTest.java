@@ -61,6 +61,15 @@ public final class CoverFoldTest {
         ok(names > 100, "the name sweep did not reach the Arabic block: " + names + " letters");
         ok(NameSlot.fold("محمد ٢").equals(NameSlot.fold("محمد 2")), "«محمد ٢» and «محمد 2» are not the same name");
         ok(NameSlot.fold("چات").equals(NameSlot.fold("جات")), "«چات» and «جات» are not the same name");
+        // A HARAKA IS NOT PART OF THE WORD (1 January, mutation M20): the name comparison has to fold «أَحْمَد» and
+        // «احمد» to one word, and the harakat are dropped by the fold's own loop. Removing that loop changed no number
+        // anywhere, because every other reader strips the harakat before the name is compared - so the entry measured a
+        // fold nothing outside a test ever sees. The rule it holds is the one written here.
+        ok(NameSlot.fold("أَحْمَد").equals(NameSlot.fold("احمد")), "«أَحْمَد» and «احمد» are not the same name");
+        ok(NameSlot.fold("مُحَمَّد").equals(NameSlot.fold("محمد")), "«مُحَمَّد» and «محمد» are not the same name");
+        ok(NameSlot.fold("نَبِّهني ٧ الصبح").equals(NameSlot.fold("نبهني ٧ الصبح")),
+                "a sentence with harakat folds to the sentence without them");
+        ok(NameSlot.fold("أَحْمَد").indexOf('\u064E') < 0, "and no haraka is left in the folded word");
         ok(NameSlot.fold("الڤيديو").equals(NameSlot.fold("الفيديو")), "«الڤيديو» and «الفيديو» are not the same name");
         ok(NameSlot.fold("  محمد   طارق ").equals("محمد طارق"), "the name fold stopped collapsing spaces");
 
