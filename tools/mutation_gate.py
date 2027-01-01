@@ -133,9 +133,11 @@ MUTATIONS = [
     ("M02 alarm: «متأخر» no longer asks", "src/ai/ingobia/voice/Clock.java",
      'if (n.contains("متاخر")) {\n            return new Alarm(0, "متأخر يعني الساعة كام؟");',
      'if (false) {\n            return new Alarm(0, "متأخر يعني الساعة كام؟");'),
+    # rewritten 1 January: the line this replaced is no longer in the file, so the entry was SKIPPED and measuring
+    # nothing. This is the same rule against the code as it is: a day to come with no hour is offered at eight.
     ("M03 reminder: the day-offset offer never fires", "src/ai/ingobia/voice/Clock.java",
-     'if (offR.length() > 0) return new Timer(0, 0, "", "أفكرك " + offR + " الساعة ٨ الصبح؟");',
-     'if (offR.length() < 0) return new Timer(0, 0, "", "أفكرك " + offR + " الساعة ٨ الصبح؟");'),
+     'String offR = dayOffsetWords(said);\n        if (offR.length() > 0) {',
+     'String offR = dayOffsetWords(said);\n        if (offR.length() < 0) {'),
     # rewritten 1 January: `ms <= 0` turned into `ms < 0` is a change nothing can see - duration() answers -1 for
     # "no duration" and never 0 - so the entry measured nothing. This removes the guard, which is the defect a person
     # would feel: a timer with no length armed at the moment he is standing in.

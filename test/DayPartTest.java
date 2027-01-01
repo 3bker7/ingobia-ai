@@ -196,6 +196,24 @@ public class DayPartTest {
                     "and neither sets a time from it: «" + badri[i] + "»");
         }
 
+        // A DAY TO COME WITH NO HOUR ASKS THE HOUR, AND THE OFFER CARRIES THE DEFAULT (main, 23 December, mutation M03
+        // rewritten 1 January): «فكرني بعد يومين» rang two days out at the hour he happened to be standing in - and
+        // nobody had said an hour. The offer names the day it means and the app's own hour, so one «أيوه» sets it. The
+        // catalogue entry that used to hold this pointed at a line that is no longer in the file, so it had been
+        // skipped and measuring nothing.
+        String[] dayOffers = {"فكرني بعد يومين", "ذكرني بعد ٣ ايام"};
+        int[] daysAhead = {2, 3};
+        java.time.ZoneId tz = java.time.ZoneId.of("Africa/Cairo");
+        java.time.LocalDate today = java.time.Instant.ofEpochMilli(now).atZone(tz).toLocalDate();
+        for (int i = 0; i < dayOffers.length; i++) {
+            ai.ingobia.voice.Clock.Timer off = Clock.reminder(dayOffers[i], now);
+            java.time.ZonedDateTime when = java.time.Instant.ofEpochMilli(off.firesAt).atZone(tz);
+            t(off.firesAt > now && when.getHour() == 8 && when.getMinute() == 0
+                            && when.toLocalDate().equals(today.plusDays(daysAhead[i])),
+                    "«" + dayOffers[i] + "» is offered at eight in the morning " + daysAhead[i] + " days out: "
+                            + off.say);
+        }
+
         // «متأخر» IS THE OTHER END OF «بدري» (1 January): an hour he has in mind and has not said, so neither path may
         // guess one, and the question names the word he said. The alarm had an arm for it - and that arm was dead: it
         // compared «متأخر» with the hamza against a sentence NameSlot.norm has already stripped of it, so it never
