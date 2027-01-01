@@ -49,20 +49,24 @@ on their bytes.
 
 ## The mutation baseline
 
-`python3 tools/mutation_gate.py --tree .` — 22 mutations, **45.5% killed (10 of 22)**, 0 timeout, on
-tree 70452c2c. The twelve that survived are the next work, in the order they matter:
+`python3 tools/mutation_gate.py --tree .` — 22 mutations, **61.9% killed (13 of 21 scored)**, 0 timeout,
+1 skipped, on tree b3738f0. Measured 1 January, after `AppWordTest` joined the battery and after M16's kind
+table landed; the previous number (45.5%, 10 of 22, on 70452c2c) was low because the battery left out the
+test that held two of the rules — M14 and M15 scored SURVIVED while `AppWordTest` failed on both.
 
-1. **M16 — a volume id that runs as mute.** Nothing in the corpora or the battery notices that
-   «زود الصوت» is executed as «اسكت». This is the worst survivor: it is a wrong action a person feels.
-2. **M14, M15 — the repeat values.** «كل نص ساعة» becoming hourly, and «كل ربع ساعة» becoming half an
-   hour, move nothing. No test asserts the value of a repeat rule.
-3. **M02 — «متأخر» in the alarm** no longer asking.
-4. **M03 — the day-offset offer in the reminder** never firing.
-5. **M04 — a zero-length timer** being accepted.
-6. **M08 — the ring test flipped to `or`.**
-7. **M09, M10 — the reason-hour table's default and its trailing letter.**
-8. **M20 — harakat no longer dropped** in `NameSlot`.
-9. **M21, M22 — the Arabic digit and the «و» prefix boundaries.**
+The eight that survive are the next work, in the order they matter:
+
+1. **M02 — «متأخر» in the alarm** no longer asking. The worst survivor: an alarm in the past that rings now
+   instead of asking is a wrong action a person feels at the worst moment.
+2. **M04 — a zero-length timer** being accepted.
+3. **M08 — the ring test flipped to `or`**, so a volume word alone counts as a sound.
+4. **M09, M10 — the reason-hour table's default** (an empty sentence getting noon) and its trailing letter.
+5. **M20 — harakat no longer dropped** in `NameSlot`.
+6. **M21, M22 — the Arabic digit and the «و» prefix boundaries.**
+
+**M03 is skipped, not survived:** the text it replaces is no longer in `Clock.java`, so the catalogue entry
+measures nothing. A skipped mutation is a hole in the catalogue, not a pass — it needs rewriting against the
+code as it is, and until then the number is 21 scored, not 22.
 
 ## The rule set (so the next inventory uses the same rules)
 
