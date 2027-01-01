@@ -70,6 +70,16 @@ public final class CoverFoldTest {
         ok(NameSlot.fold("نَبِّهني ٧ الصبح").equals(NameSlot.fold("نبهني ٧ الصبح")),
                 "a sentence with harakat folds to the sentence without them");
         ok(NameSlot.fold("أَحْمَد").indexOf('\u064E') < 0, "and no haraka is left in the folded word");
+        // THE ZERO, AND EVERY DIGIT, FOLDS HERE (1 January, mutation M21): the Arabic-Indic zero is written as 0 by the
+        // fold and again by Numbers.westernDigits, so changing the fold alone moved no number anywhere - the app stayed
+        // right because the second belt caught it, and the catalogue entry measured nothing. westernDigits is not the
+        // duplicate to remove: it is what a caller with raw text asks (tools/CalcMeasure hands it arguments straight
+        // from the shell). What was missing is this: the fold's own promise, tested where it is made.
+        ok(NameSlot.fold("٠").equals("0"), "the Arabic-Indic zero folds to 0");
+        ok(NameSlot.fold("١٠").equals("10"), "and a ten is ten: " + NameSlot.fold("١٠"));
+        ok(NameSlot.fold("٢٠٣٤").equals("2034"), "a year is a year: " + NameSlot.fold("٢٠٣٤"));
+        ok(NameSlot.fold("نبهني ١٠ الصبح").equals("نبهني 10 الصبح"),
+                "and inside a sentence: " + NameSlot.fold("نبهني ١٠ الصبح"));
         ok(NameSlot.fold("الڤيديو").equals(NameSlot.fold("الفيديو")), "«الڤيديو» and «الفيديو» are not the same name");
         ok(NameSlot.fold("  محمد   طارق ").equals("محمد طارق"), "the name fold stopped collapsing spaces");
 
