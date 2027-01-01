@@ -206,11 +206,14 @@ public final class Addressed {
         boolean word = t.indexOf(" فويس ") >= 0 || t.indexOf("voice") >= 0
                 || t.indexOf(" رساله صوتيه ") >= 0 || t.indexOf(" رسالة صوتيه ") >= 0
                 || t.indexOf(" رساله صوتيه ") >= 0
-                // «سجل صوت لماما» and «سجل صوت لبابا على واتساب» are the same request as «ابعت فويس لماما» (1
-                // January): the word «صوت» with a recording or sending verb and a person, and the app answered the
-                // first two with nothing at all. A person has to be named, so «وطي الصوت» is not this rule's business.
-                || t.indexOf(" صوت ") >= 0 || t.indexOf(" صوتيه ") >= 0;
-        if (!word) return false;
+                ;
+        // «سجل صوت لماما» and «سجل صوت لبابا على واتساب» are the same request as «ابعت فويس لماما» (1 January): the
+        // word «صوت» behind a RECORDING verb, with a person named, and the app answered both with nothing at all. Only
+        // the recording verb: «ابعت صوت لأحمد» already goes to أحمد with its own refusal, and reading it here emptied
+        // the name (SendChannelTest caught it the same hour).
+        boolean records = t.indexOf(" سجل ") >= 0 || t.indexOf(" سجلي ") >= 0 || t.indexOf(" سجلوا ") >= 0;
+        boolean soundAlone = records && (t.indexOf(" صوت ") >= 0 || t.indexOf(" صوتيه ") >= 0);
+        if (!word && !soundAlone) return false;
         boolean sends = t.indexOf(" ابعت ") >= 0 || t.indexOf(" اكتب ") >= 0 || t.indexOf(" سجل ") >= 0
                 || t.indexOf(" ابعت ") >= 0 || t.indexOf(" ابعتل ") >= 0;
         return sends && person(said).length() > 0;
