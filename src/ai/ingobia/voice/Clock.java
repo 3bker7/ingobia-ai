@@ -629,6 +629,15 @@ public final class Clock {
                 if (prayerQ.length() > 0) return new Timer(0, 0, "", prayerQ);
             }
             When.Out w = When.resolve(said, now);
+            // THE REASON IT COULD NOT BE SET IS THE ANSWER (2 January): «فكرني النهاردة ٣ العصر» said at half past eleven
+            // at night got «قوللي بعد قد إيه» while the alarm got «الساعة ٣ عدّت النهاردة — أفكرك بكرة ٣/١ الساعة ٣:٠٠ م؟»
+            // for the same words. The clock was read, the answer was not usable, and the reason was thrown away - so
+            // the reminder asked him to say a length for a sentence that had already named a time. One sentence, one
+            // answer, whichever verb he used.
+            // NARROWED THE SAME HOUR, BY THE GATE: returning every reason When gives took 19 rows of the phone set
+            // from «set» to «asked» (60/13 -> 41/32), because the reminder's own fall-throughs are more specific than
+            // a generic reason. Only the reason this defect is about is carried: a time he named that has gone today.
+            if (!w.ok() && w.why != null && w.why.contains("عدّت النهاردة")) return new Timer(0, 0, "", w.why);
             if (w.ok() && w.at > now) {
                 String what = text(said);
                 if (what.length() == 0) what = rest(said);
