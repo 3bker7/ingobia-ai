@@ -53,7 +53,7 @@ BATTERY = ["DayPartTest", "AlarmPartTest", "WhenEventTest", "RelativeTimeTest", 
            # is kept» in ReasonHour.bare) scored SURVIVED while the test holding it - written the same night, and
            # green on the current tree - sat in run.sh and not here. A test outside the battery is a test the gate
            # cannot see: the full run printed 95.5% with M10 surviving twice in a row.
-           "ReasonFormTest", "ZeroLengthTest", "HourQuestionDigitsTest", "PassedTodayBothPathsTest", "BareWeekdayTest"]
+           "ReasonFormTest", "ZeroLengthTest", "HourQuestionDigitsTest", "PassedTodayBothPathsTest", "BareWeekdayTest", "HourlyRepeatTest"]
 
 # THE TREE COMES OUT THE WAY IT WENT IN. Until 1 January that was not true: a run cut off by SIGTERM - which is
 # what `timeout` sends - died without restoring, and left Volume.java holding an injected mutation (the question

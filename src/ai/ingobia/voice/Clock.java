@@ -174,6 +174,16 @@ public final class Clock {
 
     static Alarm alarmRaw(String said, long now) {
         String n = NameSlot.norm(said);
+        // «كل ساعة» IS A REPEAT AND ITS FIRST RING IS AN HOUR FROM NOW (2 January: main's 31 December rule reaching the
+        // second path). The reminder has said this since that decision - «هفكرك كل ساعة، أول مرة بعد ساعة من دلوقتي» -
+        // and the alarm still asked «كل ساعة الساعة ٨ الصبح؟» for the same words, because the rule was written in the
+        // reminder only. Only H:1 is taken here: «كل ساعتين» is H:2 and keeps its own two hours, which both paths
+        // already set.
+        String hourlyAlarm = Every.parse(n);
+        if (hourlyAlarm.equals("H:1") && When.clockHour(n) < 0) {
+            return new Alarm(now + 3600000L,
+                    "المنبه " + Every.spoken(hourlyAlarm, said) + "، أول مرة بعد ساعة من دلوقتي");
+        }
         // «بدري» is not a time: it is his word for an hour he has in mind and has not said (Muse's alarm family,
         // 16 December: «نبهني بكرة الصبح بدري» was set at eight on a guess)
         if (n.contains("بدري") || n.contains("بدرى")) {
