@@ -433,6 +433,7 @@ run ReasonFormTest 60
 run ZeroLengthTest 60
 run HourQuestionDigitsTest 60
 run PassedTodayBothPathsTest 60
+run BareWeekdayTest 60
 run BareHourTest 60
 run CoverFoldTest 60
 run PronounCallTest 60

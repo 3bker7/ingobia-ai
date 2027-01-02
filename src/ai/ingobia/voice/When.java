@@ -131,6 +131,12 @@ public final class When {
         // the table for reading a date but not for asking about the hour, so «عايز أصحى الحد الجاي» asked
         // «المنبه الساعة كام؟» with the day sitting in the sentence (measured 19 December)
         for (int i = 0; i < DAYS_SHORT.length; i++) if (s.contains(" " + DAYS_SHORT[i] + " ")) return true;
+        // A WEEKDAY WITH NO ARTICLE IS STILL THE DAY HE NAMED (2 January): «نبهني جمعة الصبح» read as no day at all, so
+        // the alarm answered «أصحيك بكره الساعة ٨ الصبح» - a Friday alarm on a Sunday, five days early, and it said
+        // «بكره» as if that were what he said. Only the names that are not also ordinary numbers or words are read this
+        // way: «جمعه»، «سبت»، «خميس»، «ثلاثاء». «حد»، «اتنين» and «اربع» are one, two and four.
+        String[] bare = {"جمعه", "سبت", "خميس", "ثلاثاء"};
+        for (int i = 0; i < bare.length; i++) if (s.contains(" " + bare[i] + " ")) return true;
         // and a day misspelt by one letter is still the day he named: «السسبت» is «السبت». Without this the alarm asked
         // «الصبح يعني الساعة كام؟» for a sentence that named its day (found 20 December, decision 178)
         return nearDayIndex(said) >= 0;
@@ -267,7 +273,13 @@ public final class When {
         if (weekday < 0) {
             String[] w = s.trim().split("\\s+");
             for (int i = 1; i < w.length && weekday < 0; i++) {
-                if (!w[i - 1].equals("كل") && !w[i - 1].equals("يوم")) continue;
+                // A WEEKDAY SAID WITHOUT THE ARTICLE IS STILL THE WEEKDAY HE SAID (2 January): «نبهني جمعة الصبح» was
+                // read as no day at all, so both paths set tomorrow morning - a Friday alarm ringing on Sunday, five
+                // days early, and the line said «بكره» as if that were what he said. Only the names that are not also
+                // ordinary numbers or ordinary words are read this way: «جمعه»، «سبت»، «خميس»، «ثلاثاء». «حد»،
+                // «اتنين» and «اربع» are one, two and four, so they keep needing «يوم» or the article.
+                if (!w[i - 1].equals("كل") && !w[i - 1].equals("يوم")
+                        && !(w[i].equals("جمعه") || w[i].equals("سبت") || w[i].equals("خميس") || w[i].equals("ثلاثاء"))) continue;
                 for (int k = 0; k < DAYS.length; k++) {
                     if (DAYS[k].startsWith("ال") && w[i].equals(DAYS[k].substring(2))) { weekday = k + 1; break; }
                     // «كل اتنين» and «كل تلات» are the short forms, and the long one («الاثنين») does not contain them
