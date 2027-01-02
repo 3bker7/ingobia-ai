@@ -48,7 +48,12 @@ CORPORA = ["foreign-eg", "foreign-blind", "natural-eg"]
 # rule counts a defect the suite catches as one nobody catches.
 BATTERY = ["DayPartTest", "AlarmPartTest", "WhenEventTest", "RelativeTimeTest", "AskQuestionTest",
            "VolumeTest", "CapabilityTest", "SendGateTest", "AffixTest", "AddressedTest",
-           "RemindAskTest", "ClockQTest", "AskWhenTest", "AppWordTest", "PartsTest", "CoverFoldTest", "NumbersTest"]
+           "RemindAskTest", "ClockQTest", "AskWhenTest", "AppWordTest", "PartsTest", "CoverFoldTest", "NumbersTest",
+           # ReasonFormTest joined on 2 January, by measurement: with the battery as it was, M10 («the trailing letter
+           # is kept» in ReasonHour.bare) scored SURVIVED while the test holding it - written the same night, and
+           # green on the current tree - sat in run.sh and not here. A test outside the battery is a test the gate
+           # cannot see: the full run printed 95.5% with M10 surviving twice in a row.
+           "ReasonFormTest"]
 
 # THE TREE COMES OUT THE WAY IT WENT IN. Until 1 January that was not true: a run cut off by SIGTERM - which is
 # what `timeout` sends - died without restoring, and left Volume.java holding an injected mutation (the question
