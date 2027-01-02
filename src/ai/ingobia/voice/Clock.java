@@ -1322,9 +1322,12 @@ public final class Clock {
         if (Length.rootOf(NameSlot.norm(w == null ? "" : w)) >= 0) return true;
         // «الليل» is part of the time it belongs to: «فكرني نص الليل» was set for midnight with «الليل» left in the
         // thing he is to be reminded of, so the app said it would remind him of the night (found 21 December)
+        // THE SPELLING HE WRITES, NOT THE ONE THE DICTIONARY HAS (2 January): «فكرني الضهر بكرة» was saved with «الضهر»
+        // as the thing to remember - the day part with the Egyptian «ض» was not on the list, which carried «الظهر» only,
+        // so the time became the subject. Same for «المسا» and «مسا», which are how he says the evening.
         String[] words = {"ساعه", "ساعتين", "ساعات", "دقيقه", "دقايق", "دقيقتين", "نص", "ربع", "يوم", "يومين",
-            "ايام", "اسبوع", "اسبوعين", "الصبح", "الظهر", "العصر", "المغرب", "العشا", "الفجر", "الليل", "بكره",
-            "النهارده", "دلوقتي", "حالا", "بعد", "بعدين"};
+            "ايام", "اسبوع", "اسبوعين", "الصبح", "الظهر", "الضهر", "ضهر", "العصر", "المغرب", "العشا", "الفجر",
+            "الليل", "المسا", "مسا", "بكره", "النهارده", "دلوقتي", "حالا", "بعد", "بعدين"};
         String word = NameSlot.norm(Normalize.of(w == null ? "" : w));
         for (int i = 0; i < words.length; i++) {
             if (word.equals(NameSlot.norm(Normalize.of(words[i])))) return true;
