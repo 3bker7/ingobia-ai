@@ -1327,10 +1327,21 @@ public final class Clock {
         // so the time became the subject. Same for «المسا» and «مسا», which are how he says the evening.
         String[] words = {"ساعه", "ساعتين", "ساعات", "دقيقه", "دقايق", "دقيقتين", "نص", "ربع", "يوم", "يومين",
             "ايام", "اسبوع", "اسبوعين", "الصبح", "الظهر", "الضهر", "ضهر", "العصر", "المغرب", "العشا", "الفجر",
-            "الليل", "المسا", "مسا", "بكره", "النهارده", "دلوقتي", "حالا", "بعد", "بعدين"};
+            "الليل", "المسا", "مسا", "بكره", "النهارده", "دلوقتي", "حالا", "بعد", "بعدين",
+            // the short weekday forms that are not a prefix of the long one
+            "الحد", "الاتنين", "التلات"};
         String word = NameSlot.norm(Normalize.of(w == null ? "" : w));
         for (int i = 0; i < words.length; i++) {
             if (word.equals(NameSlot.norm(Normalize.of(words[i])))) return true;
+        }
+        // A WEEKDAY IS PART OF THE TIME (2 January): «فكرني الجمعة الصبح» was saved with «الجمعه» as the thing to
+        // remember - the day he named became the subject, which is the defect «الضهر» had, on the other kind of day
+        // word. Every weekday, with and without its article.
+        for (int i = 0; i < When.DAYS.length; i++) {
+            String longForm = NameSlot.norm(Normalize.of(When.DAYS[i]));
+            String bareForm = When.DAYS[i].startsWith("ال")
+                    ? NameSlot.norm(Normalize.of(When.DAYS[i].substring(2))) : longForm;
+            if (word.equals(longForm) || word.equals(bareForm)) return true;
         }
         // the same part of the day said with the «ب» people put in front of it (1 January): «نبهني ٧ بالليل» was set
         // for seven in the evening and the app said it would remind him of «بالليل» - a time word left in the thing he

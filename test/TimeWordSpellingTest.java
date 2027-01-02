@@ -34,6 +34,18 @@ public final class TimeWordSpellingTest {
                     "and the line does not say it is reminding him of the time: " + t.say);
         }
 
+        // A WEEKDAY IS PART OF THE TIME TOO (2 January, the same defect on the other kind of day word): «فكرني الجمعة
+        // الصبح» was saved with «الجمعه» as the thing to remember.
+        String[] days = {"فكرني الجمعة الصبح", "فكرني السبت الصبح", "فكرني الخميس الصبح", "نبهني الجمعة الصبح"};
+        for (int i = 0; i < days.length; i++) {
+            Clock.Timer t = Clock.reminder(days[i], now);
+            ok(t.ms > 0, "«" + days[i] + "» is set: " + t.say);
+            ok(t.what == null || t.what.length() == 0,
+                    "and the weekday he named is not the subject: [" + t.what + "]");
+            ok(!t.say.contains("بـ«الجمعه") && !t.say.contains("بـ«السبت") && !t.say.contains("بـ«الخميس"),
+                    "and the line does not say it is reminding him of the day: " + t.say);
+        }
+
         // the guard: a real subject still comes through, on both sides of the time
         Clock.Timer before = Clock.reminder("فكرني أشتري عيش بعد ساعة", now);
         ok(before.what != null && before.what.contains("اشتري"), "a subject before the time still comes through: " + before.what);
