@@ -496,7 +496,12 @@ public final class When {
             if (day > 0) {
                 // the day he named stays in the question, and only the hour is missing
                 String head = repeat.length() > 0 ? repeat + " " : "";
-                return new Out(0, head + "يوم " + Every.arabic(String.valueOf(day)) + " الساعة كام؟", "");
+                // AND IT IS NOT SAID TWICE (2 January): «نبهني كل شهر يوم ٥» was answered «كل شهر يوم ٥ يوم ٥ الساعة
+                // كام؟» - the repeat reader had already written the day into the repeat, and the question added it
+                // again. When the repeat carries the number, only the hour is missing.
+                String num = Every.arabic(String.valueOf(day));
+                if (head.contains(num)) return new Out(0, head + "الساعة كام؟", "");
+                return new Out(0, head + "يوم " + num + " الساعة كام؟", "");
             }
             // THE ALARM OFFERS THE HOUR IT ALREADY USES INSTEAD OF ASKING HIM TO COMPOSE ONE (31 December): the same
             // one default the named-day question uses, in both families, and nothing is set until he answers.

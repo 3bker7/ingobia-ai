@@ -679,8 +679,12 @@ public final class Clock {
                 if (dom >= 0) {
                     String rep = Every.spoken(Every.parse(NameSlot.norm(said)), said);
                     String head = rep.length() > 0 ? rep + " " : "";
-                    return new Timer(0, 0, "", head + "يوم "
-                            + Every.arabic(String.valueOf(When.dayOfMonthNumber(wt, dom))) + " الساعة كام؟");
+                    // THE QUESTION MUST NOT SAY THE DAY TWICE (2 January): «نبهني كل شهر يوم ٥» was answered «كل شهر
+                    // يوم ٥ يوم ٥ الساعة كام؟» - the repeat reader had already written the day into the repeat, and the
+                    // question put it in again. When the repeat already carries the number, only the hour is missing.
+                    String num = Every.arabic(String.valueOf(When.dayOfMonthNumber(wt, dom)));
+                    if (head.contains(num)) return new Timer(0, 0, "", head + "الساعة كام؟");
+                    return new Timer(0, 0, "", head + "يوم " + num + " الساعة كام؟");
                 }
                 // «كل ساعة» IS A TIME HE SAID (main's decision, 31 December): the first ring is one hour from now,
                 // and the line says so, so a wrong start is one word away. The repeat itself is taken from the
