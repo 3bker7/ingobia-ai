@@ -49,8 +49,12 @@ on their bytes.
 
 ## The mutation baseline
 
-`python3 tools/mutation_gate.py --tree .` — 22 mutations, **100% killed (22 of 22)**, 0 timeout, **0
-skipped**, on tree a6f7e72 (2 January); the run before it, on 267929e the same night, was 95.5% (21 of 22). The same gate read 61.9% (13 of 21) at b3738f0 the same day: most
+`python3 tools/mutation_gate.py --tree .` — **24 mutations**, and the last full run of the first 22 was
+**100% killed (22 of 22)**, 0 timeout, **0 skipped**, on tree a6f7e72 (2 January); the run before it, on
+267929e the same night, was 95.5% (21 of 22). Two entries joined on 2 January with the zero-length fix:
+**M23** (the count refuses a zero again) and **M24** (a stated zero treated as no length), both **KILLED by
+`ZeroLengthTest`** on tree 3414d23. A full 24-entry run has not been done since; every entry's text was
+checked to still appear exactly once in the tree at 6f33c43, so nothing in the catalogue has gone stale. The same gate read 61.9% (13 of 21) at b3738f0 the same day: most
 of the movement is the measure, not the code. Ten entries were measuring nothing (M04 turned `<=` into
 `<`, M09 an unreachable branch, M21 a line another line covered, M03 a text no longer in the file) or were
 killed by tests the battery never ran (M14, M15, M16, M20, M22, and M08's own assertions). M03 has since
