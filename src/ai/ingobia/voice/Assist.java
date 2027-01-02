@@ -141,7 +141,16 @@ public final class Assist {
             // (found 25 December, the verb sweep: «حطلي موعد الساعة ١٠» went into the calendar as ten in the morning while
             // «حط منبه الساعة ١٠» asked). BUILD DECISION, 25 December: one rule for the three families, asked from
             // Clock.hourWithoutPart so it cannot drift family by family again.
-            if (Clock.hourWithoutPart(said)) return new Reply(CALENDAR, Clock.hourQuestion(said), "", 0);
+            // AND SINCE 2 JANUARY THE RULE ITSELF MOVED (main's decision on «نبهني ٧» and «٥ ونص»): a stated clock time
+            // is its next coming round, and the line says the day and the half out loud. The alarm and the reminder
+            // took that decision the same night; the appointment kept asking «الساعة ٥ الصبح ولا بالليل؟» for the same
+            // words, which is the drift this comment was written to prevent. The clock rule is asked once, from Clock,
+            // and the appointment takes its answer when it has one.
+            if (Clock.hourWithoutPart(said)) {
+                Clock.Alarm clock = Clock.alarm(said, now);
+                if (clock.at > 0) return new Reply(CALENDAR, "", "موعد " + When.readBack(clock.at, said) + " — أضيفه في التقويم؟", clock.at);
+                return new Reply(CALENDAR, Clock.hourQuestion(said), "", 0);
+            }
             When.Out w = When.resolve(said, now);
             // the day said and the hour not: «أحطه الأحد الساعة ٨ الصبح؟», the same short shape as the alarm and the
             // reminder (owner, 19 December: one rule for all three)

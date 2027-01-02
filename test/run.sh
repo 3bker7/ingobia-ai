@@ -411,6 +411,7 @@ run WaitTest 60
 run NoSleepTest 60
 run AskEchoTest 120
 run AssistAskTest 60
+run CalendarClockRuleTest 60
 run WordFixTest 60
 run SettingTest 60
 run NoSwitchTest 60
