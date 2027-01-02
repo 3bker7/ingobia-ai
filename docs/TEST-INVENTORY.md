@@ -58,13 +58,21 @@ been rewritten against the code as it is, so there is no skipped entry left. The
 tree and stamps its number with the commit, because a run cut off by SIGTERM once left an injected
 mutation in `Volume.java`.
 
-One entry survives, and it is a question, not a pass:
+**2 January 2027, the number moved and then moved again.** A full run on tree 267929e printed 21 of 22
+killed (95.5%) with M10 surviving, and M10 was the last survivor. The reason it survived was not the code:
+the test that holds it, `ReasonFormTest`, had been written the same night and wired into `run.sh`, but not
+into the gate's `BATTERY` — and a test the gate does not run is a test the gate cannot see. With it in the
+battery, M10 is **KILLED by `ReasonFormTest`** on tree 1e8c6a9 (1 of 1, 100% on that entry). The full
+twenty-two have not been re-run since; the next full run is what puts 22 of 22 on the record, and no number
+goes in this file without one.
 
-- **M10 — the reason-hour trailing letter.** `ReasonHour`'s comment says word identity, never a substring:
-  «نوم» is the reason and «نومة» is not. `bare()` strips a trailing ه/ة anyway, so «نبهني النومه» answers
-  ten at night; the mutation removes the strip and the same sentence becomes eight in the morning. No row
-  in the three corpora contains «نومه» or «نومة», and in Egyptian Arabic «نومة» is usually a nap. Left as
-  it is, and written down as a question for the real world rather than a decision taken here.
+- **M10 — the reason-hour trailing letter, now measured.** `bare()` strips a trailing ه/ة, so «النومه» and
+  «النوم» are one word and the sentence is ten at night; the mutation removes the strip and the same
+  sentence asks «الساعة ٨ الصبح؟» or leaves the reminder with no time at all. `ReasonFormTest` pins the
+  behaviour in both families, and pins the other half too: «النمله» is not «نوم», because the table is
+  asked word by word and never by substring. What the test does not settle, and does not claim: in Egyptian
+  Arabic «نومة» is usually a nap, so ten at night is the bedtime reading of a word that can mean a nap.
+  That is a question for the real world, and it stays written down as one.
 
 The four defects the exercise found in the app itself, all fixed with a test that fails on the code before
 them: a fatha turned «نَبِّهني ٧ الصبح» into a reminder (M20's neighbourhood), a timer under a minute said
