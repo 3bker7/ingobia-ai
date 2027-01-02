@@ -709,6 +709,20 @@ public final class Clock {
                     if (whatH.length() > 0) sayH = sayH + " بـ«" + whatH + "»";
                     return new Timer(3600000L, first, whatH, sayH);
                 }
+                // A REPEAT WITH NO HOUR ASKS THE SAME QUESTION THE ALARM ASKS (2 January): «نبهني كل يوم» was answered
+                // «كل يوم الساعة ٨ الصبح؟» and «فكرني كل يوم» was answered «أفكرك إمتى؟» - one sentence, two answers,
+                // and the reminder's answer asks him to compose a time the app is already offering in the other path.
+                // The offer sets nothing: it is the question, with the app's own hour in it, and one word answers it.
+                // (Making the reminder SET the hour instead was tried the same night and reverted: that is a guess.)
+                // Only the repeats with no day in them: a weekday repeat («كل جمعة») already has the day the alarm's
+                // own default hangs on, and the alarm sets it there - so the reminder sets it through the same block
+                // below, in its own voice, instead of asking.
+                String repAsk = Every.parse(NameSlot.norm(said));
+                if ((repAsk.startsWith("D:") || repAsk.startsWith("W:") || repAsk.startsWith("M:"))
+                        && !When.namesDay(said)) {
+                    String sp = Every.spoken(repAsk, said);
+                    if (sp.length() > 0) return new Timer(0, 0, "", sp + " الساعة ٨ الصبح؟");
+                }
                 // A REASON WITH NO HOUR GETS THE APP'S OWN HOUR, NOT AN EMPTY QUESTION (31 December): «حط منبه للدوا»
                 // asked «أفكرك إمتى؟», which makes him compose a time from nothing. The app already has one hour it
                 // offers when a day is named («أصحيك الاتنين الساعة ٨ الصبح؟»), and it offers the same one here: one
