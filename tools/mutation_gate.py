@@ -228,6 +228,16 @@ MUTATIONS = [
     ("M10 reason hour: the trailing letter is kept", "src/ai/ingobia/voice/ReasonHour.java",
      'if (s.length() > 2 && (s.endsWith("ه") || s.endsWith("ة"))) s = s.substring(0, s.length() - 1);',
      'if (false) s = s.substring(0, s.length() - 1);'),
+    # THE ZERO-LENGTH RULE HAD NO ENTRY (2 January): the defect was found by a probe and fixed with a test, and the
+    # catalogue could not have caught a re-break of it because nothing here touched Length. Both halves of the fix get
+    # an entry, because either one alone puts the defect back: the count refusing a zero, and the length treating a
+    # zero as no length at all.
+    ("M23 length: a zero count refused again", "src/ai/ingobia/voice/Length.java",
+     'if (f >= 0 && f <= 400) return f;',
+     'if (f > 0 && f <= 400) return f;'),
+    ("M24 length: a stated zero treated as no length", "src/ai/ingobia/voice/Length.java",
+     'if (n == 0) return 0;',
+     'if (n == 0) continue;'),
     ("M11 reason hour: «عال» no longer stripped", "src/ai/ingobia/voice/ReasonHour.java",
      'String[] fronts = {"لل", "بال", "كال", "فال", "عال", "ال", "ل", "ب"};',
      'String[] fronts = {"لل", "بال", "كال", "فال", "ال", "ل", "ب"};'),
