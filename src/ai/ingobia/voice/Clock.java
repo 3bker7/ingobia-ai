@@ -643,8 +643,12 @@ public final class Clock {
             // use. The decision is the build's, with its reason and its measurement written down there; no message
             // from him asked for it, and nothing in this tree may say he did.
             String rnDay = NameSlot.norm(said);
+            // A PRAYER IS NOT A DAY DEFAULT (2 January): «نبهني صلاة الجمعة» was answered by the alarm with the prayer's
+            // question and by the reminder with eight in the morning on Friday - one sentence, two answers, and the
+            // reminder's answer guesses an hour that is never guessed. A sentence with «صلاة» in it goes to the prayer
+            // question below, in both families.
             if (When.clockHour(rnDay) < 0 && When.dayWord(said).length() > 0 && Clock.duration(said) <= 0
-                    && !hasDayPart(rnDay) && !nearDayPart(rnDay)) {
+                    && !hasDayPart(rnDay) && !nearDayPart(rnDay) && !saysPrayer(rnDay)) {
                 Timer td = withDefaultHour(said, 8, now);
                 if (td != null) return td;
             }

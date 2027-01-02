@@ -439,6 +439,7 @@ run DayOfMonthQuestionTest 60
 run MonthAwayLineTest 60
 run RepeatNoHourTest 60
 run ReminderSubjectTest 60
+run PrayerBothPathsTest 60
 run BareHourTest 60
 run CoverFoldTest 60
 run PronounCallTest 60
