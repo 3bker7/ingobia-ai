@@ -451,8 +451,7 @@ public final class Clock {
         String amended = Numbers.digits(said + " " + hourPhrase(h));
         When.Out w = When.resolve(amended, now);
         if (!w.ok() || w.at <= 0) return null;
-        String what = text(said);
-        if (what.length() == 0) what = rest(said);
+        String what = content(said);
         String say = "هفكرك " + When.readBack(w.at, said);
         if (what.length() > 0) say = say + " بـ«" + what + "»";
         return new Timer(w.at - now, w.at, what, say + " — قولي لو عايز وقت تاني");
@@ -530,9 +529,20 @@ public final class Clock {
 
     /** «فكرني بعد ساعة بـ«كلم الدكتور»» — the duration and what he wants to be reminded of. */
     public static Timer reminder(String said, long now) {
+        // ONE PLACE THAT MAKES SURE THE REMINDER HAS A SUBJECT (2 January): the subject can be read in every arm below,
+        // and one arm forgetting it saved «ذكرني أكلم ماما الساعة ٩ بالليل» with nothing to remind him of. A reminder
+        // with no subject is not a reminder, so whatever arm answered, the subject is filled here if it is missing.
+        Timer t = reminder0(said, now);
+        if (t.ms > 0 && (t.what == null || t.what.length() == 0)) {
+            String w = content(said);
+            if (w.length() > 0) return new Timer(t.ms, t.firesAt, w, t.say + " بـ«" + w + "»");
+        }
+        return t;
+    }
+
+    static Timer reminder0(String said, long now) {
         String n = NameSlot.norm(said);
-        String what = text(said);
-        if (what.length() == 0) what = rest(said);
+        String what = content(said);
         if (saysNow(n) && !n.contains("بعد")) {
             return new Timer(0, now, what, "تمام، هفكرك دلوقتي" + (what.length() > 0 ? " بـ«" + what + "»" : ""));
         }
@@ -607,8 +617,7 @@ public final class Clock {
             if (rule18 != null && rule18.length() > 0) {
                 When.Out w18 = When.resolve(said, now);
                 if (w18.ok()) {
-                    String what18 = text(said);
-                    if (what18.length() == 0) what18 = rest(said);
+                    String what18 = content(said);
                     String say18 = "هفكرك " + w18.said + "، " + Every.spoken(rule18, rn);
                     if (what18.length() > 0) say18 = say18 + " بـ«" + what18 + "»";
                     return new Timer(w18.at - now, w18.at, what18, say18);
@@ -703,8 +712,7 @@ public final class Clock {
                 String hourly = Every.parse(NameSlot.norm(said));
                 if (hourly.startsWith("H:")) {
                     long first = now + 3600000L;
-                    String whatH = text(said);
-                    if (whatH.length() == 0) whatH = rest(said);
+                    String whatH = content(said);
                     String sayH = "هفكرك " + Every.spoken(hourly, said) + "، أول مرة بعد ساعة من دلوقتي";
                     if (whatH.length() > 0) sayH = sayH + " بـ«" + whatH + "»";
                     return new Timer(3600000L, first, whatH, sayH);
@@ -742,8 +750,7 @@ public final class Clock {
             }
             return new Timer(0, 0, "", "قوللي بعد قد إيه — مثلاً «فكرني بعد ساعة»");
         }
-        String what = text(said);
-        if (what.length() == 0) what = rest(said);
+        String what = content(said);
         long at = now + ms;
         String say = "هفكرك " + When.readBack(at, said);
         if (what.length() > 0) say = say + " بـ«" + what + "»";
@@ -1233,6 +1240,50 @@ public final class Clock {
         if (last < 0 || last >= t.length - 1) return "";
         StringBuilder b = new StringBuilder();
         for (int i = last + 1; i < t.length; i++) { if (b.length() > 0) b.append(' '); b.append(t[i]); }
+        return b.toString().trim();
+    }
+
+    /**
+     * What he wants to be reminded of, wherever in the sentence he put it.
+     *
+     * <p>Found 2 January 2027, sweeping content words: the reminder took its subject from {@link #rest}, which reads only
+     * what comes AFTER the last time word - so «فكرني أشتري عيش بعد ساعة», «فكرني أدفع الفاتورة بكرة الصبح» and «ذكرني
+     * أكلم ماما الساعة ٩ بالليل» were all saved with NOTHING to remind him of, and would have rung saying only the
+     * time. «فكرني بعد ساعتين أروح للدكتور» worked because its subject came last. A reminder with no subject is not a
+     * reminder (main, 31 December: an empty record is a question, not a save).
+     */
+    static String content(String said) {
+        String t = text(said);
+        if (t.length() > 0) return t;
+        String r = rest(said);
+        if (r.length() > 0) return r;
+        // the subject came first: everything before the first time word, with the verb taken out
+        String n = NameSlot.norm(said).trim();
+        if (n.length() == 0) return "";
+        String[] w = n.split("\\s+");
+        int first = -1;
+        for (int i = 0; i < w.length; i++) {
+            if (isTimeWord(w[i]) || count(w[i]) > 0) { first = i; break; }
+        }
+        if (first <= 0) return "";
+        // the verb, and the article on a time word that is written with one («الساعة» is «ساعه» to the reader): both are
+        // the app's own scaffolding, not something he wants read back to him
+        String[] verbs = {"نبهن", "صحين", "صحيل", "فكرن", "ذكرن", "حط", "ظبط", "اضبط", "منبه", "تنبيه", "تذكير",
+            "عايز", "عاوز", "ممكن", "لي", "ل"};
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < first; i++) {
+            String x = w[i];
+            boolean skip = false;
+            for (int j = 0; j < verbs.length; j++) {
+                if (x.startsWith(NameSlot.norm(Normalize.of(verbs[j])))) { skip = true; break; }
+            }
+            if (skip) continue;
+            // «الساعه» and «الدقيقه»: a time word with its article on
+            String bare = x.startsWith("ال") ? x.substring(2) : x;
+            if (isTimeWord(bare) || isTimeWord(x)) continue;
+            if (b.length() > 0) b.append(' ');
+            b.append(x);
+        }
         return b.toString().trim();
     }
 
