@@ -442,6 +442,7 @@ run ReminderSubjectTest 60
 run PrayerBothPathsTest 60
 run TimerNameTest 60
 run TimeWordSpellingTest 60
+run MessageBodyTest 60
 run BareHourTest 60
 run CoverFoldTest 60
 run PronounCallTest 60

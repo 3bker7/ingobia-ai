@@ -84,12 +84,9 @@ public final class Addressed {
         String[] raw = said.trim().split("\\s+");
         String[] n = norm(said).split(" ");
         if (raw.length != n.length) return "";
-        for (int i = 0; i < n.length; i++) {
-            for (int k = 0; k < BODY_MARK.length; k++) {
-                if (n[i].equals(norm(BODY_MARK[k]))) return join(raw, i);
-            }
-        }
-        // no «انى»: the words after the person, with the channel words taken out
+        // THE PERSON COMES FIRST, THE MESSAGE AFTER HIM (2 January): «قول لماما إني جاي» was read with the body starting
+        // at the first mark in the sentence - «قول» - which here is the command, not the message, so mama would have
+        // received «قول لماما إني جاي» in full. The mark only starts the body when it comes AFTER the person he named.
         int person = -1;
         for (int i = 1; i < n.length; i++) {
             if (n[i].length() < 3 || !n[i].startsWith("ل")) continue;
@@ -98,6 +95,12 @@ public final class Addressed {
             for (int k = 0; k < NOT_A_PERSON.length; k++) if (rest.equals(NOT_A_PERSON[k])) { skip = true; break; }
             if (!skip) { person = i; break; }
         }
+        for (int i = person + 1; i < n.length && i > 0; i++) {
+            for (int k = 0; k < BODY_MARK.length; k++) {
+                if (n[i].equals(norm(BODY_MARK[k]))) return join(raw, i);
+            }
+        }
+        // no «انى» after the person: the words after him, with the channel words taken out
         if (person < 0) return "";
         StringBuilder b = new StringBuilder();
         for (int i = person + 1; i < raw.length; i++) {
