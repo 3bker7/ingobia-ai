@@ -10,7 +10,14 @@ package ai.ingobia.voice;
  * default; and the table lives in one place, with a test that every line of it comes out right in both families (the
  * alarm and the reminder).
  *
- * <p>Word identity, never a substring: «نوم» is the reason, «نومة» is not.
+ * <p>Word identity, never a substring: a word that merely contains a table word is not that word - «النملة» is not
+ * «نوم», and the table is asked word by word. What the bare form does fold is the way the word is written: a trailing
+ * ه or ة is dropped, so «النومه» and «النوم» are one word and the sentence is ten at night, and «حقنة» and «حقنه» are
+ * one word too. This comment used to say «نومة» is not the reason while bare() folded it, so the code and the comment
+ * disagreed and nothing measured which was meant (found 2 January 2027 by mutation M10, which removes the fold and
+ * survived the suite; test/ReasonFormTest.java now pins the fold in both families). The fold is the behaviour: in
+ * Egyptian Arabic «نومة» is also a nap, so ten at night is the bedtime reading of a word that can mean either, and
+ * that reading is what the app gives - written here as a limit, not as a settled question.
  */
 public final class ReasonHour {
 
