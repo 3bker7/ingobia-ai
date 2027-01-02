@@ -50,9 +50,11 @@ on their bytes.
 ## The mutation baseline
 
 `python3 tools/mutation_gate.py --tree .` — **24 mutations, 100% killed (24 of 24)**, 0 timeout, **0
-skipped**, on tree **c9e010d** (2 January), with a 29-test battery; the same 24 were also 24 of 24 at 292c48a
-(26-test battery) and at 11e9c8f (21-test battery) earlier the same day. The battery grew from 17 tests that
-morning to 29 that night, every new one written for a defect the catalogue had no entry for. The run before it, on a6f7e72 the same night, was 22 of 22; and
+skipped**, on tree **dbc0b46** (2 January), with a 31-test battery; the same 24 were also 24 of 24 at c9e010d
+(29-test battery), at 292c48a (26) and at 11e9c8f (21) earlier the same day. The battery grew from 17 tests
+that morning to 31 that night, every new one written for a defect the catalogue had no entry for. A full run
+now takes about 35 minutes of compute, which is the honest cost of measuring 24 mutations against 31 tests
+and three corpora each. The run before it, on a6f7e72 the same night, was 22 of 22; and
 before that, on 267929e, 95.5% (21 of 22) with M10 surviving. Two entries joined on 2 January with the
 zero-length fix: **M23** (the count refuses a zero again) and **M24** (a stated zero treated as no length),
 both killed by `ZeroLengthTest`. The catalogue now runs a 21-test battery: three tests joined it that night
