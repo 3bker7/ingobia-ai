@@ -58,7 +58,9 @@ public final class Length {
                 String q = w[i + 2];
                 n -= q.equals("ربع") ? 0.25 : q.equals("نص") ? 0.5 : q.equals("تلت") ? 1.0 / 3.0 : 0;
             }
-            if (n <= 0) continue;
+            if (n < 0) continue;
+            // a stated zero is a length of zero, and it is not the same as no length at all (-1)
+            if (n == 0) return 0;
             // a month and a year have no fixed span: they are calendar quantities, and at() is the only reader that can
             // answer them, because it knows the day it starts from
             if (root >= 4) return CALENDAR;
@@ -145,7 +147,10 @@ public final class Length {
             String d = Numbers.digits(before);
             try {
                 double f = Double.parseDouble(d);
-                if (f > 0 && f <= 400) return f;
+                // A ZERO IS A COUNT (2 January): «بعد صفر دقايق» was read as a bare unit - one minute - because a
+                // zero was refused here and the word fell through to "«ساعة» alone is one hour". A count he said is
+                // the count, zero included; what the caller does with a zero is the caller's question.
+                if (f >= 0 && f <= 400) return f;
             } catch (Exception ignored) { }
         }
         if (word.endsWith("ين") || word.endsWith("ان")) return 2;   // a dual carries its own two

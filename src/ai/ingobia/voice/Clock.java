@@ -43,6 +43,12 @@ public final class Clock {
         if (saysNow(n) && !n.contains("بعد")) {
             return new Alarm(now, "تمام، المنبه على دلوقتي — هرنّ حالاً");
         }
+        // A LENGTH OF ZERO IS A LENGTH HE SAID (2 January): «نبهني بعد صفر دقايق» set an alarm a minute away, and
+        // «بعد صفر ساعات» an hour away - the zero was refused as a count and the bare unit read as one. Zero means
+        // now, and now is not something to take on his behalf, so the question carries the reading it is about to
+        // take. The timer family has said this since 1 January («مؤقت صفر ثانية» asks); the length inside «بعد» had
+        // not, and the two paths answer one sentence the same way.
+        if (zeroLength(said)) return new Alarm(0, ZERO_QUESTION);
         Alarm rule = clockRule(said, n, now, null);
         if (rule != null) return rule;
         return alarmRaw(said, now);
@@ -155,6 +161,15 @@ public final class Clock {
         int h12 = h % 12 == 0 ? 12 : h % 12;
         return Calc.toArabicDigits(String.valueOf(h12)) + ":" + Calc.toArabicDigits(String.format("%02d", m))
                 + (h < 12 ? " ص" : " م");
+    }
+
+    /** The question a length of zero is asked, in both paths: the reading it is about to take, said out loud. */
+    public static final String ZERO_QUESTION = "صفر معناها دلوقتي — أظبطها كده؟";
+
+    /** True when the sentence states a length of zero: «بعد صفر دقايق»، «بعد ٠ ساعات». */
+    public static boolean zeroLength(String said) {
+        if (said == null || !said.contains("بعد")) return false;
+        return Length.of(repairLength(said)) == 0;
     }
 
     static Alarm alarmRaw(String said, long now) {
@@ -501,6 +516,8 @@ public final class Clock {
         if (saysNow(n) && !n.contains("بعد")) {
             return new Timer(0, now, what, "تمام، هفكرك دلوقتي" + (what.length() > 0 ? " بـ«" + what + "»" : ""));
         }
+        // the same zero on the reminder path (2 January): one sentence, two paths, one answer
+        if (zeroLength(said)) return new Timer(0, 0, "", ZERO_QUESTION);
         String[] mark = new String[3];
         Alarm rule = clockRule(said, n, now, mark);
         if (rule != null) {
