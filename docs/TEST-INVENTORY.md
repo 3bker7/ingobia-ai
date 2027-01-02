@@ -49,14 +49,19 @@ on their bytes.
 
 ## The mutation baseline
 
-`python3 tools/mutation_gate.py --tree .` — 22 mutations, **95.5% killed (21 of 22)**, 0 timeout, **0
-skipped**, on tree 434bacc (1 January). The same gate read 61.9% (13 of 21) at b3738f0 the same day: most
+`python3 tools/mutation_gate.py --tree .` — 22 mutations, **100% killed (22 of 22)**, 0 timeout, **0
+skipped**, on tree a6f7e72 (2 January); the run before it, on 267929e the same night, was 95.5% (21 of 22). The same gate read 61.9% (13 of 21) at b3738f0 the same day: most
 of the movement is the measure, not the code. Ten entries were measuring nothing (M04 turned `<=` into
 `<`, M09 an unreachable branch, M21 a line another line covered, M03 a text no longer in the file) or were
 killed by tests the battery never ran (M14, M15, M16, M20, M22, and M08's own assertions). M03 has since
 been rewritten against the code as it is, so there is no skipped entry left. The tool now refuses a dirty
 tree and stamps its number with the commit, because a run cut off by SIGTERM once left an injected
 mutation in `Volume.java`.
+
+**2 January 2027, the full run: 100% (22 of 22), 0 survived, 0 skipped, 0 timeout, on tree a6f7e72.** The
+last survivor is gone, and what removed it was a test the gate had not been running, not a change to the
+app. The paragraph below is how it got there, kept because the reason the number sat still for two runs is
+the useful part.
 
 **2 January 2027, the number moved and then moved again.** A full run on tree 267929e printed 21 of 22
 killed (95.5%) with M10 surviving, and M10 was the last survivor. The reason it survived was not the code:
