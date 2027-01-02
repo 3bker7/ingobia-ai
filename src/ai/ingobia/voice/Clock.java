@@ -397,7 +397,11 @@ public final class Clock {
 
     static String hourWords(String n) {
         int h = When.clockHour(n);
-        String base = h < 0 ? "" : String.valueOf(h);
+        // THE DIGITS HE READS EVERYWHERE ELSE (2 January): this was String.valueOf, the one place in the clock that
+        // never went through the converter, so «نبهني النهاردة ٥ ونص» answered «الساعة 5 ونص الصبح ولا بالليل؟» while
+        // every confirmation in the same app says «٥:٣٠ م». Found sweeping day words against hours; it is the same
+        // sentence in both families, so the fix is here, once.
+        String base = h < 0 ? "" : Calc.toArabicDigits(String.valueOf(h));
         if (n.contains(" ونص") || n.contains(" ونصه") || n.contains(" والنص")) return base + " ونص";
         if (n.contains(" الا ربع") || n.contains(" إلا ربع") || n.contains(" وربع")) {
             return n.contains(" وربع") ? base + " وربع" : base + " إلا ربع";
