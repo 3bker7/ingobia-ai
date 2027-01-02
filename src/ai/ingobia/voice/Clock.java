@@ -127,8 +127,14 @@ public final class Clock {
         boolean anotherDay = cn.get(java.util.Calendar.DAY_OF_YEAR) != cw.get(java.util.Calendar.DAY_OF_YEAR)
                 || cn.get(java.util.Calendar.YEAR) != cw.get(java.util.Calendar.YEAR);
         if (anotherDay) {
-            if (whatOut != null) { whatOut[0] = "AT"; whatOut[1] = Long.toString(w.at); whatOut[2] = "بكرة"; }
-            return new Alarm(w.at, "المنبه اتظبط على بكرة الساعة " + timeWords(w.at));
+            // «بكرة» IS ONLY TOMORROW (2 January): «نبهني ٥ الشهر الجاي» resolved to the second of February and the line
+            // said «المنبه اتظبط على بكرة الساعة ٥:٠٠ ص» - a month away, called tomorrow. A line that names the wrong
+            // day is worse than no line: he reads it, believes it, and finds out on the wrong morning. Tomorrow keeps
+            // the word; anything further says the date it actually set.
+            boolean tomorrow = sameDay(w.at, now + 24L * 60 * 60 * 1000);
+            if (whatOut != null) { whatOut[0] = "AT"; whatOut[1] = Long.toString(w.at); whatOut[2] = tomorrow ? "بكرة" : ""; }
+            if (tomorrow) return new Alarm(w.at, "المنبه اتظبط على بكرة الساعة " + timeWords(w.at));
+            return new Alarm(w.at, "المنبه اتظبط على " + When.readBack(w.at, said));
         }
         return null;
     }
@@ -538,7 +544,11 @@ public final class Clock {
             if ("ASK".equals(mark[0])) return new Timer(0, 0, "", "دلوقتي ولا بكرة؟");
             long at = Long.parseLong(mark[1]);
             String day = mark[2] == null || mark[2].length() == 0 ? "" : mark[2] + " ";
-            String say = "هفكرك " + day + "الساعة " + timeWords(at)
+            // the same rule on the reminder path (2 January): a moment that is not today and not tomorrow is said as
+            // the date it is, because «هفكرك الساعة ٥:٠٠ ص» for a date a month away is a day he cannot check
+            String when2 = day.length() > 0 ? day + "الساعة " + timeWords(at)
+                    : (sameDay(at, now) ? "الساعة " + timeWords(at) : When.readBack(at, said));
+            String say = "هفكرك " + when2
                     + (what.length() > 0 ? " بـ«" + what + "»" : "");
             return new Timer(at - now, at, what, say);
         }
