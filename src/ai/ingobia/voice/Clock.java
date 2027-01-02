@@ -524,7 +524,13 @@ public final class Clock {
         long ms = duration(said);
         if (ms <= 0) return new Timer(0, 0, "", "قوللي المدة — مثلاً «مؤقت ١٠ دقايق»");
         long at = now + ms;
-        return new Timer(ms, at, "", "المؤقت على " + human(ms) + " — هيرن " + When.readBack(at, said));
+        // A TIMER HE NAMED KEEPS ITS NAME (2 January): «حط مؤقت ١٠ دقايق اسمه شاي» and «مؤقت ٥ دقايق للشاي» were saved
+        // with nothing in them, so the timer would ring saying only that it is done - the same empty record the
+        // reminder had, on the other verb. A timer with no name is still a timer, so an unnamed one is unchanged.
+        String what = content(said);
+        String say = "المؤقت على " + human(ms) + " — هيرن " + When.readBack(at, said);
+        if (what.length() > 0) say = say + " بـ«" + what + "»";
+        return new Timer(ms, at, what, say);
     }
 
     /** «فكرني بعد ساعة بـ«كلم الدكتور»» — the duration and what he wants to be reminded of. */
@@ -1257,6 +1263,25 @@ public final class Clock {
      * reminder (main, 31 December: an empty record is a question, not a save).
      */
     static String content(String said) {
+        String c0 = contentRaw(said);
+        // the words that hang the subject on to the sentence are not part of it: «نبهني بعد ساعة على الدوا» said it
+        // would remind him of «علي الدوا», and «حط مؤقت ١٠ دقايق اسمه شاي» of «اسمه شاي» (2 January)
+        String[] fronts = {"علي ", "على ", "اسمه ", "اسمها ", "بـ ", "ب ", "عن ", "لل ", "ل "};
+        for (int i = 0; i < fronts.length; i++) {
+            if (c0.startsWith(fronts[i]) && c0.length() > fronts[i].length()) c0 = c0.substring(fronts[i].length()).trim();
+        }
+        // the same connectors written on to the word: «للشاي» is «شاي», «بالدوا» is «الدوا»
+        String[] glued = {"لل", "بال", "كال", "فال", "ل", "ب"};
+        for (int i = 0; i < glued.length; i++) {
+            if (c0.startsWith(glued[i]) && c0.length() > glued[i].length() + 2) {
+                c0 = c0.substring(glued[i].length()).trim();
+                break;
+            }
+        }
+        return c0;
+    }
+
+    static String contentRaw(String said) {
         String t = text(said);
         if (t.length() > 0) return t;
         String r = rest(said);
@@ -1273,7 +1298,7 @@ public final class Clock {
         // the verb, and the article on a time word that is written with one («الساعة» is «ساعه» to the reader): both are
         // the app's own scaffolding, not something he wants read back to him
         String[] verbs = {"نبهن", "صحين", "صحيل", "فكرن", "ذكرن", "حط", "ظبط", "اضبط", "منبه", "تنبيه", "تذكير",
-            "عايز", "عاوز", "ممكن", "لي", "ل"};
+            "مؤقت", "موقت", "عداد", "عايز", "عاوز", "ممكن", "لي", "ل"};
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < first; i++) {
             String x = w[i];
